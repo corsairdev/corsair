@@ -20,14 +20,16 @@ overviewNote: 'Create an API key under API Access in Leonardo.Ai. API credits ar
   send the Leonardo API key to storage. The generation and media detail operations return the download URLs. Inline image
   operations accept a data URL. Supply file alongside body for an automatic S3 upload to an init image, dataset or media slot.
   Pass downloadIndex to generations.get to retrieve an image from the Leonardo CDN. Both paths use separate requests without
-  the API key.
+  the API key. Use account.get for the user ID and remaining credits, and pricing.calculate to estimate the charge. Supply
+  a file URL or {base64, filename, contentType} for uploads and inline image edits. The blueprint list returns the default
+  first page only.
 
 
   See the [Leonardo.Ai API reference](https://docs.leonardo.ai/docs/getting-started).'
 examples:
   read:
     path: models.listAvailable
-    title: Get Available Models
+    title: Fetch all production API available models with their parameter specifications.
     args: {}
 apiExamples:
   models.listAvailable:
@@ -222,3 +224,16 @@ apiExamples:
     args:
       body:
         generatedImageId: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+  account.get:
+    args: {}
+  pricing.calculate:
+    args:
+      body:
+        service: IMAGE_GENERATION
+        serviceParams:
+          IMAGE_GENERATION:
+            imageWidth: 512
+            imageHeight: 512
+            numImages: 1
+  blueprints.list:
+    args: {}

@@ -41,6 +41,8 @@ const mediaFile = file.extend({
 	]),
 });
 
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
+
 export const leonardoEndpointInputSchemas = {
 	'models.listAvailable': z.strictObject({}),
 	'generations.submit': z.strictObject({
@@ -100,8 +102,12 @@ export const leonardoEndpointInputSchemas = {
 			base64: z.boolean().optional(),
 		}),
 	}),
-	'blueprints.get': z.strictObject({ id: pathId }),
-	'blueprints.listVersions': z.strictObject({ id: pathId }),
+	'blueprints.get': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'blueprints.listVersions': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'blueprintExecutions.run': z.strictObject({
 		body: z.strictObject({
 			blueprintVersionId: z.string().min(1),
@@ -123,9 +129,11 @@ export const leonardoEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'blueprintExecutions.get': z.strictObject({ id: pathId }),
+	'blueprintExecutions.get': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'blueprintExecutions.listGenerations': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		first: z.number().int().min(1).max(100).optional(),
 		after: z.string().min(1).optional(),
 		last: z.number().int().min(1).max(100).optional(),
@@ -137,11 +145,21 @@ export const leonardoEndpointInputSchemas = {
 			description: z.string().min(1).optional().nullable(),
 		}),
 	}),
-	'datasets.get': z.strictObject({ id: pathId }),
-	'datasets.delete': z.strictObject({ id: pathId }),
-	'elements.get': z.strictObject({ id: z.number().int() }),
-	'elements.delete': z.strictObject({ id: z.number().int() }),
-	'elements.getCustomElementsByUserId': z.strictObject({ userId: pathId }),
+	'datasets.get': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'datasets.delete': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'elements.get': z.strictObject({
+		id: z.union([z.number().int(), z.string().regex(/^\d+$/)]),
+	}),
+	'elements.delete': z.strictObject({
+		id: z.union([z.number().int(), z.string().regex(/^\d+$/)]),
+	}),
+	'elements.getCustomElementsByUserId': z.strictObject({
+		userId: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'elements.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().min(1),
@@ -313,19 +331,29 @@ export const leonardoEndpointInputSchemas = {
 		}),
 	}),
 	'generations.get': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		downloadIndex: z.number().int().nonnegative().optional(),
 	}),
-	'generations.delete': z.strictObject({ id: pathId }),
+	'generations.delete': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'generations.getByUserId': z.strictObject({
 		offset: z.number().int().optional(),
 		limit: z.number().int().optional(),
-		userId: pathId,
+		userId: z.union([pathId, z.number().int().nonnegative()]),
 	}),
-	'initImage.get': z.strictObject({ id: pathId }),
-	'initImage.delete': z.strictObject({ id: pathId }),
-	'media.get': z.strictObject({ id: pathId }),
-	'media.delete': z.strictObject({ id: pathId }),
+	'initImage.get': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'initImage.delete': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'media.get': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'media.delete': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'generationsImageToVideo.create': z.strictObject({
 		body: z.strictObject({
 			prompt: z.string().min(1),
@@ -443,9 +471,15 @@ export const leonardoEndpointInputSchemas = {
 			strength: z.enum(['VERY_LOW', 'LOW', 'MEDIUM', 'HIGH']).optional(),
 		}),
 	}),
-	'models.get': z.strictObject({ id: pathId }),
-	'models.delete': z.strictObject({ id: pathId }),
-	'models.getCustomModelsByUserId': z.strictObject({ userId: pathId }),
+	'models.get': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'models.delete': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'models.getCustomModelsByUserId': z.strictObject({
+		userId: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'models.listPlatform': z.strictObject({}),
 	'prompt.randomize': z.strictObject({}),
 	'prompt.improve': z.strictObject({
@@ -464,20 +498,24 @@ export const leonardoEndpointInputSchemas = {
 			isVariation: z.boolean().optional(),
 		}),
 	}),
-	'variations.get': z.strictObject({ id: pathId }),
-	'motionVariations.get': z.strictObject({ id: pathId }),
+	'variations.get': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'motionVariations.get': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'uploads.prepareDatasetImage': z.strictObject({
-		datasetId: pathId,
+		datasetId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ extension: z.string().min(1) }),
-		file: file.optional(),
+		file: z.union([file, FileInputSchema]).optional(),
 	}),
 	'uploads.addGeneratedImageToDataset': z.strictObject({
-		datasetId: pathId,
+		datasetId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ generatedImageId: z.string().min(1) }),
 	}),
 	'uploads.prepareInitImage': z.strictObject({
 		body: z.strictObject({ extension: z.string().min(1) }),
-		file: file.optional(),
+		file: z.union([file, FileInputSchema]).optional(),
 	}),
 	'uploads.prepareCanvasInitImage': z.strictObject({
 		body: z.strictObject({
@@ -492,7 +530,7 @@ export const leonardoEndpointInputSchemas = {
 				originalFilename: z.string().min(1).optional().nullable(),
 				teamId: z.string().min(1).optional().nullable(),
 			}),
-			file: mediaFile.optional(),
+			file: z.union([mediaFile, FileInputSchema]).optional(),
 		})
 		.refine(
 			(v) =>
@@ -502,7 +540,7 @@ export const leonardoEndpointInputSchemas = {
 		),
 	'variations.refine': z.strictObject({
 		body: z.strictObject({
-			imageDataUrl: z.string().min(1),
+			imageDataUrl: FileInputSchema,
 			prompt: z.string().min(1),
 			guidance: z.number().optional().nullable(),
 			strength: z.number().optional().nullable(),
@@ -533,7 +571,7 @@ export const leonardoEndpointInputSchemas = {
 	}),
 	'variations.upscaleAlchemy': z.strictObject({
 		body: z.strictObject({
-			imageDataUrl: z.string().min(1),
+			imageDataUrl: FileInputSchema,
 			prompt: z.string().min(1),
 			guidance: z.number().optional().nullable(),
 			strength: z.number().optional().nullable(),
@@ -566,7 +604,7 @@ export const leonardoEndpointInputSchemas = {
 	}),
 	'variations.generateLcm': z.strictObject({
 		body: z.strictObject({
-			imageDataUrl: z.string().min(1),
+			imageDataUrl: FileInputSchema,
 			prompt: z.string().min(1),
 			guidance: z.number().optional().nullable(),
 			strength: z.number().optional().nullable(),
@@ -630,6 +668,110 @@ export const leonardoEndpointInputSchemas = {
 				),
 			'Provide a source image',
 		),
+	'account.get': z.strictObject({}),
+	'pricing.calculate': z.strictObject({
+		body: z.strictObject({
+			service: z
+				.enum([
+					'IMAGE_GENERATION',
+					'FANTASY_AVATAR_GENERATION',
+					'MOTION_SVD_GENERATION',
+					'MOTION_VIDEO_GENERATION',
+					'VEO3_MOTION_VIDEO_GENERATION',
+					'LCM_GENERATION',
+					'MODEL_TRAINING',
+					'TEXTURE_GENERATION',
+					'UNIVERSAL_UPSCALER',
+					'UNIVERSAL_UPSCALER_ULTRA',
+				])
+				.optional(),
+			serviceParams: z
+				.strictObject({
+					IMAGE_GENERATION: z
+						.strictObject({
+							imageHeight: z.number().int().optional(),
+							imageWidth: z.number().int().optional(),
+							numImages: z.number().int().optional(),
+							inferenceSteps: z.number().int().optional(),
+							promptMagic: z.boolean().optional(),
+							promptMagicStrength: z.number().optional(),
+							promptMagicVersion: z.string().min(1).optional(),
+							alchemyMode: z.boolean().optional(),
+							photoRealMode: z.boolean().optional().nullable(),
+							photoRealStrength: z.number().optional(),
+							photoRealVersion: z.string().min(1).optional(),
+							highResolution: z.boolean().optional(),
+							loraCount: z.number().int().optional().nullable(),
+							isModelCustom: z.boolean().optional().nullable(),
+							controlnetsCost: z.number().int().optional().nullable(),
+							isPhoenix: z.boolean().optional().nullable(),
+							isSDXL: z.boolean().optional().nullable(),
+							isSDXLLightning: z.boolean().optional().nullable(),
+							isUltra: z.boolean().optional().nullable(),
+							isFluxSchnell: z.boolean().optional().nullable(),
+							isFluxDev: z.boolean().optional().nullable(),
+							isFluxKontext: z.boolean().optional().nullable(),
+						})
+						.optional()
+						.nullable(),
+					FANTASY_AVATAR_GENERATION: z
+						.strictObject({
+							imageHeight: z.number().int().optional(),
+							imageWidth: z.number().int().optional(),
+							numImages: z.number().int().optional(),
+						})
+						.optional()
+						.nullable(),
+					MOTION_SVD_GENERATION: z
+						.record(z.string(), z.unknown())
+						.optional()
+						.nullable(),
+					MOTION_VIDEO_GENERATION: z
+						.strictObject({ resolution: z.string().min(1).optional() })
+						.optional()
+						.nullable(),
+					VEO3_MOTION_VIDEO_GENERATION: z
+						.strictObject({ resolution: z.enum(['RESOLUTION_720']).optional() })
+						.optional()
+						.nullable(),
+					LCM_GENERATION: z
+						.strictObject({
+							height: z.number().int().optional().nullable(),
+							width: z.number().int().optional().nullable(),
+							instantRefine: z.boolean().optional().nullable(),
+							refine: z.boolean().optional().nullable(),
+						})
+						.optional()
+						.nullable(),
+					MODEL_TRAINING: z
+						.strictObject({
+							resolution: z.number().int().optional(),
+							sd_version: z.enum(['FLUX_DEV']).optional().nullable(),
+							datasetImageCount: z.number().int().optional().nullable(),
+						})
+						.optional()
+						.nullable(),
+					TEXTURE_GENERATION: z
+						.strictObject({ preview: z.boolean().optional() })
+						.optional()
+						.nullable(),
+					UNIVERSAL_UPSCALER: z
+						.strictObject({ megapixel: z.number().int().optional() })
+						.optional()
+						.nullable(),
+					UNIVERSAL_UPSCALER_ULTRA: z
+						.strictObject({
+							inputWidth: z.number().int().optional(),
+							inputHeight: z.number().int().optional(),
+							upscaleMultiplier: z.number().optional(),
+						})
+						.optional()
+						.nullable(),
+				})
+				.optional(),
+		}),
+	}),
+	'blueprints.list': z.strictObject({}),
 };
 export const leonardoEndpointOutputSchemas = {
 	'models.listAvailable': z.looseObject({
@@ -648,8 +790,15 @@ export const leonardoEndpointOutputSchemas = {
 			.looseObject({ amount: z.string(), unit: z.string() })
 			.optional()
 			.nullable(),
-		results: z.array(z.looseObject({ contentType: z.string() })),
-		blockedCount: numeric,
+		results: z
+			.array(
+				z.looseObject({
+					contentType: z.string().nullish(),
+					file: FileOutputSchema.optional(),
+				}),
+			)
+			.nullish(),
+		blockedCount: numeric.nullish(),
 	}),
 	'blueprints.get': z.union([
 		z.looseObject({
@@ -674,7 +823,7 @@ export const leonardoEndpointOutputSchemas = {
 		z.looseObject({
 			blueprintExecution: z
 				.looseObject({
-					akUUID: z.union([z.string(), z.unknown()]),
+					akUUID: z.string().nullish(),
 					status: z.string(),
 					inputs: z.array(
 						z.looseObject({
@@ -683,7 +832,7 @@ export const leonardoEndpointOutputSchemas = {
 							value: z.union([z.string(), z.array(z.unknown())]),
 						}),
 					),
-					public: z.union([z.boolean(), z.unknown()]),
+					public: z.boolean().nullish(),
 					createdAt: z.string(),
 				})
 				.optional()
@@ -703,7 +852,7 @@ export const leonardoEndpointOutputSchemas = {
 				z.looseObject({
 					cursor: z.string(),
 					node: z.looseObject({
-						akUUID: z.union([z.string(), z.unknown()]),
+						akUUID: z.string().nullish(),
 						status: z.string(),
 						generationId: z.string(),
 					}),
@@ -863,11 +1012,7 @@ export const leonardoEndpointOutputSchemas = {
 				})
 				.nullable(),
 		})
-		.extend({
-			download: z
-				.object({ contentType: z.string(), contentBase64: z.string() })
-				.optional(),
-		}),
+		.extend({ download: FileOutputSchema.optional() }),
 	'generations.delete': z.looseObject({
 		delete_generations_by_pk: z
 			.looseObject({ id: z.string().optional().nullable() })
@@ -1193,7 +1338,7 @@ export const leonardoEndpointOutputSchemas = {
 	'variations.refine': z.looseObject({
 		lcmGenerationJob: z
 			.looseObject({
-				imageDataUrl: z.array(z.string()).optional().nullable(),
+				files: z.array(FileOutputSchema).nullish(),
 				requestTimestamp: z.string().optional().nullable(),
 				apiCreditCost: numeric.optional().nullable(),
 				cost: z
@@ -1209,7 +1354,7 @@ export const leonardoEndpointOutputSchemas = {
 	'variations.upscaleAlchemy': z.looseObject({
 		lcmGenerationJob: z
 			.looseObject({
-				imageDataUrl: z.array(z.string()).optional().nullable(),
+				files: z.array(FileOutputSchema).nullish(),
 				generationId: z.array(z.string()).optional().nullable(),
 				variationId: z.array(z.string()).optional().nullable(),
 				generatedImageId: z.string().optional().nullable(),
@@ -1228,7 +1373,7 @@ export const leonardoEndpointOutputSchemas = {
 	'variations.generateLcm': z.looseObject({
 		lcmGenerationJob: z
 			.looseObject({
-				imageDataUrl: z.array(z.string()).optional().nullable(),
+				files: z.array(FileOutputSchema).nullish(),
 				requestTimestamp: z.string().optional().nullable(),
 				apiCreditCost: numeric.optional().nullable(),
 				cost: z
@@ -1269,4 +1414,43 @@ export const leonardoEndpointOutputSchemas = {
 				.nullable(),
 		}),
 	}),
+	'account.get': z.looseObject({
+		user_details: z.array(
+			z.looseObject({
+				user: z.record(z.string(), z.unknown()).optional().nullable(),
+				tokenRenewalDate: z.string().optional().nullable(),
+				paidTokens: numeric.optional().nullable(),
+				subscriptionTokens: numeric.optional().nullable(),
+				subscriptionGptTokens: numeric.optional().nullable(),
+				subscriptionModelTokens: numeric.optional().nullable(),
+				apiConcurrencySlots: numeric.optional().nullable(),
+				apiPaidTokens: numeric.optional().nullable(),
+				apiSubscriptionTokens: numeric.optional().nullable(),
+				apiPlanTokenRenewalDate: z.string().optional().nullable(),
+			}),
+		),
+	}),
+	'pricing.calculate': z.looseObject({
+		calculateProductionApiServiceCost: z
+			.looseObject({ cost: numeric.optional().nullable() })
+			.nullable(),
+	}),
+	'blueprints.list': z.union([
+		z.looseObject({
+			blueprints: z.looseObject({
+				edges: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+				totalCount: numeric.optional().nullable(),
+				pageInfo: z
+					.looseObject({
+						hasNextPage: z.boolean().optional().nullable(),
+						hasPreviousPage: z.boolean().optional().nullable(),
+						startCursor: z.string().optional().nullable(),
+						endCursor: z.string().optional().nullable(),
+					})
+					.optional()
+					.nullable(),
+			}),
+		}),
+		z.array(z.looseObject({ message: z.string() })),
+	]),
 };

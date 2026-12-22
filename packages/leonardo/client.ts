@@ -1,5 +1,10 @@
 import { AuthMissingError } from 'corsair/core';
-import { ApiError } from 'corsair/http';
+import {
+	ApiError,
+	FileInputSchema,
+	resolveFileInput,
+	toFileOutput,
+} from 'corsair/http';
 import { z } from 'zod';
 import { routes } from './endpoints/routes';
 
@@ -73,10 +78,82 @@ async function transfer(value: unknown, file: unknown, downloadIndex: unknown) {
 		if (!bytes.length) throw new Error('Missing image');
 		return {
 			...z.record(z.string(), z.unknown()).parse(value),
-			download: {
-				contentType:
-					r.headers.get('content-type') || 'application/octet-stream',
-				contentBase64: bytes.toString('base64'),
+			download: toFileOutput(bytes, r.headers.get('content-type'), {
+				text: false,
+				maxBytes: fileLimit,
+			}),
+		};
+	}
+	return value;
+}
+
+class TransferError extends Error {}
+const fileLimit = 128 * 1024 * 1024;
+async function sourceFile(input: unknown) {
+	const file =
+		input && typeof input === 'object' && 'contentBase64' in input
+			? {
+					base64: input.contentBase64,
+					filename: 'fileName' in input ? input.fileName : undefined,
+					contentType: 'contentType' in input ? input.contentType : undefined,
+				}
+			: input;
+	return resolveFileInput(FileInputSchema.parse(file), { maxBytes: fileLimit });
+}
+function imageOutput(input: unknown, contentType?: unknown) {
+	const raw = z.string().parse(input);
+	const data = /^data:(image\/[\w.+-]+);base64,(.*)$/s.exec(raw);
+	const bytes = Buffer.from(
+		z
+			.string()
+			.min(1)
+			.base64()
+			.parse(data?.[2] ?? raw),
+		'base64',
+	);
+	return toFileOutput(
+		bytes,
+		data?.[1] ?? (typeof contentType === 'string' ? contentType : 'image/png'),
+		{ text: false, maxBytes: fileLimit },
+	);
+}
+function images(value: unknown) {
+	if (!value || typeof value !== 'object') return value;
+	if ('results' in value && Array.isArray(value.results)) {
+		return {
+			...value,
+			results: value.results.map((item: unknown) => {
+				if (
+					!item ||
+					typeof item !== 'object' ||
+					!('dataB64' in item) ||
+					!item.dataB64
+				)
+					return item;
+				const { dataB64, ...rest } = item;
+				return {
+					...rest,
+					file: imageOutput(
+						dataB64,
+						'contentType' in rest ? rest.contentType : undefined,
+					),
+				};
+			}),
+		};
+	}
+	if (
+		'lcmGenerationJob' in value &&
+		value.lcmGenerationJob &&
+		typeof value.lcmGenerationJob === 'object' &&
+		'imageDataUrl' in value.lcmGenerationJob &&
+		Array.isArray(value.lcmGenerationJob.imageDataUrl)
+	) {
+		const { imageDataUrl, ...rest } = value.lcmGenerationJob;
+		return {
+			...value,
+			lcmGenerationJob: {
+				...rest,
+				files: imageDataUrl.map((data: unknown) => imageOutput(data)),
 			},
 		};
 	}
@@ -102,7 +179,7 @@ async function read(response: Response) {
 			const chunk = await reader.read();
 			if (chunk.done) break;
 			size += chunk.value.length;
-			if (size > 25 * 1024 * 1024) {
+			if (size > fileLimit) {
 				await reader.cancel();
 				throw new Error('Response too large');
 			}
@@ -179,7 +256,42 @@ export async function send(
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new AuthMissingError('leonardo', 'api_key');
 	headers.set('Authorization', 'Bearer ' + key);
-	const { file, downloadIndex } = fields;
+	const { downloadIndex } = fields;
+	const resolved =
+		fields.file === undefined ? undefined : await sourceFile(fields.file);
+	if (
+		resolved &&
+		!(
+			id === 'uploads.prepareMedia'
+				? /^(video\/(mp4|quicktime)|audio\/(mpeg|wav|x-wav))$/
+				: /^image\//
+		).test(resolved.contentType)
+	)
+		throw new Error('Invalid upload file type');
+	const file = resolved
+		? {
+				fileName: resolved.filename,
+				contentBase64: Buffer.from(resolved.bytes).toString('base64'),
+				contentType: resolved.contentType,
+			}
+		: undefined;
+	if (
+		fields.body &&
+		typeof fields.body === 'object' &&
+		'imageDataUrl' in fields.body
+	) {
+		const image = await sourceFile(fields.body.imageDataUrl);
+		if (!image.contentType.startsWith('image/'))
+			throw new Error('Expected image input');
+		fields.body = {
+			...fields.body,
+			imageDataUrl:
+				'data:' +
+				image.contentType +
+				';base64,' +
+				Buffer.from(image.bytes).toString('base64'),
+		};
+	}
 	fields.file = undefined;
 	fields.downloadIndex = undefined;
 	const body = fields.body;
@@ -246,9 +358,30 @@ export async function send(
 			typeof value === 'object' &&
 			'generateSync' in value
 		)
-			return scrub(value.generateSync);
-		return scrub(await transfer(value, file, downloadIndex));
-	} catch {
+			return scrub(images(value.generateSync));
+		if (file || downloadIndex !== undefined) {
+			try {
+				return scrub(await transfer(value, file, downloadIndex));
+			} catch (error) {
+				if (
+					error instanceof TransferError ||
+					(error instanceof Error && error.message === 'Response too large')
+				)
+					throw error;
+				throw new TransferError(
+					file
+						? 'Leonardo created the upload slot, but the storage upload failed.'
+						: 'Leonardo returned the generation, but the CDN download failed.',
+				);
+			}
+		}
+		return scrub(images(value));
+	} catch (error) {
+		if (
+			error instanceof TransferError ||
+			(error instanceof Error && error.message === 'Response too large')
+		)
+			throw error;
 		return undefined;
 	}
 }

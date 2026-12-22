@@ -13,7 +13,7 @@ Part of the [Leonardo.Ai API reference](/plugins/leonardo/api), which lists ever
 
 `generations.create`
 
-Create a Generation of Images
+Generate images from a prompt and charge the account for the requested settings.
 
 **Risk:** `destructive`
 
@@ -132,7 +132,7 @@ await corsair.leonardo.api.generations.create({
 
 `generations.delete`
 
-Delete a Single Generation
+Deletes a specific generation.
 
 **Risk:** `destructive`
 
@@ -144,7 +144,7 @@ await corsair.leonardo.api.generations.delete({ id: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -173,7 +173,7 @@ await corsair.leonardo.api.generations.delete({ id: 'example' });
 
 `generations.get`
 
-Get a Single Generation
+Get the status and images for a generation. Use downloadIndex to download one image.
 
 **Risk:** `read`
 
@@ -185,7 +185,7 @@ await corsair.leonardo.api.generations.get({ id: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `downloadIndex` | `number` | No | — |
 
 
@@ -234,8 +234,15 @@ await corsair.leonardo.api.generations.get({ id: 'example' });
 
 ```text
 {
+  contentBase64?: string,
+  text?: string,
   contentType: string,
-  contentBase64: string
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
 }
 ```
 </Accordion>
@@ -249,7 +256,7 @@ await corsair.leonardo.api.generations.get({ id: 'example' });
 
 `generations.getByUserId`
 
-Get generations by user ID
+Returns all generations by a specific user.
 
 **Risk:** `read`
 
@@ -263,7 +270,7 @@ await corsair.leonardo.api.generations.getByUserId({ offset: 1, limit: 1, userId
 |------|------|----------|-------------|
 | `offset` | `number` | No | — |
 | `limit` | `number` | No | — |
-| `userId` | `string` | Yes | — |
+| `userId` | `string \| number` | Yes | — |
 
 
 
@@ -315,7 +322,7 @@ await corsair.leonardo.api.generations.getByUserId({ offset: 1, limit: 1, userId
 
 `generations.submit`
 
-Submit an asynchronous v2 generation
+Start a paid asynchronous generation and return its job ID.
 
 **Risk:** `destructive`
 
@@ -363,7 +370,7 @@ await corsair.leonardo.api.generations.submit({
 
 `generations.sync`
 
-Create Sync Generation
+Generate an image immediately and return its file or URL. This uses API credits.
 
 **Risk:** `destructive`
 
@@ -454,8 +461,8 @@ await corsair.leonardo.api.generations.sync({
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
 | `cost` | `object \| null` | No | — |
-| `results` | `object[]` | Yes | — |
-| `blockedCount` | `number \| string` | Yes | — |
+| `results` | `object[] \| null` | No | — |
+| `blockedCount` | `number \| string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="cost full type">
@@ -472,8 +479,19 @@ await corsair.leonardo.api.generations.sync({
 
 ```text
 {
-  contentType: string
-}[]
+  contentType?: string | null,
+  file?: {
+    contentBase64?: string,
+    text?: string,
+    contentType: string,
+    byteLength: number,
+    filename?: string,
+    contentOmitted?: not_requested | over_limit,
+    fileId?: string,
+    sourceUrl?: string,
+    sourceUrlExpiresAt?: string
+  }
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>

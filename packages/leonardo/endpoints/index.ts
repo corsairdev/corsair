@@ -66,6 +66,7 @@ export const endpoints = {
 	blueprints: {
 		get: operation('blueprints.get'),
 		listVersions: operation('blueprints.listVersions'),
+		list: operation('blueprints.list'),
 	},
 	blueprintExecutions: {
 		run: operation('blueprintExecutions.run'),
@@ -117,4 +118,6 @@ export const endpoints = {
 		prepareCanvasInitImage: operation('uploads.prepareCanvasInitImage'),
 		prepareMedia: operation('uploads.prepareMedia'),
 	},
+	account: { get: operation('account.get') },
+	pricing: { calculate: operation('pricing.calculate') },
 };

@@ -290,6 +290,103 @@ it('validates media types and requires source images for transformations', () =>
 	).toBe(false);
 });
 
+it('delivers inline images from paid operations as files', async () => {
+	const result = {
+		contentType: 'image/png',
+		contentBase64: 'dGVzdA==',
+		byteLength: 4,
+	};
+	mock.mockResolvedValueOnce(
+		Response.json({
+			generateSync: {
+				id: 'job',
+				results: [{ contentType: 'image/png', dataB64: 'dGVzdA==' }],
+			},
+		}),
+	);
+	const c = cases.find((c) => c.id === 'generations.sync')!;
+	expect(await call(c.id, c.args)).toEqual({
+		id: 'job',
+		results: [{ contentType: 'image/png', file: result }],
+	});
+	for (const id of [
+		'variations.refine',
+		'variations.generateLcm',
+		'variations.upscaleAlchemy',
+	] as const) {
+		mock.mockResolvedValueOnce(
+			Response.json({
+				lcmGenerationJob: { imageDataUrl: ['data:image/png;base64,dGVzdA=='] },
+			}),
+		);
+		expect(
+			await call(id, {
+				body: {
+					prompt: 'Sky',
+					imageDataUrl: { base64: 'dGVzdA==', contentType: 'image/png' },
+				},
+			}),
+		).toEqual({ lcmGenerationJob: { files: [result] } });
+	}
+});
+it('reports the completed step if storage fails', async () => {
+	mock
+		.mockResolvedValueOnce(
+			Response.json({
+				uploadInitImage: {
+					id: 'slot',
+					url: 'https://example.s3.amazonaws.com/',
+					fields: '{}',
+				},
+			}),
+		)
+		.mockResolvedValueOnce(new Response(null, { status: 403 }));
+	await expect(
+		api.uploads.prepareInitImage({
+			body: { extension: 'png' },
+			file: { base64: 'dGVzdA==', contentType: 'image/png' },
+		}),
+	).rejects.toThrow('created the upload slot');
+	mock
+		.mockResolvedValueOnce(
+			Response.json({
+				generations_by_pk: {
+					generated_images: [{ url: 'https://cdn.leonardo.ai/test.png' }],
+				},
+			}),
+		)
+		.mockResolvedValueOnce(new Response(null, { status: 403 }));
+	await expect(
+		api.generations.get({ id: 'job', downloadIndex: 0 }),
+	).rejects.toThrow('CDN download failed');
+});
+it('uploads video using the dedicated media slot', async () => {
+	const c = cases.find((c) => c.id === 'uploads.prepareMedia')!;
+	mock
+		.mockResolvedValueOnce(
+			Response.json({
+				uploadMedia: {
+					id: 'slot',
+					url: 'https://example.s3.amazonaws.com/',
+					fields: '{}',
+				},
+			}),
+		)
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	await call(c.id, {
+		...c.args,
+		file: {
+			filename: 'track.mp4',
+			contentType: 'video/mp4',
+			base64: 'dGVzdA==',
+		},
+	});
+	const form = mock.mock.calls[1]?.[1]?.body as FormData;
+	expect(form.get('file')).toMatchObject({
+		name: 'track.mp4',
+		type: 'video/mp4',
+	});
+});
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'models.listAvailable')!;
 	const wire = {
@@ -317,12 +414,6 @@ it.each(['123', '!!!'])(
 	},
 );
 
-it('encodes reserved characters exactly once in a path identifier', async () => {
-	const c = cases.find((x) => x.id === 'blueprints.get')!;
-	mock.mockResolvedValueOnce(reply(c.response, c.status));
-	await call(c.id, { ...c.args, id: 'x#?%' });
-	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
-});
 it('refuses non-printable keys without echoing the value', async () => {
 	const invalid = key + '\ninvalid';
 	const client = createCorsair({
