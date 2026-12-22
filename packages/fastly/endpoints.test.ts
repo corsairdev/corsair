@@ -12,7 +12,9 @@ import { fastly } from './index';
 type Id = keyof typeof endpointMeta;
 type Case = {
 	id: Id;
+	// Each route has its own fields, validated by the corresponding input schema.
 	args: Record<string, unknown>;
+	// Fixtures span multiple response shapes and are validated by operation ID.
 	response: unknown;
 	path: string;
 	method: string;
@@ -35,6 +37,7 @@ function call(id: Id, args: object): Promise<unknown> {
 	const [group, action] = id.split('.');
 	if (!group || !action || !Object.hasOwn(api, group))
 		throw new Error('Missing fixture group');
+	// The fixture chooses the group at runtime, so check it before looking up a method.
 	const resource: unknown = Reflect.get(api, group);
 	if (
 		!resource ||
@@ -42,6 +45,7 @@ function call(id: Id, args: object): Promise<unknown> {
 		!Object.hasOwn(resource, action)
 	)
 		throw new Error('Missing fixture operation');
+	// The method name comes from a fixture and must resolve to a callable.
 	const method: unknown = Reflect.get(resource, action);
 	if (typeof method !== 'function') throw new Error('Expected an endpoint');
 	return method(args);
@@ -51,6 +55,7 @@ const mock = jest
 	.mockRejectedValue(new Error('Offline'));
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => mock.mockRestore());
+// Fixtures include JSON, empty responses and provider error bodies.
 function reply(data: unknown, status: number) {
 	return new Response(status === 204 ? null : JSON.stringify(data), { status });
 }
@@ -188,6 +193,7 @@ it.each([301, 401, 403, 429, 500])(
 		mock.mockResolvedValueOnce(
 			new Response(key, { status, headers: { 'Retry-After': '120' } }),
 		);
+		// A promise can reject with a non-Error value.
 		const error = await call(c.id, c.args).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(ApiError);
 		expect(error).toMatchObject({ status, retryAfter: 120000 });
@@ -235,6 +241,7 @@ it('rejects a malformed token without exposing its contents', async () => {
 			} as never,
 			'endpoint',
 		),
+		// A promise can reject with a non-Error value.
 	).catch((error: unknown) => error);
 	expect(e).toBeInstanceOf(Error);
 	expect(String(e)).not.toContain(key);
@@ -275,6 +282,7 @@ it('isolates service.updateOwnership inputs from ordinary edits', () => {
 	expect(endpointMeta['service.updateOwnership'].riskLevel).toBe('destructive');
 });
 
+// Fixtures span multiple response shapes and are validated by operation ID.
 const providerSamples: { id: Id; response: unknown }[] = JSON.parse(
 	readFileSync(join(__dirname, 'provider-samples.json'), 'utf8'),
 );
@@ -297,6 +305,7 @@ it('passes through the machine code without echoing the error message', async ()
 		Response.json({ code: 'NOT_ALLOWED', message: key }, { status: 400 }),
 	);
 	const failure = await call(change.id, change.args).catch(
+		// A promise can reject with a non-Error value.
 		(error: unknown) => error,
 	);
 	expect(failure).toBeInstanceOf(ApiError);
@@ -329,8 +338,10 @@ it('round-trips customer text that contains a reset link and a verification code
 			reply({ ...(source.response as object), content }, source.status),
 		)
 		.mockResolvedValueOnce(reply(save.response, save.status));
-	const result = (await call(source.id, source.args)) as { content: string };
-	const value = result.content!;
+	const result = endpointSchemas['snippet.get'].output.parse(
+		await call(source.id, source.args),
+	);
+	const value: string = result.content!;
 	expect(value).toBe(content);
 	await call(save.id, { ...save.args, body: { content: value } });
 	expect(
@@ -389,6 +400,7 @@ it.each([
 				Response.json({ ...(load.response as object), [field]: payload }),
 			)
 			.mockResolvedValueOnce(Response.json(save.response));
+		// Each round trip uses a different response schema.
 		const result = (await call(read, load.args)) as Record<string, unknown>;
 		expect(result[field]).toEqual(payload);
 		await call(edit, {
@@ -460,3 +472,31 @@ it('omits null form fields and gives a clone hint on locked versions', async () 
 	).rejects.toThrow('version.clone');
 	expect(String(mock.mock.calls[0]![1]?.body)).toBe('name=example');
 });
+
+it.each(['aclEntry.create', 'aclEntry.update'] as const)(
+	'accepts the ACL read representation for %s',
+	async (id) => {
+		const fixture = cases.find((x) => x.id === id)!;
+		for (const negated of ['0', '1']) {
+			const entry = { ip: '192.0.2.7', negated, subnet: null };
+			mock.mockResolvedValueOnce(Response.json({ id: 'rule', ...entry }));
+			expect(await call(id, { ...fixture.args, body: entry })).toMatchObject(
+				entry,
+			);
+			expect(JSON.parse(String(mock.mock.calls.at(-1)![1]?.body))).toEqual({
+				ip: entry.ip,
+				negated: Number(negated),
+			});
+		}
+	},
+);
+it.each(['version.clone', 'version.activate'] as const)(
+	'does not suggest cloning after a failed %s',
+	async (id) => {
+		const fixture = cases.find((x) => x.id === id)!;
+		mock.mockResolvedValueOnce(new Response('locked', { status: 422 }));
+		await expect(call(id, fixture.args)).rejects.toThrow(
+			new Error('Fastly ' + id + ' failed (422)'),
+		);
+	},
+);

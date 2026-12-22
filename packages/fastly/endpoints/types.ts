@@ -32,6 +32,7 @@ function hasCollection(value: unknown, key: string) {
 			Array.isArray(Reflect.get(value, key)),
 	);
 }
+// A successful response may have different fields depending on the operation.
 function hasResult(value: unknown) {
 	return (
 		value === null ||
@@ -1473,8 +1474,10 @@ export const fastlyEndpointInputSchemas = {
 		acl_id: pathId,
 		body: z.strictObject({
 			ip: z.string(),
-			subnet: z.number().int().min(0).max(128).optional(),
-			negated: z.union([z.literal(0), z.literal(1)]).optional(),
+			subnet: z.number().int().min(0).max(128).nullish(),
+			negated: z
+				.union([z.literal(0), z.literal(1), z.literal('0'), z.literal('1')])
+				.optional(),
 			comment: z.string().nullish(),
 		}),
 	}),
@@ -1497,8 +1500,10 @@ export const fastlyEndpointInputSchemas = {
 		acl_entry_id: pathId,
 		body: z.strictObject({
 			ip: z.string().optional(),
-			subnet: z.number().int().min(0).max(128).optional(),
-			negated: z.union([z.literal(0), z.literal(1)]).optional(),
+			subnet: z.number().int().min(0).max(128).nullish(),
+			negated: z
+				.union([z.literal(0), z.literal(1), z.literal('0'), z.literal('1')])
+				.optional(),
 			comment: z.string().nullish(),
 		}),
 	}),
@@ -3320,6 +3325,7 @@ export const fastlyEndpointOutputSchemas = {
 	'snippet.create': z
 		.looseObject({
 			name: z.string().nullish(),
+			content: z.string().nullish(),
 			type: z.string().nullish(),
 			priority: z.string().nullish(),
 			dynamic: z.string().nullish(),
@@ -3337,6 +3343,7 @@ export const fastlyEndpointOutputSchemas = {
 	'snippet.get': z
 		.looseObject({
 			name: z.string().nullish(),
+			content: z.string().nullish(),
 			type: z.string().nullish(),
 			priority: z.string().nullish(),
 			dynamic: z.string().nullish(),
@@ -3351,6 +3358,7 @@ export const fastlyEndpointOutputSchemas = {
 	'snippet.getDynamic': z
 		.looseObject({
 			name: z.string().nullish(),
+			content: z.string().nullish(),
 			type: z.string().nullish(),
 			priority: z.string().nullish(),
 			dynamic: z.string().nullish(),
@@ -3365,6 +3373,7 @@ export const fastlyEndpointOutputSchemas = {
 	'snippet.list': z.array(
 		z.looseObject({
 			name: z.string().nullish(),
+			content: z.string().nullish(),
 			type: z.string().nullish(),
 			priority: z.string().nullish(),
 			dynamic: z.string().nullish(),
@@ -3379,6 +3388,7 @@ export const fastlyEndpointOutputSchemas = {
 	'snippet.update': z
 		.looseObject({
 			name: z.string().nullish(),
+			content: z.string().nullish(),
 			type: z.string().nullish(),
 			priority: z.string().nullish(),
 			dynamic: z.string().nullish(),
@@ -3393,6 +3403,7 @@ export const fastlyEndpointOutputSchemas = {
 	'snippet.updateDynamic': z
 		.looseObject({
 			name: z.string().nullish(),
+			content: z.string().nullish(),
 			type: z.string().nullish(),
 			priority: z.string().nullish(),
 			dynamic: z.string().nullish(),
@@ -3856,6 +3867,7 @@ export const fastlyEndpointOutputSchemas = {
 		id: pathId,
 		ip: z.string().optional(),
 		subnet: numeric.nullish(),
+		negated: numeric.nullish(),
 	}),
 	'responseObject.create': z.looseObject({
 		name: z.string(),
@@ -3866,6 +3878,7 @@ export const fastlyEndpointOutputSchemas = {
 		id: pathId,
 		ip: z.string().optional(),
 		subnet: numeric.nullish(),
+		negated: numeric.nullish(),
 	}),
 	'responseObject.update': z.looseObject({
 		name: z.string(),

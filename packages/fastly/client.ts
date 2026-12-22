@@ -6,12 +6,10 @@ import { routes } from './endpoints/routes';
 function errorCode(text: string, credential: string) {
 	try {
 		const data: {
+			// The error code comes from unvalidated JSON and must be checked before display.
 			code?: unknown;
-			id?: unknown;
+			// Some errors have only a status. Validate it before using it as a code.
 			status?: unknown;
-			type?: unknown;
-			name?: unknown;
-			error?: { code?: unknown };
 		} = JSON.parse(text);
 		const code = data.code ?? data.status;
 		if (typeof code !== 'string' && typeof code !== 'number') return '';
@@ -78,8 +76,10 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 		'service.update': ['publish_key'],
 		'service.updateOwnership': ['publish_key'],
 	};
+// Remove credentials before parsing the different response shapes with the selected schema.
 function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
 	function omit(
+		// A response path can traverse an array, an object or a scalar.
 		node: unknown,
 		parts: string[],
 		index: number,
@@ -109,6 +109,7 @@ export async function send(
 	id: keyof typeof routes,
 	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
 	args: Record<string, unknown>,
+	// The caller selects the response schema using the operation ID.
 ): Promise<unknown> {
 	const route = routes[id];
 	const { method, path } = route;
@@ -163,7 +164,20 @@ export async function send(
 		'responseObject.update',
 		'purge.clearTags',
 	].includes(id);
-	const body = fields.body;
+	let body = fields.body;
+	// Fastly returns string flags and a null subnet on single addresses.
+	// Its ACL request schema uses numeric flags and an optional mask.
+	if (
+		(id === 'aclEntry.create' || id === 'aclEntry.update') &&
+		body &&
+		typeof body === 'object'
+	) {
+		const entry = { ...body };
+		if ('negated' in entry && typeof entry.negated === 'string')
+			entry.negated = Number(entry.negated);
+		if ('subnet' in entry && entry.subnet === null) entry.subnet = undefined;
+		body = entry;
+	}
 	fields.body = undefined;
 	if (body !== undefined)
 		headers.set(
@@ -189,6 +203,7 @@ export async function send(
 					: jsonBody
 						? JSON.stringify(body)
 						: new URLSearchParams(
+								// Form fields vary by operation and are serialized after input validation.
 								Object.entries(body as Record<string, unknown>)
 									.filter(([, v]) => v != null)
 									.map(([k, v]): [string, string] => [
@@ -232,6 +247,8 @@ export async function send(
 				')' +
 				code +
 				(path.includes('{version_id}') &&
+				id !== 'version.clone' &&
+				id !== 'version.activate' &&
 				route.riskLevel !== 'read' &&
 				[400, 409, 422].includes(response.status)
 					? '. The version may be active or locked. Use version.clone first.'
