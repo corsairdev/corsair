@@ -1194,6 +1194,7 @@ export const BaseProviders = [
 	'predicthq',
 	'predictleads',
 	'prerender',
+	'prestashop',
 	'printful',
 	'prismic',
 	'proabono',
@@ -2899,6 +2900,7 @@ export const ProviderDisplayNames = {
 	predicthq: 'PredictHQ',
 	predictleads: 'PredictLeads',
 	prerender: 'Prerender',
+	prestashop: 'PrestaShop',
 	printful: 'Printful',
 	prismic: 'Prismic',
 	proabono: 'ProAbono',
@@ -4611,6 +4613,7 @@ export type AllProviders =
 	| 'predicthq'
 	| 'predictleads'
 	| 'prerender'
+	| 'prestashop'
 	| 'printful'
 	| 'prismic'
 	| 'proabono'
