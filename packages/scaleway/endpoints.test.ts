@@ -261,12 +261,16 @@ it('keeps ordinary messages and removes signed URLs and one-time codes', async (
 	const data = {
 		...(c.response as object),
 		extraNote: 'normal notice',
+		guide: 'See https://example.org/docs/auth/guide',
+		repeated: 'https://'.repeat(12000),
 		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
 		notice: 'Your transfer code is ' + key,
 	};
 	mock.mockResolvedValueOnce(reply(data, c.status));
 	const result = JSON.stringify(await call(c.id, c.args));
 	expect(result).toContain('normal notice');
+	expect(result).toContain('/docs/auth/guide');
+	expect(result).toContain('https://'.repeat(12000));
 	expect(result).not.toContain(key);
 });
 
@@ -304,3 +308,15 @@ it.each(providerSamples)(
 		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
 	},
 );
+
+it('retains documentation links without credential markers', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			servers: [],
+			description: 'See https://example.org/docs/auth/guide',
+		}),
+	);
+	expect(await call('servers.list', { zone: 'fr-par-1' })).toMatchObject({
+		description: 'See https://example.org/docs/auth/guide',
+	});
+});
