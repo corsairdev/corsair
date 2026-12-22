@@ -52,7 +52,7 @@ pnpm add @corsair-dev/knock
 | `objects.listPreferenceSets` | `knock.api.objects.listPreferenceSets` | `read` | List preference sets. |
 | `objects.listSchedules` | `knock.api.objects.listSchedules` | `read` | List object schedules. |
 | `objects.listSubscriptions` | `knock.api.objects.listSubscriptions` | `read` | List subscriptions. |
-| `objects.set` | `knock.api.objects.set` | `write` | Set an object. |
+| `objects.set` | `knock.api.objects.set` | `destructive` | Set an object. |
 | `objects.updatePreferenceSet` | `knock.api.objects.updatePreferenceSet` | `destructive` | Replace the preference set by default. Set __persistence_strategy__ to merge to keep omitted preferences. |
 | `schedules.bulkCreate` | `knock.api.schedules.bulkCreate` | `destructive` | Create schedules in bulk. |
 | `schedules.create` | `knock.api.schedules.create` | `destructive` | Create schedules. |
@@ -60,7 +60,7 @@ pnpm add @corsair-dev/knock
 | `schedules.list` | `knock.api.schedules.list` | `read` | List schedules. |
 | `schedules.update` | `knock.api.schedules.update` | `destructive` | Update schedules. |
 | `tenants.bulkDelete` | `knock.api.tenants.bulkDelete` | `destructive` | Bulk delete tenants. |
-| `tenants.bulkSet` | `knock.api.tenants.bulkSet` | `destructive` | Bulk set tenants. |
+| `tenants.bulkSet` | `knock.api.tenants.bulkSet` | `write` | Bulk set tenants. |
 | `tenants.delete` | `knock.api.tenants.delete` | `destructive` | Delete a tenant. |
 | `tenants.get` | `knock.api.tenants.get` | `read` | Get a tenant. |
 | `tenants.list` | `knock.api.tenants.list` | `read` | List tenants. |
