@@ -10,13 +10,13 @@ Covers TikTok's Display API (the connected user's profile, stats and public vide
 
 Three ways to connect:
 
-- **`managed`**: people sign in with TikTok through Corsair Hub, which holds the TikTok app. It reads their profile, stats and public videos, and sends drafts to their inbox. It can't post straight to a profile. It needs a Hub project with TikTok enabled.
+- **`managed`**: people sign in with TikTok through Corsair Hub, which holds the TikTok app. It covers every operation here. It needs a Hub project with TikTok enabled.
 - **`oauth_2`**: the same sign-in with your own TikTok app, through Hub. Set the app's redirect URI to `https://auth.corsair.dev/oauth/callback`.
 - **`api_key`** (the default): a user access token from your own TikTok app. It lasts 2 hours.
 
 To send a video, pass it as `video` to `videos.upload` or `videos.post`: a public URL, or the file itself, up to 100 MB. The plugin uploads the bytes, so the URL can be on any domain. With `source_info` and `PULL_FROM_URL`, TikTok downloads the file itself and only accepts a URL prefix verified for the app. Photos always work that way.
 
-`videos.upload` puts a draft in the user's TikTok inbox, and they edit and post it in TikTok. `videos.post` publishes to their profile, but posts from an app TikTok has not audited stay private (`SELF_ONLY`).
+`videos.upload` puts a draft in the user's TikTok inbox, and they edit and post it in TikTok. `videos.post` publishes to their profile, but an app TikTok has not audited, Corsair's included, can only post privately (`SELF_ONLY`), for up to 5 users a day, to accounts set to private. Read `creatorInfo.get` first and let the user pick `privacy_level` from the options it returns. TikTok requires that choice and the user's consent before every direct post.
 
 Signed webhooks cover deauthorization and each post's outcome. They work with `processWebhook` (self-hosted). Hub does not deliver TikTok events yet. Deliveries are signed with your TikTok app's client secret. The plugin checks them against the first of: the `webhookSecret` option (default tenant only), the account's stored `webhook_signature`, and with `oauth_2` the integration's client secret. With `api_key`, set one of the first two, or every delivery is refused with 401. When the client secret changes, update or remove the first two as well, since an old value there wins.
 

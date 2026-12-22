@@ -1,11 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import type { TikTokVideoFile } from './endpoints/video-upload';
-import {
-	readVideo,
-	refuseDirectPost,
-	sendVideo,
-	uploadSource,
-} from './endpoints/video-upload';
+import { readVideo, sendVideo, uploadSource } from './endpoints/video-upload';
 import { tiktok } from './index';
 
 const UPLOAD_URL =
@@ -191,30 +186,5 @@ describe('the file type', () => {
 		]) {
 			await expect(readVideo(input)).rejects.toThrow('MP4, MOV and WebM');
 		}
-	});
-});
-
-describe('direct posting on a Corsair sign-in', () => {
-	const ctx = (authType: 'managed' | 'oauth_2') => ({ options: { authType } });
-
-	it('points to a draft instead of asking for a new sign-in', () => {
-		for (const [id, input] of [
-			['videos.post', {}],
-			['creatorInfo.get', {}],
-			['photos.post', { post_mode: 'DIRECT_POST' }],
-		] as const) {
-			expect(() => refuseDirectPost(ctx('managed'), id, input)).toThrow(
-				'videos.upload',
-			);
-			expect(() => refuseDirectPost(ctx('oauth_2'), id, input)).not.toThrow();
-		}
-		expect(() =>
-			refuseDirectPost(ctx('managed'), 'photos.post', {
-				post_mode: 'MEDIA_UPLOAD',
-			}),
-		).not.toThrow();
-		expect(() =>
-			refuseDirectPost(ctx('managed'), 'videos.upload', {}),
-		).not.toThrow();
 	});
 });
