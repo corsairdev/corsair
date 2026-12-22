@@ -7,12 +7,10 @@ import { routes } from './endpoints/routes';
 function errorCode(text: string, credential: string) {
 	try {
 		const data: {
+			// The error code comes from unvalidated JSON and must be checked before display.
 			code?: unknown;
-			id?: unknown;
-			status?: unknown;
+			// The provider error type is used only after scalar validation.
 			type?: unknown;
-			name?: unknown;
-			error?: { code?: unknown };
 		} = JSON.parse(text);
 		const code = data.code ?? data.type;
 		if (typeof code !== 'string' && typeof code !== 'number') return '';
@@ -72,8 +70,10 @@ const credentialPaths: Partial<Record<keyof typeof routes, string[]>> = {
 		'subscription.payment_failure.stripe_sdk.client_secret_key',
 	],
 };
+// Remove credentials before parsing the different response shapes with the selected schema.
 function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
 	function omit(
+		// A response path can traverse an array, an object or a scalar.
 		node: unknown,
 		parts: string[],
 		index: number,
@@ -103,6 +103,7 @@ export async function send(
 	id: keyof typeof routes,
 	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
 	args: Record<string, unknown>,
+	// The caller selects the response schema using the operation ID.
 ): Promise<unknown> {
 	const route = routes[id];
 	const { method, path } = route;
@@ -129,6 +130,8 @@ export async function send(
 			: fields.body;
 	if (
 		[
+			'services.create',
+			'servicePools.create',
 			'services.update',
 			'servicePools.update',
 			'services.setImage',
@@ -158,8 +161,10 @@ export async function send(
 					'Koyeb definition lookup failed (' +
 						current.status +
 						'). No changes sent.',
+					{ retryAfter: retryAfter(current) },
 				);
 			try {
+				// Check the provider response shape before using the deployment definition.
 				return JSON.parse(await read(current)) as unknown;
 			} catch {
 				throw new Error('Invalid live Koyeb definition. No changes sent.');

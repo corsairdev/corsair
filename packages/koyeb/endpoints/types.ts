@@ -23,6 +23,7 @@ function hasCollection(value: unknown, key: string) {
 			Array.isArray(Reflect.get(value, key)),
 	);
 }
+// A successful response may have different fields depending on the operation.
 function hasResult(value: unknown) {
 	return (
 		value === null ||
@@ -31,6 +32,264 @@ function hasResult(value: unknown) {
 		Object.keys(value).length > 0
 	);
 }
+// Unset options are returned as null by the deployment API.
+const serviceDefinition = z
+	.strictObject({
+		name: z.string().nullish(),
+		type: z
+			.enum(['INVALID', 'WEB', 'WORKER', 'DATABASE', 'SANDBOX', 'INFERENCE'])
+			.nullish(),
+		strategy: z
+			.strictObject({
+				type: z
+					.enum([
+						'DEPLOYMENT_STRATEGY_TYPE_INVALID',
+						'DEPLOYMENT_STRATEGY_TYPE_DEFAULT',
+						'DEPLOYMENT_STRATEGY_TYPE_CANARY',
+						'DEPLOYMENT_STRATEGY_TYPE_ROLLING',
+						'DEPLOYMENT_STRATEGY_TYPE_BLUE_GREEN',
+						'DEPLOYMENT_STRATEGY_TYPE_IMMEDIATE',
+					])
+					.nullish(),
+			})
+			.nullish(),
+		routes: z
+			.array(
+				z.strictObject({
+					port: z.number().int().nullish(),
+					path: z.string().nullish(),
+					security_policies: z
+						.strictObject({
+							basic_auths: z.json().nullish(),
+							api_keys: z.json().nullish(),
+						})
+						.nullish(),
+				}),
+			)
+			.nullish(),
+		ports: z
+			.array(
+				z.strictObject({
+					port: z.number().int().nullish(),
+					protocol: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		proxy_ports: z
+			.array(
+				z.strictObject({
+					port: z.number().int().nullish(),
+					protocol: z.enum(['tcp']).nullish(),
+				}),
+			)
+			.nullish(),
+		env: z
+			.array(
+				z.strictObject({
+					scopes: z.array(z.string()).nullish(),
+					key: z.string().nullish(),
+					value: z.string().nullish(),
+					secret: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		regions: z.array(z.string()).nullish(),
+		scalings: z
+			.array(
+				z.strictObject({
+					scopes: z.array(z.string()).nullish(),
+					min: z.number().int().nullish(),
+					max: z.number().int().nullish(),
+					targets: z.array(z.json()).nullish(),
+				}),
+			)
+			.nullish(),
+		instance_types: z
+			.array(
+				z.strictObject({
+					scopes: z.array(z.string()).nullish(),
+					type: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		health_checks: z
+			.array(
+				z.strictObject({
+					grace_period: z.number().int().nullish(),
+					interval: z.number().int().nullish(),
+					restart_limit: z
+						.union([z.number().int(), z.string().regex(/^\d+$/)])
+						.nullish(),
+					timeout: z.number().int().nullish(),
+					tcp: z.strictObject({ port: z.number().int().nullish() }).nullish(),
+					http: z
+						.strictObject({
+							port: z.number().int().nullish(),
+							path: z.string().nullish(),
+							method: z.string().nullish(),
+							headers: z.json().nullish(),
+						})
+						.nullish(),
+					grpc: z
+						.strictObject({
+							port: z.number().int().nullish(),
+							service: z.string().nullish(),
+						})
+						.nullish(),
+				}),
+			)
+			.nullish(),
+		volumes: z
+			.array(
+				z.strictObject({
+					id: z.union([z.string(), z.number().int()]).nullish(),
+					path: z.string().nullish(),
+					replica_index: z.number().int().nullish(),
+					scopes: z.array(z.string()).nullish(),
+				}),
+			)
+			.nullish(),
+		config_files: z
+			.array(
+				z.strictObject({
+					path: z.string().nullish(),
+					permissions: z.string().nullish(),
+					content: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		skip_cache: z.boolean().nullish(),
+		mesh: z
+			.enum([
+				'DEPLOYMENT_MESH_AUTO',
+				'DEPLOYMENT_MESH_ENABLED',
+				'DEPLOYMENT_MESH_DISABLED',
+			])
+			.nullish(),
+		network_policy: z
+			.strictObject({
+				egress: z
+					.strictObject({
+						mode: z
+							.enum([
+								'EGRESS_POLICY_MODE_DEFAULT',
+								'EGRESS_POLICY_MODE_DENY_ALL',
+							])
+							.nullish(),
+						allow_list: z.array(z.json()).nullish(),
+					})
+					.nullish(),
+				mesh: z
+					.strictObject({
+						scope: z
+							.enum([
+								'MESH_SCOPE_UNSPECIFIED',
+								'MESH_SCOPE_ORGANIZATION',
+								'MESH_SCOPE_WORKSPACE',
+								'MESH_SCOPE_APP',
+								'MESH_SCOPE_CUSTOM',
+							])
+							.nullish(),
+						name: z.string().nullish(),
+					})
+					.nullish(),
+			})
+			.nullish(),
+		kill_timeout_secs: z.number().int().nullish(),
+		container_runtime: z.string().nullish(),
+		image_volumes: z
+			.array(
+				z.strictObject({
+					image: z.string().nullish(),
+					path: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		docker: z
+			.strictObject({
+				image: z.string().nullish(),
+				command: z.string().nullish(),
+				args: z.array(z.string()).nullish(),
+				image_registry_secret: z.string().nullish(),
+				entrypoint: z.array(z.string()).nullish(),
+				privileged: z.boolean().nullish(),
+			})
+			.nullish(),
+		git: z
+			.strictObject({
+				repository: z.string().nullish(),
+				branch: z.string().nullish(),
+				tag: z.string().nullish(),
+				sha: z.string().nullish(),
+				build_command: z.string().nullish(),
+				run_command: z.string().nullish(),
+				no_deploy_on_push: z.boolean().nullish(),
+				workdir: z.string().nullish(),
+				buildpack: z
+					.strictObject({
+						build_command: z.string().nullish(),
+						run_command: z.string().nullish(),
+						privileged: z.boolean().nullish(),
+					})
+					.nullish(),
+				docker: z
+					.strictObject({
+						dockerfile: z.string().nullish(),
+						entrypoint: z.array(z.string()).nullish(),
+						command: z.string().nullish(),
+						args: z.array(z.string()).nullish(),
+						target: z.string().nullish(),
+						privileged: z.boolean().nullish(),
+					})
+					.nullish(),
+				credential_source: z.string().nullish(),
+				skip_submodules: z.boolean().nullish(),
+			})
+			.nullish(),
+		database: z
+			.strictObject({
+				neon_postgres: z
+					.strictObject({
+						pg_version: z.number().int().nullish(),
+						region: z.string().nullish(),
+						instance_type: z.string().nullish(),
+						roles: z.array(z.json()).nullish(),
+						databases: z.array(z.json()).nullish(),
+					})
+					.nullish(),
+			})
+			.nullish(),
+		archive: z
+			.strictObject({
+				id: z.union([z.string(), z.number().int()]).nullish(),
+				buildpack: z
+					.strictObject({
+						build_command: z.string().nullish(),
+						run_command: z.string().nullish(),
+						privileged: z.boolean().nullish(),
+					})
+					.nullish(),
+				docker: z
+					.strictObject({
+						dockerfile: z.string().nullish(),
+						entrypoint: z.array(z.string()).nullish(),
+						command: z.string().nullish(),
+						args: z.array(z.string()).nullish(),
+						target: z.string().nullish(),
+						privileged: z.boolean().nullish(),
+					})
+					.nullish(),
+			})
+			.nullish(),
+		model: z
+			.strictObject({
+				model: z.string().nullish(),
+				version: z.string().nullish(),
+				flavor: z.string().nullish(),
+			})
+			.nullish(),
+	})
+	.nullish();
 export const koyebEndpointInputSchemas = {
 	'account.listActivities': z.strictObject({
 		limit: z.union([z.number().int(), z.string()]).optional(),
@@ -496,272 +755,7 @@ export const koyebEndpointInputSchemas = {
 		body: z.strictObject({
 			name: z.string().optional(),
 			size: z.number().int().optional(),
-			definition: z
-				.strictObject({
-					name: z.string().optional(),
-					type: z
-						.enum([
-							'INVALID',
-							'WEB',
-							'WORKER',
-							'DATABASE',
-							'SANDBOX',
-							'INFERENCE',
-						])
-						.optional(),
-					strategy: z
-						.strictObject({
-							type: z
-								.enum([
-									'DEPLOYMENT_STRATEGY_TYPE_INVALID',
-									'DEPLOYMENT_STRATEGY_TYPE_DEFAULT',
-									'DEPLOYMENT_STRATEGY_TYPE_CANARY',
-									'DEPLOYMENT_STRATEGY_TYPE_ROLLING',
-									'DEPLOYMENT_STRATEGY_TYPE_BLUE_GREEN',
-									'DEPLOYMENT_STRATEGY_TYPE_IMMEDIATE',
-								])
-								.optional(),
-						})
-						.optional(),
-					routes: z
-						.array(
-							z.strictObject({
-								port: z.number().int().optional(),
-								path: z.string().optional(),
-								security_policies: z
-									.strictObject({
-										basic_auths: z.json().optional(),
-										api_keys: z.json().optional(),
-									})
-									.optional(),
-							}),
-						)
-						.optional(),
-					ports: z
-						.array(
-							z.strictObject({
-								port: z.number().int().optional(),
-								protocol: z.string().optional(),
-							}),
-						)
-						.optional(),
-					proxy_ports: z
-						.array(
-							z.strictObject({
-								port: z.number().int().optional(),
-								protocol: z.enum(['tcp']).optional(),
-							}),
-						)
-						.optional(),
-					env: z
-						.array(
-							z.strictObject({
-								scopes: z.array(z.string()).optional(),
-								key: z.string().optional(),
-								value: z.string().optional(),
-								secret: z.string().optional(),
-							}),
-						)
-						.optional(),
-					regions: z.array(z.string()).optional(),
-					scalings: z
-						.array(
-							z.strictObject({
-								scopes: z.array(z.string()).optional(),
-								min: z.number().int().optional(),
-								max: z.number().int().optional(),
-								targets: z.array(z.json()).optional(),
-							}),
-						)
-						.optional(),
-					instance_types: z
-						.array(
-							z.strictObject({
-								scopes: z.array(z.string()).optional(),
-								type: z.string().optional(),
-							}),
-						)
-						.optional(),
-					health_checks: z
-						.array(
-							z.strictObject({
-								grace_period: z.number().int().optional(),
-								interval: z.number().int().optional(),
-								restart_limit: z
-									.union([z.number().int(), z.string().regex(/^\d+$/)])
-									.optional(),
-								timeout: z.number().int().optional(),
-								tcp: z
-									.strictObject({ port: z.number().int().optional() })
-									.optional(),
-								http: z
-									.strictObject({
-										port: z.number().int().optional(),
-										path: z.string().optional(),
-										method: z.string().optional(),
-										headers: z.json().optional(),
-									})
-									.optional(),
-								grpc: z
-									.strictObject({
-										port: z.number().int().optional(),
-										service: z.string().optional(),
-									})
-									.optional(),
-							}),
-						)
-						.optional(),
-					volumes: z
-						.array(
-							z.strictObject({
-								id: z.union([z.string(), z.number().int()]).optional(),
-								path: z.string().optional(),
-								replica_index: z.number().int().optional(),
-								scopes: z.array(z.string()).optional(),
-							}),
-						)
-						.optional(),
-					config_files: z
-						.array(
-							z.strictObject({
-								path: z.string().optional(),
-								permissions: z.string().optional(),
-								content: z.string().optional(),
-							}),
-						)
-						.optional(),
-					skip_cache: z.boolean().optional(),
-					mesh: z
-						.enum([
-							'DEPLOYMENT_MESH_AUTO',
-							'DEPLOYMENT_MESH_ENABLED',
-							'DEPLOYMENT_MESH_DISABLED',
-						])
-						.optional(),
-					network_policy: z
-						.strictObject({
-							egress: z
-								.strictObject({
-									mode: z
-										.enum([
-											'EGRESS_POLICY_MODE_DEFAULT',
-											'EGRESS_POLICY_MODE_DENY_ALL',
-										])
-										.optional(),
-									allow_list: z.array(z.json()).optional(),
-								})
-								.optional(),
-							mesh: z
-								.strictObject({
-									scope: z
-										.enum([
-											'MESH_SCOPE_UNSPECIFIED',
-											'MESH_SCOPE_ORGANIZATION',
-											'MESH_SCOPE_WORKSPACE',
-											'MESH_SCOPE_APP',
-											'MESH_SCOPE_CUSTOM',
-										])
-										.optional(),
-									name: z.string().optional(),
-								})
-								.optional(),
-						})
-						.optional(),
-					kill_timeout_secs: z.number().int().optional(),
-					container_runtime: z.string().optional(),
-					image_volumes: z
-						.array(
-							z.strictObject({
-								image: z.string().optional(),
-								path: z.string().optional(),
-							}),
-						)
-						.optional(),
-					docker: z
-						.strictObject({
-							image: z.string().optional(),
-							command: z.string().optional(),
-							args: z.array(z.string()).optional(),
-							image_registry_secret: z.string().optional(),
-							entrypoint: z.array(z.string()).optional(),
-							privileged: z.boolean().optional(),
-						})
-						.optional(),
-					git: z
-						.strictObject({
-							repository: z.string().optional(),
-							branch: z.string().optional(),
-							tag: z.string().optional(),
-							sha: z.string().optional(),
-							build_command: z.string().optional(),
-							run_command: z.string().optional(),
-							no_deploy_on_push: z.boolean().optional(),
-							workdir: z.string().optional(),
-							buildpack: z
-								.strictObject({
-									build_command: z.string().optional(),
-									run_command: z.string().optional(),
-									privileged: z.boolean().optional(),
-								})
-								.optional(),
-							docker: z
-								.strictObject({
-									dockerfile: z.string().optional(),
-									entrypoint: z.array(z.string()).optional(),
-									command: z.string().optional(),
-									args: z.array(z.string()).optional(),
-									target: z.string().optional(),
-									privileged: z.boolean().optional(),
-								})
-								.optional(),
-							credential_source: z.string().optional(),
-							skip_submodules: z.boolean().optional(),
-						})
-						.optional(),
-					database: z
-						.strictObject({
-							neon_postgres: z
-								.strictObject({
-									pg_version: z.number().int().optional(),
-									region: z.string().optional(),
-									instance_type: z.string().optional(),
-									roles: z.array(z.json()).optional(),
-									databases: z.array(z.json()).optional(),
-								})
-								.optional(),
-						})
-						.optional(),
-					archive: z
-						.strictObject({
-							id: z.union([z.string(), z.number().int()]).optional(),
-							buildpack: z
-								.strictObject({
-									build_command: z.string().optional(),
-									run_command: z.string().optional(),
-									privileged: z.boolean().optional(),
-								})
-								.optional(),
-							docker: z
-								.strictObject({
-									dockerfile: z.string().optional(),
-									entrypoint: z.array(z.string()).optional(),
-									command: z.string().optional(),
-									args: z.array(z.string()).optional(),
-									target: z.string().optional(),
-									privileged: z.boolean().optional(),
-								})
-								.optional(),
-						})
-						.optional(),
-					model: z
-						.strictObject({
-							model: z.string().optional(),
-							version: z.string().optional(),
-							flavor: z.string().optional(),
-						})
-						.optional(),
-				})
-				.optional(),
+			definition: serviceDefinition,
 		}),
 	}),
 	'servicePools.get': z.strictObject({ id: pathId }),
@@ -770,272 +764,7 @@ export const koyebEndpointInputSchemas = {
 		id: pathId,
 		body: z.strictObject({
 			size: z.number().int().optional(),
-			definition: z
-				.strictObject({
-					name: z.string().optional(),
-					type: z
-						.enum([
-							'INVALID',
-							'WEB',
-							'WORKER',
-							'DATABASE',
-							'SANDBOX',
-							'INFERENCE',
-						])
-						.optional(),
-					strategy: z
-						.strictObject({
-							type: z
-								.enum([
-									'DEPLOYMENT_STRATEGY_TYPE_INVALID',
-									'DEPLOYMENT_STRATEGY_TYPE_DEFAULT',
-									'DEPLOYMENT_STRATEGY_TYPE_CANARY',
-									'DEPLOYMENT_STRATEGY_TYPE_ROLLING',
-									'DEPLOYMENT_STRATEGY_TYPE_BLUE_GREEN',
-									'DEPLOYMENT_STRATEGY_TYPE_IMMEDIATE',
-								])
-								.optional(),
-						})
-						.optional(),
-					routes: z
-						.array(
-							z.strictObject({
-								port: z.number().int().optional(),
-								path: z.string().optional(),
-								security_policies: z
-									.strictObject({
-										basic_auths: z.json().optional(),
-										api_keys: z.json().optional(),
-									})
-									.optional(),
-							}),
-						)
-						.optional(),
-					ports: z
-						.array(
-							z.strictObject({
-								port: z.number().int().optional(),
-								protocol: z.string().optional(),
-							}),
-						)
-						.optional(),
-					proxy_ports: z
-						.array(
-							z.strictObject({
-								port: z.number().int().optional(),
-								protocol: z.enum(['tcp']).optional(),
-							}),
-						)
-						.optional(),
-					env: z
-						.array(
-							z.strictObject({
-								scopes: z.array(z.string()).optional(),
-								key: z.string().optional(),
-								value: z.string().optional(),
-								secret: z.string().optional(),
-							}),
-						)
-						.optional(),
-					regions: z.array(z.string()).optional(),
-					scalings: z
-						.array(
-							z.strictObject({
-								scopes: z.array(z.string()).optional(),
-								min: z.number().int().optional(),
-								max: z.number().int().optional(),
-								targets: z.array(z.json()).optional(),
-							}),
-						)
-						.optional(),
-					instance_types: z
-						.array(
-							z.strictObject({
-								scopes: z.array(z.string()).optional(),
-								type: z.string().optional(),
-							}),
-						)
-						.optional(),
-					health_checks: z
-						.array(
-							z.strictObject({
-								grace_period: z.number().int().optional(),
-								interval: z.number().int().optional(),
-								restart_limit: z
-									.union([z.number().int(), z.string().regex(/^\d+$/)])
-									.optional(),
-								timeout: z.number().int().optional(),
-								tcp: z
-									.strictObject({ port: z.number().int().optional() })
-									.optional(),
-								http: z
-									.strictObject({
-										port: z.number().int().optional(),
-										path: z.string().optional(),
-										method: z.string().optional(),
-										headers: z.json().optional(),
-									})
-									.optional(),
-								grpc: z
-									.strictObject({
-										port: z.number().int().optional(),
-										service: z.string().optional(),
-									})
-									.optional(),
-							}),
-						)
-						.optional(),
-					volumes: z
-						.array(
-							z.strictObject({
-								id: z.union([z.string(), z.number().int()]).optional(),
-								path: z.string().optional(),
-								replica_index: z.number().int().optional(),
-								scopes: z.array(z.string()).optional(),
-							}),
-						)
-						.optional(),
-					config_files: z
-						.array(
-							z.strictObject({
-								path: z.string().optional(),
-								permissions: z.string().optional(),
-								content: z.string().optional(),
-							}),
-						)
-						.optional(),
-					skip_cache: z.boolean().optional(),
-					mesh: z
-						.enum([
-							'DEPLOYMENT_MESH_AUTO',
-							'DEPLOYMENT_MESH_ENABLED',
-							'DEPLOYMENT_MESH_DISABLED',
-						])
-						.optional(),
-					network_policy: z
-						.strictObject({
-							egress: z
-								.strictObject({
-									mode: z
-										.enum([
-											'EGRESS_POLICY_MODE_DEFAULT',
-											'EGRESS_POLICY_MODE_DENY_ALL',
-										])
-										.optional(),
-									allow_list: z.array(z.json()).optional(),
-								})
-								.optional(),
-							mesh: z
-								.strictObject({
-									scope: z
-										.enum([
-											'MESH_SCOPE_UNSPECIFIED',
-											'MESH_SCOPE_ORGANIZATION',
-											'MESH_SCOPE_WORKSPACE',
-											'MESH_SCOPE_APP',
-											'MESH_SCOPE_CUSTOM',
-										])
-										.optional(),
-									name: z.string().optional(),
-								})
-								.optional(),
-						})
-						.optional(),
-					kill_timeout_secs: z.number().int().optional(),
-					container_runtime: z.string().optional(),
-					image_volumes: z
-						.array(
-							z.strictObject({
-								image: z.string().optional(),
-								path: z.string().optional(),
-							}),
-						)
-						.optional(),
-					docker: z
-						.strictObject({
-							image: z.string().optional(),
-							command: z.string().optional(),
-							args: z.array(z.string()).optional(),
-							image_registry_secret: z.string().optional(),
-							entrypoint: z.array(z.string()).optional(),
-							privileged: z.boolean().optional(),
-						})
-						.optional(),
-					git: z
-						.strictObject({
-							repository: z.string().optional(),
-							branch: z.string().optional(),
-							tag: z.string().optional(),
-							sha: z.string().optional(),
-							build_command: z.string().optional(),
-							run_command: z.string().optional(),
-							no_deploy_on_push: z.boolean().optional(),
-							workdir: z.string().optional(),
-							buildpack: z
-								.strictObject({
-									build_command: z.string().optional(),
-									run_command: z.string().optional(),
-									privileged: z.boolean().optional(),
-								})
-								.optional(),
-							docker: z
-								.strictObject({
-									dockerfile: z.string().optional(),
-									entrypoint: z.array(z.string()).optional(),
-									command: z.string().optional(),
-									args: z.array(z.string()).optional(),
-									target: z.string().optional(),
-									privileged: z.boolean().optional(),
-								})
-								.optional(),
-							credential_source: z.string().optional(),
-							skip_submodules: z.boolean().optional(),
-						})
-						.optional(),
-					database: z
-						.strictObject({
-							neon_postgres: z
-								.strictObject({
-									pg_version: z.number().int().optional(),
-									region: z.string().optional(),
-									instance_type: z.string().optional(),
-									roles: z.array(z.json()).optional(),
-									databases: z.array(z.json()).optional(),
-								})
-								.optional(),
-						})
-						.optional(),
-					archive: z
-						.strictObject({
-							id: z.union([z.string(), z.number().int()]).optional(),
-							buildpack: z
-								.strictObject({
-									build_command: z.string().optional(),
-									run_command: z.string().optional(),
-									privileged: z.boolean().optional(),
-								})
-								.optional(),
-							docker: z
-								.strictObject({
-									dockerfile: z.string().optional(),
-									entrypoint: z.array(z.string()).optional(),
-									command: z.string().optional(),
-									args: z.array(z.string()).optional(),
-									target: z.string().optional(),
-									privileged: z.boolean().optional(),
-								})
-								.optional(),
-						})
-						.optional(),
-					model: z
-						.strictObject({
-							model: z.string().optional(),
-							version: z.string().optional(),
-							flavor: z.string().optional(),
-						})
-						.optional(),
-				})
-				.optional(),
+			definition: serviceDefinition,
 		}),
 		update_mask: z.string().optional(),
 	}),
@@ -1084,272 +813,7 @@ export const koyebEndpointInputSchemas = {
 	'services.create': z.strictObject({
 		body: z.strictObject({
 			app_id: z.union([z.string(), z.number().int()]).optional(),
-			definition: z
-				.strictObject({
-					name: z.string().optional(),
-					type: z
-						.enum([
-							'INVALID',
-							'WEB',
-							'WORKER',
-							'DATABASE',
-							'SANDBOX',
-							'INFERENCE',
-						])
-						.optional(),
-					strategy: z
-						.strictObject({
-							type: z
-								.enum([
-									'DEPLOYMENT_STRATEGY_TYPE_INVALID',
-									'DEPLOYMENT_STRATEGY_TYPE_DEFAULT',
-									'DEPLOYMENT_STRATEGY_TYPE_CANARY',
-									'DEPLOYMENT_STRATEGY_TYPE_ROLLING',
-									'DEPLOYMENT_STRATEGY_TYPE_BLUE_GREEN',
-									'DEPLOYMENT_STRATEGY_TYPE_IMMEDIATE',
-								])
-								.optional(),
-						})
-						.optional(),
-					routes: z
-						.array(
-							z.strictObject({
-								port: z.number().int().optional(),
-								path: z.string().optional(),
-								security_policies: z
-									.strictObject({
-										basic_auths: z.json().optional(),
-										api_keys: z.json().optional(),
-									})
-									.optional(),
-							}),
-						)
-						.optional(),
-					ports: z
-						.array(
-							z.strictObject({
-								port: z.number().int().optional(),
-								protocol: z.string().optional(),
-							}),
-						)
-						.optional(),
-					proxy_ports: z
-						.array(
-							z.strictObject({
-								port: z.number().int().optional(),
-								protocol: z.enum(['tcp']).optional(),
-							}),
-						)
-						.optional(),
-					env: z
-						.array(
-							z.strictObject({
-								scopes: z.array(z.string()).optional(),
-								key: z.string().optional(),
-								value: z.string().optional(),
-								secret: z.string().optional(),
-							}),
-						)
-						.optional(),
-					regions: z.array(z.string()).optional(),
-					scalings: z
-						.array(
-							z.strictObject({
-								scopes: z.array(z.string()).optional(),
-								min: z.number().int().optional(),
-								max: z.number().int().optional(),
-								targets: z.array(z.json()).optional(),
-							}),
-						)
-						.optional(),
-					instance_types: z
-						.array(
-							z.strictObject({
-								scopes: z.array(z.string()).optional(),
-								type: z.string().optional(),
-							}),
-						)
-						.optional(),
-					health_checks: z
-						.array(
-							z.strictObject({
-								grace_period: z.number().int().optional(),
-								interval: z.number().int().optional(),
-								restart_limit: z
-									.union([z.number().int(), z.string().regex(/^\d+$/)])
-									.optional(),
-								timeout: z.number().int().optional(),
-								tcp: z
-									.strictObject({ port: z.number().int().optional() })
-									.optional(),
-								http: z
-									.strictObject({
-										port: z.number().int().optional(),
-										path: z.string().optional(),
-										method: z.string().optional(),
-										headers: z.json().optional(),
-									})
-									.optional(),
-								grpc: z
-									.strictObject({
-										port: z.number().int().optional(),
-										service: z.string().optional(),
-									})
-									.optional(),
-							}),
-						)
-						.optional(),
-					volumes: z
-						.array(
-							z.strictObject({
-								id: z.union([z.string(), z.number().int()]).optional(),
-								path: z.string().optional(),
-								replica_index: z.number().int().optional(),
-								scopes: z.array(z.string()).optional(),
-							}),
-						)
-						.optional(),
-					config_files: z
-						.array(
-							z.strictObject({
-								path: z.string().optional(),
-								permissions: z.string().optional(),
-								content: z.string().optional(),
-							}),
-						)
-						.optional(),
-					skip_cache: z.boolean().optional(),
-					mesh: z
-						.enum([
-							'DEPLOYMENT_MESH_AUTO',
-							'DEPLOYMENT_MESH_ENABLED',
-							'DEPLOYMENT_MESH_DISABLED',
-						])
-						.optional(),
-					network_policy: z
-						.strictObject({
-							egress: z
-								.strictObject({
-									mode: z
-										.enum([
-											'EGRESS_POLICY_MODE_DEFAULT',
-											'EGRESS_POLICY_MODE_DENY_ALL',
-										])
-										.optional(),
-									allow_list: z.array(z.json()).optional(),
-								})
-								.optional(),
-							mesh: z
-								.strictObject({
-									scope: z
-										.enum([
-											'MESH_SCOPE_UNSPECIFIED',
-											'MESH_SCOPE_ORGANIZATION',
-											'MESH_SCOPE_WORKSPACE',
-											'MESH_SCOPE_APP',
-											'MESH_SCOPE_CUSTOM',
-										])
-										.optional(),
-									name: z.string().optional(),
-								})
-								.optional(),
-						})
-						.optional(),
-					kill_timeout_secs: z.number().int().optional(),
-					container_runtime: z.string().optional(),
-					image_volumes: z
-						.array(
-							z.strictObject({
-								image: z.string().optional(),
-								path: z.string().optional(),
-							}),
-						)
-						.optional(),
-					docker: z
-						.strictObject({
-							image: z.string().optional(),
-							command: z.string().optional(),
-							args: z.array(z.string()).optional(),
-							image_registry_secret: z.string().optional(),
-							entrypoint: z.array(z.string()).optional(),
-							privileged: z.boolean().optional(),
-						})
-						.optional(),
-					git: z
-						.strictObject({
-							repository: z.string().optional(),
-							branch: z.string().optional(),
-							tag: z.string().optional(),
-							sha: z.string().optional(),
-							build_command: z.string().optional(),
-							run_command: z.string().optional(),
-							no_deploy_on_push: z.boolean().optional(),
-							workdir: z.string().optional(),
-							buildpack: z
-								.strictObject({
-									build_command: z.string().optional(),
-									run_command: z.string().optional(),
-									privileged: z.boolean().optional(),
-								})
-								.optional(),
-							docker: z
-								.strictObject({
-									dockerfile: z.string().optional(),
-									entrypoint: z.array(z.string()).optional(),
-									command: z.string().optional(),
-									args: z.array(z.string()).optional(),
-									target: z.string().optional(),
-									privileged: z.boolean().optional(),
-								})
-								.optional(),
-							credential_source: z.string().optional(),
-							skip_submodules: z.boolean().optional(),
-						})
-						.optional(),
-					database: z
-						.strictObject({
-							neon_postgres: z
-								.strictObject({
-									pg_version: z.number().int().optional(),
-									region: z.string().optional(),
-									instance_type: z.string().optional(),
-									roles: z.array(z.json()).optional(),
-									databases: z.array(z.json()).optional(),
-								})
-								.optional(),
-						})
-						.optional(),
-					archive: z
-						.strictObject({
-							id: z.union([z.string(), z.number().int()]).optional(),
-							buildpack: z
-								.strictObject({
-									build_command: z.string().optional(),
-									run_command: z.string().optional(),
-									privileged: z.boolean().optional(),
-								})
-								.optional(),
-							docker: z
-								.strictObject({
-									dockerfile: z.string().optional(),
-									entrypoint: z.array(z.string()).optional(),
-									command: z.string().optional(),
-									args: z.array(z.string()).optional(),
-									target: z.string().optional(),
-									privileged: z.boolean().optional(),
-								})
-								.optional(),
-						})
-						.optional(),
-					model: z
-						.strictObject({
-							model: z.string().optional(),
-							version: z.string().optional(),
-							flavor: z.string().optional(),
-						})
-						.optional(),
-				})
-				.optional(),
+			definition: serviceDefinition,
 			life_cycle: z
 				.strictObject({
 					delete_after_sleep: z.number().int().optional(),
@@ -1368,272 +832,7 @@ export const koyebEndpointInputSchemas = {
 	'services.update': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
-			definition: z
-				.strictObject({
-					name: z.string().optional(),
-					type: z
-						.enum([
-							'INVALID',
-							'WEB',
-							'WORKER',
-							'DATABASE',
-							'SANDBOX',
-							'INFERENCE',
-						])
-						.optional(),
-					strategy: z
-						.strictObject({
-							type: z
-								.enum([
-									'DEPLOYMENT_STRATEGY_TYPE_INVALID',
-									'DEPLOYMENT_STRATEGY_TYPE_DEFAULT',
-									'DEPLOYMENT_STRATEGY_TYPE_CANARY',
-									'DEPLOYMENT_STRATEGY_TYPE_ROLLING',
-									'DEPLOYMENT_STRATEGY_TYPE_BLUE_GREEN',
-									'DEPLOYMENT_STRATEGY_TYPE_IMMEDIATE',
-								])
-								.optional(),
-						})
-						.optional(),
-					routes: z
-						.array(
-							z.strictObject({
-								port: z.number().int().optional(),
-								path: z.string().optional(),
-								security_policies: z
-									.strictObject({
-										basic_auths: z.json().optional(),
-										api_keys: z.json().optional(),
-									})
-									.optional(),
-							}),
-						)
-						.optional(),
-					ports: z
-						.array(
-							z.strictObject({
-								port: z.number().int().optional(),
-								protocol: z.string().optional(),
-							}),
-						)
-						.optional(),
-					proxy_ports: z
-						.array(
-							z.strictObject({
-								port: z.number().int().optional(),
-								protocol: z.enum(['tcp']).optional(),
-							}),
-						)
-						.optional(),
-					env: z
-						.array(
-							z.strictObject({
-								scopes: z.array(z.string()).optional(),
-								key: z.string().optional(),
-								value: z.string().optional(),
-								secret: z.string().optional(),
-							}),
-						)
-						.optional(),
-					regions: z.array(z.string()).optional(),
-					scalings: z
-						.array(
-							z.strictObject({
-								scopes: z.array(z.string()).optional(),
-								min: z.number().int().optional(),
-								max: z.number().int().optional(),
-								targets: z.array(z.json()).optional(),
-							}),
-						)
-						.optional(),
-					instance_types: z
-						.array(
-							z.strictObject({
-								scopes: z.array(z.string()).optional(),
-								type: z.string().optional(),
-							}),
-						)
-						.optional(),
-					health_checks: z
-						.array(
-							z.strictObject({
-								grace_period: z.number().int().optional(),
-								interval: z.number().int().optional(),
-								restart_limit: z
-									.union([z.number().int(), z.string().regex(/^\d+$/)])
-									.optional(),
-								timeout: z.number().int().optional(),
-								tcp: z
-									.strictObject({ port: z.number().int().optional() })
-									.optional(),
-								http: z
-									.strictObject({
-										port: z.number().int().optional(),
-										path: z.string().optional(),
-										method: z.string().optional(),
-										headers: z.json().optional(),
-									})
-									.optional(),
-								grpc: z
-									.strictObject({
-										port: z.number().int().optional(),
-										service: z.string().optional(),
-									})
-									.optional(),
-							}),
-						)
-						.optional(),
-					volumes: z
-						.array(
-							z.strictObject({
-								id: z.union([z.string(), z.number().int()]).optional(),
-								path: z.string().optional(),
-								replica_index: z.number().int().optional(),
-								scopes: z.array(z.string()).optional(),
-							}),
-						)
-						.optional(),
-					config_files: z
-						.array(
-							z.strictObject({
-								path: z.string().optional(),
-								permissions: z.string().optional(),
-								content: z.string().optional(),
-							}),
-						)
-						.optional(),
-					skip_cache: z.boolean().optional(),
-					mesh: z
-						.enum([
-							'DEPLOYMENT_MESH_AUTO',
-							'DEPLOYMENT_MESH_ENABLED',
-							'DEPLOYMENT_MESH_DISABLED',
-						])
-						.optional(),
-					network_policy: z
-						.strictObject({
-							egress: z
-								.strictObject({
-									mode: z
-										.enum([
-											'EGRESS_POLICY_MODE_DEFAULT',
-											'EGRESS_POLICY_MODE_DENY_ALL',
-										])
-										.optional(),
-									allow_list: z.array(z.json()).optional(),
-								})
-								.optional(),
-							mesh: z
-								.strictObject({
-									scope: z
-										.enum([
-											'MESH_SCOPE_UNSPECIFIED',
-											'MESH_SCOPE_ORGANIZATION',
-											'MESH_SCOPE_WORKSPACE',
-											'MESH_SCOPE_APP',
-											'MESH_SCOPE_CUSTOM',
-										])
-										.optional(),
-									name: z.string().optional(),
-								})
-								.optional(),
-						})
-						.optional(),
-					kill_timeout_secs: z.number().int().optional(),
-					container_runtime: z.string().optional(),
-					image_volumes: z
-						.array(
-							z.strictObject({
-								image: z.string().optional(),
-								path: z.string().optional(),
-							}),
-						)
-						.optional(),
-					docker: z
-						.strictObject({
-							image: z.string().optional(),
-							command: z.string().optional(),
-							args: z.array(z.string()).optional(),
-							image_registry_secret: z.string().optional(),
-							entrypoint: z.array(z.string()).optional(),
-							privileged: z.boolean().optional(),
-						})
-						.optional(),
-					git: z
-						.strictObject({
-							repository: z.string().optional(),
-							branch: z.string().optional(),
-							tag: z.string().optional(),
-							sha: z.string().optional(),
-							build_command: z.string().optional(),
-							run_command: z.string().optional(),
-							no_deploy_on_push: z.boolean().optional(),
-							workdir: z.string().optional(),
-							buildpack: z
-								.strictObject({
-									build_command: z.string().optional(),
-									run_command: z.string().optional(),
-									privileged: z.boolean().optional(),
-								})
-								.optional(),
-							docker: z
-								.strictObject({
-									dockerfile: z.string().optional(),
-									entrypoint: z.array(z.string()).optional(),
-									command: z.string().optional(),
-									args: z.array(z.string()).optional(),
-									target: z.string().optional(),
-									privileged: z.boolean().optional(),
-								})
-								.optional(),
-							credential_source: z.string().optional(),
-							skip_submodules: z.boolean().optional(),
-						})
-						.optional(),
-					database: z
-						.strictObject({
-							neon_postgres: z
-								.strictObject({
-									pg_version: z.number().int().optional(),
-									region: z.string().optional(),
-									instance_type: z.string().optional(),
-									roles: z.array(z.json()).optional(),
-									databases: z.array(z.json()).optional(),
-								})
-								.optional(),
-						})
-						.optional(),
-					archive: z
-						.strictObject({
-							id: z.union([z.string(), z.number().int()]).optional(),
-							buildpack: z
-								.strictObject({
-									build_command: z.string().optional(),
-									run_command: z.string().optional(),
-									privileged: z.boolean().optional(),
-								})
-								.optional(),
-							docker: z
-								.strictObject({
-									dockerfile: z.string().optional(),
-									entrypoint: z.array(z.string()).optional(),
-									command: z.string().optional(),
-									args: z.array(z.string()).optional(),
-									target: z.string().optional(),
-									privileged: z.boolean().optional(),
-								})
-								.optional(),
-						})
-						.optional(),
-					model: z
-						.strictObject({
-							model: z.string().optional(),
-							version: z.string().optional(),
-							flavor: z.string().optional(),
-						})
-						.optional(),
-				})
-				.optional(),
+			definition: serviceDefinition,
 			metadata: z
 				.strictObject({
 					trigger: z
@@ -2054,10 +1253,10 @@ export const koyebEndpointInputSchemas = {
 };
 const secretInfo = z.object({
 	id: pathId,
-	name: z.string().optional(),
-	type: z.string().optional(),
-	created_at: z.string().optional(),
-	updated_at: z.string().optional(),
+	name: z.string().nullish(),
+	type: z.string().nullish(),
+	created_at: z.string().nullish(),
+	updated_at: z.string().nullish(),
 });
 export const koyebEndpointOutputSchemas = {
 	'account.listActivities': z
@@ -3213,22 +2412,32 @@ export const koyebEndpointOutputSchemas = {
 			(value) => Array.isArray(value) || hasCollection(value, 'events'),
 			'Expected events collection',
 		),
-	'apps.list': z.looseObject({
-		apps: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					name: z.string().nullish(),
-					created_at: z.string().nullish(),
-					status: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		count: numeric.nullish(),
-		has_next: z.boolean().nullish(),
-	}),
+	'apps.list': z
+		.looseObject({
+			apps: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+						created_at: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			count: numeric.nullish(),
+			has_next: z.boolean().nullish(),
+		})
+		.refine(
+			(v) =>
+				Object.keys(v).length === 0 ||
+				Array.isArray(v.apps) ||
+				['count', 'limit', 'offset', 'has_next'].some((k) =>
+					Object.hasOwn(v, k),
+				),
+			'Expected a Koyeb app list',
+		),
 	'apps.create': z
 		.looseObject({
 			app: z
@@ -4404,20 +3613,22 @@ export const koyebEndpointOutputSchemas = {
 		})
 		.refine(hasResult, 'Missing response fields'),
 	'logs.query': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				msg: z.string().optional(),
-				created_at: z.string().optional(),
-				labels: z.record(z.string(), z.string()).optional(),
-			}),
-		),
+		data: z
+			.array(
+				z.looseObject({
+					msg: z.string().nullish(),
+					created_at: z.string().nullish(),
+					labels: z.record(z.string(), z.string()).nullish(),
+				}),
+			)
+			.nullable(),
 		pagination: z
 			.looseObject({
-				has_more: z.boolean().optional(),
-				next_start: z.string().optional(),
-				next_end: z.string().optional(),
+				has_more: z.boolean().nullish(),
+				next_start: z.string().nullish(),
+				next_end: z.string().nullish(),
 			})
-			.optional(),
+			.nullish(),
 	}),
 	'metrics.get': z.looseObject({
 		metrics: z.array(
@@ -4430,10 +3641,10 @@ export const koyebEndpointOutputSchemas = {
 		),
 	}),
 	'secrets.list': z.object({
-		secrets: z.array(secretInfo),
-		limit: numeric.optional(),
-		offset: numeric.optional(),
-		count: numeric.optional(),
+		secrets: z.array(secretInfo).nullable(),
+		limit: numeric.nullish(),
+		offset: numeric.nullish(),
+		count: numeric.nullish(),
 	}),
 	'secrets.create': z.object({ secret: secretInfo }),
 	'secrets.update': z.object({ secret: secretInfo }),

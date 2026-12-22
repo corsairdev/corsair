@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { send } from './client';
 import { endpointMeta, endpointSchemas } from './endpoints';
 import { routes } from './endpoints/routes';
 import { koyeb } from './index';
@@ -12,7 +13,9 @@ import { koyeb } from './index';
 type Id = keyof typeof endpointMeta;
 type Case = {
 	id: Id;
+	// Each route has its own fields, validated by the corresponding input schema.
 	args: Record<string, unknown>;
+	// Fixtures span multiple response shapes and are validated by operation ID.
 	response: unknown;
 	path: string;
 	method: string;
@@ -35,6 +38,7 @@ function call(id: Id, args: object): Promise<unknown> {
 	const [group, action] = id.split('.');
 	if (!group || !action || !Object.hasOwn(api, group))
 		throw new Error('Missing fixture group');
+	// The fixture chooses the group at runtime, so check it before looking up a method.
 	const resource: unknown = Reflect.get(api, group);
 	if (
 		!resource ||
@@ -42,6 +46,7 @@ function call(id: Id, args: object): Promise<unknown> {
 		!Object.hasOwn(resource, action)
 	)
 		throw new Error('Missing fixture operation');
+	// The method name comes from a fixture and must resolve to a callable.
 	const method: unknown = Reflect.get(resource, action);
 	if (typeof method !== 'function') throw new Error('Expected an endpoint');
 	return method(args);
@@ -51,6 +56,7 @@ const mock = jest
 	.mockRejectedValue(new Error('Offline'));
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => mock.mockRestore());
+// The session, build and release APIs return different unvalidated envelopes.
 function reply(data: unknown, status: number) {
 	return new Response(status === 204 ? null : JSON.stringify(data), { status });
 }
@@ -160,6 +166,7 @@ it.each([301, 401, 403, 429, 500])(
 		mock.mockResolvedValueOnce(
 			new Response(key, { status, headers: { 'Retry-After': '120' } }),
 		);
+		// A promise can reject with a non-Error value.
 		const error = await call(c.id, c.args).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(ApiError);
 		expect(error).toMatchObject({ status, retryAfter: 120000 });
@@ -197,6 +204,7 @@ it('rejects a malformed token without exposing its contents', async () => {
 			} as never,
 			'endpoint',
 		),
+		// A promise can reject with a non-Error value.
 	).catch((error: unknown) => error);
 	expect(e).toBeInstanceOf(Error);
 	expect(String(e)).not.toContain(key);
@@ -261,6 +269,7 @@ it('isolates apps.updateLifecycle inputs from ordinary edits', () => {
 	expect(endpointMeta['apps.updateLifecycle'].riskLevel).toBe('destructive');
 });
 
+// Fixtures span multiple response shapes and are validated by operation ID.
 const providerSamples: { id: Id; response: unknown }[] = JSON.parse(
 	readFileSync(join(__dirname, 'provider-samples.json'), 'utf8'),
 );
@@ -297,6 +306,7 @@ it('passes through the machine code without echoing the error message', async ()
 		Response.json({ code: 'NOT_ALLOWED', message: key }, { status: 400 }),
 	);
 	const failure = await call(change.id, change.args).catch(
+		// A promise can reject with a non-Error value.
 		(error: unknown) => error,
 	);
 	expect(failure).toBeInstanceOf(ApiError);
@@ -452,6 +462,7 @@ it.each([
 		};
 		const data = structuredClone(load.response) as Record<
 			string,
+			// The test inspects only selected fields across different operation shapes.
 			Record<string, unknown>
 		>;
 		const definition = { health_checks: [{ http: { headers } }] };
@@ -536,4 +547,220 @@ it('accepts an empty app account and omits secret values', async () => {
 		);
 	await expect(api.apps.list({ offset: 0 })).resolves.toEqual({});
 	expect(JSON.stringify(await api.secrets.list({}))).not.toContain(key);
+});
+
+// Public export from github.com/mrfrankofcc/SUBZERO-MD/blob/HEAD/koyeb.json.
+const exportedDefinition = {
+	name: 'subzero-md',
+	type: 'WEB',
+	strategy: { type: 'DEPLOYMENT_STRATEGY_TYPE_ROLLING' },
+	routes: [{ port: 5000, path: '/', security_policies: null }],
+	ports: [{ port: 5000, protocol: 'http' }],
+	proxy_ports: [],
+	env: [
+		{ key: 'SESSION_ID', value: '' },
+		{ key: 'OWNER_NUMBER', value: '263...' },
+		{ key: 'BOT_NAME', value: 'SUBZERO-MD' },
+		{ key: 'COMMAND_MODE', value: 'public' },
+		{ key: 'TIMEZONE', value: 'Africa/Harare' },
+		{ key: 'MONGO_URL', value: '' },
+		{ key: 'POSTGRES_URL', value: '' },
+		{ key: 'MYSQL_URL', value: '' },
+		{ key: 'DB_URL', value: '' },
+	],
+	regions: ['fra'],
+	scalings: [
+		{
+			scopes: ['region:fra'],
+			min: 0,
+			max: 1,
+			targets: [
+				{
+					sleep_idle_delay: {
+						value: 0,
+						deep_sleep_value: 3900,
+						light_sleep_value: 0,
+					},
+				},
+			],
+		},
+	],
+	instance_types: [{ scopes: ['region:fra'], type: 'free' }],
+	health_checks: [
+		{
+			grace_period: 5,
+			interval: 30,
+			restart_limit: 3,
+			timeout: 5,
+			tcp: { port: 5000 },
+		},
+	],
+	volumes: [],
+	config_files: [],
+	skip_cache: false,
+	git: {
+		repository: 'github.com/mrfr8nk/subzero-md',
+		branch: 'main',
+		docker: { dockerfile: '/Dockerfile', privileged: false },
+	},
+};
+const marker = '[Koyeb value hidden]';
+it.each(['services.update', 'servicePools.update'] as const)(
+	'reads and saves an exported definition with null options through %s',
+	async (id) => {
+		const definition = { ...exportedDefinition, network_policy: null };
+		const resource = id === 'services.update' ? 'service' : 'service_pool';
+		const live = { [resource]: { id: 'svc', definition } };
+		mock
+			.mockResolvedValueOnce(
+				Response.json({ deployment: { id: 'dep', definition } }),
+			)
+			.mockResolvedValueOnce(Response.json(live))
+			.mockResolvedValueOnce(Response.json(live));
+		const result = (await call('deployments.get', { id: 'dep' })) as {
+			deployment: { definition: typeof definition };
+		};
+		result.deployment.definition.name = 'edited';
+		await call(id, {
+			id: 'svc',
+			body: { definition: result.deployment.definition },
+		});
+		expect(JSON.parse(String(mock.mock.calls[2]![1]?.body)).definition).toEqual(
+			{ ...definition, name: 'edited' },
+		);
+	},
+);
+it.each(['services.create', 'servicePools.create'] as const)(
+	'accepts exported null fields but refuses copied markers before %s',
+	async (id) => {
+		const fixture = cases.find((x) => x.id === id)!;
+		const definition = { ...exportedDefinition, network_policy: null };
+		for (const fragment of [
+			{ env: [{ key: 'TOKEN', value: marker }] },
+			{ config_files: [{ path: '/etc/config', content: marker }] },
+			{ routes: [{ security_policies: { api_keys: [marker] } }] },
+			{
+				routes: [
+					{
+						security_policies: {
+							basic_auths: [{ username: 'one', password: marker }],
+						},
+					},
+				],
+			},
+		]) {
+			await expect(
+				call(id, { body: { definition: { ...definition, ...fragment } } }),
+			).rejects.toThrow('value or a secret name');
+		}
+		expect(mock).not.toHaveBeenCalled();
+		mock.mockResolvedValueOnce(Response.json(fixture.response));
+		await call(id, { body: { definition } });
+		expect(JSON.parse(String(mock.mock.calls[0]![1]?.body)).definition).toEqual(
+			definition,
+		);
+	},
+);
+it('never restores hidden route keys by position after removal, replacement or reordering', async () => {
+	const definition = (keys: string[]) => ({
+		routes: [{ path: '/', port: 5000, security_policies: { api_keys: keys } }],
+	});
+	for (const keys of [
+		[marker],
+		[marker, marker],
+		[marker, 'new'],
+		['new', marker],
+	]) {
+		mock.mockResolvedValueOnce(
+			Response.json({
+				service: { definition: definition(['first', 'second']) },
+			}),
+		);
+		await expect(
+			call('services.update', {
+				id: 'svc',
+				body: { definition: definition(keys) },
+			}),
+		).rejects.toThrow('full new list');
+	}
+	expect(mock.mock.calls.every(([, init]) => init?.method === 'GET')).toBe(
+		true,
+	);
+});
+it('masks repeated private fields on read and refuses ambiguous unscoped edits', async () => {
+	const entries = [
+		{ key: 'A', value: key },
+		{ key: 'A', value: key },
+	];
+	const login = { username: 'one', password: key };
+	const live = {
+		service: {
+			id: 'svc',
+			definition: {
+				env: entries,
+				routes: [{ security_policies: { basic_auths: [login, login] } }],
+			},
+		},
+	};
+	mock
+		.mockResolvedValueOnce(Response.json(live))
+		.mockResolvedValueOnce(Response.json(live));
+	const result = JSON.stringify(await call('services.get', { id: 'svc' }));
+	expect(result).not.toContain(key);
+	expect(result.split(marker)).toHaveLength(5);
+	await expect(
+		call('services.setEnv', {
+			id: 'svc',
+			body: { env: [{ key: 'A', value: 'next' }] },
+		}),
+	).rejects.toThrow('scopes');
+	expect(mock).toHaveBeenCalledTimes(2);
+});
+it('retains the sole scope when only a variable key is supplied', async () => {
+	const scopes = ['region:fra'];
+	mock
+		.mockResolvedValueOnce(
+			Response.json({
+				service: { definition: { env: [{ key: 'A', scopes, value: key }] } },
+			}),
+		)
+		.mockResolvedValueOnce(Response.json({ service: { id: 'svc' } }));
+	await call('services.setEnv', {
+		id: 'svc',
+		body: { env: [{ key: 'A', secret: 'A' }] },
+	});
+	expect(
+		JSON.parse(String(mock.mock.calls[1]![1]?.body)).definition.env,
+	).toEqual([{ key: 'A', scopes, secret: 'A' }]);
+});
+it('passes the deployment lookup retry delay through without writing', async () => {
+	mock.mockResolvedValueOnce(
+		new Response(null, { status: 429, headers: { 'Retry-After': '13' } }),
+	);
+	await expect(
+		send(key, 'services.setImage', { id: 'svc', body: { image: 'image' } }),
+	).rejects.toMatchObject({ status: 429, retryAfter: 13000 });
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+it('checks app envelopes and accepts null log cursors and secret dates', () => {
+	expect(
+		endpointSchemas['apps.list'].output.safeParse({ message: 'x' }).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['logs.query'].output.safeParse({
+			data: null,
+			pagination: null,
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['logs.query'].output.safeParse({
+			data: [],
+			pagination: { next_start: null, next_end: null },
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['secrets.list'].output.safeParse({
+			secrets: [{ id: 'secret', created_at: null, updated_at: null }],
+		}).success,
+	).toBe(true);
 });

@@ -637,7 +637,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/v1/service_pools/{id}',
 		description:
-			'Replace the full pool definition. Preserve every hidden marker. The SDK reads the current pool to restore private values before saving.',
+			'Replace the full pool definition. The SDK restores unambiguous hidden values. Supply all API keys on routes with several keys or when changing the list.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -681,7 +681,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/v1/services/{id}',
 		description:
-			'Send a deployment definition and redeploy the service. Hidden values are restored from the latest deployment. Prefer services.setImage or services.setEnv to preserve other settings.',
+			'Redeploy with the supplied definition. The SDK restores unambiguous hidden values. Supply all API keys on routes with several keys or when changing the list.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -851,7 +851,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/v1/services/{id}',
 		description:
-			'Change the Docker image in the latest deployment and redeploy. Other private settings are preserved. Check services.get.',
+			'Change the Docker image and redeploy. This resends the latest definition. Do not run setImage and setEnv concurrently because one edit can overwrite the other. Check services.get.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -859,7 +859,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/v1/services/{id}',
 		description:
-			'Merge environment entries by key and scopes in the latest deployment and redeploy. Other private settings are preserved. Check services.get.',
+			'Merge variables and redeploy with the latest definition. Omit scopes to keep the existing scopes for a unique key. Specify scopes for repeated keys. Do not run setEnv and setImage concurrently because one edit can overwrite the other.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
