@@ -14,6 +14,7 @@ async function send(
 	token: string,
 	upload?: { bytes: Uint8Array; headers: Record<string, string> },
 	headOnly = false,
+	accept = '*/*',
 ) {
 	const method = headOnly ? 'HEAD' : upload ? 'POST' : 'GET';
 	let response: Response;
@@ -23,7 +24,11 @@ async function send(
 			redirect: 'manual',
 			credentials: 'omit',
 			signal: AbortSignal.timeout(120000),
-			headers: { Authorization: token, ...upload?.headers },
+			headers: {
+				Authorization: token,
+				Accept: upload ? 'application/json' : accept,
+				...upload?.headers,
+			},
 			body: upload ? new Uint8Array(upload.bytes) : undefined,
 		});
 	} catch {
@@ -123,6 +128,9 @@ export async function transfer(
 	const auth = await send(
 		session.apiUrl + '/b2api/v4/b2_get_' + route + '_url?' + query,
 		session.token,
+		undefined,
+		false,
+		'application/json',
 	);
 	const result = ticket.safeParse(await auth.json().catch(() => undefined));
 	if (!result.success) throw new Error('Invalid B2 upload authorization');

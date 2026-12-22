@@ -84,6 +84,11 @@ it.each(cases)(
 			const [url, init] = mock.mock.calls[1]!;
 			expect(mock.mock.calls[0]![0]).toBe(url);
 			expect(mock.mock.calls[0]![1]?.method).toBe('HEAD');
+			for (const request of [mock.mock.calls[0]![1], init]) {
+				const headers = new Headers(request?.headers);
+				expect(headers.get('Accept')).toBe('*/*');
+				expect(headers.get('Content-Type')).toBeNull();
+			}
 			expect(
 				new Headers(mock.mock.calls[0]![1]?.headers).get('Authorization'),
 			).toBe(sessionToken);
@@ -134,6 +139,10 @@ it.each(cases)(
 			});
 			expect(send?.body).toEqual(new Uint8Array([72, 105]));
 			const headers = new Headers(send?.headers);
+			expect(new Headers(req?.headers).get('Accept')).toBe('application/json');
+			expect(new Headers(req?.headers).get('Content-Type')).toBeNull();
+			expect(headers.get('Accept')).toBe('application/json');
+			expect(headers.get('Content-Type')).toBe(part ? null : 'text/plain');
 			expect(headers.get('Authorization')).toBe(ticket);
 			expect(headers.get('X-Bz-Content-Sha1')).toHaveLength(40);
 			expect(headers.get(part ? 'X-Bz-Part-Number' : 'X-Bz-File-Name')).toBe(
@@ -189,6 +198,10 @@ it.each(cases)(
 				: c.args.body,
 		);
 		const h = new Headers(init?.headers);
+		expect(h.get('Accept')).toBe('application/json');
+		expect(h.get('Content-Type')).toBe(
+			c.args.body === undefined ? null : 'application/json',
+		);
 		expect(h.get('Authorization')).toBe(sessionToken);
 		expect(authorize).toHaveBeenCalledWith(
 			JSON.stringify({ key, keyId: 'example-id' }),
