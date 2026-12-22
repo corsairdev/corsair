@@ -14,8 +14,8 @@ const numeric = z.union([
 	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
 ]);
 
+// Xata returns extra fields per resource and accepts user-defined Postgres settings.
 const named = z.looseObject({ id: z.string(), name: z.string() });
-// Vendor-defined values are validated at the endpoint boundary. Open maps keep customer-defined fields.
 const branch = z.looseObject({
 	id: z.string().min(1),
 	name: z.string().nullish(),
@@ -873,7 +873,10 @@ export const xataEndpointOutputSchemas = {
 						instanceID: z.string(),
 						aggregation: z.string(),
 						values: z.array(
-							z.looseObject({ timestamp: z.unknown(), value: z.unknown() }),
+							z.looseObject({
+								timestamp: z.iso.datetime({ offset: true }),
+								value: z.number(),
+							}),
 						),
 					}),
 				),

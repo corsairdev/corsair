@@ -9,6 +9,7 @@ afterEach(() => {
 	global.fetch = original;
 });
 
+// The fetch mock accepts both valid vendor payloads and deliberately invalid responses.
 function respond(body: unknown, status = 200) {
 	const fetchMock = jest.fn(
 		async (_url: Parameters<typeof fetch>[0], _init?: RequestInit) =>

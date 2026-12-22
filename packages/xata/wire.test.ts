@@ -1,5 +1,3 @@
-// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
-// A promise may reject with any value. Check the failure before inspecting its fields.
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,7 +10,7 @@ import { xata } from './index';
 type Id = keyof typeof endpointMeta;
 type Case = {
 	id: Id;
-	// Vendor-defined values are validated at the endpoint boundary. Open maps keep customer-defined fields.
+	// Fixtures span multiple endpoint shapes, including malformed inputs and responses.
 	args: Record<string, unknown>;
 	response: unknown;
 	path: string;
@@ -431,4 +429,35 @@ it('returns a pending deletion receipt and gates active configuration changes', 
 	expect(
 		await api.organizations.requestDeletion({ organization_id: 'org' }),
 	).toBeNull();
+});
+
+// https://api.xata.tech/openapi.json — MetricSeries.values
+it('validates each timestamp and numeric value in a populated metric series', async () => {
+	const c = cases.find((c) => c.id === 'branches.metrics')!;
+	const point = { timestamp: '2026-01-01T00:00:00+01:00', value: 0.75 };
+	const payload = (sample: unknown) => ({
+		start: '2026-01-01T00:00:00Z',
+		end: '2026-01-02T00:00:00Z',
+		results: [
+			{
+				metric: 'cpu',
+				unit: 'percentage',
+				series: [
+					{ instanceID: 'instance_1', aggregation: 'avg', values: [sample] },
+				],
+			},
+		],
+	});
+	mock.mockResolvedValueOnce(Response.json(payload(point)));
+	expect(await call(c.id, c.args)).toEqual(payload(point));
+	for (const invalid of [
+		{ ...point, timestamp: 'invalid' },
+		{ ...point, value: '0.75' },
+		{ timestamp: point.timestamp },
+	]) {
+		expect(
+			endpointSchemas['branches.metrics'].output.safeParse(payload(invalid))
+				.success,
+		).toBe(false);
+	}
 });

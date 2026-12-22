@@ -4,6 +4,7 @@ import { routes } from './endpoints/routes';
 
 // Xata's branch metadata includes a deprecated database URL. Only remove
 // connection values from these exact branch and PostgreSQL response paths.
+// The transport reads unvalidated JSON before the endpoint checks the branch shape.
 function branchMetadata(value: unknown) {
 	if (!value || typeof value !== 'object') return value;
 	const { connectionString, ...branch } = value as Record<string, unknown>;
