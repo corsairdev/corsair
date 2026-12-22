@@ -227,6 +227,7 @@ it('never sends the API key or follows redirects during storage transfers', asyn
 	mock
 		.mockResolvedValueOnce(
 			Response.json({
+				metadata: {},
 				uploadInitImage: { id: 'slot', url, fields: '{"key":"upload"}' },
 			}),
 		)
@@ -404,7 +405,9 @@ it('checks common generation options and required parameters for each selected m
 		}).success,
 	).toBe(false);
 });
-it('accepts empty accounts with no result collection or count', () => {
+// Successful list shapes follow https://docs.leonardo.ai/docs/getting-started
+it('distinguishes a documented empty result from a missing list', () => {
+	const allowed = new Set<string>([]);
 	for (const id of [
 		'models.listAvailable',
 		'blueprints.listVersions',
@@ -412,9 +415,77 @@ it('accepts empty accounts with no result collection or count', () => {
 		'elements.list',
 		'models.listPlatform',
 		'blueprints.list',
-	] as const)
-		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+	] as const) {
+		const result = endpointSchemas[id].output.safeParse({});
+		expect({ id, accepted: result.success }).toEqual({
+			id,
+			accepted: allowed.has(id),
+		});
+	}
 });
+it('warns after a dropped connection on a write but not a read', async () => {
+	for (const id of ['generations.submit', 'models.listAvailable'] as const) {
+		const c = cases.find((v) => v.id === id)!;
+		mock.mockRejectedValueOnce(new TypeError('fetch failed'));
+		const error = await call(c.id, c.args).catch((e: unknown) => e);
+		expect(String(error)).toContain('connection failed');
+		expect(String(error).includes('Check the outcome before retrying.')).toBe(
+			id === 'generations.submit',
+		);
+	}
+});
+// https://docs.leonardo.ai/reference/creategeneration
+it('accepts both documented async job receipts and newly released models', async () => {
+	const receipt = {
+		generationId: '1f1f8e30-061c-6c70-ab67-ea7ed46f6710',
+		cost: { amount: '0.7071', unit: 'DOLLARS' },
+		apiCreditCost: null,
+	};
+	for (const data of [{ generate: receipt }, receipt]) {
+		mock.mockResolvedValueOnce(Response.json(data));
+		expect(
+			await api.generations.submit({
+				body: {
+					model: 'pixverse/pixverse-v7',
+					parameters: { prompt: 'Blue sky' },
+				},
+			}),
+		).toEqual(receipt);
+	}
+});
+it.each(['generations.submit', 'generations.sync'] as const)(
+	'reports HTTP 200 refusals without suggesting a retry for %s',
+	async (id) => {
+		const c = cases.find((c) => c.id === id)!;
+		mock.mockResolvedValueOnce(
+			Response.json([
+				{
+					message: 'An error occurred.',
+					extensions: {
+						code: 'BadRequestException',
+						statusCode: 400,
+						details: {
+							code: 'VALIDATION_ERROR',
+							message: 'parameters.prompt is required',
+							errors: [
+								{
+									code: 'VALIDATION_ERROR',
+									message: 'parameters.prompt is required',
+								},
+							],
+						},
+					},
+					locations: [],
+					path: [],
+				},
+			]),
+		);
+		const failure = await call(id, c.args).catch((err: unknown) => err);
+		expect(failure).toMatchObject({ status: 400 });
+		expect(String(failure)).toContain('VALIDATION_ERROR');
+		expect(String(failure)).not.toContain('retrying');
+	},
+);
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'models.listAvailable')!;
 	const wire = {

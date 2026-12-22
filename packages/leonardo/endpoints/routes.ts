@@ -10,7 +10,8 @@ export const routes = {
 	'generations.submit': {
 		method: 'POST',
 		path: '/v2/generations',
-		description: 'Start a paid asynchronous generation and return its job ID.',
+		description:
+			'Start a paid generation with an available model such as flux-dev or pixverse/pixverse-v7. Poll generations.get with the returned ID.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

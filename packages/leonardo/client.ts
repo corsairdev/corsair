@@ -8,7 +8,12 @@ import {
 import { z } from 'zod';
 import { routes } from './endpoints/routes';
 
-async function transfer(value: unknown, file: unknown, downloadIndex: unknown) {
+async function transfer(
+	id: keyof typeof routes,
+	value: unknown,
+	file: unknown,
+	downloadIndex: unknown,
+) {
 	if (file !== undefined) {
 		const source = z
 			.object({
@@ -17,9 +22,18 @@ async function transfer(value: unknown, file: unknown, downloadIndex: unknown) {
 				contentType: z.string(),
 			})
 			.parse(file);
+		// The provider leaves nested values open, so the schema preserves fields with no documented type.
 		const slot = z
 			.object({ fields: z.string(), url: z.string() })
-			.parse(Object.values(z.record(z.string(), z.unknown()).parse(value))[0]);
+			.parse(
+				z.record(z.string(), z.unknown()).parse(value)[
+					id === 'uploads.prepareDatasetImage'
+						? 'uploadDatasetImage'
+						: id === 'uploads.prepareMedia'
+							? 'uploadMedia'
+							: 'uploadInitImage'
+				],
+			);
 		const url = new URL(slot.url);
 		if (
 			url.protocol !== 'https:' ||
@@ -317,11 +331,10 @@ export async function send(
 			credentials: 'omit',
 			signal: AbortSignal.timeout(180000),
 		});
-	} catch (error) {
+	} catch {
 		throw new Error(
 			'Leonardo connection failed.' +
-				(route.riskLevel === 'read' ||
-				!(error instanceof Error && error.name === 'TimeoutError')
+				(route.riskLevel === 'read'
 					? ''
 					: ' Check the outcome before retrying.'),
 		);
@@ -351,6 +364,36 @@ export async function send(
 	try {
 		const text = (await read(response)).toString('utf8');
 		const value: unknown = JSON.parse(text);
+		if (
+			(id === 'generations.submit' || id === 'generations.sync') &&
+			Array.isArray(value) &&
+			value.length
+		) {
+			const details = z
+				.object({
+					extensions: z.object({ details: z.object({ code: z.string() }) }),
+				})
+				.safeParse(value[0]).data?.extensions.details;
+			const code = providerCode(details, key, headers);
+			throw new ApiError(
+				{ method, url: id },
+				{
+					status: 400,
+					ok: false,
+					statusText: 'Generation rejected',
+					url: id,
+					body: undefined,
+				},
+				'Leonardo rejected generation' + (code ? ' (' + code + ')' : ''),
+			);
+		}
+		if (
+			id === 'generations.submit' &&
+			value &&
+			typeof value === 'object' &&
+			'generate' in value
+		)
+			return scrub(value.generate);
 		if (id.startsWith('blueprint') && Array.isArray(value))
 			throw new Error('Leonardo blueprint request failed');
 		if (
@@ -362,9 +405,10 @@ export async function send(
 			return scrub(images(value.generateSync));
 		if (file || downloadIndex !== undefined) {
 			try {
-				return scrub(await transfer(value, file, downloadIndex));
+				return scrub(await transfer(id, value, file, downloadIndex));
 			} catch (error) {
 				if (
+					error instanceof ApiError ||
 					error instanceof TransferError ||
 					(error instanceof Error && error.message === 'Response too large')
 				)
@@ -379,6 +423,7 @@ export async function send(
 		return scrub(images(value));
 	} catch (error) {
 		if (
+			error instanceof ApiError ||
 			error instanceof TransferError ||
 			(error instanceof Error && error.message === 'Response too large')
 		)
@@ -410,7 +455,7 @@ function providerCode(
 		record.code;
 	if (typeof code !== 'string' && typeof code !== 'number') return;
 	const token = String(code);
-	if (!/^[A-Za-z0-9_.:-]{1,96}$/.test(token) || key === token) return;
+	if (!/^[A-Za-z0-9_.:-]{1,96}$/.test(token) || token.includes(key)) return;
 	if (
 		Object.values(Object.fromEntries(headers.entries())).some(
 			(v) => v === token || v === 'Bearer ' + token,

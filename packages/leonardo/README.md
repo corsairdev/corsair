@@ -31,7 +31,7 @@ pnpm add @corsair-dev/leonardo
 | `generations.delete` | `leonardo.api.generations.delete` | `destructive` | Deletes a specific generation. |
 | `generations.get` | `leonardo.api.generations.get` | `read` | Get the status and images for a generation. Use downloadIndex to download one image. |
 | `generations.getByUserId` | `leonardo.api.generations.getByUserId` | `read` | Returns all generations by a specific user. |
-| `generations.submit` | `leonardo.api.generations.submit` | `destructive` | Start a paid asynchronous generation and return its job ID. |
+| `generations.submit` | `leonardo.api.generations.submit` | `destructive` | Start a paid generation with an available model such as flux-dev or pixverse/pixverse-v7. Poll generations.get with the returned ID. |
 | `generations.sync` | `leonardo.api.generations.sync` | `destructive` | Generate an image immediately and return its file or URL. This uses API credits. |
 | `generationsImageToVideo.create` | `leonardo.api.generationsImageToVideo.create` | `destructive` | Generate a video using an uploaded or generated image. |
 | `generationsTextToVideo.create` | `leonardo.api.generationsTextToVideo.create` | `destructive` | Generate a video using a text prompt. |

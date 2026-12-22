@@ -168,135 +168,17 @@ const requiredParameters: Record<string, string[]> = {
 
 export const leonardoEndpointInputSchemas = {
 	'models.listAvailable': z.strictObject({}),
+	// The provider leaves nested values open, so the schema preserves fields with no documented type.
 	'generations.submit': z.strictObject({
 		body: z
 			.looseObject({
 				public: z.boolean().nullish(),
-				model: z.enum([
-					'motion_2.0',
-					'motion_2.0-fast',
-					'veo-3.1-generate-001',
-					'veo-3.1-fast-generate-001',
-					'veo-3.1-lite',
-					'flux-dev',
-					'flux-kontext-pro',
-					'flux-kontext-max',
-					'flux-schnell',
-					'flux-pro-2.0',
-					'phoenix-v0.9',
-					'phoenix-v1.0',
-					'kino-xl',
-					'anime-xl',
-					'portrait-perfect',
-					'stock-photography',
-					'illustrative-albedo',
-					'concept-art',
-					'lifelike-vision',
-					'graphic-design',
-					'lightning-xl',
-					'ideogram-v3.0',
-					'ideogram/ideogram-4.5',
-					'ideogram-v4.0',
-					'ideogram/p-image-ideogram',
-					'ideogram/ideogram-4.6',
-					'gemini-2.5-flash-image',
-					'nano-banana-2',
-					'google/nano-banana-2.1',
-					'google/gemini-nano-banana-3',
-					'nano-banana-2-lite',
-					'gemini-image-2',
-					'kling-2.5',
-					'kling-2.6',
-					'kling-2.5-turbo-standard',
-					'lucid-origin',
-					'lucid-realism',
-					'ltxv-2.3-pro',
-					'ltxv-2.3-fast',
-					'ltxv-2.3-reframe',
-					'happy-horse',
-					'happy-horse-1.1',
-					'hailuo-2_3',
-					'hailuo-2_3-fast',
-					'hailuo-03',
-					'alibaba/wan-3.0',
-					'alibaba/happy-wan',
-					'wan-2.7',
-					'bfl/flux-3-video',
-					'bfl/flux-3-image',
-					'bfl/flux-3.1-image',
-					'bfl/flux-3.1-video',
-					'wan-2.6',
-					'seedance-1.0-pro',
-					'seedance-1.0-pro-fast',
-					'seedance-2.0',
-					'seedance-2.0-fast',
-					'seedance-2.0-mini',
-					'bytedance/seedance-2.5',
-					'bytedance/seedance-2.5-flash',
-					'bytedance/seedance-2.6',
-					'bytedance/video-upscaler',
-					'topaz/video-interpolate',
-					'leonardo/lucid-motion',
-					'sync/lipsync-2.0',
-					'bria/video-eraser',
-					'fal/mmaudio-2',
-					'topaz/video-upscale-precision',
-					'grok-imagine-1.5',
-					'seedream-4.0',
-					'seedream-4.5',
-					'seedream-5.0-pro',
-					'bytedance/seedream-5.0-flash',
-					'bytedance/seedream-5.5',
-					'gpt-image-2',
-					'openai/gpt-image-2.5-flare',
-					'openai/gpt-image-2.5-sunburst',
-					'openai/gpt-image-2.6-flare',
-					'openai/gpt-image-2.6-sunburst',
-					'recraft/recraft-4.1',
-					'recraft-v4',
-					'recraft-v4-pro',
-					'krea-2-turbo',
-					'krea/krea-3',
-					'microsoft/mai-image-2.7',
-					'krea/krea-2',
-					'minimax/h3-image',
-					'canva/craft-1-fast',
-					'kling-video-o-1',
-					'kling-3.0',
-					'kling-3.0-turbo',
-					'kling-3.0-motion-control',
-					'google/gemini-omni-1.1-flash-preview',
-					'kling-video-o-3',
-					'kling-4.0',
-					'aurora-upscaler-creative',
-					'aurora-upscaler-precise',
-					'remove-bg',
-					'meta/sam-3-image',
-					'rodin-v2',
-					'meshy/meshy-7',
-					'tripo3d/tripo-h3.1',
-					'tripo3d/tripo-h3.5',
-					'music-v1',
-					'elevenlabs/music-v2.5',
-					'sound-effects-v2',
-					'elevenlabs/sound-effects-v3',
-					'dialogue-v3',
-					'elevenlabs/eleven-v4',
-					'seed-audio-1.0',
-					'bytedance/seed-audio-1.5',
-					'fal/lineart',
-					'veed/dubbing',
-					'fal/ddcolor',
-					'fal/object-removal',
-					'fal/depth-map',
-					'meta/sam-3.1-video',
-					'veed/subtitles',
-					'bria/video-background-removal-3.0',
-					'topaz/restore',
-					'bytedance/omnihuman-2.0',
-					'sync/lipsync-2.0-pro',
-					'fal/ic-light-2',
-				]),
+				model: z
+					.string()
+					.min(1)
+					.describe(
+						'Use models.listAvailable to discover current models, including flux-dev and pixverse/pixverse-v7.',
+					),
 				parameters: z.looseObject({
 					width: z.number().nullish(),
 					height: z.number().nullish(),
@@ -399,7 +281,9 @@ export const leonardoEndpointInputSchemas = {
 				}),
 			})
 			.superRefine((request, ctx) => {
-				for (const name of requiredParameters[request.model] ?? []) {
+				for (const name of Object.hasOwn(requiredParameters, request.model)
+					? (requiredParameters[request.model] ?? [])
+					: []) {
 					if (request.parameters[name] == null)
 						ctx.addIssue({
 							code: 'custom',
@@ -1131,8 +1015,8 @@ export const leonardoEndpointInputSchemas = {
 	'blueprints.list': z.strictObject({}),
 };
 export const leonardoEndpointOutputSchemas = {
-	'models.listAvailable': z.union([
-		z.looseObject({
+	'models.listAvailable': z
+		.looseObject({
 			productionApiAvailableModels: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -1140,9 +1024,11 @@ export const leonardoEndpointOutputSchemas = {
 					parameters: z.record(z.string(), z.unknown()).nullish(),
 				}),
 			),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'generations.submit': z.looseObject({
 		generationId: z.string(),
 		apiCreditCost: numeric.nullish(),
@@ -1169,8 +1055,8 @@ export const leonardoEndpointOutputSchemas = {
 		}),
 		z.array(z.looseObject({ message: z.string() })),
 	]),
-	'blueprints.listVersions': z.union([
-		z.union([
+	'blueprints.listVersions': z
+		.union([
 			z.looseObject({
 				blueprintVersions: z
 					.record(z.string(), z.unknown())
@@ -1178,9 +1064,11 @@ export const leonardoEndpointOutputSchemas = {
 					.nullable(),
 			}),
 			z.array(z.looseObject({ message: z.string() })),
-		]),
-		z.strictObject({}),
-	]),
+		])
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'blueprintExecutions.run': z.union([
 		z.looseObject({ executeBlueprint: z.looseObject({ akUUID: z.string() }) }),
 		z.array(z.looseObject({ message: z.string() })),
@@ -1206,8 +1094,8 @@ export const leonardoEndpointOutputSchemas = {
 		}),
 		z.array(z.looseObject({ message: z.string() })),
 	]),
-	'blueprintExecutions.listGenerations': z.union([
-		z.looseObject({
+	'blueprintExecutions.listGenerations': z
+		.looseObject({
 			blueprintExecutionGenerations: z.looseObject({
 				pageInfo: z.looseObject({
 					hasNextPage: z.boolean().optional().nullable(),
@@ -1226,9 +1114,11 @@ export const leonardoEndpointOutputSchemas = {
 					}),
 				),
 			}),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'datasets.create': z.looseObject({
 		insert_datasets_one: z
 			.looseObject({ id: z.string().optional().nullable() })
@@ -1314,8 +1204,8 @@ export const leonardoEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'elements.list': z.union([
-		z.looseObject({
+	'elements.list': z
+		.looseObject({
 			loras: z.array(
 				z.looseObject({
 					akUUID: z.string().optional().nullable(),
@@ -1329,9 +1219,11 @@ export const leonardoEndpointOutputSchemas = {
 					weightMin: numeric.optional().nullable(),
 				}),
 			),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'generations.create': z.looseObject({
 		sdGenerationJob: z
 			.looseObject({
@@ -1550,8 +1442,8 @@ export const leonardoEndpointOutputSchemas = {
 			)
 			.nullable(),
 	}),
-	'models.listPlatform': z.union([
-		z.looseObject({
+	'models.listPlatform': z
+		.looseObject({
 			custom_models: z.array(
 				z.looseObject({
 					description: z.string().optional().nullable(),
@@ -1565,9 +1457,11 @@ export const leonardoEndpointOutputSchemas = {
 					nsfw: z.boolean().optional().nullable(),
 				}),
 			),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'prompt.randomize': z.looseObject({
 		promptGeneration: z.looseObject({
 			prompt: z.string().optional().nullable(),
@@ -1810,8 +1704,8 @@ export const leonardoEndpointOutputSchemas = {
 			.looseObject({ cost: numeric.optional().nullable() })
 			.nullable(),
 	}),
-	'blueprints.list': z.union([
-		z.union([
+	'blueprints.list': z
+		.union([
 			z.looseObject({
 				blueprints: z.looseObject({
 					edges: z
@@ -1831,7 +1725,9 @@ export const leonardoEndpointOutputSchemas = {
 				}),
 			}),
 			z.array(z.looseObject({ message: z.string() })),
-		]),
-		z.strictObject({}),
-	]),
+		])
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 };
