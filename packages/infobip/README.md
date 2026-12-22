@@ -125,15 +125,15 @@ pnpm add @corsair-dev/infobip
 | `people.appendListItems` | `infobip.api.people.appendListItems` | `write` | Append items. |
 | `people.batchAddPersonsToCompany` | `infobip.api.people.batchAddPersonsToCompany` | `write` | Add persons to company batch. |
 | `people.batchRemovePersonsFromCompany` | `infobip.api.people.batchRemovePersonsFromCompany` | `write` | Remove persons from company batch. |
-| `people.createACustomAttribute` | `infobip.api.people.createACustomAttribute` | `write` | Create a custom attribute. |
-| `people.createANewPerson` | `infobip.api.people.createANewPerson` | `write` | Create a new person. |
-| `people.createANewTag` | `infobip.api.people.createANewTag` | `write` | Create a new tag. |
+| `people.create` | `infobip.api.people.create` | `write` | Create a new person. |
 | `people.createCompanies` | `infobip.api.people.createCompanies` | `write` | Batch companies create. |
 | `people.createCompany` | `infobip.api.people.createCompany` | `write` | Create a new company. |
+| `people.createCustomAttribute` | `infobip.api.people.createCustomAttribute` | `write` | Create a custom attribute. |
 | `people.createEventDefinition` | `infobip.api.people.createEventDefinition` | `write` | Create Event Definition. |
 | `people.createEventsExportRequest` | `infobip.api.people.createEventsExportRequest` | `write` | Submit event export request. |
 | `people.createPeople` | `infobip.api.people.createPeople` | `write` | Batch people create. |
 | `people.createSegment` | `infobip.api.people.createSegment` | `write` | Create a segment. |
+| `people.createTag` | `infobip.api.people.createTag` | `write` | Create a new tag. |
 | `people.deleteCompanies` | `infobip.api.people.deleteCompanies` | `destructive` | Batch companies delete. |
 | `people.deleteCompany` | `infobip.api.people.deleteCompany` | `destructive` | Delete a company. |
 | `people.deleteCustomAttribute` | `infobip.api.people.deleteCustomAttribute` | `destructive` | Delete a custom attribute. |
@@ -144,11 +144,7 @@ pnpm add @corsair-dev/infobip
 | `people.deletePersonContactInformation` | `infobip.api.people.deletePersonContactInformation` | `destructive` | Delete contact information from person. |
 | `people.deleteSegment` | `infobip.api.people.deleteSegment` | `destructive` | Delete a segment. |
 | `people.deleteTag` | `infobip.api.people.deleteTag` | `destructive` | Delete a tag. |
-| `people.getAListOfCustomAttributes` | `infobip.api.people.getAListOfCustomAttributes` | `read` | Get a list of custom attributes. |
-| `people.getASingleCompanyByNameOrAListOfCompanies` | `infobip.api.people.getASingleCompanyByNameOrAListOfCompanies` | `read` | Get a single company or a list of companies. |
-| `people.getASingleCustomAttribute` | `infobip.api.people.getASingleCustomAttribute` | `read` | Get a single custom attribute. |
-| `people.getASinglePersonOrAListOfPeople` | `infobip.api.people.getASinglePersonOrAListOfPeople` | `read` | Get a single person or a list of people. |
-| `people.getATag` | `infobip.api.people.getATag` | `read` | Get a tag. |
+| `people.getCustomAttribute` | `infobip.api.people.getCustomAttribute` | `read` | Get a single custom attribute. |
 | `people.getEventDefinition` | `infobip.api.people.getEventDefinition` | `read` | Get Event Definition. |
 | `people.getEventsDefinitionsForExport` | `infobip.api.people.getEventsDefinitionsForExport` | `read` | Get list of event definitions. |
 | `people.getEventsExportRequestStatus` | `infobip.api.people.getEventsExportRequestStatus` | `read` | Check status of event export request. |
@@ -158,6 +154,10 @@ pnpm add @corsair-dev/infobip
 | `people.getSegment` | `infobip.api.people.getSegment` | `read` | Get a segment. |
 | `people.getSegmentPersons` | `infobip.api.people.getSegmentPersons` | `read` | Get persons in a segment. |
 | `people.getSegments` | `infobip.api.people.getSegments` | `read` | Get a list of segments. |
+| `people.getTag` | `infobip.api.people.getTag` | `read` | Get a tag. |
+| `people.list` | `infobip.api.people.list` | `read` | Get a single person or a list of people. |
+| `people.listCompanies` | `infobip.api.people.listCompanies` | `read` | Get a single company or a list of companies. |
+| `people.listCustomAttributes` | `infobip.api.people.listCustomAttributes` | `read` | Get a list of custom attributes. |
 | `people.listEventDefinitions` | `infobip.api.people.listEventDefinitions` | `read` | List Event Definitions. |
 | `people.matchPeopleIds` | `infobip.api.people.matchPeopleIds` | `read` | Match profiles. |
 | `people.mergePersons` | `infobip.api.people.mergePersons` | `destructive` | Batch merge profiles. |
@@ -167,7 +167,6 @@ pnpm add @corsair-dev/infobip
 | `people.sendCustomEvent` | `infobip.api.people.sendCustomEvent` | `destructive` | Send Event. |
 | `people.sendCustomEvents` | `infobip.api.people.sendCustomEvents` | `destructive` | Batch Send Events. |
 | `people.setPersonContactInformation` | `infobip.api.people.setPersonContactInformation` | `write` | Set contact information to person. |
-| `people.updateAPerson` | `infobip.api.people.updateAPerson` | `write` | Update a person. |
 | `people.updateCompanies` | `infobip.api.people.updateCompanies` | `write` | Batch companies update. |
 | `people.updateCompany` | `infobip.api.people.updateCompany` | `write` | Partial company update. |
 | `people.updateEventDefinition` | `infobip.api.people.updateEventDefinition` | `write` | Update Event Definition. |
@@ -175,6 +174,7 @@ pnpm add @corsair-dev/infobip
 | `people.updateListItem` | `infobip.api.people.updateListItem` | `write` | Update an item. |
 | `people.updatePeople` | `infobip.api.people.updatePeople` | `write` | Batch people update. |
 | `people.updatePerson` | `infobip.api.people.updatePerson` | `write` | Partial person update. |
+| `people.updatePersonRecord` | `infobip.api.people.updatePersonRecord` | `write` | Update a person. |
 | `people.updateSegment` | `infobip.api.people.updateSegment` | `write` | Update a segment. |
 | `people.upsertPersonsFull` | `infobip.api.people.upsertPersonsFull` | `destructive` | Batch full people upsert. |
 | `people.upsertPersonsPartial` | `infobip.api.people.upsertPersonsPartial` | `write` | Batch partial people upsert. |
@@ -189,13 +189,13 @@ pnpm add @corsair-dev/infobip
 | `rcs.getSender` | `infobip.api.rcs.getSender` | `read` | Get RCS sender. |
 | `rcs.getSenderLaunchStatus` | `infobip.api.rcs.getSenderLaunchStatus` | `read` | Get RCS sender launch status. |
 | `rcs.getSenders` | `infobip.api.rcs.getSenders` | `read` | Get RCS senders. |
+| `rcs.getTemplate` | `infobip.api.rcs.getTemplate` | `read` | Get RCS template. |
+| `rcs.getTemplateStatus` | `infobip.api.rcs.getTemplateStatus` | `read` | Get RCS template status. |
 | `rcs.getTestNumber` | `infobip.api.rcs.getTestNumber` | `read` | Get RCS test number. |
 | `rcs.getTestNumbers` | `infobip.api.rcs.getTestNumbers` | `read` | Get RCS test numbers. |
+| `rcs.listTemplateProviders` | `infobip.api.rcs.listTemplateProviders` | `read` | Get RCS template providers. |
+| `rcs.listTemplates` | `infobip.api.rcs.listTemplates` | `read` | Get RCS templates. |
 | `rcs.notifyCapabilities` | `infobip.api.rcs.notifyCapabilities` | `destructive` | Check RCS capability (async). |
-| `rcs.rcsTemplateGet` | `infobip.api.rcs.rcsTemplateGet` | `read` | Get RCS template. |
-| `rcs.rcsTemplateGetStatus` | `infobip.api.rcs.rcsTemplateGetStatus` | `read` | Get RCS template status. |
-| `rcs.rcsTemplateList` | `infobip.api.rcs.rcsTemplateList` | `read` | Get RCS templates. |
-| `rcs.rcsTemplateProviders` | `infobip.api.rcs.rcsTemplateProviders` | `read` | Get RCS template providers. |
 | `rcs.refreshTestNumber` | `infobip.api.rcs.refreshTestNumber` | `destructive` | Refresh RCS test number. |
 | `rcs.registerTemplate` | `infobip.api.rcs.registerTemplate` | `destructive` | Register an RCS template. |
 | `rcs.sendEvents` | `infobip.api.rcs.sendEvents` | `destructive` | Send RCS events. |
