@@ -1224,7 +1224,7 @@ export const keycloakEndpointInputSchemas = {
 		search: z.string().min(1).optional(),
 		subGroupsCount: z.boolean().optional(),
 	}),
-	'organizations.getGroupsGroupByPath': z.strictObject({
+	'organizations.getGroupByPath': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		path: z.string().min(1),
@@ -1490,13 +1490,13 @@ export const keycloakEndpointInputSchemas = {
 		realm: z.string().min(1),
 		session: z.string().min(1),
 	}),
-	'realms.create': z.strictObject({ body: z.string() }),
+	'realms.create': z.strictObject({ body: jsonObject }),
 	'realms.update': z.strictObject({
 		realm: z.string().min(1),
 		body: requestRealmRepresentation,
 	}),
 	'realms.remove': z.strictObject({ realm: z.string().min(1) }),
-	'adminEvents.getAdminEvents': z.strictObject({
+	'adminEvents.list': z.strictObject({
 		realm: z.string().min(1),
 		authClient: z.string().optional(),
 		authIpAddress: z.string().optional(),
@@ -1511,490 +1511,493 @@ export const keycloakEndpointInputSchemas = {
 		resourcePath: z.string().optional(),
 		resourceTypes: z.array(z.string()).optional(),
 	}),
-	'adminEvents.removeAdminEvents': z.strictObject({ realm: z.string().min(1) }),
-	'attackDetection.removeAttackDetectionBruteForceUsers': z.strictObject({
+	'adminEvents.remove': z.strictObject({ realm: z.string().min(1) }),
+	'attackDetection.clearAllFailures': z.strictObject({
 		realm: z.string().min(1),
 	}),
-	'attackDetection.getAttackDetectionBruteForceUsers': z.strictObject({
-		realm: z.string().min(1),
-		userId: z.string().min(1),
-	}),
-	'attackDetection.removeAttackDetectionBruteForceUsers2': z.strictObject({
+	'attackDetection.getFailures': z.strictObject({
 		realm: z.string().min(1),
 		userId: z.string().min(1),
 	}),
-	'authentication.getAuthenticationAuthenticatorProviders': z.strictObject({
+	'attackDetection.clearFailures': z.strictObject({
+		realm: z.string().min(1),
+		userId: z.string().min(1),
+	}),
+	'authentication.listAuthenticatorProviders': z.strictObject({
 		realm: z.string().min(1),
 	}),
-	'authentication.getAuthenticationClientAuthenticatorProviders':
-		z.strictObject({ realm: z.string().min(1) }),
-	'authentication.getAuthenticationConfigDescription': z.strictObject({
+	'authentication.listClientAuthenticatorProviders': z.strictObject({
+		realm: z.string().min(1),
+	}),
+	'authentication.getConfigDescription': z.strictObject({
 		realm: z.string().min(1),
 		providerId: z.string().min(1),
 	}),
-	'authentication.getAuthenticationConfig': z.strictObject({
+	'authentication.getConfig': z.strictObject({
 		realm: z.string().min(1),
 		id: z.string().min(1),
 	}),
-	'authentication.updateAuthenticationConfig': z.strictObject({
+	'authentication.updateConfig': z.strictObject({
 		realm: z.string().min(1),
 		id: z.string().min(1),
 		body: requestAuthenticatorConfigRepresentation,
 	}),
-	'authentication.removeAuthenticationConfig': z.strictObject({
+	'authentication.removeConfig': z.strictObject({
 		realm: z.string().min(1),
 		id: z.string().min(1),
 	}),
-	'authentication.createAuthenticationExecutions': z.strictObject({
+	'authentication.createExecutions': z.strictObject({
 		realm: z.string().min(1),
 		body: requestAuthenticationExecutionRepresentation,
 	}),
-	'authentication.getAuthenticationExecutions': z.strictObject({
+	'authentication.getExecutions': z.strictObject({
 		realm: z.string().min(1),
 		executionId: z.string().min(1),
 	}),
-	'authentication.removeAuthenticationExecutions': z.strictObject({
+	'authentication.removeExecutions': z.strictObject({
 		realm: z.string().min(1),
 		executionId: z.string().min(1),
 	}),
-	'authentication.createAuthenticationExecutionsConfig': z.strictObject({
+	'authentication.createExecutionsConfig': z.strictObject({
 		realm: z.string().min(1),
 		executionId: z.string().min(1),
 		body: requestAuthenticatorConfigRepresentation,
 	}),
-	'authentication.createAuthenticationExecutionsLowerPriority': z.strictObject({
+	'authentication.createExecutionsLowerPriority': z.strictObject({
 		realm: z.string().min(1),
 		executionId: z.string().min(1),
 	}),
-	'authentication.createAuthenticationExecutionsRaisePriority': z.strictObject({
+	'authentication.createExecutionsRaisePriority': z.strictObject({
 		realm: z.string().min(1),
 		executionId: z.string().min(1),
 	}),
-	'authentication.createAuthenticationFlows': z.strictObject({
+	'authentication.createFlows': z.strictObject({
 		realm: z.string().min(1),
 		body: requestAuthenticationFlowRepresentation,
 	}),
-	'authentication.createAuthenticationFlowsCopy': z.strictObject({
+	'authentication.createFlowsCopy': z.strictObject({
 		realm: z.string().min(1),
 		flowAlias: z.string().min(1),
 		body: jsonObject,
 	}),
-	'authentication.updateAuthenticationFlowsExecutions': z.strictObject({
+	'authentication.updateFlowsExecutions': z.strictObject({
 		realm: z.string().min(1),
 		flowAlias: z.string().min(1),
 		body: requestAuthenticationExecutionInfoRepresentation,
 	}),
-	'authentication.createAuthenticationFlowsExecutionsExecution': z.strictObject(
-		{
-			realm: z.string().min(1),
-			flowAlias: z.string().min(1),
-			body: jsonObject,
-		},
-	),
-	'authentication.createAuthenticationFlowsExecutionsFlow': z.strictObject({
+	'authentication.createFlowsExecutionsExecution': z.strictObject({
 		realm: z.string().min(1),
 		flowAlias: z.string().min(1),
 		body: jsonObject,
 	}),
-	'authentication.updateAuthenticationFlows': z.strictObject({
+	'authentication.createFlowsExecutionsFlow': z.strictObject({
+		realm: z.string().min(1),
+		flowAlias: z.string().min(1),
+		body: jsonObject,
+	}),
+	'authentication.updateFlows': z.strictObject({
 		realm: z.string().min(1),
 		id: z.string().min(1),
 		body: requestAuthenticationFlowRepresentation,
 	}),
-	'authentication.removeAuthenticationFlows': z.strictObject({
+	'authentication.removeFlows': z.strictObject({
 		realm: z.string().min(1),
 		id: z.string().min(1),
 	}),
-	'authentication.getAuthenticationFormActionProviders': z.strictObject({
+	'authentication.listFormActionProviders': z.strictObject({
 		realm: z.string().min(1),
 	}),
-	'authentication.getAuthenticationFormProviders': z.strictObject({
+	'authentication.listFormProviders': z.strictObject({
 		realm: z.string().min(1),
 	}),
-	'authentication.getAuthenticationPerClientConfigDescription': z.strictObject({
+	'authentication.getPerClientConfigDescription': z.strictObject({
 		realm: z.string().min(1),
 	}),
-	'authentication.createAuthenticationRegisterRequiredAction': z.strictObject({
+	'authentication.createRegisterRequiredAction': z.strictObject({
 		realm: z.string().min(1),
 		body: jsonObject,
 	}),
-	'authentication.getAuthenticationRequiredActions': z.strictObject({
+	'authentication.listRequiredActions': z.strictObject({
 		realm: z.string().min(1),
 	}),
-	'authentication.getAuthenticationRequiredActions2': z.strictObject({
+	'authentication.getRequiredActions': z.strictObject({
 		realm: z.string().min(1),
 		alias: z.string().min(1),
 	}),
-	'authentication.updateAuthenticationRequiredActions': z.strictObject({
+	'authentication.updateRequiredActions': z.strictObject({
 		realm: z.string().min(1),
 		alias: z.string().min(1),
 		body: requestRequiredActionProviderRepresentation,
 	}),
-	'authentication.removeAuthenticationRequiredActions': z.strictObject({
+	'authentication.removeRequiredActions': z.strictObject({
 		realm: z.string().min(1),
 		alias: z.string().min(1),
 	}),
-	'authentication.getAuthenticationRequiredActionsConfig': z.strictObject({
+	'authentication.getRequiredActionsConfig': z.strictObject({
 		realm: z.string().min(1),
 		alias: z.string().min(1),
 	}),
-	'authentication.updateAuthenticationRequiredActionsConfig': z.strictObject({
+	'authentication.updateRequiredActionsConfig': z.strictObject({
 		realm: z.string().min(1),
 		alias: z.string().min(1),
 		body: requestRequiredActionConfigRepresentation,
 	}),
-	'authentication.removeAuthenticationRequiredActionsConfig': z.strictObject({
+	'authentication.removeRequiredActionsConfig': z.strictObject({
 		realm: z.string().min(1),
 		alias: z.string().min(1),
 	}),
-	'authentication.getAuthenticationRequiredActionsConfigDescription':
-		z.strictObject({ realm: z.string().min(1), alias: z.string().min(1) }),
-	'authentication.createAuthenticationRequiredActionsLowerPriority':
-		z.strictObject({ realm: z.string().min(1), alias: z.string().min(1) }),
-	'authentication.createAuthenticationRequiredActionsRaisePriority':
-		z.strictObject({ realm: z.string().min(1), alias: z.string().min(1) }),
-	'authentication.getAuthenticationUnregisteredRequiredActions': z.strictObject(
-		{ realm: z.string().min(1) },
-	),
-	'clientDescriptionConverter.createClientDescriptionConverter': z.strictObject(
-		{ realm: z.string().min(1), body: z.string() },
-	),
-	'clientPolicies.getClientPoliciesPolicies': z.strictObject({
+	'authentication.getRequiredActionsConfigDescription': z.strictObject({
+		realm: z.string().min(1),
+		alias: z.string().min(1),
+	}),
+	'authentication.createRequiredActionsLowerPriority': z.strictObject({
+		realm: z.string().min(1),
+		alias: z.string().min(1),
+	}),
+	'authentication.createRequiredActionsRaisePriority': z.strictObject({
+		realm: z.string().min(1),
+		alias: z.string().min(1),
+	}),
+	'authentication.listUnregisteredRequiredActions': z.strictObject({
+		realm: z.string().min(1),
+	}),
+	'clients.convertDescription': z.strictObject({
+		realm: z.string().min(1),
+		body: jsonObject,
+	}),
+	'clientPolicies.getPolicies': z.strictObject({
 		realm: z.string().min(1),
 		'include-global-policies': z.boolean().optional(),
 	}),
-	'clientPolicies.updateClientPoliciesPolicies': z.strictObject({
+	'clientPolicies.updatePolicies': z.strictObject({
 		realm: z.string().min(1),
 		body: requestClientPoliciesRepresentation,
 	}),
-	'clientPolicies.getClientPoliciesProfiles': z.strictObject({
+	'clientPolicies.getProfiles': z.strictObject({
 		realm: z.string().min(1),
 		'include-global-profiles': z.boolean().optional(),
 	}),
-	'clientPolicies.updateClientPoliciesProfiles': z.strictObject({
+	'clientPolicies.updateProfiles': z.strictObject({
 		realm: z.string().min(1),
 		body: requestClientProfilesRepresentation,
 	}),
-	'clientRegistrationPolicy.getClientRegistrationPolicyProviders':
-		z.strictObject({ realm: z.string().min(1) }),
-	'clientScopes.createClientScopes': z.strictObject({
+	'clientRegistrationPolicy.listProviders': z.strictObject({
+		realm: z.string().min(1),
+	}),
+	'clientScopes.create': z.strictObject({
 		realm: z.string().min(1),
 		body: requestClientScopeRepresentation,
 	}),
-	'clientScopes.updateClientScopes': z.strictObject({
+	'clientScopes.update': z.strictObject({
 		realm: z.string().min(1),
 		'client-scope-id': z.string().min(1),
 		body: requestClientScopeRepresentation,
 	}),
-	'clientScopes.removeClientScopes': z.strictObject({
+	'clientScopes.remove': z.strictObject({
 		realm: z.string().min(1),
 		'client-scope-id': z.string().min(1),
 	}),
-	'clientScopes.createClientScopesProtocolMappersAddModels': z.strictObject({
+	'clientScopes.createProtocolMappersAddModels': z.strictObject({
 		realm: z.string().min(1),
 		'client-scope-id': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'clientScopes.getClientScopesProtocolMappersModels': z.strictObject({
+	'clientScopes.listProtocolMappersModels': z.strictObject({
 		realm: z.string().min(1),
 		'client-scope-id': z.string().min(1),
 	}),
-	'clientScopes.createClientScopesProtocolMappersModels': z.strictObject({
+	'clientScopes.createProtocolMappersModels': z.strictObject({
 		realm: z.string().min(1),
 		'client-scope-id': z.string().min(1),
 		body: requestProtocolMapperRepresentation,
 	}),
-	'clientScopes.getClientScopesProtocolMappersModels2': z.strictObject({
+	'clientScopes.getProtocolMappersModels': z.strictObject({
 		realm: z.string().min(1),
 		'client-scope-id': z.string().min(1),
 		id: z.string().min(1),
 	}),
-	'clientScopes.updateClientScopesProtocolMappersModels': z.strictObject({
+	'clientScopes.updateProtocolMappersModels': z.strictObject({
 		realm: z.string().min(1),
 		'client-scope-id': z.string().min(1),
 		id: z.string().min(1),
 		body: requestProtocolMapperRepresentation,
 	}),
-	'clientScopes.removeClientScopesProtocolMappersModels': z.strictObject({
+	'clientScopes.removeProtocolMappersModels': z.strictObject({
 		realm: z.string().min(1),
 		'client-scope-id': z.string().min(1),
 		id: z.string().min(1),
 	}),
-	'clientScopes.getClientScopesProtocolMappersProtocol': z.strictObject({
+	'clientScopes.getProtocolMappersProtocol': z.strictObject({
 		realm: z.string().min(1),
 		'client-scope-id': z.string().min(1),
 		protocol: z.string().min(1),
 	}),
-	'clientScopes.createClientScopesScopeMappingsClients': z.strictObject({
+	'clientScopes.createScopeMappingsClients': z.strictObject({
 		realm: z.string().min(1),
 		'client-scope-id': z.string().min(1),
 		client: z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'clientScopes.removeClientScopesScopeMappingsClients': z.strictObject({
+	'clientScopes.removeScopeMappingsClients': z.strictObject({
 		realm: z.string().min(1),
 		'client-scope-id': z.string().min(1),
 		client: z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'clientScopes.createClientScopesScopeMappingsRealm': z.strictObject({
+	'clientScopes.createScopeMappingsRealm': z.strictObject({
 		realm: z.string().min(1),
 		'client-scope-id': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'clientScopes.removeClientScopesScopeMappingsRealm': z.strictObject({
+	'clientScopes.removeScopeMappingsRealm': z.strictObject({
 		realm: z.string().min(1),
 		'client-scope-id': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'clientSessionStats.getClientSessionStats': z.strictObject({
-		realm: z.string().min(1),
-	}),
-	'clientTypes.getClientTypes': z.strictObject({ realm: z.string().min(1) }),
-	'clientTypes.updateClientTypes': z.strictObject({
+	'clientSessionStats.list': z.strictObject({ realm: z.string().min(1) }),
+	'clientTypes.get': z.strictObject({ realm: z.string().min(1) }),
+	'clientTypes.update': z.strictObject({
 		realm: z.string().min(1),
 		body: requestClientTypesRepresentation,
 	}),
-	'clients.createClients': z.strictObject({
+	'clients.create': z.strictObject({
 		realm: z.string().min(1),
 		body: requestClientRepresentation,
 	}),
-	'clients.updateClients': z.strictObject({
+	'clients.update': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		body: requestClientRepresentation,
 	}),
-	'clients.removeClients': z.strictObject({
+	'clients.remove': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 	}),
-	'clients.updateClientsDefaultClientScopes': z.strictObject({
+	'clients.updateDefaultClientScopes': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		clientScopeId: z.string().min(1),
 	}),
-	'clients.removeClientsDefaultClientScopes': z.strictObject({
+	'clients.removeDefaultClientScopes': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		clientScopeId: z.string().min(1),
 	}),
-	'clients.getClientsEvaluateScopesGenerateExampleUserinfo': z.strictObject({
+	'clients.getEvaluateScopesGenerateExampleUserinfo': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		scope: z.string().optional(),
 		userId: z.string().optional(),
 	}),
-	'clients.getClientsEvaluateScopesProtocolMappers': z.strictObject({
+	'clients.listEvaluateScopesProtocolMappers': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		scope: z.string().optional(),
 	}),
-	'clients.getClientsManagementPermissions': z.strictObject({
+	'clients.getManagementPermissions': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 	}),
-	'clients.updateClientsManagementPermissions': z.strictObject({
+	'clients.updateManagementPermissions': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		body: requestManagementPermissionReference,
 	}),
-	'clients.createClientsNodes': z.strictObject({
+	'clients.createNodes': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		body: jsonObject,
 	}),
-	'clients.removeClientsNodes': z.strictObject({
+	'clients.removeNodes': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		node: z.string().min(1),
 	}),
-	'clients.getClientsOfflineSessionCount': z.strictObject({
+	'clients.getOfflineSessionCount': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 	}),
-	'clients.getClientsOfflineSessions': z.strictObject({
+	'clients.getOfflineSessions': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		first: z.number().int().optional(),
 		max: z.number().int().optional(),
 	}),
-	'clients.updateClientsOptionalClientScopes': z.strictObject({
+	'clients.updateOptionalClientScopes': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		clientScopeId: z.string().min(1),
 	}),
-	'clients.removeClientsOptionalClientScopes': z.strictObject({
+	'clients.removeOptionalClientScopes': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		clientScopeId: z.string().min(1),
 	}),
-	'clients.createClientsProtocolMappersAddModels': z.strictObject({
+	'clients.createProtocolMappersAddModels': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'clients.getClientsProtocolMappersModels': z.strictObject({
+	'clients.listProtocolMappersModels': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 	}),
-	'clients.createClientsProtocolMappersModels': z.strictObject({
+	'clients.createProtocolMappersModels': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		body: requestProtocolMapperRepresentation,
 	}),
-	'clients.getClientsProtocolMappersModels2': z.strictObject({
+	'clients.getProtocolMappersModels': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		id: z.string().min(1),
 	}),
-	'clients.updateClientsProtocolMappersModels': z.strictObject({
+	'clients.updateProtocolMappersModels': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		id: z.string().min(1),
 		body: requestProtocolMapperRepresentation,
 	}),
-	'clients.removeClientsProtocolMappersModels': z.strictObject({
+	'clients.removeProtocolMappersModels': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		id: z.string().min(1),
 	}),
-	'clients.getClientsProtocolMappersProtocol': z.strictObject({
+	'clients.getProtocolMappersProtocol': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		protocol: z.string().min(1),
 	}),
-	'clients.createClientsPushRevocation': z.strictObject({
+	'clients.createPushRevocation': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 	}),
-	'clients.createClientsRoles': z.strictObject({
+	'clients.createRoles': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		body: requestRoleRepresentation,
 	}),
-	'clients.updateClientsRoles': z.strictObject({
+	'clients.updateRoles': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		'role-name': z.string().min(1),
 		body: requestRoleRepresentation,
 	}),
-	'clients.removeClientsRoles': z.strictObject({
+	'clients.removeRoles': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		'role-name': z.string().min(1),
 	}),
-	'clients.createClientsRolesComposites': z.strictObject({
+	'clients.createRolesComposites': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		'role-name': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'clients.removeClientsRolesComposites': z.strictObject({
+	'clients.removeRolesComposites': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		'role-name': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'clients.getClientsRolesManagementPermissions': z.strictObject({
+	'clients.getRolesManagementPermissions': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		'role-name': z.string().min(1),
 	}),
-	'clients.updateClientsRolesManagementPermissions': z.strictObject({
+	'clients.updateRolesManagementPermissions': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		'role-name': z.string().min(1),
 		body: requestManagementPermissionReference,
 	}),
-	'clients.createClientsScopeMappingsClients': z.strictObject({
+	'clients.createScopeMappingsClients': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		client: z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'clients.removeClientsScopeMappingsClients': z.strictObject({
+	'clients.removeScopeMappingsClients': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		client: z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'clients.createClientsScopeMappingsRealm': z.strictObject({
+	'clients.createScopeMappingsRealm': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'clients.removeClientsScopeMappingsRealm': z.strictObject({
+	'clients.removeScopeMappingsRealm': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'clients.getClientsSessionCount': z.strictObject({
+	'clients.getSessionCount': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 	}),
-	'components.getComponents': z.strictObject({
+	'components.list': z.strictObject({
 		realm: z.string().min(1),
 		name: z.string().optional(),
 		parent: z.string().optional(),
 		providerId: z.string().optional(),
 		type: z.string().optional(),
 	}),
-	'components.createComponents': z.strictObject({
+	'components.create': z.strictObject({
 		realm: z.string().min(1),
 		body: requestComponentRepresentation,
 	}),
-	'components.getComponents2': z.strictObject({
+	'components.get': z.strictObject({
 		realm: z.string().min(1),
 		id: z.string().min(1),
 	}),
-	'components.updateComponents': z.strictObject({
+	'components.update': z.strictObject({
 		realm: z.string().min(1),
 		id: z.string().min(1),
 		body: requestComponentRepresentation,
 	}),
-	'components.removeComponents': z.strictObject({
+	'components.remove': z.strictObject({
 		realm: z.string().min(1),
 		id: z.string().min(1),
 	}),
-	'components.getComponentsSubComponentTypes': z.strictObject({
+	'components.getSubComponentTypes': z.strictObject({
 		realm: z.string().min(1),
 		id: z.string().min(1),
 		type: z.string().optional(),
 	}),
-	'credentialRegistrators.getCredentialRegistrators': z.strictObject({
+	'credentialRegistrators.list': z.strictObject({ realm: z.string().min(1) }),
+	'defaultDefaultClientScopes.list': z.strictObject({
 		realm: z.string().min(1),
 	}),
-	'defaultDefaultClientScopes.getDefaultDefaultClientScopes': z.strictObject({
+	'defaultDefaultClientScopes.update': z.strictObject({
 		realm: z.string().min(1),
+		clientScopeId: z.string().min(1),
 	}),
-	'defaultDefaultClientScopes.updateDefaultDefaultClientScopes': z.strictObject(
-		{ realm: z.string().min(1), clientScopeId: z.string().min(1) },
-	),
-	'defaultDefaultClientScopes.removeDefaultDefaultClientScopes': z.strictObject(
-		{ realm: z.string().min(1), clientScopeId: z.string().min(1) },
-	),
-	'defaultGroups.updateDefaultGroups': z.strictObject({
+	'defaultDefaultClientScopes.remove': z.strictObject({
 		realm: z.string().min(1),
-		groupId: z.string().min(1),
+		clientScopeId: z.string().min(1),
 	}),
-	'defaultGroups.removeDefaultGroups': z.strictObject({
+	'defaultGroups.update': z.strictObject({
 		realm: z.string().min(1),
 		groupId: z.string().min(1),
 	}),
-	'defaultOptionalClientScopes.getDefaultOptionalClientScopes': z.strictObject({
+	'defaultGroups.remove': z.strictObject({
+		realm: z.string().min(1),
+		groupId: z.string().min(1),
+	}),
+	'defaultOptionalClientScopes.list': z.strictObject({
 		realm: z.string().min(1),
 	}),
-	'defaultOptionalClientScopes.updateDefaultOptionalClientScopes':
-		z.strictObject({
-			realm: z.string().min(1),
-			clientScopeId: z.string().min(1),
-		}),
-	'defaultOptionalClientScopes.removeDefaultOptionalClientScopes':
-		z.strictObject({
-			realm: z.string().min(1),
-			clientScopeId: z.string().min(1),
-		}),
-	'events.getEvents': z.strictObject({
+	'defaultOptionalClientScopes.update': z.strictObject({
+		realm: z.string().min(1),
+		clientScopeId: z.string().min(1),
+	}),
+	'defaultOptionalClientScopes.remove': z.strictObject({
+		realm: z.string().min(1),
+		clientScopeId: z.string().min(1),
+	}),
+	'events.list': z.strictObject({
 		realm: z.string().min(1),
 		client: z.string().optional(),
 		dateFrom: z.string().optional(),
@@ -2006,71 +2009,71 @@ export const keycloakEndpointInputSchemas = {
 		type: z.array(z.string()).optional(),
 		user: z.string().optional(),
 	}),
-	'events.removeEvents': z.strictObject({ realm: z.string().min(1) }),
-	'events.getEventsConfig': z.strictObject({ realm: z.string().min(1) }),
-	'events.updateEventsConfig': z.strictObject({
+	'events.remove': z.strictObject({ realm: z.string().min(1) }),
+	'events.getConfig': z.strictObject({ realm: z.string().min(1) }),
+	'events.updateConfig': z.strictObject({
 		realm: z.string().min(1),
 		body: requestRealmEventsConfigRepresentation,
 	}),
-	'groupByPath.getGroupByPath': z.strictObject({
+	'groupByPath.get': z.strictObject({
 		realm: z.string().min(1),
 		path: z.string().min(1),
 	}),
-	'groups.createGroups': z.strictObject({
+	'groups.create': z.strictObject({
 		realm: z.string().min(1),
 		body: requestGroupRepresentation,
 	}),
-	'groups.getGroupsCount': z.strictObject({
+	'groups.getCount': z.strictObject({
 		realm: z.string().min(1),
 		search: z.string().optional(),
 		top: z.boolean().optional(),
 	}),
-	'groups.updateGroups': z.strictObject({
+	'groups.update': z.strictObject({
 		realm: z.string().min(1),
 		'group-id': z.string().min(1),
 		body: requestGroupRepresentation,
 	}),
-	'groups.removeGroups': z.strictObject({
+	'groups.remove': z.strictObject({
 		realm: z.string().min(1),
 		'group-id': z.string().min(1),
 	}),
-	'groups.createGroupsChildren': z.strictObject({
+	'groups.createChildren': z.strictObject({
 		realm: z.string().min(1),
 		'group-id': z.string().min(1),
 		body: requestGroupRepresentation,
 	}),
-	'groups.getGroupsManagementPermissions': z.strictObject({
+	'groups.getManagementPermissions': z.strictObject({
 		realm: z.string().min(1),
 		'group-id': z.string().min(1),
 	}),
-	'groups.updateGroupsManagementPermissions': z.strictObject({
+	'groups.updateManagementPermissions': z.strictObject({
 		realm: z.string().min(1),
 		'group-id': z.string().min(1),
 		body: requestManagementPermissionReference,
 	}),
-	'groups.createGroupsRoleMappingsClients': z.strictObject({
+	'groups.createRoleMappingsClients': z.strictObject({
 		realm: z.string().min(1),
 		'group-id': z.string().min(1),
 		'client-id': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'groups.removeGroupsRoleMappingsClients': z.strictObject({
+	'groups.removeRoleMappingsClients': z.strictObject({
 		realm: z.string().min(1),
 		'group-id': z.string().min(1),
 		'client-id': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'groups.createGroupsRoleMappingsRealm': z.strictObject({
+	'groups.createRoleMappingsRealm': z.strictObject({
 		realm: z.string().min(1),
 		'group-id': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'groups.removeGroupsRoleMappingsRealm': z.strictObject({
+	'groups.removeRoleMappingsRealm': z.strictObject({
 		realm: z.string().min(1),
 		'group-id': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'identityProvider.getIdentityProviderInstances': z.strictObject({
+	'identityProviders.listInstances': z.strictObject({
 		realm: z.string().min(1),
 		briefRepresentation: z.boolean().optional(),
 		capability: z.string().optional(),
@@ -2080,206 +2083,214 @@ export const keycloakEndpointInputSchemas = {
 		search: z.string().optional(),
 		type: z.string().optional(),
 	}),
-	'identityProvider.createIdentityProviderInstances': z.strictObject({
+	'identityProviders.createInstances': z.strictObject({
 		realm: z.string().min(1),
 		body: requestIdentityProviderRepresentation,
 	}),
-	'identityProvider.getIdentityProviderInstances2': z.strictObject({
+	'identityProviders.getInstances': z.strictObject({
 		realm: z.string().min(1),
 		alias: z.string().min(1),
 	}),
-	'identityProvider.updateIdentityProviderInstances': z.strictObject({
+	'identityProviders.updateInstances': z.strictObject({
 		realm: z.string().min(1),
 		alias: z.string().min(1),
 		body: requestIdentityProviderRepresentation,
 	}),
-	'identityProvider.removeIdentityProviderInstances': z.strictObject({
+	'identityProviders.removeInstances': z.strictObject({
 		realm: z.string().min(1),
 		alias: z.string().min(1),
 	}),
-	'identityProvider.getIdentityProviderInstancesExport': z.strictObject({
+	'identityProviders.getInstancesExport': z.strictObject({
 		realm: z.string().min(1),
 		alias: z.string().min(1),
 		format: z.string().optional(),
 	}),
-	'identityProvider.getIdentityProviderInstancesManagementPermissions':
-		z.strictObject({ realm: z.string().min(1), alias: z.string().min(1) }),
-	'identityProvider.updateIdentityProviderInstancesManagementPermissions':
-		z.strictObject({
-			realm: z.string().min(1),
-			alias: z.string().min(1),
-			body: requestManagementPermissionReference,
-		}),
-	'identityProvider.getIdentityProviderInstancesMapperTypes': z.strictObject({
+	'identityProviders.getInstancesManagementPermissions': z.strictObject({
 		realm: z.string().min(1),
 		alias: z.string().min(1),
 	}),
-	'identityProvider.getIdentityProviderInstancesMappers': z.strictObject({
+	'identityProviders.updateInstancesManagementPermissions': z.strictObject({
+		realm: z.string().min(1),
+		alias: z.string().min(1),
+		body: requestManagementPermissionReference,
+	}),
+	'identityProviders.getInstancesMapperTypes': z.strictObject({
 		realm: z.string().min(1),
 		alias: z.string().min(1),
 	}),
-	'identityProvider.createIdentityProviderInstancesMappers': z.strictObject({
+	'identityProviders.listInstancesMappers': z.strictObject({
+		realm: z.string().min(1),
+		alias: z.string().min(1),
+	}),
+	'identityProviders.createInstancesMappers': z.strictObject({
 		realm: z.string().min(1),
 		alias: z.string().min(1),
 		body: requestIdentityProviderMapperRepresentation,
 	}),
-	'identityProvider.getIdentityProviderInstancesMappers2': z.strictObject({
+	'identityProviders.getInstancesMappers': z.strictObject({
 		realm: z.string().min(1),
 		alias: z.string().min(1),
 		id: z.string().min(1),
 	}),
-	'identityProvider.updateIdentityProviderInstancesMappers': z.strictObject({
+	'identityProviders.updateInstancesMappers': z.strictObject({
 		realm: z.string().min(1),
 		alias: z.string().min(1),
 		id: z.string().min(1),
 		body: requestIdentityProviderMapperRepresentation,
 	}),
-	'identityProvider.removeIdentityProviderInstancesMappers': z.strictObject({
+	'identityProviders.removeInstancesMappers': z.strictObject({
 		realm: z.string().min(1),
 		alias: z.string().min(1),
 		id: z.string().min(1),
 	}),
-	'identityProvider.getIdentityProviderInstancesReloadKeys': z.strictObject({
+	'identityProviders.getInstancesReloadKeys': z.strictObject({
 		realm: z.string().min(1),
 		alias: z.string().min(1),
 	}),
-	'identityProvider.getIdentityProviderProviders': z.strictObject({
+	'identityProviders.getProviders': z.strictObject({
 		realm: z.string().min(1),
 		provider_id: z.string().min(1),
 	}),
-	'identityProvider.createIdentityProviderUploadCertificate': z.strictObject({
+	'identityProviders.createUploadCertificate': z.strictObject({
 		realm: z.string().min(1),
+		body: z.strictObject({
+			filename: z.string().min(1),
+			base64: z.base64().min(1),
+			keystoreFormat: z.string().min(1),
+			keyAlias: z.string().optional(),
+			storePassword: z.string().optional(),
+		}),
 	}),
-	'localization.getLocalization': z.strictObject({ realm: z.string().min(1) }),
-	'localization.getLocalization2': z.strictObject({
+	'localization.listLocales': z.strictObject({ realm: z.string().min(1) }),
+	'localization.getLocale': z.strictObject({
 		realm: z.string().min(1),
 		locale: z.string().min(1),
 	}),
-	'localization.createLocalization': z.strictObject({
+	'localization.create': z.strictObject({
 		realm: z.string().min(1),
 		locale: z.string().min(1),
 		body: jsonObject,
 	}),
-	'localization.removeLocalization': z.strictObject({
+	'localization.deleteLocale': z.strictObject({
 		realm: z.string().min(1),
 		locale: z.string().min(1),
 	}),
-	'localization.getLocalization3': z.strictObject({
+	'localization.getTranslation': z.strictObject({
 		realm: z.string().min(1),
 		key: z.string().min(1),
 		locale: z.string().min(1),
 	}),
-	'localization.updateLocalization': z.strictObject({
+	'localization.update': z.strictObject({
 		realm: z.string().min(1),
 		key: z.string().min(1),
 		locale: z.string().min(1),
 		body: z.string(),
 	}),
-	'localization.removeLocalization2': z.strictObject({
+	'localization.deleteTranslation': z.strictObject({
 		realm: z.string().min(1),
 		key: z.string().min(1),
 		locale: z.string().min(1),
 	}),
-	'logoutAll.createLogoutAll': z.strictObject({ realm: z.string().min(1) }),
-	'organizations.createOrganizations': z.strictObject({
+	'sessions.logoutAll': z.strictObject({ realm: z.string().min(1) }),
+	'organizations.create': z.strictObject({
 		realm: z.string().min(1),
 		body: requestOrganizationRepresentation,
 	}),
-	'organizations.updateOrganizations': z.strictObject({
+	'organizations.update': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		body: requestOrganizationRepresentation,
 	}),
-	'organizations.removeOrganizations': z.strictObject({
+	'organizations.remove': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 	}),
-	'organizations.createOrganizationsGroups': z.strictObject({
+	'organizations.createGroups': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		body: requestGroupRepresentation,
 	}),
-	'organizations.updateOrganizationsGroups': z.strictObject({
+	'organizations.updateGroups': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		'group-id': z.string().min(1),
 		body: requestGroupRepresentation,
 	}),
-	'organizations.removeOrganizationsGroups': z.strictObject({
+	'organizations.removeGroups': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		'group-id': z.string().min(1),
 	}),
-	'organizations.createOrganizationsGroupsChildren': z.strictObject({
+	'organizations.createGroupsChildren': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		'group-id': z.string().min(1),
 		body: requestGroupRepresentation,
 	}),
-	'organizations.updateOrganizationsGroupsMembers': z.strictObject({
+	'organizations.updateGroupsMembers': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		'group-id': z.string().min(1),
 		userId: z.string().min(1),
 	}),
-	'organizations.removeOrganizationsGroupsMembers': z.strictObject({
+	'organizations.removeGroupsMembers': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		'group-id': z.string().min(1),
 		userId: z.string().min(1),
 	}),
-	'organizations.createOrganizationsGroupsRoleMappingsClients': z.strictObject({
+	'organizations.createGroupsRoleMappingsClients': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		'group-id': z.string().min(1),
 		'client-id': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'organizations.removeOrganizationsGroupsRoleMappingsClients': z.strictObject({
+	'organizations.removeGroupsRoleMappingsClients': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		'group-id': z.string().min(1),
 		'client-id': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'organizations.createOrganizationsGroupsRoleMappingsRealm': z.strictObject({
+	'organizations.createGroupsRoleMappingsRealm': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		'group-id': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'organizations.removeOrganizationsGroupsRoleMappingsRealm': z.strictObject({
+	'organizations.removeGroupsRoleMappingsRealm': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		'group-id': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'organizations.getOrganizationsIdentityProviders': z.strictObject({
+	'organizations.listIdentityProviders': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 	}),
-	'organizations.createOrganizationsIdentityProviders': z.strictObject({
+	'organizations.createIdentityProviders': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
-		body: z.string(),
+		body: jsonObject,
 	}),
-	'organizations.getOrganizationsIdentityProviders2': z.strictObject({
+	'organizations.getIdentityProviders': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		alias: z.string().min(1),
 	}),
-	'organizations.updateOrganizationsIdentityProviders': z.strictObject({
+	'organizations.updateIdentityProviders': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		alias: z.string().min(1),
 		body: requestOrganizationIdentityProviderLinkRepresentation,
 	}),
-	'organizations.removeOrganizationsIdentityProviders': z.strictObject({
+	'organizations.removeIdentityProviders': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		alias: z.string().min(1),
 	}),
-	'organizations.getOrganizationsIdentityProvidersGroups': z.strictObject({
+	'organizations.getIdentityProvidersGroups': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		alias: z.string().min(1),
@@ -2291,28 +2302,28 @@ export const keycloakEndpointInputSchemas = {
 		search: z.string().optional(),
 		subGroupsCount: z.boolean().optional(),
 	}),
-	'organizations.removeOrganizationsInvitations': z.strictObject({
+	'organizations.removeInvitations': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		id: z.string().min(1),
 	}),
-	'organizations.createOrganizationsInvitationsResend': z.strictObject({
+	'organizations.createInvitationsResend': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		id: z.string().min(1),
 	}),
-	'organizations.createOrganizationsMembers': z.strictObject({
+	'organizations.createMembers': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
-		body: z.string(),
+		body: jsonObject,
 	}),
-	'organizations.createOrganizationsMembersInviteExistingUser': z.strictObject({
+	'organizations.createMembersInviteExistingUser': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		client_id: z.string().optional(),
 		body: z.looseObject({ id: z.string().optional() }),
 	}),
-	'organizations.createOrganizationsMembersInviteUser': z.strictObject({
+	'organizations.createMembersInviteUser': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		client_id: z.string().optional(),
@@ -2322,134 +2333,133 @@ export const keycloakEndpointInputSchemas = {
 			lastName: z.string().optional(),
 		}),
 	}),
-	'organizations.removeOrganizationsMembers': z.strictObject({
+	'organizations.removeMembers': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		'member-id': z.string().min(1),
 	}),
-	'organizations.updateOrganizationsMembersMembershipType': z.strictObject({
+	'organizations.updateMembersMembershipType': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		'member-id': z.string().min(1),
 		body: z.enum(['UNMANAGED', 'MANAGED']),
 	}),
-	'organizations.getOrganizationsMembersOrganizations': z.strictObject({
+	'organizations.getMembersOrganizations': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
 		'member-id': z.string().min(1),
 		briefRepresentation: z.boolean().optional(),
 	}),
-	'partialImport.createPartialImport': z.strictObject({
+	'partialImport.create': z.strictObject({
 		realm: z.string().min(1),
-		body: z.string(),
+		body: jsonObject,
 	}),
-	'pushRevocation.createPushRevocation': z.strictObject({
-		realm: z.string().min(1),
-	}),
-	'roles.createRoles': z.strictObject({
+	'pushRevocation.create': z.strictObject({ realm: z.string().min(1) }),
+	'roles.create': z.strictObject({
 		realm: z.string().min(1),
 		body: requestRoleRepresentation,
 	}),
-	'rolesById.updateRolesById': z.strictObject({
+	'rolesById.updateRoles': z.strictObject({
 		realm: z.string().min(1),
 		'role-id': z.string().min(1),
 		body: requestRoleRepresentation,
 	}),
-	'rolesById.removeRolesById': z.strictObject({
+	'rolesById.removeRoles': z.strictObject({
 		realm: z.string().min(1),
 		'role-id': z.string().min(1),
 	}),
-	'rolesById.createRolesByIdComposites': z.strictObject({
+	'rolesById.createComposites': z.strictObject({
 		realm: z.string().min(1),
 		'role-id': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'rolesById.removeRolesByIdComposites': z.strictObject({
+	'rolesById.removeComposites': z.strictObject({
 		realm: z.string().min(1),
 		'role-id': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'rolesById.getRolesByIdManagementPermissions': z.strictObject({
+	'rolesById.getManagementPermissions': z.strictObject({
 		realm: z.string().min(1),
 		'role-id': z.string().min(1),
 	}),
-	'rolesById.updateRolesByIdManagementPermissions': z.strictObject({
+	'rolesById.updateManagementPermissions': z.strictObject({
 		realm: z.string().min(1),
 		'role-id': z.string().min(1),
 		body: requestManagementPermissionReference,
 	}),
-	'roles.updateRoles': z.strictObject({
+	'roles.update': z.strictObject({
 		realm: z.string().min(1),
 		'role-name': z.string().min(1),
 		body: requestRoleRepresentation,
 	}),
-	'roles.removeRoles': z.strictObject({
+	'roles.remove': z.strictObject({
 		realm: z.string().min(1),
 		'role-name': z.string().min(1),
 	}),
-	'roles.createRolesComposites': z.strictObject({
-		realm: z.string().min(1),
-		'role-name': z.string().min(1),
-		body: z.array(jsonObject),
-	}),
-	'roles.removeRolesComposites': z.strictObject({
+	'roles.createComposites': z.strictObject({
 		realm: z.string().min(1),
 		'role-name': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'roles.getRolesManagementPermissions': z.strictObject({
+	'roles.removeComposites': z.strictObject({
+		realm: z.string().min(1),
+		'role-name': z.string().min(1),
+		body: z.array(jsonObject),
+	}),
+	'roles.getManagementPermissions': z.strictObject({
 		realm: z.string().min(1),
 		'role-name': z.string().min(1),
 	}),
-	'roles.updateRolesManagementPermissions': z.strictObject({
+	'roles.updateManagementPermissions': z.strictObject({
 		realm: z.string().min(1),
 		'role-name': z.string().min(1),
 		body: requestManagementPermissionReference,
 	}),
-	'users.createUsers': z.strictObject({
+	'users.create': z.strictObject({
 		realm: z.string().min(1),
 		body: requestUserRepresentation,
 	}),
-	'usersManagementPermissions.getUsersManagementPermissions': z.strictObject({
+	'usersManagementPermissions.get': z.strictObject({
 		realm: z.string().min(1),
 	}),
-	'usersManagementPermissions.updateUsersManagementPermissions': z.strictObject(
-		{ realm: z.string().min(1), body: requestManagementPermissionReference },
-	),
-	'users.getUsersProfile': z.strictObject({ realm: z.string().min(1) }),
-	'users.updateUsersProfile': z.strictObject({
+	'usersManagementPermissions.update': z.strictObject({
+		realm: z.string().min(1),
+		body: requestManagementPermissionReference,
+	}),
+	'users.getProfile': z.strictObject({ realm: z.string().min(1) }),
+	'users.updateProfile': z.strictObject({
 		realm: z.string().min(1),
 		body: requestUPConfig,
 	}),
-	'users.getUsersProfileMetadata': z.strictObject({ realm: z.string().min(1) }),
-	'users.updateUsers': z.strictObject({
+	'users.getProfileMetadata': z.strictObject({ realm: z.string().min(1) }),
+	'users.update': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.string().min(1),
 		body: requestUserRepresentation,
 	}),
-	'users.removeUsers': z.strictObject({
+	'users.remove': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.string().min(1),
 	}),
-	'users.getUsersConfiguredUserStorageCredentialTypes': z.strictObject({
+	'users.getConfiguredUserStorageCredentialTypes': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.string().min(1),
 	}),
-	'users.getUsersConsents': z.strictObject({
+	'users.getConsents': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.string().min(1),
 	}),
-	'users.removeUsersConsents': z.strictObject({
+	'users.removeConsents': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.string().min(1),
 		client: z.string().min(1),
 	}),
-	'users.updateUsersDisableCredentialTypes': z.strictObject({
+	'users.updateDisableCredentialTypes': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.string().min(1),
 		body: z.array(z.string()),
 	}),
-	'users.updateUsersExecuteActionsEmail': z.strictObject({
+	'users.updateExecuteActionsEmail': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.string().min(1),
 		client_id: z.string().optional(),
@@ -2457,136 +2467,136 @@ export const keycloakEndpointInputSchemas = {
 		redirect_uri: z.string().optional(),
 		body: z.array(z.string()),
 	}),
-	'users.getUsersFederatedIdentity': z.strictObject({
+	'users.getFederatedIdentity': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.string().min(1),
 	}),
-	'users.createUsersFederatedIdentity': z.strictObject({
+	'users.createFederatedIdentity': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.string().min(1),
 		provider: z.string().min(1),
 		body: requestFederatedIdentityRepresentation,
 	}),
-	'users.removeUsersFederatedIdentity': z.strictObject({
+	'users.removeFederatedIdentity': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.string().min(1),
 		provider: z.string().min(1),
 	}),
-	'users.getUsersGroupsCount': z.strictObject({
+	'users.getGroupsCount': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.string().min(1),
 		search: z.string().optional(),
 	}),
-	'users.updateUsersGroups': z.strictObject({
+	'users.updateGroups': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.string().min(1),
 		groupId: z.string().min(1),
 	}),
-	'users.removeUsersGroups': z.strictObject({
+	'users.removeGroups': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.string().min(1),
 		groupId: z.string().min(1),
 	}),
-	'users.getUsersOfflineSessions': z.strictObject({
+	'users.getOfflineSessions': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.string().min(1),
 		clientUuid: z.string().min(1),
 	}),
-	'users.createUsersRoleMappingsClients': z.strictObject({
+	'users.createRoleMappingsClients': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.string().min(1),
 		'client-id': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'users.removeUsersRoleMappingsClients': z.strictObject({
+	'users.removeRoleMappingsClients': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.string().min(1),
 		'client-id': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'users.createUsersRoleMappingsRealm': z.strictObject({
+	'users.createRoleMappingsRealm': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'users.removeUsersRoleMappingsRealm': z.strictObject({
+	'users.removeRoleMappingsRealm': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.string().min(1),
 		body: z.array(jsonObject),
 	}),
-	'users.updateUsersSendVerifyEmail': z.strictObject({
+	'users.updateSendVerifyEmail': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.string().min(1),
 		client_id: z.string().optional(),
 		lifespan: z.number().int().optional(),
 		redirect_uri: z.string().optional(),
 	}),
-	'users.getUsersUnmanagedAttributes': z.strictObject({
+	'users.getUnmanagedAttributes': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.string().min(1),
 	}),
-	'workflows.getWorkflows': z.strictObject({
+	'workflows.list': z.strictObject({
 		realm: z.string().min(1),
 		exact: z.boolean().optional(),
 		first: z.number().int().optional(),
 		max: z.number().int().optional(),
 		search: z.string().optional(),
 	}),
-	'workflows.createWorkflows': z.strictObject({
+	'workflows.create': z.strictObject({
 		realm: z.string().min(1),
 		body: requestWorkflowRepresentation,
 	}),
-	'workflows.createWorkflowsMigrate': z.strictObject({
+	'workflows.migrate': z.strictObject({
 		realm: z.string().min(1),
-		from: z.string().optional(),
-		to: z.string().optional(),
+		from: z.string().min(1),
+		to: z.string().min(1),
 	}),
-	'workflows.getWorkflowsScheduled': z.strictObject({
+	'workflows.getScheduled': z.strictObject({
 		realm: z.string().min(1),
 		'resource-id': z.string().min(1),
 	}),
-	'workflows.getWorkflows2': z.strictObject({
+	'workflows.get': z.strictObject({
 		realm: z.string().min(1),
 		id: z.string().min(1),
 		includeId: z.boolean().optional(),
 	}),
-	'workflows.updateWorkflows': z.strictObject({
+	'workflows.update': z.strictObject({
 		realm: z.string().min(1),
 		id: z.string().min(1),
 		body: requestWorkflowRepresentation,
 	}),
-	'workflows.removeWorkflows': z.strictObject({
+	'workflows.remove': z.strictObject({
 		realm: z.string().min(1),
 		id: z.string().min(1),
 	}),
-	'workflows.createWorkflowsActivate': z.strictObject({
+	'workflows.createActivate': z.strictObject({
 		realm: z.string().min(1),
 		id: z.string().min(1),
 		resourceId: z.string().min(1),
 		type: z.string().min(1),
 		notBefore: z.string().optional(),
 	}),
-	'workflows.createWorkflowsDeactivate': z.strictObject({
+	'workflows.createDeactivate': z.strictObject({
 		realm: z.string().min(1),
 		id: z.string().min(1),
 		resourceId: z.string().min(1),
 		type: z.string().min(1),
 	}),
-	'clients.getClientsAuthzResourceServer': z.strictObject({
+	'clients.getAuthzResourceServer': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 	}),
-	'clients.updateClientsAuthzResourceServer': z.strictObject({
-		realm: z.string().min(1),
-		'client-uuid': z.string().min(1),
-		body: requestResourceServerRepresentation,
-	}),
-	'clients.createClientsAuthzResourceServerImport': z.strictObject({
+	'clients.updateAuthzResourceServer': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		body: requestResourceServerRepresentation,
 	}),
-	'clients.getClientsAuthzResourceServerPermission': z.strictObject({
+	'clients.createAuthzResourceServerImport': z.strictObject({
+		realm: z.string().min(1),
+		'client-uuid': z.string().min(1),
+		body: requestResourceServerRepresentation,
+	}),
+	'clients.getAuthzResourceServerPermission': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		fields: z.string().optional(),
@@ -2601,27 +2611,27 @@ export const keycloakEndpointInputSchemas = {
 		scope: z.string().optional(),
 		type: z.string().optional(),
 	}),
-	'clients.createClientsAuthzResourceServerPermission': z.strictObject({
+	'clients.createAuthzResourceServerPermission': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
-		body: z.string(),
+		body: jsonObject,
 	}),
-	'clients.createClientsAuthzResourceServerPermissionEvaluate': z.strictObject({
+	'clients.createAuthzResourceServerPermissionEvaluate': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		body: requestPolicyEvaluationRequest,
 	}),
-	'clients.getClientsAuthzResourceServerPermissionProviders': z.strictObject({
+	'clients.listAuthzResourceServerPermissionProviders': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 	}),
-	'clients.getClientsAuthzResourceServerPermissionSearch': z.strictObject({
+	'clients.getAuthzResourceServerPermissionSearch': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		fields: z.string().optional(),
 		name: z.string().optional(),
 	}),
-	'clients.getClientsAuthzResourceServerPolicy': z.strictObject({
+	'clients.getAuthzResourceServerPolicy': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		fields: z.string().optional(),
@@ -2636,27 +2646,27 @@ export const keycloakEndpointInputSchemas = {
 		scope: z.string().optional(),
 		type: z.string().optional(),
 	}),
-	'clients.createClientsAuthzResourceServerPolicy': z.strictObject({
+	'clients.createAuthzResourceServerPolicy': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
-		body: z.string(),
+		body: jsonObject,
 	}),
-	'clients.createClientsAuthzResourceServerPolicyEvaluate': z.strictObject({
+	'clients.createAuthzResourceServerPolicyEvaluate': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		body: requestPolicyEvaluationRequest,
 	}),
-	'clients.getClientsAuthzResourceServerPolicyProviders': z.strictObject({
+	'clients.listAuthzResourceServerPolicyProviders': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 	}),
-	'clients.getClientsAuthzResourceServerPolicySearch': z.strictObject({
+	'clients.getAuthzResourceServerPolicySearch': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		fields: z.string().optional(),
 		name: z.string().optional(),
 	}),
-	'clients.getClientsAuthzResourceServerResource': z.strictObject({
+	'clients.listAuthzResourceServerResource': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		_id: z.string().optional(),
@@ -2671,7 +2681,7 @@ export const keycloakEndpointInputSchemas = {
 		type: z.string().optional(),
 		uri: z.string().optional(),
 	}),
-	'clients.createClientsAuthzResourceServerResource': z.strictObject({
+	'clients.createAuthzResourceServerResource': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		_id: z.string().optional(),
@@ -2687,7 +2697,7 @@ export const keycloakEndpointInputSchemas = {
 		uri: z.string().optional(),
 		body: requestResourceRepresentation,
 	}),
-	'clients.getClientsAuthzResourceServerResourceSearch': z.strictObject({
+	'clients.getAuthzResourceServerResourceSearch': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		_id: z.string().optional(),
@@ -2702,7 +2712,7 @@ export const keycloakEndpointInputSchemas = {
 		type: z.string().optional(),
 		uri: z.string().optional(),
 	}),
-	'clients.getClientsAuthzResourceServerResource2': z.strictObject({
+	'clients.getAuthzResourceServerResource': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		_id: z.string().optional(),
@@ -2718,7 +2728,7 @@ export const keycloakEndpointInputSchemas = {
 		uri: z.string().optional(),
 		'resource-id': z.string().min(1),
 	}),
-	'clients.updateClientsAuthzResourceServerResource': z.strictObject({
+	'clients.updateAuthzResourceServerResource': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		_id: z.string().optional(),
@@ -2735,7 +2745,7 @@ export const keycloakEndpointInputSchemas = {
 		'resource-id': z.string().min(1),
 		body: requestResourceRepresentation,
 	}),
-	'clients.removeClientsAuthzResourceServerResource': z.strictObject({
+	'clients.removeAuthzResourceServerResource': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		_id: z.string().optional(),
@@ -2751,7 +2761,7 @@ export const keycloakEndpointInputSchemas = {
 		uri: z.string().optional(),
 		'resource-id': z.string().min(1),
 	}),
-	'clients.getClientsAuthzResourceServerResourceAttributes': z.strictObject({
+	'clients.getAuthzResourceServerResourceAttributes': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		_id: z.string().optional(),
@@ -2767,7 +2777,7 @@ export const keycloakEndpointInputSchemas = {
 		uri: z.string().optional(),
 		'resource-id': z.string().min(1),
 	}),
-	'clients.getClientsAuthzResourceServerResourcePermissions': z.strictObject({
+	'clients.getAuthzResourceServerResourcePermissions': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		_id: z.string().optional(),
@@ -2783,7 +2793,7 @@ export const keycloakEndpointInputSchemas = {
 		uri: z.string().optional(),
 		'resource-id': z.string().min(1),
 	}),
-	'clients.getClientsAuthzResourceServerResourceScopes': z.strictObject({
+	'clients.listAuthzResourceServerResourceScopes': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		_id: z.string().optional(),
@@ -2799,7 +2809,7 @@ export const keycloakEndpointInputSchemas = {
 		uri: z.string().optional(),
 		'resource-id': z.string().min(1),
 	}),
-	'clients.getClientsAuthzResourceServerScope': z.strictObject({
+	'clients.listAuthzResourceServerScope': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		first: z.number().int().optional(),
@@ -2807,43 +2817,43 @@ export const keycloakEndpointInputSchemas = {
 		name: z.string().optional(),
 		scopeId: z.string().optional(),
 	}),
-	'clients.createClientsAuthzResourceServerScope': z.strictObject({
+	'clients.createAuthzResourceServerScope': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		body: requestScopeRepresentation,
 	}),
-	'clients.getClientsAuthzResourceServerScopeSearch': z.strictObject({
+	'clients.getAuthzResourceServerScopeSearch': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		name: z.string().optional(),
 	}),
-	'clients.getClientsAuthzResourceServerScope2': z.strictObject({
+	'clients.getAuthzResourceServerScope': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		'scope-id': z.string().min(1),
 	}),
-	'clients.updateClientsAuthzResourceServerScope': z.strictObject({
+	'clients.updateAuthzResourceServerScope': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		'scope-id': z.string().min(1),
 		body: requestScopeRepresentation,
 	}),
-	'clients.removeClientsAuthzResourceServerScope': z.strictObject({
+	'clients.removeAuthzResourceServerScope': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		'scope-id': z.string().min(1),
 	}),
-	'clients.getClientsAuthzResourceServerScopePermissions': z.strictObject({
+	'clients.getAuthzResourceServerScopePermissions': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		'scope-id': z.string().min(1),
 	}),
-	'clients.getClientsAuthzResourceServerScopeResources': z.strictObject({
+	'clients.listAuthzResourceServerScopeResources': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 		'scope-id': z.string().min(1),
 	}),
-	'clients.getClientsAuthzResourceServerSettings': z.strictObject({
+	'clients.getAuthzResourceServerSettings': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 	}),
@@ -2919,7 +2929,7 @@ export const keycloakEndpointOutputSchemas = {
 	),
 	'organizations.get': modelOrganizationRepresentation,
 	'organizations.listGroups': z.array(modelGroupRepresentation),
-	'organizations.getGroupsGroupByPath': modelGroupRepresentation,
+	'organizations.getGroupByPath': modelGroupRepresentation,
 	'organizations.getGroups': modelGroupRepresentation,
 	'organizations.listGroupsChildren': z.array(modelGroupRepresentation),
 	'organizations.listGroupsMembers': z.array(modelMemberRepresentation),
@@ -2976,346 +2986,310 @@ export const keycloakEndpointOutputSchemas = {
 	'realms.create': z.looseObject({ id: z.string().optional() }),
 	'realms.update': z.null(),
 	'realms.remove': z.null(),
-	'adminEvents.getAdminEvents': z.array(jsonObject),
-	'adminEvents.removeAdminEvents': z.null(),
-	'attackDetection.removeAttackDetectionBruteForceUsers': z.null(),
-	'attackDetection.getAttackDetectionBruteForceUsers': jsonObject,
-	'attackDetection.removeAttackDetectionBruteForceUsers2': z.null(),
-	'authentication.getAuthenticationAuthenticatorProviders': z.array(jsonObject),
-	'authentication.getAuthenticationClientAuthenticatorProviders':
-		z.array(jsonObject),
-	'authentication.getAuthenticationConfigDescription':
+	'adminEvents.list': z.array(jsonObject),
+	'adminEvents.remove': z.null(),
+	'attackDetection.clearAllFailures': z.null(),
+	'attackDetection.getFailures': jsonObject,
+	'attackDetection.clearFailures': z.null(),
+	'authentication.listAuthenticatorProviders': z.array(jsonObject),
+	'authentication.listClientAuthenticatorProviders': z.array(jsonObject),
+	'authentication.getConfigDescription':
 		responseAuthenticatorConfigInfoRepresentation,
-	'authentication.getAuthenticationConfig':
-		responseAuthenticatorConfigRepresentation,
-	'authentication.updateAuthenticationConfig': z.null(),
-	'authentication.removeAuthenticationConfig': z.null(),
-	'authentication.createAuthenticationExecutions': z.looseObject({
+	'authentication.getConfig': responseAuthenticatorConfigRepresentation,
+	'authentication.updateConfig': z.null(),
+	'authentication.removeConfig': z.null(),
+	'authentication.createExecutions': z.looseObject({
 		id: z.string().optional(),
 	}),
-	'authentication.getAuthenticationExecutions':
-		responseAuthenticationExecutionRepresentation,
-	'authentication.removeAuthenticationExecutions': z.null(),
-	'authentication.createAuthenticationExecutionsConfig': z.looseObject({
+	'authentication.getExecutions': responseAuthenticationExecutionRepresentation,
+	'authentication.removeExecutions': z.null(),
+	'authentication.createExecutionsConfig': z.looseObject({
 		id: z.string().optional(),
 	}),
-	'authentication.createAuthenticationExecutionsLowerPriority': z.null(),
-	'authentication.createAuthenticationExecutionsRaisePriority': z.null(),
-	'authentication.createAuthenticationFlows': z.looseObject({
+	'authentication.createExecutionsLowerPriority': z.null(),
+	'authentication.createExecutionsRaisePriority': z.null(),
+	'authentication.createFlows': z.looseObject({ id: z.string().optional() }),
+	'authentication.createFlowsCopy': z.looseObject({
 		id: z.string().optional(),
 	}),
-	'authentication.createAuthenticationFlowsCopy': z.looseObject({
+	'authentication.updateFlowsExecutions': z.null(),
+	'authentication.createFlowsExecutionsExecution': z.looseObject({
 		id: z.string().optional(),
 	}),
-	'authentication.updateAuthenticationFlowsExecutions': z.null(),
-	'authentication.createAuthenticationFlowsExecutionsExecution': z.looseObject({
+	'authentication.createFlowsExecutionsFlow': z.looseObject({
 		id: z.string().optional(),
 	}),
-	'authentication.createAuthenticationFlowsExecutionsFlow': z.looseObject({
-		id: z.string().optional(),
-	}),
-	'authentication.updateAuthenticationFlows': z.null(),
-	'authentication.removeAuthenticationFlows': z.null(),
-	'authentication.getAuthenticationFormActionProviders': z.array(jsonObject),
-	'authentication.getAuthenticationFormProviders': z.array(jsonObject),
-	'authentication.getAuthenticationPerClientConfigDescription': jsonObject,
-	'authentication.createAuthenticationRegisterRequiredAction': z.null(),
-	'authentication.getAuthenticationRequiredActions': z.array(jsonObject),
-	'authentication.getAuthenticationRequiredActions2':
+	'authentication.updateFlows': z.null(),
+	'authentication.removeFlows': z.null(),
+	'authentication.listFormActionProviders': z.array(jsonObject),
+	'authentication.listFormProviders': z.array(jsonObject),
+	'authentication.getPerClientConfigDescription': jsonObject,
+	'authentication.createRegisterRequiredAction': z.null(),
+	'authentication.listRequiredActions': z.array(jsonObject),
+	'authentication.getRequiredActions':
 		responseRequiredActionProviderRepresentation,
-	'authentication.updateAuthenticationRequiredActions': z.null(),
-	'authentication.removeAuthenticationRequiredActions': z.null(),
-	'authentication.getAuthenticationRequiredActionsConfig':
+	'authentication.updateRequiredActions': z.null(),
+	'authentication.removeRequiredActions': z.null(),
+	'authentication.getRequiredActionsConfig':
 		responseRequiredActionConfigRepresentation,
-	'authentication.updateAuthenticationRequiredActionsConfig': z.null(),
-	'authentication.removeAuthenticationRequiredActionsConfig': z.null(),
-	'authentication.getAuthenticationRequiredActionsConfigDescription':
+	'authentication.updateRequiredActionsConfig': z.null(),
+	'authentication.removeRequiredActionsConfig': z.null(),
+	'authentication.getRequiredActionsConfigDescription':
 		responseRequiredActionConfigInfoRepresentation,
-	'authentication.createAuthenticationRequiredActionsLowerPriority': z.null(),
-	'authentication.createAuthenticationRequiredActionsRaisePriority': z.null(),
-	'authentication.getAuthenticationUnregisteredRequiredActions':
-		z.array(jsonObject),
-	'clientDescriptionConverter.createClientDescriptionConverter':
-		responseClientRepresentation,
-	'clientPolicies.getClientPoliciesPolicies':
-		responseClientPoliciesRepresentation,
-	'clientPolicies.updateClientPoliciesPolicies': z.null(),
-	'clientPolicies.getClientPoliciesProfiles':
-		responseClientProfilesRepresentation,
-	'clientPolicies.updateClientPoliciesProfiles': z.null(),
-	'clientRegistrationPolicy.getClientRegistrationPolicyProviders':
-		z.array(jsonObject),
-	'clientScopes.createClientScopes': z.looseObject({
+	'authentication.createRequiredActionsLowerPriority': z.null(),
+	'authentication.createRequiredActionsRaisePriority': z.null(),
+	'authentication.listUnregisteredRequiredActions': z.array(jsonObject),
+	'clients.convertDescription': responseClientRepresentation,
+	'clientPolicies.getPolicies': responseClientPoliciesRepresentation,
+	'clientPolicies.updatePolicies': z.null(),
+	'clientPolicies.getProfiles': responseClientProfilesRepresentation,
+	'clientPolicies.updateProfiles': z.null(),
+	'clientRegistrationPolicy.listProviders': z.array(jsonObject),
+	'clientScopes.create': z.looseObject({ id: z.string().optional() }),
+	'clientScopes.update': z.null(),
+	'clientScopes.remove': z.null(),
+	'clientScopes.createProtocolMappersAddModels': z.null(),
+	'clientScopes.listProtocolMappersModels': z.array(jsonObject),
+	'clientScopes.createProtocolMappersModels': z.looseObject({
 		id: z.string().optional(),
 	}),
-	'clientScopes.updateClientScopes': z.null(),
-	'clientScopes.removeClientScopes': z.null(),
-	'clientScopes.createClientScopesProtocolMappersAddModels': z.null(),
-	'clientScopes.getClientScopesProtocolMappersModels': z.array(jsonObject),
-	'clientScopes.createClientScopesProtocolMappersModels': z.looseObject({
+	'clientScopes.getProtocolMappersModels': responseProtocolMapperRepresentation,
+	'clientScopes.updateProtocolMappersModels': z.null(),
+	'clientScopes.removeProtocolMappersModels': z.null(),
+	'clientScopes.getProtocolMappersProtocol': z.array(jsonObject),
+	'clientScopes.createScopeMappingsClients': z.null(),
+	'clientScopes.removeScopeMappingsClients': z.null(),
+	'clientScopes.createScopeMappingsRealm': z.null(),
+	'clientScopes.removeScopeMappingsRealm': z.null(),
+	'clientSessionStats.list': z.array(jsonObject),
+	'clientTypes.get': responseClientTypesRepresentation,
+	'clientTypes.update': z.null(),
+	'clients.create': z.looseObject({ id: z.string().optional() }),
+	'clients.update': z.null(),
+	'clients.remove': z.null(),
+	'clients.updateDefaultClientScopes': z.null(),
+	'clients.removeDefaultClientScopes': z.null(),
+	'clients.getEvaluateScopesGenerateExampleUserinfo': jsonObject,
+	'clients.listEvaluateScopesProtocolMappers': z.array(jsonObject),
+	'clients.getManagementPermissions': responseManagementPermissionReference,
+	'clients.updateManagementPermissions': responseManagementPermissionReference,
+	'clients.createNodes': z.null(),
+	'clients.removeNodes': z.null(),
+	'clients.getOfflineSessionCount': jsonObject,
+	'clients.getOfflineSessions': z.array(jsonObject),
+	'clients.updateOptionalClientScopes': z.null(),
+	'clients.removeOptionalClientScopes': z.null(),
+	'clients.createProtocolMappersAddModels': z.null(),
+	'clients.listProtocolMappersModels': z.array(jsonObject),
+	'clients.createProtocolMappersModels': z.looseObject({
 		id: z.string().optional(),
 	}),
-	'clientScopes.getClientScopesProtocolMappersModels2':
-		responseProtocolMapperRepresentation,
-	'clientScopes.updateClientScopesProtocolMappersModels': z.null(),
-	'clientScopes.removeClientScopesProtocolMappersModels': z.null(),
-	'clientScopes.getClientScopesProtocolMappersProtocol': z.array(jsonObject),
-	'clientScopes.createClientScopesScopeMappingsClients': z.null(),
-	'clientScopes.removeClientScopesScopeMappingsClients': z.null(),
-	'clientScopes.createClientScopesScopeMappingsRealm': z.null(),
-	'clientScopes.removeClientScopesScopeMappingsRealm': z.null(),
-	'clientSessionStats.getClientSessionStats': z.array(jsonObject),
-	'clientTypes.getClientTypes': responseClientTypesRepresentation,
-	'clientTypes.updateClientTypes': z.null(),
-	'clients.createClients': z.looseObject({ id: z.string().optional() }),
-	'clients.updateClients': z.null(),
-	'clients.removeClients': z.null(),
-	'clients.updateClientsDefaultClientScopes': z.null(),
-	'clients.removeClientsDefaultClientScopes': z.null(),
-	'clients.getClientsEvaluateScopesGenerateExampleUserinfo': jsonObject,
-	'clients.getClientsEvaluateScopesProtocolMappers': z.array(jsonObject),
-	'clients.getClientsManagementPermissions':
+	'clients.getProtocolMappersModels': responseProtocolMapperRepresentation,
+	'clients.updateProtocolMappersModels': z.null(),
+	'clients.removeProtocolMappersModels': z.null(),
+	'clients.getProtocolMappersProtocol': z.array(jsonObject),
+	'clients.createPushRevocation': responseGlobalRequestResult,
+	'clients.createRoles': z.looseObject({ id: z.string().optional() }),
+	'clients.updateRoles': z.null(),
+	'clients.removeRoles': z.null(),
+	'clients.createRolesComposites': z.null(),
+	'clients.removeRolesComposites': z.null(),
+	'clients.getRolesManagementPermissions':
 		responseManagementPermissionReference,
-	'clients.updateClientsManagementPermissions':
+	'clients.updateRolesManagementPermissions':
 		responseManagementPermissionReference,
-	'clients.createClientsNodes': z.null(),
-	'clients.removeClientsNodes': z.null(),
-	'clients.getClientsOfflineSessionCount': jsonObject,
-	'clients.getClientsOfflineSessions': z.array(jsonObject),
-	'clients.updateClientsOptionalClientScopes': z.null(),
-	'clients.removeClientsOptionalClientScopes': z.null(),
-	'clients.createClientsProtocolMappersAddModels': z.null(),
-	'clients.getClientsProtocolMappersModels': z.array(jsonObject),
-	'clients.createClientsProtocolMappersModels': z.looseObject({
+	'clients.createScopeMappingsClients': z.null(),
+	'clients.removeScopeMappingsClients': z.null(),
+	'clients.createScopeMappingsRealm': z.null(),
+	'clients.removeScopeMappingsRealm': z.null(),
+	'clients.getSessionCount': jsonObject,
+	'components.list': z.array(jsonObject),
+	'components.create': z.null(),
+	'components.get': responseComponentRepresentation,
+	'components.update': z.null(),
+	'components.remove': z.null(),
+	'components.getSubComponentTypes': z.array(jsonObject),
+	'credentialRegistrators.list': z.array(z.string()),
+	'defaultDefaultClientScopes.list': z.array(jsonObject),
+	'defaultDefaultClientScopes.update': z.null(),
+	'defaultDefaultClientScopes.remove': z.null(),
+	'defaultGroups.update': z.null(),
+	'defaultGroups.remove': z.null(),
+	'defaultOptionalClientScopes.list': z.array(jsonObject),
+	'defaultOptionalClientScopes.update': z.null(),
+	'defaultOptionalClientScopes.remove': z.null(),
+	'events.list': z.array(jsonObject),
+	'events.remove': z.null(),
+	'events.getConfig': responseRealmEventsConfigRepresentation,
+	'events.updateConfig': z.null(),
+	'groupByPath.get': responseGroupRepresentation,
+	'groups.create': z.looseObject({ id: z.string().optional() }),
+	'groups.getCount': jsonObject,
+	'groups.update': z.null(),
+	'groups.remove': z.null(),
+	'groups.createChildren': z.looseObject({ id: z.string().optional() }),
+	'groups.getManagementPermissions': responseManagementPermissionReference,
+	'groups.updateManagementPermissions': responseManagementPermissionReference,
+	'groups.createRoleMappingsClients': z.null(),
+	'groups.removeRoleMappingsClients': z.null(),
+	'groups.createRoleMappingsRealm': z.null(),
+	'groups.removeRoleMappingsRealm': z.null(),
+	'identityProviders.listInstances': z.array(jsonObject),
+	'identityProviders.createInstances': z.looseObject({
 		id: z.string().optional(),
 	}),
-	'clients.getClientsProtocolMappersModels2':
-		responseProtocolMapperRepresentation,
-	'clients.updateClientsProtocolMappersModels': z.null(),
-	'clients.removeClientsProtocolMappersModels': z.null(),
-	'clients.getClientsProtocolMappersProtocol': z.array(jsonObject),
-	'clients.createClientsPushRevocation': responseGlobalRequestResult,
-	'clients.createClientsRoles': z.looseObject({ id: z.string().optional() }),
-	'clients.updateClientsRoles': z.null(),
-	'clients.removeClientsRoles': z.null(),
-	'clients.createClientsRolesComposites': z.null(),
-	'clients.removeClientsRolesComposites': z.null(),
-	'clients.getClientsRolesManagementPermissions':
+	'identityProviders.getInstances': responseIdentityProviderRepresentation,
+	'identityProviders.updateInstances': z.null(),
+	'identityProviders.removeInstances': z.null(),
+	'identityProviders.getInstancesExport': z.union([jsonObject, z.string()]),
+	'identityProviders.getInstancesManagementPermissions':
 		responseManagementPermissionReference,
-	'clients.updateClientsRolesManagementPermissions':
+	'identityProviders.updateInstancesManagementPermissions':
 		responseManagementPermissionReference,
-	'clients.createClientsScopeMappingsClients': z.null(),
-	'clients.removeClientsScopeMappingsClients': z.null(),
-	'clients.createClientsScopeMappingsRealm': z.null(),
-	'clients.removeClientsScopeMappingsRealm': z.null(),
-	'clients.getClientsSessionCount': jsonObject,
-	'components.getComponents': z.array(jsonObject),
-	'components.createComponents': z.null(),
-	'components.getComponents2': responseComponentRepresentation,
-	'components.updateComponents': z.null(),
-	'components.removeComponents': z.null(),
-	'components.getComponentsSubComponentTypes': z.array(jsonObject),
-	'credentialRegistrators.getCredentialRegistrators': z.array(z.string()),
-	'defaultDefaultClientScopes.getDefaultDefaultClientScopes':
-		z.array(jsonObject),
-	'defaultDefaultClientScopes.updateDefaultDefaultClientScopes': z.null(),
-	'defaultDefaultClientScopes.removeDefaultDefaultClientScopes': z.null(),
-	'defaultGroups.updateDefaultGroups': z.null(),
-	'defaultGroups.removeDefaultGroups': z.null(),
-	'defaultOptionalClientScopes.getDefaultOptionalClientScopes':
-		z.array(jsonObject),
-	'defaultOptionalClientScopes.updateDefaultOptionalClientScopes': z.null(),
-	'defaultOptionalClientScopes.removeDefaultOptionalClientScopes': z.null(),
-	'events.getEvents': z.array(jsonObject),
-	'events.removeEvents': z.null(),
-	'events.getEventsConfig': responseRealmEventsConfigRepresentation,
-	'events.updateEventsConfig': z.null(),
-	'groupByPath.getGroupByPath': responseGroupRepresentation,
-	'groups.createGroups': z.looseObject({ id: z.string().optional() }),
-	'groups.getGroupsCount': jsonObject,
-	'groups.updateGroups': z.null(),
-	'groups.removeGroups': z.null(),
-	'groups.createGroupsChildren': z.looseObject({ id: z.string().optional() }),
-	'groups.getGroupsManagementPermissions':
-		responseManagementPermissionReference,
-	'groups.updateGroupsManagementPermissions':
-		responseManagementPermissionReference,
-	'groups.createGroupsRoleMappingsClients': z.null(),
-	'groups.removeGroupsRoleMappingsClients': z.null(),
-	'groups.createGroupsRoleMappingsRealm': z.null(),
-	'groups.removeGroupsRoleMappingsRealm': z.null(),
-	'identityProvider.getIdentityProviderInstances': z.array(jsonObject),
-	'identityProvider.createIdentityProviderInstances': z.looseObject({
-		id: z.string().optional(),
-	}),
-	'identityProvider.getIdentityProviderInstances2':
-		responseIdentityProviderRepresentation,
-	'identityProvider.updateIdentityProviderInstances': z.null(),
-	'identityProvider.removeIdentityProviderInstances': z.null(),
-	'identityProvider.getIdentityProviderInstancesExport': z.union([
-		jsonObject,
-		z.array(jsonValue),
-	]),
-	'identityProvider.getIdentityProviderInstancesManagementPermissions':
-		responseManagementPermissionReference,
-	'identityProvider.updateIdentityProviderInstancesManagementPermissions':
-		responseManagementPermissionReference,
-	'identityProvider.getIdentityProviderInstancesMapperTypes': jsonObject,
-	'identityProvider.getIdentityProviderInstancesMappers': z.array(jsonObject),
-	'identityProvider.createIdentityProviderInstancesMappers': z.null(),
-	'identityProvider.getIdentityProviderInstancesMappers2':
+	'identityProviders.getInstancesMapperTypes': jsonObject,
+	'identityProviders.listInstancesMappers': z.array(jsonObject),
+	'identityProviders.createInstancesMappers': z.null(),
+	'identityProviders.getInstancesMappers':
 		responseIdentityProviderMapperRepresentation,
-	'identityProvider.updateIdentityProviderInstancesMappers': z.null(),
-	'identityProvider.removeIdentityProviderInstancesMappers': z.null(),
-	'identityProvider.getIdentityProviderInstancesReloadKeys': z.boolean(),
-	'identityProvider.getIdentityProviderProviders': jsonObject,
-	'identityProvider.createIdentityProviderUploadCertificate':
+	'identityProviders.updateInstancesMappers': z.null(),
+	'identityProviders.removeInstancesMappers': z.null(),
+	'identityProviders.getInstancesReloadKeys': z.boolean(),
+	'identityProviders.getProviders': jsonObject,
+	'identityProviders.createUploadCertificate':
 		responseCertificateRepresentation,
-	'localization.getLocalization': z.array(z.string()),
-	'localization.getLocalization2': jsonObject,
-	'localization.createLocalization': z.null(),
-	'localization.removeLocalization': z.null(),
-	'localization.getLocalization3': z.string(),
-	'localization.updateLocalization': z.null(),
-	'localization.removeLocalization2': z.null(),
-	'logoutAll.createLogoutAll': responseGlobalRequestResult,
-	'organizations.createOrganizations': z.looseObject({
+	'localization.listLocales': z.array(z.string()),
+	'localization.getLocale': jsonObject,
+	'localization.create': z.null(),
+	'localization.deleteLocale': z.null(),
+	'localization.getTranslation': z.string(),
+	'localization.update': z.null(),
+	'localization.deleteTranslation': z.null(),
+	'sessions.logoutAll': responseGlobalRequestResult,
+	'organizations.create': z.looseObject({ id: z.string().optional() }),
+	'organizations.update': z.null(),
+	'organizations.remove': z.null(),
+	'organizations.createGroups': z.looseObject({ id: z.string().optional() }),
+	'organizations.updateGroups': z.null(),
+	'organizations.removeGroups': z.null(),
+	'organizations.createGroupsChildren': z.looseObject({
 		id: z.string().optional(),
 	}),
-	'organizations.updateOrganizations': z.null(),
-	'organizations.removeOrganizations': z.null(),
-	'organizations.createOrganizationsGroups': z.looseObject({
+	'organizations.updateGroupsMembers': z.null(),
+	'organizations.removeGroupsMembers': z.null(),
+	'organizations.createGroupsRoleMappingsClients': z.null(),
+	'organizations.removeGroupsRoleMappingsClients': z.null(),
+	'organizations.createGroupsRoleMappingsRealm': z.null(),
+	'organizations.removeGroupsRoleMappingsRealm': z.null(),
+	'organizations.listIdentityProviders': z.array(jsonObject),
+	'organizations.createIdentityProviders': z.null(),
+	'organizations.getIdentityProviders': responseIdentityProviderRepresentation,
+	'organizations.updateIdentityProviders': z.null(),
+	'organizations.removeIdentityProviders': z.null(),
+	'organizations.getIdentityProvidersGroups': z.array(jsonObject),
+	'organizations.removeInvitations': z.null(),
+	'organizations.createInvitationsResend': z.null(),
+	'organizations.createMembers': z.looseObject({ id: z.string().optional() }),
+	'organizations.createMembersInviteExistingUser': z.null(),
+	'organizations.createMembersInviteUser': z.null(),
+	'organizations.removeMembers': z.null(),
+	'organizations.updateMembersMembershipType': z.null(),
+	'organizations.getMembersOrganizations': z.array(jsonObject),
+	'partialImport.create': jsonObject,
+	'pushRevocation.create': responseGlobalRequestResult,
+	'roles.create': z.looseObject({ id: z.string().optional() }),
+	'rolesById.updateRoles': z.null(),
+	'rolesById.removeRoles': z.null(),
+	'rolesById.createComposites': z.null(),
+	'rolesById.removeComposites': z.null(),
+	'rolesById.getManagementPermissions': responseManagementPermissionReference,
+	'rolesById.updateManagementPermissions':
+		responseManagementPermissionReference,
+	'roles.update': z.null(),
+	'roles.remove': z.null(),
+	'roles.createComposites': z.null(),
+	'roles.removeComposites': z.null(),
+	'roles.getManagementPermissions': responseManagementPermissionReference,
+	'roles.updateManagementPermissions': responseManagementPermissionReference,
+	'users.create': z.looseObject({ id: z.string().optional() }),
+	'usersManagementPermissions.get': responseManagementPermissionReference,
+	'usersManagementPermissions.update': responseManagementPermissionReference,
+	'users.getProfile': responseUPConfig,
+	'users.updateProfile': responseUPConfig,
+	'users.getProfileMetadata': responseUserProfileMetadata,
+	'users.update': z.null(),
+	'users.remove': z.null(),
+	'users.getConfiguredUserStorageCredentialTypes': z.array(z.string()),
+	'users.getConsents': z.array(jsonObject),
+	'users.removeConsents': z.null(),
+	'users.updateDisableCredentialTypes': z.null(),
+	'users.updateExecuteActionsEmail': z.null(),
+	'users.getFederatedIdentity': z.array(jsonObject),
+	'users.createFederatedIdentity': z.null(),
+	'users.removeFederatedIdentity': z.null(),
+	'users.getGroupsCount': jsonObject,
+	'users.updateGroups': z.null(),
+	'users.removeGroups': z.null(),
+	'users.getOfflineSessions': z.array(jsonObject),
+	'users.createRoleMappingsClients': z.null(),
+	'users.removeRoleMappingsClients': z.null(),
+	'users.createRoleMappingsRealm': z.null(),
+	'users.removeRoleMappingsRealm': z.null(),
+	'users.updateSendVerifyEmail': z.null(),
+	'users.getUnmanagedAttributes': jsonObject,
+	'workflows.list': z.array(jsonObject),
+	'workflows.create': z.looseObject({ id: z.string().optional() }),
+	'workflows.migrate': z.null(),
+	'workflows.getScheduled': z.array(jsonObject),
+	'workflows.get': responseWorkflowRepresentation,
+	'workflows.update': z.null(),
+	'workflows.remove': z.null(),
+	'workflows.createActivate': z.null(),
+	'workflows.createDeactivate': z.null(),
+	'clients.getAuthzResourceServer': responseResourceServerRepresentation,
+	'clients.updateAuthzResourceServer': z.null(),
+	'clients.createAuthzResourceServerImport': z.null(),
+	'clients.getAuthzResourceServerPermission': z.array(jsonObject).nullable(),
+	'clients.createAuthzResourceServerPermission': z.looseObject({
 		id: z.string().optional(),
 	}),
-	'organizations.updateOrganizationsGroups': z.null(),
-	'organizations.removeOrganizationsGroups': z.null(),
-	'organizations.createOrganizationsGroupsChildren': z.looseObject({
-		id: z.string().optional(),
-	}),
-	'organizations.updateOrganizationsGroupsMembers': z.null(),
-	'organizations.removeOrganizationsGroupsMembers': z.null(),
-	'organizations.createOrganizationsGroupsRoleMappingsClients': z.null(),
-	'organizations.removeOrganizationsGroupsRoleMappingsClients': z.null(),
-	'organizations.createOrganizationsGroupsRoleMappingsRealm': z.null(),
-	'organizations.removeOrganizationsGroupsRoleMappingsRealm': z.null(),
-	'organizations.getOrganizationsIdentityProviders': z.array(jsonObject),
-	'organizations.createOrganizationsIdentityProviders': z.null(),
-	'organizations.getOrganizationsIdentityProviders2':
-		responseIdentityProviderRepresentation,
-	'organizations.updateOrganizationsIdentityProviders': z.null(),
-	'organizations.removeOrganizationsIdentityProviders': z.null(),
-	'organizations.getOrganizationsIdentityProvidersGroups': z.array(jsonObject),
-	'organizations.removeOrganizationsInvitations': z.null(),
-	'organizations.createOrganizationsInvitationsResend': z.null(),
-	'organizations.createOrganizationsMembers': z.looseObject({
-		id: z.string().optional(),
-	}),
-	'organizations.createOrganizationsMembersInviteExistingUser': z.null(),
-	'organizations.createOrganizationsMembersInviteUser': z.null(),
-	'organizations.removeOrganizationsMembers': z.null(),
-	'organizations.updateOrganizationsMembersMembershipType': z.null(),
-	'organizations.getOrganizationsMembersOrganizations': z.array(jsonObject),
-	'partialImport.createPartialImport': jsonObject,
-	'pushRevocation.createPushRevocation': responseGlobalRequestResult,
-	'roles.createRoles': z.looseObject({ id: z.string().optional() }),
-	'rolesById.updateRolesById': z.null(),
-	'rolesById.removeRolesById': z.null(),
-	'rolesById.createRolesByIdComposites': z.null(),
-	'rolesById.removeRolesByIdComposites': z.null(),
-	'rolesById.getRolesByIdManagementPermissions':
-		responseManagementPermissionReference,
-	'rolesById.updateRolesByIdManagementPermissions':
-		responseManagementPermissionReference,
-	'roles.updateRoles': z.null(),
-	'roles.removeRoles': z.null(),
-	'roles.createRolesComposites': z.null(),
-	'roles.removeRolesComposites': z.null(),
-	'roles.getRolesManagementPermissions': responseManagementPermissionReference,
-	'roles.updateRolesManagementPermissions':
-		responseManagementPermissionReference,
-	'users.createUsers': z.looseObject({ id: z.string().optional() }),
-	'usersManagementPermissions.getUsersManagementPermissions':
-		responseManagementPermissionReference,
-	'usersManagementPermissions.updateUsersManagementPermissions':
-		responseManagementPermissionReference,
-	'users.getUsersProfile': responseUPConfig,
-	'users.updateUsersProfile': responseUPConfig,
-	'users.getUsersProfileMetadata': responseUserProfileMetadata,
-	'users.updateUsers': z.null(),
-	'users.removeUsers': z.null(),
-	'users.getUsersConfiguredUserStorageCredentialTypes': z.array(z.string()),
-	'users.getUsersConsents': z.array(jsonObject),
-	'users.removeUsersConsents': z.null(),
-	'users.updateUsersDisableCredentialTypes': z.null(),
-	'users.updateUsersExecuteActionsEmail': z.null(),
-	'users.getUsersFederatedIdentity': z.array(jsonObject),
-	'users.createUsersFederatedIdentity': z.null(),
-	'users.removeUsersFederatedIdentity': z.null(),
-	'users.getUsersGroupsCount': jsonObject,
-	'users.updateUsersGroups': z.null(),
-	'users.removeUsersGroups': z.null(),
-	'users.getUsersOfflineSessions': z.array(jsonObject),
-	'users.createUsersRoleMappingsClients': z.null(),
-	'users.removeUsersRoleMappingsClients': z.null(),
-	'users.createUsersRoleMappingsRealm': z.null(),
-	'users.removeUsersRoleMappingsRealm': z.null(),
-	'users.updateUsersSendVerifyEmail': z.null(),
-	'users.getUsersUnmanagedAttributes': jsonObject,
-	'workflows.getWorkflows': responseWorkflowRepresentation,
-	'workflows.createWorkflows': z.looseObject({ id: z.string().optional() }),
-	'workflows.createWorkflowsMigrate': z.null(),
-	'workflows.getWorkflowsScheduled': responseWorkflowRepresentation,
-	'workflows.getWorkflows2': responseWorkflowRepresentation,
-	'workflows.updateWorkflows': z.null(),
-	'workflows.removeWorkflows': z.null(),
-	'workflows.createWorkflowsActivate': z.null(),
-	'workflows.createWorkflowsDeactivate': z.null(),
-	'clients.getClientsAuthzResourceServer': responseResourceServerRepresentation,
-	'clients.updateClientsAuthzResourceServer': z.null(),
-	'clients.createClientsAuthzResourceServerImport': z.null(),
-	'clients.getClientsAuthzResourceServerPermission': z.array(jsonObject),
-	'clients.createClientsAuthzResourceServerPermission': z.looseObject({
-		id: z.string().optional(),
-	}),
-	'clients.createClientsAuthzResourceServerPermissionEvaluate':
+	'clients.createAuthzResourceServerPermissionEvaluate':
 		responsePolicyEvaluationResponse,
-	'clients.getClientsAuthzResourceServerPermissionProviders':
-		z.array(jsonObject),
-	'clients.getClientsAuthzResourceServerPermissionSearch':
-		responseAbstractPolicyRepresentation,
-	'clients.getClientsAuthzResourceServerPolicy': z.array(jsonObject),
-	'clients.createClientsAuthzResourceServerPolicy': z.looseObject({
+	'clients.listAuthzResourceServerPermissionProviders': z.array(jsonObject),
+	'clients.getAuthzResourceServerPermissionSearch':
+		responseAbstractPolicyRepresentation.nullable(),
+	'clients.getAuthzResourceServerPolicy': z.array(jsonObject).nullable(),
+	'clients.createAuthzResourceServerPolicy': z.looseObject({
 		id: z.string().optional(),
 	}),
-	'clients.createClientsAuthzResourceServerPolicyEvaluate':
+	'clients.createAuthzResourceServerPolicyEvaluate':
 		responsePolicyEvaluationResponse,
-	'clients.getClientsAuthzResourceServerPolicyProviders': z.array(jsonObject),
-	'clients.getClientsAuthzResourceServerPolicySearch':
-		responseAbstractPolicyRepresentation,
-	'clients.getClientsAuthzResourceServerResource': z.array(jsonObject),
-	'clients.createClientsAuthzResourceServerResource':
-		responseResourceRepresentation,
-	'clients.getClientsAuthzResourceServerResourceSearch':
-		responseResourceRepresentation,
-	'clients.getClientsAuthzResourceServerResource2':
-		responseResourceRepresentation,
-	'clients.updateClientsAuthzResourceServerResource': z.null(),
-	'clients.removeClientsAuthzResourceServerResource': z.null(),
-	'clients.getClientsAuthzResourceServerResourceAttributes': z.union([
+	'clients.listAuthzResourceServerPolicyProviders': z.array(jsonObject),
+	'clients.getAuthzResourceServerPolicySearch':
+		responseAbstractPolicyRepresentation.nullable(),
+	'clients.listAuthzResourceServerResource': z.array(jsonObject),
+	'clients.createAuthzResourceServerResource': responseResourceRepresentation,
+	'clients.getAuthzResourceServerResourceSearch':
+		responseResourceRepresentation.nullable(),
+	'clients.getAuthzResourceServerResource': responseResourceRepresentation,
+	'clients.updateAuthzResourceServerResource': z.null(),
+	'clients.removeAuthzResourceServerResource': z.null(),
+	'clients.getAuthzResourceServerResourceAttributes': z.union([
 		jsonObject,
 		z.array(jsonValue),
 	]),
-	'clients.getClientsAuthzResourceServerResourcePermissions':
-		z.array(jsonObject),
-	'clients.getClientsAuthzResourceServerResourceScopes': z.array(jsonObject),
-	'clients.getClientsAuthzResourceServerScope': z.array(jsonObject),
-	'clients.createClientsAuthzResourceServerScope': z.null(),
-	'clients.getClientsAuthzResourceServerScopeSearch': z.array(jsonObject),
-	'clients.getClientsAuthzResourceServerScope2': responseScopeRepresentation,
-	'clients.updateClientsAuthzResourceServerScope': z.null(),
-	'clients.removeClientsAuthzResourceServerScope': z.null(),
-	'clients.getClientsAuthzResourceServerScopePermissions': z.array(jsonObject),
-	'clients.getClientsAuthzResourceServerScopeResources': z.array(jsonObject),
-	'clients.getClientsAuthzResourceServerSettings':
+	'clients.getAuthzResourceServerResourcePermissions': z.array(jsonObject),
+	'clients.listAuthzResourceServerResourceScopes': z.array(jsonObject),
+	'clients.listAuthzResourceServerScope': z.array(jsonObject),
+	'clients.createAuthzResourceServerScope': z.looseObject({
+		id: z.string().optional(),
+		name: z.string().optional(),
+	}),
+	'clients.getAuthzResourceServerScopeSearch': z.array(jsonObject).nullable(),
+	'clients.getAuthzResourceServerScope': responseScopeRepresentation,
+	'clients.updateAuthzResourceServerScope': z.null(),
+	'clients.removeAuthzResourceServerScope': z.null(),
+	'clients.getAuthzResourceServerScopePermissions': z.array(jsonObject),
+	'clients.listAuthzResourceServerScopeResources': z.array(jsonObject),
+	'clients.getAuthzResourceServerSettings':
 		responseResourceServerRepresentation,
 };

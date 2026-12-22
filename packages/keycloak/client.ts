@@ -184,6 +184,7 @@ export async function send(
 			throw new Error('Invalid path');
 		const parts =
 			name === 'path' ||
+			name === 'fileName' ||
 			name === 'filePath' ||
 			name === 'file_path' ||
 			name === 'subresource'
@@ -202,7 +203,20 @@ export async function send(
 	headers.set('Authorization', 'Bearer ' + token);
 	const body = fields.body;
 	fields.body = undefined;
-	if (body !== undefined)
+	let upload: FormData | undefined;
+	if (String(route.encoding) === 'multipart') {
+		const file = body as { filename: string; base64: string };
+		upload = new FormData();
+		for (const [name, value] of Object.entries(body as object))
+			if (name !== 'filename' && name !== 'base64' && value !== undefined)
+				upload.append(name, String(value));
+		upload.append(
+			'file',
+			new Blob([Uint8Array.from(Buffer.from(file.base64, 'base64'))]),
+			file.filename,
+		);
+	}
+	if (!upload && body !== undefined)
 		headers.set(
 			'Content-Type',
 			String(route.encoding) === 'form'
@@ -223,7 +237,8 @@ export async function send(
 			method,
 			headers,
 			body:
-				body === undefined
+				upload ??
+				(body === undefined
 					? undefined
 					: ['text', 'xml'].includes(route.encoding)
 						? String(body)
@@ -233,7 +248,7 @@ export async function send(
 										.filter(([, v]) => v !== undefined)
 										.map(([k, v]): [string, string] => [k, String(v)]),
 								).toString()
-							: JSON.stringify(body),
+							: JSON.stringify(body)),
 			redirect: 'manual',
 			credentials: 'omit',
 			signal: AbortSignal.timeout(60000),
@@ -291,6 +306,11 @@ export async function send(
 		if (format === 'empty') {
 			return (await read(response)).trim() === '' ? null : undefined;
 		}
+		if (format === 'xmlOrJson') {
+			const text = await read(response);
+			if (/^\s*<(?:\?xml|(?:[\w-]+:)?EntityDescriptor)/.test(text)) return text;
+			return sanitize(JSON.parse(text));
+		}
 		if (format === 'text') {
 			const value = await read(response);
 			if (!value || /^\s*<(?:!doctype|html)/i.test(value)) return;
@@ -312,11 +332,7 @@ export async function send(
 function sanitize(value: unknown, depth = 0): unknown {
 	if (depth > 40) throw new Error('Response nesting limit exceeded');
 	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1));
-	if (typeof value === 'string')
-		return value.replace(
-			/((?:password|token|api[_-]?key|secret|authorization)\s*[:=]\s*)[^\r\n]+/gi,
-			'$1[redacted]',
-		);
+
 	if (value === null || typeof value !== 'object') return value;
 	const fields = Object.entries(value);
 

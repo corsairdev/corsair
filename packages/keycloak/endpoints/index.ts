@@ -58,107 +58,71 @@ export const endpoints = {
 		listFlows: operation('authentication.listFlows'),
 		listFlowsExecutions: operation('authentication.listFlowsExecutions'),
 		getFlows: operation('authentication.getFlows'),
-		getAuthenticationAuthenticatorProviders: operation(
-			'authentication.getAuthenticationAuthenticatorProviders',
+		listAuthenticatorProviders: operation(
+			'authentication.listAuthenticatorProviders',
 		),
-		getAuthenticationClientAuthenticatorProviders: operation(
-			'authentication.getAuthenticationClientAuthenticatorProviders',
+		listClientAuthenticatorProviders: operation(
+			'authentication.listClientAuthenticatorProviders',
 		),
-		getAuthenticationConfigDescription: operation(
-			'authentication.getAuthenticationConfigDescription',
+		getConfigDescription: operation('authentication.getConfigDescription'),
+		getConfig: operation('authentication.getConfig'),
+		updateConfig: operation('authentication.updateConfig'),
+		removeConfig: operation('authentication.removeConfig'),
+		createExecutions: operation('authentication.createExecutions'),
+		getExecutions: operation('authentication.getExecutions'),
+		removeExecutions: operation('authentication.removeExecutions'),
+		createExecutionsConfig: operation('authentication.createExecutionsConfig'),
+		createExecutionsLowerPriority: operation(
+			'authentication.createExecutionsLowerPriority',
 		),
-		getAuthenticationConfig: operation(
-			'authentication.getAuthenticationConfig',
+		createExecutionsRaisePriority: operation(
+			'authentication.createExecutionsRaisePriority',
 		),
-		updateAuthenticationConfig: operation(
-			'authentication.updateAuthenticationConfig',
+		createFlows: operation('authentication.createFlows'),
+		createFlowsCopy: operation('authentication.createFlowsCopy'),
+		updateFlowsExecutions: operation('authentication.updateFlowsExecutions'),
+		createFlowsExecutionsExecution: operation(
+			'authentication.createFlowsExecutionsExecution',
 		),
-		removeAuthenticationConfig: operation(
-			'authentication.removeAuthenticationConfig',
+		createFlowsExecutionsFlow: operation(
+			'authentication.createFlowsExecutionsFlow',
 		),
-		createAuthenticationExecutions: operation(
-			'authentication.createAuthenticationExecutions',
+		updateFlows: operation('authentication.updateFlows'),
+		removeFlows: operation('authentication.removeFlows'),
+		listFormActionProviders: operation(
+			'authentication.listFormActionProviders',
 		),
-		getAuthenticationExecutions: operation(
-			'authentication.getAuthenticationExecutions',
+		listFormProviders: operation('authentication.listFormProviders'),
+		getPerClientConfigDescription: operation(
+			'authentication.getPerClientConfigDescription',
 		),
-		removeAuthenticationExecutions: operation(
-			'authentication.removeAuthenticationExecutions',
+		createRegisterRequiredAction: operation(
+			'authentication.createRegisterRequiredAction',
 		),
-		createAuthenticationExecutionsConfig: operation(
-			'authentication.createAuthenticationExecutionsConfig',
+		listRequiredActions: operation('authentication.listRequiredActions'),
+		getRequiredActions: operation('authentication.getRequiredActions'),
+		updateRequiredActions: operation('authentication.updateRequiredActions'),
+		removeRequiredActions: operation('authentication.removeRequiredActions'),
+		getRequiredActionsConfig: operation(
+			'authentication.getRequiredActionsConfig',
 		),
-		createAuthenticationExecutionsLowerPriority: operation(
-			'authentication.createAuthenticationExecutionsLowerPriority',
+		updateRequiredActionsConfig: operation(
+			'authentication.updateRequiredActionsConfig',
 		),
-		createAuthenticationExecutionsRaisePriority: operation(
-			'authentication.createAuthenticationExecutionsRaisePriority',
+		removeRequiredActionsConfig: operation(
+			'authentication.removeRequiredActionsConfig',
 		),
-		createAuthenticationFlows: operation(
-			'authentication.createAuthenticationFlows',
+		getRequiredActionsConfigDescription: operation(
+			'authentication.getRequiredActionsConfigDescription',
 		),
-		createAuthenticationFlowsCopy: operation(
-			'authentication.createAuthenticationFlowsCopy',
+		createRequiredActionsLowerPriority: operation(
+			'authentication.createRequiredActionsLowerPriority',
 		),
-		updateAuthenticationFlowsExecutions: operation(
-			'authentication.updateAuthenticationFlowsExecutions',
+		createRequiredActionsRaisePriority: operation(
+			'authentication.createRequiredActionsRaisePriority',
 		),
-		createAuthenticationFlowsExecutionsExecution: operation(
-			'authentication.createAuthenticationFlowsExecutionsExecution',
-		),
-		createAuthenticationFlowsExecutionsFlow: operation(
-			'authentication.createAuthenticationFlowsExecutionsFlow',
-		),
-		updateAuthenticationFlows: operation(
-			'authentication.updateAuthenticationFlows',
-		),
-		removeAuthenticationFlows: operation(
-			'authentication.removeAuthenticationFlows',
-		),
-		getAuthenticationFormActionProviders: operation(
-			'authentication.getAuthenticationFormActionProviders',
-		),
-		getAuthenticationFormProviders: operation(
-			'authentication.getAuthenticationFormProviders',
-		),
-		getAuthenticationPerClientConfigDescription: operation(
-			'authentication.getAuthenticationPerClientConfigDescription',
-		),
-		createAuthenticationRegisterRequiredAction: operation(
-			'authentication.createAuthenticationRegisterRequiredAction',
-		),
-		getAuthenticationRequiredActions: operation(
-			'authentication.getAuthenticationRequiredActions',
-		),
-		getAuthenticationRequiredActions2: operation(
-			'authentication.getAuthenticationRequiredActions2',
-		),
-		updateAuthenticationRequiredActions: operation(
-			'authentication.updateAuthenticationRequiredActions',
-		),
-		removeAuthenticationRequiredActions: operation(
-			'authentication.removeAuthenticationRequiredActions',
-		),
-		getAuthenticationRequiredActionsConfig: operation(
-			'authentication.getAuthenticationRequiredActionsConfig',
-		),
-		updateAuthenticationRequiredActionsConfig: operation(
-			'authentication.updateAuthenticationRequiredActionsConfig',
-		),
-		removeAuthenticationRequiredActionsConfig: operation(
-			'authentication.removeAuthenticationRequiredActionsConfig',
-		),
-		getAuthenticationRequiredActionsConfigDescription: operation(
-			'authentication.getAuthenticationRequiredActionsConfigDescription',
-		),
-		createAuthenticationRequiredActionsLowerPriority: operation(
-			'authentication.createAuthenticationRequiredActionsLowerPriority',
-		),
-		createAuthenticationRequiredActionsRaisePriority: operation(
-			'authentication.createAuthenticationRequiredActionsRaisePriority',
-		),
-		getAuthenticationUnregisteredRequiredActions: operation(
-			'authentication.getAuthenticationUnregisteredRequiredActions',
+		listUnregisteredRequiredActions: operation(
+			'authentication.listUnregisteredRequiredActions',
 		),
 	},
 	clientScopes: {
@@ -178,41 +142,41 @@ export const endpoints = {
 		listScopeMappingsRealmComposite: operation(
 			'clientScopes.listScopeMappingsRealmComposite',
 		),
-		createClientScopes: operation('clientScopes.createClientScopes'),
-		updateClientScopes: operation('clientScopes.updateClientScopes'),
-		removeClientScopes: operation('clientScopes.removeClientScopes'),
-		createClientScopesProtocolMappersAddModels: operation(
-			'clientScopes.createClientScopesProtocolMappersAddModels',
+		create: operation('clientScopes.create'),
+		update: operation('clientScopes.update'),
+		remove: operation('clientScopes.remove'),
+		createProtocolMappersAddModels: operation(
+			'clientScopes.createProtocolMappersAddModels',
 		),
-		getClientScopesProtocolMappersModels: operation(
-			'clientScopes.getClientScopesProtocolMappersModels',
+		listProtocolMappersModels: operation(
+			'clientScopes.listProtocolMappersModels',
 		),
-		createClientScopesProtocolMappersModels: operation(
-			'clientScopes.createClientScopesProtocolMappersModels',
+		createProtocolMappersModels: operation(
+			'clientScopes.createProtocolMappersModels',
 		),
-		getClientScopesProtocolMappersModels2: operation(
-			'clientScopes.getClientScopesProtocolMappersModels2',
+		getProtocolMappersModels: operation(
+			'clientScopes.getProtocolMappersModels',
 		),
-		updateClientScopesProtocolMappersModels: operation(
-			'clientScopes.updateClientScopesProtocolMappersModels',
+		updateProtocolMappersModels: operation(
+			'clientScopes.updateProtocolMappersModels',
 		),
-		removeClientScopesProtocolMappersModels: operation(
-			'clientScopes.removeClientScopesProtocolMappersModels',
+		removeProtocolMappersModels: operation(
+			'clientScopes.removeProtocolMappersModels',
 		),
-		getClientScopesProtocolMappersProtocol: operation(
-			'clientScopes.getClientScopesProtocolMappersProtocol',
+		getProtocolMappersProtocol: operation(
+			'clientScopes.getProtocolMappersProtocol',
 		),
-		createClientScopesScopeMappingsClients: operation(
-			'clientScopes.createClientScopesScopeMappingsClients',
+		createScopeMappingsClients: operation(
+			'clientScopes.createScopeMappingsClients',
 		),
-		removeClientScopesScopeMappingsClients: operation(
-			'clientScopes.removeClientScopesScopeMappingsClients',
+		removeScopeMappingsClients: operation(
+			'clientScopes.removeScopeMappingsClients',
 		),
-		createClientScopesScopeMappingsRealm: operation(
-			'clientScopes.createClientScopesScopeMappingsRealm',
+		createScopeMappingsRealm: operation(
+			'clientScopes.createScopeMappingsRealm',
 		),
-		removeClientScopesScopeMappingsRealm: operation(
-			'clientScopes.removeClientScopesScopeMappingsRealm',
+		removeScopeMappingsRealm: operation(
+			'clientScopes.removeScopeMappingsRealm',
 		),
 	},
 	clients: {
@@ -253,189 +217,154 @@ export const endpoints = {
 		listServiceAccountUser: operation('clients.listServiceAccountUser'),
 		listTestNodesAvailable: operation('clients.listTestNodesAvailable'),
 		listUserSessions: operation('clients.listUserSessions'),
-		createClients: operation('clients.createClients'),
-		updateClients: operation('clients.updateClients'),
-		removeClients: operation('clients.removeClients'),
-		updateClientsDefaultClientScopes: operation(
-			'clients.updateClientsDefaultClientScopes',
+		convertDescription: operation('clients.convertDescription'),
+		create: operation('clients.create'),
+		update: operation('clients.update'),
+		remove: operation('clients.remove'),
+		updateDefaultClientScopes: operation('clients.updateDefaultClientScopes'),
+		removeDefaultClientScopes: operation('clients.removeDefaultClientScopes'),
+		getEvaluateScopesGenerateExampleUserinfo: operation(
+			'clients.getEvaluateScopesGenerateExampleUserinfo',
 		),
-		removeClientsDefaultClientScopes: operation(
-			'clients.removeClientsDefaultClientScopes',
+		listEvaluateScopesProtocolMappers: operation(
+			'clients.listEvaluateScopesProtocolMappers',
 		),
-		getClientsEvaluateScopesGenerateExampleUserinfo: operation(
-			'clients.getClientsEvaluateScopesGenerateExampleUserinfo',
+		getManagementPermissions: operation('clients.getManagementPermissions'),
+		updateManagementPermissions: operation(
+			'clients.updateManagementPermissions',
 		),
-		getClientsEvaluateScopesProtocolMappers: operation(
-			'clients.getClientsEvaluateScopesProtocolMappers',
+		createNodes: operation('clients.createNodes'),
+		removeNodes: operation('clients.removeNodes'),
+		getOfflineSessionCount: operation('clients.getOfflineSessionCount'),
+		getOfflineSessions: operation('clients.getOfflineSessions'),
+		updateOptionalClientScopes: operation('clients.updateOptionalClientScopes'),
+		removeOptionalClientScopes: operation('clients.removeOptionalClientScopes'),
+		createProtocolMappersAddModels: operation(
+			'clients.createProtocolMappersAddModels',
 		),
-		getClientsManagementPermissions: operation(
-			'clients.getClientsManagementPermissions',
+		listProtocolMappersModels: operation('clients.listProtocolMappersModels'),
+		createProtocolMappersModels: operation(
+			'clients.createProtocolMappersModels',
 		),
-		updateClientsManagementPermissions: operation(
-			'clients.updateClientsManagementPermissions',
+		getProtocolMappersModels: operation('clients.getProtocolMappersModels'),
+		updateProtocolMappersModels: operation(
+			'clients.updateProtocolMappersModels',
 		),
-		createClientsNodes: operation('clients.createClientsNodes'),
-		removeClientsNodes: operation('clients.removeClientsNodes'),
-		getClientsOfflineSessionCount: operation(
-			'clients.getClientsOfflineSessionCount',
+		removeProtocolMappersModels: operation(
+			'clients.removeProtocolMappersModels',
 		),
-		getClientsOfflineSessions: operation('clients.getClientsOfflineSessions'),
-		updateClientsOptionalClientScopes: operation(
-			'clients.updateClientsOptionalClientScopes',
+		getProtocolMappersProtocol: operation('clients.getProtocolMappersProtocol'),
+		createPushRevocation: operation('clients.createPushRevocation'),
+		createRoles: operation('clients.createRoles'),
+		updateRoles: operation('clients.updateRoles'),
+		removeRoles: operation('clients.removeRoles'),
+		createRolesComposites: operation('clients.createRolesComposites'),
+		removeRolesComposites: operation('clients.removeRolesComposites'),
+		getRolesManagementPermissions: operation(
+			'clients.getRolesManagementPermissions',
 		),
-		removeClientsOptionalClientScopes: operation(
-			'clients.removeClientsOptionalClientScopes',
+		updateRolesManagementPermissions: operation(
+			'clients.updateRolesManagementPermissions',
 		),
-		createClientsProtocolMappersAddModels: operation(
-			'clients.createClientsProtocolMappersAddModels',
+		createScopeMappingsClients: operation('clients.createScopeMappingsClients'),
+		removeScopeMappingsClients: operation('clients.removeScopeMappingsClients'),
+		createScopeMappingsRealm: operation('clients.createScopeMappingsRealm'),
+		removeScopeMappingsRealm: operation('clients.removeScopeMappingsRealm'),
+		getSessionCount: operation('clients.getSessionCount'),
+		getAuthzResourceServer: operation('clients.getAuthzResourceServer'),
+		updateAuthzResourceServer: operation('clients.updateAuthzResourceServer'),
+		createAuthzResourceServerImport: operation(
+			'clients.createAuthzResourceServerImport',
 		),
-		getClientsProtocolMappersModels: operation(
-			'clients.getClientsProtocolMappersModels',
+		getAuthzResourceServerPermission: operation(
+			'clients.getAuthzResourceServerPermission',
 		),
-		createClientsProtocolMappersModels: operation(
-			'clients.createClientsProtocolMappersModels',
+		createAuthzResourceServerPermission: operation(
+			'clients.createAuthzResourceServerPermission',
 		),
-		getClientsProtocolMappersModels2: operation(
-			'clients.getClientsProtocolMappersModels2',
+		createAuthzResourceServerPermissionEvaluate: operation(
+			'clients.createAuthzResourceServerPermissionEvaluate',
 		),
-		updateClientsProtocolMappersModels: operation(
-			'clients.updateClientsProtocolMappersModels',
+		listAuthzResourceServerPermissionProviders: operation(
+			'clients.listAuthzResourceServerPermissionProviders',
 		),
-		removeClientsProtocolMappersModels: operation(
-			'clients.removeClientsProtocolMappersModels',
+		getAuthzResourceServerPermissionSearch: operation(
+			'clients.getAuthzResourceServerPermissionSearch',
 		),
-		getClientsProtocolMappersProtocol: operation(
-			'clients.getClientsProtocolMappersProtocol',
+		getAuthzResourceServerPolicy: operation(
+			'clients.getAuthzResourceServerPolicy',
 		),
-		createClientsPushRevocation: operation(
-			'clients.createClientsPushRevocation',
+		createAuthzResourceServerPolicy: operation(
+			'clients.createAuthzResourceServerPolicy',
 		),
-		createClientsRoles: operation('clients.createClientsRoles'),
-		updateClientsRoles: operation('clients.updateClientsRoles'),
-		removeClientsRoles: operation('clients.removeClientsRoles'),
-		createClientsRolesComposites: operation(
-			'clients.createClientsRolesComposites',
+		createAuthzResourceServerPolicyEvaluate: operation(
+			'clients.createAuthzResourceServerPolicyEvaluate',
 		),
-		removeClientsRolesComposites: operation(
-			'clients.removeClientsRolesComposites',
+		listAuthzResourceServerPolicyProviders: operation(
+			'clients.listAuthzResourceServerPolicyProviders',
 		),
-		getClientsRolesManagementPermissions: operation(
-			'clients.getClientsRolesManagementPermissions',
+		getAuthzResourceServerPolicySearch: operation(
+			'clients.getAuthzResourceServerPolicySearch',
 		),
-		updateClientsRolesManagementPermissions: operation(
-			'clients.updateClientsRolesManagementPermissions',
+		listAuthzResourceServerResource: operation(
+			'clients.listAuthzResourceServerResource',
 		),
-		createClientsScopeMappingsClients: operation(
-			'clients.createClientsScopeMappingsClients',
+		createAuthzResourceServerResource: operation(
+			'clients.createAuthzResourceServerResource',
 		),
-		removeClientsScopeMappingsClients: operation(
-			'clients.removeClientsScopeMappingsClients',
+		getAuthzResourceServerResourceSearch: operation(
+			'clients.getAuthzResourceServerResourceSearch',
 		),
-		createClientsScopeMappingsRealm: operation(
-			'clients.createClientsScopeMappingsRealm',
+		getAuthzResourceServerResource: operation(
+			'clients.getAuthzResourceServerResource',
 		),
-		removeClientsScopeMappingsRealm: operation(
-			'clients.removeClientsScopeMappingsRealm',
+		updateAuthzResourceServerResource: operation(
+			'clients.updateAuthzResourceServerResource',
 		),
-		getClientsSessionCount: operation('clients.getClientsSessionCount'),
-		getClientsAuthzResourceServer: operation(
-			'clients.getClientsAuthzResourceServer',
+		removeAuthzResourceServerResource: operation(
+			'clients.removeAuthzResourceServerResource',
 		),
-		updateClientsAuthzResourceServer: operation(
-			'clients.updateClientsAuthzResourceServer',
+		getAuthzResourceServerResourceAttributes: operation(
+			'clients.getAuthzResourceServerResourceAttributes',
 		),
-		createClientsAuthzResourceServerImport: operation(
-			'clients.createClientsAuthzResourceServerImport',
+		getAuthzResourceServerResourcePermissions: operation(
+			'clients.getAuthzResourceServerResourcePermissions',
 		),
-		getClientsAuthzResourceServerPermission: operation(
-			'clients.getClientsAuthzResourceServerPermission',
+		listAuthzResourceServerResourceScopes: operation(
+			'clients.listAuthzResourceServerResourceScopes',
 		),
-		createClientsAuthzResourceServerPermission: operation(
-			'clients.createClientsAuthzResourceServerPermission',
+		listAuthzResourceServerScope: operation(
+			'clients.listAuthzResourceServerScope',
 		),
-		createClientsAuthzResourceServerPermissionEvaluate: operation(
-			'clients.createClientsAuthzResourceServerPermissionEvaluate',
+		createAuthzResourceServerScope: operation(
+			'clients.createAuthzResourceServerScope',
 		),
-		getClientsAuthzResourceServerPermissionProviders: operation(
-			'clients.getClientsAuthzResourceServerPermissionProviders',
+		getAuthzResourceServerScopeSearch: operation(
+			'clients.getAuthzResourceServerScopeSearch',
 		),
-		getClientsAuthzResourceServerPermissionSearch: operation(
-			'clients.getClientsAuthzResourceServerPermissionSearch',
+		getAuthzResourceServerScope: operation(
+			'clients.getAuthzResourceServerScope',
 		),
-		getClientsAuthzResourceServerPolicy: operation(
-			'clients.getClientsAuthzResourceServerPolicy',
+		updateAuthzResourceServerScope: operation(
+			'clients.updateAuthzResourceServerScope',
 		),
-		createClientsAuthzResourceServerPolicy: operation(
-			'clients.createClientsAuthzResourceServerPolicy',
+		removeAuthzResourceServerScope: operation(
+			'clients.removeAuthzResourceServerScope',
 		),
-		createClientsAuthzResourceServerPolicyEvaluate: operation(
-			'clients.createClientsAuthzResourceServerPolicyEvaluate',
+		getAuthzResourceServerScopePermissions: operation(
+			'clients.getAuthzResourceServerScopePermissions',
 		),
-		getClientsAuthzResourceServerPolicyProviders: operation(
-			'clients.getClientsAuthzResourceServerPolicyProviders',
+		listAuthzResourceServerScopeResources: operation(
+			'clients.listAuthzResourceServerScopeResources',
 		),
-		getClientsAuthzResourceServerPolicySearch: operation(
-			'clients.getClientsAuthzResourceServerPolicySearch',
-		),
-		getClientsAuthzResourceServerResource: operation(
-			'clients.getClientsAuthzResourceServerResource',
-		),
-		createClientsAuthzResourceServerResource: operation(
-			'clients.createClientsAuthzResourceServerResource',
-		),
-		getClientsAuthzResourceServerResourceSearch: operation(
-			'clients.getClientsAuthzResourceServerResourceSearch',
-		),
-		getClientsAuthzResourceServerResource2: operation(
-			'clients.getClientsAuthzResourceServerResource2',
-		),
-		updateClientsAuthzResourceServerResource: operation(
-			'clients.updateClientsAuthzResourceServerResource',
-		),
-		removeClientsAuthzResourceServerResource: operation(
-			'clients.removeClientsAuthzResourceServerResource',
-		),
-		getClientsAuthzResourceServerResourceAttributes: operation(
-			'clients.getClientsAuthzResourceServerResourceAttributes',
-		),
-		getClientsAuthzResourceServerResourcePermissions: operation(
-			'clients.getClientsAuthzResourceServerResourcePermissions',
-		),
-		getClientsAuthzResourceServerResourceScopes: operation(
-			'clients.getClientsAuthzResourceServerResourceScopes',
-		),
-		getClientsAuthzResourceServerScope: operation(
-			'clients.getClientsAuthzResourceServerScope',
-		),
-		createClientsAuthzResourceServerScope: operation(
-			'clients.createClientsAuthzResourceServerScope',
-		),
-		getClientsAuthzResourceServerScopeSearch: operation(
-			'clients.getClientsAuthzResourceServerScopeSearch',
-		),
-		getClientsAuthzResourceServerScope2: operation(
-			'clients.getClientsAuthzResourceServerScope2',
-		),
-		updateClientsAuthzResourceServerScope: operation(
-			'clients.updateClientsAuthzResourceServerScope',
-		),
-		removeClientsAuthzResourceServerScope: operation(
-			'clients.removeClientsAuthzResourceServerScope',
-		),
-		getClientsAuthzResourceServerScopePermissions: operation(
-			'clients.getClientsAuthzResourceServerScopePermissions',
-		),
-		getClientsAuthzResourceServerScopeResources: operation(
-			'clients.getClientsAuthzResourceServerScopeResources',
-		),
-		getClientsAuthzResourceServerSettings: operation(
-			'clients.getClientsAuthzResourceServerSettings',
+		getAuthzResourceServerSettings: operation(
+			'clients.getAuthzResourceServerSettings',
 		),
 	},
 	defaultGroups: {
 		list: operation('defaultGroups.list'),
-		updateDefaultGroups: operation('defaultGroups.updateDefaultGroups'),
-		removeDefaultGroups: operation('defaultGroups.removeDefaultGroups'),
+		update: operation('defaultGroups.update'),
+		remove: operation('defaultGroups.remove'),
 	},
 	groups: {
 		list: operation('groups.list'),
@@ -457,29 +386,19 @@ export const endpoints = {
 		listRoleMappingsRealmComposite: operation(
 			'groups.listRoleMappingsRealmComposite',
 		),
-		createGroups: operation('groups.createGroups'),
-		getGroupsCount: operation('groups.getGroupsCount'),
-		updateGroups: operation('groups.updateGroups'),
-		removeGroups: operation('groups.removeGroups'),
-		createGroupsChildren: operation('groups.createGroupsChildren'),
-		getGroupsManagementPermissions: operation(
-			'groups.getGroupsManagementPermissions',
+		create: operation('groups.create'),
+		getCount: operation('groups.getCount'),
+		update: operation('groups.update'),
+		remove: operation('groups.remove'),
+		createChildren: operation('groups.createChildren'),
+		getManagementPermissions: operation('groups.getManagementPermissions'),
+		updateManagementPermissions: operation(
+			'groups.updateManagementPermissions',
 		),
-		updateGroupsManagementPermissions: operation(
-			'groups.updateGroupsManagementPermissions',
-		),
-		createGroupsRoleMappingsClients: operation(
-			'groups.createGroupsRoleMappingsClients',
-		),
-		removeGroupsRoleMappingsClients: operation(
-			'groups.removeGroupsRoleMappingsClients',
-		),
-		createGroupsRoleMappingsRealm: operation(
-			'groups.createGroupsRoleMappingsRealm',
-		),
-		removeGroupsRoleMappingsRealm: operation(
-			'groups.removeGroupsRoleMappingsRealm',
-		),
+		createRoleMappingsClients: operation('groups.createRoleMappingsClients'),
+		removeRoleMappingsClients: operation('groups.removeRoleMappingsClients'),
+		createRoleMappingsRealm: operation('groups.createRoleMappingsRealm'),
+		removeRoleMappingsRealm: operation('groups.removeRoleMappingsRealm'),
 	},
 	organizations: {
 		list: operation('organizations.list'),
@@ -489,7 +408,7 @@ export const endpoints = {
 		),
 		get: operation('organizations.get'),
 		listGroups: operation('organizations.listGroups'),
-		getGroupsGroupByPath: operation('organizations.getGroupsGroupByPath'),
+		getGroupByPath: operation('organizations.getGroupByPath'),
 		getGroups: operation('organizations.getGroups'),
 		listGroupsChildren: operation('organizations.listGroupsChildren'),
 		listGroupsMembers: operation('organizations.listGroupsMembers'),
@@ -518,81 +437,47 @@ export const endpoints = {
 		listMembersCount: operation('organizations.listMembersCount'),
 		getMembers: operation('organizations.getMembers'),
 		listMembersGroups: operation('organizations.listMembersGroups'),
-		createOrganizations: operation('organizations.createOrganizations'),
-		updateOrganizations: operation('organizations.updateOrganizations'),
-		removeOrganizations: operation('organizations.removeOrganizations'),
-		createOrganizationsGroups: operation(
-			'organizations.createOrganizationsGroups',
+		create: operation('organizations.create'),
+		update: operation('organizations.update'),
+		remove: operation('organizations.remove'),
+		createGroups: operation('organizations.createGroups'),
+		updateGroups: operation('organizations.updateGroups'),
+		removeGroups: operation('organizations.removeGroups'),
+		createGroupsChildren: operation('organizations.createGroupsChildren'),
+		updateGroupsMembers: operation('organizations.updateGroupsMembers'),
+		removeGroupsMembers: operation('organizations.removeGroupsMembers'),
+		createGroupsRoleMappingsClients: operation(
+			'organizations.createGroupsRoleMappingsClients',
 		),
-		updateOrganizationsGroups: operation(
-			'organizations.updateOrganizationsGroups',
+		removeGroupsRoleMappingsClients: operation(
+			'organizations.removeGroupsRoleMappingsClients',
 		),
-		removeOrganizationsGroups: operation(
-			'organizations.removeOrganizationsGroups',
+		createGroupsRoleMappingsRealm: operation(
+			'organizations.createGroupsRoleMappingsRealm',
 		),
-		createOrganizationsGroupsChildren: operation(
-			'organizations.createOrganizationsGroupsChildren',
+		removeGroupsRoleMappingsRealm: operation(
+			'organizations.removeGroupsRoleMappingsRealm',
 		),
-		updateOrganizationsGroupsMembers: operation(
-			'organizations.updateOrganizationsGroupsMembers',
+		listIdentityProviders: operation('organizations.listIdentityProviders'),
+		createIdentityProviders: operation('organizations.createIdentityProviders'),
+		getIdentityProviders: operation('organizations.getIdentityProviders'),
+		updateIdentityProviders: operation('organizations.updateIdentityProviders'),
+		removeIdentityProviders: operation('organizations.removeIdentityProviders'),
+		getIdentityProvidersGroups: operation(
+			'organizations.getIdentityProvidersGroups',
 		),
-		removeOrganizationsGroupsMembers: operation(
-			'organizations.removeOrganizationsGroupsMembers',
+		removeInvitations: operation('organizations.removeInvitations'),
+		createInvitationsResend: operation('organizations.createInvitationsResend'),
+		createMembers: operation('organizations.createMembers'),
+		createMembersInviteExistingUser: operation(
+			'organizations.createMembersInviteExistingUser',
 		),
-		createOrganizationsGroupsRoleMappingsClients: operation(
-			'organizations.createOrganizationsGroupsRoleMappingsClients',
+		createMembersInviteUser: operation('organizations.createMembersInviteUser'),
+		removeMembers: operation('organizations.removeMembers'),
+		updateMembersMembershipType: operation(
+			'organizations.updateMembersMembershipType',
 		),
-		removeOrganizationsGroupsRoleMappingsClients: operation(
-			'organizations.removeOrganizationsGroupsRoleMappingsClients',
-		),
-		createOrganizationsGroupsRoleMappingsRealm: operation(
-			'organizations.createOrganizationsGroupsRoleMappingsRealm',
-		),
-		removeOrganizationsGroupsRoleMappingsRealm: operation(
-			'organizations.removeOrganizationsGroupsRoleMappingsRealm',
-		),
-		getOrganizationsIdentityProviders: operation(
-			'organizations.getOrganizationsIdentityProviders',
-		),
-		createOrganizationsIdentityProviders: operation(
-			'organizations.createOrganizationsIdentityProviders',
-		),
-		getOrganizationsIdentityProviders2: operation(
-			'organizations.getOrganizationsIdentityProviders2',
-		),
-		updateOrganizationsIdentityProviders: operation(
-			'organizations.updateOrganizationsIdentityProviders',
-		),
-		removeOrganizationsIdentityProviders: operation(
-			'organizations.removeOrganizationsIdentityProviders',
-		),
-		getOrganizationsIdentityProvidersGroups: operation(
-			'organizations.getOrganizationsIdentityProvidersGroups',
-		),
-		removeOrganizationsInvitations: operation(
-			'organizations.removeOrganizationsInvitations',
-		),
-		createOrganizationsInvitationsResend: operation(
-			'organizations.createOrganizationsInvitationsResend',
-		),
-		createOrganizationsMembers: operation(
-			'organizations.createOrganizationsMembers',
-		),
-		createOrganizationsMembersInviteExistingUser: operation(
-			'organizations.createOrganizationsMembersInviteExistingUser',
-		),
-		createOrganizationsMembersInviteUser: operation(
-			'organizations.createOrganizationsMembersInviteUser',
-		),
-		removeOrganizationsMembers: operation(
-			'organizations.removeOrganizationsMembers',
-		),
-		updateOrganizationsMembersMembershipType: operation(
-			'organizations.updateOrganizationsMembersMembershipType',
-		),
-		getOrganizationsMembersOrganizations: operation(
-			'organizations.getOrganizationsMembersOrganizations',
-		),
+		getMembersOrganizations: operation('organizations.getMembersOrganizations'),
 	},
 	roles: {
 		list: operation('roles.list'),
@@ -602,32 +487,26 @@ export const endpoints = {
 		listCompositesRealm: operation('roles.listCompositesRealm'),
 		listGroups: operation('roles.listGroups'),
 		listUsers: operation('roles.listUsers'),
-		createRoles: operation('roles.createRoles'),
-		updateRoles: operation('roles.updateRoles'),
-		removeRoles: operation('roles.removeRoles'),
-		createRolesComposites: operation('roles.createRolesComposites'),
-		removeRolesComposites: operation('roles.removeRolesComposites'),
-		getRolesManagementPermissions: operation(
-			'roles.getRolesManagementPermissions',
-		),
-		updateRolesManagementPermissions: operation(
-			'roles.updateRolesManagementPermissions',
-		),
+		create: operation('roles.create'),
+		update: operation('roles.update'),
+		remove: operation('roles.remove'),
+		createComposites: operation('roles.createComposites'),
+		removeComposites: operation('roles.removeComposites'),
+		getManagementPermissions: operation('roles.getManagementPermissions'),
+		updateManagementPermissions: operation('roles.updateManagementPermissions'),
 	},
 	rolesById: {
 		get: operation('rolesById.get'),
 		listComposites: operation('rolesById.listComposites'),
 		getCompositesClients: operation('rolesById.getCompositesClients'),
 		listCompositesRealm: operation('rolesById.listCompositesRealm'),
-		updateRolesById: operation('rolesById.updateRolesById'),
-		removeRolesById: operation('rolesById.removeRolesById'),
-		createRolesByIdComposites: operation('rolesById.createRolesByIdComposites'),
-		removeRolesByIdComposites: operation('rolesById.removeRolesByIdComposites'),
-		getRolesByIdManagementPermissions: operation(
-			'rolesById.getRolesByIdManagementPermissions',
-		),
-		updateRolesByIdManagementPermissions: operation(
-			'rolesById.updateRolesByIdManagementPermissions',
+		updateRoles: operation('rolesById.updateRoles'),
+		removeRoles: operation('rolesById.removeRoles'),
+		createComposites: operation('rolesById.createComposites'),
+		removeComposites: operation('rolesById.removeComposites'),
+		getManagementPermissions: operation('rolesById.getManagementPermissions'),
+		updateManagementPermissions: operation(
+			'rolesById.updateManagementPermissions',
 		),
 	},
 	users: {
@@ -652,228 +531,147 @@ export const endpoints = {
 		),
 		listSessions: operation('users.listSessions'),
 		logout: operation('users.logout'),
-		createUsers: operation('users.createUsers'),
-		getUsersProfile: operation('users.getUsersProfile'),
-		updateUsersProfile: operation('users.updateUsersProfile'),
-		getUsersProfileMetadata: operation('users.getUsersProfileMetadata'),
-		updateUsers: operation('users.updateUsers'),
-		removeUsers: operation('users.removeUsers'),
-		getUsersConfiguredUserStorageCredentialTypes: operation(
-			'users.getUsersConfiguredUserStorageCredentialTypes',
+		create: operation('users.create'),
+		getProfile: operation('users.getProfile'),
+		updateProfile: operation('users.updateProfile'),
+		getProfileMetadata: operation('users.getProfileMetadata'),
+		update: operation('users.update'),
+		remove: operation('users.remove'),
+		getConfiguredUserStorageCredentialTypes: operation(
+			'users.getConfiguredUserStorageCredentialTypes',
 		),
-		getUsersConsents: operation('users.getUsersConsents'),
-		removeUsersConsents: operation('users.removeUsersConsents'),
-		updateUsersDisableCredentialTypes: operation(
-			'users.updateUsersDisableCredentialTypes',
+		getConsents: operation('users.getConsents'),
+		removeConsents: operation('users.removeConsents'),
+		updateDisableCredentialTypes: operation(
+			'users.updateDisableCredentialTypes',
 		),
-		updateUsersExecuteActionsEmail: operation(
-			'users.updateUsersExecuteActionsEmail',
-		),
-		getUsersFederatedIdentity: operation('users.getUsersFederatedIdentity'),
-		createUsersFederatedIdentity: operation(
-			'users.createUsersFederatedIdentity',
-		),
-		removeUsersFederatedIdentity: operation(
-			'users.removeUsersFederatedIdentity',
-		),
-		getUsersGroupsCount: operation('users.getUsersGroupsCount'),
-		updateUsersGroups: operation('users.updateUsersGroups'),
-		removeUsersGroups: operation('users.removeUsersGroups'),
-		getUsersOfflineSessions: operation('users.getUsersOfflineSessions'),
-		createUsersRoleMappingsClients: operation(
-			'users.createUsersRoleMappingsClients',
-		),
-		removeUsersRoleMappingsClients: operation(
-			'users.removeUsersRoleMappingsClients',
-		),
-		createUsersRoleMappingsRealm: operation(
-			'users.createUsersRoleMappingsRealm',
-		),
-		removeUsersRoleMappingsRealm: operation(
-			'users.removeUsersRoleMappingsRealm',
-		),
-		updateUsersSendVerifyEmail: operation('users.updateUsersSendVerifyEmail'),
-		getUsersUnmanagedAttributes: operation('users.getUsersUnmanagedAttributes'),
+		updateExecuteActionsEmail: operation('users.updateExecuteActionsEmail'),
+		getFederatedIdentity: operation('users.getFederatedIdentity'),
+		createFederatedIdentity: operation('users.createFederatedIdentity'),
+		removeFederatedIdentity: operation('users.removeFederatedIdentity'),
+		getGroupsCount: operation('users.getGroupsCount'),
+		updateGroups: operation('users.updateGroups'),
+		removeGroups: operation('users.removeGroups'),
+		getOfflineSessions: operation('users.getOfflineSessions'),
+		createRoleMappingsClients: operation('users.createRoleMappingsClients'),
+		removeRoleMappingsClients: operation('users.removeRoleMappingsClients'),
+		createRoleMappingsRealm: operation('users.createRoleMappingsRealm'),
+		removeRoleMappingsRealm: operation('users.removeRoleMappingsRealm'),
+		updateSendVerifyEmail: operation('users.updateSendVerifyEmail'),
+		getUnmanagedAttributes: operation('users.getUnmanagedAttributes'),
 	},
-	sessions: { remove: operation('sessions.remove') },
+	sessions: {
+		remove: operation('sessions.remove'),
+		logoutAll: operation('sessions.logoutAll'),
+	},
 	adminEvents: {
-		getAdminEvents: operation('adminEvents.getAdminEvents'),
-		removeAdminEvents: operation('adminEvents.removeAdminEvents'),
+		list: operation('adminEvents.list'),
+		remove: operation('adminEvents.remove'),
 	},
 	attackDetection: {
-		removeAttackDetectionBruteForceUsers: operation(
-			'attackDetection.removeAttackDetectionBruteForceUsers',
-		),
-		getAttackDetectionBruteForceUsers: operation(
-			'attackDetection.getAttackDetectionBruteForceUsers',
-		),
-		removeAttackDetectionBruteForceUsers2: operation(
-			'attackDetection.removeAttackDetectionBruteForceUsers2',
-		),
-	},
-	clientDescriptionConverter: {
-		createClientDescriptionConverter: operation(
-			'clientDescriptionConverter.createClientDescriptionConverter',
-		),
+		clearAllFailures: operation('attackDetection.clearAllFailures'),
+		getFailures: operation('attackDetection.getFailures'),
+		clearFailures: operation('attackDetection.clearFailures'),
 	},
 	clientPolicies: {
-		getClientPoliciesPolicies: operation(
-			'clientPolicies.getClientPoliciesPolicies',
-		),
-		updateClientPoliciesPolicies: operation(
-			'clientPolicies.updateClientPoliciesPolicies',
-		),
-		getClientPoliciesProfiles: operation(
-			'clientPolicies.getClientPoliciesProfiles',
-		),
-		updateClientPoliciesProfiles: operation(
-			'clientPolicies.updateClientPoliciesProfiles',
-		),
+		getPolicies: operation('clientPolicies.getPolicies'),
+		updatePolicies: operation('clientPolicies.updatePolicies'),
+		getProfiles: operation('clientPolicies.getProfiles'),
+		updateProfiles: operation('clientPolicies.updateProfiles'),
 	},
 	clientRegistrationPolicy: {
-		getClientRegistrationPolicyProviders: operation(
-			'clientRegistrationPolicy.getClientRegistrationPolicyProviders',
-		),
+		listProviders: operation('clientRegistrationPolicy.listProviders'),
 	},
-	clientSessionStats: {
-		getClientSessionStats: operation(
-			'clientSessionStats.getClientSessionStats',
-		),
-	},
+	clientSessionStats: { list: operation('clientSessionStats.list') },
 	clientTypes: {
-		getClientTypes: operation('clientTypes.getClientTypes'),
-		updateClientTypes: operation('clientTypes.updateClientTypes'),
+		get: operation('clientTypes.get'),
+		update: operation('clientTypes.update'),
 	},
 	components: {
-		getComponents: operation('components.getComponents'),
-		createComponents: operation('components.createComponents'),
-		getComponents2: operation('components.getComponents2'),
-		updateComponents: operation('components.updateComponents'),
-		removeComponents: operation('components.removeComponents'),
-		getComponentsSubComponentTypes: operation(
-			'components.getComponentsSubComponentTypes',
-		),
+		list: operation('components.list'),
+		create: operation('components.create'),
+		get: operation('components.get'),
+		update: operation('components.update'),
+		remove: operation('components.remove'),
+		getSubComponentTypes: operation('components.getSubComponentTypes'),
 	},
-	credentialRegistrators: {
-		getCredentialRegistrators: operation(
-			'credentialRegistrators.getCredentialRegistrators',
-		),
-	},
+	credentialRegistrators: { list: operation('credentialRegistrators.list') },
 	defaultDefaultClientScopes: {
-		getDefaultDefaultClientScopes: operation(
-			'defaultDefaultClientScopes.getDefaultDefaultClientScopes',
-		),
-		updateDefaultDefaultClientScopes: operation(
-			'defaultDefaultClientScopes.updateDefaultDefaultClientScopes',
-		),
-		removeDefaultDefaultClientScopes: operation(
-			'defaultDefaultClientScopes.removeDefaultDefaultClientScopes',
-		),
+		list: operation('defaultDefaultClientScopes.list'),
+		update: operation('defaultDefaultClientScopes.update'),
+		remove: operation('defaultDefaultClientScopes.remove'),
 	},
 	defaultOptionalClientScopes: {
-		getDefaultOptionalClientScopes: operation(
-			'defaultOptionalClientScopes.getDefaultOptionalClientScopes',
-		),
-		updateDefaultOptionalClientScopes: operation(
-			'defaultOptionalClientScopes.updateDefaultOptionalClientScopes',
-		),
-		removeDefaultOptionalClientScopes: operation(
-			'defaultOptionalClientScopes.removeDefaultOptionalClientScopes',
-		),
+		list: operation('defaultOptionalClientScopes.list'),
+		update: operation('defaultOptionalClientScopes.update'),
+		remove: operation('defaultOptionalClientScopes.remove'),
 	},
 	events: {
-		getEvents: operation('events.getEvents'),
-		removeEvents: operation('events.removeEvents'),
-		getEventsConfig: operation('events.getEventsConfig'),
-		updateEventsConfig: operation('events.updateEventsConfig'),
+		list: operation('events.list'),
+		remove: operation('events.remove'),
+		getConfig: operation('events.getConfig'),
+		updateConfig: operation('events.updateConfig'),
 	},
-	groupByPath: { getGroupByPath: operation('groupByPath.getGroupByPath') },
-	identityProvider: {
-		getIdentityProviderInstances: operation(
-			'identityProvider.getIdentityProviderInstances',
+	groupByPath: { get: operation('groupByPath.get') },
+	identityProviders: {
+		listInstances: operation('identityProviders.listInstances'),
+		createInstances: operation('identityProviders.createInstances'),
+		getInstances: operation('identityProviders.getInstances'),
+		updateInstances: operation('identityProviders.updateInstances'),
+		removeInstances: operation('identityProviders.removeInstances'),
+		getInstancesExport: operation('identityProviders.getInstancesExport'),
+		getInstancesManagementPermissions: operation(
+			'identityProviders.getInstancesManagementPermissions',
 		),
-		createIdentityProviderInstances: operation(
-			'identityProvider.createIdentityProviderInstances',
+		updateInstancesManagementPermissions: operation(
+			'identityProviders.updateInstancesManagementPermissions',
 		),
-		getIdentityProviderInstances2: operation(
-			'identityProvider.getIdentityProviderInstances2',
+		getInstancesMapperTypes: operation(
+			'identityProviders.getInstancesMapperTypes',
 		),
-		updateIdentityProviderInstances: operation(
-			'identityProvider.updateIdentityProviderInstances',
+		listInstancesMappers: operation('identityProviders.listInstancesMappers'),
+		createInstancesMappers: operation(
+			'identityProviders.createInstancesMappers',
 		),
-		removeIdentityProviderInstances: operation(
-			'identityProvider.removeIdentityProviderInstances',
+		getInstancesMappers: operation('identityProviders.getInstancesMappers'),
+		updateInstancesMappers: operation(
+			'identityProviders.updateInstancesMappers',
 		),
-		getIdentityProviderInstancesExport: operation(
-			'identityProvider.getIdentityProviderInstancesExport',
+		removeInstancesMappers: operation(
+			'identityProviders.removeInstancesMappers',
 		),
-		getIdentityProviderInstancesManagementPermissions: operation(
-			'identityProvider.getIdentityProviderInstancesManagementPermissions',
+		getInstancesReloadKeys: operation(
+			'identityProviders.getInstancesReloadKeys',
 		),
-		updateIdentityProviderInstancesManagementPermissions: operation(
-			'identityProvider.updateIdentityProviderInstancesManagementPermissions',
-		),
-		getIdentityProviderInstancesMapperTypes: operation(
-			'identityProvider.getIdentityProviderInstancesMapperTypes',
-		),
-		getIdentityProviderInstancesMappers: operation(
-			'identityProvider.getIdentityProviderInstancesMappers',
-		),
-		createIdentityProviderInstancesMappers: operation(
-			'identityProvider.createIdentityProviderInstancesMappers',
-		),
-		getIdentityProviderInstancesMappers2: operation(
-			'identityProvider.getIdentityProviderInstancesMappers2',
-		),
-		updateIdentityProviderInstancesMappers: operation(
-			'identityProvider.updateIdentityProviderInstancesMappers',
-		),
-		removeIdentityProviderInstancesMappers: operation(
-			'identityProvider.removeIdentityProviderInstancesMappers',
-		),
-		getIdentityProviderInstancesReloadKeys: operation(
-			'identityProvider.getIdentityProviderInstancesReloadKeys',
-		),
-		getIdentityProviderProviders: operation(
-			'identityProvider.getIdentityProviderProviders',
-		),
-		createIdentityProviderUploadCertificate: operation(
-			'identityProvider.createIdentityProviderUploadCertificate',
+		getProviders: operation('identityProviders.getProviders'),
+		createUploadCertificate: operation(
+			'identityProviders.createUploadCertificate',
 		),
 	},
 	localization: {
-		getLocalization: operation('localization.getLocalization'),
-		getLocalization2: operation('localization.getLocalization2'),
-		createLocalization: operation('localization.createLocalization'),
-		removeLocalization: operation('localization.removeLocalization'),
-		getLocalization3: operation('localization.getLocalization3'),
-		updateLocalization: operation('localization.updateLocalization'),
-		removeLocalization2: operation('localization.removeLocalization2'),
+		listLocales: operation('localization.listLocales'),
+		getLocale: operation('localization.getLocale'),
+		create: operation('localization.create'),
+		deleteLocale: operation('localization.deleteLocale'),
+		getTranslation: operation('localization.getTranslation'),
+		update: operation('localization.update'),
+		deleteTranslation: operation('localization.deleteTranslation'),
 	},
-	logoutAll: { createLogoutAll: operation('logoutAll.createLogoutAll') },
-	partialImport: {
-		createPartialImport: operation('partialImport.createPartialImport'),
-	},
-	pushRevocation: {
-		createPushRevocation: operation('pushRevocation.createPushRevocation'),
-	},
+	partialImport: { create: operation('partialImport.create') },
+	pushRevocation: { create: operation('pushRevocation.create') },
 	usersManagementPermissions: {
-		getUsersManagementPermissions: operation(
-			'usersManagementPermissions.getUsersManagementPermissions',
-		),
-		updateUsersManagementPermissions: operation(
-			'usersManagementPermissions.updateUsersManagementPermissions',
-		),
+		get: operation('usersManagementPermissions.get'),
+		update: operation('usersManagementPermissions.update'),
 	},
 	workflows: {
-		getWorkflows: operation('workflows.getWorkflows'),
-		createWorkflows: operation('workflows.createWorkflows'),
-		createWorkflowsMigrate: operation('workflows.createWorkflowsMigrate'),
-		getWorkflowsScheduled: operation('workflows.getWorkflowsScheduled'),
-		getWorkflows2: operation('workflows.getWorkflows2'),
-		updateWorkflows: operation('workflows.updateWorkflows'),
-		removeWorkflows: operation('workflows.removeWorkflows'),
-		createWorkflowsActivate: operation('workflows.createWorkflowsActivate'),
-		createWorkflowsDeactivate: operation('workflows.createWorkflowsDeactivate'),
+		list: operation('workflows.list'),
+		create: operation('workflows.create'),
+		migrate: operation('workflows.migrate'),
+		getScheduled: operation('workflows.getScheduled'),
+		get: operation('workflows.get'),
+		update: operation('workflows.update'),
+		remove: operation('workflows.remove'),
+		createActivate: operation('workflows.createActivate'),
+		createDeactivate: operation('workflows.createDeactivate'),
 	},
 };

@@ -607,7 +607,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'organizations.getGroupsGroupByPath': {
+	'organizations.getGroupByPath': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/groups/group-by-path/{path}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1120,7 +1120,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'adminEvents.getAdminEvents': {
+	'adminEvents.list': {
 		path: '/admin/realms/{realm}/admin-events',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1132,7 +1132,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'adminEvents.removeAdminEvents': {
+	'adminEvents.remove': {
 		path: '/admin/realms/{realm}/admin-events',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1143,7 +1143,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'attackDetection.removeAttackDetectionBruteForceUsers': {
+	'attackDetection.clearAllFailures': {
 		path: '/admin/realms/{realm}/attack-detection/brute-force/users',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1155,7 +1155,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'attackDetection.getAttackDetectionBruteForceUsers': {
+	'attackDetection.getFailures': {
 		path: '/admin/realms/{realm}/attack-detection/brute-force/users/{userId}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1166,7 +1166,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'attackDetection.removeAttackDetectionBruteForceUsers2': {
+	'attackDetection.clearFailures': {
 		path: '/admin/realms/{realm}/attack-detection/brute-force/users/{userId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1178,7 +1178,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'authentication.getAuthenticationAuthenticatorProviders': {
+	'authentication.listAuthenticatorProviders': {
 		path: '/admin/realms/{realm}/authentication/authenticator-providers',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1190,7 +1190,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'authentication.getAuthenticationClientAuthenticatorProviders': {
+	'authentication.listClientAuthenticatorProviders': {
 		path: '/admin/realms/{realm}/authentication/client-authenticator-providers',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1202,7 +1202,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'authentication.getAuthenticationConfigDescription': {
+	'authentication.getConfigDescription': {
 		path: '/admin/realms/{realm}/authentication/config-description/{providerId}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1213,7 +1213,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'authentication.getAuthenticationConfig': {
+	'authentication.getConfig': {
 		path: '/admin/realms/{realm}/authentication/config/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1224,7 +1224,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'authentication.updateAuthenticationConfig': {
+	'authentication.updateConfig': {
 		path: '/admin/realms/{realm}/authentication/config/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1235,7 +1235,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'authentication.removeAuthenticationConfig': {
+	'authentication.removeConfig': {
 		path: '/admin/realms/{realm}/authentication/config/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1246,7 +1246,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'authentication.createAuthenticationExecutions': {
+	'authentication.createExecutions': {
 		path: '/admin/realms/{realm}/authentication/executions',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1257,7 +1257,7 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'authentication.getAuthenticationExecutions': {
+	'authentication.getExecutions': {
 		path: '/admin/realms/{realm}/authentication/executions/{executionId}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1268,7 +1268,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'authentication.removeAuthenticationExecutions': {
+	'authentication.removeExecutions': {
 		path: '/admin/realms/{realm}/authentication/executions/{executionId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1279,7 +1279,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'authentication.createAuthenticationExecutionsConfig': {
+	'authentication.createExecutionsConfig': {
 		path: '/admin/realms/{realm}/authentication/executions/{executionId}/config',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1290,7 +1290,7 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'authentication.createAuthenticationExecutionsLowerPriority': {
+	'authentication.createExecutionsLowerPriority': {
 		path: '/admin/realms/{realm}/authentication/executions/{executionId}/lower-priority',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1301,7 +1301,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'authentication.createAuthenticationExecutionsRaisePriority': {
+	'authentication.createExecutionsRaisePriority': {
 		path: '/admin/realms/{realm}/authentication/executions/{executionId}/raise-priority',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1312,10 +1312,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'authentication.createAuthenticationFlows': {
+	'authentication.createFlows': {
 		path: '/admin/realms/{realm}/authentication/flows',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new authentication flow.',
 		fixed: {},
 		status: 201,
@@ -1323,10 +1323,10 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'authentication.createAuthenticationFlowsCopy': {
+	'authentication.createFlowsCopy': {
 		path: '/admin/realms/{realm}/authentication/flows/{flowAlias}/copy',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			"Copy existing authentication flow under a new name The new name is given as 'newName' attribute of the passed JSON object.",
 		fixed: {},
@@ -1335,7 +1335,7 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'authentication.updateAuthenticationFlowsExecutions': {
+	'authentication.updateFlowsExecutions': {
 		path: '/admin/realms/{realm}/authentication/flows/{flowAlias}/executions',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1346,7 +1346,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'authentication.createAuthenticationFlowsExecutionsExecution': {
+	'authentication.createFlowsExecutionsExecution': {
 		path: '/admin/realms/{realm}/authentication/flows/{flowAlias}/executions/execution',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1357,7 +1357,7 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'authentication.createAuthenticationFlowsExecutionsFlow': {
+	'authentication.createFlowsExecutionsFlow': {
 		path: '/admin/realms/{realm}/authentication/flows/{flowAlias}/executions/flow',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1368,7 +1368,7 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'authentication.updateAuthenticationFlows': {
+	'authentication.updateFlows': {
 		path: '/admin/realms/{realm}/authentication/flows/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1379,7 +1379,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'authentication.removeAuthenticationFlows': {
+	'authentication.removeFlows': {
 		path: '/admin/realms/{realm}/authentication/flows/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1390,7 +1390,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'authentication.getAuthenticationFormActionProviders': {
+	'authentication.listFormActionProviders': {
 		path: '/admin/realms/{realm}/authentication/form-action-providers',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1402,7 +1402,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'authentication.getAuthenticationFormProviders': {
+	'authentication.listFormProviders': {
 		path: '/admin/realms/{realm}/authentication/form-providers',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1413,7 +1413,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'authentication.getAuthenticationPerClientConfigDescription': {
+	'authentication.getPerClientConfigDescription': {
 		path: '/admin/realms/{realm}/authentication/per-client-config-description',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1424,7 +1424,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'authentication.createAuthenticationRegisterRequiredAction': {
+	'authentication.createRegisterRequiredAction': {
 		path: '/admin/realms/{realm}/authentication/register-required-action',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1435,7 +1435,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'authentication.getAuthenticationRequiredActions': {
+	'authentication.listRequiredActions': {
 		path: '/admin/realms/{realm}/authentication/required-actions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1446,7 +1446,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'authentication.getAuthenticationRequiredActions2': {
+	'authentication.getRequiredActions': {
 		path: '/admin/realms/{realm}/authentication/required-actions/{alias}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1457,7 +1457,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'authentication.updateAuthenticationRequiredActions': {
+	'authentication.updateRequiredActions': {
 		path: '/admin/realms/{realm}/authentication/required-actions/{alias}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1468,7 +1468,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'authentication.removeAuthenticationRequiredActions': {
+	'authentication.removeRequiredActions': {
 		path: '/admin/realms/{realm}/authentication/required-actions/{alias}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1479,7 +1479,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'authentication.getAuthenticationRequiredActionsConfig': {
+	'authentication.getRequiredActionsConfig': {
 		path: '/admin/realms/{realm}/authentication/required-actions/{alias}/config',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1490,7 +1490,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'authentication.updateAuthenticationRequiredActionsConfig': {
+	'authentication.updateRequiredActionsConfig': {
 		path: '/admin/realms/{realm}/authentication/required-actions/{alias}/config',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1501,7 +1501,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'authentication.removeAuthenticationRequiredActionsConfig': {
+	'authentication.removeRequiredActionsConfig': {
 		path: '/admin/realms/{realm}/authentication/required-actions/{alias}/config',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1512,7 +1512,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'authentication.getAuthenticationRequiredActionsConfigDescription': {
+	'authentication.getRequiredActionsConfigDescription': {
 		path: '/admin/realms/{realm}/authentication/required-actions/{alias}/config-description',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1523,7 +1523,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'authentication.createAuthenticationRequiredActionsLowerPriority': {
+	'authentication.createRequiredActionsLowerPriority': {
 		path: '/admin/realms/{realm}/authentication/required-actions/{alias}/lower-priority',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1534,7 +1534,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'authentication.createAuthenticationRequiredActionsRaisePriority': {
+	'authentication.createRequiredActionsRaisePriority': {
 		path: '/admin/realms/{realm}/authentication/required-actions/{alias}/raise-priority',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1545,7 +1545,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'authentication.getAuthenticationUnregisteredRequiredActions': {
+	'authentication.listUnregisteredRequiredActions': {
 		path: '/admin/realms/{realm}/authentication/unregistered-required-actions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1557,10 +1557,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clientDescriptionConverter.createClientDescriptionConverter': {
+	'clients.convertDescription': {
 		path: '/admin/realms/{realm}/client-description-converter',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Base path for importing clients under this realm.',
 		fixed: {},
 		status: 200,
@@ -1568,7 +1568,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clientPolicies.getClientPoliciesPolicies': {
+	'clientPolicies.getPolicies': {
 		path: '/admin/realms/{realm}/client-policies/policies',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1579,7 +1579,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clientPolicies.updateClientPoliciesPolicies': {
+	'clientPolicies.updatePolicies': {
 		path: '/admin/realms/{realm}/client-policies/policies',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1590,7 +1590,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clientPolicies.getClientPoliciesProfiles': {
+	'clientPolicies.getProfiles': {
 		path: '/admin/realms/{realm}/client-policies/profiles',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1601,7 +1601,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clientPolicies.updateClientPoliciesProfiles': {
+	'clientPolicies.updateProfiles': {
 		path: '/admin/realms/{realm}/client-policies/profiles',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1612,7 +1612,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clientRegistrationPolicy.getClientRegistrationPolicyProviders': {
+	'clientRegistrationPolicy.listProviders': {
 		path: '/admin/realms/{realm}/client-registration-policy/providers',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1624,7 +1624,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clientScopes.createClientScopes': {
+	'clientScopes.create': {
 		path: '/admin/realms/{realm}/client-scopes',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1636,7 +1636,7 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'clientScopes.updateClientScopes': {
+	'clientScopes.update': {
 		path: '/admin/realms/{realm}/client-scopes/{client-scope-id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1647,7 +1647,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clientScopes.removeClientScopes': {
+	'clientScopes.remove': {
 		path: '/admin/realms/{realm}/client-scopes/{client-scope-id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1658,7 +1658,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clientScopes.createClientScopesProtocolMappersAddModels': {
+	'clientScopes.createProtocolMappersAddModels': {
 		path: '/admin/realms/{realm}/client-scopes/{client-scope-id}/protocol-mappers/add-models',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1669,7 +1669,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clientScopes.getClientScopesProtocolMappersModels': {
+	'clientScopes.listProtocolMappersModels': {
 		path: '/admin/realms/{realm}/client-scopes/{client-scope-id}/protocol-mappers/models',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1680,7 +1680,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clientScopes.createClientScopesProtocolMappersModels': {
+	'clientScopes.createProtocolMappersModels': {
 		path: '/admin/realms/{realm}/client-scopes/{client-scope-id}/protocol-mappers/models',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1691,7 +1691,7 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'clientScopes.getClientScopesProtocolMappersModels2': {
+	'clientScopes.getProtocolMappersModels': {
 		path: '/admin/realms/{realm}/client-scopes/{client-scope-id}/protocol-mappers/models/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1702,7 +1702,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clientScopes.updateClientScopesProtocolMappersModels': {
+	'clientScopes.updateProtocolMappersModels': {
 		path: '/admin/realms/{realm}/client-scopes/{client-scope-id}/protocol-mappers/models/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1713,7 +1713,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clientScopes.removeClientScopesProtocolMappersModels': {
+	'clientScopes.removeProtocolMappersModels': {
 		path: '/admin/realms/{realm}/client-scopes/{client-scope-id}/protocol-mappers/models/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1724,7 +1724,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clientScopes.getClientScopesProtocolMappersProtocol': {
+	'clientScopes.getProtocolMappersProtocol': {
 		path: '/admin/realms/{realm}/client-scopes/{client-scope-id}/protocol-mappers/protocol/{protocol}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1735,7 +1735,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clientScopes.createClientScopesScopeMappingsClients': {
+	'clientScopes.createScopeMappingsClients': {
 		path: '/admin/realms/{realm}/client-scopes/{client-scope-id}/scope-mappings/clients/{client}',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1746,7 +1746,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clientScopes.removeClientScopesScopeMappingsClients': {
+	'clientScopes.removeScopeMappingsClients': {
 		path: '/admin/realms/{realm}/client-scopes/{client-scope-id}/scope-mappings/clients/{client}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1757,7 +1757,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clientScopes.createClientScopesScopeMappingsRealm': {
+	'clientScopes.createScopeMappingsRealm': {
 		path: '/admin/realms/{realm}/client-scopes/{client-scope-id}/scope-mappings/realm',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1768,7 +1768,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clientScopes.removeClientScopesScopeMappingsRealm': {
+	'clientScopes.removeScopeMappingsRealm': {
 		path: '/admin/realms/{realm}/client-scopes/{client-scope-id}/scope-mappings/realm',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1779,7 +1779,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clientSessionStats.getClientSessionStats': {
+	'clientSessionStats.list': {
 		path: '/admin/realms/{realm}/client-session-stats',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1790,7 +1790,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clientTypes.getClientTypes': {
+	'clientTypes.get': {
 		path: '/admin/realms/{realm}/client-types',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1801,7 +1801,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clientTypes.updateClientTypes': {
+	'clientTypes.update': {
 		path: '/admin/realms/{realm}/client-types',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1812,7 +1812,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.createClients': {
+	'clients.create': {
 		path: '/admin/realms/{realm}/clients',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1823,7 +1823,7 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'clients.updateClients': {
+	'clients.update': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1834,7 +1834,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.removeClients': {
+	'clients.remove': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1845,7 +1845,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.updateClientsDefaultClientScopes': {
+	'clients.updateDefaultClientScopes': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/default-client-scopes/{clientScopeId}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1856,7 +1856,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.removeClientsDefaultClientScopes': {
+	'clients.removeDefaultClientScopes': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/default-client-scopes/{clientScopeId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1867,7 +1867,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.getClientsEvaluateScopesGenerateExampleUserinfo': {
+	'clients.getEvaluateScopesGenerateExampleUserinfo': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/evaluate-scopes/generate-example-userinfo',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1878,7 +1878,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.getClientsEvaluateScopesProtocolMappers': {
+	'clients.listEvaluateScopesProtocolMappers': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/evaluate-scopes/protocol-mappers',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1890,7 +1890,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.getClientsManagementPermissions': {
+	'clients.getManagementPermissions': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/management/permissions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1902,7 +1902,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.updateClientsManagementPermissions': {
+	'clients.updateManagementPermissions': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/management/permissions',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1914,7 +1914,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.createClientsNodes': {
+	'clients.createNodes': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/nodes',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1925,7 +1925,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.removeClientsNodes': {
+	'clients.removeNodes': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/nodes/{node}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1936,7 +1936,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.getClientsOfflineSessionCount': {
+	'clients.getOfflineSessionCount': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/offline-session-count',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1947,7 +1947,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.getClientsOfflineSessions': {
+	'clients.getOfflineSessions': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/offline-sessions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1959,7 +1959,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.updateClientsOptionalClientScopes': {
+	'clients.updateOptionalClientScopes': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/optional-client-scopes/{clientScopeId}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1970,7 +1970,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.removeClientsOptionalClientScopes': {
+	'clients.removeOptionalClientScopes': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/optional-client-scopes/{clientScopeId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1981,7 +1981,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.createClientsProtocolMappersAddModels': {
+	'clients.createProtocolMappersAddModels': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/protocol-mappers/add-models',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1992,7 +1992,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.getClientsProtocolMappersModels': {
+	'clients.listProtocolMappersModels': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/protocol-mappers/models',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2003,7 +2003,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.createClientsProtocolMappersModels': {
+	'clients.createProtocolMappersModels': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/protocol-mappers/models',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2014,7 +2014,7 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'clients.getClientsProtocolMappersModels2': {
+	'clients.getProtocolMappersModels': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/protocol-mappers/models/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2025,7 +2025,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.updateClientsProtocolMappersModels': {
+	'clients.updateProtocolMappersModels': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/protocol-mappers/models/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2036,7 +2036,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.removeClientsProtocolMappersModels': {
+	'clients.removeProtocolMappersModels': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/protocol-mappers/models/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2047,7 +2047,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.getClientsProtocolMappersProtocol': {
+	'clients.getProtocolMappersProtocol': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/protocol-mappers/protocol/{protocol}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2058,7 +2058,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.createClientsPushRevocation': {
+	'clients.createPushRevocation': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/push-revocation',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2070,7 +2070,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.createClientsRoles': {
+	'clients.createRoles': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/roles',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2081,7 +2081,7 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'clients.updateClientsRoles': {
+	'clients.updateRoles': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/roles/{role-name}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2092,7 +2092,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.removeClientsRoles': {
+	'clients.removeRoles': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/roles/{role-name}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2103,7 +2103,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.createClientsRolesComposites': {
+	'clients.createRolesComposites': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/roles/{role-name}/composites',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2114,7 +2114,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.removeClientsRolesComposites': {
+	'clients.removeRolesComposites': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/roles/{role-name}/composites',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2125,7 +2125,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.getClientsRolesManagementPermissions': {
+	'clients.getRolesManagementPermissions': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/roles/{role-name}/management/permissions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2137,7 +2137,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.updateClientsRolesManagementPermissions': {
+	'clients.updateRolesManagementPermissions': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/roles/{role-name}/management/permissions',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2149,7 +2149,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.createClientsScopeMappingsClients': {
+	'clients.createScopeMappingsClients': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/scope-mappings/clients/{client}',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2160,7 +2160,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.removeClientsScopeMappingsClients': {
+	'clients.removeScopeMappingsClients': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/scope-mappings/clients/{client}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2171,7 +2171,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.createClientsScopeMappingsRealm': {
+	'clients.createScopeMappingsRealm': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/scope-mappings/realm',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2182,7 +2182,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.removeClientsScopeMappingsRealm': {
+	'clients.removeScopeMappingsRealm': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/scope-mappings/realm',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2193,7 +2193,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.getClientsSessionCount': {
+	'clients.getSessionCount': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/session-count',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2204,7 +2204,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'components.getComponents': {
+	'components.list': {
 		path: '/admin/realms/{realm}/components',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2215,7 +2215,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'components.createComponents': {
+	'components.create': {
 		path: '/admin/realms/{realm}/components',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2226,7 +2226,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'components.getComponents2': {
+	'components.get': {
 		path: '/admin/realms/{realm}/components/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2237,7 +2237,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'components.updateComponents': {
+	'components.update': {
 		path: '/admin/realms/{realm}/components/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2248,7 +2248,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'components.removeComponents': {
+	'components.remove': {
 		path: '/admin/realms/{realm}/components/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2259,7 +2259,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'components.getComponentsSubComponentTypes': {
+	'components.getSubComponentTypes': {
 		path: '/admin/realms/{realm}/components/{id}/sub-component-types',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2271,7 +2271,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'credentialRegistrators.getCredentialRegistrators': {
+	'credentialRegistrators.list': {
 		path: '/admin/realms/{realm}/credential-registrators',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2282,7 +2282,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'defaultDefaultClientScopes.getDefaultDefaultClientScopes': {
+	'defaultDefaultClientScopes.list': {
 		path: '/admin/realms/{realm}/default-default-client-scopes',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2294,7 +2294,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'defaultDefaultClientScopes.updateDefaultDefaultClientScopes': {
+	'defaultDefaultClientScopes.update': {
 		path: '/admin/realms/{realm}/default-default-client-scopes/{clientScopeId}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2305,7 +2305,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'defaultDefaultClientScopes.removeDefaultDefaultClientScopes': {
+	'defaultDefaultClientScopes.remove': {
 		path: '/admin/realms/{realm}/default-default-client-scopes/{clientScopeId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2316,7 +2316,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'defaultGroups.updateDefaultGroups': {
+	'defaultGroups.update': {
 		path: '/admin/realms/{realm}/default-groups/{groupId}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2327,7 +2327,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'defaultGroups.removeDefaultGroups': {
+	'defaultGroups.remove': {
 		path: '/admin/realms/{realm}/default-groups/{groupId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2338,7 +2338,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'defaultOptionalClientScopes.getDefaultOptionalClientScopes': {
+	'defaultOptionalClientScopes.list': {
 		path: '/admin/realms/{realm}/default-optional-client-scopes',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2350,7 +2350,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'defaultOptionalClientScopes.updateDefaultOptionalClientScopes': {
+	'defaultOptionalClientScopes.update': {
 		path: '/admin/realms/{realm}/default-optional-client-scopes/{clientScopeId}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2361,7 +2361,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'defaultOptionalClientScopes.removeDefaultOptionalClientScopes': {
+	'defaultOptionalClientScopes.remove': {
 		path: '/admin/realms/{realm}/default-optional-client-scopes/{clientScopeId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2372,7 +2372,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'events.getEvents': {
+	'events.list': {
 		path: '/admin/realms/{realm}/events',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2384,7 +2384,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'events.removeEvents': {
+	'events.remove': {
 		path: '/admin/realms/{realm}/events',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2395,7 +2395,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'events.getEventsConfig': {
+	'events.getConfig': {
 		path: '/admin/realms/{realm}/events/config',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2407,7 +2407,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'events.updateEventsConfig': {
+	'events.updateConfig': {
 		path: '/admin/realms/{realm}/events/config',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2419,7 +2419,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'groupByPath.getGroupByPath': {
+	'groupByPath.get': {
 		path: '/admin/realms/{realm}/group-by-path/{path}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2430,10 +2430,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'groups.createGroups': {
+	'groups.create': {
 		path: '/admin/realms/{realm}/groups',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'create or add a top level realm groupSet or create child.',
 		fixed: {},
 		status: 201,
@@ -2441,7 +2441,7 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'groups.getGroupsCount': {
+	'groups.getCount': {
 		path: '/admin/realms/{realm}/groups/count',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2452,7 +2452,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'groups.updateGroups': {
+	'groups.update': {
 		path: '/admin/realms/{realm}/groups/{group-id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2463,7 +2463,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'groups.removeGroups': {
+	'groups.remove': {
 		path: '/admin/realms/{realm}/groups/{group-id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2474,10 +2474,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'groups.createGroupsChildren': {
+	'groups.createChildren': {
 		path: '/admin/realms/{realm}/groups/{group-id}/children',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Set or create child.',
 		fixed: {},
 		status: 201,
@@ -2485,7 +2485,7 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'groups.getGroupsManagementPermissions': {
+	'groups.getManagementPermissions': {
 		path: '/admin/realms/{realm}/groups/{group-id}/management/permissions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2497,7 +2497,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'groups.updateGroupsManagementPermissions': {
+	'groups.updateManagementPermissions': {
 		path: '/admin/realms/{realm}/groups/{group-id}/management/permissions',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2509,7 +2509,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'groups.createGroupsRoleMappingsClients': {
+	'groups.createRoleMappingsClients': {
 		path: '/admin/realms/{realm}/groups/{group-id}/role-mappings/clients/{client-id}',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2520,7 +2520,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'groups.removeGroupsRoleMappingsClients': {
+	'groups.removeRoleMappingsClients': {
 		path: '/admin/realms/{realm}/groups/{group-id}/role-mappings/clients/{client-id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2531,7 +2531,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'groups.createGroupsRoleMappingsRealm': {
+	'groups.createRoleMappingsRealm': {
 		path: '/admin/realms/{realm}/groups/{group-id}/role-mappings/realm',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2542,7 +2542,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'groups.removeGroupsRoleMappingsRealm': {
+	'groups.removeRoleMappingsRealm': {
 		path: '/admin/realms/{realm}/groups/{group-id}/role-mappings/realm',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2553,7 +2553,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'identityProvider.getIdentityProviderInstances': {
+	'identityProviders.listInstances': {
 		path: '/admin/realms/{realm}/identity-provider/instances',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2564,7 +2564,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'identityProvider.createIdentityProviderInstances': {
+	'identityProviders.createInstances': {
 		path: '/admin/realms/{realm}/identity-provider/instances',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2575,7 +2575,7 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'identityProvider.getIdentityProviderInstances2': {
+	'identityProviders.getInstances': {
 		path: '/admin/realms/{realm}/identity-provider/instances/{alias}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2586,7 +2586,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'identityProvider.updateIdentityProviderInstances': {
+	'identityProviders.updateInstances': {
 		path: '/admin/realms/{realm}/identity-provider/instances/{alias}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2597,7 +2597,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'identityProvider.removeIdentityProviderInstances': {
+	'identityProviders.removeInstances': {
 		path: '/admin/realms/{realm}/identity-provider/instances/{alias}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2608,7 +2608,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'identityProvider.getIdentityProviderInstancesExport': {
+	'identityProviders.getInstancesExport': {
 		path: '/admin/realms/{realm}/identity-provider/instances/{alias}/export',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2616,10 +2616,10 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
-		reply: 'json',
+		reply: 'xmlOrJson',
 		encoding: 'json',
 	},
-	'identityProvider.getIdentityProviderInstancesManagementPermissions': {
+	'identityProviders.getInstancesManagementPermissions': {
 		path: '/admin/realms/{realm}/identity-provider/instances/{alias}/management/permissions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2631,7 +2631,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'identityProvider.updateIdentityProviderInstancesManagementPermissions': {
+	'identityProviders.updateInstancesManagementPermissions': {
 		path: '/admin/realms/{realm}/identity-provider/instances/{alias}/management/permissions',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2643,7 +2643,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'identityProvider.getIdentityProviderInstancesMapperTypes': {
+	'identityProviders.getInstancesMapperTypes': {
 		path: '/admin/realms/{realm}/identity-provider/instances/{alias}/mapper-types',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2654,7 +2654,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'identityProvider.getIdentityProviderInstancesMappers': {
+	'identityProviders.listInstancesMappers': {
 		path: '/admin/realms/{realm}/identity-provider/instances/{alias}/mappers',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2665,7 +2665,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'identityProvider.createIdentityProviderInstancesMappers': {
+	'identityProviders.createInstancesMappers': {
 		path: '/admin/realms/{realm}/identity-provider/instances/{alias}/mappers',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2676,7 +2676,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'identityProvider.getIdentityProviderInstancesMappers2': {
+	'identityProviders.getInstancesMappers': {
 		path: '/admin/realms/{realm}/identity-provider/instances/{alias}/mappers/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2687,7 +2687,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'identityProvider.updateIdentityProviderInstancesMappers': {
+	'identityProviders.updateInstancesMappers': {
 		path: '/admin/realms/{realm}/identity-provider/instances/{alias}/mappers/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2698,7 +2698,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'identityProvider.removeIdentityProviderInstancesMappers': {
+	'identityProviders.removeInstancesMappers': {
 		path: '/admin/realms/{realm}/identity-provider/instances/{alias}/mappers/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2709,7 +2709,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'identityProvider.getIdentityProviderInstancesReloadKeys': {
+	'identityProviders.getInstancesReloadKeys': {
 		path: '/admin/realms/{realm}/identity-provider/instances/{alias}/reload-keys',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2721,7 +2721,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'identityProvider.getIdentityProviderProviders': {
+	'identityProviders.getProviders': {
 		path: '/admin/realms/{realm}/identity-provider/providers/{provider_id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2732,7 +2732,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'identityProvider.createIdentityProviderUploadCertificate': {
+	'identityProviders.createUploadCertificate': {
 		path: '/admin/realms/{realm}/identity-provider/upload-certificate',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2742,9 +2742,9 @@ export const routes = {
 		status: 200,
 		form: false,
 		reply: 'json',
-		encoding: 'json',
+		encoding: 'multipart',
 	},
-	'localization.getLocalization': {
+	'localization.listLocales': {
 		path: '/admin/realms/{realm}/localization',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2755,7 +2755,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'localization.getLocalization2': {
+	'localization.getLocale': {
 		path: '/admin/realms/{realm}/localization/{locale}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2766,10 +2766,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'localization.createLocalization': {
+	'localization.create': {
 		path: '/admin/realms/{realm}/localization/{locale}',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Import localization from uploaded JSON file.',
 		fixed: {},
 		status: 204,
@@ -2777,7 +2777,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'localization.removeLocalization': {
+	'localization.deleteLocale': {
 		path: '/admin/realms/{realm}/localization/{locale}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2788,7 +2788,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'localization.getLocalization3': {
+	'localization.getTranslation': {
 		path: '/admin/realms/{realm}/localization/{locale}/{key}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2799,10 +2799,10 @@ export const routes = {
 		reply: 'text',
 		encoding: 'json',
 	},
-	'localization.updateLocalization': {
+	'localization.update': {
 		path: '/admin/realms/{realm}/localization/{locale}/{key}',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update localization.',
 		fixed: {},
 		status: 204,
@@ -2810,7 +2810,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'text',
 	},
-	'localization.removeLocalization2': {
+	'localization.deleteTranslation': {
 		path: '/admin/realms/{realm}/localization/{locale}/{key}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2821,7 +2821,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'logoutAll.createLogoutAll': {
+	'sessions.logoutAll': {
 		path: '/admin/realms/{realm}/logout-all',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2832,10 +2832,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'organizations.createOrganizations': {
+	'organizations.create': {
 		path: '/admin/realms/{realm}/organizations',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Creates a new organization.',
 		fixed: {},
 		status: 201,
@@ -2843,7 +2843,7 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'organizations.updateOrganizations': {
+	'organizations.update': {
 		path: '/admin/realms/{realm}/organizations/{org-id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2854,7 +2854,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'organizations.removeOrganizations': {
+	'organizations.remove': {
 		path: '/admin/realms/{realm}/organizations/{org-id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2865,10 +2865,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'organizations.createOrganizationsGroups': {
+	'organizations.createGroups': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/groups',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Creates a new top-level group or moves an existing group to top-level.',
 		fixed: {},
@@ -2877,7 +2877,7 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'organizations.updateOrganizationsGroups': {
+	'organizations.updateGroups': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/groups/{group-id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2888,7 +2888,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'organizations.removeOrganizationsGroups': {
+	'organizations.removeGroups': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/groups/{group-id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2899,10 +2899,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'organizations.createOrganizationsGroupsChildren': {
+	'organizations.createGroupsChildren': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/groups/{group-id}/children',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create or move a subgroup.',
 		fixed: {},
 		status: 201,
@@ -2910,7 +2910,7 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'organizations.updateOrganizationsGroupsMembers': {
+	'organizations.updateGroupsMembers': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/groups/{group-id}/members/{userId}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2921,7 +2921,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'organizations.removeOrganizationsGroupsMembers': {
+	'organizations.removeGroupsMembers': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/groups/{group-id}/members/{userId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2932,7 +2932,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'organizations.createOrganizationsGroupsRoleMappingsClients': {
+	'organizations.createGroupsRoleMappingsClients': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/groups/{group-id}/role-mappings/clients/{client-id}',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2943,7 +2943,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'organizations.removeOrganizationsGroupsRoleMappingsClients': {
+	'organizations.removeGroupsRoleMappingsClients': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/groups/{group-id}/role-mappings/clients/{client-id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2954,7 +2954,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'organizations.createOrganizationsGroupsRoleMappingsRealm': {
+	'organizations.createGroupsRoleMappingsRealm': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/groups/{group-id}/role-mappings/realm',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2965,7 +2965,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'organizations.removeOrganizationsGroupsRoleMappingsRealm': {
+	'organizations.removeGroupsRoleMappingsRealm': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/groups/{group-id}/role-mappings/realm',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2976,7 +2976,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'organizations.getOrganizationsIdentityProviders': {
+	'organizations.listIdentityProviders': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/identity-providers',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2988,7 +2988,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'organizations.createOrganizationsIdentityProviders': {
+	'organizations.createIdentityProviders': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/identity-providers',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3000,7 +3000,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'organizations.getOrganizationsIdentityProviders2': {
+	'organizations.getIdentityProviders': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/identity-providers/{alias}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3012,7 +3012,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'organizations.updateOrganizationsIdentityProviders': {
+	'organizations.updateIdentityProviders': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/identity-providers/{alias}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3024,7 +3024,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'organizations.removeOrganizationsIdentityProviders': {
+	'organizations.removeIdentityProviders': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/identity-providers/{alias}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3036,7 +3036,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'organizations.getOrganizationsIdentityProvidersGroups': {
+	'organizations.getIdentityProvidersGroups': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/identity-providers/{alias}/groups',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3047,7 +3047,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'organizations.removeOrganizationsInvitations': {
+	'organizations.removeInvitations': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/invitations/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3058,7 +3058,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'organizations.createOrganizationsInvitationsResend': {
+	'organizations.createInvitationsResend': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/invitations/{id}/resend',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3069,7 +3069,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'organizations.createOrganizationsMembers': {
+	'organizations.createMembers': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/members',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3081,7 +3081,7 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'organizations.createOrganizationsMembersInviteExistingUser': {
+	'organizations.createMembersInviteExistingUser': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/members/invite-existing-user',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3093,7 +3093,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'organizations.createOrganizationsMembersInviteUser': {
+	'organizations.createMembersInviteUser': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/members/invite-user',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3105,7 +3105,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'organizations.removeOrganizationsMembers': {
+	'organizations.removeMembers': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/members/{member-id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3117,7 +3117,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'organizations.updateOrganizationsMembersMembershipType': {
+	'organizations.updateMembersMembershipType': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/members/{member-id}/membership-type',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3129,7 +3129,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'organizations.getOrganizationsMembersOrganizations': {
+	'organizations.getMembersOrganizations': {
 		path: '/admin/realms/{realm}/organizations/{org-id}/members/{member-id}/organizations',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3141,7 +3141,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'partialImport.createPartialImport': {
+	'partialImport.create': {
 		path: '/admin/realms/{realm}/partialImport',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3152,7 +3152,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'pushRevocation.createPushRevocation': {
+	'pushRevocation.create': {
 		path: '/admin/realms/{realm}/push-revocation',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3164,7 +3164,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'roles.createRoles': {
+	'roles.create': {
 		path: '/admin/realms/{realm}/roles',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3175,7 +3175,7 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'rolesById.updateRolesById': {
+	'rolesById.updateRoles': {
 		path: '/admin/realms/{realm}/roles-by-id/{role-id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3186,7 +3186,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'rolesById.removeRolesById': {
+	'rolesById.removeRoles': {
 		path: '/admin/realms/{realm}/roles-by-id/{role-id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3197,7 +3197,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'rolesById.createRolesByIdComposites': {
+	'rolesById.createComposites': {
 		path: '/admin/realms/{realm}/roles-by-id/{role-id}/composites',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3209,7 +3209,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'rolesById.removeRolesByIdComposites': {
+	'rolesById.removeComposites': {
 		path: '/admin/realms/{realm}/roles-by-id/{role-id}/composites',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3220,7 +3220,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'rolesById.getRolesByIdManagementPermissions': {
+	'rolesById.getManagementPermissions': {
 		path: '/admin/realms/{realm}/roles-by-id/{role-id}/management/permissions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3232,7 +3232,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'rolesById.updateRolesByIdManagementPermissions': {
+	'rolesById.updateManagementPermissions': {
 		path: '/admin/realms/{realm}/roles-by-id/{role-id}/management/permissions',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3244,7 +3244,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'roles.updateRoles': {
+	'roles.update': {
 		path: '/admin/realms/{realm}/roles/{role-name}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3255,7 +3255,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'roles.removeRoles': {
+	'roles.remove': {
 		path: '/admin/realms/{realm}/roles/{role-name}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3266,7 +3266,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'roles.createRolesComposites': {
+	'roles.createComposites': {
 		path: '/admin/realms/{realm}/roles/{role-name}/composites',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3277,7 +3277,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'roles.removeRolesComposites': {
+	'roles.removeComposites': {
 		path: '/admin/realms/{realm}/roles/{role-name}/composites',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3288,7 +3288,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'roles.getRolesManagementPermissions': {
+	'roles.getManagementPermissions': {
 		path: '/admin/realms/{realm}/roles/{role-name}/management/permissions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3300,7 +3300,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'roles.updateRolesManagementPermissions': {
+	'roles.updateManagementPermissions': {
 		path: '/admin/realms/{realm}/roles/{role-name}/management/permissions',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3312,7 +3312,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.createUsers': {
+	'users.create': {
 		path: '/admin/realms/{realm}/users',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3323,7 +3323,7 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'usersManagementPermissions.getUsersManagementPermissions': {
+	'usersManagementPermissions.get': {
 		path: '/admin/realms/{realm}/users-management-permissions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3334,7 +3334,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'usersManagementPermissions.updateUsersManagementPermissions': {
+	'usersManagementPermissions.update': {
 		path: '/admin/realms/{realm}/users-management-permissions',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3345,7 +3345,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.getUsersProfile': {
+	'users.getProfile': {
 		path: '/admin/realms/{realm}/users/profile',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3356,7 +3356,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.updateUsersProfile': {
+	'users.updateProfile': {
 		path: '/admin/realms/{realm}/users/profile',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3367,7 +3367,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.getUsersProfileMetadata': {
+	'users.getProfileMetadata': {
 		path: '/admin/realms/{realm}/users/profile/metadata',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3378,7 +3378,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.updateUsers': {
+	'users.update': {
 		path: '/admin/realms/{realm}/users/{user-id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3389,7 +3389,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'users.removeUsers': {
+	'users.remove': {
 		path: '/admin/realms/{realm}/users/{user-id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3400,7 +3400,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'users.getUsersConfiguredUserStorageCredentialTypes': {
+	'users.getConfiguredUserStorageCredentialTypes': {
 		path: '/admin/realms/{realm}/users/{user-id}/configured-user-storage-credential-types',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3412,7 +3412,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.getUsersConsents': {
+	'users.getConsents': {
 		path: '/admin/realms/{realm}/users/{user-id}/consents',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3423,7 +3423,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.removeUsersConsents': {
+	'users.removeConsents': {
 		path: '/admin/realms/{realm}/users/{user-id}/consents/{client}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3435,7 +3435,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'users.updateUsersDisableCredentialTypes': {
+	'users.updateDisableCredentialTypes': {
 		path: '/admin/realms/{realm}/users/{user-id}/disable-credential-types',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3446,7 +3446,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'users.updateUsersExecuteActionsEmail': {
+	'users.updateExecuteActionsEmail': {
 		path: '/admin/realms/{realm}/users/{user-id}/execute-actions-email',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3458,7 +3458,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'users.getUsersFederatedIdentity': {
+	'users.getFederatedIdentity': {
 		path: '/admin/realms/{realm}/users/{user-id}/federated-identity',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3469,7 +3469,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.createUsersFederatedIdentity': {
+	'users.createFederatedIdentity': {
 		path: '/admin/realms/{realm}/users/{user-id}/federated-identity/{provider}',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3480,7 +3480,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'users.removeUsersFederatedIdentity': {
+	'users.removeFederatedIdentity': {
 		path: '/admin/realms/{realm}/users/{user-id}/federated-identity/{provider}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3491,7 +3491,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'users.getUsersGroupsCount': {
+	'users.getGroupsCount': {
 		path: '/admin/realms/{realm}/users/{user-id}/groups/count',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3502,7 +3502,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.updateUsersGroups': {
+	'users.updateGroups': {
 		path: '/admin/realms/{realm}/users/{user-id}/groups/{groupId}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3513,7 +3513,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'users.removeUsersGroups': {
+	'users.removeGroups': {
 		path: '/admin/realms/{realm}/users/{user-id}/groups/{groupId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3524,7 +3524,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'users.getUsersOfflineSessions': {
+	'users.getOfflineSessions': {
 		path: '/admin/realms/{realm}/users/{user-id}/offline-sessions/{clientUuid}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3535,7 +3535,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.createUsersRoleMappingsClients': {
+	'users.createRoleMappingsClients': {
 		path: '/admin/realms/{realm}/users/{user-id}/role-mappings/clients/{client-id}',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3546,7 +3546,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'users.removeUsersRoleMappingsClients': {
+	'users.removeRoleMappingsClients': {
 		path: '/admin/realms/{realm}/users/{user-id}/role-mappings/clients/{client-id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3557,7 +3557,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'users.createUsersRoleMappingsRealm': {
+	'users.createRoleMappingsRealm': {
 		path: '/admin/realms/{realm}/users/{user-id}/role-mappings/realm',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3568,7 +3568,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'users.removeUsersRoleMappingsRealm': {
+	'users.removeRoleMappingsRealm': {
 		path: '/admin/realms/{realm}/users/{user-id}/role-mappings/realm',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3579,7 +3579,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'users.updateUsersSendVerifyEmail': {
+	'users.updateSendVerifyEmail': {
 		path: '/admin/realms/{realm}/users/{user-id}/send-verify-email',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3591,7 +3591,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'users.getUsersUnmanagedAttributes': {
+	'users.getUnmanagedAttributes': {
 		path: '/admin/realms/{realm}/users/{user-id}/unmanagedAttributes',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3602,7 +3602,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workflows.getWorkflows': {
+	'workflows.list': {
 		path: '/admin/realms/{realm}/workflows',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3613,10 +3613,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workflows.createWorkflows': {
+	'workflows.create': {
 		path: '/admin/realms/{realm}/workflows',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create workflow.',
 		fixed: {},
 		status: 201,
@@ -3624,7 +3624,7 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'workflows.createWorkflowsMigrate': {
+	'workflows.migrate': {
 		path: '/admin/realms/{realm}/workflows/migrate',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3635,7 +3635,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'workflows.getWorkflowsScheduled': {
+	'workflows.getScheduled': {
 		path: '/admin/realms/{realm}/workflows/scheduled/{resource-id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3646,7 +3646,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workflows.getWorkflows2': {
+	'workflows.get': {
 		path: '/admin/realms/{realm}/workflows/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3657,10 +3657,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workflows.updateWorkflows': {
+	'workflows.update': {
 		path: '/admin/realms/{realm}/workflows/{id}',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update workflow.',
 		fixed: {},
 		status: 204,
@@ -3668,7 +3668,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'workflows.removeWorkflows': {
+	'workflows.remove': {
 		path: '/admin/realms/{realm}/workflows/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3679,7 +3679,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'workflows.createWorkflowsActivate': {
+	'workflows.createActivate': {
 		path: '/admin/realms/{realm}/workflows/{id}/activate/{type}/{resourceId}',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3690,7 +3690,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'workflows.createWorkflowsDeactivate': {
+	'workflows.createDeactivate': {
 		path: '/admin/realms/{realm}/workflows/{id}/deactivate/{type}/{resourceId}',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3701,7 +3701,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.getClientsAuthzResourceServer': {
+	'clients.getAuthzResourceServer': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3712,7 +3712,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.updateClientsAuthzResourceServer': {
+	'clients.updateAuthzResourceServer': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3723,7 +3723,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.createClientsAuthzResourceServerImport': {
+	'clients.createAuthzResourceServerImport': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/import',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3734,7 +3734,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.getClientsAuthzResourceServerPermission': {
+	'clients.getAuthzResourceServerPermission': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/permission',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3742,10 +3742,10 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
-		reply: 'json',
+		reply: 'optional',
 		encoding: 'json',
 	},
-	'clients.createClientsAuthzResourceServerPermission': {
+	'clients.createAuthzResourceServerPermission': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/permission',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3756,10 +3756,10 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'clients.createClientsAuthzResourceServerPermissionEvaluate': {
+	'clients.createAuthzResourceServerPermissionEvaluate': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/permission/evaluate',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Create clients authz resource server permission evaluate.',
 		fixed: {},
 		status: 200,
@@ -3767,7 +3767,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.getClientsAuthzResourceServerPermissionProviders': {
+	'clients.listAuthzResourceServerPermissionProviders': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/permission/providers',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3778,7 +3778,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.getClientsAuthzResourceServerPermissionSearch': {
+	'clients.getAuthzResourceServerPermissionSearch': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/permission/search',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3786,10 +3786,10 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
-		reply: 'json',
+		reply: 'optional',
 		encoding: 'json',
 	},
-	'clients.getClientsAuthzResourceServerPolicy': {
+	'clients.getAuthzResourceServerPolicy': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/policy',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3797,10 +3797,10 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
-		reply: 'json',
+		reply: 'optional',
 		encoding: 'json',
 	},
-	'clients.createClientsAuthzResourceServerPolicy': {
+	'clients.createAuthzResourceServerPolicy': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/policy',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3811,10 +3811,10 @@ export const routes = {
 		reply: 'created',
 		encoding: 'json',
 	},
-	'clients.createClientsAuthzResourceServerPolicyEvaluate': {
+	'clients.createAuthzResourceServerPolicyEvaluate': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/policy/evaluate',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Create clients authz resource server policy evaluate.',
 		fixed: {},
 		status: 200,
@@ -3822,7 +3822,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.getClientsAuthzResourceServerPolicyProviders': {
+	'clients.listAuthzResourceServerPolicyProviders': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/policy/providers',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3833,7 +3833,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.getClientsAuthzResourceServerPolicySearch': {
+	'clients.getAuthzResourceServerPolicySearch': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/policy/search',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3841,10 +3841,10 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
-		reply: 'json',
+		reply: 'optional',
 		encoding: 'json',
 	},
-	'clients.getClientsAuthzResourceServerResource': {
+	'clients.listAuthzResourceServerResource': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/resource',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3855,10 +3855,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.createClientsAuthzResourceServerResource': {
+	'clients.createAuthzResourceServerResource': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/resource',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create clients authz resource server resource.',
 		fixed: {},
 		status: 201,
@@ -3866,7 +3866,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.getClientsAuthzResourceServerResourceSearch': {
+	'clients.getAuthzResourceServerResourceSearch': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/resource/search',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3874,10 +3874,10 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
-		reply: 'json',
+		reply: 'optional',
 		encoding: 'json',
 	},
-	'clients.getClientsAuthzResourceServerResource2': {
+	'clients.getAuthzResourceServerResource': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/resource/{resource-id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3888,7 +3888,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.updateClientsAuthzResourceServerResource': {
+	'clients.updateAuthzResourceServerResource': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/resource/{resource-id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3899,7 +3899,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.removeClientsAuthzResourceServerResource': {
+	'clients.removeAuthzResourceServerResource': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/resource/{resource-id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3910,7 +3910,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.getClientsAuthzResourceServerResourceAttributes': {
+	'clients.getAuthzResourceServerResourceAttributes': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/resource/{resource-id}/attributes',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3921,7 +3921,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.getClientsAuthzResourceServerResourcePermissions': {
+	'clients.getAuthzResourceServerResourcePermissions': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/resource/{resource-id}/permissions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3932,7 +3932,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.getClientsAuthzResourceServerResourceScopes': {
+	'clients.listAuthzResourceServerResourceScopes': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/resource/{resource-id}/scopes',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3943,7 +3943,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.getClientsAuthzResourceServerScope': {
+	'clients.listAuthzResourceServerScope': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/scope',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3954,18 +3954,18 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.createClientsAuthzResourceServerScope': {
+	'clients.createAuthzResourceServerScope': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/scope',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create clients authz resource server scope.',
 		fixed: {},
-		status: 200,
+		status: 201,
 		form: false,
-		reply: 'empty',
+		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.getClientsAuthzResourceServerScopeSearch': {
+	'clients.getAuthzResourceServerScopeSearch': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/scope/search',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3973,10 +3973,10 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
-		reply: 'json',
+		reply: 'optional',
 		encoding: 'json',
 	},
-	'clients.getClientsAuthzResourceServerScope2': {
+	'clients.getAuthzResourceServerScope': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/scope/{scope-id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3987,7 +3987,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.updateClientsAuthzResourceServerScope': {
+	'clients.updateAuthzResourceServerScope': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/scope/{scope-id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3998,7 +3998,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.removeClientsAuthzResourceServerScope': {
+	'clients.removeAuthzResourceServerScope': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/scope/{scope-id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -4009,7 +4009,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'clients.getClientsAuthzResourceServerScopePermissions': {
+	'clients.getAuthzResourceServerScopePermissions': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/scope/{scope-id}/permissions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4020,7 +4020,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.getClientsAuthzResourceServerScopeResources': {
+	'clients.listAuthzResourceServerScopeResources': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/scope/{scope-id}/resources',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4031,7 +4031,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'clients.getClientsAuthzResourceServerSettings': {
+	'clients.getAuthzResourceServerSettings': {
 		path: '/admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/settings',
 		method: 'GET',
 		riskLevel: 'read',

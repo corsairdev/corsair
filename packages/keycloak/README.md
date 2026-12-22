@@ -80,7 +80,7 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `organizations.listMembersOrganizations` | read | Returns the organizations associated with the user that has the specified id. |
 | `organizations.get` | read | Returns the organization representation. |
 | `organizations.listGroups` | read | Get organization groups. |
-| `organizations.getGroupsGroupByPath` | read | Get organization group by path. |
+| `organizations.getGroupByPath` | read | Get organization group by path. |
 | `organizations.getGroups` | read | Get organization group representation. |
 | `organizations.listGroupsChildren` | read | Get subgroups of this organization group. |
 | `organizations.listGroupsMembers` | read | Get members of this organization group. |
@@ -125,264 +125,264 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `realms.create` | destructive | Import a realm. Imports a realm from a full representation of that realm. |
 | `realms.update` | destructive | Update the top-level information of the realm Any user, roles or client information in the representation will be ignored. |
 | `realms.remove` | destructive | Delete the realm. |
-| `adminEvents.getAdminEvents` | read | Get admin events Returns all admin events, or filters events based on URL query parameters listed here. |
-| `adminEvents.removeAdminEvents` | destructive | Delete all admin events. |
-| `attackDetection.removeAttackDetectionBruteForceUsers` | destructive | Clear any user login failures for all users This can release temporary disabled users. |
-| `attackDetection.getAttackDetectionBruteForceUsers` | read | Get status of a username in brute force detection. |
-| `attackDetection.removeAttackDetectionBruteForceUsers2` | destructive | Clear any user login failures for the user This can release temporary disabled user. |
-| `authentication.getAuthenticationAuthenticatorProviders` | read | Get authenticator providers Returns a stream of authenticator providers. |
-| `authentication.getAuthenticationClientAuthenticatorProviders` | read | Get client authenticator providers Returns a stream of client authenticator providers. |
-| `authentication.getAuthenticationConfigDescription` | read | Get authenticator provider's configuration description. |
-| `authentication.getAuthenticationConfig` | read | Get authenticator configuration. |
-| `authentication.updateAuthenticationConfig` | destructive | Update authenticator configuration. |
-| `authentication.removeAuthenticationConfig` | destructive | Delete authenticator configuration. |
-| `authentication.createAuthenticationExecutions` | destructive | Add new authentication execution. |
-| `authentication.getAuthenticationExecutions` | read | Get Single Execution. |
-| `authentication.removeAuthenticationExecutions` | destructive | Delete execution. |
-| `authentication.createAuthenticationExecutionsConfig` | destructive | Update execution with new configuration. |
-| `authentication.createAuthenticationExecutionsLowerPriority` | destructive | Lower execution's priority. |
-| `authentication.createAuthenticationExecutionsRaisePriority` | destructive | Raise execution's priority. |
-| `authentication.createAuthenticationFlows` | destructive | Create a new authentication flow. |
-| `authentication.createAuthenticationFlowsCopy` | destructive | Copy existing authentication flow under a new name The new name is given as 'newName' attribute of the passed JSON object. |
-| `authentication.updateAuthenticationFlowsExecutions` | destructive | Update authentication executions of a Flow. |
-| `authentication.createAuthenticationFlowsExecutionsExecution` | destructive | Add new authentication execution to a flow. |
-| `authentication.createAuthenticationFlowsExecutionsFlow` | destructive | Add new flow with new execution to existing flow. |
-| `authentication.updateAuthenticationFlows` | destructive | Update an authentication flow. |
-| `authentication.removeAuthenticationFlows` | destructive | Delete an authentication flow. |
-| `authentication.getAuthenticationFormActionProviders` | read | Get form action providers Returns a stream of form action providers. |
-| `authentication.getAuthenticationFormProviders` | read | Get form providers Returns a stream of form providers. |
-| `authentication.getAuthenticationPerClientConfigDescription` | read | Get configuration descriptions for all clients. |
-| `authentication.createAuthenticationRegisterRequiredAction` | destructive | Register a new required actions. |
-| `authentication.getAuthenticationRequiredActions` | read | Get required actions Returns a stream of required actions. |
-| `authentication.getAuthenticationRequiredActions2` | read | Get required action for alias. |
-| `authentication.updateAuthenticationRequiredActions` | destructive | Update required action. |
-| `authentication.removeAuthenticationRequiredActions` | destructive | Delete required action. |
-| `authentication.getAuthenticationRequiredActionsConfig` | read | Get RequiredAction configuration. |
-| `authentication.updateAuthenticationRequiredActionsConfig` | destructive | Update RequiredAction configuration. |
-| `authentication.removeAuthenticationRequiredActionsConfig` | destructive | Delete RequiredAction configuration. |
-| `authentication.getAuthenticationRequiredActionsConfigDescription` | read | Get RequiredAction provider configuration description. |
-| `authentication.createAuthenticationRequiredActionsLowerPriority` | destructive | Lower required action's priority. |
-| `authentication.createAuthenticationRequiredActionsRaisePriority` | destructive | Raise required action's priority. |
-| `authentication.getAuthenticationUnregisteredRequiredActions` | read | Get unregistered required actions Returns a stream of unregistered required actions. |
-| `clientDescriptionConverter.createClientDescriptionConverter` | destructive | Base path for importing clients under this realm. |
-| `clientPolicies.getClientPoliciesPolicies` | read | Get client policies policies. |
-| `clientPolicies.updateClientPoliciesPolicies` | destructive | Update client policies policies. |
-| `clientPolicies.getClientPoliciesProfiles` | read | Get client policies profiles. |
-| `clientPolicies.updateClientPoliciesProfiles` | destructive | Update client policies profiles. |
-| `clientRegistrationPolicy.getClientRegistrationPolicyProviders` | read | Base path for retrieve providers with the configProperties properly filled. |
-| `clientScopes.createClientScopes` | destructive | Create a new client scope Client Scope’s name must be unique!. |
-| `clientScopes.updateClientScopes` | destructive | Update the client scope. |
-| `clientScopes.removeClientScopes` | destructive | Delete the client scope. |
-| `clientScopes.createClientScopesProtocolMappersAddModels` | destructive | Create multiple mappers. |
-| `clientScopes.getClientScopesProtocolMappersModels` | read | Get mappers. |
-| `clientScopes.createClientScopesProtocolMappersModels` | destructive | Create a mapper. |
-| `clientScopes.getClientScopesProtocolMappersModels2` | read | Get mapper by id. |
-| `clientScopes.updateClientScopesProtocolMappersModels` | destructive | Update the mapper. |
-| `clientScopes.removeClientScopesProtocolMappersModels` | destructive | Delete the mapper. |
-| `clientScopes.getClientScopesProtocolMappersProtocol` | read | Get mappers by name for a specific protocol. |
-| `clientScopes.createClientScopesScopeMappingsClients` | destructive | Add client-level roles to the client's scope. |
-| `clientScopes.removeClientScopesScopeMappingsClients` | destructive | Remove client-level roles from the client's scope. |
-| `clientScopes.createClientScopesScopeMappingsRealm` | destructive | Add a set of realm-level roles to the client's scope. |
-| `clientScopes.removeClientScopesScopeMappingsRealm` | destructive | Remove a set of realm-level roles from the client's scope. |
-| `clientSessionStats.getClientSessionStats` | read | Get client session stats Returns a JSON map. |
-| `clientTypes.getClientTypes` | read | List all client types available in the current realm. |
-| `clientTypes.updateClientTypes` | destructive | Update a client type. |
-| `clients.createClients` | destructive | Create a new client Client’s client_id must be unique!. |
-| `clients.updateClients` | destructive | Update the client. |
-| `clients.removeClients` | destructive | Delete the client. |
-| `clients.updateClientsDefaultClientScopes` | destructive | Update clients default client scopes. |
-| `clients.removeClientsDefaultClientScopes` | destructive | Remove clients default client scopes. |
-| `clients.getClientsEvaluateScopesGenerateExampleUserinfo` | read | Create JSON with payload of example user info. |
-| `clients.getClientsEvaluateScopesProtocolMappers` | read | Return list of all protocol mappers, which will be used when generating tokens issued for particular client. |
-| `clients.getClientsManagementPermissions` | read | Return object stating whether client Authorization permissions have been initialized or not and a reference. |
-| `clients.updateClientsManagementPermissions` | destructive | Return object stating whether client Authorization permissions have been initialized or not and a reference. |
-| `clients.createClientsNodes` | destructive | Create clients nodes for clients. |
-| `clients.removeClientsNodes` | destructive | Unregister a cluster node from the client. |
-| `clients.getClientsOfflineSessionCount` | read | Get clients offline session count for clients. |
-| `clients.getClientsOfflineSessions` | read | Get offline sessions for client. Returns a list of offline user sessions associated with this client. |
-| `clients.updateClientsOptionalClientScopes` | destructive | Update clients optional client scopes. |
-| `clients.removeClientsOptionalClientScopes` | destructive | Remove clients optional client scopes. |
-| `clients.createClientsProtocolMappersAddModels` | destructive | Create multiple mappers. |
-| `clients.getClientsProtocolMappersModels` | read | Get mappers. |
-| `clients.createClientsProtocolMappersModels` | destructive | Create a mapper. |
-| `clients.getClientsProtocolMappersModels2` | read | Get mapper by id. |
-| `clients.updateClientsProtocolMappersModels` | destructive | Update the mapper. |
-| `clients.removeClientsProtocolMappersModels` | destructive | Delete the mapper. |
-| `clients.getClientsProtocolMappersProtocol` | read | Get mappers by name for a specific protocol. |
-| `clients.createClientsPushRevocation` | destructive | Push the client's revocation policy to its admin URL If the client has an admin URL, push revocation policy to it. |
-| `clients.createClientsRoles` | destructive | Create a new role for the realm or client. |
-| `clients.updateClientsRoles` | destructive | Update a role by name. |
-| `clients.removeClientsRoles` | destructive | Delete a role by name. |
-| `clients.createClientsRolesComposites` | destructive | Add a composite to the role. |
-| `clients.removeClientsRolesComposites` | destructive | Remove roles from the role's composite. |
-| `clients.getClientsRolesManagementPermissions` | read | Return object stating whether role Authorization permissions have been initialized or not and a reference. |
-| `clients.updateClientsRolesManagementPermissions` | destructive | Return object stating whether role Authorization permissions have been initialized or not and a reference. |
-| `clients.createClientsScopeMappingsClients` | destructive | Add client-level roles to the client's scope. |
-| `clients.removeClientsScopeMappingsClients` | destructive | Remove client-level roles from the client's scope. |
-| `clients.createClientsScopeMappingsRealm` | destructive | Add a set of realm-level roles to the client's scope. |
-| `clients.removeClientsScopeMappingsRealm` | destructive | Remove a set of realm-level roles from the client's scope. |
-| `clients.getClientsSessionCount` | read | Get clients session count for clients. |
-| `components.getComponents` | read | Get components. |
-| `components.createComponents` | destructive | Create components. |
-| `components.getComponents2` | read | Get components. |
-| `components.updateComponents` | destructive | Update components. |
-| `components.removeComponents` | destructive | Remove components. |
-| `components.getComponentsSubComponentTypes` | read | List of subcomponent types that are available to configure for a particular parent component. |
-| `credentialRegistrators.getCredentialRegistrators` | read | Get credential registrators. |
-| `defaultDefaultClientScopes.getDefaultDefaultClientScopes` | read | Get realm default client scopes. Only name and ids are returned. |
-| `defaultDefaultClientScopes.updateDefaultDefaultClientScopes` | destructive | Update default default client scopes. |
-| `defaultDefaultClientScopes.removeDefaultDefaultClientScopes` | destructive | Remove default default client scopes. |
-| `defaultGroups.updateDefaultGroups` | destructive | Update default groups. |
-| `defaultGroups.removeDefaultGroups` | destructive | Remove default groups. |
-| `defaultOptionalClientScopes.getDefaultOptionalClientScopes` | read | Get realm optional client scopes. Only name and ids are returned. |
-| `defaultOptionalClientScopes.updateDefaultOptionalClientScopes` | destructive | Update default optional client scopes. |
-| `defaultOptionalClientScopes.removeDefaultOptionalClientScopes` | destructive | Remove default optional client scopes. |
-| `events.getEvents` | read | Get events Returns all events, or filters them based on URL query parameters listed here. |
-| `events.removeEvents` | destructive | Delete all events. |
-| `events.getEventsConfig` | read | Get the events provider configuration Returns JSON object with events provider configuration. |
-| `events.updateEventsConfig` | destructive | Update the events provider Change the events provider and/or its configuration. |
-| `groupByPath.getGroupByPath` | read | Get group by path. |
-| `groups.createGroups` | destructive | create or add a top level realm groupSet or create child. |
-| `groups.getGroupsCount` | read | Returns the groups counts. |
-| `groups.updateGroups` | destructive | Update group, ignores subgroups. |
-| `groups.removeGroups` | destructive | Remove groups. |
-| `groups.createGroupsChildren` | destructive | Set or create child. |
-| `groups.getGroupsManagementPermissions` | read | Return object stating whether client Authorization permissions have been initialized or not and a reference. |
-| `groups.updateGroupsManagementPermissions` | destructive | Return object stating whether client Authorization permissions have been initialized or not and a reference. |
-| `groups.createGroupsRoleMappingsClients` | destructive | Add client-level roles to the user or group role mapping. |
-| `groups.removeGroupsRoleMappingsClients` | destructive | Delete client-level roles from user or group role mapping. |
-| `groups.createGroupsRoleMappingsRealm` | destructive | Add realm-level role mappings to the user. |
-| `groups.removeGroupsRoleMappingsRealm` | destructive | Delete realm-level role mappings. |
-| `identityProvider.getIdentityProviderInstances` | read | List identity providers. |
-| `identityProvider.createIdentityProviderInstances` | destructive | Create a new identity provider. |
-| `identityProvider.getIdentityProviderInstances2` | read | Get the identity provider. |
-| `identityProvider.updateIdentityProviderInstances` | destructive | Update the identity provider. |
-| `identityProvider.removeIdentityProviderInstances` | destructive | Delete the identity provider. |
-| `identityProvider.getIdentityProviderInstancesExport` | read | Export public broker configuration for identity provider. |
-| `identityProvider.getIdentityProviderInstancesManagementPermissions` | read | Return object stating whether client Authorization permissions have been initialized or not and a reference. |
-| `identityProvider.updateIdentityProviderInstancesManagementPermissions` | destructive | Return object stating whether client Authorization permissions have been initialized or not and a reference. |
-| `identityProvider.getIdentityProviderInstancesMapperTypes` | read | Get mapper types for identity provider. |
-| `identityProvider.getIdentityProviderInstancesMappers` | read | Get mappers for identity provider. |
-| `identityProvider.createIdentityProviderInstancesMappers` | destructive | Add a mapper to identity provider. |
-| `identityProvider.getIdentityProviderInstancesMappers2` | read | Get mapper by id for the identity provider. |
-| `identityProvider.updateIdentityProviderInstancesMappers` | destructive | Update a mapper for the identity provider. |
-| `identityProvider.removeIdentityProviderInstancesMappers` | destructive | Delete a mapper for the identity provider. |
-| `identityProvider.getIdentityProviderInstancesReloadKeys` | read | Reaload keys for the identity provider if the provider supports it, "true" is returned if reload was performed, "false" if not. |
-| `identityProvider.getIdentityProviderProviders` | read | Get the identity provider factory for that provider id. |
-| `identityProvider.createIdentityProviderUploadCertificate` | destructive | Uploads a certificate, prepares the jwks or public key associated, and returns the certificate representation. |
-| `localization.getLocalization` | read | Get localization. |
-| `localization.getLocalization2` | read | Get localization. |
-| `localization.createLocalization` | destructive | Import localization from uploaded JSON file. |
-| `localization.removeLocalization` | destructive | Remove localization. |
-| `localization.getLocalization3` | read | Get localization. |
-| `localization.updateLocalization` | destructive | Update localization. |
-| `localization.removeLocalization2` | destructive | Remove localization. |
-| `logoutAll.createLogoutAll` | destructive | Removes all user sessions. |
-| `organizations.createOrganizations` | destructive | Creates a new organization. |
-| `organizations.updateOrganizations` | destructive | Updates the organization. |
-| `organizations.removeOrganizations` | destructive | Deletes the organization. |
-| `organizations.createOrganizationsGroups` | destructive | Creates a new top-level group or moves an existing group to top-level. |
-| `organizations.updateOrganizationsGroups` | destructive | Update organization group. |
-| `organizations.removeOrganizationsGroups` | destructive | Delete the organization group. |
-| `organizations.createOrganizationsGroupsChildren` | destructive | Create or move a subgroup. |
-| `organizations.updateOrganizationsGroupsMembers` | destructive | Add a user to this organization group. |
-| `organizations.removeOrganizationsGroupsMembers` | destructive | Remove a user from this organization group. |
-| `organizations.createOrganizationsGroupsRoleMappingsClients` | destructive | Add client-level roles to the user or group role mapping. |
-| `organizations.removeOrganizationsGroupsRoleMappingsClients` | destructive | Delete client-level roles from user or group role mapping. |
-| `organizations.createOrganizationsGroupsRoleMappingsRealm` | destructive | Add realm-level role mappings to the user. |
-| `organizations.removeOrganizationsGroupsRoleMappingsRealm` | destructive | Delete realm-level role mappings. |
-| `organizations.getOrganizationsIdentityProviders` | read | Returns all identity providers associated with the organization. |
-| `organizations.createOrganizationsIdentityProviders` | destructive | Adds the identity provider with the specified id to the organization. |
-| `organizations.getOrganizationsIdentityProviders2` | read | Returns the identity provider associated with the organization that has the specified alias. |
-| `organizations.updateOrganizationsIdentityProviders` | destructive | Updates the per-association config for the identity provider linked to the organization. |
-| `organizations.removeOrganizationsIdentityProviders` | destructive | Removes the identity provider with the specified alias from the organization. |
-| `organizations.getOrganizationsIdentityProvidersGroups` | read | Returns organization groups for the identity provider. |
-| `organizations.removeOrganizationsInvitations` | destructive | Delete an invitation. |
-| `organizations.createOrganizationsInvitationsResend` | destructive | Resend an invitation. |
-| `organizations.createOrganizationsMembers` | destructive | Adds the user with the specified id as a member of the organization. |
-| `organizations.createOrganizationsMembersInviteExistingUser` | destructive | Invites an existing user to the organization, using the specified user id. |
-| `organizations.createOrganizationsMembersInviteUser` | destructive | Invites an existing user or sends a registration link to a new user, based on the provided e-mail address. |
-| `organizations.removeOrganizationsMembers` | destructive | Removes the user with the specified id from the organization. |
-| `organizations.updateOrganizationsMembersMembershipType` | destructive | Updates the membership type of the member with the specified id. |
-| `organizations.getOrganizationsMembersOrganizations` | read | Returns the organizations associated with the user that has the specified id. |
-| `partialImport.createPartialImport` | destructive | Partial import from a JSON file to an existing realm. |
-| `pushRevocation.createPushRevocation` | destructive | Push the realm's revocation policy to any client that has an admin url associated with it. |
-| `roles.createRoles` | destructive | Create a new role for the realm or client. |
-| `rolesById.updateRolesById` | destructive | Update the role. |
-| `rolesById.removeRolesById` | destructive | Delete the role. |
-| `rolesById.createRolesByIdComposites` | destructive | Make the role a composite role by associating some child roles. |
-| `rolesById.removeRolesByIdComposites` | destructive | Remove a set of roles from the role's composite. |
-| `rolesById.getRolesByIdManagementPermissions` | read | Return object stating whether role Authorization permissions have been initialized or not and a reference. |
-| `rolesById.updateRolesByIdManagementPermissions` | destructive | Return object stating whether role Authorization permissions have been initialized or not and a reference. |
-| `roles.updateRoles` | destructive | Update a role by name. |
-| `roles.removeRoles` | destructive | Delete a role by name. |
-| `roles.createRolesComposites` | destructive | Add a composite to the role. |
-| `roles.removeRolesComposites` | destructive | Remove roles from the role's composite. |
-| `roles.getRolesManagementPermissions` | read | Return object stating whether role Authorization permissions have been initialized or not and a reference. |
-| `roles.updateRolesManagementPermissions` | destructive | Return object stating whether role Authorization permissions have been initialized or not and a reference. |
-| `users.createUsers` | destructive | Create a new user Username must be unique. |
-| `usersManagementPermissions.getUsersManagementPermissions` | read | Get users management permissions. |
-| `usersManagementPermissions.updateUsersManagementPermissions` | destructive | Update users management permissions. |
-| `users.getUsersProfile` | read | Get the configuration for the user profile. |
-| `users.updateUsersProfile` | destructive | Set the configuration for the user profile. |
-| `users.getUsersProfileMetadata` | read | Get the UserProfileMetadata from the configuration. |
-| `users.updateUsers` | destructive | Update the user. |
-| `users.removeUsers` | destructive | Delete the user. |
-| `users.getUsersConfiguredUserStorageCredentialTypes` | read | Return credential types, which are provided by the user storage where user is stored. |
-| `users.getUsersConsents` | read | Get consents granted by the user. |
-| `users.removeUsersConsents` | destructive | Revoke consent and offline tokens for particular client from user. |
-| `users.updateUsersDisableCredentialTypes` | destructive | Disable all credentials for a user of a specific type. |
-| `users.updateUsersExecuteActionsEmail` | destructive | Send an email to the user with a link they can click to execute particular actions. |
-| `users.getUsersFederatedIdentity` | read | Get social logins associated with the user. |
-| `users.createUsersFederatedIdentity` | destructive | Add a social login provider to the user. |
-| `users.removeUsersFederatedIdentity` | destructive | Remove a social login provider from user. |
-| `users.getUsersGroupsCount` | read | Get users groups count. |
-| `users.updateUsersGroups` | destructive | Update users groups. |
-| `users.removeUsersGroups` | destructive | Remove users groups. |
-| `users.getUsersOfflineSessions` | read | Get offline sessions associated with the user and client. |
-| `users.createUsersRoleMappingsClients` | destructive | Add client-level roles to the user or group role mapping. |
-| `users.removeUsersRoleMappingsClients` | destructive | Delete client-level roles from user or group role mapping. |
-| `users.createUsersRoleMappingsRealm` | destructive | Add realm-level role mappings to the user. |
-| `users.removeUsersRoleMappingsRealm` | destructive | Delete realm-level role mappings. |
-| `users.updateUsersSendVerifyEmail` | destructive | Send an email-verification email to the user An email contains a link the user can click to verify their email address. |
-| `users.getUsersUnmanagedAttributes` | read | Get users unmanaged attributes. |
-| `workflows.getWorkflows` | read | List workflows. |
-| `workflows.createWorkflows` | destructive | Create workflow. |
-| `workflows.createWorkflowsMigrate` | destructive | Migrate scheduled resources from one step to another. |
-| `workflows.getWorkflowsScheduled` | read | List scheduled workflows for resource. |
-| `workflows.getWorkflows2` | read | Get workflow. |
-| `workflows.updateWorkflows` | destructive | Update workflow. |
-| `workflows.removeWorkflows` | destructive | Delete workflow. |
-| `workflows.createWorkflowsActivate` | destructive | Activate workflow for resource. |
-| `workflows.createWorkflowsDeactivate` | destructive | Deactivate workflow for resource. |
-| `clients.getClientsAuthzResourceServer` | read | Get clients authz resource server. |
-| `clients.updateClientsAuthzResourceServer` | destructive | Update clients authz resource server. |
-| `clients.createClientsAuthzResourceServerImport` | destructive | Create clients authz resource server import. |
-| `clients.getClientsAuthzResourceServerPermission` | read | Get clients authz resource server permission. |
-| `clients.createClientsAuthzResourceServerPermission` | destructive | Create clients authz resource server permission. |
-| `clients.createClientsAuthzResourceServerPermissionEvaluate` | destructive | Create clients authz resource server permission evaluate. |
-| `clients.getClientsAuthzResourceServerPermissionProviders` | read | Get clients authz resource server permission providers. |
-| `clients.getClientsAuthzResourceServerPermissionSearch` | read | Get clients authz resource server permission search. |
-| `clients.getClientsAuthzResourceServerPolicy` | read | Get clients authz resource server policy. |
-| `clients.createClientsAuthzResourceServerPolicy` | destructive | Create clients authz resource server policy. |
-| `clients.createClientsAuthzResourceServerPolicyEvaluate` | destructive | Create clients authz resource server policy evaluate. |
-| `clients.getClientsAuthzResourceServerPolicyProviders` | read | Get clients authz resource server policy providers. |
-| `clients.getClientsAuthzResourceServerPolicySearch` | read | Get clients authz resource server policy search. |
-| `clients.getClientsAuthzResourceServerResource` | read | Get clients authz resource server resource. |
-| `clients.createClientsAuthzResourceServerResource` | destructive | Create clients authz resource server resource. |
-| `clients.getClientsAuthzResourceServerResourceSearch` | read | Get clients authz resource server resource search. |
-| `clients.getClientsAuthzResourceServerResource2` | read | Get clients authz resource server resource. |
-| `clients.updateClientsAuthzResourceServerResource` | destructive | Update clients authz resource server resource. |
-| `clients.removeClientsAuthzResourceServerResource` | destructive | Remove clients authz resource server resource. |
-| `clients.getClientsAuthzResourceServerResourceAttributes` | read | Get clients authz resource server resource attributes. |
-| `clients.getClientsAuthzResourceServerResourcePermissions` | read | Get clients authz resource server resource permissions. |
-| `clients.getClientsAuthzResourceServerResourceScopes` | read | Get clients authz resource server resource scopes. |
-| `clients.getClientsAuthzResourceServerScope` | read | Get clients authz resource server scope. |
-| `clients.createClientsAuthzResourceServerScope` | destructive | Create clients authz resource server scope. |
-| `clients.getClientsAuthzResourceServerScopeSearch` | read | Get clients authz resource server scope search. |
-| `clients.getClientsAuthzResourceServerScope2` | read | Get clients authz resource server scope. |
-| `clients.updateClientsAuthzResourceServerScope` | destructive | Update clients authz resource server scope. |
-| `clients.removeClientsAuthzResourceServerScope` | destructive | Remove clients authz resource server scope. |
-| `clients.getClientsAuthzResourceServerScopePermissions` | read | Get clients authz resource server scope permissions. |
-| `clients.getClientsAuthzResourceServerScopeResources` | read | Get clients authz resource server scope resources. |
-| `clients.getClientsAuthzResourceServerSettings` | read | Get clients authz resource server settings. |
+| `adminEvents.list` | read | Get admin events Returns all admin events, or filters events based on URL query parameters listed here. |
+| `adminEvents.remove` | destructive | Delete all admin events. |
+| `attackDetection.clearAllFailures` | destructive | Clear any user login failures for all users This can release temporary disabled users. |
+| `attackDetection.getFailures` | read | Get status of a username in brute force detection. |
+| `attackDetection.clearFailures` | destructive | Clear any user login failures for the user This can release temporary disabled user. |
+| `authentication.listAuthenticatorProviders` | read | Get authenticator providers Returns a stream of authenticator providers. |
+| `authentication.listClientAuthenticatorProviders` | read | Get client authenticator providers Returns a stream of client authenticator providers. |
+| `authentication.getConfigDescription` | read | Get authenticator provider's configuration description. |
+| `authentication.getConfig` | read | Get authenticator configuration. |
+| `authentication.updateConfig` | destructive | Update authenticator configuration. |
+| `authentication.removeConfig` | destructive | Delete authenticator configuration. |
+| `authentication.createExecutions` | destructive | Add new authentication execution. |
+| `authentication.getExecutions` | read | Get Single Execution. |
+| `authentication.removeExecutions` | destructive | Delete execution. |
+| `authentication.createExecutionsConfig` | destructive | Update execution with new configuration. |
+| `authentication.createExecutionsLowerPriority` | destructive | Lower execution's priority. |
+| `authentication.createExecutionsRaisePriority` | destructive | Raise execution's priority. |
+| `authentication.createFlows` | write | Create a new authentication flow. |
+| `authentication.createFlowsCopy` | write | Copy existing authentication flow under a new name The new name is given as 'newName' attribute of the passed JSON object. |
+| `authentication.updateFlowsExecutions` | destructive | Update authentication executions of a Flow. |
+| `authentication.createFlowsExecutionsExecution` | destructive | Add new authentication execution to a flow. |
+| `authentication.createFlowsExecutionsFlow` | destructive | Add new flow with new execution to existing flow. |
+| `authentication.updateFlows` | destructive | Update an authentication flow. |
+| `authentication.removeFlows` | destructive | Delete an authentication flow. |
+| `authentication.listFormActionProviders` | read | Get form action providers Returns a stream of form action providers. |
+| `authentication.listFormProviders` | read | Get form providers Returns a stream of form providers. |
+| `authentication.getPerClientConfigDescription` | read | Get configuration descriptions for all clients. |
+| `authentication.createRegisterRequiredAction` | destructive | Register a new required actions. |
+| `authentication.listRequiredActions` | read | Get required actions Returns a stream of required actions. |
+| `authentication.getRequiredActions` | read | Get required action for alias. |
+| `authentication.updateRequiredActions` | destructive | Update required action. |
+| `authentication.removeRequiredActions` | destructive | Delete required action. |
+| `authentication.getRequiredActionsConfig` | read | Get RequiredAction configuration. |
+| `authentication.updateRequiredActionsConfig` | destructive | Update RequiredAction configuration. |
+| `authentication.removeRequiredActionsConfig` | destructive | Delete RequiredAction configuration. |
+| `authentication.getRequiredActionsConfigDescription` | read | Get RequiredAction provider configuration description. |
+| `authentication.createRequiredActionsLowerPriority` | destructive | Lower required action's priority. |
+| `authentication.createRequiredActionsRaisePriority` | destructive | Raise required action's priority. |
+| `authentication.listUnregisteredRequiredActions` | read | Get unregistered required actions Returns a stream of unregistered required actions. |
+| `clients.convertDescription` | read | Base path for importing clients under this realm. |
+| `clientPolicies.getPolicies` | read | Get client policies policies. |
+| `clientPolicies.updatePolicies` | destructive | Update client policies policies. |
+| `clientPolicies.getProfiles` | read | Get client policies profiles. |
+| `clientPolicies.updateProfiles` | destructive | Update client policies profiles. |
+| `clientRegistrationPolicy.listProviders` | read | Base path for retrieve providers with the configProperties properly filled. |
+| `clientScopes.create` | destructive | Create a new client scope Client Scope’s name must be unique!. |
+| `clientScopes.update` | destructive | Update the client scope. |
+| `clientScopes.remove` | destructive | Delete the client scope. |
+| `clientScopes.createProtocolMappersAddModels` | destructive | Create multiple mappers. |
+| `clientScopes.listProtocolMappersModels` | read | Get mappers. |
+| `clientScopes.createProtocolMappersModels` | destructive | Create a mapper. |
+| `clientScopes.getProtocolMappersModels` | read | Get mapper by id. |
+| `clientScopes.updateProtocolMappersModels` | destructive | Update the mapper. |
+| `clientScopes.removeProtocolMappersModels` | destructive | Delete the mapper. |
+| `clientScopes.getProtocolMappersProtocol` | read | Get mappers by name for a specific protocol. |
+| `clientScopes.createScopeMappingsClients` | destructive | Add client-level roles to the client's scope. |
+| `clientScopes.removeScopeMappingsClients` | destructive | Remove client-level roles from the client's scope. |
+| `clientScopes.createScopeMappingsRealm` | destructive | Add a set of realm-level roles to the client's scope. |
+| `clientScopes.removeScopeMappingsRealm` | destructive | Remove a set of realm-level roles from the client's scope. |
+| `clientSessionStats.list` | read | Get client session stats Returns a JSON map. |
+| `clientTypes.get` | read | List all client types available in the current realm. |
+| `clientTypes.update` | destructive | Update a client type. |
+| `clients.create` | destructive | Create a new client Client’s client_id must be unique!. |
+| `clients.update` | destructive | Update the client. |
+| `clients.remove` | destructive | Delete the client. |
+| `clients.updateDefaultClientScopes` | destructive | Update clients default client scopes. |
+| `clients.removeDefaultClientScopes` | destructive | Remove clients default client scopes. |
+| `clients.getEvaluateScopesGenerateExampleUserinfo` | read | Create JSON with payload of example user info. |
+| `clients.listEvaluateScopesProtocolMappers` | read | Return list of all protocol mappers, which will be used when generating tokens issued for particular client. |
+| `clients.getManagementPermissions` | read | Return object stating whether client Authorization permissions have been initialized or not and a reference. |
+| `clients.updateManagementPermissions` | destructive | Return object stating whether client Authorization permissions have been initialized or not and a reference. |
+| `clients.createNodes` | destructive | Create clients nodes for clients. |
+| `clients.removeNodes` | destructive | Unregister a cluster node from the client. |
+| `clients.getOfflineSessionCount` | read | Get clients offline session count for clients. |
+| `clients.getOfflineSessions` | read | Get offline sessions for client. Returns a list of offline user sessions associated with this client. |
+| `clients.updateOptionalClientScopes` | destructive | Update clients optional client scopes. |
+| `clients.removeOptionalClientScopes` | destructive | Remove clients optional client scopes. |
+| `clients.createProtocolMappersAddModels` | destructive | Create multiple mappers. |
+| `clients.listProtocolMappersModels` | read | Get mappers. |
+| `clients.createProtocolMappersModels` | destructive | Create a mapper. |
+| `clients.getProtocolMappersModels` | read | Get mapper by id. |
+| `clients.updateProtocolMappersModels` | destructive | Update the mapper. |
+| `clients.removeProtocolMappersModels` | destructive | Delete the mapper. |
+| `clients.getProtocolMappersProtocol` | read | Get mappers by name for a specific protocol. |
+| `clients.createPushRevocation` | destructive | Push the client's revocation policy to its admin URL If the client has an admin URL, push revocation policy to it. |
+| `clients.createRoles` | destructive | Create a new role for the realm or client. |
+| `clients.updateRoles` | destructive | Update a role by name. |
+| `clients.removeRoles` | destructive | Delete a role by name. |
+| `clients.createRolesComposites` | destructive | Add a composite to the role. |
+| `clients.removeRolesComposites` | destructive | Remove roles from the role's composite. |
+| `clients.getRolesManagementPermissions` | read | Return object stating whether role Authorization permissions have been initialized or not and a reference. |
+| `clients.updateRolesManagementPermissions` | destructive | Return object stating whether role Authorization permissions have been initialized or not and a reference. |
+| `clients.createScopeMappingsClients` | destructive | Add client-level roles to the client's scope. |
+| `clients.removeScopeMappingsClients` | destructive | Remove client-level roles from the client's scope. |
+| `clients.createScopeMappingsRealm` | destructive | Add a set of realm-level roles to the client's scope. |
+| `clients.removeScopeMappingsRealm` | destructive | Remove a set of realm-level roles from the client's scope. |
+| `clients.getSessionCount` | read | Get clients session count for clients. |
+| `components.list` | read | Get components. |
+| `components.create` | destructive | Create components. |
+| `components.get` | read | Get components. |
+| `components.update` | destructive | Update components. |
+| `components.remove` | destructive | Remove components. |
+| `components.getSubComponentTypes` | read | List of subcomponent types that are available to configure for a particular parent component. |
+| `credentialRegistrators.list` | read | Get credential registrators. |
+| `defaultDefaultClientScopes.list` | read | Get realm default client scopes. Only name and ids are returned. |
+| `defaultDefaultClientScopes.update` | destructive | Update default default client scopes. |
+| `defaultDefaultClientScopes.remove` | destructive | Remove default default client scopes. |
+| `defaultGroups.update` | destructive | Update default groups. |
+| `defaultGroups.remove` | destructive | Remove default groups. |
+| `defaultOptionalClientScopes.list` | read | Get realm optional client scopes. Only name and ids are returned. |
+| `defaultOptionalClientScopes.update` | destructive | Update default optional client scopes. |
+| `defaultOptionalClientScopes.remove` | destructive | Remove default optional client scopes. |
+| `events.list` | read | Get events Returns all events, or filters them based on URL query parameters listed here. |
+| `events.remove` | destructive | Delete all events. |
+| `events.getConfig` | read | Get the events provider configuration Returns JSON object with events provider configuration. |
+| `events.updateConfig` | destructive | Update the events provider Change the events provider and/or its configuration. |
+| `groupByPath.get` | read | Get group by path. |
+| `groups.create` | write | create or add a top level realm groupSet or create child. |
+| `groups.getCount` | read | Returns the groups counts. |
+| `groups.update` | destructive | Update group, ignores subgroups. |
+| `groups.remove` | destructive | Remove groups. |
+| `groups.createChildren` | write | Set or create child. |
+| `groups.getManagementPermissions` | read | Return object stating whether client Authorization permissions have been initialized or not and a reference. |
+| `groups.updateManagementPermissions` | destructive | Return object stating whether client Authorization permissions have been initialized or not and a reference. |
+| `groups.createRoleMappingsClients` | destructive | Add client-level roles to the user or group role mapping. |
+| `groups.removeRoleMappingsClients` | destructive | Delete client-level roles from user or group role mapping. |
+| `groups.createRoleMappingsRealm` | destructive | Add realm-level role mappings to the user. |
+| `groups.removeRoleMappingsRealm` | destructive | Delete realm-level role mappings. |
+| `identityProviders.listInstances` | read | List identity providers. |
+| `identityProviders.createInstances` | destructive | Create a new identity provider. |
+| `identityProviders.getInstances` | read | Get the identity provider. |
+| `identityProviders.updateInstances` | destructive | Update the identity provider. |
+| `identityProviders.removeInstances` | destructive | Delete the identity provider. |
+| `identityProviders.getInstancesExport` | read | Export public broker configuration for identity provider. |
+| `identityProviders.getInstancesManagementPermissions` | read | Return object stating whether client Authorization permissions have been initialized or not and a reference. |
+| `identityProviders.updateInstancesManagementPermissions` | destructive | Return object stating whether client Authorization permissions have been initialized or not and a reference. |
+| `identityProviders.getInstancesMapperTypes` | read | Get mapper types for identity provider. |
+| `identityProviders.listInstancesMappers` | read | Get mappers for identity provider. |
+| `identityProviders.createInstancesMappers` | destructive | Add a mapper to identity provider. |
+| `identityProviders.getInstancesMappers` | read | Get mapper by id for the identity provider. |
+| `identityProviders.updateInstancesMappers` | destructive | Update a mapper for the identity provider. |
+| `identityProviders.removeInstancesMappers` | destructive | Delete a mapper for the identity provider. |
+| `identityProviders.getInstancesReloadKeys` | read | Reaload keys for the identity provider if the provider supports it, "true" is returned if reload was performed, "false" if not. |
+| `identityProviders.getProviders` | read | Get the identity provider factory for that provider id. |
+| `identityProviders.createUploadCertificate` | destructive | Uploads a certificate, prepares the jwks or public key associated, and returns the certificate representation. |
+| `localization.listLocales` | read | Get localization. |
+| `localization.getLocale` | read | Get localization. |
+| `localization.create` | write | Import localization from uploaded JSON file. |
+| `localization.deleteLocale` | destructive | Remove localization. |
+| `localization.getTranslation` | read | Get localization. |
+| `localization.update` | write | Update localization. |
+| `localization.deleteTranslation` | destructive | Remove localization. |
+| `sessions.logoutAll` | destructive | Removes all user sessions. |
+| `organizations.create` | write | Creates a new organization. |
+| `organizations.update` | destructive | Updates the organization. |
+| `organizations.remove` | destructive | Deletes the organization. |
+| `organizations.createGroups` | write | Creates a new top-level group or moves an existing group to top-level. |
+| `organizations.updateGroups` | destructive | Update organization group. |
+| `organizations.removeGroups` | destructive | Delete the organization group. |
+| `organizations.createGroupsChildren` | write | Create or move a subgroup. |
+| `organizations.updateGroupsMembers` | destructive | Add a user to this organization group. |
+| `organizations.removeGroupsMembers` | destructive | Remove a user from this organization group. |
+| `organizations.createGroupsRoleMappingsClients` | destructive | Add client-level roles to the user or group role mapping. |
+| `organizations.removeGroupsRoleMappingsClients` | destructive | Delete client-level roles from user or group role mapping. |
+| `organizations.createGroupsRoleMappingsRealm` | destructive | Add realm-level role mappings to the user. |
+| `organizations.removeGroupsRoleMappingsRealm` | destructive | Delete realm-level role mappings. |
+| `organizations.listIdentityProviders` | read | Returns all identity providers associated with the organization. |
+| `organizations.createIdentityProviders` | destructive | Adds the identity provider with the specified id to the organization. |
+| `organizations.getIdentityProviders` | read | Returns the identity provider associated with the organization that has the specified alias. |
+| `organizations.updateIdentityProviders` | destructive | Updates the per-association config for the identity provider linked to the organization. |
+| `organizations.removeIdentityProviders` | destructive | Removes the identity provider with the specified alias from the organization. |
+| `organizations.getIdentityProvidersGroups` | read | Returns organization groups for the identity provider. |
+| `organizations.removeInvitations` | destructive | Delete an invitation. |
+| `organizations.createInvitationsResend` | destructive | Resend an invitation. |
+| `organizations.createMembers` | destructive | Adds the user with the specified id as a member of the organization. |
+| `organizations.createMembersInviteExistingUser` | destructive | Invites an existing user to the organization, using the specified user id. |
+| `organizations.createMembersInviteUser` | destructive | Invites an existing user or sends a registration link to a new user, based on the provided e-mail address. |
+| `organizations.removeMembers` | destructive | Removes the user with the specified id from the organization. |
+| `organizations.updateMembersMembershipType` | destructive | Updates the membership type of the member with the specified id. |
+| `organizations.getMembersOrganizations` | read | Returns the organizations associated with the user that has the specified id. |
+| `partialImport.create` | destructive | Partial import from a JSON file to an existing realm. |
+| `pushRevocation.create` | destructive | Push the realm's revocation policy to any client that has an admin url associated with it. |
+| `roles.create` | destructive | Create a new role for the realm or client. |
+| `rolesById.updateRoles` | destructive | Update the role. |
+| `rolesById.removeRoles` | destructive | Delete the role. |
+| `rolesById.createComposites` | destructive | Make the role a composite role by associating some child roles. |
+| `rolesById.removeComposites` | destructive | Remove a set of roles from the role's composite. |
+| `rolesById.getManagementPermissions` | read | Return object stating whether role Authorization permissions have been initialized or not and a reference. |
+| `rolesById.updateManagementPermissions` | destructive | Return object stating whether role Authorization permissions have been initialized or not and a reference. |
+| `roles.update` | destructive | Update a role by name. |
+| `roles.remove` | destructive | Delete a role by name. |
+| `roles.createComposites` | destructive | Add a composite to the role. |
+| `roles.removeComposites` | destructive | Remove roles from the role's composite. |
+| `roles.getManagementPermissions` | read | Return object stating whether role Authorization permissions have been initialized or not and a reference. |
+| `roles.updateManagementPermissions` | destructive | Return object stating whether role Authorization permissions have been initialized or not and a reference. |
+| `users.create` | destructive | Create a new user Username must be unique. |
+| `usersManagementPermissions.get` | read | Get users management permissions. |
+| `usersManagementPermissions.update` | destructive | Update users management permissions. |
+| `users.getProfile` | read | Get the configuration for the user profile. |
+| `users.updateProfile` | destructive | Set the configuration for the user profile. |
+| `users.getProfileMetadata` | read | Get the UserProfileMetadata from the configuration. |
+| `users.update` | destructive | Update the user. |
+| `users.remove` | destructive | Delete the user. |
+| `users.getConfiguredUserStorageCredentialTypes` | read | Return credential types, which are provided by the user storage where user is stored. |
+| `users.getConsents` | read | Get consents granted by the user. |
+| `users.removeConsents` | destructive | Revoke consent and offline tokens for particular client from user. |
+| `users.updateDisableCredentialTypes` | destructive | Disable all credentials for a user of a specific type. |
+| `users.updateExecuteActionsEmail` | destructive | Send an email to the user with a link they can click to execute particular actions. |
+| `users.getFederatedIdentity` | read | Get social logins associated with the user. |
+| `users.createFederatedIdentity` | destructive | Add a social login provider to the user. |
+| `users.removeFederatedIdentity` | destructive | Remove a social login provider from user. |
+| `users.getGroupsCount` | read | Get users groups count. |
+| `users.updateGroups` | destructive | Update users groups. |
+| `users.removeGroups` | destructive | Remove users groups. |
+| `users.getOfflineSessions` | read | Get offline sessions associated with the user and client. |
+| `users.createRoleMappingsClients` | destructive | Add client-level roles to the user or group role mapping. |
+| `users.removeRoleMappingsClients` | destructive | Delete client-level roles from user or group role mapping. |
+| `users.createRoleMappingsRealm` | destructive | Add realm-level role mappings to the user. |
+| `users.removeRoleMappingsRealm` | destructive | Delete realm-level role mappings. |
+| `users.updateSendVerifyEmail` | destructive | Send an email-verification email to the user An email contains a link the user can click to verify their email address. |
+| `users.getUnmanagedAttributes` | read | Get users unmanaged attributes. |
+| `workflows.list` | read | List workflows. |
+| `workflows.create` | write | Create workflow. |
+| `workflows.migrate` | destructive | Migrate scheduled resources from one step to another. |
+| `workflows.getScheduled` | read | List scheduled workflows for resource. |
+| `workflows.get` | read | Get workflow. |
+| `workflows.update` | write | Update workflow. |
+| `workflows.remove` | destructive | Delete workflow. |
+| `workflows.createActivate` | destructive | Activate workflow for resource. |
+| `workflows.createDeactivate` | destructive | Deactivate workflow for resource. |
+| `clients.getAuthzResourceServer` | read | Get clients authz resource server. |
+| `clients.updateAuthzResourceServer` | destructive | Update clients authz resource server. |
+| `clients.createAuthzResourceServerImport` | destructive | Create clients authz resource server import. |
+| `clients.getAuthzResourceServerPermission` | read | Get clients authz resource server permission. |
+| `clients.createAuthzResourceServerPermission` | destructive | Create clients authz resource server permission. |
+| `clients.createAuthzResourceServerPermissionEvaluate` | read | Create clients authz resource server permission evaluate. |
+| `clients.listAuthzResourceServerPermissionProviders` | read | Get clients authz resource server permission providers. |
+| `clients.getAuthzResourceServerPermissionSearch` | read | Get clients authz resource server permission search. |
+| `clients.getAuthzResourceServerPolicy` | read | Get clients authz resource server policy. |
+| `clients.createAuthzResourceServerPolicy` | destructive | Create clients authz resource server policy. |
+| `clients.createAuthzResourceServerPolicyEvaluate` | read | Create clients authz resource server policy evaluate. |
+| `clients.listAuthzResourceServerPolicyProviders` | read | Get clients authz resource server policy providers. |
+| `clients.getAuthzResourceServerPolicySearch` | read | Get clients authz resource server policy search. |
+| `clients.listAuthzResourceServerResource` | read | Get clients authz resource server resource. |
+| `clients.createAuthzResourceServerResource` | write | Create clients authz resource server resource. |
+| `clients.getAuthzResourceServerResourceSearch` | read | Get clients authz resource server resource search. |
+| `clients.getAuthzResourceServerResource` | read | Get clients authz resource server resource. |
+| `clients.updateAuthzResourceServerResource` | destructive | Update clients authz resource server resource. |
+| `clients.removeAuthzResourceServerResource` | destructive | Remove clients authz resource server resource. |
+| `clients.getAuthzResourceServerResourceAttributes` | read | Get clients authz resource server resource attributes. |
+| `clients.getAuthzResourceServerResourcePermissions` | read | Get clients authz resource server resource permissions. |
+| `clients.listAuthzResourceServerResourceScopes` | read | Get clients authz resource server resource scopes. |
+| `clients.listAuthzResourceServerScope` | read | Get clients authz resource server scope. |
+| `clients.createAuthzResourceServerScope` | write | Create clients authz resource server scope. |
+| `clients.getAuthzResourceServerScopeSearch` | read | Get clients authz resource server scope search. |
+| `clients.getAuthzResourceServerScope` | read | Get clients authz resource server scope. |
+| `clients.updateAuthzResourceServerScope` | destructive | Update clients authz resource server scope. |
+| `clients.removeAuthzResourceServerScope` | destructive | Remove clients authz resource server scope. |
+| `clients.getAuthzResourceServerScopePermissions` | read | Get clients authz resource server scope permissions. |
+| `clients.listAuthzResourceServerScopeResources` | read | Get clients authz resource server scope resources. |
+| `clients.getAuthzResourceServerSettings` | read | Get clients authz resource server settings. |

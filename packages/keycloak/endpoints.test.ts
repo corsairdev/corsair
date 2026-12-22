@@ -95,21 +95,42 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		redirect: 'manual',
 		credentials: 'omit',
 	});
-	expect(
-		init?.body
-			? ['xml', 'text'].includes(c.encoding)
-				? init.body
-				: c.form
-					? Object.fromEntries(new URLSearchParams(String(init.body)))
-					: JSON.parse(String(init.body))
-			: undefined,
-	).toEqual(
-		c.form
-			? Object.fromEntries(
-					Object.entries(c.args.body as object).map(([k, v]) => [k, String(v)]),
-				)
-			: c.args.body,
-	);
+	if (c.encoding === 'multipart') {
+		expect(init?.body).toBeInstanceOf(FormData);
+		expect((init?.body as FormData).has('keystoreFormat')).toBe(true);
+		const file = (init?.body as FormData).get('file') as File;
+		expect({
+			filename: file.name,
+			base64: Buffer.from(await file.arrayBuffer()).toString('base64'),
+		}).toEqual(
+			c.form
+				? Object.fromEntries(
+						Object.entries(c.args.body as object).map(([k, v]) => [
+							k,
+							String(v),
+						]),
+					)
+				: c.args.body,
+		);
+	} else
+		expect(
+			init?.body
+				? ['xml', 'text'].includes(c.encoding)
+					? init.body
+					: c.form
+						? Object.fromEntries(new URLSearchParams(String(init.body)))
+						: JSON.parse(String(init.body))
+				: undefined,
+		).toEqual(
+			c.form
+				? Object.fromEntries(
+						Object.entries(c.args.body as object).map(([k, v]) => [
+							k,
+							String(v),
+						]),
+					)
+				: c.args.body,
+		);
 	expect(new Headers(init?.headers).get('Authorization')).toBe(
 		'Bearer ' + access,
 	);
