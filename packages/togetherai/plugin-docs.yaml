@@ -1,0 +1,863 @@
+displayName: Together AI
+domain: together.ai
+description: Run Together AI inference, exchange files, fine-tune models and manage endpoints, batches, compute and rollouts.
+category: ai
+readmeAuthLine: API key from Together AI project settings.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key from Together AI project settings
+  check:
+    op: account.getIdentity
+    args: {}
+overviewNote: 'Create an API key in Together AI and grant it access to the project you plan to use. The connection verifies
+  the caller with the identity endpoint. API key metadata is stripped. Supply model identifiers from the model catalog. Generation,
+  embeddings, reranking, job creation, cancellation and deletion require approval. Jobs can incur charges. Inspect job status
+  after a timeout before resubmitting. Downloads up to 96 MiB return a Corsair file. Use assistant messages with tool_calls
+  to continue a tool conversation. Provisioning, deployments, rollouts and training can incur ongoing costs. Approval is required
+  before they run. Images supplied as base64 are returned as Corsair files. The query and fragment of private remote upload
+  links are removed. Use the same idempotencyKey when retrying an unchanged RL training operation. Use a fresh key if its
+  body changes. Chat completions use the inference API host. File inputs accept a public URL, {url, filename, contentType}
+  or {base64, filename, contentType}. Replace the sample key with a unique value for every new training operation.
+
+
+  See the [Together AI API reference](https://docs.together.ai/openapi.yaml).'
+examples:
+  read:
+    path: account.getIdentity
+    title: Returns identity information for the authenticated caller.
+    args: {}
+apiExamples:
+  projects.listEndpoints:
+    args:
+      projectId: example
+      limit: 1
+  projects.getEndpoint:
+    args:
+      projectId: example
+      id: example
+  projects.listRollouts:
+    args:
+      projectId: example
+      endpointId: example
+      limit: 1
+  projects.getRollout:
+    args:
+      projectId: example
+      endpointId: example
+      id: example
+  projects.listAbExperiments:
+    args:
+      projectId: example
+      endpointId: example
+      limit: 1
+  projects.getAbExperiment:
+    args:
+      projectId: example
+      endpointId: example
+      id: example
+  projects.listShadowExperiments:
+    args:
+      projectId: example
+      endpointId: example
+      limit: 1
+  projects.getShadowExperiment:
+    args:
+      projectId: example
+      endpointId: example
+      id: example
+  projects.listTargets:
+    args:
+      projectId: example
+      endpointId: example
+      experimentId: example
+      limit: 1
+  projects.getTarget:
+    args:
+      projectId: example
+      endpointId: example
+      experimentId: example
+      id: example
+  projects.getEndpointAnalytics:
+    args:
+      projectId: example
+      id: example
+  projects.listEndpointEvents:
+    args:
+      projectId: example
+      id: example
+      limit: 1
+  projects.listModels:
+    args:
+      projectId: example
+      limit: 1
+  projects.getModel:
+    args:
+      projectId: example
+      id: example
+  projects.listPlacementProfiles:
+    args:
+      projectId: example
+      limit: 1
+  projects.getPlacementProfile:
+    args:
+      projectId: example
+      id: example
+  projects.listModelRevisions:
+    args:
+      projectId: example
+      id: example
+  projects.getRevisionByModelType:
+    args:
+      projectId: example
+      id: example
+      revisionId: example
+  public.listEndpoints:
+    args:
+      limit: 1
+  public.listInferenceInstanceTypes:
+    args: {}
+  public.getInferenceInstanceType:
+    args:
+      id: example
+  supportedModels.list:
+    args:
+      limit: 1
+  supportedModels.get:
+    args:
+      id: example
+  voices.list:
+    args: {}
+  videos.get:
+    args:
+      id: example
+  videos.create:
+    args:
+      body:
+        model: example
+  chat.complete:
+    args:
+      body:
+        model: Qwen/Qwen3-8B
+        messages:
+        - role: user
+          content: Summarize the water cycle.
+  responses.create:
+    args:
+      body:
+        model: Qwen/Qwen3-8B
+        input: Write a short poem.
+  completions.create:
+    args:
+      body:
+        prompt: example
+        model: meta-llama/Llama-2-70b-hf
+  embeddings.create:
+    args:
+      body:
+        model: WhereIsAI/UAE-Large-V1
+        input: example
+  images.create:
+    args:
+      body:
+        prompt: example
+        model: black-forest-labs/FLUX.1-schnell-Free
+  files.list:
+    args: {}
+  files.get:
+    args:
+      id: example
+  files.delete:
+    args:
+      id: example
+  fineTunes.list:
+    args: {}
+  fineTunes.get:
+    args:
+      id: example
+  fineTunes.listJobEvents:
+    args:
+      id: example
+  fineTunes.listCheckpoints:
+    args:
+      id: example
+  fineTunes.cancelJob:
+    args:
+      id: example
+  fineTunes.getMetrics:
+    args:
+      id: example
+  fineTunes.listSupportedModels:
+    args: {}
+  fineTunes.getModelLimits:
+    args:
+      model_name: example
+  shaping.listJobs:
+    args: {}
+  shaping.getJob:
+    args:
+      id: example
+  shaping.getEvents:
+    args:
+      id: example
+  rerank.rank:
+    args:
+      body:
+        model: Salesforce/Llama-Rank-v1
+        query: example
+        documents:
+        - A paragraph about sailing
+  compute.listClusters:
+    args: {}
+  compute.getCluster:
+    args:
+      cluster_id: example
+  compute.checkCapacity:
+    args:
+      project_id: example
+  compute.listRegions:
+    args: {}
+  compute.listVolumes:
+    args: {}
+  compute.getVolume:
+    args:
+      volume_id: example
+  batches.list:
+    args: {}
+  batches.create:
+    args:
+      body:
+        endpoint: /v1/chat/completions
+        input_file_id: example
+  batches.get:
+    args:
+      id: example
+  batches.cancel:
+    args:
+      id: example
+  queue.getMetrics:
+    args:
+      model: example
+  queue.getJobStatus:
+    args:
+      request_id: example
+      model: example
+  rl.listModelResources:
+    args:
+      limit: 1
+  rl.getModelResources:
+    args:
+      model_resources_id: example
+  rl.listTrainingSessions:
+    args:
+      limit: 1
+  rl.listSupportedModels:
+    args: {}
+  rl.getTrainingSession:
+    args:
+      session_id: example
+  rl.listCheckpoints:
+    args:
+      limit: 1
+  rl.getCheckpoint:
+    args:
+      id: example
+  compute.listAddons:
+    args:
+      cluster_id: example
+  compute.getAddon:
+    args:
+      cluster_id: example
+      addon_id: example
+  compute.listPassiveHealthCheckAlerts:
+    args:
+      page_size: 1
+  projects.list:
+    args:
+      limit: 1
+  account.getIdentity:
+    args: {}
+  organizations.listEndpoints:
+    args:
+      organizationId: example
+      limit: 1
+  organizations.listModels:
+    args:
+      organizationId: example
+      limit: 1
+  organizations.getModel:
+    args:
+      organizationId: example
+      modelId: example
+  projects.createEndpoint:
+    args:
+      projectId: example
+      body:
+        name: example
+  projects.updateEndpoint:
+    args:
+      projectId: example
+      id: example
+      body: {}
+  projects.deleteEndpoint:
+    args:
+      projectId: example
+      id: example
+  projects.listDeployments:
+    args:
+      projectId: example
+      endpointId: example
+      limit: 1
+  projects.createDeployment:
+    args:
+      projectId: example
+      endpointId: example
+      body:
+        name: example
+        autoscaling: {}
+  projects.updateDeployment:
+    args:
+      projectId: example
+      endpointId: example
+      id: example
+      body: {}
+  projects.getDeployment:
+    args:
+      projectId: example
+      endpointId: example
+      id: example
+  projects.deleteDeployment:
+    args:
+      projectId: example
+      endpointId: example
+      id: example
+  projects.listAdapters:
+    args:
+      projectId: example
+      endpointId: example
+      deploymentId: example
+      limit: 1
+  projects.addAdapter:
+    args:
+      projectId: example
+      endpointId: example
+      deploymentId: example
+      body:
+        adapterModelId: example
+  projects.getAdapter:
+    args:
+      projectId: example
+      endpointId: example
+      deploymentId: example
+      id: example
+  projects.removeAdapter:
+    args:
+      projectId: example
+      endpointId: example
+      deploymentId: example
+      id: example
+      etag: example
+  projects.updateAdapter:
+    args:
+      projectId: example
+      endpointId: example
+      deploymentId: example
+      id: example
+      body:
+        adapterRevisionId: example
+        etag: example
+  projects.createRollout:
+    args:
+      projectId: example
+      endpointId: example
+      body:
+        sourceDeploymentId: source
+        targetDeploymentId: target
+        blueGreen: {}
+  projects.previewRolloutDefaults:
+    args:
+      projectId: example
+      endpointId: example
+      body:
+        sourceDeploymentId: source
+        targetDeploymentId: target
+        blueGreen: {}
+  projects.deleteRollout:
+    args:
+      projectId: example
+      endpointId: example
+      id: example
+  projects.startRollout:
+    args:
+      projectId: example
+      endpointId: example
+      id: example
+  projects.pauseRollout:
+    args:
+      projectId: example
+      endpointId: example
+      id: example
+      body: {}
+  projects.resumeRollout:
+    args:
+      projectId: example
+      endpointId: example
+      id: example
+      body: {}
+  projects.cancelRollout:
+    args:
+      projectId: example
+      endpointId: example
+      id: example
+      body:
+        reason: example
+  projects.promoteRollout:
+    args:
+      projectId: example
+      endpointId: example
+      id: example
+      body: {}
+  projects.createAbExperiment:
+    args:
+      projectId: example
+      endpointId: example
+      body:
+        name: example
+        members:
+        - deploymentId: example
+          role: AB_EXPERIMENT_MEMBER_ROLE_CONTROL
+          percent: 1
+  projects.updateAbExperiment:
+    args:
+      projectId: example
+      endpointId: example
+      id: example
+      body: {}
+  projects.deleteAbExperiment:
+    args:
+      projectId: example
+      endpointId: example
+      id: example
+  projects.createShadowExperiment:
+    args:
+      projectId: example
+      endpointId: example
+      body:
+        name: example
+        source:
+          endpoint:
+            sampling: {}
+  projects.updateShadowExperiment:
+    args:
+      projectId: example
+      endpointId: example
+      id: example
+      updateMask: example
+      body: {}
+  projects.deleteShadowExperiment:
+    args:
+      projectId: example
+      endpointId: example
+      id: example
+  projects.createTarget:
+    args:
+      projectId: example
+      endpointId: example
+      experimentId: example
+      body:
+        name: example
+        targetDeploymentId: example
+  projects.updateTarget:
+    args:
+      projectId: example
+      endpointId: example
+      experimentId: example
+      id: example
+      updateMask: example
+      body: {}
+  projects.deleteTarget:
+    args:
+      projectId: example
+      endpointId: example
+      experimentId: example
+      id: example
+  projects.createModel:
+    args:
+      projectId: example
+      body:
+        name: example
+        type: example
+        baseModelId: example
+  projects.deleteModel:
+    args:
+      projectId: example
+      id: example
+  projects.updateModel:
+    args:
+      projectId: example
+      id: example
+      body: {}
+  projects.listModelFiles:
+    args:
+      projectId: example
+      id: example
+  projects.listRemoteModelUploads:
+    args:
+      projectId: example
+      limit: 1
+  projects.createRemoteModelUpload:
+    args:
+      projectId: example
+      body:
+        modelId: example
+        remoteUrl: example
+  projects.getRemoteModelUpload:
+    args:
+      projectId: example
+      id: example
+  projects.listRemoteModelUploadEvents:
+    args:
+      projectId: example
+      id: example
+      limit: 1
+  deployments.listVolumes:
+    args: {}
+  deployments.createVolume:
+    args:
+      body:
+        content: {}
+        name: example
+        type: readOnly
+  deployments.deleteVolume:
+    args:
+      id: example
+  deployments.getVolume:
+    args:
+      id: example
+  deployments.updateVolume:
+    args:
+      id: example
+      body: {}
+  files.download:
+    args:
+      id: example
+  files.upload:
+    args:
+      body:
+        purpose: fine-tune
+        file_name: example
+        file:
+          fileName: report.txt
+          contentBase64: dGVzdA==
+          contentType: text/plain
+  fineTunes.createJob:
+    args:
+      body:
+        training_file: example
+        model: example
+  fineTunes.estimatePrice:
+    args:
+      body:
+        training_file: example
+  fineTunes.previewTokenizedData:
+    args:
+      body:
+        model: example
+        training_file: example
+  fineTunes.delete:
+    args:
+      id: example
+  fineTunes.downloadTokenizedDataset:
+    args:
+      id: example
+  shaping.createQuantizationJob:
+    args:
+      body:
+        inputs: {}
+  shaping.estimateQuantizationJob:
+    args:
+      body:
+        inputs: {}
+  shaping.cancelJob:
+    args:
+      id: example
+  audio.synthesizeSpeech:
+    args:
+      body:
+        model: cartesia/sonic
+        input: example
+        voice: example
+  audio.transcribe:
+    args:
+      body:
+        file:
+          fileName: sample.wav
+          contentType: audio/wav
+          contentBase64: dGVzdA==
+  audio.translate:
+    args:
+      body:
+        file:
+          fileName: sample.wav
+          contentType: audio/wav
+          contentBase64: dGVzdA==
+  compute.createCluster:
+    args:
+      body:
+        region: example
+        gpu_type: H100_SXM
+        num_gpus: 1
+        cluster_name: example
+        billing_type: RESERVED
+  compute.updateCluster:
+    args:
+      cluster_id: example
+      body: {}
+  compute.deleteCluster:
+    args:
+      cluster_id: example
+  compute.updateVolume:
+    args:
+      body:
+        volume_id: example
+  compute.createVolume:
+    args:
+      body:
+        volume_name: example
+        size_tib: 1
+        region: example
+  compute.deleteVolume:
+    args:
+      volume_id: example
+  queue.cancelJob:
+    args:
+      body:
+        model: example
+        request_id: example
+  queue.clear:
+    args:
+      body:
+        model: example
+  queue.submitJob:
+    args:
+      body:
+        model: example
+        payload: {}
+  rl.createModelResources:
+    args:
+      body:
+        base_model: example
+  rl.estimateModelResourcesCost:
+    args:
+      body:
+        base_model: example
+  rl.stopModelResources:
+    args:
+      model_resources_id: example
+  rl.extendModelResourcesExpiry:
+    args:
+      model_resources_id: example
+      body:
+        seconds: 60
+  rl.estimateRollout:
+    args:
+      body:
+        episodes: 1
+        concurrency: 1
+        prompt_tokens: 1
+        turns: 1
+        added_tokens_per_turn: 1
+        generated_tokens_per_turn: 1
+        base_model: example
+  rl.startTrainingSession:
+    args:
+      body:
+        model_resources_id: example
+  rl.updateTrainingSession:
+    args:
+      session_id: example
+      body: {}
+  rl.stopTrainingSession:
+    args:
+      session_id: example
+  rl.getForwardBackwardOperation:
+    args:
+      session_id: example
+      operation_id: example
+  rl.getOptimStepOperation:
+    args:
+      session_id: example
+      operation_id: example
+  rl.getWeightsSyncOperation:
+    args:
+      session_id: example
+      operation_id: example
+  rl.getSample:
+    args:
+      session_id: example
+      operation_id: example
+  rl.forwardBackward:
+    args:
+      session_id: example
+      body:
+        samples:
+        - model_input:
+            chunks:
+            - encoded_text:
+                tokens: {}
+          loss_fn_inputs: {}
+        loss:
+          type: LOSS_TYPE_UNSPECIFIED
+      idempotencyKey: new-key-for-each-forwardBackward
+  rl.customForwardBackward:
+    args:
+      session_id: example
+      body:
+        samples:
+        - model_input:
+            chunks:
+            - encoded_text:
+                tokens: {}
+          loss_fn_inputs: {}
+        gradients:
+        - data:
+          - 1
+      idempotencyKey: new-key-for-each-customForwardBackward
+  rl.getCustomForwardBackwardOperation:
+    args:
+      session_id: example
+      operation_id: example
+  rl.optimStep:
+    args:
+      session_id: example
+      body: {}
+      idempotencyKey: new-key-for-each-optimStep
+  rl.weightsSync:
+    args:
+      session_id: example
+      body:
+        weight_sync_type: WEIGHT_SYNC_TYPE_SYNCHRONOUS
+      idempotencyKey: new-key-for-each-weightsSync
+  rl.sample:
+    args:
+      session_id: example
+      body:
+        model_inputs:
+        - chunks:
+          - encoded_text:
+              tokens:
+              - {}
+      idempotencyKey: new-key-for-each-sample
+  rl.createInferenceCheckpoint:
+    args:
+      session_id: example
+      idempotencyKey: new-key-for-each-createInferenceCheckpoint
+  rl.getInferenceCheckpointOperation:
+    args:
+      session_id: example
+      operation_id: example
+  rl.createTrainingCheckpoint:
+    args:
+      session_id: example
+      idempotencyKey: new-key-for-each-createTrainingCheckpoint
+  rl.getTrainingCheckpointOperation:
+    args:
+      session_id: example
+      operation_id: example
+  rl.downloadCheckpoint:
+    args:
+      id: example
+      variant: CHECKPOINT_VARIANT_UNSPECIFIED
+  compute.createAddon:
+    args:
+      cluster_id: example
+      body:
+        name: example
+        add_on_type: example
+  compute.updateAddon:
+    args:
+      cluster_id: example
+      addon_id: example
+      body: {}
+  compute.deleteAddon:
+    args:
+      cluster_id: example
+      addon_id: example
+  compute.listRemediations:
+    args:
+      cluster_id: example
+      instance_id: example
+      page_size: 1
+  compute.createRemediation:
+    args:
+      cluster_id: example
+      instance_id: example
+      body:
+        mode: REMEDIATION_MODE_VM_ONLY
+  compute.getRemediation:
+    args:
+      cluster_id: example
+      instance_id: example
+      remediation_id: example
+  compute.approveRemediation:
+    args:
+      cluster_id: example
+      instance_id: example
+      remediation_id: example
+      body: {}
+  compute.cancelRemediation:
+    args:
+      cluster_id: example
+      instance_id: example
+      remediation_id: example
+  compute.rejectRemediation:
+    args:
+      cluster_id: example
+      instance_id: example
+      remediation_id: example
+      body: {}
+  billing.getUsage:
+    args:
+      limit: 1
+  org.getBillingUsage:
+    args:
+      limit: 1
+  deployments.list:
+    args: {}
+  deployments.create:
+    args:
+      body:
+        gpu_type: h100-80gb
+        image: example
+        name: example
+  deployments.delete:
+    args:
+      id: example
+  deployments.get:
+    args:
+      id: example
+  deployments.update:
+    args:
+      id: example
+      body: {}
+  deployments.listRevisions:
+    args:
+      id: example
+      limit: 1
+  deployments.getRevision:
+    args:
+      id: example
+      revisionIdentifier: example
+  deployments.rollback:
+    args:
+      id: example
+      body:
+        revision_identifier: example
+  deployments.getDownloadUrl:
+    args:
+      filename: example
+  deployments.listLogs:
+    args:
+      id: example

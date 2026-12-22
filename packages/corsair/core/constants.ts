@@ -213,6 +213,7 @@ export const BaseProviders = [
 	'buddyworks',
 	'buffer',
 	'bugbug',
+	'bugcrowd',
 	'bugherd',
 	'bugsnag',
 	'builderio',
@@ -462,6 +463,7 @@ export const BaseProviders = [
 	'dropleads',
 	'dub',
 	'dungeonfighteronline',
+	'duo',
 	'dynamicmockups',
 	'dynapictures',
 	'dynatrace',
@@ -684,6 +686,7 @@ export const BaseProviders = [
 	'gusto',
 	'habitica',
 	'hackernews',
+	'hackerone',
 	'hackerrankwork',
 	'hackmd',
 	'hail',
@@ -1314,6 +1317,7 @@ export const BaseProviders = [
 	'sellfy',
 	'sellsy',
 	'semanticscholar',
+	'semgrep',
 	'semrush',
 	'sendbird',
 	'sendcloud',
@@ -1503,6 +1507,7 @@ export const BaseProviders = [
 	'tisane',
 	'tldv',
 	'todoist',
+	'togetherai',
 	'tomba',
 	'tomorrowio',
 	'tomtom',
@@ -1891,6 +1896,7 @@ export const ProviderDisplayNames = {
 	buddyworks: 'Buddy',
 	buffer: 'Buffer',
 	bugbug: 'BugBug',
+	bugcrowd: 'Bugcrowd',
 	bugherd: 'BugHerd',
 	bugsnag: 'BugSnag',
 	builderio: 'Builder.io',
@@ -2140,6 +2146,7 @@ export const ProviderDisplayNames = {
 	dropleads: 'DropLeads',
 	dub: 'Dub',
 	dungeonfighteronline: 'Dungeon Fighter Online',
+	duo: 'Cisco Duo',
 	dynamicmockups: 'Dynamic Mockups',
 	dynapictures: 'Dynapictures',
 	dynatrace: 'Dynatrace',
@@ -2362,6 +2369,7 @@ export const ProviderDisplayNames = {
 	gusto: 'Gusto',
 	habitica: 'Habitica',
 	hackernews: 'Hacker News',
+	hackerone: 'HackerOne',
 	hackerrankwork: 'HackerRank Work',
 	hackmd: 'HackMD',
 	hail: 'Hail',
@@ -2992,6 +3000,7 @@ export const ProviderDisplayNames = {
 	sellfy: 'Sellfy',
 	sellsy: 'Sellsy',
 	semanticscholar: 'Semantic Scholar',
+	semgrep: 'Semgrep',
 	semrush: 'Semrush',
 	sendbird: 'Sendbird',
 	sendcloud: 'Sendcloud',
@@ -3181,6 +3190,7 @@ export const ProviderDisplayNames = {
 	tisane: 'Tisane',
 	tldv: 'tl;dv',
 	todoist: 'Todoist',
+	togetherai: 'Together AI',
 	tomba: 'Tomba',
 	tomorrowio: 'TomorrowIO',
 	tomtom: 'TomTom',
@@ -3576,6 +3586,7 @@ export type AllProviders =
 	| 'buddyworks'
 	| 'buffer'
 	| 'bugbug'
+	| 'bugcrowd'
 	| 'bugherd'
 	| 'bugsnag'
 	| 'builderio'
@@ -3825,6 +3836,7 @@ export type AllProviders =
 	| 'dropleads'
 	| 'dub'
 	| 'dungeonfighteronline'
+	| 'duo'
 	| 'dynamicmockups'
 	| 'dynapictures'
 	| 'dynatrace'
@@ -4047,6 +4059,7 @@ export type AllProviders =
 	| 'gusto'
 	| 'habitica'
 	| 'hackernews'
+	| 'hackerone'
 	| 'hackerrankwork'
 	| 'hackmd'
 	| 'hail'
@@ -4677,6 +4690,7 @@ export type AllProviders =
 	| 'sellfy'
 	| 'sellsy'
 	| 'semanticscholar'
+	| 'semgrep'
 	| 'semrush'
 	| 'sendbird'
 	| 'sendcloud'
@@ -4866,6 +4880,7 @@ export type AllProviders =
 	| 'tisane'
 	| 'tldv'
 	| 'todoist'
+	| 'togetherai'
 	| 'tomba'
 	| 'tomorrowio'
 	| 'tomtom'

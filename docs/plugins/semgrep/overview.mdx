@@ -1,0 +1,152 @@
+---
+title: "Semgrep plugin"
+sidebarTitle: "Overview"
+description: "Review and triage Semgrep findings, manage projects, tags, policies and teams, and track scans and tickets."
+---
+
+Use **Semgrep** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create a token with Web API access in Settings → Tokens. Call deployments.list to find the numeric ID and slug. Use the slug for project lookups and the ID for policy and scan history. Search requests read existing results. Use the cursor from the response to request another page. Use findings.list with issue_type for Code or Supply Chain. Secret findings include branch, location, ticket and review metadata. Use issues.get for the experimental Agentic Workflows issue lookup. Bulk triage requires issue IDs or an explicit selection filter. Use projects.toggleManagedScan for scheduling changes. Verify your filters before approving. Policy, permissions and reporting calls use the v2 beta API. Project names accept owner/repo. Both policy apply operations replace the current bundle. Get or dry-run the policy first and pass its state_version as ifMatch. Refetch and review after a conflict. In Semgrep Settings → Integrations, add a Webhook integration, enter your Corsair webhook URL, and choose a unique signature secret of at least 15 characters. Store the same secret as webhook_signature. In the notification policy, choose Add action, then Call a webhook and select that integration for findings. Unsigned notifications are refused. events.received supplies an events array of finding, scan and supply chain incident IDs. Deduplicate on deliveryId, a digest of the batch.
+
+See the [Semgrep API reference](https://docs.semgrep.dev/api-reference/v1/).
+
+**What you get:**
+
+- 60 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/semgrep better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/semgrep better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/semgrep better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/semgrep better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { semgrep } from '@corsair-dev/semgrep';
+
+export const corsair = createCorsair({
+	plugins: [
+		semgrep({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Semgrep credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+semgrep({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'semgrep',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Request the deployments your auth can access.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.semgrep.api.deployments.list({});
+```
+
+
+**`policies.applyDetectionPolicy`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.semgrep.api.policies.applyDetectionPolicy({
+	deploymentId: 120,
+	product: 'example',
+	body: {
+		bundle: {},
+	},
+	ifMatch: 'd4c3b2a1',
+});
+```
+
+
+See the full list on the [API](/plugins/semgrep/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/semgrep/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/semgrep/api">
+    Every `semgrep.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/semgrep/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

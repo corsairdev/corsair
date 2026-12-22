@@ -1,0 +1,360 @@
+---
+title: "Together AI API: Shaping"
+sidebarTitle: "Shaping"
+description: "Together AI API reference for Shaping: 6 `togetherai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Together AI API reference](/plugins/togetherai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelJob
+
+`shaping.cancelJob`
+
+Request cancellation of a shaping job owned by the caller's project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.shaping.cancelJob({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  job_type: string,
+  status: string,
+  created_at: string,
+  updated_at: string,
+  user_id: string
+}& {
+  params: {
+    inputs: Record<string, any>,
+    configuration: {
+      user_id: string,
+      model_project_id: string,
+      model_revision_id: string,
+      model_name: string,
+      base_object_id: string,
+      base_revision_id: string,
+      base_model_name: string
+    }
+  },
+  results?: Record<string, any> | null,
+  events: (
+    {
+      object: string,
+      created_at: string,
+      level: string,
+      message: string,
+      type: string
+    }& Record<string, any>
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createQuantizationJob
+
+`shaping.createQuantizationJob`
+
+Prepares a fine-tuned model for FP4 inference: an adapter is merged into its base model and the result quantized to FP4; a full model is quantized as it is.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.shaping.createQuantizationJob({
+	body: {
+		inputs: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  inputs: {
+    model_object_id?: string,
+    model_revision_id?: string,
+    calibration_file_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  job_type: string,
+  status: string,
+  created_at: string,
+  updated_at: string,
+  user_id: string
+}& {
+  params: {
+    inputs: Record<string, any>,
+    configuration: {
+      user_id: string,
+      model_project_id: string,
+      model_revision_id: string,
+      model_name: string,
+      base_object_id: string,
+      base_revision_id: string,
+      base_model_name: string
+    }
+  },
+  results?: Record<string, any> | null,
+  events: (
+    {
+      object: string,
+      created_at: string,
+      level: string,
+      message: string,
+      type: string
+    }& Record<string, any>
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## estimateQuantizationJob
+
+`shaping.estimateQuantizationJob`
+
+Estimate the price and duration of preparing the model identified by model_object_id without starting a job.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.shaping.estimateQuantizationJob({
+	body: {
+		inputs: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  inputs: {
+    model_object_id?: string,
+    model_revision_id?: string,
+    calibration_file_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_usd` | `number \| string` | Yes | — |
+| `time_hours` | `number \| string` | Yes | — |
+| `credit_limit` | `number \| string` | Yes | — |
+| `allowed_to_proceed` | `boolean` | Yes | — |
+
+
+
+---
+
+## getEvents
+
+`shaping.getEvents`
+
+List events for a shaping job owned by the caller's project.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.shaping.getEvents({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `object` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    object: string,
+    created_at: string,
+    level: string,
+    message: string,
+    type: string
+  }& Record<string, any>
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJob
+
+`shaping.getJob`
+
+Retrieve a shaping job owned by the caller's project.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.shaping.getJob({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  job_type: string,
+  status: string,
+  created_at: string,
+  updated_at: string,
+  user_id: string
+}& {
+  params: {
+    inputs: Record<string, any>,
+    configuration: {
+      user_id: string,
+      model_project_id: string,
+      model_revision_id: string,
+      model_name: string,
+      base_object_id: string,
+      base_revision_id: string,
+      base_model_name: string
+    }
+  },
+  results?: Record<string, any> | null,
+  events: (
+    {
+      object: string,
+      created_at: string,
+      level: string,
+      message: string,
+      type: string
+    }& Record<string, any>
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listJobs
+
+`shaping.listJobs`
+
+List shaping jobs owned by the caller's project.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.shaping.listJobs({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  params?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

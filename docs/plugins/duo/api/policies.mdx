@@ -1,0 +1,473 @@
+---
+title: "Cisco Duo API: Policies"
+sidebarTitle: "Policies"
+description: "Cisco Duo API reference for Policies: 10 `duo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cisco Duo API reference](/plugins/duo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## calculate
+
+`policies.calculate`
+
+Calculate the effective policy for a user and integration.
+
+**Risk:** `read`
+
+```ts
+await corsair.duo.api.policies.calculate({ user_id: 'example', integration_key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `integration_key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stat` | `OK` | Yes | — |
+| `response` | `string \| Record<string, any> \| Record<string, any>[]` | Yes | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## copy
+
+`policies.copy`
+
+Copy for policies.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.duo.api.policies.copy({
+	body: { policy_key: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  policy_key: string,
+  new_policy_names_list?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stat` | `OK` | Yes | — |
+| `response` | `string \| Record<string, any> \| Record<string, any>[]` | Yes | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## create
+
+`policies.create`
+
+Create a policy. App assignments can replace the current policy across all applications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.duo.api.policies.create({
+	body: { policy_name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  policy_name: string,
+  apply_to_apps?: {
+    affect_all_apps?: inactive | replace-policy | apply-policy | unassign-policy,
+    apply_list?: (string | {
+      app_integration_key: string
+    } | {
+      integration_key: string
+    })[],
+    replace_list?: (string | {
+      app_integration_key: string
+    } | {
+      integration_key: string
+    })[],
+    unassign_list?: (string | {
+      app_integration_key: string
+    } | {
+      integration_key: string
+    })[]
+  },
+  apply_to_groups_in_apps?: {
+    apply_group_policies_list?: {
+      app_integration_key: string,
+      group_id_list: string[]
+    }[],
+    replace_group_policies_list?: {
+      app_integration_key: string,
+      group_id_list: string[]
+    }[],
+    unassign_group_policies_list?: {
+      app_integration_key: string,
+      group_id_list: string[]
+    }[],
+    group_policy_apply_order?: top | bottom | existing
+  },
+  apply_to_user_groups?: {
+    apply_user_group_list?: string[],
+    replace_user_group_list?: string[],
+    unassign_user_group_list?: string[],
+    user_group_apply_order?: top | bottom | existing
+  },
+  sections?: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stat` | `OK` | Yes | — |
+| `response` | `string \| Record<string, any> \| Record<string, any>[]` | Yes | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`policies.get`
+
+Get an authentication policy by its key.
+
+**Risk:** `read`
+
+```ts
+await corsair.duo.api.policies.get({ policy_key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stat` | `OK` | Yes | — |
+| `response` | `string \| Record<string, any> \| Record<string, any>[]` | Yes | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## getGlobal
+
+`policies.getGlobal`
+
+Retrieve the global authentication policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.duo.api.policies.getGlobal({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stat` | `OK` | Yes | — |
+| `response` | `string \| Record<string, any> \| Record<string, any>[]` | Yes | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## getSummary
+
+`policies.getSummary`
+
+Get summary for policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.duo.api.policies.getSummary({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stat` | `OK` | Yes | — |
+| `response` | `string \| Record<string, any> \| Record<string, any>[]` | Yes | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`policies.list`
+
+List policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.duo.api.policies.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stat` | `OK` | Yes | — |
+| `response` | `string \| Record<string, any> \| Record<string, any>[]` | Yes | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## remove
+
+`policies.remove`
+
+Delete an authentication policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.duo.api.policies.remove({ policy_key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stat` | `OK` | Yes | — |
+| `response` | `string \| Record<string, any> \| Record<string, any>[]` | Yes | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## update
+
+`policies.update`
+
+Change a live policy, remove policy sections or replace application and group assignments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.duo.api.policies.update({
+	policy_key: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_key` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  apply_to_apps?: {
+    affect_all_apps?: inactive | replace-policy | apply-policy | unassign-policy,
+    apply_list?: (string | {
+      app_integration_key: string
+    } | {
+      integration_key: string
+    })[],
+    replace_list?: (string | {
+      app_integration_key: string
+    } | {
+      integration_key: string
+    })[],
+    unassign_list?: (string | {
+      app_integration_key: string
+    } | {
+      integration_key: string
+    })[]
+  },
+  apply_to_groups_in_apps?: {
+    apply_group_policies_list?: {
+      app_integration_key: string,
+      group_id_list: string[]
+    }[],
+    replace_group_policies_list?: {
+      app_integration_key: string,
+      group_id_list: string[]
+    }[],
+    unassign_group_policies_list?: {
+      app_integration_key: string,
+      group_id_list: string[]
+    }[],
+    group_policy_apply_order?: top | bottom | existing
+  },
+  apply_to_user_groups?: {
+    apply_user_group_list?: string[],
+    replace_user_group_list?: string[],
+    unassign_user_group_list?: string[],
+    user_group_apply_order?: top | bottom | existing
+  },
+  policy_name?: string,
+  sections?: Record<string, any>,
+  sections_to_delete?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stat` | `OK` | Yes | — |
+| `response` | `string \| Record<string, any> \| Record<string, any>[]` | Yes | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## updateMany
+
+`policies.updateMany`
+
+Apply the selected changes to every listed policy or to all policies.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.duo.api.policies.updateMany({
+	body: {
+		policies_to_update: {
+			edit_list: ['example'],
+		},
+		policy_changes: {
+			sections: {},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  policies_to_update: {
+    edit_all_policies?: boolean,
+    edit_list?: string[]
+  },
+  policy_changes: {
+    sections?: Record<string, any>,
+    sections_to_delete?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stat` | `OK` | Yes | — |
+| `response` | `string \| Record<string, any> \| Record<string, any>[]` | Yes | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
