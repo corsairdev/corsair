@@ -1,0 +1,630 @@
+---
+title: "Octopus Deploy API: Environments"
+sidebarTitle: "Environments"
+description: "Octopus Deploy API reference for Environments: 14 `octopusdeploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Octopus Deploy API reference](/plugins/octopusdeploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`environments.create`
+
+Create a new environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.octopusdeploy.api.environments.create({
+	spaceId: 'Spaces-1',
+	body: { Description: 'sample', Name: 'sample', SpaceId: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  AllowDynamicInfrastructure?: boolean,
+  Description?: string,
+  EnvironmentTags?: string[],
+  ExtensionSettings?: Record<string, JsonValue>[],
+  Name: string,
+  Slug?: string,
+  SortOrder?: number,
+  SpaceId: string | number,
+  UseGuidedFailure?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  AllowDynamicInfrastructure?: boolean | null,
+  Description?: string | null,
+  EnvironmentTags?: string[] | null,
+  ExtensionSettings?: Record<string, JsonValue>[] | null,
+  Id?: string | number | null,
+  LastModifiedBy?: string | null,
+  LastModifiedOn?: string | null,
+  Links?: Record<string, JsonValue> | null,
+  Name?: string | null,
+  Slug?: string | null,
+  SortOrder?: number | string | null,
+  SpaceId?: string | number | null,
+  UseGuidedFailure?: boolean | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteDeploymentEnvironment
+
+`environments.deleteDeploymentEnvironment`
+
+Delete an existing Environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.octopusdeploy.api.environments.deleteDeploymentEnvironment({ spaceId: 'Spaces-1', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`environments.get`
+
+Get a specific Deployment Environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.environments.get({ spaceId: 'Spaces-1', id: 'Environments-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Description` | `string \| null` | No | — |
+| `Id` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Slug` | `string \| null` | No | — |
+| `SpaceId` | `string \| null` | No | — |
+
+
+
+---
+
+## getAllEnvironments
+
+`environments.getAllEnvironments`
+
+Lists the name and ID of all of the environments in the supplied Space.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.environments.getAllEnvironments({ spaceId: 'Spaces-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `channelId` | `string \| number` | No | — |
+| `ids` | `string[]` | No | — |
+| `projectId` | `string \| number` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## getDeploymentEnvironmentV
+
+`environments.getDeploymentEnvironmentV`
+
+Get a specific Static, Parent or Ephemeral Environment by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.environments.getDeploymentEnvironmentV({ spaceId: 'Spaces-1', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Description` | `string \| null` | No | — |
+| `EnvironmentTags` | `string[] \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Slug` | `string \| null` | No | — |
+| `SpaceId` | `string \| number \| null` | No | — |
+| `Type` | `string \| null` | No | — |
+
+
+
+---
+
+## getMachines
+
+`environments.getMachines`
+
+Return the list of machines in an environment that matches the filters requested by the user.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.environments.getMachines({
+	spaceId: 'Spaces-1',
+	id: 'sample',
+	skip: 0,
+	take: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `commStyles` | `string[]` | No | — |
+| `deploymentTargetTypes` | `string[]` | No | — |
+| `healthStatuses` | `string[]` | No | — |
+| `isDisabled` | `boolean` | No | — |
+| `partialName` | `string` | No | — |
+| `roles` | `string[]` | No | — |
+| `shellNames` | `string[]` | No | — |
+| `skip` | `number` | No | — |
+| `take` | `number` | No | — |
+| `targetTags` | `string[]` | No | — |
+| `tenantIds` | `string[]` | No | — |
+| `tenantTags` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| number \| null` | No | — |
+| `Items` | `Record<string, JsonValue>[] \| null` | No | — |
+| `ItemsPerPage` | `number \| string \| null` | No | — |
+| `ItemType` | `string \| null` | No | — |
+| `LastModifiedBy` | `string \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+| `LastPageNumber` | `number \| string \| null` | No | — |
+| `Links` | `Record<string, JsonValue> \| null` | No | — |
+| `NumberOfPages` | `number \| string \| null` | No | — |
+| `TotalResults` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getMetadata
+
+`environments.getMetadata`
+
+Get the environment custom settings metadata from the extensions.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.environments.getMetadata({ spaceId: 'Spaces-1', environmentId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `environmentId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## getSummary
+
+`environments.getSummary`
+
+List all environments, including a summary of machine information.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.environments.getSummary({ spaceId: 'Spaces-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `commStyles` | `string[]` | No | — |
+| `deploymentTargetTypes` | `string[]` | No | — |
+| `environmentTags` | `string[]` | No | — |
+| `healthStatuses` | `string[]` | No | — |
+| `hideEmptyEnvironments` | `boolean` | No | — |
+| `ids` | `string[]` | No | — |
+| `isDisabled` | `boolean` | No | — |
+| `machinePartialName` | `string` | No | — |
+| `partialName` | `string` | No | — |
+| `roles` | `string[]` | No | — |
+| `shellNames` | `string[]` | No | — |
+| `targetTags` | `string[]` | No | — |
+| `tenantIds` | `string[]` | No | — |
+| `tenantTags` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DeploymentTargetSummaries` | `Record<string, JsonValue> \| null` | No | — |
+| `EnvironmentSummaries` | `Record<string, JsonValue>[] \| null` | No | — |
+| `MachineEndpointSummaries` | `Record<string, JsonValue> \| null` | No | — |
+| `MachineHealthStatusSummaries` | `Record<string, JsonValue> \| null` | No | — |
+| `MachineIdsForCalamariUpgrade` | `string[] \| null` | No | — |
+| `MachineIdsForTentacleUpgrade` | `string[] \| null` | No | — |
+| `MachineTenantSummaries` | `Record<string, JsonValue> \| null` | No | — |
+| `MachineTenantTagSummaries` | `Record<string, JsonValue> \| null` | No | — |
+| `TentacleUpgradesRequired` | `boolean \| null` | No | — |
+| `TotalDisabledMachines` | `number \| string \| null` | No | — |
+| `TotalMachines` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getSummaryV
+
+`environments.getSummaryV`
+
+List all environments, including a summary of machine information.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.environments.getSummaryV({ spaceId: 'Spaces-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `commStyles` | `string[]` | No | — |
+| `deploymentTargetTypes` | `string[]` | No | — |
+| `environmentTags` | `string[]` | No | — |
+| `healthStatuses` | `string[]` | No | — |
+| `hideEmptyEnvironments` | `boolean` | No | — |
+| `ids` | `string[]` | No | — |
+| `isDisabled` | `boolean` | No | — |
+| `machinePartialName` | `string` | No | — |
+| `partialName` | `string` | No | — |
+| `roles` | `string[]` | No | — |
+| `shellNames` | `string[]` | No | — |
+| `targetTags` | `string[]` | No | — |
+| `tenantIds` | `string[]` | No | — |
+| `tenantTags` | `string[]` | No | — |
+| `type` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DeploymentTargetSummaries` | `Record<string, JsonValue> \| null` | No | — |
+| `EnvironmentSummaries` | `Record<string, JsonValue>[] \| null` | No | — |
+| `MachineEndpointSummaries` | `Record<string, JsonValue> \| null` | No | — |
+| `MachineHealthStatusSummaries` | `Record<string, JsonValue> \| null` | No | — |
+| `MachineIdsForCalamariUpgrade` | `string[] \| null` | No | — |
+| `MachineTenantSummaries` | `Record<string, JsonValue> \| null` | No | — |
+| `MachineTenantTagSummaries` | `Record<string, JsonValue> \| null` | No | — |
+| `TentacleUpgradesRequired` | `boolean \| null` | No | — |
+| `TotalDisabledMachines` | `number \| string \| null` | No | — |
+| `TotalMachines` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getV
+
+`environments.getV`
+
+List Static, Parent and Ephemeral Environments in the supplied Octopus Deploy Space.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.environments.getV({ spaceId: 'Spaces-1', skip: 0, take: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `ids` | `string[]` | No | — |
+| `name` | `string` | No | — |
+| `partialName` | `string` | No | — |
+| `skip` | `number` | Yes | — |
+| `take` | `number` | Yes | — |
+| `type` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `Record<string, JsonValue>[] \| null` | No | — |
+| `ItemsPerPage` | `number \| string \| null` | No | — |
+| `ItemType` | `string \| null` | No | — |
+| `LastPageNumber` | `number \| string \| null` | No | — |
+| `NumberOfPages` | `number \| string \| null` | No | — |
+| `TotalResults` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getVariablesScopedToSingleEnvironment
+
+`environments.getVariablesScopedToSingleEnvironment`
+
+List all the variable set names (projects and library variable sets) that have variables that are scoped to only the given environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.environments.getVariablesScopedToSingleEnvironment({ spaceId: 'Spaces-1', environmentId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `environmentId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HasUnauthorizedLibraryVariableSetVariables` | `boolean \| null` | No | — |
+| `HasUnauthorizedProjectVariables` | `boolean \| null` | No | — |
+| `VariableMap` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`environments.list`
+
+Lists all of the environments in the supplied Octopus Deploy Space.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.environments.list({ spaceId: 'Spaces-1', skip: 0, take: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `ids` | `string[]` | No | — |
+| `name` | `string` | No | — |
+| `partialName` | `string` | No | — |
+| `skip` | `number` | No | — |
+| `take` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalResults` | `number \| null` | No | — |
+| `ItemsPerPage` | `number \| null` | No | — |
+| `NumberOfPages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Description?: string | null,
+  Id?: string | null,
+  Name?: string | null,
+  Slug?: string | null,
+  SpaceId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sortEnvironments
+
+`environments.sortEnvironments`
+
+Takes an array of environment IDs as the request body, uses the order of items in the array to sort the environments on the server.
+
+**Risk:** `write`
+
+```ts
+await corsair.octopusdeploy.api.environments.sortEnvironments({
+	spaceId: 'Spaces-1',
+	body: ['sample'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `body` | `string[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`environments.update`
+
+Replace the environment. Copy Id from the read response into EnvironmentId in the request body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.octopusdeploy.api.environments.update({
+	spaceId: 'Spaces-1',
+	environmentId: 'sample',
+	body: {
+		Description: 'sample',
+		EnvironmentId: 'sample',
+		Name: 'sample',
+		SpaceId: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `environmentId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  AllowDynamicInfrastructure?: boolean | null,
+  Description?: string | null,
+  EnvironmentId: string | number,
+  EnvironmentTags?: string[] | null,
+  ExtensionSettings?: Record<string, JsonValue>[] | null,
+  Name: string,
+  Slug?: string | null,
+  SortOrder?: number | null,
+  SpaceId: string | number,
+  UseGuidedFailure?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AllowDynamicInfrastructure` | `boolean \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `EnvironmentTags` | `string[] \| null` | No | — |
+| `ExtensionSettings` | `Record<string, JsonValue>[] \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
+| `LastModifiedBy` | `string \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+| `Links` | `Record<string, JsonValue> \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Slug` | `string \| null` | No | — |
+| `SortOrder` | `number \| string \| null` | No | — |
+| `SpaceId` | `string \| number \| null` | No | — |
+| `UseGuidedFailure` | `boolean \| null` | No | — |
+
+
+
+---
+
