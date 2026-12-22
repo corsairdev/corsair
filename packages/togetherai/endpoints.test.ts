@@ -285,6 +285,36 @@ it('continues an assistant tool call with no text', async () => {
 		messages,
 	);
 });
+it.each(['projects.createRollout', 'projects.previewRolloutDefaults'] as const)(
+	'requires both deployments and exactly one strategy for %s',
+	async (id) => {
+		const c = cases.find((c) => c.id === id)!;
+		for (const body of [
+			1,
+			{},
+			{ sourceDeploymentId: 'a', targetDeploymentId: 'b' },
+			{
+				sourceDeploymentId: 'a',
+				targetDeploymentId: 'b',
+				canary: {},
+				rolling: {},
+			},
+		])
+			await expect(call(id, { ...c.args, body })).rejects.toThrow();
+		expect(mock).not.toHaveBeenCalled();
+	},
+);
+it.each(['audio.translate', 'audio.transcribe'] as const)(
+	'allows an audio URL for %s',
+	(id) => {
+		expect(
+			endpointSchemas[id].input.safeParse({
+				body: { file: 'https://example.org/audio.wav' },
+			}).success,
+		).toBe(true);
+	},
+);
+
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'projects.listEndpoints')!;
 	const wire = {

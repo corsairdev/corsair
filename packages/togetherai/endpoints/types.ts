@@ -32,6 +32,49 @@ const download = z.object({
 	contentType: z.string(),
 });
 
+const rollout = z
+	.strictObject({
+		sourceDeploymentId: z.string().min(1),
+		targetDeploymentId: z.string().min(1),
+		canary: z
+			.strictObject({
+				steps: z
+					.array(
+						z.strictObject({
+							traffic: z.number().int(),
+							replicas: z.number().int().optional(),
+						}),
+					)
+					.optional(),
+				stepInterval: z.string().min(1).optional(),
+			})
+			.optional(),
+		blueGreen: z.record(z.string(), z.unknown()).optional(),
+		rolling: z.record(z.string(), z.unknown()).optional(),
+		metrics: z.array(z.union([z.unknown(), z.unknown()])).optional(),
+		finalSourceReplicas: z.number().int().optional(),
+		finalTargetReplicas: z.number().int().optional(),
+		maxSurge: z.number().int().min(1).max(1000).optional(),
+		maxUnavailable: z.number().int().min(0).max(1000).optional(),
+	})
+	.refine(
+		(v) =>
+			[v.canary, v.blueGreen, v.rolling].filter((s) => s !== undefined)
+				.length === 1,
+		'Choose exactly one rollout strategy',
+	);
+const audioSource = z.union([
+	binaryFile.extend({
+		contentBase64: z
+			.string()
+			.min(4)
+			.max(106666668)
+			.base64()
+			.refine((v) => Buffer.byteLength(v, 'base64') <= 80000000),
+	}),
+	z.url({ protocol: /^https?$/ }),
+]);
+
 export const togetheraiEndpointInputSchemas = {
 	'projects.listEndpoints': z.strictObject({
 		projectId: pathId,
@@ -832,12 +875,12 @@ export const togetheraiEndpointInputSchemas = {
 	'projects.createRollout': z.strictObject({
 		projectId: pathId,
 		endpointId: pathId,
-		body: z.union([z.unknown(), z.unknown(), z.unknown()]),
+		body: rollout,
 	}),
 	'projects.previewRolloutDefaults': z.strictObject({
 		projectId: pathId,
 		endpointId: pathId,
-		body: z.union([z.unknown(), z.unknown(), z.unknown()]),
+		body: rollout,
 	}),
 	'projects.deleteRollout': z.strictObject({
 		projectId: pathId,
@@ -1303,7 +1346,7 @@ export const togetheraiEndpointInputSchemas = {
 	}),
 	'audio.transcribe': z.strictObject({
 		body: z.strictObject({
-			file: z.union([z.string().min(1), z.string().min(1)]),
+			file: audioSource,
 			model: z.enum(['openai/whisper-large-v3']).optional(),
 			language: z.string().min(1).optional(),
 			prompt: z.string().min(1).optional(),
@@ -1322,7 +1365,7 @@ export const togetheraiEndpointInputSchemas = {
 	}),
 	'audio.translate': z.strictObject({
 		body: z.strictObject({
-			file: z.union([z.string().min(1), z.string().min(1)]),
+			file: audioSource,
 			model: z.enum(['openai/whisper-large-v3']).optional(),
 			language: z.string().min(1).optional(),
 			prompt: z.string().min(1).optional(),
@@ -4418,7 +4461,7 @@ export const togetheraiEndpointOutputSchemas = {
 		maxUnavailable: numeric.optional().nullable(),
 	}),
 	'projects.previewRolloutDefaults': z.looseObject({
-		spec: z.union([z.unknown(), z.unknown(), z.unknown()]),
+		spec: rollout,
 		estimatedEffectiveSteps: z
 			.array(z.looseObject({ traffic: numeric }))
 			.optional()
