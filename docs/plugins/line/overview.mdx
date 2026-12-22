@@ -1,0 +1,148 @@
+---
+title: "LINE plugin"
+sidebarTitle: "Overview"
+description: "Send LINE messages, read bot usage and profiles, manage rich menus and process signed webhook batches."
+---
+
+Use **LINE** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Open your Messaging API channel in LINE Developers. Copy its channel access token into key. Connect calls bot.getInfo for the channel. Use the returned continuation token in start for follower and membership pages. Use channel-specific user IDs. Broadcast targets all eligible followers. Only send to users who have consented. Save requestId from send and rich menu operations to poll their progress. Download files up to 128 MiB. Upload a PNG or JPEG file up to 1 MiB. File downloads return a Corsair file object. The read limit is 128 MiB. Larger recordings must be retrieved from the provider. A download never starts a recording. Pass a public file URL or an object with base64, filename and contentType for an upload. Pass a UUID as retryKey for push, multicast, broadcast or narrowcast. Use audiences.list to find recipients for a narrowcast. Insights report delivery, audience demographics and engagement. Set webhook_signature to the channel secret in Basic settings. The receiver verifies X-Line-Signature using HMAC-SHA256 on the raw bytes. A batch may contain several event types or no events for a URL check. The handler reports event IDs, sender, source and message IDs, incoming message content, replyToken and markAsReadToken. Deduplicate retries before acting. Check mode before replying. Standby events must not receive a reply. Postbacks include the selected action and parameters. See the [API reference](https://developers.line.biz/en/reference/messaging-api/).
+
+**What you get:**
+
+- 88 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/line better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/line better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/line better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/line better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { line } from '@corsair-dev/line';
+
+export const corsair = createCorsair({
+	plugins: [
+		line({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the LINE credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+line({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'line',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get bot info.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.line.api.bot.getInfo({});
+```
+
+
+**`audiences.addByFile`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.line.api.audiences.addByFile({
+	body: {
+		audienceGroupId: 1234,
+		file: { base64: 'VTAwMQo=', contentType: 'text/plain', filename: 'ids.txt' },
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/line/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/line/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/line/api">
+    Every `line.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/line/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
