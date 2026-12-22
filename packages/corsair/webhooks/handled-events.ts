@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto';
-import { generateUUID } from '../core/utils';
 import type { RawWebhookRequest } from '../core/webhooks';
 import type { CorsairDatabase } from '../db/kysely/database';
 
@@ -12,9 +11,11 @@ import type { CorsairDatabase } from '../db/kysely/database';
  * handle the event twice, which is what happens without this.
  */
 
-const EVENT_TYPE = 'corsair.webhook.handled:';
+const EVENT_TYPE = 'corsair.webhook.handled';
 // Longer than senders keep retrying (Stripe stops after three days).
 const KEEP_MS = 7 * 24 * 60 * 60 * 1000;
+const CLEAN_EVERY_MS = 60 * 60 * 1000;
+let cleanedAt = 0;
 
 // Headers that hold one id per event and repeat it on every retry.
 const EVENT_ID_HEADERS = [
@@ -33,6 +34,7 @@ function eventIdOf(request: RawWebhookRequest): string | undefined {
 		const value = request.headers[name];
 		if (typeof value === 'string' && value) return value;
 	}
+	// Each sender has its own body, so nothing is known about the values yet.
 	const body = request.body as Record<string, unknown> | null;
 	// Slack
 	if (typeof body?.event_id === 'string' && body.event_id) return body.event_id;
@@ -57,18 +59,35 @@ export function sharedEventKey(
 		.digest('hex');
 }
 
+/**
+ * The row's id says which event and account it is for, so finding it needs only
+ * the primary key. Apps create these tables themselves, often with no other
+ * index, and the table also holds every event they logged. Shaped as a UUID for
+ * apps whose id column has that type.
+ */
+function markerId(key: string, accountId: string): string {
+	const hex = createHash('sha256').update(`${key}:${accountId}`).digest('hex');
+	return hex
+		.slice(0, 32)
+		.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+}
+
 /** The accounts among `accountIds` that already handled this event. */
 export async function accountsThatHandled(
 	database: CorsairDatabase,
 	key: string,
 	accountIds: string[],
 ): Promise<Set<string>> {
+	if (accountIds.length === 0) return new Set();
 	try {
 		const rows = await database.db
 			.selectFrom('corsair_events')
 			.select('account_id')
-			.where('account_id', 'in', accountIds)
-			.where('event_type', '=', EVENT_TYPE + key)
+			.where(
+				'id',
+				'in',
+				accountIds.map((id) => markerId(key, id)),
+			)
 			.execute();
 		return new Set(rows.map((row) => row.account_id));
 	} catch (error) {
@@ -84,28 +103,33 @@ export async function rememberHandled(
 	accountIds: string[],
 ): Promise<void> {
 	if (accountIds.length === 0) return;
-	const now = new Date();
+	const now = Date.now();
+	const at = new Date(now);
 	try {
 		await database.db
 			.insertInto('corsair_events')
 			.values(
 				accountIds.map((account_id) => ({
-					id: generateUUID(),
-					created_at: now,
-					updated_at: now,
+					id: markerId(key, account_id),
+					created_at: at,
+					updated_at: at,
 					account_id,
-					event_type: EVENT_TYPE + key,
+					event_type: EVENT_TYPE,
 					payload: {},
 					status: 'completed' as const,
 				})),
 			)
+			// Two deliveries of the event can finish at the same time.
+			.onConflict((conflict) => conflict.column('id').doNothing())
 			.execute();
-		// Events whose sender gave up are never delivered again to clear them.
+		// Nothing clears an event whose sender gave up. This can read the whole
+		// table, so it runs rarely.
+		if (now - cleanedAt < CLEAN_EVERY_MS) return;
+		cleanedAt = now;
 		await database.db
 			.deleteFrom('corsair_events')
-			.where('account_id', 'in', accountIds)
-			.where('event_type', 'like', `${EVENT_TYPE}%`)
-			.where('created_at', '<', new Date(now.getTime() - KEEP_MS))
+			.where('event_type', '=', EVENT_TYPE)
+			.where('created_at', '<', new Date(now - KEEP_MS))
 			.execute();
 	} catch (error) {
 		console.warn('[corsair:webhooks] Could not save handled events:', error);
@@ -121,8 +145,11 @@ export async function forgetHandled(
 	try {
 		await database.db
 			.deleteFrom('corsair_events')
-			.where('account_id', 'in', accountIds)
-			.where('event_type', '=', EVENT_TYPE + key)
+			.where(
+				'id',
+				'in',
+				accountIds.map((id) => markerId(key, id)),
+			)
 			.execute();
 	} catch (error) {
 		console.warn('[corsair:webhooks] Could not clear handled events:', error);

@@ -503,7 +503,9 @@ export async function processWebhook(
 		const accountIds = receivers.flatMap((r) => r.accountId ?? []);
 		// Named before any handler runs, while the body is as it arrived.
 		const eventKey =
-			database && accountIds.length > 1
+			// One account may be left of several that shared the event. A delivery
+			// that names its tenant is only ever for one.
+			database && !explicitTenantId && accountIds.length > 0
 				? sharedEventKey(pluginId, rawRequest)
 				: undefined;
 		const handled =

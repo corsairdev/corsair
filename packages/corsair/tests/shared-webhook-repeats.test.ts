@@ -18,6 +18,7 @@ describe('a shared event delivered again after one account failed', () => {
 	let env: ReturnType<typeof createTestDatabase>;
 	let ran: string[];
 	let failing: Set<string>;
+	// Senders put anything in a body, so its values stay `unknown`.
 	let deliver: (
 		body: Record<string, unknown>,
 		headers?: Record<string, string>,
@@ -55,6 +56,8 @@ describe('a shared event delivered again after one account failed', () => {
 					},
 				},
 			},
+			// Only the parts the webhook path reads. A full plugin also needs its
+			// endpoint and schema types.
 		} as unknown as CorsairPlugin;
 		const corsair = createCorsair({
 			plugins: [slack],
@@ -131,6 +134,19 @@ describe('a shared event delivered again after one account failed', () => {
 		expect(await markers()).toEqual([]);
 	});
 
+	it('skips the account that is done when the one that failed disconnects', async () => {
+		const event = { event_id: 'Ev1' };
+		failing = new Set(['b', 'c']);
+		await deliver(event);
+		await env.db
+			.deleteFrom('corsair_accounts')
+			.where('id', 'in', ['b', 'c'])
+			.execute();
+		expect(await deliver(event)).toBe(200);
+		expect(ran).toEqual([]);
+		expect(await markers()).toEqual([]);
+	});
+
 	it('writes nothing when every account succeeds', async () => {
 		expect(await deliver({ event_id: 'Ev1' })).toBe(200);
 		expect(await markers()).toEqual([]);
@@ -180,10 +196,8 @@ describe('a shared event delivered again after one account failed', () => {
 	it('drops markers of events the sender gave up on', async () => {
 		failing = new Set(['b']);
 		await deliver({ event_id: 'Old' });
-		await env.db
-			.updateTable('corsair_events')
-			.set({ created_at: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000) })
-			.execute();
+		const later = Date.now() + 8 * 24 * 60 * 60 * 1000;
+		jest.spyOn(Date, 'now').mockReturnValue(later);
 		await deliver({ event_id: 'New' });
 		expect((await markers()).sort()).toEqual(['a', 'c']);
 	});
