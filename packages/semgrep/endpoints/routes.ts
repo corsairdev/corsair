@@ -157,7 +157,8 @@ export const routes = {
 	'ticketing.linkTicket': {
 		method: 'POST',
 		path: '/api/v1/deployments/{deploymentId}/tickets/link',
-		description: 'Link an existing external ticket (e.g.',
+		description:
+			'Link the selected issues to an existing external ticket by URL.',
 		riskLevel: 'write',
 		empty: false,
 	},

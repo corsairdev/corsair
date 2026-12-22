@@ -212,7 +212,7 @@ export const semgrepEndpointInputSchemas = {
 	'supplyChain.listRepositories': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({
-			cursor: z.number().optional(),
+			cursor: z.union([z.string(), z.number()]).optional(),
 			dependencyFilter: z
 				.strictObject({
 					ecosystem: z
@@ -515,7 +515,7 @@ export const semgrepEndpointInputSchemas = {
 				.optional(),
 			group_issues: z.boolean().optional(),
 			include_historical: z.boolean().optional(),
-			issue_ids: z.array(z.string().min(1)).optional(),
+			issue_ids: z.array(identifier).optional(),
 			issue_type: z.enum(['sast', 'sca', 'secrets']),
 			jira_project_id: z.string().min(1).optional(),
 			limit: z.number().int().optional(),
@@ -574,7 +574,7 @@ export const semgrepEndpointInputSchemas = {
 	'ticketing.linkTicket': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({
-			issue_ids: z.array(z.string().min(1)),
+			issue_ids: z.array(identifier),
 			ticket_url: z.string().min(1),
 		}),
 	}),
@@ -584,7 +584,7 @@ export const semgrepEndpointInputSchemas = {
 	}),
 	'ticketing.unlinkTicket': z.strictObject({
 		deploymentId: identifier,
-		body: z.strictObject({ issue_ids: z.array(z.string().min(1)) }),
+		body: z.strictObject({ issue_ids: z.array(identifier) }),
 	}),
 	'triage.apply': z
 		.strictObject({
@@ -827,7 +827,7 @@ export const semgrepEndpointInputSchemas = {
 					users: z
 						.array(
 							z.strictObject({
-								userId: z.string().min(1).optional(),
+								userId: identifier.optional(),
 								action: z
 									.enum([
 										'UPDATE_ACTION_ADD',
@@ -908,6 +908,7 @@ export const semgrepEndpointInputSchemas = {
 	'policies.getRemediationPolicies': z.strictObject({
 		deploymentId: identifier,
 	}),
+	// The provider leaves nested values open, so the schema preserves fields with no documented type.
 	'policies.applyRemediationPolicies': z.strictObject({
 		ifMatch: z.string().regex(/^[!-~]+$/),
 		deploymentId: identifier,
@@ -2519,7 +2520,7 @@ export const semgrepEndpointInputSchemas = {
 	}),
 	'scans.retry': z.strictObject({
 		deploymentId: identifier,
-		body: z.strictObject({ scanIds: z.array(z.string().min(1)).optional() }),
+		body: z.strictObject({ scanIds: z.array(identifier).optional() }),
 	}),
 	'scans.get': z.strictObject({ deploymentId: identifier, scanId: identifier }),
 	'issues.get': z.strictObject({
@@ -2560,8 +2561,8 @@ export const semgrepEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'projects.list': z.union([
-		z.looseObject({
+	'projects.list': z
+		.looseObject({
 			projects: z.array(
 				z.looseObject({
 					id: numeric,
@@ -2569,46 +2570,51 @@ export const semgrepEndpointOutputSchemas = {
 					tags: z.union([z.string(), z.array(z.string())]),
 				}),
 			),
-		}),
-		z.strictObject({}),
-	]),
-	'scans.search': z.union([
-		z.looseObject({
-			cursor: z.string().optional().nullable(),
-			scans: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-		}),
-		z.strictObject({}),
-	]),
-	'supplyChain.listDependencies': z.union([
-		z.looseObject({
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
+	'scans.search': z.looseObject({
+		cursor: z.string().optional().nullable(),
+		scans: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+	}),
+	'supplyChain.listDependencies': z
+		.looseObject({
 			cursor: z.string().optional().nullable(),
 			dependencies: z.array(z.record(z.string(), z.unknown())),
 			hasMore: z.boolean().optional().nullable(),
-		}),
-		z.strictObject({}),
-	]),
-	'supplyChain.listLockfiles': z.union([
-		z.looseObject({
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
+	'supplyChain.listLockfiles': z
+		.looseObject({
 			cursor: z.string().optional().nullable(),
 			hasMore: z.boolean().optional().nullable(),
 			lockfileSummaries: z
 				.array(z.record(z.string(), z.unknown()))
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
-	'supplyChain.listRepositories': z.union([
-		z.looseObject({
-			cursor: numeric.optional().nullable(),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
+	'supplyChain.listRepositories': z
+		.looseObject({
+			cursor: z.union([z.string(), z.number()]).optional().nullable(),
 			hasMore: z.boolean().optional().nullable(),
 			repositorySummaries: z
 				.array(z.record(z.string(), z.unknown()))
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'teams.checkRbacStatus': z.looseObject({
 		deploymentId: z.string().optional().nullable(),
 		enabled: z.boolean().optional().nullable(),
@@ -2633,29 +2639,23 @@ export const semgrepEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'teams.listUsers': z.union([
-		z.looseObject({
-			deploymentId: z.string().optional().nullable(),
-			teamId: z.string().optional().nullable(),
-			users: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-			limit: z.string().optional().nullable(),
-			cursor: z.string().optional().nullable(),
-		}),
-		z.strictObject({}),
-	]),
-	'teams.listRepos': z.union([
-		z.looseObject({
-			deploymentId: z.string().optional().nullable(),
-			teamId: z.string().optional().nullable(),
-			repositoryIds: z
-				.array(z.union([z.number(), z.string()]))
-				.optional()
-				.nullable(),
-			limit: z.string().optional().nullable(),
-			cursor: z.string().optional().nullable(),
-		}),
-		z.strictObject({}),
-	]),
+	'teams.listUsers': z.looseObject({
+		deploymentId: z.string().optional().nullable(),
+		teamId: z.string().optional().nullable(),
+		users: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		limit: z.string().optional().nullable(),
+		cursor: z.string().optional().nullable(),
+	}),
+	'teams.listRepos': z.looseObject({
+		deploymentId: z.string().optional().nullable(),
+		teamId: z.string().optional().nullable(),
+		repositoryIds: z
+			.array(z.union([z.number(), z.string()]))
+			.optional()
+			.nullable(),
+		limit: z.string().optional().nullable(),
+		cursor: z.string().optional().nullable(),
+	}),
 	'findings.list': z.union([
 		z.looseObject({
 			findings: z.array(
@@ -2875,13 +2875,10 @@ export const semgrepEndpointOutputSchemas = {
 	'teams.create': z.looseObject({
 		team: z.record(z.string(), z.unknown()).optional().nullable(),
 	}),
-	'teams.list': z.union([
-		z.looseObject({
-			teams: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-			cursor: z.string().optional().nullable(),
-		}),
-		z.strictObject({}),
-	]),
+	'teams.list': z.looseObject({
+		teams: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		cursor: z.string().optional().nullable(),
+	}),
 	'teams.delete': z.record(z.string(), z.unknown()),
 	'teams.update': z.looseObject({
 		team: z.record(z.string(), z.unknown()).optional().nullable(),
@@ -3055,13 +3052,10 @@ export const semgrepEndpointOutputSchemas = {
 	'reports.getMedianOpenAgeBySeverity': z.looseObject({
 		buckets: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
-	'scans.list': z.union([
-		z.looseObject({
-			scans: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-			cursor: z.string().optional().nullable(),
-		}),
-		z.strictObject({}),
-	]),
+	'scans.list': z.looseObject({
+		scans: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		cursor: z.string().optional().nullable(),
+	}),
 	'scans.retry': z.looseObject({
 		tasks: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 		errors: z.array(z.record(z.string(), z.unknown())).optional().nullable(),

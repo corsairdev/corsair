@@ -161,3 +161,28 @@ it('refuses unsigned, duplicate, malformed and short-secret signatures', async (
 	expect(match({ headers, body: { unrelated: true } })).toBe(false);
 	expect(match({ headers, body: [] })).toBe(false);
 });
+// https://docs.semgrep.dev/semgrep-appsec-platform/webhooks
+it.each(['9.0', '1e-05', '9007199254740993', '{"10":"first","2":"second"}'])(
+	'preserves the signed JSON token %s',
+	async (token) => {
+		const compact =
+			'{"semgrep_scan":{"id":22,"stats":{"value":' + token + '}}}';
+		const spaced =
+			'{ "semgrep_scan": { "id": 22, "stats": { "value": ' + token + ' } } }';
+		for (const rawBody of [compact, spaced]) {
+			const req = {
+				rawBody,
+				url: 'https://example.org',
+				headers: sign(compact),
+				query: {},
+			};
+			expect(await webhookContract.verify(req, secret)).toBe(true);
+			expect(
+				await webhookContract.verify(
+					{ ...req, rawBody: rawBody.replace('22', '23') },
+					secret,
+				),
+			).toBe(false);
+		}
+	},
+);

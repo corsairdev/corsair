@@ -285,7 +285,18 @@ it('passes both string identifiers from a team to its repository list', async ()
 	).toMatchObject({ repositoryIds: [1111] });
 	expect(String(mock.mock.calls[0]?.[0])).toContain('1234');
 });
-it('accepts empty accounts with no result collection or count', () => {
+// Successful list shapes follow https://docs.semgrep.dev/api-reference/v1/
+it('distinguishes a documented empty result from a missing list', () => {
+	const allowed = new Set<string>([
+		'deployments.list',
+		'scans.search',
+		'teams.listUsers',
+		'teams.listRepos',
+		'findings.list',
+		'secrets.list',
+		'teams.list',
+		'scans.list',
+	]);
 	for (const id of [
 		'deployments.list',
 		'projects.list',
@@ -299,8 +310,46 @@ it('accepts empty accounts with no result collection or count', () => {
 		'secrets.list',
 		'teams.list',
 		'scans.list',
-	] as const)
-		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+	] as const) {
+		const result = endpointSchemas[id].output.safeParse({});
+		expect({ id, accepted: result.success }).toEqual({
+			id,
+			accepted: allowed.has(id),
+		});
+	}
+});
+it('warns after a dropped connection on a write but not a read', async () => {
+	for (const id of ['triage.apply', 'deployments.list'] as const) {
+		const c = cases.find((v) => v.id === id)!;
+		mock.mockRejectedValueOnce(new TypeError('fetch failed'));
+		const error = await call(c.id, c.args).catch((e: unknown) => e);
+		expect(String(error)).toContain('connection failed');
+		expect(String(error).includes('Check the outcome before retrying.')).toBe(
+			id === 'triage.apply',
+		);
+	}
+});
+// https://docs.semgrep.dev/public_v1.openapi.yaml and https://semgrep.dev/api/v2/openapi.yaml
+it('accepts result cursors and numeric issue, user and scan IDs', () => {
+	const result = endpointSchemas['supplyChain.listRepositories'].output.parse({
+		cursor: '31229',
+	});
+	for (const [id, values] of [
+		['supplyChain.listRepositories', { cursor: result.cursor }],
+		['ticketing.createTicket', { issue_ids: [111] }],
+		['ticketing.linkTicket', { issue_ids: [111] }],
+		['ticketing.unlinkTicket', { issue_ids: [111] }],
+		['teams.update', { team: { users: [{ userId: 111 }] } }],
+		['scans.retry', { scanIds: [111] }],
+	] as const) {
+		const c = cases.find((c) => c.id === id)!;
+		expect(
+			endpointSchemas[id].input.parse({
+				...c.args,
+				body: { ...(c.args.body as object), ...values },
+			}),
+		).toMatchObject({ body: values });
+	}
 });
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'deployments.list')!;

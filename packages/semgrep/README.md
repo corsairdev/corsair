@@ -69,7 +69,7 @@ pnpm add @corsair-dev/semgrep
 | `teams.update` | `semgrep.api.teams.update` | `destructive` | Update a deployment team's name, users, and projects. |
 | `ticketing.createTicket` | `semgrep.api.ticketing.createTicket` | `destructive` | Create Jira tickets for your findings. |
 | `ticketing.deleteTicket` | `semgrep.api.ticketing.deleteTicket` | `destructive` | Unlink a Jira ticket by its ID. |
-| `ticketing.linkTicket` | `semgrep.api.ticketing.linkTicket` | `write` | Link an existing external ticket (e.g. |
+| `ticketing.linkTicket` | `semgrep.api.ticketing.linkTicket` | `write` | Link the selected issues to an existing external ticket by URL. |
 | `ticketing.unlinkTicket` | `semgrep.api.ticketing.unlinkTicket` | `destructive` | Remove the ticket association from one or more Semgrep findings by providing a list of finding IDs. |
 | `triage.apply` | `semgrep.api.triage.apply` | `destructive` | Change the triage state or internal note of the selected findings. The operation affects all matching findings up to the supplied limit. |
 

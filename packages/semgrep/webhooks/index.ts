@@ -29,6 +29,7 @@ const receipt = z.object({
 	deliveryId: z.string(),
 	events: z.array(identifier).min(1),
 });
+// The provider leaves nested values open, so the schema preserves fields with no documented type.
 const resource = z.record(z.string(), z.unknown());
 const entry = z.union([
 	z.object({ semgrep_finding: resource }),
@@ -129,9 +130,14 @@ function verify(
 	if (valid(raw)) return true;
 	// Semgrep's verifier uses Python json.dumps with compact separators and ensure_ascii=True.
 	// Escape each UTF-16 code unit separately, including both halves of a surrogate pair.
-	const compact = parsed.json.replace(
-		/[^\x00-\x7e]/g,
-		(char) => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'),
+	// Preserve number tokens and key order. Parsing the whole object loses precision.
+	const compact = raw.replace(/"(?:[^"\\]|\\.)*"|\s+/g, (part) =>
+		part.startsWith('"')
+			? JSON.stringify(JSON.parse(part)).replace(
+					/[^\x00-\x7e]/g,
+					(char) => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'),
+				)
+			: '',
 	);
 	return compact !== raw && valid(compact);
 }
@@ -146,6 +152,12 @@ const received: CorsairWebhook<
 > = {
 	match,
 	handler: async (ctx, req) => {
+		if (req.hubVerified !== true && Array.from(ctx.key ?? '').length < 15)
+			return {
+				success: false,
+				statusCode: 401,
+				error: 'Configure a Semgrep signature secret of at least 15 characters',
+			};
 		if (req.hubVerified !== true && !verify(req, ctx.key))
 			return { success: false, statusCode: 401, error: 'Invalid signature' };
 		const result = parse(req.rawBody ?? req.payload);
