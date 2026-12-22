@@ -75,13 +75,10 @@ function server(raw: string) {
 	)
 		throw new Error('Invalid server URL');
 	const prefix = url.pathname.replace(/\/+$/, '');
-	const dashboard =
-		url.searchParams.has('showFavorites') ||
-		url.searchParams.has('view') ||
-		url.searchParams.has('proj') ||
-		url.searchParams.has('sync') ||
-		url.searchParams.has('health');
-	const path = dashboard ? prefix.replace(/\/applications$/, '') : prefix;
+	const path = prefix.replace(
+		/\/(?:applications(?:\/[^/]+\/[^/]+)?|settings\/accounts\/[^/]+|user-info|login)$/,
+		'',
+	);
 	return url.origin + path;
 }
 
@@ -94,7 +91,12 @@ export async function send(
 		JSON.parse(resolved);
 
 	const route = routes[id];
-	checkDestinations(args, id);
+	if (
+		/^(connections|webhooks|repositories|writeRepositories|subscriptions)\./.test(
+			id,
+		)
+	)
+		checkDestinations(args, id);
 	const { method, path } = route;
 	const fields: Record<string, unknown> = { ...args, ...route.fixed };
 	const target = path.replace(/\{([\w.-]+)\}/g, (_, name: string) => {
@@ -137,17 +139,7 @@ export async function send(
 	headers.set('Authorization', 'Bearer ' + key);
 	const body = fields.body;
 	fields.body = undefined;
-	if (body !== undefined)
-		headers.set(
-			'Content-Type',
-			String(route.encoding) === 'form'
-				? 'application/x-www-form-urlencoded'
-				: String(route.encoding) === 'xml'
-					? 'application/xml'
-					: String(route.encoding) === 'text'
-						? 'text/plain'
-						: 'application/json',
-		);
+
 	for (const [k, v] of Object.entries(fields))
 		if (v != null)
 			for (const item of Array.isArray(v) ? v : [v]) {
@@ -161,13 +153,7 @@ export async function send(
 					{ maxBytes: 256 * 1024 * 1024 },
 				)
 			: undefined;
-	if (
-		String(route.reply) === 'binary' &&
-		headers.get('Accept') === 'application/json'
-	)
-		headers.set('Accept', '*/*');
-	if (String(route.reply) === 'textFile')
-		headers.set('Accept', 'text/plain, application/xml');
+
 	function codeOf(data: unknown): string | undefined {
 		if (!data || typeof data !== 'object') return;
 		const info =
@@ -194,11 +180,13 @@ export async function send(
 			/^(?:invalid_?(?:token|api_?key|grant)|bad_?token|unauthenticated|unauthorized|token_expired|invalidcredentials)$/i.test(
 				code,
 			);
-		const effective = bad ? 401 : status;
+		const effective = response.ok && bad ? 401 : status;
 		const hint =
-			effective >= 500 && route.riskLevel !== 'read'
-				? '. Check the outcome before retrying.'
-				: '';
+			effective === 404 && id === 'session.current'
+				? '. Paste only the server address.'
+				: effective >= 500 && route.riskLevel !== 'read'
+					? '. Check the outcome before retrying.'
+					: '';
 		const error = new ApiError(
 			{ method, url: id },
 			{
@@ -241,6 +229,9 @@ export async function send(
 		}
 		return data;
 	}
+	headers.set('Accept', route.accept);
+	if (route.contentType) headers.set('Content-Type', route.contentType);
+	else headers.delete('Content-Type');
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
@@ -316,9 +307,11 @@ export async function send(
 				});
 			const raw = bytes.toString('utf8');
 			if (/^\s*<(?:!doctype|html)/i.test(raw)) return;
-			if (format === 'logs' && !raw.trim()) return;
+			if (format === 'logs' && !raw.trim())
+				return toFileOutput(bytes, 'text/plain');
 			function frame(value: string) {
 				const parsed = JSON.parse(value);
+				if (parsed.error) throw new Error('Argo log stream failed');
 				return JSON.stringify(sanitize(parsed));
 			}
 			let cleaned = raw;
@@ -354,71 +347,39 @@ export async function send(
 	}
 }
 
-// Drop credential-bearing fields even in nested vendor extensions.
 function sanitize(value: unknown, depth = 0, op = ''): unknown {
 	if (depth > 40) throw new Error('Response nesting limit exceeded');
 	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1, op));
-	if (value === null || typeof value !== 'object') return value;
-	const fields = Object.entries(value);
-	if (Reflect.get(value, 'kind') === 'Secret')
-		return Object.fromEntries(
-			fields
-				.filter(([key]) =>
-					[
-						'kind',
-						'namespace',
-						'name',
-						'uid',
-						'group',
-						'version',
-						'health',
-						'status',
-						'parentRefs',
-					].includes(key),
-				)
-				.map(([name, item]) => [name, sanitize(item, depth + 1, op)]),
-		);
-
+	if (!value || typeof value !== 'object') return value;
+	const repo = /^(repositories|writeRepositories)\./.test(op);
 	return Object.fromEntries(
-		fields
-			.filter(([k, v]) => {
-				if (['constructor', '__proto__', 'prototype'].includes(k)) return false;
+		Object.entries(value)
+			.filter(([k]) => {
 				if (
-					/^(?:kube_?config|connection_?string|connection_?uri|database_?url|client_?key_?data|private_?key_?data)$/i.test(
+					op.startsWith('clusters.') &&
+					['config', 'kubeConfig', 'kubeconfig', 'kube_config'].includes(k)
+				)
+					return false;
+				if (
+					repo &&
+					/^(password|bearerToken|accessToken|token|tlsClientCertKey|sshPrivateKey|clientSecret|secret|githubAppPrivateKey|gcpServiceAccountKey|azureWorkloadIdentityToken|azureServicePrincipalClientSecret|cookie|awsAuthConfig|execProviderConfig)$/i.test(
 						k,
 					)
 				)
 					return false;
-				if (v === null || typeof v === 'boolean' || typeof v === 'number')
-					return true;
-				if (k === 'keyData' || k === 'execProviderConfig') return false;
 				if (
-					k === 'value' &&
-					(Reflect.get(value, 'sensitive') === true ||
-						Reflect.get(value, 'type') === 'password' ||
-						Reflect.get(value, 'type') === 'secret')
+					op === 'applications.resources' &&
+					Reflect.get(value, 'kind') === 'Secret' &&
+					['data', 'stringData'].includes(k)
 				)
 					return false;
-				if (k === 'env' && Array.isArray(v)) return false;
-				return !/^(?:password|bearerToken|accessToken|token|tlsClientCertKey|sshPrivateKey|clientSecret|secret|githubAppPrivateKey|gcpServiceAccountKey|azureWorkloadIdentityToken|helmPassCredentials|cookie|awsAuthConfig|execProviderConfig)$/i.test(
-					k,
-				);
+				return true;
 			})
 			.map(([k, v]) => [
 				k,
-				[
-					'labels',
-					'tags',
-					'metadata',
-					'preferences',
-					'attributes',
-					'properties',
-				].includes(k) &&
-				v &&
-				typeof v === 'object' &&
-				!Array.isArray(v)
+				['spec', 'status', 'metadata'].includes(k)
 					? v
-					: sanitize(protectDestination(k, v, op), depth + 1, op),
+					: sanitize(repo ? protectDestination(k, v, op) : v, depth + 1, op),
 			]),
 	);
 }
@@ -469,6 +430,13 @@ function checkDestinations(value: unknown, op: string, depth = 0) {
 				'metadata',
 				'attributes',
 				'preferences',
+				'manifest',
+				'params',
+				'configuration',
+				'spec',
+				'status',
+				'Properties',
+				'conf',
 			].includes(field)
 		)
 			checkDestinations(item, op, depth + 1);

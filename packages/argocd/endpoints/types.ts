@@ -471,22 +471,29 @@ const appSource = z.looseObject({
 });
 export const argocdEndpointInputSchemas = {
 	'session.current': z.strictObject({}),
-	'applications.list': z.strictObject({
-		name: id.optional(),
-		projects: z.array(id).optional(),
-		selector: id.optional(),
-		appNamespace: id.optional(),
-		project: z.array(id).optional(),
-		names: z.array(id).optional(),
-	}),
-	'applications.get': z.strictObject({
-		name: id,
-		projects: z.array(id).optional(),
-		selector: id.optional(),
-		appNamespace: id.optional(),
-		project: z.array(id).optional(),
-		names: z.array(id).optional(),
-	}),
+	'applications.list': z
+		.strictObject({
+			name: id.optional(),
+			projects: z.array(id).optional(),
+			selector: id.optional(),
+			appNamespace: id.optional(),
+			project: z.array(id).optional(),
+			names: z.array(id).optional(),
+		})
+		.extend({
+			refresh: z.enum(['normal', 'hard']).optional(),
+			repo: z.string().optional(),
+		}),
+	'applications.get': z
+		.strictObject({
+			name: id,
+			projects: z.array(id).optional(),
+			selector: id.optional(),
+			appNamespace: id.optional(),
+			project: z.array(id).optional(),
+			names: z.array(id).optional(),
+		})
+		.extend({ refresh: z.enum(['normal', 'hard']).optional() }),
 	'applications.events': z.strictObject({
 		name: id,
 		resourceNamespace: id.optional(),
@@ -585,6 +592,7 @@ export const argocdEndpointInputSchemas = {
 	'applications.rollback': z.strictObject({
 		name: id,
 		body: z.strictObject({
+			project: id.optional(),
 			appNamespace: id.optional(),
 			id: z.union([z.string().min(1), z.number().int()]),
 			prune: flag.optional(),
@@ -658,7 +666,6 @@ export const argocdEndpointInputSchemas = {
 		'sinceTime.seconds': z.string().optional(),
 		'sinceTime.nanos': z.number().int().optional(),
 		tailLines: z.string().optional(),
-		follow: z.boolean().optional(),
 		untilTime: z.string().optional(),
 		filter: z.string().optional(),
 		kind: z.string().optional(),
@@ -692,7 +699,6 @@ export const argocdEndpointInputSchemas = {
 		'sinceTime.seconds': z.string().optional(),
 		'sinceTime.nanos': z.number().int().optional(),
 		tailLines: z.string().optional(),
-		follow: z.boolean().optional(),
 		untilTime: z.string().optional(),
 		filter: z.string().optional(),
 		kind: z.string().optional(),

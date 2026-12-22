@@ -19,7 +19,7 @@ const app = createCorsair({
 const result = await app.argocd.api.session.current({});
 ```
 
-Use HTTPS or loopback HTTP. Limit RBAC to the applications you manage. Start with `applications.list` and check the target project and namespace before a sync. Check the current operation after a timeout. A rollback requires a deployment history ID.  File inputs accept public URLs or base64 content with an optional filename up to 256 MiB. The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise. Paste the deployment root, or the Applications page with its display filters. A bare path ending in /applications or /api/v1 is treated as a server prefix.
+Use HTTPS or loopback HTTP. Limit RBAC to the applications you manage. Start with `applications.list` and check the target project and namespace before a sync. Check the current operation after a timeout. A rollback requires a deployment history ID.  File inputs accept public URLs or base64 content with an optional filename up to 256 MiB. The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise. Paste the deployment root, or the Applications page with its display filters. The Applications page and account settings links are accepted.
 
 [API reference](https://argo-cd.readthedocs.io/en/stable/developer-guide/api-docs/)
 
@@ -42,7 +42,7 @@ Use HTTPS or loopback HTTP. Limit RBAC to the applications you manage. Start wit
 | `clusters.list` | read | Returns list of clusters. |
 | `accounts.canI` | read | CanI checks if the current account has permission to perform an action. |
 | `applications.sync` | destructive | Sync syncs an application to its target state. |
-| `applications.rollback` | destructive | Rollback syncs an application to its target state. |
+| `applications.rollback` | destructive | Roll back an application to a history ID. Disable automated sync first. |
 | `applications.create` | destructive | Creates an application. |
 | `applications.getManifestsWithFiles` | read | Returns application manifests using provided files to generate them. |
 | `applications.update` | destructive | Updates an application. |
@@ -67,13 +67,13 @@ Use HTTPS or loopback HTTP. Limit RBAC to the applications you manage. Start wit
 | `applicationSets.generate` | read | Generate generates. |
 | `applicationSets.delete` | destructive | Deletes an application set. |
 | `certificates.list` | read | List all available repository certificates. |
-| `certificates.create` | destructive | Creates repository certificates on the server. |
+| `certificates.create` | write | Creates repository certificates on the server. |
 | `certificates.delete` | destructive | Delete the certificates that match the RepositoryCertificateQuery. |
 | `clusters.create` | destructive | Creates a cluster. |
 | `clusters.get` | read | Returns a cluster by server address. |
 | `clusters.update` | destructive | Updates a cluster. |
 | `clusters.delete` | destructive | Deletes a cluster. |
-| `clusters.invalidateCache` | destructive | InvalidateCache invalidates cluster cache. |
+| `clusters.invalidateCache` | write | InvalidateCache invalidates cluster cache. |
 | `clusters.rotateAuth` | destructive | RotateAuth rotates the bearer token used for a cluster. |
 | `gpgkeys.list` | read | List GnuPG public keys. |
 | `gpgkeys.create` | destructive | Create one or more GPG public keys in the server's configuration. |
@@ -82,7 +82,7 @@ Use HTTPS or loopback HTTP. Limit RBAC to the applications you manage. Start wit
 | `notifications.listServices` | read | Returns list of services. |
 | `notifications.listTemplates` | read | Returns list of templates. |
 | `notifications.listTriggers` | read | Returns list of triggers. |
-| `projects.create` | destructive | Create a new project. |
+| `projects.create` | write | Create a new project. |
 | `projects.delete` | destructive | Deletes a project. |
 | `projects.getDetailedProject` | read | Returns a project that include project, global project and scoped resources by name. |
 | `projects.getGlobalProjects` | read | Returns a virtual project by name. |
@@ -90,7 +90,7 @@ Use HTTPS or loopback HTTP. Limit RBAC to the applications you manage. Start wit
 | `projects.getSyncWindowsState` | read | Read the configured sync windows and current sync restrictions. |
 | `projects.update` | destructive | Updates a project. |
 | `repositories.list` | read | Gets a list of all configured repositories. |
-| `repositories.create` | destructive | Creates a new repository configuration. |
+| `repositories.create` | write | Creates a new repository configuration. |
 | `repositories.update` | destructive | Updates a repository configuration. |
 | `repositories.get` | read | Returns a repository or its credentials. |
 | `repositories.delete` | destructive | Deletes a repository from the configuration. |

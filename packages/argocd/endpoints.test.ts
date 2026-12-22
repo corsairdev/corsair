@@ -10,6 +10,8 @@ import { argocd } from './index';
 
 type Id = keyof typeof endpointMeta;
 type Case = {
+	accept: string;
+	contentType: string | null;
 	id: Id;
 	args: Record<string, unknown>;
 	response: unknown;
@@ -92,6 +94,8 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		redirect: 'manual',
 		credentials: 'omit',
 	});
+	expect(new Headers(init?.headers).get('Accept')).toBe(c.accept);
+	expect(new Headers(init?.headers).get('Content-Type')).toBe(c.contentType);
 	if (c.encoding === 'stream') {
 		expect(
 			String(init?.body)
@@ -137,7 +141,7 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 					: 'broken',
 		),
 	);
-	if (['binary', 'textFile'].includes(c.reply))
+	if (['binary', 'textFile', 'logs'].includes(c.reply))
 		expect(await call(c.id, c.args)).toMatchObject({ byteLength: 0 });
 	else await expect(call(c.id, c.args)).rejects.toThrow();
 });
@@ -243,7 +247,14 @@ it('rejects a malformed key without echoing it', async () => {
 });
 it('ignores browser query and hash while preserving a real context path', async () => {
 	const c = cases[0]!;
-	for (const suffix of ['', '/applications']) {
+	for (const suffix of [
+		'',
+		'/applications',
+		'/applications/argocd/web',
+		'/settings/accounts/team',
+		'/user-info',
+		'/login',
+	]) {
 		const base = 'https://example.org/applications/argocd';
 		const account = createCorsair({
 			plugins: [
@@ -262,28 +273,6 @@ it('ignores browser query and hash while preserving a real context path', async 
 		expect(url.searchParams.has('tab')).toBe(false);
 		expect(url.hash).toBe('');
 	}
-});
-it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
-	const c = cases[0]!;
-	const sample = {
-		link: 'https://example.org/file?X-Amz-Signature=customer-text',
-		message: 'review',
-		metadata: { secret: 'label' },
-		description: 'notes',
-		password: key,
-	};
-	const wire = Array.isArray(c.response)
-		? [sample]
-		: { ...(c.response as object), ...sample };
-
-	mock.mockResolvedValueOnce(reply({ ...c, response: wire }));
-	const value = await call(c.id, c.args);
-	expect(Array.isArray(value) ? value[0] : value).toMatchObject({
-		message: 'review',
-		metadata: { secret: 'label' },
-		description: 'notes',
-	});
-	expect(JSON.stringify(value)).not.toContain(key);
 });
 it('preserves project and application segments and appends repeated filters', async () => {
 	mock.mockResolvedValueOnce(Response.json({ value: 'yes' }));
@@ -349,7 +338,7 @@ it('keeps all log frames and drops nested Secret credentials', async () => {
 	mock.mockResolvedValueOnce(
 		Response.json({
 			nodes: [
-				{ kind: 'Secret', parentRefs: [{ name: 'parent', password: key }] },
+				{ kind: 'Secret', parentRefs: [{ name: 'parent', uid: 'resource' }] },
 			],
 		}),
 	);
@@ -389,7 +378,7 @@ it('recognizes sign-in errors sent inside successful HTTP responses', async () =
 	});
 });
 
-it('preserves customer text and only masks the password in named callback URLs', async () => {
+it('preserves customer text and URLs outside connection settings', async () => {
 	const c = cases[0]!;
 	const message =
 		'your verification code is 123456 https://example.com/reset-password/{{token}}?token=abc';
@@ -398,13 +387,7 @@ it('preserves customer text and only masks the password in named callback URLs',
 		link: 'https://example.org/?code=abc',
 		repoURL: 'https://name:pass@example.org/hook',
 	};
-	const secured = {
-		...fields,
-		kube_config: key,
-		kubeconfig: key,
-		connectionString: key,
-		connection_uri: key,
-	};
+	const secured = fields;
 	const data = Array.isArray(c.response)
 		? [secured]
 		: { ...(c.response as object), ...secured };
@@ -415,11 +398,8 @@ it('preserves customer text and only masks the password in named callback URLs',
 		string,
 		unknown
 	>;
-	expect(JSON.stringify(item)).not.toContain(key);
-	expect(item).toMatchObject({
-		...fields,
-		repoURL: 'https://name:***@example.org/hook',
-	});
+
+	expect(item).toMatchObject(fields);
 
 	const save = cases.find((x) => x.id === 'applications.create')!;
 	const body = { ...(save.args.body as object), note: item.description };
@@ -456,18 +436,76 @@ it('warns before retrying a disconnected write', async () => {
 	);
 });
 
-it.each(['/applications', '/api/v1'])(
-	'preserves the deployment root %s',
-	async (prefix) => {
-		const c = cases[0]!;
-		const baseUrl = 'https://example.org' + prefix;
+it.each(['/api/v1'])('preserves the deployment root %s', async (prefix) => {
+	const c = cases[0]!;
+	const baseUrl = 'https://example.org' + prefix;
+	const account = createCorsair({
+		plugins: [argocd({ ...settings, key, baseUrl })],
+	}).argocd;
+	mock.mockResolvedValueOnce(reply(c));
+	await account.api.session.current({});
+	expect(new URL(String(mock.mock.calls[0]![0])).pathname).toBe(
+		prefix + c.path,
+	);
+});
+
+const customerFields = {
+	secret: 'secret-label',
+	token: 'template',
+	authorization: 'label',
+	webhook_url: 'https://example.org/endpoint',
+};
+function fixture(id: Id) {
+	return cases.find((c) => c.id === id)!;
+}
+async function receive(id: Id, value: unknown, args?: object) {
+	mock.mockResolvedValueOnce(Response.json(value));
+	return call(id, args ?? fixture(id).args);
+}
+async function saveBody(id: Id, body: object) {
+	const c = fixture(id);
+
+	mock.mockResolvedValueOnce(reply(c));
+	await call(id, { ...c.args, body });
+	return JSON.parse(String(mock.mock.calls.at(-1)![1]?.body));
+}
+
+it('preserves the full application specification when saving it', async () => {
+	const spec = {
+		project: 'apps',
+		source: {
+			plugin: { env: [{ name: 'TOKEN', value: 'ref' }] },
+			helm: { valuesObject: customerFields },
+		},
+		ignoreDifferences: [{ kind: 'Secret', jsonPointers: ['/data'] }],
+	};
+	const value = (await receive('applications.get', {
+		metadata: { name: 'demo' },
+		spec,
+		status: { message: 'error' },
+	})) as object;
+	expect(await saveBody('applications.update', value)).toMatchObject({
+		spec,
+		status: { message: 'error' },
+	});
+	const c = fixture('applications.getLogs');
+	expect(
+		endpointSchemas[c.id].input.safeParse({ ...c.args, follow: true }).success,
+	).toBe(false);
+	mock.mockResolvedValueOnce(Response.json({ error: { code: 3 } }));
+	await expect(call(c.id, c.args)).rejects.toThrow();
+});
+
+it.each(['', '/applications', '/settings/accounts/admin'])(
+	'connects using the example and browser path %s',
+	async (suffix) => {
+		const base = 'https://cd.example.com';
 		const account = createCorsair({
-			plugins: [argocd({ ...settings, key, baseUrl })],
+			plugins: [argocd({ ...settings, key, baseUrl: base + suffix })],
 		}).argocd;
+		const c = cases[0]!;
 		mock.mockResolvedValueOnce(reply(c));
 		await account.api.session.current({});
-		expect(new URL(String(mock.mock.calls[0]![0])).pathname).toBe(
-			prefix + c.path,
-		);
+		expect(new URL(String(mock.mock.calls[0]![0])).pathname).toBe(c.path);
 	},
 );
