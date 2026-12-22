@@ -264,8 +264,9 @@ it('preserves customer text verbatim, including reset templates and codes', asyn
 
 it('R9 creates a hold with no payments and refuses an empty instant order', async () => {
 	const c = cases.find((x) => x.id === 'orders.create')!;
-	const data = { ...(c.args.body as { data: Record<string, unknown> }).data };
-	delete data.payments;
+	const { payments: _payments, ...data } = (
+		c.args.body as { data: Record<string, unknown> }
+	).data;
 	const schema = endpointSchemas[c.id].input;
 	expect(
 		schema.safeParse({ body: { data: { ...data, type: 'instant' } } }).success,

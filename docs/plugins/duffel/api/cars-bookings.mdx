@@ -1,0 +1,378 @@
+---
+title: "Duffel API: Cars Bookings"
+sidebarTitle: "Cars Bookings"
+description: "Duffel API reference for Cars Bookings: 5 `duffel.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Duffel API reference](/plugins/duffel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`carsBookings.cancel`
+
+Cancel a Booking.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.duffel.api.carsBookings.cancel({ id: 'boo_0000Cx4Af0b5l45AT50eqO' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total_currency?: string | null,
+  total_amount?: number | string | null,
+  status?: string | null,
+  metadata?: JsonValue | null,
+  live_mode?: boolean | null,
+  id: string,
+  conditions?: JsonValue | null,
+  base_amount?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`carsBookings.create`
+
+Create a Booking.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.duffel.api.carsBookings.create({
+	body: {
+		data: {
+			users: ['icu_0000B0nwceAOyWuOFJ23NJ'],
+			quote_id: 'qut_0000Bx4Af0b5l45AT50eqO',
+			payment: { three_d_secure_session_id: '3ds_0000A3t2sL46m5eDF45kWW', method: 'card' },
+			metadata: { custom_field: 'custom_value_123' },
+			inbound_flight_number: 'BA123',
+			driver: {
+				user_id: 'icu_0000B0nwceAOyWuOF3pz1M',
+				phone_number: '+442080160509',
+				given_name: 'Amelia',
+				family_name: 'Earheart',
+				email: 'amelia.earheart@duffel.com',
+				date_of_birth: '1990-01-01',
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    driver: {
+      date_of_birth: string,
+      email: string,
+      family_name: string,
+      given_name: string,
+      phone_number: string,
+      user_id?: string | number | null
+    },
+    inbound_flight_number?: string | null,
+    metadata?: Record<string, JsonValue> | null,
+    payment?: {
+      method: card,
+      three_d_secure_session_id: string | number
+    } | null,
+    quote_id: string | number,
+    supplier_loyalty_programme_account_number?: string | null,
+    users?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    total_currency?: string | null,
+    total_amount?: number | string | null,
+    status?: string | null,
+    metadata?: JsonValue | null,
+    live_mode?: boolean | null,
+    id: string,
+    conditions?: JsonValue | null,
+    base_amount?: number | string | null
+  },
+  meta?: {
+    after?: string | null,
+    before?: string | null,
+    limit?: number | string | null
+  } | null
+} | {
+  status: pending | confirmed,
+  data: {
+    message?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`carsBookings.get`
+
+Get a Booking.
+
+**Risk:** `read`
+
+```ts
+await corsair.duffel.api.carsBookings.get({ id: 'boo_0000Cx4Af0b5l45AT50eqO' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total_currency?: string | null,
+  total_amount?: number | string | null,
+  status?: string | null,
+  metadata?: JsonValue | null,
+  live_mode?: boolean | null,
+  id: string,
+  conditions?: JsonValue | null,
+  base_amount?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`carsBookings.list`
+
+List Bookings.
+
+**Risk:** `read`
+
+```ts
+await corsair.duffel.api.carsBookings.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `quote_id[]` | `string[]` | No | — |
+| `user_id` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total_currency?: string | null,
+  total_amount?: number | string | null,
+  status?: string | null,
+  metadata?: JsonValue | null,
+  live_mode?: boolean | null,
+  id: string,
+  conditions?: JsonValue | null,
+  base_amount?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`carsBookings.update`
+
+Update a Booking.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.duffel.api.carsBookings.update({
+	id: 'boo_0000Cx4Af0b5l45AT50eqO',
+	body: {
+		data: {
+			users: ['icu_0000B0nwceAOyWuOFJ23NJ'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    users: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total_currency?: string | null,
+  total_amount?: number | string | null,
+  status?: string | null,
+  metadata?: JsonValue | null,
+  live_mode?: boolean | null,
+  id: string,
+  conditions?: JsonValue | null,
+  base_amount?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,119 @@
+---
+title: "Duffel API: Search"
+sidebarTitle: "Search"
+description: "Duffel API reference for Search: 1 `duffel.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Duffel API reference](/plugins/duffel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## staysSearch
+
+`search.staysSearch`
+
+Find accommodation by location and travel dates. Use a result ID with searchResult.fetchAllRates to see available rooms and rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.duffel.api.search.staysSearch({
+	body: {
+		data: {
+			accommodation_type_includes: ['hotel', 'apartment'],
+			check_in_date: '2023-06-04',
+			check_out_date: '2023-06-07',
+			free_cancellation_only: false,
+			guests: [{ type: 'adult' }, { age: 7, type: 'child' }],
+			instant_payment: false,
+			location: {
+				geographic_coordinates: { latitude: 51.5071, longitude: -0.1416 },
+				radius: 5,
+			},
+			mobile: false,
+			negotiated_rate_ids: ['nre_0000ATOwpuYnZohiSmlmym'],
+			rooms: 1,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    accommodation?: {
+      fetch_rates?: boolean,
+      ids: string[]
+    } | null,
+    accommodation_type_excludes?: (aparthotel | apartment | cabin | campsite | capsule_hotel | farm_stay | glamping | guest_house | holiday_park | hostel | hotel | houseboat | lodge | love_hotel | motel | resort | ryokan | vacation_home | villa)[],
+    accommodation_type_includes?: (aparthotel | apartment | cabin | campsite | capsule_hotel | farm_stay | glamping | guest_house | holiday_park | hostel | hotel | houseboat | lodge | love_hotel | motel | resort | ryokan | vacation_home | villa)[],
+    check_in_date: string,
+    check_out_date: string,
+    eligible_deal_types?: (government | military)[] | null,
+    free_cancellation_only?: boolean,
+    guests: {
+      age?: number | null,
+      type?: child | adult
+    }[],
+    instant_payment?: boolean,
+    location?: {
+      geographic_coordinates: {
+        latitude: number,
+        longitude: number
+      },
+      radius?: number
+    } | null,
+    mobile?: boolean,
+    negotiated_rate_ids?: (string | number)[],
+    rooms: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

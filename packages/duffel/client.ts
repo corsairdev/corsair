@@ -182,8 +182,7 @@ export async function send(
 		if (id === 'webhooks.create') return value;
 		if (id.startsWith('airlineCredits.')) {
 			const omitCode = (row: Record<string, unknown>) => {
-				const copy = { ...row };
-				delete copy.code;
+				const { code: _code, ...copy } = row;
 				return copy;
 			};
 			if (value?.data)

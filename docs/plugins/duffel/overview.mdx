@@ -6,11 +6,11 @@ description: "Look up airlines and airports, search Duffel flight offers, book s
 
 Use **Duffel** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Create a test token in the Duffel dashboard and set key to that token. Keep test and live accounts separate. Connect lists airlines. Use the meta.after cursor for subsequent pages. Search and book only for your own authorized business. Duffel prohibits metasearch and redirection to third-party search results. Search-to-order limits may apply. Confirm the final fare and passenger details before booking. Verify the order in Duffel before retrying any interrupted operation. Configure a webhook in Duffel. Store its secret as webhook_signature, unique to the account. The receiver verifies the raw body and timestamp with HMAC-SHA256 and a five-minute window. Handlers receive the event type, event ID and object ID when present. Deduplicate retries. See the [API reference](https://duffel.com/docs/api/overview).
+Create a test token in the Duffel dashboard and set key to that token. Keep test and live accounts separate. Connect lists airlines. Use the meta.after cursor for subsequent pages. Search and book only for your own authorized business. Duffel prohibits metasearch and redirection to third-party search results. Search-to-order limits may apply. Confirm the final fare and passenger details before booking. Verify the order in Duffel before retrying any interrupted operation. Use search.staysSearch, searchResult.fetchAllRates and quotes.create before bookings.create. Run bookings alone. Hub may stop a script at 25 seconds while the airline is still processing. Check the outcome before retrying. Never resubmit a confirmed or pending booking. Use your own Duffel token for your own business. Configure a webhook in Duffel. Store its secret as webhook_signature, unique to the account. The receiver verifies the raw body and timestamp with HMAC-SHA256 and a five-minute window. Handlers receive the event type, event ID and object ID when present. Deduplicate retries. Deduplicate by idempotencyKey when present. See the [API reference](https://duffel.com/docs/api/overview).
 
 **What you get:**
 
-- 55 typed API operations
+- 100 typed API operations
 - 21 incoming webhook event types
 
 ## Setup
@@ -109,11 +109,26 @@ await tenant.duffel.api.airlines.list({ limit: 1 });
 ```
 
 
-**`airlineInitiatedChanges.accept`**
+**`airlineCredits.create`**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.duffel.api.airlineInitiatedChanges.accept({ id: 'xxx_00009hthhsUZ8W4LxQgkjo' });
+await tenant.duffel.api.airlineCredits.create({
+	body: {
+		data: {
+			user_id: 'icu_00009hj8USM7Ncg31cBCLL',
+			type: 'eticket',
+			issued_on: '2020-04-11',
+			given_name: 'John',
+			family_name: 'Smith',
+			expires_at: '2024-04-11T15:48:11.642Z',
+			code: '1234567890123',
+			amount_currency: 'GBP',
+			amount: '90.80',
+			airline_iata_code: 'AA',
+		},
+	},
+});
 ```
 
 
