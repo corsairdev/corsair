@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { Method } from '../client';
 import { requestTumblr } from '../client';
 import type { TumblrContext } from '../index';
+import { postForm } from './uploads';
 
 const empty = z.strictObject({ ok: z.literal(true), status: z.number() });
 const fallback = empty.extend({ body: z.unknown() });
@@ -13,7 +14,12 @@ type Options = {
 	body?: readonly string[];
 	check?: (data: Record<string, unknown>) => string | undefined;
 	oauth?: boolean;
-	postType?: boolean;
+	/** An optional field that ends the path: a post type, an avatar size. */
+	suffix?: string;
+	/** The answer is a redirect whose body names the target. */
+	redirects?: boolean;
+	/** The body's content can carry files. */
+	uploads?: boolean;
 };
 
 export function define<S extends z.ZodRawShape, O extends z.ZodType>(
@@ -50,10 +56,8 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 		const routePath = route.replace(/\{([\w-]+)\}/g, (_, field: string) =>
 			encodeURIComponent(String(values[field])),
 		);
-		const path =
-			options.postType && values.type
-				? `${routePath}/${values.type}`
-				: routePath;
+		const suffix = options.suffix && values[options.suffix];
+		const path = suffix ? `${routePath}/${suffix}` : routePath;
 		const query = new URLSearchParams();
 		for (const field of options.query ?? []) {
 			const value = values[field];
@@ -78,7 +82,13 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 					.filter((field) => values[field] !== undefined)
 					.map((field) => [field, values[field]]),
 			);
-		const res = await requestTumblr(method, path, query, ctx.key, body, values);
+		const upload = options.uploads && body ? await postForm(body) : undefined;
+		const res = await requestTumblr(method, path, query, ctx.key, {
+			body: upload?.form ?? body,
+			// Error messages are searched for what was sent, never for file bytes.
+			sent: upload ? { ...values, content: upload.json.content } : values,
+			redirects: options.redirects,
+		});
 		if (res.data === undefined) return { ok: true, status: res.status };
 		const out = output.safeParse(res.data);
 		if (out.success) return out.data;

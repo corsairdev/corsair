@@ -11,6 +11,7 @@ connect:
     args: { blog-identifier: staff.tumblr.com }
 overviewNote: |
   Use a registered Tumblr Consumer Key for public reads. For private reads, publishing, social actions and community operations, connect a Tumblr account: set `authType` to `managed` to sign in through Corsair Hub, or to `oauth_2` to use your own Tumblr application. Managed sign-in requests the basic, write and offline_access scopes. Your own application requests the same three unless you pass `scopes`; leave out offline_access and Tumblr returns no refresh token. Access tokens last 42 minutes, and the SDK renews them with the refresh token.
+  To add an image or video, put a `file` on the block’s media: `{ type: 'video', media: { file } }`. A file is a public URL, `{ base64, filename, contentType }`, or a Blob, up to 100 MB. Images can also be a link, `{ url }`, which Tumblr copies. Tumblr refuses audio files and videos given as a link, and doesn’t allow an uploaded video in a reblog. On an edit it also refuses some PNG files that a new post accepts (error 8005). Give that image as a link instead.
   Send post IDs as decimal strings when they exceed JavaScript’s safe integer range. Tumblr includes id_string on post records. Use that string as the ID when reusing a post.
   Use offset or timestamps to page through available lists. Tumblr’s _links object supplies the next request where supported. New posts default to published. For private editing, set state to draft.
 examples:
@@ -25,6 +26,8 @@ examples:
 apiExamples:
   blogs.get:
     args: {"blog-identifier": "staff.tumblr.com"}
+  blogs.getAvatar:
+    args: {"blog-identifier": "staff.tumblr.com", "size": 128}
   blogs.listLikes:
     args: {"blog-identifier": "staff.tumblr.com"}
   blogs.listFollowing:
@@ -117,3 +120,23 @@ apiExamples:
     args: {"community-handle": "tumblr-staff"}
   communities.unmute:
     args: {"community-handle": "tumblr-staff"}
+  communities.update:
+    args: {"community-handle": "tumblr-staff", "title": "Tumblr Staff", "tags": ["tumblr", "news"], "privacy": 0}
+  communities.removeMember:
+    args: {"community-handle": "tumblr-staff", "blog-identifier": "staff.tumblr.com", "reason": "off_topic"}
+  communities.setMemberRole:
+    args: {"community-handle": "tumblr-staff", "blog-identifier": "staff.tumblr.com", "role": "moderator"}
+  communities.createInvitation:
+    args: {"community-handle": "tumblr-staff", "recipient_blog": "staff.tumblr.com", "message": "Come join us"}
+  communities.listInvitations:
+    args: {"community-handle": "tumblr-staff", "before": 1234567890}
+  communities.getInvitation:
+    args: {"community-handle": "tumblr-staff", "blog-identifier": "staff.tumblr.com"}
+  communities.cancelInvitation:
+    args: {"community-handle": "tumblr-staff", "blog-identifier": "staff.tumblr.com", "do_not_invite": true}
+  communities.regenerateInviteLink:
+    args: {"community-handle": "tumblr-staff"}
+  communities.addReaction:
+    args: {"community-handle": "tumblr-staff", "post-id": "1234567891234567", "slug": ":thumbs_up:"}
+  communities.removeReaction:
+    args: {"community-handle": "tumblr-staff", "post-id": "1234567891234567", "reaction-id": "👍"}

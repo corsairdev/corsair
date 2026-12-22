@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import { endpointSchemas } from './catalog';
 export const EndpointInputSchemas = {
 	'blogs.get': endpointSchemas['blogs.get'].input,
+	'blogs.getAvatar': endpointSchemas['blogs.getAvatar'].input,
 	'blogs.listLikes': endpointSchemas['blogs.listLikes'].input,
 	'blogs.listFollowing': endpointSchemas['blogs.listFollowing'].input,
 	'blogs.listFollowers': endpointSchemas['blogs.listFollowers'].input,
@@ -48,9 +49,27 @@ export const EndpointInputSchemas = {
 	'communities.join': endpointSchemas['communities.join'].input,
 	'communities.mute': endpointSchemas['communities.mute'].input,
 	'communities.unmute': endpointSchemas['communities.unmute'].input,
+	'communities.update': endpointSchemas['communities.update'].input,
+	'communities.removeMember': endpointSchemas['communities.removeMember'].input,
+	'communities.setMemberRole':
+		endpointSchemas['communities.setMemberRole'].input,
+	'communities.createInvitation':
+		endpointSchemas['communities.createInvitation'].input,
+	'communities.listInvitations':
+		endpointSchemas['communities.listInvitations'].input,
+	'communities.getInvitation':
+		endpointSchemas['communities.getInvitation'].input,
+	'communities.cancelInvitation':
+		endpointSchemas['communities.cancelInvitation'].input,
+	'communities.regenerateInviteLink':
+		endpointSchemas['communities.regenerateInviteLink'].input,
+	'communities.addReaction': endpointSchemas['communities.addReaction'].input,
+	'communities.removeReaction':
+		endpointSchemas['communities.removeReaction'].input,
 };
 export const EndpointOutputSchemas = {
 	'blogs.get': endpointSchemas['blogs.get'].output,
+	'blogs.getAvatar': endpointSchemas['blogs.getAvatar'].output,
 	'blogs.listLikes': endpointSchemas['blogs.listLikes'].output,
 	'blogs.listFollowing': endpointSchemas['blogs.listFollowing'].output,
 	'blogs.listFollowers': endpointSchemas['blogs.listFollowers'].output,
@@ -98,6 +117,24 @@ export const EndpointOutputSchemas = {
 	'communities.join': endpointSchemas['communities.join'].output,
 	'communities.mute': endpointSchemas['communities.mute'].output,
 	'communities.unmute': endpointSchemas['communities.unmute'].output,
+	'communities.update': endpointSchemas['communities.update'].output,
+	'communities.removeMember':
+		endpointSchemas['communities.removeMember'].output,
+	'communities.setMemberRole':
+		endpointSchemas['communities.setMemberRole'].output,
+	'communities.createInvitation':
+		endpointSchemas['communities.createInvitation'].output,
+	'communities.listInvitations':
+		endpointSchemas['communities.listInvitations'].output,
+	'communities.getInvitation':
+		endpointSchemas['communities.getInvitation'].output,
+	'communities.cancelInvitation':
+		endpointSchemas['communities.cancelInvitation'].output,
+	'communities.regenerateInviteLink':
+		endpointSchemas['communities.regenerateInviteLink'].output,
+	'communities.addReaction': endpointSchemas['communities.addReaction'].output,
+	'communities.removeReaction':
+		endpointSchemas['communities.removeReaction'].output,
 };
 export type TumblrOperationId = keyof typeof EndpointInputSchemas;
 export type TumblrEndpointInputs = {
