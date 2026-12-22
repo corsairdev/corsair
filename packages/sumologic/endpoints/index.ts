@@ -20,14 +20,18 @@ function operation<K extends Id>(
 		const input = inputs[id].safeParse(args);
 		if (!input.success) {
 			const issue = input.error.issues[0];
+			if (issue?.code === 'custom' && issue.message.startsWith('Use '))
+				throw new Error(issue.message);
 			const path =
 				issue?.path
-					.map((part) =>
+					.map((part, index) =>
 						typeof part === 'number'
 							? String(part)
-							: /^[a-zA-Z0-9_.-]{1,80}$/.test(String(part))
-								? String(part)
-								: 'field',
+							: index > 0
+								? 'field'
+								: /^[a-zA-Z0-9_.-]{1,80}$/.test(String(part))
+									? String(part)
+									: 'field',
 					)
 					.join('.') || 'request';
 			throw new Error('Invalid ' + id + ' input at ' + path);
@@ -103,6 +107,7 @@ export const endpoints = {
 		update: operation('scheduledViews.update'),
 		pauseScheduledView: operation('scheduledViews.pauseScheduledView'),
 		start: operation('scheduledViews.start'),
+		disableScheduledView: operation('scheduledViews.disableScheduledView'),
 	},
 	lookupTables: {
 		get: operation('lookupTables.get'),
@@ -196,6 +201,7 @@ export const endpoints = {
 		create: operation('fields.create'),
 		delete: operation('fields.delete'),
 		enable: operation('fields.enable'),
+		disableField: operation('fields.disableField'),
 	},
 	ingestBudgets: {
 		list: operation('ingestBudgets.list'),
@@ -214,6 +220,7 @@ export const endpoints = {
 		requestChangeEmail: operation('users.requestChangeEmail'),
 		unlockUser: operation('users.unlockUser'),
 		resendWelcomeEmail: operation('users.resendWelcomeEmail'),
+		disableMfa: operation('users.disableMfa'),
 	},
 	roles: {
 		list: operation('roles.list'),
@@ -254,6 +261,13 @@ export const endpoints = {
 		),
 		setDataDeletionPolicy: operation('policies.setDataDeletionPolicy'),
 		setTimestampFormatPolicy: operation('policies.setTimestampFormatPolicy'),
+		getAccessKeysLifetimePolicy: operation(
+			'policies.getAccessKeysLifetimePolicy',
+		),
+		setAccessKeysLifetimePolicy: operation(
+			'policies.setAccessKeysLifetimePolicy',
+		),
+		setOAuthCimdPolicy: operation('policies.setOAuthCimdPolicy'),
 	},
 	healthEvents: {
 		listAllHealthEvents: operation('healthEvents.listAllHealthEvents'),
@@ -316,6 +330,7 @@ export const endpoints = {
 		importItem: operation('monitors.importItem'),
 		setPermissions: operation('monitors.setPermissions'),
 		revokePermissions: operation('monitors.revokePermissions'),
+		disableMonitorByIds: operation('monitors.disableMonitorByIds'),
 	},
 	slos: {
 		getUsageInfo: operation('slos.getUsageInfo'),
@@ -482,6 +497,7 @@ export const endpoints = {
 		discardDraftPipeline: operation('pipelines.discardDraftPipeline'),
 		updateMetadata: operation('pipelines.updateMetadata'),
 		sampleTestDataPipeline: operation('pipelines.sampleTestDataPipeline'),
+		disableDataPipeline: operation('pipelines.disableDataPipeline'),
 	},
 	multiAccountManagement: {
 		getContentSyncJobDetails: operation(
@@ -512,6 +528,19 @@ export const endpoints = {
 		getLibraryRoot: operation('mutingSchedules.getLibraryRoot'),
 		read: operation('mutingSchedules.read'),
 		update: operation('mutingSchedules.update'),
+		mutingSchedulesDeleteById: operation(
+			'mutingSchedules.mutingSchedulesDeleteById',
+		),
+		getMutingSchedulesFullPath: operation(
+			'mutingSchedules.getMutingSchedulesFullPath',
+		),
+		mutingSchedulesCopy: operation('mutingSchedules.mutingSchedulesCopy'),
+		mutingSchedulesExportItem: operation(
+			'mutingSchedules.mutingSchedulesExportItem',
+		),
+		mutingSchedulesImportItem: operation(
+			'mutingSchedules.mutingSchedulesImportItem',
+		),
 	},
 	dataDeletionRules: {
 		listDeletionRules: operation('dataDeletionRules.listDeletionRules'),
@@ -550,6 +579,7 @@ export const endpoints = {
 		),
 		enableAllowlisting: operation('serviceAllowlist.enableAllowlisting'),
 		getAllowlistingStatus: operation('serviceAllowlist.getAllowlistingStatus'),
+		disableAllowlisting: operation('serviceAllowlist.disableAllowlisting'),
 	},
 	dataarchiving: {
 		getDataArchivingDestinations: operation(
@@ -640,4 +670,21 @@ export const endpoints = {
 		list: operation('featureSettings.list'),
 		update: operation('featureSettings.update'),
 	},
+	saml: {
+		getIdentityProviders: operation('saml.getIdentityProviders'),
+		createIdentityProvider: operation('saml.createIdentityProvider'),
+		updateIdentityProvider: operation('saml.updateIdentityProvider'),
+		deleteIdentityProvider: operation('saml.deleteIdentityProvider'),
+		getAllowlistedUsers: operation('saml.getAllowlistedUsers'),
+		createAllowlistedUser: operation('saml.createAllowlistedUser'),
+		deleteAllowlistedUser: operation('saml.deleteAllowlistedUser'),
+		enableSamlLockdown: operation('saml.enableSamlLockdown'),
+		disableSamlLockdown: operation('saml.disableSamlLockdown'),
+		getSamlMetadata: operation('saml.getSamlMetadata'),
+	},
+	passwordPolicy: {
+		getPasswordPolicy: operation('passwordPolicy.getPasswordPolicy'),
+		setPasswordPolicy: operation('passwordPolicy.setPasswordPolicy'),
+	},
+	oauth: { listOAuthScopes: operation('oauth.listOAuthScopes') },
 };

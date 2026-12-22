@@ -4,7 +4,7 @@ Manage Sumo Logic monitors, dashboards, content, scheduled views, roles, users a
 
 Install with `pnpm add corsair @corsair-dev/sumologic zod`.
 
-In Preferences, My Access Keys, create an access ID and key. Enter your deployment code or paste your Sumo Logic service URL. For OAuth, register an authorization code client for the same deployment.
+In Preferences, My Access Keys, create an access ID and key. Enter your deployment code or paste your Sumo Logic service URL. For OAuth, register an authorization code client for the same deployment. On Hub use an access ID and key for deployments outside the configured OAuth region. OAuth defaults to US1.
 
 ```ts
 import { createCorsair } from 'corsair/core';
@@ -20,7 +20,7 @@ const app = createCorsair({
 const result = await app.sumologic.api.account.status({});
 ```
 
-The account status check reads your plan. Select the scopes you want to grant when registering the client. For paginated collections such as scheduledViews.list, pass the response’s next string as token on the following request. The plugin never follows next-page URLs. For OAuth, set the region option when constructing the plugin. It defaults to US1 for OAuth.  Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action. The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise.
+The account status check reads your plan. Select the scopes you want to grant when registering the client. For paginated collections such as scheduledViews.list, pass the response’s next string as token on the following request. The plugin never follows next-page URLs. For OAuth, set the region option when constructing the plugin. It defaults to US1 for OAuth.  Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action. The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise. An update must supply actual connection headers. The read only shows their names.
 
 [API reference](https://help.sumologic.com/docs/api/about-apis/getting-started/)
 
@@ -124,13 +124,13 @@ The account status check reads your plan. Select the scopes you want to grant wh
 | `apps.asyncInstallApp` | destructive | Schedule an asynchronous job to install the app with the given UUID and version from the App Catalog. |
 | `apps.asyncUninstallApp` | destructive | Schedule an asynchronous job to uninstall app with the given UUID. |
 | `apps.asyncUpgradeApp` | destructive | Schedule an asynchronous job to upgrade the app with the given UUID and version from the App Catalog. |
-| `apps.subscribeToAppNotification` | destructive | Subscribe to an app upgrade notification. |
+| `apps.subscribeToAppNotification` | write | Subscribe to an app upgrade notification. |
 | `apps.unsubscribeFromAppNotification` | destructive | Unsubscribe from an app. |
 | `connections.list` | read | Get a list of all connections in the organization. |
 | `connections.create` | destructive | Create a new connection in the organization. |
 | `connections.getIncidentTemplates` | read | Get incident templates for CloudSOAR connections. |
 | `connections.get` | read | Get a connection with the given identifier. |
-| `connections.update` | destructive | Update an existing connection. |
+| `connections.update` | destructive | Replace a connection. Re-enter all header values, since reads mask them as ***. |
 | `connections.delete` | destructive | Delete a connection with the given identifier. |
 | `scheduledViews.create` | destructive | Creates a new scheduled view in the organization. |
 | `scheduledViews.update` | destructive | Update an existing scheduled view. |
@@ -147,7 +147,7 @@ The account status check reads your plan. Select the scopes you want to grant wh
 | `partitions.decommissionPartition` | destructive | Decommission a partition with the given identifier from the organization. |
 | `partitions.cancelRetentionUpdate` | destructive | Cancel a retention update for a partition. |
 | `logSearches.createLogSearch` | write | Save the log search in the content library. Use logSearches.createScheduled for schedule. |
-| `logSearches.updateLogSearch` | destructive | Update the saved log search with the specified identifier. Use logSearches.updateScheduled for schedule. |
+| `logSearches.updateLogSearch` | write | Update the saved log search with the specified identifier. Use logSearches.updateScheduled for schedule. |
 | `logSearches.deleteLogSearch` | destructive | Delete the saved log search from the content library. |
 | `fields.create` | write | Adding a field will define it in the Fields schema allowing it to be assigned as metadata to your logs. |
 | `fields.delete` | destructive | Deleting a field does not delete historical data assigned with that field. |
@@ -167,40 +167,40 @@ The account status check reads your plan. Select the scopes you want to grant wh
 | `roles.delete` | destructive | Delete a role with the given identifier from the organization. |
 | `roles.assignToUser` | destructive | Assign a role to a user in the organization. |
 | `roles.removeFromUser` | destructive | Remove a role from a user in the organization. |
-| `content.createFolder` | write | Creates a new folder under the given parent folder. |
-| `content.getFolder` | read | Get a folder with the given identifier. |
-| `content.updateFolder` | write | Update an existing folder with the given identifier. |
+| `content.createFolder` | write | Creates a new folder under the given parent folder. Set isAdminMode to use administrator access. |
+| `content.getFolder` | read | Get a folder with the given identifier. Set isAdminMode to use administrator access. |
+| `content.updateFolder` | write | Update an existing folder with the given identifier. Set isAdminMode to use administrator access. |
 | `content.getPersonalFolder` | read | Get the personal folder of the current user. |
-| `content.getGlobalFolderAsync` | read | Schedule an asynchronous job to get Global View. |
+| `content.getGlobalFolderAsync` | read | Schedule an asynchronous job to get Global View. Set isAdminMode to use administrator access. |
 | `content.getGlobalFolderAsyncStatus` | read | Get the status of an asynchronous Global View job for the given job identifier. |
 | `content.getGlobalFolderAsyncResult` | read | Get result of a Global View job for the given job identifier. |
-| `content.getAdminRecommendedFolderAsync` | read | Schedule an asynchronous job to get the top-level Admin Recommended content items. |
+| `content.getAdminRecommendedFolderAsync` | read | Schedule an asynchronous job to get the top-level Admin Recommended content items. Set isAdminMode to use administrator access. |
 | `content.getAdminRecommendedFolderAsyncStatus` | read | Get the status of an asynchronous Admin Recommended folder job for the given job identifier. |
 | `content.getAdminRecommendedFolderAsyncResult` | read | Get result of an Admin Recommended job for the given job identifier. |
-| `content.getInstalledAppsFolderAsync` | read | Schedule an asynchronous job to get the top-level Installed Apps content items. |
+| `content.getInstalledAppsFolderAsync` | read | Schedule an asynchronous job to get the top-level Installed Apps content items. Set isAdminMode to use administrator access. |
 | `content.getInstalledAppsFolderAsyncStatus` | read | Get the status of an asynchronous Installed Apps folder job for the given job identifier. |
 | `content.getInstalledAppsFolderAsyncResult` | read | Get result of an Installed Apps job for the given job identifier. |
-| `content.getPermissions` | read | Returns content permissions of a content item with the given identifier. |
-| `content.addPermissions` | destructive | Add permissions to a content item with the given identifier. |
-| `content.removePermissions` | destructive | Remove permissions from a content item with the given identifier. |
+| `content.getPermissions` | read | Returns content permissions of a content item with the given identifier. Set isAdminMode to use administrator access. |
+| `content.addPermissions` | destructive | Add permissions to a content item with the given identifier. Set isAdminMode to use administrator access. |
+| `content.removePermissions` | destructive | Remove permissions from a content item with the given identifier. Set isAdminMode to use administrator access. |
 | `content.getItemByPath` | read | Get a content item corresponding to the given path. |
 | `content.getPath` | read | Get full path of a content item with the given identifier. |
-| `content.beginAsyncExport` | destructive | Schedule an _asynchronous_ export of content with the given identifier. |
-| `content.getAsyncExportStatus` | read | Get the status of an asynchronous content export request for the given job identifier. |
-| `content.getAsyncExportResult` | read | Get results from content export job for the given job identifier. |
-| `content.beginAsyncImport` | destructive | Schedule an asynchronous import of content inside an existing folder with the given identifier. |
-| `content.getAsyncImportStatus` | read | Get the status of a content import job for the given job identifier. |
-| `content.getAsyncImportResult` | read | Get the complete summary of content import job for the given job identifier. |
-| `content.beginAsyncDelete` | destructive | Start an asynchronous content deletion job with the given identifier. |
-| `content.getAsyncDeleteStatus` | read | Get the status of an asynchronous content deletion job request for the given job identifier. |
-| `content.beginAsyncCopy` | destructive | Start an asynchronous content copy job with the given identifier to the destination folder. |
-| `content.asyncCopyStatus` | read | Get the status of the copy request with the given job identifier. |
-| `content.moveItem` | write | Moves an item from its current location to another folder. |
+| `content.beginAsyncExport` | read | Schedule an _asynchronous_ export of content with the given identifier. Set isAdminMode to use administrator access. |
+| `content.getAsyncExportStatus` | read | Get the status of an asynchronous content export request for the given job identifier. Set isAdminMode to use administrator access. |
+| `content.getAsyncExportResult` | read | Get results from content export job for the given job identifier. Set isAdminMode to use administrator access. |
+| `content.beginAsyncImport` | destructive | Schedule an asynchronous import of content inside an existing folder with the given identifier. Set isAdminMode to use administrator access. |
+| `content.getAsyncImportStatus` | read | Get the status of a content import job for the given job identifier. Set isAdminMode to use administrator access. |
+| `content.getAsyncImportResult` | read | Get the complete summary of content import job for the given job identifier. Set isAdminMode to use administrator access. |
+| `content.beginAsyncDelete` | destructive | Start an asynchronous content deletion job with the given identifier. Set isAdminMode to use administrator access. |
+| `content.getAsyncDeleteStatus` | read | Get the status of an asynchronous content deletion job request for the given job identifier. Set isAdminMode to use administrator access. |
+| `content.beginAsyncCopy` | destructive | Start an asynchronous content copy job with the given identifier to the destination folder. Set isAdminMode to use administrator access. |
+| `content.asyncCopyStatus` | read | Get the status of the copy request with the given job identifier. Set isAdminMode to use administrator access. |
+| `content.moveItem` | write | Moves an item from its current location to another folder. Set isAdminMode to use administrator access. |
 | `account.updateSubdomain` | destructive | Update a subdomain. |
 | `account.createSubdomain` | destructive | Create a subdomain. |
 | `account.deleteSubdomain` | destructive | Delete the configured subdomain. |
 | `account.recoverSubdomains` | destructive | Send an email with the subdomain information for a user with the given email address. |
-| `account.exportUsageReport` | destructive | Export credits usage details as CSV. |
+| `account.exportUsageReport` | read | Export credits usage details as CSV. |
 | `account.updateGranularUsageConfig` | destructive | Update the custom tags for GUV attribution. |
 | `account.provisionGranularUsageDashboard` | destructive | Rebuilds the dashboard with the specified filter values baked into queries. |
 | `policies.getAuditPolicy` | read | Get the Audit policy. |
@@ -221,7 +221,7 @@ The account status check reads your plan. Select the scopes you want to grant wh
 | `dashboards.create` | write | Creates a new dashboard. Use dashboards.createWithRefresh for refreshInterval. |
 | `dashboards.update` | destructive | Update a dashboard by the given identifier. Use dashboards.updateWithRefresh for refreshInterval. |
 | `dashboards.delete` | destructive | Delete a dashboard by the given identifier. |
-| `dashboards.generateDashboardReport` | destructive | Schedule an asynchronous job to generate a report from a template. |
+| `dashboards.generateDashboardReport` | read | Schedule an asynchronous job to generate a report from a template. |
 | `dashboards.getAsyncReportGenerationResult` | read | Get the result of an asynchronous report generation request for the given job identifier. Returns a file. |
 | `dashboards.migrateReport` | destructive | Schedule an asynchronous job to migrate a list of legacy Dashboards to Dashboard(New). |
 | `dashboards.previewMigrateReport` | read | Preview of Migrating Legacy Dashboards to Dashboards(New). |
@@ -231,7 +231,7 @@ The account status check reads your plan. Select the scopes you want to grant wh
 | `metricsSearches.list` | read | List all metrics search pages under the Personal folder created by the user or under folders viewable by user. |
 | `metricsSearches.create` | write | Creates a new metrics search page. |
 | `metricsSearches.get` | read | Get a metrics search page by the given identifier. |
-| `metricsSearches.update` | destructive | Update a metrics search page by the given identifier. |
+| `metricsSearches.update` | write | Update a metrics search page by the given identifier. |
 | `metricsSearches.delete` | destructive | Delete metrics search page by the given identifier. |
 | `slos.sli` | read | Bulk fetch SLI values, error budget remaining and SLI computation status for the current compliance period. |
 | `parsers.search` | read | Search for a folder or parser in the cloud SIEM parsers library structure. |
@@ -241,8 +241,8 @@ The account status check reads your plan. Select the scopes you want to grant wh
 | `tracing.getTraceQueryFields` | read | Get a list of available fields which can be used in trace search queries. |
 | `tracing.createSpanQuery` | read | Execute a span analytics query and get the id to fetch its status and results. |
 | `tracing.cancelSpanQuery` | destructive | Cancel a currently processed span search query with the given id. |
-| `tracing.pauseSpanQuery` | destructive | Pause a currently processed span search query with the given id. |
-| `tracing.resumeSpanQuery` | destructive | Resume a previously paused span search query with the given id. |
+| `tracing.pauseSpanQuery` | write | Pause a currently processed span search query with the given id. |
+| `tracing.resumeSpanQuery` | write | Resume a previously paused span search query with the given id. |
 | `tracing.getSpanQueryFields` | read | Get a list of available fields which can be used in span analytics queries. |
 | `pipelines.listDataPipelineMetrics` | read | Returns summary and per-pipeline volume metrics for your organization, including disabled and unpublished pipelines, in execution order. |
 | `multiAccountManagement.getContentSyncJobDetails` | read | Get Content Sync Job Id of last triggered job. |
@@ -256,7 +256,7 @@ The account status check reads your plan. Select the scopes you want to grant wh
 | `search.getJobSchemaFields` | read | Parse a search query and return the fields it produces, without running the search. |
 | `search.getJobStatus` | read | Use the search job identifier to obtain the current status of a search job. |
 | `search.deleteJob` | destructive | Use the search job identifier to delete the search job. |
-| `search.putJobInBackground` | destructive | Use the search job identifier to put the search job in the background (pin it), optionally naming it. |
+| `search.putJobInBackground` | write | Use the search job identifier to put the search job in the background (pin it), optionally naming it. |
 | `search.renameJob` | write | Use the search job identifier to rename the search job. |
 | `search.getJobPaginatedMessages` | read | Use the search job identifier to obtain the paginated messages from an offset. |
 | `search.getJobPaginatedRecords` | read | Use the search job identifier to obtain the aggregated records from an offset. |
@@ -420,3 +420,30 @@ The account status check reads your plan. Select the scopes you want to grant wh
 | `logSearches.updateScheduled` | destructive | Update the saved log search with the specified identifier. Can change schedule. |
 | `dashboards.createWithRefresh` | destructive | Creates a new dashboard. Can change refreshInterval. |
 | `dashboards.updateWithRefresh` | destructive | Update a dashboard by the given identifier. Can change refreshInterval. |
+| `scheduledViews.disableScheduledView` | destructive | Disable a scheduled view. |
+| `fields.disableField` | destructive | Disable a custom field. |
+| `users.disableMfa` | destructive | Disable MFA for user. |
+| `saml.getIdentityProviders` | read | Get a list of SAML configurations. |
+| `saml.createIdentityProvider` | destructive | Create a new SAML configuration. |
+| `saml.updateIdentityProvider` | destructive | Update a SAML configuration. |
+| `saml.deleteIdentityProvider` | destructive | Delete a SAML configuration. |
+| `saml.getAllowlistedUsers` | read | Get list of allowlisted users. |
+| `saml.createAllowlistedUser` | destructive | Allowlist a user. |
+| `saml.deleteAllowlistedUser` | destructive | Remove an allowlisted user. |
+| `saml.enableSamlLockdown` | destructive | Require SAML for sign-in. |
+| `saml.disableSamlLockdown` | destructive | Disable SAML lockdown. |
+| `saml.getSamlMetadata` | read | Get SAML configuration metadata XML. |
+| `serviceAllowlist.disableAllowlisting` | destructive | Disable service allowlisting. |
+| `policies.getAccessKeysLifetimePolicy` | read | Get access key lifetime policy. |
+| `policies.setAccessKeysLifetimePolicy` | destructive | Set access keys lifetime policy. |
+| `policies.setOAuthCimdPolicy` | destructive | Set OAuth policy for Client ID Metadata Documents (CIMD) authentication. |
+| `monitors.disableMonitorByIds` | destructive | Disable monitors. |
+| `passwordPolicy.getPasswordPolicy` | read | Get the current password policy. |
+| `passwordPolicy.setPasswordPolicy` | destructive | Update password policy. |
+| `oauth.listOAuthScopes` | read | Get all scopes. |
+| `pipelines.disableDataPipeline` | destructive | Disable a data pipeline. |
+| `mutingSchedules.mutingSchedulesDeleteById` | destructive | Delete a mutingschedule or folder. |
+| `mutingSchedules.getMutingSchedulesFullPath` | read | Get the path of a mutingschedule or folder. |
+| `mutingSchedules.mutingSchedulesCopy` | destructive | Copy a mutingschedule or folder. |
+| `mutingSchedules.mutingSchedulesExportItem` | read | Export a mutingschedule or folder. |
+| `mutingSchedules.mutingSchedulesImportItem` | destructive | Import a mutingschedule or folder. |

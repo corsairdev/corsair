@@ -2766,6 +2766,136 @@ const requestMutingSchedulesLibraryBaseUpdate = z.looseObject({
 	type: z.string(),
 });
 
+const requestDisableMfaRequest = z.looseObject({
+	email: z.string(),
+	password: z.string(),
+});
+
+const requestSamlIdentityProviderRequest = z.looseObject({
+	spInitiatedLoginPath: z.string().optional(),
+	configurationName: z.string(),
+	issuer: z.string(),
+	spInitiatedLoginEnabled: z.boolean().optional(),
+	authnRequestUrl: z.string().optional(),
+	x509cert1: z.string(),
+	x509cert2: z.string().optional(),
+	x509cert3: z.string().optional(),
+	onDemandProvisioningEnabled: jsonObject.optional(),
+	rolesAttribute: z.string().optional(),
+	logoutEnabled: z.boolean().optional(),
+	logoutUrl: z.string().optional(),
+	emailAttribute: z.string().optional(),
+	debugMode: z.boolean().optional(),
+	signAuthnRequest: z.boolean().optional(),
+	disableRequestedAuthnContext: z.boolean().optional(),
+	isRedirectBinding: z.boolean().optional(),
+});
+
+const responseSamlIdentityProvider = z.looseObject({
+	spInitiatedLoginPath: z.string().nullish(),
+	configurationName: z.string().nullish(),
+	issuer: z.string().nullish(),
+	spInitiatedLoginEnabled: z.boolean().nullish(),
+	authnRequestUrl: z.string().nullish(),
+	x509cert1: z.string().nullish(),
+	x509cert2: z.string().nullish(),
+	x509cert3: z.string().nullish(),
+	onDemandProvisioningEnabled: jsonObject.nullish(),
+	rolesAttribute: z.string().nullish(),
+	logoutEnabled: z.boolean().nullish(),
+	logoutUrl: z.string().nullish(),
+	emailAttribute: z.string().nullish(),
+	debugMode: z.boolean().nullish(),
+	signAuthnRequest: z.boolean().nullish(),
+	disableRequestedAuthnContext: z.boolean().nullish(),
+	isRedirectBinding: z.boolean().nullish(),
+	certificate: z.string().nullish(),
+	createdAt: z.string().nullish(),
+	createdBy: z.string().nullish(),
+	modifiedAt: z.string().nullish(),
+	modifiedBy: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	assertionConsumerUrl: z.string().nullish(),
+	entityId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	metadataUrl: z.string().nullish(),
+});
+
+const responseAllowlistedUserResult = z.looseObject({
+	userId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	firstName: z.string().nullish(),
+	lastName: z.string().nullish(),
+	email: z.string().nullish(),
+	canManageSaml: z.boolean().nullish(),
+	isActive: z.boolean().nullish(),
+	lastLogin: z.string().nullish(),
+});
+
+const responseAccessKeysLifetimePolicy = z.looseObject({
+	accessKeysLifetimeInDays: z.string().nullish(),
+});
+
+const requestAccessKeysLifetimePolicy = z.looseObject({
+	accessKeysLifetimeInDays: z.string(),
+});
+
+const requestOAuthCimdPolicy = z.looseObject({ oAuthCimdPolicy: z.string() });
+
+const responseOAuthCimdPolicy = z.looseObject({
+	oAuthCimdPolicy: z.string().nullish(),
+});
+
+const responseDisableMonitorResponse = z.looseObject({
+	monitors: jsonObject.nullish(),
+	warnings: z.array(jsonObject).nullish(),
+});
+
+const responsePasswordPolicy = z.looseObject({
+	minLength: numeric.nullish(),
+	maxLength: numeric.nullish(),
+	mustContainLowercase: z.boolean().nullish(),
+	mustContainUppercase: z.boolean().nullish(),
+	mustContainDigits: z.boolean().nullish(),
+	mustContainSpecialChars: z.boolean().nullish(),
+	accountLockoutThreshold: numeric.nullish(),
+	failedLoginResetDurationInMins: numeric.nullish(),
+	accountLockoutDurationInMins: numeric.nullish(),
+	requireMfa: z.boolean().nullish(),
+	rememberMfa: z.boolean().nullish(),
+});
+
+const requestPasswordPolicy = z.looseObject({
+	minLength: z.number().int().min(8).max(128).optional(),
+	maxLength: z.number().int().min(128).max(128).optional(),
+	mustContainLowercase: z.boolean().optional(),
+	mustContainUppercase: z.boolean().optional(),
+	mustContainDigits: z.boolean().optional(),
+	mustContainSpecialChars: z.boolean().optional(),
+	maxPasswordAgeInDays: z.number().int().min(-1).max(365).optional(),
+	minUniquePasswords: z.number().int().min(4).max(12).optional(),
+	accountLockoutThreshold: z.number().int().min(3).max(10).optional(),
+	failedLoginResetDurationInMins: z.number().int().min(1).max(10).optional(),
+	accountLockoutDurationInMins: z.number().int().min(30).max(120).optional(),
+	requireMfa: z.boolean().optional(),
+	rememberMfa: z.boolean().optional(),
+	disallowWeakPasswords: z.boolean().optional(),
+});
+
+const responseScopesList = z.looseObject({
+	data: z.array(jsonObject).nullish(),
+});
+
+const responseMutingSchedulesLibraryBaseExport = z.looseObject({
+	name: z.string().nullish(),
+	description: z.string().nullish(),
+	type: z.string().nullish(),
+});
+
+const requestMutingSchedulesLibraryBaseExport = z.looseObject({
+	name: z.string(),
+	description: z.string().optional(),
+	type: z.string(),
+});
+
 export const sumologicEndpointInputSchemas = {
 	'account.status': z.strictObject({}),
 	'apps.get': z.strictObject({
@@ -3204,95 +3334,129 @@ export const sumologicEndpointInputSchemas = {
 		roleId: z.union([z.string().min(1), z.number().int()]),
 		userId: z.union([z.string().min(1), z.number().int()]),
 	}),
-	'content.createFolder': z.strictObject({ body: requestFolderDefinition }),
-	'content.getFolder': z.strictObject({
-		id: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'content.updateFolder': z.strictObject({
-		id: z.union([z.string().min(1), z.number().int()]),
-		body: requestUpdateFolderRequest,
-	}),
+	'content.createFolder': z
+		.strictObject({ body: requestFolderDefinition })
+		.extend({ isAdminMode: z.boolean().optional() }),
+	'content.getFolder': z
+		.strictObject({ id: z.union([z.string().min(1), z.number().int()]) })
+		.extend({ isAdminMode: z.boolean().optional() }),
+	'content.updateFolder': z
+		.strictObject({
+			id: z.union([z.string().min(1), z.number().int()]),
+			body: requestUpdateFolderRequest,
+		})
+		.extend({ isAdminMode: z.boolean().optional() }),
 	'content.getPersonalFolder': z.strictObject({}),
-	'content.getGlobalFolderAsync': z.strictObject({}),
+	'content.getGlobalFolderAsync': z
+		.strictObject({})
+		.extend({ isAdminMode: z.boolean().optional() }),
 	'content.getGlobalFolderAsyncStatus': z.strictObject({
 		jobId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'content.getGlobalFolderAsyncResult': z.strictObject({
 		jobId: z.union([z.string().min(1), z.number().int()]),
 	}),
-	'content.getAdminRecommendedFolderAsync': z.strictObject({}),
+	'content.getAdminRecommendedFolderAsync': z
+		.strictObject({})
+		.extend({ isAdminMode: z.boolean().optional() }),
 	'content.getAdminRecommendedFolderAsyncStatus': z.strictObject({
 		jobId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'content.getAdminRecommendedFolderAsyncResult': z.strictObject({
 		jobId: z.union([z.string().min(1), z.number().int()]),
 	}),
-	'content.getInstalledAppsFolderAsync': z.strictObject({}),
+	'content.getInstalledAppsFolderAsync': z
+		.strictObject({})
+		.extend({ isAdminMode: z.boolean().optional() }),
 	'content.getInstalledAppsFolderAsyncStatus': z.strictObject({
 		jobId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'content.getInstalledAppsFolderAsyncResult': z.strictObject({
 		jobId: z.union([z.string().min(1), z.number().int()]),
 	}),
-	'content.getPermissions': z.strictObject({
-		id: z.union([z.string().min(1), z.number().int()]),
-		explicitOnly: z.boolean().optional(),
-	}),
-	'content.addPermissions': z.strictObject({
-		id: z.union([z.string().min(1), z.number().int()]),
-		body: requestContentPermissionUpdateRequest,
-	}),
-	'content.removePermissions': z.strictObject({
-		id: z.union([z.string().min(1), z.number().int()]),
-		body: requestContentPermissionUpdateRequest,
-	}),
+	'content.getPermissions': z
+		.strictObject({
+			id: z.union([z.string().min(1), z.number().int()]),
+			explicitOnly: z.boolean().optional(),
+		})
+		.extend({ isAdminMode: z.boolean().optional() }),
+	'content.addPermissions': z
+		.strictObject({
+			id: z.union([z.string().min(1), z.number().int()]),
+			body: requestContentPermissionUpdateRequest,
+		})
+		.extend({ isAdminMode: z.boolean().optional() }),
+	'content.removePermissions': z
+		.strictObject({
+			id: z.union([z.string().min(1), z.number().int()]),
+			body: requestContentPermissionUpdateRequest,
+		})
+		.extend({ isAdminMode: z.boolean().optional() }),
 	'content.getItemByPath': z.strictObject({ path: z.string() }),
 	'content.getPath': z.strictObject({
 		contentId: z.union([z.string().min(1), z.number().int()]),
 	}),
-	'content.beginAsyncExport': z.strictObject({
-		id: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'content.getAsyncExportStatus': z.strictObject({
-		contentId: z.union([z.string().min(1), z.number().int()]),
-		jobId: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'content.getAsyncExportResult': z.strictObject({
-		contentId: z.union([z.string().min(1), z.number().int()]),
-		jobId: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'content.beginAsyncImport': z.strictObject({
-		folderId: z.union([z.string().min(1), z.number().int()]),
-		overwrite: z.boolean().optional(),
-		body: requestContentSyncDefinition,
-	}),
-	'content.getAsyncImportStatus': z.strictObject({
-		folderId: z.union([z.string().min(1), z.number().int()]),
-		jobId: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'content.getAsyncImportResult': z.strictObject({
-		folderId: z.union([z.string().min(1), z.number().int()]),
-		jobId: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'content.beginAsyncDelete': z.strictObject({
-		id: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'content.getAsyncDeleteStatus': z.strictObject({
-		id: z.union([z.string().min(1), z.number().int()]),
-		jobId: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'content.beginAsyncCopy': z.strictObject({
-		id: z.union([z.string().min(1), z.number().int()]),
-		destinationFolder: z.string(),
-	}),
-	'content.asyncCopyStatus': z.strictObject({
-		id: z.union([z.string().min(1), z.number().int()]),
-		jobId: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'content.moveItem': z.strictObject({
-		destinationFolderId: z.union([z.string().min(1), z.number().int()]),
-		id: z.union([z.string().min(1), z.number().int()]),
-	}),
+	'content.beginAsyncExport': z
+		.strictObject({ id: z.union([z.string().min(1), z.number().int()]) })
+		.extend({ isAdminMode: z.boolean().optional() }),
+	'content.getAsyncExportStatus': z
+		.strictObject({
+			contentId: z.union([z.string().min(1), z.number().int()]),
+			jobId: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ isAdminMode: z.boolean().optional() }),
+	'content.getAsyncExportResult': z
+		.strictObject({
+			contentId: z.union([z.string().min(1), z.number().int()]),
+			jobId: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ isAdminMode: z.boolean().optional() }),
+	'content.beginAsyncImport': z
+		.strictObject({
+			folderId: z.union([z.string().min(1), z.number().int()]),
+			overwrite: z.boolean().optional(),
+			body: requestContentSyncDefinition,
+		})
+		.extend({ isAdminMode: z.boolean().optional() }),
+	'content.getAsyncImportStatus': z
+		.strictObject({
+			folderId: z.union([z.string().min(1), z.number().int()]),
+			jobId: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ isAdminMode: z.boolean().optional() }),
+	'content.getAsyncImportResult': z
+		.strictObject({
+			folderId: z.union([z.string().min(1), z.number().int()]),
+			jobId: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ isAdminMode: z.boolean().optional() }),
+	'content.beginAsyncDelete': z
+		.strictObject({ id: z.union([z.string().min(1), z.number().int()]) })
+		.extend({ isAdminMode: z.boolean().optional() }),
+	'content.getAsyncDeleteStatus': z
+		.strictObject({
+			id: z.union([z.string().min(1), z.number().int()]),
+			jobId: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ isAdminMode: z.boolean().optional() }),
+	'content.beginAsyncCopy': z
+		.strictObject({
+			id: z.union([z.string().min(1), z.number().int()]),
+			destinationFolder: z.string(),
+		})
+		.extend({ isAdminMode: z.boolean().optional() }),
+	'content.asyncCopyStatus': z
+		.strictObject({
+			id: z.union([z.string().min(1), z.number().int()]),
+			jobId: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ isAdminMode: z.boolean().optional() }),
+	'content.moveItem': z
+		.strictObject({
+			destinationFolderId: z.union([z.string().min(1), z.number().int()]),
+			id: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ isAdminMode: z.boolean().optional() }),
 	'account.updateSubdomain': z.strictObject({
 		body: requestConfigureSubdomainRequest,
 	}),
@@ -4014,6 +4178,75 @@ export const sumologicEndpointInputSchemas = {
 		id: z.union([z.string().min(1), z.number().int()]),
 		body: requestDashboardRequest,
 	}),
+	'scheduledViews.disableScheduledView': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int()]),
+	}),
+	'fields.disableField': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int()]),
+	}),
+	'users.disableMfa': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int()]),
+		body: requestDisableMfaRequest,
+	}),
+	'saml.getIdentityProviders': z.strictObject({}),
+	'saml.createIdentityProvider': z.strictObject({
+		body: requestSamlIdentityProviderRequest,
+	}),
+	'saml.updateIdentityProvider': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int()]),
+		body: requestSamlIdentityProviderRequest,
+	}),
+	'saml.deleteIdentityProvider': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int()]),
+	}),
+	'saml.getAllowlistedUsers': z.strictObject({}),
+	'saml.createAllowlistedUser': z.strictObject({
+		userId: z.union([z.string().min(1), z.number().int()]),
+	}),
+	'saml.deleteAllowlistedUser': z.strictObject({
+		userId: z.union([z.string().min(1), z.number().int()]),
+	}),
+	'saml.enableSamlLockdown': z.strictObject({}),
+	'saml.disableSamlLockdown': z.strictObject({}),
+	'saml.getSamlMetadata': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int()]),
+	}),
+	'serviceAllowlist.disableAllowlisting': z.strictObject({
+		allowlistType: z.string(),
+	}),
+	'policies.getAccessKeysLifetimePolicy': z.strictObject({}),
+	'policies.setAccessKeysLifetimePolicy': z.strictObject({
+		body: requestAccessKeysLifetimePolicy,
+	}),
+	'policies.setOAuthCimdPolicy': z.strictObject({
+		body: requestOAuthCimdPolicy,
+	}),
+	'monitors.disableMonitorByIds': z.strictObject({ ids: z.array(z.string()) }),
+	'passwordPolicy.getPasswordPolicy': z.strictObject({}),
+	'passwordPolicy.setPasswordPolicy': z.strictObject({
+		body: requestPasswordPolicy,
+	}),
+	'oauth.listOAuthScopes': z.strictObject({}),
+	'pipelines.disableDataPipeline': z.strictObject({
+		pipelineId: z.union([z.string().min(1), z.number().int()]),
+	}),
+	'mutingSchedules.mutingSchedulesDeleteById': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int()]),
+	}),
+	'mutingSchedules.getMutingSchedulesFullPath': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int()]),
+	}),
+	'mutingSchedules.mutingSchedulesCopy': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int()]),
+		body: requestContentCopyParams,
+	}),
+	'mutingSchedules.mutingSchedulesExportItem': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int()]),
+	}),
+	'mutingSchedules.mutingSchedulesImportItem': z.strictObject({
+		parentId: z.union([z.string().min(1), z.number().int()]),
+		body: requestMutingSchedulesLibraryBaseExport,
+	}),
 };
 export const sumologicEndpointOutputSchemas = {
 	'account.status': modelAccountStatusResponse,
@@ -4021,108 +4254,210 @@ export const sumologicEndpointOutputSchemas = {
 	'apps.getAsyncInstallAppStatus': modelAsyncInstallAppJobStatus,
 	'apps.getAsyncUninstallAppStatus': modelAsyncUninstallAppJobStatus,
 	'apps.getAsyncUpgradeAppStatus': modelAsyncUpgradeAppJobStatus,
-	'apps.list': modelListAppsV2Response.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'apps') != null,
-		'Missing apps list',
-	),
+	'apps.list': modelListAppsV2Response
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'apps') != null,
+			'Missing apps list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['apps'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'apps.getDetails': modelGetAppDetailsResponse,
 	'apps.getNotificationSubscriptionStatus': modelSubscriptionStatusResponse,
-	'scheduledViews.list': modelListScheduledViewsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
+	'scheduledViews.list': modelListScheduledViewsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'scheduledViews.get': modelScheduledView,
 	'scheduledViews.getQuota': modelScheduledViewsQuotaUsage,
 	'lookupTables.get': modelLookupTable,
 	'lookupTables.requestJobStatus': modelLookupAsyncJobStatus,
-	'partitions.list': modelListPartitionsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
+	'partitions.list': modelListPartitionsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'partitions.get': modelPartition,
 	'partitions.getQuota': modelPartitionsQuotaUsage,
 	'logsDataForwarding.getRulesAndBuckets': modelGetRulesAndBucketsResult,
 	'logsDataForwarding.getDataForwardingRule': modelRuleAndBucketDetail,
-	'logSearches.list': modelPaginatedLogSearches.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
+	'logSearches.list': modelPaginatedLogSearches
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['logSearches'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'logSearches.getLogSearch': modelLogSearch,
-	'extractionRules.list': modelListExtractionRulesResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
+	'extractionRules.list': modelListExtractionRulesResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'extractionRules.get': modelExtractionRule,
-	'dynamicParsingRules.list': modelListDynamicRulesResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
+	'dynamicParsingRules.list': modelListDynamicRulesResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'dynamicParsingRules.get': modelDynamicRule,
-	'fields.listCustomFields': modelListCustomFieldsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
+	'fields.listCustomFields': modelListCustomFieldsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'fields.getCustomField': modelCustomField,
-	'fields.listDroppedFields': modelListDroppedFieldsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
-	'fields.listBuiltInFields': modelListBuiltinFieldsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
+	'fields.listDroppedFields': modelListDroppedFieldsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'fields.listBuiltInFields': modelListBuiltinFieldsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'fields.getBuiltInField': modelBuiltinField,
 	'fields.getQuota': modelFieldQuotaUsage,
-	'ingestBudgets.list': modelListIngestBudgetsResponseV2.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
+	'ingestBudgets.list': modelListIngestBudgetsResponseV2
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'ingestBudgets.get': modelIngestBudgetV2,
-	'users.list': modelListUserModelsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
+	'users.list': modelListUserModelsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'users.get': modelUserModel.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['roleIds'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
 	),
-	'users.get': modelUserModel,
-	'roles.list': modelListRoleModelsResponseV2.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
+	'roles.list': modelListRoleModelsResponseV2
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'roles.get': modelGetRoleDefinitionV2,
 	'account.getOwner': z.string(),
 	'account.getSubdomain': modelSubdomainDefinitionResponse,
@@ -4138,79 +4473,237 @@ export const sumologicEndpointOutputSchemas = {
 	'policies.getDataDeletionPolicy': modelDataDeletionPolicy,
 	'policies.getTimestampFormatPolicy': modelTimestampFormatPolicy,
 	'policies.getOAuthCimdPolicy': modelOAuthCimdPolicy,
-	'healthEvents.listAllHealthEvents': modelListHealthEventResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
-	'archive.listJobsCountPerSource': modelListArchiveJobsCount.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
-	'dashboards.list': modelPaginatedDashboards.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
+	'healthEvents.listAllHealthEvents': modelListHealthEventResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'archive.listJobsCountPerSource': modelListArchiveJobsCount
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'dashboards.list': modelPaginatedDashboards
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['dashboards'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'dashboards.get': modelDashboard,
 	'dashboards.getAsyncReportGenerationStatus': modelAsyncJobStatus,
 	'dashboards.getMigrationStatus': modelAsyncJobStatus,
 	'dashboards.getMigrationResult': modelDashboardMigrationResult,
-	'dashboards.listReportSchedules': modelPaginatedReportSchedules.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
+	'dashboards.listReportSchedules': modelPaginatedReportSchedules
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['reportSchedules'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
+		),
 	'dashboards.getReportSchedule': modelReportSchedule,
 	'monitors.getUsageInfo': z.array(modelMonitorUsage),
 	'monitors.getPlaybooks': z.array(modelMonitorPlaybook),
 	'monitors.getPlaybooksDetails': z.array(modelMonitorPlaybook),
 	'slos.getUsageInfo': z.array(modelSloUsage),
-	'tracing.getTraceQueryStatus': modelTraceQueryStatusResponse,
-	'tracing.getTraceQueryResult': modelTraceQueryResultResponse,
-	'tracing.getMetrics': modelTraceMetricsResponse,
-	'tracing.getTraceQueryFieldValues': modelTraceFieldValuesResponse,
+	'tracing.getTraceQueryStatus': modelTraceQueryStatusResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['queryRows'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'tracing.getTraceQueryResult': modelTraceQueryResultResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['results'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'tracing.getMetrics': modelTraceMetricsResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['metrics'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'tracing.getTraceQueryFieldValues': modelTraceFieldValuesResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['fieldValues'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'tracing.getTrace': modelTraceDetail,
 	'tracing.traceExists': modelTraceExistsResponse,
 	'tracing.getSpans': modelTraceSpansResponse,
 	'tracing.getTraceLightEvents': modelTraceLightEventsResponse,
-	'tracing.getCriticalPath': modelCriticalPathResponse,
+	'tracing.getCriticalPath': modelCriticalPathResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['segments'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'tracing.getCriticalPathServiceBreakdown':
-		modelCriticalPathServiceBreakdownResponse,
+		modelCriticalPathServiceBreakdownResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['elements'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'tracing.getSpan': modelTraceSpanDetail,
 	'tracing.getSpanBillingInfo': modelTraceSpanBillingInfo,
-	'tracing.getSpanQueryStatus': modelSpanQueryStatusResponse,
-	'tracing.getSpanQueryResult': modelSpanQueryResultSpansResponse,
-	'tracing.getSpanQueryFacets': modelSpanQueryResultFacetsResponse,
+	'tracing.getSpanQueryStatus': modelSpanQueryStatusResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['queryRows'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'tracing.getSpanQueryResult': modelSpanQueryResultSpansResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['spanPage'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'tracing.getSpanQueryFacets': modelSpanQueryResultFacetsResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['facets'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'tracing.getSpanQueryAggregates': modelSpanQueryAggregateResponse,
-	'tracing.getSpanQueryFieldValues': modelTraceFieldValuesResponse,
-	'tracing.getServiceMap': modelServiceMapResponse,
-	'threatIntel.datastoreGet': modelDatastoreStatusResponse,
+	'tracing.getSpanQueryFieldValues': modelTraceFieldValuesResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['fieldValues'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'tracing.getServiceMap': modelServiceMapResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['edges', 'nodes'].every((name) =>
+					Array.isArray(Reflect.get(v, name)),
+				)),
+		'Missing required collection',
+	),
+	'threatIntel.datastoreGet': modelDatastoreStatusResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['sourceStatus'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'otCollectors.getOtCollector': modelOTCollector,
 	'otCollectors.getOtCollectorsCount': modelOTCollectorCountResponse,
-	'otCollectors.getOtCollectorsByNames': modelOTCollectorListResponse,
-	'monitors.getLibraryRoot': modelMonitorsLibraryFolderResponse,
+	'otCollectors.getOtCollectorsByNames': modelOTCollectorListResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'monitors.getLibraryRoot': modelMonitorsLibraryFolderResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['children', 'permissions'].every((name) =>
+					Array.isArray(Reflect.get(v, name)),
+				)),
+		'Missing required collection',
+	),
 	'monitors.getByPath': modelMonitorsLibraryBaseResponse,
 	'monitors.search': z.array(modelMonitorsLibraryItemWithPath),
 	'monitors.read': modelMonitorsLibraryBaseResponse,
-	'monitors.getFullPath': modelPath,
-	'monitors.readPermissions': modelListPermissionsResponse,
+	'monitors.getFullPath': modelPath.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['pathItems'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'monitors.readPermissions': modelListPermissionsResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['permissionStatements'].every((name) =>
+					Array.isArray(Reflect.get(v, name)),
+				)),
+		'Missing required collection',
+	),
 	'monitors.readPermissionSummariesBySubject':
-		modelPermissionSummariesBySubjects,
-	'slos.getLibraryRoot': modelSlosLibraryFolderResponse,
+		modelPermissionSummariesBySubjects.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['permissionSummariesBySubjects'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
+		),
+	'slos.getLibraryRoot': modelSlosLibraryFolderResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['children', 'permissions'].every((name) =>
+					Array.isArray(Reflect.get(v, name)),
+				)),
+		'Missing required collection',
+	),
 	'slos.getByPath': modelSlosLibraryBaseResponse,
 	'slos.search': z.array(modelSlosLibraryItemWithPath),
 	'slos.read': modelSlosLibraryBaseResponse,
-	'slos.getFullPath': modelPath,
+	'slos.getFullPath': modelPath.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['pathItems'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'apps.asyncInstallApp': z.union([
 		responseBeginAsyncJobResponseV2,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4225,18 +4718,33 @@ export const sumologicEndpointOutputSchemas = {
 	]),
 	'apps.subscribeToAppNotification': z.null(),
 	'apps.unsubscribeFromAppNotification': z.null(),
-	'connections.list': responseListConnectionsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
+	'connections.list': responseListConnectionsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'connections.create': z.union([
 		responseConnection,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'connections.getIncidentTemplates': responseGetIncidentTemplatesResponse,
+	'connections.getIncidentTemplates':
+		responseGetIncidentTemplatesResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['templates'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'connections.get': responseConnection,
 	'connections.update': responseConnection,
 	'connections.delete': z.null(),
@@ -4305,17 +4813,37 @@ export const sumologicEndpointOutputSchemas = {
 	'content.getPersonalFolder': responseFolder,
 	'content.getGlobalFolderAsync': responseBeginAsyncJobResponse,
 	'content.getGlobalFolderAsyncStatus': responseAsyncJobStatus,
-	'content.getGlobalFolderAsyncResult': responseContentList,
+	'content.getGlobalFolderAsyncResult': responseContentList.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'content.getAdminRecommendedFolderAsync': responseBeginAsyncJobResponse,
 	'content.getAdminRecommendedFolderAsyncStatus': responseAsyncJobStatus,
 	'content.getAdminRecommendedFolderAsyncResult': responseFolder,
 	'content.getInstalledAppsFolderAsync': responseBeginAsyncJobResponse,
 	'content.getInstalledAppsFolderAsyncStatus': responseAsyncJobStatus,
 	'content.getInstalledAppsFolderAsyncResult': responseFolder,
-	'content.getPermissions': responseContentPermissionResult,
+	'content.getPermissions': responseContentPermissionResult.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['explicitPermissions'].every((name) =>
+					Array.isArray(Reflect.get(v, name)),
+				)),
+		'Missing required collection',
+	),
 	'content.addPermissions': responseContentPermissionResult,
 	'content.removePermissions': responseContentPermissionResult,
-	'content.getItemByPath': responseContent,
+	'content.getItemByPath': responseContent.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['permissions'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'content.getPath': responseContentPath,
 	'content.beginAsyncExport': z.union([
 		responseBeginAsyncJobResponse,
@@ -4367,15 +4895,45 @@ export const sumologicEndpointOutputSchemas = {
 	'policies.setDataDeletionPolicy': responseDataDeletionPolicy,
 	'policies.setTimestampFormatPolicy': responseTimestampFormatPolicy,
 	'healthEvents.listAllHealthEventsForResources':
-		responseListHealthEventResponse,
+		responseListHealthEventResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'logSearches.getLogSearchEstimatedUsage':
 		responseLogSearchEstimatedUsageDefinition,
 	'logSearches.getLogSearchEstimatedUsageByTier':
-		responseLogSearchEstimatedUsageByTierDefinition,
+		responseLogSearchEstimatedUsageByTierDefinition.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['estimatedUsageDetails'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
+		),
 	'logSearches.getLogSearchEstimatedUsageByMeteringType':
-		responseLogSearchEstimatedUsageByMeteringTypeDefinition,
+		responseLogSearchEstimatedUsageByMeteringTypeDefinition.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['estimatedUsageDetails'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
+		),
 	'logSearches.estimatedUsageByView':
-		responseLogSearchEstimatedUsageByViewDefinition,
+		responseLogSearchEstimatedUsageByViewDefinition.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['estimatedUsageDetails'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
+		),
 	'dashboards.create': responseDashboard,
 	'dashboards.update': responseDashboard,
 	'dashboards.delete': z.null(),
@@ -4395,13 +4953,23 @@ export const sumologicEndpointOutputSchemas = {
 	]),
 	'dashboards.updateReportSchedule': responseReportSchedule,
 	'dashboards.deleteReportSchedule': z.null(),
-	'metricsSearches.list': responsePaginatedMetricsSearches.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
+	'metricsSearches.list': responsePaginatedMetricsSearches
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['metricsSearches'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
+		),
 	'metricsSearches.create': responseMetricsSearchResponse,
 	'metricsSearches.get': responseMetricsSearchResponse,
 	'metricsSearches.update': responseMetricsSearchResponse,
@@ -4411,19 +4979,44 @@ export const sumologicEndpointOutputSchemas = {
 	'metricsQueries.runMetricsQueries': responseMetricsQueryResponse,
 	'tracing.createTraceQuery': responseCreateTraceQueryResponse,
 	'tracing.cancelTraceQuery': z.null(),
-	'tracing.getTraceQueryFields': responseTraceFieldsResponse,
-	'tracing.createSpanQuery': responseSpanQueryResponse,
+	'tracing.getTraceQueryFields': responseTraceFieldsResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['fields'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'tracing.createSpanQuery': responseSpanQueryResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['queryRows'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'tracing.cancelSpanQuery': z.null(),
 	'tracing.pauseSpanQuery': z.null(),
 	'tracing.resumeSpanQuery': z.null(),
-	'tracing.getSpanQueryFields': responseSpanQueryFieldsResponse,
-	'pipelines.listDataPipelineMetrics':
-		responsePipelineMetricsListResponse.refine(
+	'tracing.getSpanQueryFields': responseSpanQueryFieldsResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['fields'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'pipelines.listDataPipelineMetrics': responsePipelineMetricsListResponse
+		.refine(
 			(value) =>
 				value !== null &&
 				typeof value === 'object' &&
 				(Array.isArray(value) || Object.keys(value).length > 0),
 			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['pipelines'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
 		),
 	'multiAccountManagement.getContentSyncJobDetails':
 		responseContentSyncResponse,
@@ -4437,16 +5030,45 @@ export const sumologicEndpointOutputSchemas = {
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
 	'multiAccountManagement.contentSyncCancel': z.null(),
-	'multiAccountManagement.contentSyncResult': responseContentSyncResult,
-	'multiAccountManagement.contentSyncJobInfo': responseContentSyncJobInfo,
+	'multiAccountManagement.contentSyncResult': responseContentSyncResult.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['contentList'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'multiAccountManagement.contentSyncJobInfo':
+		responseContentSyncJobInfo.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['contentList'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'search.createJob': responseCreateJobResponse,
 	'search.getJobSchemaFields': responseSchemaFieldsResponse,
 	'search.getJobStatus': responseSearchJobStatusResponse,
 	'search.deleteJob': responseSearchJobDeleteResponse,
 	'search.putJobInBackground': z.null(),
 	'search.renameJob': z.null(),
-	'search.getJobPaginatedMessages': responseSearchQueryPaginatedMessages,
-	'search.getJobPaginatedRecords': responseSearchQueryPaginatedRecords,
+	'search.getJobPaginatedMessages': responseSearchQueryPaginatedMessages.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['fields', 'messages'].every((name) =>
+					Array.isArray(Reflect.get(v, name)),
+				)),
+		'Missing required collection',
+	),
+	'search.getJobPaginatedRecords': responseSearchQueryPaginatedRecords.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['fields', 'records'].every((name) =>
+					Array.isArray(Reflect.get(v, name)),
+				)),
+		'Missing required collection',
+	),
 	'monitors.readByIds': jsonObject,
 	'monitors.create': z.union([
 		responseMonitorsLibraryBaseResponse,
@@ -4501,13 +5123,22 @@ export const sumologicEndpointOutputSchemas = {
 	]),
 	'logsDataForwarding.updateDataForwardingRule': responseDataForwardingRule,
 	'logsDataForwarding.deleteDataForwardingRule': z.null(),
-	'dataDeletionRules.listDeletionRules':
-		responseListDeletionRulesResponse.refine(
+	'dataDeletionRules.listDeletionRules': responseListDeletionRulesResponse
+		.refine(
 			(value) =>
 				value !== null &&
 				typeof value === 'object' &&
 				(Array.isArray(value) || Object.keys(value).length > 0),
 			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['deletionRulesList'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
 		),
 	'dataDeletionRules.create': z.union([
 		responseDeletionRuleDefinition,
@@ -4519,13 +5150,21 @@ export const sumologicEndpointOutputSchemas = {
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
 	'dataDeletionRules.delete': z.null(),
-	'dataMaskingRules.list': responseListDataMaskingRulesResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
+	'dataMaskingRules.list': responseListDataMaskingRulesResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'dataMaskingRules.create': z.union([
 		responseDataMaskingRule,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4534,7 +5173,15 @@ export const sumologicEndpointOutputSchemas = {
 	'dataMaskingRules.update': responseDataMaskingRule,
 	'dataMaskingRules.delete': z.null(),
 	'dataMaskingRules.evaluateDataMaskingPattern':
-		responseDataMaskingEvaluateResponse,
+		responseDataMaskingEvaluateResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['matchPositions'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
+		),
 	'extractionRules.create': z.union([
 		responseExtractionRule,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4547,7 +5194,13 @@ export const sumologicEndpointOutputSchemas = {
 	]),
 	'dynamicParsingRules.update': responseDynamicRule,
 	'dynamicParsingRules.delete': z.null(),
-	'transformationRules.get': responseTransformationRulesResponse,
+	'transformationRules.get': responseTransformationRulesResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'transformationRules.createRule': z.union([
 		responseTransformationRuleResponse,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4557,14 +5210,28 @@ export const sumologicEndpointOutputSchemas = {
 	'transformationRules.deleteRule': z.null(),
 	'plan.getPendingUpdateRequest': responsePendingUpdateRequest,
 	'plan.deletePendingUpdateRequest': z.null(),
-	'organizations.getChildUsages': responseChildUsageDetailsResponse,
-	'serviceAllowlist.listAllowlistedCidrs': responseCidrList.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
+	'organizations.getChildUsages': responseChildUsageDetailsResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
 	),
+	'serviceAllowlist.listAllowlistedCidrs': responseCidrList
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'serviceAllowlist.addAllowlistedCidrs': z.union([
 		responseCidrList,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4581,13 +5248,21 @@ export const sumologicEndpointOutputSchemas = {
 			(Array.isArray(value) || Object.keys(value).length > 0),
 		'Missing collection response',
 	),
-	'archive.listJobsBySourceId': responseListArchiveJobsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
+	'archive.listJobsBySourceId': responseListArchiveJobsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'archive.createJob': z.union([
 		responseArchiveJob,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4603,7 +5278,13 @@ export const sumologicEndpointOutputSchemas = {
 	'dataarchiving.updateDataArchivingDestination':
 		responseDataArchivingDestination,
 	'dataarchiving.deleteDataArchivingDestination': z.null(),
-	'parsers.getLibraryRoot': responseParsersLibraryFolderResponse,
+	'parsers.getLibraryRoot': responseParsersLibraryFolderResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['children'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'parsers.readByIds': jsonObject,
 	'parsers.create': z.union([
 		responseParsersLibraryBaseResponse,
@@ -4613,7 +5294,13 @@ export const sumologicEndpointOutputSchemas = {
 	'parsers.read': responseParsersLibraryBaseResponse,
 	'parsers.update': responseParsersLibraryBaseResponse,
 	'parsers.delete': z.null(),
-	'parsers.getFullPath': responsePath,
+	'parsers.getFullPath': responsePath.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['pathItems'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'parsers.lock': responseParsersLibraryBaseResponse,
 	'parsers.unlock': responseParsersLibraryBaseResponse,
 	'parsers.move': responseParsersLibraryBaseResponse,
@@ -4626,18 +5313,32 @@ export const sumologicEndpointOutputSchemas = {
 	'parsers.getByPath': responseParsersLibraryBaseResponse,
 	'system.parsersLock': responseParsersLibraryBaseResponse,
 	'system.parsersUnlock': responseParsersLibraryBaseResponse,
-	'serviceAccounts.list': responseListServiceAccountModelsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
+	'serviceAccounts.list': responseListServiceAccountModelsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'serviceAccounts.create': z.union([
 		responseServiceAccountModel,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'serviceAccounts.get': responseServiceAccountModel,
+	'serviceAccounts.get': responseServiceAccountModel.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['roleIds'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'serviceAccounts.update': responseServiceAccountModel,
 	'serviceAccounts.delete': z.null(),
 	'scim.listScimUsers': responseListSCIMUserModelsResponse.refine(
@@ -4651,7 +5352,15 @@ export const sumologicEndpointOutputSchemas = {
 		responseSCIMUserModel,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'scim.getScimUser': responseSCIMUserModel,
+	'scim.getScimUser': responseSCIMUserModel.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['emails', 'roles', 'schemas'].every((name) =>
+					Array.isArray(Reflect.get(v, name)),
+				)),
+		'Missing required collection',
+	),
 	'scim.deleteScimUser': z.null(),
 	'scim.patchScimUser': responseSCIMUserModel,
 	'threatIntel.removeDatastore': z.null(),
@@ -4662,26 +5371,52 @@ export const sumologicEndpointOutputSchemas = {
 	]),
 	'threatIntel.removeIndicators': z.null(),
 	'threatIntel.dataSourcePropertiesUpdate': z.null(),
-	'threatIndicators.listIndicators': responseIndicatorListResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
+	'threatIndicators.listIndicators': responseIndicatorListResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'threatIndicators.bulkDeleteIndicators': z.union([
 		responseBulkDeleteResponse,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'threatIndicators.getIndicatorTypes': responseIndicatorTypesResponse,
+	'threatIndicators.getIndicatorTypes': responseIndicatorTypesResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['types'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'threatIndicators.getIndicator': responseIndicator,
 	'threatIndicators.updateIndicator': responseUpdateIndicatorAcceptedResponse,
 	'threatIndicators.deleteIndicator': z.null(),
 	'otCollectors.getPaginatedOtCollectors':
-		responsePaginatedOTCollectorsResponse,
+		responsePaginatedOTCollectorsResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'otCollectors.deleteOtCollector': z.null(),
 	'otCollectors.deleteOfflineOtCollectors': z.null(),
-	'sourceTemplates.get': responseSourceTemplateListResponse,
+	'sourceTemplates.get': responseSourceTemplateListResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'sourceTemplates.create': z.union([
 		responseSourceTemplateDefinition,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4701,8 +5436,21 @@ export const sumologicEndpointOutputSchemas = {
 		responseLinkedSourceTemplatesUpdateResponse,
 	'sourceTemplate.getLinkedSourceTemplatesUpdate':
 		responseLinkedSourceTemplatesUpdateResponse,
-	'schemaIdentitiesGrouped.get': responseListSchemaBaseTypeToVersionsResponse,
-	'eventExtractionRules.get': responseListEventExtractionRulesResponse,
+	'schemaIdentitiesGrouped.get':
+		responseListSchemaBaseTypeToVersionsResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'eventExtractionRules.get': responseListEventExtractionRulesResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'eventExtractionRules.create': z.union([
 		responseEventExtractionRuleWithDetails,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4711,7 +5459,13 @@ export const sumologicEndpointOutputSchemas = {
 	'eventExtractionRules.getById': responseEventExtractionRuleWithDetails,
 	'eventExtractionRules.update': responseEventExtractionRuleWithDetails,
 	'eventExtractionRules.delete': z.null(),
-	'budgets.get': responseScanBudgetList,
+	'budgets.get': responseScanBudgetList.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'budgets.create': z.union([
 		responseScanBudget,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4719,18 +5473,44 @@ export const sumologicEndpointOutputSchemas = {
 	'budgets.getByBudgetId': responseScanBudget,
 	'budgets.update': responseScanBudget,
 	'budgets.delete': z.null(),
-	'budgets.getUsages': responseScanBudgetUsageList,
-	'budgets.getUsage': responseScanBudgetUsage,
-	'pipelines.listDataPipelines': responsePipelineListResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
+	'budgets.getUsages': responseScanBudgetUsageList.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
 	),
+	'budgets.getUsage': responseScanBudgetUsage,
+	'pipelines.listDataPipelines': responsePipelineListResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['pipelines'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'pipelines.createDataPipeline': responsePipelineDetails,
-	'pipelines.validateDataPipeline': responsePipelineValidateResponse,
-	'pipelines.getDataPipeline': responsePipelineDetails,
+	'pipelines.validateDataPipeline': responsePipelineValidateResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['errors'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'pipelines.getDataPipeline': responsePipelineDetails.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['nodes'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'pipelines.updateDataPipeline': responsePipelineDetails,
 	'pipelines.deleteDataPipeline': responsePipelineListResponse,
 	'pipelines.reorderDataPipelines': z.union([
@@ -4744,7 +5524,13 @@ export const sumologicEndpointOutputSchemas = {
 	]),
 	'pipelines.discardDraftPipeline': responsePipelineListResponse,
 	'pipelines.updateMetadata': responsePipelineDetails,
-	'pipelines.sampleTestDataPipeline': responsePipelineSampleTestResponse,
+	'pipelines.sampleTestDataPipeline': responsePipelineSampleTestResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['messages'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'macros.list': responsePaginatedMacros.refine(
 		(value) =>
 			value !== null &&
@@ -4768,7 +5554,15 @@ export const sumologicEndpointOutputSchemas = {
 	'mutingSchedules.create': responseMutingSchedulesLibraryBaseResponse,
 	'mutingSchedules.deleteByIds': jsonObject,
 	'mutingSchedules.getLibraryRoot':
-		responseMutingSchedulesLibraryFolderResponse,
+		responseMutingSchedulesLibraryFolderResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['children', 'permissions'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
+		),
 	'mutingSchedules.read': responseMutingSchedulesLibraryBaseResponse,
 	'mutingSchedules.update': responseMutingSchedulesLibraryBaseResponse,
 	'logSearches.createScheduled': z.union([
@@ -4781,4 +5575,46 @@ export const sumologicEndpointOutputSchemas = {
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
 	'dashboards.updateWithRefresh': responseDashboard,
+	'scheduledViews.disableScheduledView': z.null(),
+	'fields.disableField': z.null(),
+	'users.disableMfa': z.null(),
+	'saml.getIdentityProviders': z.array(jsonObject),
+	'saml.createIdentityProvider': responseSamlIdentityProvider,
+	'saml.updateIdentityProvider': responseSamlIdentityProvider,
+	'saml.deleteIdentityProvider': z.null(),
+	'saml.getAllowlistedUsers': z.array(jsonObject),
+	'saml.createAllowlistedUser': responseAllowlistedUserResult,
+	'saml.deleteAllowlistedUser': z.null(),
+	'saml.enableSamlLockdown': z.null(),
+	'saml.disableSamlLockdown': z.null(),
+	'saml.getSamlMetadata': z.string(),
+	'serviceAllowlist.disableAllowlisting': z.null(),
+	'policies.getAccessKeysLifetimePolicy': responseAccessKeysLifetimePolicy,
+	'policies.setAccessKeysLifetimePolicy': responseAccessKeysLifetimePolicy,
+	'policies.setOAuthCimdPolicy': responseOAuthCimdPolicy,
+	'monitors.disableMonitorByIds': responseDisableMonitorResponse,
+	'passwordPolicy.getPasswordPolicy': responsePasswordPolicy,
+	'passwordPolicy.setPasswordPolicy': responsePasswordPolicy,
+	'oauth.listOAuthScopes': responseScopesList.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'pipelines.disableDataPipeline': z.null(),
+	'mutingSchedules.mutingSchedulesDeleteById': z.null(),
+	'mutingSchedules.getMutingSchedulesFullPath': responsePath.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['pathItems'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'mutingSchedules.mutingSchedulesCopy':
+		responseMutingSchedulesLibraryBaseResponse,
+	'mutingSchedules.mutingSchedulesExportItem':
+		responseMutingSchedulesLibraryBaseExport,
+	'mutingSchedules.mutingSchedulesImportItem':
+		responseMutingSchedulesLibraryBaseResponse,
 };

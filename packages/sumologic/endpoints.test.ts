@@ -11,6 +11,8 @@ import { sumologic } from './index';
 
 type Id = keyof typeof endpointMeta;
 type Case = {
+	accept: string;
+	contentType: string | null;
 	id: Id;
 	args: Record<string, unknown>;
 	response: unknown;
@@ -94,6 +96,12 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		redirect: 'manual',
 		credentials: 'omit',
 	});
+	if (c.args.isAdminMode !== undefined)
+		expect(new Headers(init?.headers).get('isAdminMode')).toBe(
+			String(c.args.isAdminMode),
+		);
+	expect(new Headers(init?.headers).get('Accept')).toBe(c.accept);
+	expect(new Headers(init?.headers).get('Content-Type')).toBe(c.contentType);
 	expect(
 		init?.body
 			? ['xml', 'text'].includes(c.encoding)
@@ -258,28 +266,6 @@ it('accepts a documented empty response on a different 2xx status', async () => 
 	mock.mockResolvedValueOnce(new Response(null, { status: 202 }));
 	expect(await call(c.id, c.args)).toBeNull();
 });
-it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
-	const c = cases[0]!;
-	const sample = {
-		link: 'https://example.org/file?X-Amz-Signature=customer-text',
-		message: 'review',
-		metadata: { secret: 'label' },
-		description: 'notes',
-		accessKey: key,
-	};
-	const wire = Array.isArray(c.response)
-		? [sample]
-		: { ...(c.response as object), ...sample };
-
-	mock.mockResolvedValueOnce(reply({ ...c, response: wire }));
-	const value = await call(c.id, c.args);
-	expect(Array.isArray(value) ? value[0] : value).toMatchObject({
-		message: 'review',
-		metadata: { secret: 'label' },
-		description: 'notes',
-	});
-	expect(JSON.stringify(value)).not.toContain(key);
-});
 it('accepts ESC deployments and preserves saved search pagination', async () => {
 	expect(deployment('https://service.esc.sumologic.com/home?x=1')).toBe('esc');
 	expect(deployment('esc')).toBe('esc');
@@ -368,7 +354,7 @@ it('recognizes sign-in errors sent inside successful HTTP responses', async () =
 	});
 });
 
-it('preserves customer text and only masks the password in named callback URLs', async () => {
+it('preserves customer text and URLs outside connection settings', async () => {
 	const c = cases[0]!;
 	const message =
 		'your verification code is 123456 https://example.com/reset-password/{{token}}?token=abc';
@@ -387,10 +373,7 @@ it('preserves customer text and only masks the password in named callback URLs',
 		string,
 		unknown
 	>;
-	expect(item).toMatchObject({
-		...fields,
-		webhookUrl: 'https://name:***@example.org/hook',
-	});
+	expect(item).toMatchObject(fields);
 
 	const save = cases.find((x) => x.id === 'connections.create')!;
 	const body = { ...(save.args.body as object), description: item.description };
@@ -437,4 +420,178 @@ it('sends the continuation value from the previous response unchanged', async ()
 	expect(
 		new URL(String(mock.mock.calls.at(-1)![0])).searchParams.get('token'),
 	).toBe(marker);
+});
+
+it.each([
+	'apps.list',
+	'scheduledViews.list',
+	'partitions.list',
+	'logSearches.list',
+	'extractionRules.list',
+	'dynamicParsingRules.list',
+	'fields.listCustomFields',
+	'fields.listDroppedFields',
+	'fields.listBuiltInFields',
+	'ingestBudgets.list',
+	'users.list',
+	'users.get',
+	'roles.list',
+	'healthEvents.listAllHealthEvents',
+	'archive.listJobsCountPerSource',
+	'dashboards.list',
+	'dashboards.listReportSchedules',
+	'tracing.getTraceQueryStatus',
+	'tracing.getTraceQueryResult',
+	'tracing.getMetrics',
+	'tracing.getTraceQueryFieldValues',
+	'tracing.getCriticalPath',
+	'tracing.getCriticalPathServiceBreakdown',
+	'tracing.getSpanQueryStatus',
+	'tracing.getSpanQueryResult',
+	'tracing.getSpanQueryFacets',
+	'tracing.getSpanQueryFieldValues',
+	'tracing.getServiceMap',
+	'threatIntel.datastoreGet',
+	'otCollectors.getOtCollectorsByNames',
+	'monitors.getLibraryRoot',
+	'monitors.getFullPath',
+	'monitors.readPermissions',
+	'monitors.readPermissionSummariesBySubject',
+	'slos.getLibraryRoot',
+	'slos.getFullPath',
+	'connections.list',
+	'connections.getIncidentTemplates',
+	'content.getGlobalFolderAsyncResult',
+	'content.getPermissions',
+	'content.getItemByPath',
+	'healthEvents.listAllHealthEventsForResources',
+	'logSearches.getLogSearchEstimatedUsageByTier',
+	'logSearches.getLogSearchEstimatedUsageByMeteringType',
+	'logSearches.estimatedUsageByView',
+	'metricsSearches.list',
+	'tracing.getTraceQueryFields',
+	'tracing.createSpanQuery',
+	'tracing.getSpanQueryFields',
+	'pipelines.listDataPipelineMetrics',
+	'multiAccountManagement.contentSyncResult',
+	'multiAccountManagement.contentSyncJobInfo',
+	'search.getJobPaginatedMessages',
+	'search.getJobPaginatedRecords',
+	'dataDeletionRules.listDeletionRules',
+	'dataMaskingRules.list',
+	'dataMaskingRules.evaluateDataMaskingPattern',
+	'transformationRules.get',
+	'organizations.getChildUsages',
+	'serviceAllowlist.listAllowlistedCidrs',
+	'archive.listJobsBySourceId',
+	'parsers.getLibraryRoot',
+	'parsers.getFullPath',
+	'serviceAccounts.list',
+	'serviceAccounts.get',
+	'scim.getScimUser',
+	'threatIndicators.listIndicators',
+	'threatIndicators.getIndicatorTypes',
+	'otCollectors.getPaginatedOtCollectors',
+	'sourceTemplates.get',
+	'schemaIdentitiesGrouped.get',
+	'eventExtractionRules.get',
+	'budgets.get',
+	'budgets.getUsages',
+	'pipelines.listDataPipelines',
+	'pipelines.validateDataPipeline',
+	'pipelines.getDataPipeline',
+	'pipelines.sampleTestDataPipeline',
+	'mutingSchedules.getLibraryRoot',
+	'oauth.listOAuthScopes',
+	'mutingSchedules.getMutingSchedulesFullPath',
+] as const)('%s rejects a reply missing required collections', (id) => {
+	expect(endpointSchemas[id].output.safeParse({}).success).toBe(false);
+});
+
+const requests: { id: Id; body: unknown }[] = JSON.parse(
+	readFileSync(join(__dirname, 'request-examples.json'), 'utf8'),
+);
+it.each(requests)(
+	'$id accepts the provider request example',
+	({ id, body }) => {
+		const sample = cases.find((c) => c.id === id)!;
+		expect(
+			endpointSchemas[id].input.parse({ ...sample.args, body }),
+		).toBeDefined();
+	},
+);
+
+const customerFields = {
+	secret: 'secret-label',
+	token: 'template',
+	authorization: 'label',
+	webhook_url: 'https://example.org/endpoint',
+};
+function fixture(id: Id) {
+	return cases.find((c) => c.id === id)!;
+}
+async function receive(id: Id, value: unknown, args?: object) {
+	mock.mockResolvedValueOnce(Response.json(value));
+	return call(id, args ?? fixture(id).args);
+}
+async function saveBody(id: Id, body: object) {
+	const c = fixture(id);
+
+	mock.mockResolvedValueOnce(reply(c));
+	await call(id, { ...c.args, body });
+	return JSON.parse(String(mock.mock.calls.at(-1)![1]?.body));
+}
+
+it.each([
+	'search.getJobPaginatedRecords',
+	'search.getJobPaginatedMessages',
+] as const)('keeps fields parsed by %s', async (id) => {
+	const field = id.endsWith('Records') ? 'records' : 'messages';
+	const page = {
+		...(fixture(id).response as object),
+		[field]: [{ map: customerFields }],
+	};
+	expect(await receive(id, page)).toMatchObject({
+		[field]: [{ map: customerFields }],
+	});
+});
+it('masks webhook headers and refuses to save the mask', async () => {
+	const headers = [{ name: 'Authorization', value: key }];
+	const current = (await receive('connections.get', {
+		...(fixture('connections.get').response as object),
+		headers,
+		customHeaders: headers,
+	})) as { headers: object[] };
+	expect(current).toMatchObject({
+		headers: [{ name: 'Authorization', value: '***' }],
+		customHeaders: [{ name: 'Authorization', value: '***' }],
+	});
+	const c = fixture('connections.update');
+	await expect(
+		call(c.id, {
+			...c.args,
+			body: { ...(c.args.body as object), headers: current.headers },
+		}),
+	).rejects.toThrow(/enter the real value/i);
+	expect(mock).toHaveBeenCalledTimes(1);
+	expect(
+		await saveBody(c.id, { ...(c.args.body as object), headers }),
+	).toMatchObject({ headers });
+});
+it('keeps failed job statuses and suppresses AWS forwarding secrets', async () => {
+	const c = fixture('search.getJobStatus');
+	expect(
+		await receive(c.id, { status: 'Failed', error: 'InvalidSearch' }),
+	).toMatchObject({ status: 'Failed' });
+	const bucket = fixture('logsDataForwarding.getDataForwardingDestination');
+	const value = await receive(bucket.id, {
+		...(bucket.response as object),
+		secretAccessKey: key,
+	});
+	expect(JSON.stringify(value)).not.toContain(key);
+});
+it('accepts a company domain or bare service host', async () => {
+	const { deployment } = await import('./client');
+	expect(deployment('https://acme.us2.sumologic.com')).toBe('us2');
+	expect(deployment('service.eu.sumologic.com')).toBe('eu');
 });

@@ -4,12 +4,12 @@ export function deployment(raw: string) {
 	if (/^(?:us1|us2|esc|au|ca|ch|de|eu|fed|jp|kr)$/.test(value)) return value;
 	let url: URL;
 	try {
-		url = new URL(value);
+		url = new URL(value.includes('://') ? value : 'https://' + value);
 	} catch {
 		throw new Error('Unknown Sumo Logic deployment');
 	}
 	const match =
-		/^(?:service|api|app)(?:\.(us2|esc|au|ca|ch|de|eu|fed|jp|kr))?\.sumologic\.com$/.exec(
+		/^(?:[a-z0-9][a-z0-9-]*)(?:\.(us2|esc|au|ca|ch|de|eu|fed|jp|kr))?\.sumologic\.com$/.exec(
 			url.hostname,
 		);
 	if (
@@ -89,7 +89,12 @@ export async function send(
 		JSON.parse(resolved);
 
 	const route = routes[id];
-	checkDestinations(args, id);
+	if (
+		/^(connections|webhooks|repositories|writeRepositories|subscriptions)\./.test(
+			id,
+		)
+	)
+		checkDestinations(args, id);
 	const { method, path } = route;
 	const fields: Record<string, unknown> = { ...args, ...route.fixed };
 	const target = path.replace(/\{([\w.-]+)\}/g, (_, name: string) => {
@@ -128,19 +133,30 @@ export async function send(
 			? 'Bearer ' + key
 			: 'Basic ' + Buffer.from(accessId + ':' + key).toString('base64'),
 	);
+	if (fields.isAdminMode !== undefined) {
+		headers.set('isAdminMode', String(fields.isAdminMode));
+		fields.isAdminMode = undefined;
+	}
+	if (id === 'connections.update' || id === 'connections.create') {
+		for (const name of ['headers', 'customHeaders']) {
+			const input =
+				fields.body && typeof fields.body === 'object'
+					? Reflect.get(fields.body, name)
+					: undefined;
+			const masked = Array.isArray(input)
+				? input.some((row) => row?.value === '***')
+				: input &&
+					typeof input === 'object' &&
+					Object.values(input).includes('***');
+			if (masked)
+				throw new Error(
+					'Enter the real value for ' + name + ' before saving the connection',
+				);
+		}
+	}
 	const body = fields.body;
 	fields.body = undefined;
-	if (body !== undefined)
-		headers.set(
-			'Content-Type',
-			String(route.encoding) === 'form'
-				? 'application/x-www-form-urlencoded'
-				: String(route.encoding) === 'xml'
-					? 'application/xml'
-					: String(route.encoding) === 'text'
-						? 'text/plain'
-						: 'application/json',
-		);
+
 	const commaSeparated: Record<string, string[]> = {
 		'/v1/partitions': ['viewTypes'],
 		'/v1/monitors/playbooksDetails': ['ids'],
@@ -161,13 +177,7 @@ export async function send(
 				if (item == null) continue;
 				url.searchParams.append(k, String(item));
 			}
-	if (
-		String(route.reply) === 'binary' &&
-		headers.get('Accept') === 'application/json'
-	)
-		headers.set('Accept', '*/*');
-	if (String(route.reply) === 'textFile')
-		headers.set('Accept', 'text/plain, application/xml');
+
 	function codeOf(data: unknown): string | undefined {
 		if (!data || typeof data !== 'object') return;
 		const info =
@@ -194,7 +204,7 @@ export async function send(
 			/^(?:invalid_?(?:token|api_?key|grant)|bad_?token|unauthenticated|unauthorized|token_expired|invalidcredentials)$/i.test(
 				code,
 			);
-		const effective = bad ? 401 : status;
+		const effective = response.ok && bad ? 401 : status;
 		const hint =
 			effective >= 500 && route.riskLevel !== 'read'
 				? '. Check the outcome before retrying.'
@@ -217,6 +227,12 @@ export async function send(
 	function decode(text: string) {
 		const data = JSON.parse(text);
 		if (data && typeof data === 'object') {
+			if (
+				method === 'GET' &&
+				typeof data.status === 'string' &&
+				data.status.toLowerCase() === 'failed'
+			)
+				return data;
 			const code = codeOf(data);
 			if (
 				(data.success === false ||
@@ -241,6 +257,9 @@ export async function send(
 		}
 		return data;
 	}
+	headers.set('Accept', route.accept);
+	if (route.contentType) headers.set('Content-Type', route.contentType);
+	else headers.delete('Content-Type');
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
@@ -343,40 +362,69 @@ export async function send(
 	}
 }
 
-// Drop credential-bearing fields even in nested vendor extensions.
-function sanitize(value: unknown, depth = 0, op = ''): unknown {
-	if (depth > 40) throw new Error('Response nesting limit exceeded');
-	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1, op));
-	if (value === null || typeof value !== 'object') return value;
-	const fields = Object.entries(value);
-
+function sanitize(value: unknown, depth = 0, op = '', parent = ''): unknown {
+	if (!/^(connections|logsDataForwarding|saml)\./.test(op)) return value;
+	if (depth > 48) throw new Error('Response nesting limit exceeded');
+	if (Array.isArray(value))
+		return value.map((v) => sanitize(v, depth + 1, op, parent));
+	if (!value || typeof value !== 'object') return value;
+	const connection = op.startsWith('connections.');
 	return Object.fromEntries(
-		fields
-			.filter(([k, v]) => {
-				if (['constructor', '__proto__', 'prototype'].includes(k)) return false;
-				if (v === null || typeof v === 'boolean' || typeof v === 'number')
-					return true;
-
-				return !/^(?:accessKey|accessKeySecret|clientSecret|secret|apiKey|webhookSecret|authorizationToken|privateKey|password|bearerToken|authToken)$/i.test(
-					k,
+		Object.entries(value)
+			.filter(([field]) => {
+				if (op.startsWith('logsDataForwarding.') && field === 'secretAccessKey')
+					return false;
+				if (
+					connection &&
+					[
+						'password',
+						'apiKey',
+						'accessKey',
+						'accessKeySecret',
+						'clientSecret',
+						'webhookSecret',
+						'authorizationToken',
+						'privateKey',
+						'bearerToken',
+						'authToken',
+					].includes(field)
+				)
+					return false;
+				return !(
+					op.startsWith('saml.') && ['privateKey', 'signingKey'].includes(field)
 				);
 			})
-			.map(([k, v]) => [
-				k,
-				[
-					'labels',
-					'tags',
-					'metadata',
-					'preferences',
-					'attributes',
-					'properties',
-				].includes(k) &&
-				v &&
-				typeof v === 'object' &&
-				!Array.isArray(v)
-					? v
-					: sanitize(protectDestination(k, v, op), depth + 1, op),
-			]),
+			.map(([field, item]) => {
+				if (connection && (field === 'headers' || field === 'customHeaders')) {
+					if (Array.isArray(item))
+						return [
+							field,
+							item.map((row) => ({ name: row.name, value: '***' })),
+						];
+					if (item && typeof item === 'object')
+						return [
+							field,
+							Object.fromEntries(
+								Object.keys(item).map((name) => [name, '***']),
+							),
+						];
+				}
+				if (
+					[
+						'payload',
+						'payloadOverride',
+						'template',
+						'message',
+						'metadata',
+						'properties',
+					].includes(field)
+				)
+					return [field, item];
+				return [
+					field,
+					sanitize(protectDestination(field, item, op), depth + 1, op, field),
+				];
+			}),
 	);
 }
 
@@ -410,6 +458,13 @@ function checkDestinations(value: unknown, op: string, depth = 0) {
 				'metadata',
 				'attributes',
 				'preferences',
+				'manifest',
+				'params',
+				'configuration',
+				'spec',
+				'status',
+				'Properties',
+				'conf',
 			].includes(field)
 		)
 			checkDestinations(item, op, depth + 1);
