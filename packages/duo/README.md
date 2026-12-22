@@ -106,13 +106,13 @@ pnpm add @corsair-dev/duo
 | `phones.update` | `duo.api.phones.update` | `destructive` | Update phone. |
 | `policies.calculate` | `duo.api.policies.calculate` | `read` | Calculate for policies. |
 | `policies.copy` | `duo.api.policies.copy` | `destructive` | Copy for policies. |
-| `policies.create` | `duo.api.policies.create` | `destructive` | Create policie. |
+| `policies.create` | `duo.api.policies.create` | `destructive` | Create a policy. App assignments can replace the current policy across all applications. |
 | `policies.get` | `duo.api.policies.get` | `read` | Get policie. |
 | `policies.getGlobal` | `duo.api.policies.getGlobal` | `read` | Retrieve the global authentication policy. |
 | `policies.getSummary` | `duo.api.policies.getSummary` | `read` | Get summary for policies. |
 | `policies.list` | `duo.api.policies.list` | `read` | List policies. |
 | `policies.remove` | `duo.api.policies.remove` | `destructive` | Remove policie. |
-| `policies.update` | `duo.api.policies.update` | `destructive` | Update policie. |
+| `policies.update` | `duo.api.policies.update` | `destructive` | Change a live policy, remove policy sections or replace application and group assignments. |
 | `policies.updateMany` | `duo.api.policies.updateMany` | `destructive` | Apply the selected changes to every listed policy or to all policies. |
 | `registeredDevices.block` | `duo.api.registeredDevices.block` | `destructive` | Block for registered devices. |
 | `registeredDevices.blockOne` | `duo.api.registeredDevices.blockOne` | `destructive` | Block one registered device. |

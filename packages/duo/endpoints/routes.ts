@@ -515,7 +515,8 @@ export const routes = {
 	'policies.create': {
 		method: 'POST',
 		path: '/admin/v2/policies',
-		description: 'Create policie.',
+		description:
+			'Create a policy. App assignments can replace the current policy across all applications.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -530,7 +531,8 @@ export const routes = {
 	'policies.update': {
 		method: 'PUT',
 		path: '/admin/v2/policies/{policy_key}',
-		description: 'Update policie.',
+		description:
+			'Change a live policy, remove policy sections or replace application and group assignments.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

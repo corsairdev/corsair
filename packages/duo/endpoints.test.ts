@@ -444,6 +444,65 @@ it('keeps live branding gated and accepts a phone extension', async () => {
 	expect(String(mock.mock.calls[0]?.[0])).toContain('extension=23');
 });
 
+it.each(['policies.create', 'policies.update'] as const)(
+	'sends structured policy assignments to %s',
+	async (id) => {
+		const c = cases.find((c) => c.id === id)!;
+		const body = {
+			...(c.args.body as object),
+			apply_to_user_groups: { apply_user_group_list: ['group'] },
+			apply_to_apps: { affect_all_apps: 'inactive', apply_list: ['app'] },
+			apply_to_groups_in_apps: {
+				apply_group_policies_list: [
+					{ app_integration_key: 'app', group_id_list: ['group'] },
+				],
+			},
+			...(id === 'policies.update'
+				? { sections_to_delete: ['remembered_devices'] }
+				: {}),
+		};
+		mock.mockResolvedValueOnce(Response.json(c.response));
+		await call(id, { ...c.args, body });
+		expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body))).toEqual(body);
+	},
+);
+it('sends deletion-only changes to multiple policies', async () => {
+	const c = cases.find((c) => c.id === 'policies.updateMany')!;
+	const body = {
+		policies_to_update: { edit_list: ['one'] },
+		policy_changes: { sections_to_delete: ['remembered_devices'] },
+	};
+	mock.mockResolvedValueOnce(Response.json(c.response));
+	await call(c.id, { body });
+	expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body))).toEqual(body);
+});
+it.each(['integrations.create', 'integrations.update'] as const)(
+	'accepts nested SSO settings in %s',
+	async (id) => {
+		const c = cases.find((c) => c.id === id)!;
+		const sso = {
+			saml_config: {
+				entity_id: 'https://example.org',
+				acs_urls: [{ url: 'https://example.org/acs' }],
+				sign_response: true,
+				sign_assertion: true,
+				nameid_attribute: 'mail',
+				nameid_format: 'emailAddress',
+			},
+		};
+		const body = { ...(c.args.body as object), sso };
+		mock.mockResolvedValueOnce(Response.json(c.response));
+		await call(id, { ...c.args, body });
+		expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body)).sso).toEqual(sso);
+		expect(
+			endpointSchemas[id].input.safeParse({
+				...c.args,
+				body: { ...body, sso: '{}' },
+			}).success,
+		).toBe(false);
+	},
+);
+
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'users.list')!;
 	const wire = { ...(c.response as object), more: { count: 123, skey: key } };
@@ -454,9 +513,9 @@ it('drops nested access credentials without changing numeric values', async () =
 });
 
 it('encodes reserved characters exactly once in a path identifier', async () => {
-	const c = cases.find((x) => x.id === 'users.get')!;
+	const c = cases.find((x) => x.id === 'endpoints.get')!;
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
-	await call(c.id, { ...c.args, user_id: 'x#?%' });
+	await call(c.id, { ...c.args, epkey: 'x#?%' });
 	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
 });
 it('refuses non-printable keys without echoing the value', async () => {

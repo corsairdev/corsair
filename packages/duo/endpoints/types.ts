@@ -38,6 +38,82 @@ const success = z.looseObject({
 	metadata: z.record(z.string(), z.unknown()).nullish(),
 });
 
+const ssoSettings = z.looseObject({
+	saml_config: z
+		.looseObject({
+			acs_urls: z
+				.array(
+					z.looseObject({
+						url: z.url(),
+						binding: z.string().optional(),
+						index: z.number().int().nonnegative().optional(),
+						isDefault: z.boolean().optional(),
+					}),
+				)
+				.optional(),
+			entity_id: z.string().optional(),
+			nameid_attribute: z.string().optional(),
+			nameid_format: z.string().optional(),
+			sign_assertion: z.boolean().optional(),
+			sign_response: z.boolean().optional(),
+		})
+		.optional(),
+	oidc_config: z
+		.looseObject({
+			grant_types: z
+				.looseObject({
+					authorization_code: z
+						.looseObject({
+							access_token_lifespan: z.number().int().optional(),
+							allow_pkce_only: z.boolean().optional(),
+						})
+						.optional(),
+					refresh_token: z.record(z.string(), z.unknown()).optional(),
+				})
+				.optional(),
+			redirect_uris: z.array(z.string()).optional(),
+		})
+		.optional(),
+	oauth_config: z
+		.looseObject({
+			clients: z.array(z.record(z.string(), z.unknown())).optional(),
+		})
+		.optional(),
+});
+const groupAssignments = z.looseObject({
+	apply_user_group_list: z.array(pathId).optional(),
+	replace_user_group_list: z.array(pathId).optional(),
+	unassign_user_group_list: z.array(pathId).optional(),
+	user_group_apply_order: z.enum(['top', 'bottom', 'existing']).optional(),
+});
+const appGroups = z.array(
+	z.looseObject({
+		app_integration_key: pathId,
+		group_id_list: z.array(pathId),
+	}),
+);
+const appGroupAssignments = z.looseObject({
+	apply_group_policies_list: appGroups.optional(),
+	replace_group_policies_list: appGroups.optional(),
+	unassign_group_policies_list: appGroups.optional(),
+	group_policy_apply_order: z.enum(['top', 'bottom', 'existing']).optional(),
+});
+const apps = z.array(
+	z.union([
+		pathId,
+		z.looseObject({ app_integration_key: pathId }),
+		z.looseObject({ integration_key: pathId }),
+	]),
+);
+const appAssignments = z.looseObject({
+	affect_all_apps: z
+		.enum(['inactive', 'replace-policy', 'apply-policy', 'unassign-policy'])
+		.optional(),
+	apply_list: apps.optional(),
+	replace_list: apps.optional(),
+	unassign_list: apps.optional(),
+});
+
 export const duoEndpointInputSchemas = {
 	'users.list': z.strictObject({
 		limit: z.number().int().nonnegative().optional(),
@@ -47,14 +123,16 @@ export const duoEndpointInputSchemas = {
 		username: z.string().min(1).optional(),
 		email: z.string().min(1).optional(),
 	}),
-	'users.get': z.strictObject({ user_id: pathId }),
+	'users.get': z.strictObject({
+		user_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'users.listGroups': z.strictObject({
-		user_id: pathId,
+		user_id: z.union([pathId, z.number().int().nonnegative()]),
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
 	}),
 	'users.listPhones': z.strictObject({
-		user_id: pathId,
+		user_id: z.union([pathId, z.number().int().nonnegative()]),
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
 	}),
@@ -63,9 +141,11 @@ export const duoEndpointInputSchemas = {
 		offset: z.number().int().nonnegative().optional(),
 		group_id_list: z.string().min(1).optional(),
 	}),
-	'groups.get': z.strictObject({ group_id: pathId }),
+	'groups.get': z.strictObject({
+		group_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'groups.listUsers': z.strictObject({
-		group_id: pathId,
+		group_id: z.union([pathId, z.number().int().nonnegative()]),
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
 	}),
@@ -75,7 +155,9 @@ export const duoEndpointInputSchemas = {
 		number: z.string().min(1).optional(),
 		extension: z.string().optional(),
 	}),
-	'phones.get': z.strictObject({ phone_id: pathId }),
+	'phones.get': z.strictObject({
+		phone_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'endpoints.list': z.strictObject({
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
@@ -93,7 +175,9 @@ export const duoEndpointInputSchemas = {
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
 	}),
-	'admins.get': z.strictObject({ admin_id: pathId }),
+	'admins.get': z.strictObject({
+		admin_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'admins.getAllowedAuthMethods': z.strictObject({}),
 	'administrativeUnits.list': z.strictObject({
 		limit: z.number().int().nonnegative().optional(),
@@ -102,7 +186,9 @@ export const duoEndpointInputSchemas = {
 		group_id: z.string().min(1).optional(),
 		integration_key: z.string().min(1).optional(),
 	}),
-	'administrativeUnits.get': z.strictObject({ admin_unit_id: pathId }),
+	'administrativeUnits.get': z.strictObject({
+		admin_unit_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'info.getSummary': z.strictObject({}),
 	'info.getDashboardSummary': z.strictObject({
 		maxtime: z.number().int().nonnegative().optional(),
@@ -136,7 +222,7 @@ export const duoEndpointInputSchemas = {
 		body: z.looseObject({ user_id_list: z.array(pathId).min(1) }),
 	}),
 	'users.update': z.strictObject({
-		user_id: pathId,
+		user_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			aliases: z.record(z.string(), z.unknown()).optional(),
 			date_of_birth: z.string().optional(),
@@ -152,7 +238,9 @@ export const duoEndpointInputSchemas = {
 			username: z.string().optional(),
 		}),
 	}),
-	'users.remove': z.strictObject({ user_id: pathId }),
+	'users.remove': z.strictObject({
+		user_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'users.enroll': z.strictObject({
 		body: z.looseObject({
 			username: z.string(),
@@ -161,28 +249,39 @@ export const duoEndpointInputSchemas = {
 		}),
 	}),
 	'users.joinGroup': z.strictObject({
-		user_id: pathId,
+		user_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({ group_id: z.string() }),
 	}),
-	'users.removeGroups': z.strictObject({ user_id: pathId, group_id: pathId }),
+	'users.removeGroups': z.strictObject({
+		user_id: z.union([pathId, z.number().int().nonnegative()]),
+		group_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'users.assignPhone': z.strictObject({
-		user_id: pathId,
+		user_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({ phone_id: z.string() }),
 	}),
-	'users.removePhones': z.strictObject({ user_id: pathId, phone_id: pathId }),
+	'users.removePhones': z.strictObject({
+		user_id: z.union([pathId, z.number().int().nonnegative()]),
+		phone_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'users.listTokens': z.strictObject({
-		user_id: pathId,
+		user_id: z.union([pathId, z.number().int().nonnegative()]),
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
 	}),
 	'users.assignToken': z.strictObject({
-		user_id: pathId,
+		user_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({ token_id: z.string() }),
 	}),
-	'users.removeTokens': z.strictObject({ user_id: pathId, token_id: pathId }),
-	'users.listWebAuthnCredentials': z.strictObject({ user_id: pathId }),
+	'users.removeTokens': z.strictObject({
+		user_id: z.union([pathId, z.number().int().nonnegative()]),
+		token_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'users.listWebAuthnCredentials': z.strictObject({
+		user_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'users.listDesktopAuthenticators': z.strictObject({
-		user_id: pathId,
+		user_id: z.union([pathId, z.number().int().nonnegative()]),
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
 	}),
@@ -211,7 +310,7 @@ export const duoEndpointInputSchemas = {
 		}),
 	}),
 	'groups.update': z.strictObject({
-		group_id: pathId,
+		group_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			name: z.string().optional(),
 			desc: z.string().optional(),
@@ -230,10 +329,14 @@ export const duoEndpointInputSchemas = {
 			status: z.string().optional(),
 		}),
 	}),
-	'groups.remove': z.strictObject({ group_id: pathId }),
-	'identityVerification.getStatus': z.strictObject({ user_id: pathId }),
+	'groups.remove': z.strictObject({
+		group_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'identityVerification.getStatus': z.strictObject({
+		user_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'identityVerification.cancel': z.strictObject({
-		user_id: pathId,
+		user_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({ inquiry_id: z.string() }),
 	}),
 	'phones.create': z.strictObject({
@@ -248,7 +351,7 @@ export const duoEndpointInputSchemas = {
 		}),
 	}),
 	'phones.update': z.strictObject({
-		phone_id: pathId,
+		phone_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			number: z.string().optional(),
 			name: z.string().optional(),
@@ -260,15 +363,17 @@ export const duoEndpointInputSchemas = {
 		}),
 	}),
 	'phones.setQuarantineStatus': z.strictObject({
-		phone_id: pathId,
+		phone_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			quarantine_status: z.enum(['true', 'false']),
 			quarantine_status_reason: z.string().max(1024).optional(),
 		}),
 	}),
-	'phones.remove': z.strictObject({ phone_id: pathId }),
+	'phones.remove': z.strictObject({
+		phone_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'phones.sendSmsActivation': z.strictObject({
-		phone_id: pathId,
+		phone_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			valid_secs: z.number().int().nonnegative().optional(),
 			install: z.union([z.boolean(), z.literal(0), z.literal(1)]).optional(),
@@ -277,7 +382,7 @@ export const duoEndpointInputSchemas = {
 		}),
 	}),
 	'phones.sendSmsInstallation': z.strictObject({
-		phone_id: pathId,
+		phone_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({ installation_msg: z.string().optional() }),
 	}),
 	'tokens.list': z.strictObject({
@@ -296,8 +401,12 @@ export const duoEndpointInputSchemas = {
 			private_id: z.string().min(1).optional(),
 		}),
 	}),
-	'tokens.get': z.strictObject({ token_id: pathId }),
-	'tokens.remove': z.strictObject({ token_id: pathId }),
+	'tokens.get': z.strictObject({
+		token_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'tokens.remove': z.strictObject({
+		token_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'desktopAuthenticators.list': z.strictObject({
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
@@ -381,7 +490,7 @@ export const duoEndpointInputSchemas = {
 			networks_for_api_access: z.string().optional(),
 			notes: z.string().optional(),
 			self_service_allowed: z.string().optional(),
-			sso: z.string().optional(),
+			sso: ssoSettings.optional(),
 			trusted_device_days: z.string().optional(),
 			user_access: z.string().optional(),
 			username_normalization_policy: z.string().optional(),
@@ -486,7 +595,7 @@ export const duoEndpointInputSchemas = {
 				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			self_service_allowed: z.string().optional(),
-			sso: z.string().optional(),
+			sso: ssoSettings.optional(),
 			user_access: z.string().optional(),
 			adminapi_subaccount_identity_verification_read: z
 				.union([z.boolean(), z.literal(0), z.literal(1)])
@@ -517,9 +626,9 @@ export const duoEndpointInputSchemas = {
 	'policies.create': z.strictObject({
 		body: z.looseObject({
 			policy_name: z.string(),
-			apply_to_apps: z.string().optional(),
-			apply_to_groups_in_apps: z.string().optional(),
-			apply_to_user_groups: z.string().optional(),
+			apply_to_apps: appAssignments.optional(),
+			apply_to_groups_in_apps: appGroupAssignments.optional(),
+			apply_to_user_groups: groupAssignments.optional(),
 			sections: z.record(z.string(), z.unknown()).optional(),
 		}),
 	}),
@@ -531,20 +640,26 @@ export const duoEndpointInputSchemas = {
 					edit_list: z.array(pathId).min(1).optional(),
 				})
 				.refine((v) => v.edit_all_policies || v.edit_list !== undefined),
-			policy_changes: z.looseObject({
-				sections: z.record(z.string(), z.unknown()),
-			}),
+			policy_changes: z
+				.looseObject({
+					sections: z.record(z.string(), z.unknown()).optional(),
+					sections_to_delete: z.array(z.string().min(1)).optional(),
+				})
+				.refine(
+					(v) =>
+						v.sections !== undefined || Boolean(v.sections_to_delete?.length),
+				),
 		}),
 	}),
 	'policies.update': z.strictObject({
 		policy_key: pathId,
 		body: z.looseObject({
-			apply_to_apps: z.string().optional(),
-			apply_to_groups_in_apps: z.string().optional(),
-			apply_to_user_groups: z.string().optional(),
+			apply_to_apps: appAssignments.optional(),
+			apply_to_groups_in_apps: appGroupAssignments.optional(),
+			apply_to_user_groups: groupAssignments.optional(),
 			policy_name: z.string().optional(),
 			sections: z.record(z.string(), z.unknown()).optional(),
-			sections_to_delete: z.string().optional(),
+			sections_to_delete: z.array(z.string().min(1)).optional(),
 		}),
 	}),
 	'policies.remove': z.strictObject({ policy_key: pathId }),
@@ -638,7 +753,7 @@ export const duoEndpointInputSchemas = {
 		}),
 	}),
 	'admins.update': z.strictObject({
-		admin_id: pathId,
+		admin_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			name: z.string().optional(),
 			phone: z.string().optional(),
@@ -653,14 +768,19 @@ export const duoEndpointInputSchemas = {
 			token_id: z.string().optional(),
 		}),
 	}),
-	'admins.remove': z.strictObject({ admin_id: pathId }),
-	'admins.reset': z.strictObject({ admin_id: pathId, body: z.looseObject({}) }),
+	'admins.remove': z.strictObject({
+		admin_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'admins.reset': z.strictObject({
+		admin_id: z.union([pathId, z.number().int().nonnegative()]),
+		body: z.looseObject({}),
+	}),
 	'admins.clearInactivity': z.strictObject({
-		admin_id: pathId,
+		admin_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({}),
 	}),
 	'admins.sendActivationEmail': z.strictObject({
-		admin_id: pathId,
+		admin_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({}),
 	}),
 	'admins.invite': z.strictObject({
@@ -677,7 +797,9 @@ export const duoEndpointInputSchemas = {
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
 	}),
-	'admins.revokeInvitation': z.strictObject({ admin_activation_id: pathId }),
+	'admins.revokeInvitation': z.strictObject({
+		admin_activation_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'admins.syncAdmin': z.strictObject({
 		directory_key: pathId,
 		body: z.looseObject({ email: z.string() }),
@@ -712,7 +834,9 @@ export const duoEndpointInputSchemas = {
 		}),
 	}),
 	'adminRoles.list': z.strictObject({}),
-	'adminRoles.get': z.strictObject({ role_id: pathId }),
+	'adminRoles.get': z.strictObject({
+		role_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'administrativeUnits.create': z.strictObject({
 		body: z.looseObject({
 			name: z.string(),
@@ -725,7 +849,7 @@ export const duoEndpointInputSchemas = {
 		}),
 	}),
 	'administrativeUnits.update': z.strictObject({
-		admin_unit_id: pathId,
+		admin_unit_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			name: z.string().optional(),
 			description: z.string().optional(),
@@ -737,33 +861,35 @@ export const duoEndpointInputSchemas = {
 		}),
 	}),
 	'administrativeUnits.updateAdmin': z.strictObject({
-		admin_unit_id: pathId,
-		admin_id: pathId,
+		admin_unit_id: z.union([pathId, z.number().int().nonnegative()]),
+		admin_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({}),
 	}),
 	'administrativeUnits.removeAdmin': z.strictObject({
-		admin_unit_id: pathId,
-		admin_id: pathId,
+		admin_unit_id: z.union([pathId, z.number().int().nonnegative()]),
+		admin_id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'administrativeUnits.updateGroup': z.strictObject({
-		admin_unit_id: pathId,
-		group_id: pathId,
+		admin_unit_id: z.union([pathId, z.number().int().nonnegative()]),
+		group_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({}),
 	}),
 	'administrativeUnits.removeGroup': z.strictObject({
-		admin_unit_id: pathId,
-		group_id: pathId,
+		admin_unit_id: z.union([pathId, z.number().int().nonnegative()]),
+		group_id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'administrativeUnits.updateIntegration': z.strictObject({
-		admin_unit_id: pathId,
+		admin_unit_id: z.union([pathId, z.number().int().nonnegative()]),
 		integration_key: pathId,
 		body: z.looseObject({}),
 	}),
 	'administrativeUnits.removeIntegration': z.strictObject({
-		admin_unit_id: pathId,
+		admin_unit_id: z.union([pathId, z.number().int().nonnegative()]),
 		integration_key: pathId,
 	}),
-	'administrativeUnits.remove': z.strictObject({ admin_unit_id: pathId }),
+	'administrativeUnits.remove': z.strictObject({
+		admin_unit_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'logs.getAuthentication': z.strictObject({
 		limit: z.number().int().nonnegative().optional(),
 		next_offset: z.string().min(1).optional(),
@@ -912,10 +1038,12 @@ export const duoEndpointInputSchemas = {
 		}),
 	}),
 	'branding.updateUsers': z.strictObject({
-		user_id: pathId,
+		user_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({}),
 	}),
-	'branding.removeUsers': z.strictObject({ user_id: pathId }),
+	'branding.removeUsers': z.strictObject({
+		user_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'branding.publish': z.strictObject({ body: z.looseObject({}) }),
 	'branding.getCustomMessaging': z.strictObject({}),
 	'branding.setCustomMessaging': z.strictObject({
@@ -936,7 +1064,7 @@ export const duoEndpointInputSchemas = {
 		mintime: z.number().int().nonnegative().optional(),
 	}),
 	'admins.setExternalPassword': z.strictObject({
-		admin_id: pathId,
+		admin_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z
 			.strictObject({
 				password: z.string().min(1).optional(),
@@ -952,7 +1080,9 @@ export const duoEndpointInputSchemas = {
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
 	}),
-	'admins.getExternalPasswordStatus': z.strictObject({ admin_id: pathId }),
+	'admins.getExternalPasswordStatus': z.strictObject({
+		admin_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'registeredDevices.blockOne': z.strictObject({
 		compkey: pathId,
 		body: z.looseObject({}),
