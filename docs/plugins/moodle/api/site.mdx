@@ -1,0 +1,242 @@
+---
+title: "Moodle API: Site"
+sidebarTitle: "Site"
+description: "Moodle API reference for Site: 7 `moodle.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Moodle API reference](/plugins/moodle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getComponentStrings
+
+`site.getComponentStrings`
+
+Return all raw strings (with &#123;$a-&gt;xxx&#125;), for a specific component. Calls core_get_component_strings.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.site.getComponentStrings({ component: 'core' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `component` | `string` | Yes | — |
+| `lang` | `string` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## getFragment
+
+`site.getFragment`
+
+Return a fragment for inclusion, such as a JavaScript page. Calls core_get_fragment.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.site.getFragment({ component: 'core', callback: 'course_overview', contextid: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `component` | `string` | Yes | — |
+| `callback` | `string` | Yes | — |
+| `contextid` | `number` | Yes | — |
+| `args` | `Record<string, any>[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `html` | `string \| null` | No | — |
+| `javascript` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## getString
+
+`site.getString`
+
+Return a translated string - similar to core get_string(), call. Calls core_get_string.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.site.getString({ stringid: 'courses' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stringid` | `string` | Yes | — |
+| `component` | `string` | No | — |
+| `lang` | `string` | No | — |
+| `stringparams` | `Record<string, any>[]` | No | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## getStrings
+
+`site.getStrings`
+
+Return some translated strings - like several core get_string(), calls. Calls core_get_strings.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.site.getStrings({
+	strings: [{ stringid: 'courses', component: 'moodle' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `strings` | `Record<string, any>[]` | Yes | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## getUserDates
+
+`site.getUserDates`
+
+Return formatted timestamps. Calls core_get_user_dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.site.getUserDates({
+	contextid: 3,
+	contextlevel: 'user',
+	instanceid: 3,
+	timestamps: [{ timestamp: 1700000000, format: '%Y-%m-%d' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contextid` | `number` | Yes | — |
+| `contextlevel` | `string` | Yes | — |
+| `instanceid` | `number` | Yes | — |
+| `timestamps` | `Record<string, any>[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dates` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## info
+
+`site.info`
+
+Read the site name and enabled service functions. Calls core_webservice_get_site_info.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.site.info({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sitename` | `string` | Yes | — |
+| `userid` | `number \| string` | Yes | — |
+| `siteurl` | `string` | Yes | — |
+| `functions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="functions full type">
+
+```text
+{
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateInplaceEditable
+
+`site.updateInplaceEditable`
+
+Generic service to update title. Calls core_update_inplace_editable.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.site.updateInplaceEditable({
+	component: 'core_course',
+	itemtype: 'sectionname',
+	itemid: '2',
+	value: 'Introduction',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `component` | `string` | Yes | — |
+| `itemtype` | `string` | Yes | — |
+| `itemid` | `string` | Yes | — |
+| `value` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayvalue` | `string` | Yes | — |
+| `value` | `string \| null` | No | — |
+
+
+
+---
+
