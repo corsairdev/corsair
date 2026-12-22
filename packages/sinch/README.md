@@ -118,7 +118,7 @@ pnpm add @corsair-dev/sinch
 | `sms.replaceGroup` | `sinch.api.sms.replaceGroup` | `destructive` | Replace a group. |
 | `sms.retrieveGroup` | `sinch.api.sms.retrieveGroup` | `read` | Retrieve a group. |
 | `sms.retrieveInboundMessage` | `sinch.api.sms.retrieveInboundMessage` | `read` | Retrieve inbound message. |
-| `sms.send` | `sinch.api.sms.send` | `destructive` | Send a text or binary batch to one or more phone numbers or groups. SMS charges apply. |
+| `sms.send` | `sinch.api.sms.send` | `destructive` | Send text, binary data or media. For mt_media set body.url and optionally body.message. SMS or MMS charges apply. |
 | `sms.updateBatchMessage` | `sinch.api.sms.updateBatchMessage` | `destructive` | Update a Batch message. |
 | `sms.updateGroup` | `sinch.api.sms.updateGroup` | `destructive` | Update a group. |
 | `transcoding.transcodeMessage` | `sinch.api.transcoding.transcodeMessage` | `read` | Transcode a message. |
