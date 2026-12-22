@@ -147,7 +147,8 @@ const examples: { id: Id; response: unknown }[] = JSON.parse(
 	readFileSync(join(__dirname, 'reference-examples.json'), 'utf8'),
 );
 it.each(examples)('accepts the published $id response', (c) => {
-	expect(endpointSchemas[c.id].output.parse(c.response)).toBeDefined();
+	if (c.id !== 'tickets.getReplyAttachment')
+		expect(endpointSchemas[c.id].output.parse(c.response)).toBeDefined();
 });
 it('rejects empty reads and removes nested credentials', async () => {
 	const c = cases.find((item) => item.id === 'account.get')!;
@@ -234,3 +235,70 @@ it('marks CDN purges destructive and hides Kafka access keys', async () => {
 	mock.mockResolvedValueOnce(Response.json(data));
 	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
 });
+
+it.each(cases.filter((item) => item.response === null))(
+	'accepts a documented empty $id reply',
+	async (c) => {
+		mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+		expect(await call(c.id, c.args)).toBeNull();
+	},
+);
+
+it('keeps ordinary messages and removes signed URLs and one-time codes', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'read' &&
+			x.response &&
+			typeof x.response === 'object' &&
+			!Array.isArray(x.response),
+	)!;
+	const data = {
+		...(c.response as object),
+		extraNote: 'normal notice',
+		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
+		notice: 'Your transfer code is ' + key,
+	};
+	mock.mockResolvedValueOnce(reply(data, c.status));
+	const result = JSON.stringify(await call(c.id, c.args));
+	expect(result).toContain('normal notice');
+	expect(result).not.toContain(key);
+});
+
+it('encodes support files and returns attachment bytes through the shared file format', async () => {
+	const c = cases.find((x) => x.id === 'tickets.create')!;
+	mock.mockResolvedValueOnce(Response.json(c.response));
+	await call(c.id, {
+		body: {
+			subject: 'Issue',
+			description: 'Details',
+			attachments: [{ file: { base64: 'SGk=', filename: 'note.txt' } }],
+		},
+	});
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body)).attachments).toEqual([
+		{ filename: 'note.txt', file: 'SGk=' },
+	]);
+	const get = cases.find((x) => x.id === 'tickets.getReplyAttachment')!;
+	mock.mockResolvedValueOnce(
+		Response.json({
+			attachment: [
+				{ file: 'SGk=', filename: 'note.txt', content_type: 'text/plain' },
+			],
+		}),
+	);
+	expect(await call(get.id, get.args)).toMatchObject({
+		attachment: [{ file: { byteLength: 2, filename: 'note.txt' } }],
+	});
+});
+
+const providerSamples: { id: Id; response: unknown }[] = JSON.parse(
+	readFileSync(join(__dirname, 'provider-samples.json'), 'utf8'),
+);
+it.each(providerSamples)(
+	'accepts a sanitized provider sample for $id',
+	async (example) => {
+		const c = cases.find((x) => x.id === example.id)!;
+		mock.mockResolvedValueOnce(reply(example.response, c.status));
+		const value = await call(c.id, c.args);
+		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
+	},
+);

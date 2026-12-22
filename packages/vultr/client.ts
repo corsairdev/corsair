@@ -1,5 +1,10 @@
 import { AuthMissingError } from 'corsair/core';
-import { ApiError } from 'corsair/http';
+import {
+	ApiError,
+	FileInputSchema,
+	resolveFileInput,
+	toFileOutput,
+} from 'corsair/http';
 import { routes } from './endpoints/routes';
 
 function retryAfter(response: Response) {
@@ -23,7 +28,7 @@ async function read(response: Response) {
 			size += chunk.value.length;
 			if (size > 25 * 1024 * 1024) {
 				await reader.cancel();
-				throw new Error('Response too large');
+				throw new RangeError('Response too large (25 MiB limit)');
 			}
 			parts.push(chunk.value);
 		}
@@ -39,6 +44,13 @@ const privateField =
 	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|access_key|s3_credentials|s3_access_key|api_keys|connection_string|kube_config|ssl_cert_key|signed_url|upload_url|connection_password|credentials|token|password|pasword|default_password|user_data|userData|console_url|kvm|vnc_url|startup_script|s3_secret_key|access_key_id|kubeconfig|connection_uri|database_password|auth_key)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
 function scrub(value: unknown, depth = 0): unknown {
+	if (
+		typeof value === 'string' &&
+		/(?:https?:\/\/[^\s]+(?:[?&](?:token|signature|x-amz-signature|x-goog-signature|sig|code|key|auth|access_token|secret)=|\/(?:activate|invitation|accept-invite|reset-password|magic-link|login|auth)\/)|https?:\/\/[^/\s:@]+:[^/\s@]+@|(?:transfer|validation|activation|verification|one.time|recovery|login)\s+(?:code|password|token)\s*(?:is|:|=)\s*\S+)/i.test(
+			value,
+		)
+	)
+		return '[redacted]';
 	if (depth > 48) throw new Error('Response too deep');
 	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
 	if (!value || typeof value !== 'object') return value;
@@ -95,6 +107,29 @@ export async function send(
 		throw new AuthMissingError('vultr', 'api_key');
 	headers.set('Authorization', 'Bearer ' + key);
 	const body = fields.body;
+	if (
+		id === 'tickets.create' &&
+		body &&
+		typeof body === 'object' &&
+		'attachments' in body &&
+		Array.isArray(body.attachments)
+	) {
+		const files = [];
+		let remaining = 15 * 1024 * 1024;
+		for (const attachment of body.attachments) {
+			const file = await resolveFileInput(
+				FileInputSchema.parse(attachment.file),
+				{ maxBytes: remaining },
+			);
+			remaining -= file.bytes.length;
+			files.push({
+				filename: attachment.filename ?? file.filename,
+				file: Buffer.from(file.bytes).toString('base64'),
+			});
+		}
+		body.attachments = files;
+	}
+
 	fields.body = undefined;
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
 	for (const [k, value] of Object.entries(fields)) {
@@ -153,6 +188,33 @@ export async function send(
 		const text = await read(response);
 		const decoded: unknown = JSON.parse(text);
 		const safe = scrub(decoded);
+		if (
+			id === 'tickets.getReplyAttachment' &&
+			safe &&
+			typeof safe === 'object' &&
+			'attachment' in safe &&
+			safe.attachment
+		) {
+			const values = Array.isArray(safe.attachment)
+				? safe.attachment
+				: [safe.attachment];
+			return {
+				...safe,
+				attachment: values.map((a) => ({
+					...a,
+					file: toFileOutput(
+						Buffer.from(a.file, 'base64'),
+						a.content_type ?? a.context_type,
+						{
+							filename: a.filename,
+							includeContent: true,
+							maxBytes: 25 * 1024 * 1024,
+						},
+					),
+				})),
+			};
+		}
+
 		if (id === 'instances.create' || id === 'bareMetals.create') {
 			const restore = (original: unknown, clean: unknown) => {
 				if (
@@ -176,7 +238,8 @@ export async function send(
 					restore(Reflect.get(decoded, name), Reflect.get(safe, name));
 		}
 		return safe;
-	} catch {
+	} catch (error) {
+		if (error instanceof RangeError) throw error;
 		return undefined;
 	}
 }

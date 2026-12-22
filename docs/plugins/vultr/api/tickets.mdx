@@ -13,7 +13,7 @@ Part of the [Vultr API reference](/plugins/vultr/api), which lists every operati
 
 `tickets.close`
 
-Close Ticket.
+Close an open ticket.
 
 **Risk:** `destructive`
 
@@ -25,7 +25,7 @@ await corsair.vultr.api.tickets.close({ reference: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `reference` | `string` | Yes | — |
+| `reference` | `string \| number` | Yes | — |
 
 
 
@@ -38,7 +38,7 @@ await corsair.vultr.api.tickets.close({ reference: 'example' });
 
 `tickets.create`
 
-Create Ticket.
+Create a new ticket.
 
 **Risk:** `destructive`
 
@@ -66,8 +66,16 @@ await corsair.vultr.api.tickets.create({
   severity?: string,
   severity_custom?: string,
   attachments?: {
-    filename: string,
-    file: string
+    filename?: string,
+    file: string | {
+      url: string,
+      filename?: string,
+      contentType?: string
+    } | {
+      base64: string,
+      filename?: string,
+      contentType?: string
+    }
   }[]
 }
 ```
@@ -101,7 +109,7 @@ await corsair.vultr.api.tickets.create({
 
 `tickets.get`
 
-Get Ticket.
+Get information about a ticket.
 
 **Risk:** `read`
 
@@ -113,7 +121,7 @@ await corsair.vultr.api.tickets.get({ reference: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `reference` | `string` | Yes | — |
+| `reference` | `string \| number` | Yes | — |
 
 
 
@@ -152,7 +160,7 @@ await corsair.vultr.api.tickets.get({ reference: 'example' });
 
 `tickets.getReplyAttachment`
 
-Get Ticket Reply Attachment.
+Get a ticket reply attachment.
 
 **Risk:** `read`
 
@@ -164,32 +172,40 @@ await corsair.vultr.api.tickets.getReplyAttachment({ reference: 'example', 'tick
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `reference` | `string` | Yes | — |
-| `ticket-reply-index` | `string` | Yes | — |
-| `ticket-attachment-index` | `string` | Yes | — |
+| `reference` | `string \| number` | Yes | — |
+| `ticket-reply-index` | `string \| number` | Yes | — |
+| `ticket-attachment-index` | `string \| number` | Yes | — |
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object[]` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="attachment full type">
 
 ```text
 {
-  attachment: {
-    context_type?: string | null,
-    file?: string | null,
-    filename?: string | null,
-    filesize?: number | string | null
-  }
-} | {
-  attachment: {
-  }[]
-}
+  file: {
+    contentBase64?: string,
+    text?: string,
+    contentType: string,
+    byteLength: number,
+    filename?: string,
+    contentOmitted?: not_requested | over_limit,
+    fileId?: string,
+    sourceUrl?: string,
+    sourceUrlExpiresAt?: string
+  },
+  filename?: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -198,7 +214,7 @@ await corsair.vultr.api.tickets.getReplyAttachment({ reference: 'example', 'tick
 
 `tickets.list`
 
-List Tickets.
+List all customer tickets on the account.
 
 **Risk:** `read`
 
@@ -211,7 +227,7 @@ await corsair.vultr.api.tickets.list({ per_page: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `subject` | `string` | No | — |
-| `sub_uuid` | `string` | No | — |
+| `sub_uuid` | `string \| number` | No | — |
 | `sub_status` | `string` | No | — |
 | `per_page` | `number` | No | — |
 | `cursor` | `string` | No | — |
@@ -255,7 +271,7 @@ await corsair.vultr.api.tickets.list({ per_page: 1 });
 
 `tickets.listReplies`
 
-List Ticket Replies.
+List all replies for a given ticket.
 
 **Risk:** `read`
 
@@ -267,7 +283,7 @@ await corsair.vultr.api.tickets.listReplies({ reference: 'example', per_page: 1 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `reference` | `string` | Yes | — |
+| `reference` | `string \| number` | Yes | — |
 | `per_page` | `number` | No | — |
 | `cursor` | `string` | No | — |
 
@@ -309,7 +325,7 @@ await corsair.vultr.api.tickets.listReplies({ reference: 'example', per_page: 1 
 
 `tickets.listSeverityOptions`
 
-Get Ticket Severity Options.
+Get the list of available ticket severity levels and account-level custom severity options.
 
 **Risk:** `read`
 
@@ -355,7 +371,7 @@ await corsair.vultr.api.tickets.listSeverityOptions({});
 
 `tickets.rateReply`
 
-Rate Ticket Reply.
+Rate a ticket reply from Vultr.
 
 **Risk:** `destructive`
 
@@ -371,8 +387,8 @@ await corsair.vultr.api.tickets.rateReply({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `reference` | `string` | Yes | — |
-| `ticket-reply-index` | `string` | Yes | — |
+| `reference` | `string \| number` | Yes | — |
+| `ticket-reply-index` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -398,7 +414,7 @@ await corsair.vultr.api.tickets.rateReply({
 
 `tickets.requestSmtpPortUnblock`
 
-Request SMTP Port Unblock.
+Submit a request to unblock SMTP port 25 on your account.
 
 **Risk:** `destructive`
 
@@ -439,7 +455,7 @@ await corsair.vultr.api.tickets.requestSmtpPortUnblock({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `reference` | `string` | Yes | — |
+| `reference` | `string \| null` | No | — |
 
 
 
@@ -449,7 +465,7 @@ await corsair.vultr.api.tickets.requestSmtpPortUnblock({
 
 `tickets.requestTaxExemption`
 
-Create Tax Exemption Request.
+Create a tax exemption request ticket.
 
 **Risk:** `destructive`
 
@@ -470,7 +486,7 @@ await corsair.vultr.api.tickets.requestTaxExemption({
 
 ```text
 {
-  tax_id: string,
+  tax_id: string | number,
   signature: string,
   attachments?: {
     filename: string,
@@ -487,7 +503,7 @@ await corsair.vultr.api.tickets.requestTaxExemption({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `reference` | `string` | Yes | — |
+| `reference` | `string \| null` | No | — |
 
 
 
@@ -497,7 +513,7 @@ await corsair.vultr.api.tickets.requestTaxExemption({
 
 `tickets.resolve`
 
-Resolve Ticket.
+Mark an open ticket as resolved.
 
 **Risk:** `destructive`
 
@@ -509,7 +525,7 @@ await corsair.vultr.api.tickets.resolve({ reference: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `reference` | `string` | Yes | — |
+| `reference` | `string \| number` | Yes | — |
 
 
 
