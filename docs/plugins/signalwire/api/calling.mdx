@@ -13,7 +13,7 @@ Part of the [SignalWire API reference](/plugins/signalwire/api), which lists eve
 
 `calling.executeCommand`
 
-Use dial to start a call, update to change its dialplan, calling.play for audio, calling.record for recording, calling.transfer to redirect, or calling.end to hang up. Commands other than dial need a call ID.
+Dial with to or to_script. For update supply params.id. Other commands take a top-level call id. Use calling.play for audio, calling.record to record, or calling.end to hang up.
 
 **Risk:** `destructive`
 
@@ -40,15 +40,19 @@ await corsair.signalwire.api.calling.executeCommand({
   command: dial,
   params: {
     from: string,
-    to: string,
+    to?: string,
+    to_script?: string,
     url?: string,
     swml?: JsonValue,
     status_url?: string
   }
 } | {
   command: update,
-  id: string,
-  params: Record<string, JsonValue>
+  params: {
+    id: string,
+    url?: string,
+    swml?: JsonValue
+  }
 } | {
   command: calling.end,
   id: string,

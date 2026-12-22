@@ -18,7 +18,7 @@ pnpm add @corsair-dev/signalwire
 | `addresses.get` | `signalwire.api.addresses.get` | `read` | Get E911 address. |
 | `addresses.list` | `signalwire.api.addresses.list` | `read` | List E911 addresses. |
 | `addresses.update` | `signalwire.api.addresses.update` | `destructive` | Change an E911 service address. Emergency responders use the new location for numbers linked to this address. |
-| `calling.executeCommand` | `signalwire.api.calling.executeCommand` | `destructive` | Use dial to start a call, update to change its dialplan, calling.play for audio, calling.record for recording, calling.transfer to redirect, or calling.end to hang up. Commands other than dial need a call ID. |
+| `calling.executeCommand` | `signalwire.api.calling.executeCommand` | `destructive` | Dial with to or to_script. For update supply params.id. Other commands take a top-level call id. Use calling.play for audio, calling.record to record, or calling.end to hang up. |
 | `datasphere.createDocument` | `signalwire.api.datasphere.createDocument` | `destructive` | Create document. |
 | `datasphere.deleteDocument` | `signalwire.api.datasphere.deleteDocument` | `destructive` | Delete document. |
 | `datasphere.deleteDocumentChunk` | `signalwire.api.datasphere.deleteDocumentChunk` | `destructive` | Delete chunk. |
@@ -134,7 +134,7 @@ pnpm add @corsair-dev/signalwire
 | `fax.listFaxLogs` | `signalwire.api.fax.listFaxLogs` | `read` | List fax logs. |
 | `importedPhoneNumbers.create` | `signalwire.api.importedPhoneNumbers.create` | `destructive` | Import phone number. |
 | `logs.listConferences` | `signalwire.api.logs.listConferences` | `read` | List conference logs. |
-| `messaging.createMessage` | `signalwire.api.messaging.createMessage` | `destructive` | Send a message. |
+| `messaging.createMessage` | `signalwire.api.messaging.createMessage` | `destructive` | Send a message from a SignalWire number to a recipient. Messaging charges apply. |
 | `messaging.createWhatsappTemplate` | `signalwire.api.messaging.createWhatsappTemplate` | `destructive` | Create a message template. |
 | `messaging.deleteWhatsappTemplate` | `signalwire.api.messaging.deleteWhatsappTemplate` | `destructive` | Delete a message template. |
 | `messaging.getMessageLog` | `signalwire.api.messaging.getMessageLog` | `read` | Get message log. |
