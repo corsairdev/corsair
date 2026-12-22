@@ -23,7 +23,7 @@ pnpm add @corsair-dev/livekit
 | `egress.startTrackEgress` | `livekit.api.egress.startTrackEgress` | `destructive` | Start track egress. |
 | `egress.startWebEgress` | `livekit.api.egress.startWebEgress` | `destructive` | Start web egress. |
 | `egress.stopEgress` | `livekit.api.egress.stopEgress` | `destructive` | Stop egress. |
-| `egress.updateLayout` | `livekit.api.egress.updateLayout` | `destructive` | Update layout. |
+| `egress.updateLayout` | `livekit.api.egress.updateLayout` | `write` | Update layout. |
 | `egress.updateStream` | `livekit.api.egress.updateStream` | `destructive` | Update stream. |
 | `ingress.create` | `livekit.api.ingress.create` | `destructive` | Create ingress. |
 | `ingress.delete` | `livekit.api.ingress.delete` | `destructive` | Delete ingress. |
@@ -35,7 +35,7 @@ pnpm add @corsair-dev/livekit
 | `participants.move` | `livekit.api.participants.move` | `destructive` | Move a participant to another room. |
 | `participants.remove` | `livekit.api.participants.remove` | `destructive` | Disconnect a participant. |
 | `participants.update` | `livekit.api.participants.update` | `destructive` | Change a participant’s name, permissions or metadata. |
-| `rooms.create` | `livekit.api.rooms.create` | `destructive` | Create a room with optional limits and metadata. |
+| `rooms.create` | `livekit.api.rooms.create` | `write` | Create a room with optional limits and metadata. |
 | `rooms.list` | `livekit.api.rooms.list` | `read` | List active rooms, optionally filtering by name. |
 | `rooms.performRpc` | `livekit.api.rooms.performRpc` | `destructive` | Invoke a participant RPC method on a compatible server. |
 | `rooms.remove` | `livekit.api.rooms.remove` | `destructive` | End a room and disconnect all participants. |
@@ -56,7 +56,7 @@ pnpm add @corsair-dev/livekit
 | `sip.updateDispatchRule` | `livekit.api.sip.updateDispatchRule` | `destructive` | Update SIP dispatch rule. |
 | `sip.updateInboundTrunk` | `livekit.api.sip.updateInboundTrunk` | `destructive` | Update SIP inbound trunk. |
 | `sip.updateOutboundTrunk` | `livekit.api.sip.updateOutboundTrunk` | `destructive` | Update SIP outbound trunk. |
-| `tracks.mute` | `livekit.api.tracks.mute` | `destructive` | Mute or unmute a published track. |
+| `tracks.mute` | `livekit.api.tracks.mute` | `write` | Mute or unmute a published track. |
 | `tracks.updateSubscriptions` | `livekit.api.tracks.updateSubscriptions` | `write` | Subscribe a participant to tracks or remove subscriptions. |
 
 ## Auth
