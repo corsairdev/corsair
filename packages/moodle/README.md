@@ -12,7 +12,7 @@ pnpm add @corsair-dev/moodle
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `calendar.createCalendarEvents` | `moodle.api.calendar.createCalendarEvents` | `write` | Create calendar events. Calls core_calendar_create_calendar_events. |
+| `calendar.createCalendarEvents` | `moodle.api.calendar.createCalendarEvents` | `destructive` | Create calendar events. Calls core_calendar_create_calendar_events. |
 | `calendar.deleteCalendarEvents` | `moodle.api.calendar.deleteCalendarEvents` | `destructive` | Delete calendar events. Calls core_calendar_delete_calendar_events. |
 | `calendar.getAllowedEventTypes` | `moodle.api.calendar.getAllowedEventTypes` | `read` | Get the type of events a user can create in the given course. Calls core_calendar_get_allowed_event_types. |
 | `calendar.getCalendarAccessInformation` | `moodle.api.calendar.getCalendarAccessInformation` | `read` | Convenience function to retrieve some permissions/access information for the given course calendar. Calls core_calendar_get_calendar_access_information. |
@@ -25,7 +25,8 @@ pnpm add @corsair-dev/moodle
 | `calendar.getCalendarMonthlyView` | `moodle.api.calendar.getCalendarMonthlyView` | `read` | Fetch the monthly view data for a calendar. Calls core_calendar_get_calendar_monthly_view. |
 | `calendar.getCalendarUpcomingView` | `moodle.api.calendar.getCalendarUpcomingView` | `read` | Fetch the upcoming view data for a calendar. Calls core_calendar_get_calendar_upcoming_view. |
 | `calendar.submitCreateUpdateForm` | `moodle.api.calendar.submitCreateUpdateForm` | `destructive` | Submit form data for event form. Calls core_calendar_submit_create_update_form. |
-| `calendar.updateEventStartDay` | `moodle.api.calendar.updateEventStartDay` | `write` | Update the start day (but not time) for an event. Calls core_calendar_update_event_start_day. |
+| `calendar.updateEventStartDay` | `moodle.api.calendar.updateEventStartDay` | `write` | Update the start day (but not time) for an event. Calls core_calendar_update_event_start_day. Use calendar.updateEventStartDayWithVisibility to change live settings. |
+| `calendar.updateEventStartDayWithVisibility` | `moodle.api.calendar.updateEventStartDayWithVisibility` | `destructive` | Update the start day (but not time) for an event. Calls core_calendar_update_event_start_day. Allows changes to visibility, status or notifications. |
 | `cohort.addCohortMembers` | `moodle.api.cohort.addCohortMembers` | `destructive` | Adds cohort members. Calls core_cohort_add_cohort_members. |
 | `cohort.createCohorts` | `moodle.api.cohort.createCohorts` | `write` | Creates new cohorts. Calls core_cohort_create_cohorts. |
 | `cohort.deleteCohortMembers` | `moodle.api.cohort.deleteCohortMembers` | `destructive` | Deletes cohort members. Calls core_cohort_delete_cohort_members. |
@@ -33,24 +34,34 @@ pnpm add @corsair-dev/moodle
 | `cohort.getCohortMembers` | `moodle.api.cohort.getCohortMembers` | `read` | Returns cohort members. Calls core_cohort_get_cohort_members. |
 | `cohort.getCohorts` | `moodle.api.cohort.getCohorts` | `read` | Returns cohort details. Calls core_cohort_get_cohorts. |
 | `cohort.searchCohorts` | `moodle.api.cohort.searchCohorts` | `read` | Search for cohorts. Calls core_cohort_search_cohorts. |
-| `cohort.updateCohorts` | `moodle.api.cohort.updateCohorts` | `write` | Updates existing cohorts. Calls core_cohort_update_cohorts. |
-| `competency.addCompetencyToCourse` | `moodle.api.competency.addCompetencyToCourse` | `write` | Add the competency to a course. Calls core_competency_add_competency_to_course. |
-| `competency.addCompetencyToPlan` | `moodle.api.competency.addCompetencyToPlan` | `write` | Add the competency to a learning plan. Calls core_competency_add_competency_to_plan. |
-| `competency.addCompetencyToTemplate` | `moodle.api.competency.addCompetencyToTemplate` | `write` | Add the competency to a template. Calls core_competency_add_competency_to_template. |
-| `competency.addRelatedCompetency` | `moodle.api.competency.addRelatedCompetency` | `write` | Adds a related competency. Calls core_competency_add_related_competency. |
+| `cohort.updateCohorts` | `moodle.api.cohort.updateCohorts` | `destructive` | Updates existing cohorts. Calls core_cohort_update_cohorts. |
+| `competency.addCompetencyToCourse` | `moodle.api.competency.addCompetencyToCourse` | `write` | Add the competency to a course. Calls core_competency_add_competency_to_course. Use competency.addCompetencyToCourseWithVisibility to change live settings. |
+| `competency.addCompetencyToCourseWithVisibility` | `moodle.api.competency.addCompetencyToCourseWithVisibility` | `destructive` | Add the competency to a course. Calls core_competency_add_competency_to_course. Allows changes to visibility, status or notifications. |
+| `competency.addCompetencyToPlan` | `moodle.api.competency.addCompetencyToPlan` | `write` | Add the competency to a learning plan. Calls core_competency_add_competency_to_plan. Use competency.addCompetencyToPlanWithVisibility to change live settings. |
+| `competency.addCompetencyToPlanWithVisibility` | `moodle.api.competency.addCompetencyToPlanWithVisibility` | `destructive` | Add the competency to a learning plan. Calls core_competency_add_competency_to_plan. Allows changes to visibility, status or notifications. |
+| `competency.addCompetencyToTemplate` | `moodle.api.competency.addCompetencyToTemplate` | `write` | Add the competency to a template. Calls core_competency_add_competency_to_template. Use competency.addCompetencyToTemplateWithVisibility to change live settings. |
+| `competency.addCompetencyToTemplateWithVisibility` | `moodle.api.competency.addCompetencyToTemplateWithVisibility` | `destructive` | Add the competency to a template. Calls core_competency_add_competency_to_template. Allows changes to visibility, status or notifications. |
+| `competency.addRelatedCompetency` | `moodle.api.competency.addRelatedCompetency` | `write` | Adds a related competency. Calls core_competency_add_related_competency. Use competency.addRelatedCompetencyWithVisibility to change live settings. |
+| `competency.addRelatedCompetencyWithVisibility` | `moodle.api.competency.addRelatedCompetencyWithVisibility` | `destructive` | Adds a related competency. Calls core_competency_add_related_competency. Allows changes to visibility, status or notifications. |
 | `competency.approvePlan` | `moodle.api.competency.approvePlan` | `destructive` | Approve a plan. Calls core_competency_approve_plan. |
 | `competency.cancelReviewRequestForPlan` | `moodle.api.competency.cancelReviewRequestForPlan` | `destructive` | Cancel the review of a plan. Calls core_competency_plan_cancel_review_request. |
 | `competency.cancelReviewRequestForUser` | `moodle.api.competency.cancelReviewRequestForUser` | `destructive` | Cancel a review request. Calls core_competency_user_competency_cancel_review_request. |
-| `competency.completePlan` | `moodle.api.competency.completePlan` | `write` | Complete learning plan. Calls core_competency_complete_plan. |
+| `competency.completePlan` | `moodle.api.competency.completePlan` | `write` | Complete learning plan. Calls core_competency_complete_plan. Use competency.completePlanWithVisibility to change live settings. |
+| `competency.completePlanWithVisibility` | `moodle.api.competency.completePlanWithVisibility` | `destructive` | Complete learning plan. Calls core_competency_complete_plan. Allows changes to visibility, status or notifications. |
 | `competency.count` | `moodle.api.competency.count` | `read` | Count a list of a competencies. Calls core_competency_count_competencies. |
 | `competency.countCourseModuleCompetencies` | `moodle.api.competency.countCourseModuleCompetencies` | `read` | Count the competencies in a course module. Calls core_competency_count_course_module_competencies. |
 | `competency.countFrameworks` | `moodle.api.competency.countFrameworks` | `read` | Count a list of a competency frameworks. Calls core_competency_count_competency_frameworks. |
 | `competency.countTemplates` | `moodle.api.competency.countTemplates` | `read` | Count a list of a learning plan templates. Calls core_competency_count_templates. |
-| `competency.create` | `moodle.api.competency.create` | `write` | Creates new competencies. Calls core_competency_create_competency. |
-| `competency.createFramework` | `moodle.api.competency.createFramework` | `write` | Creates new competency frameworks. Calls core_competency_create_competency_framework. |
-| `competency.createPlan` | `moodle.api.competency.createPlan` | `write` | Creates a learning plan. Calls core_competency_create_plan. |
-| `competency.createTemplate` | `moodle.api.competency.createTemplate` | `write` | Creates new learning plan templates. Calls core_competency_create_template. |
-| `competency.createUserEvidenceCompetency` | `moodle.api.competency.createUserEvidenceCompetency` | `write` | Create an evidence of prior learning relationship with a competency. Calls core_competency_create_user_evidence_competency. |
+| `competency.create` | `moodle.api.competency.create` | `write` | Creates new competencies. Calls core_competency_create_competency. Use competency.createWithVisibility to change live settings. |
+| `competency.createFramework` | `moodle.api.competency.createFramework` | `write` | Creates new competency frameworks. Calls core_competency_create_competency_framework. Use competency.createFrameworkWithVisibility to change live settings. |
+| `competency.createFrameworkWithVisibility` | `moodle.api.competency.createFrameworkWithVisibility` | `destructive` | Creates new competency frameworks. Calls core_competency_create_competency_framework. Allows changes to visibility, status or notifications. |
+| `competency.createPlan` | `moodle.api.competency.createPlan` | `write` | Creates a learning plan. Calls core_competency_create_plan. Use competency.createPlanWithVisibility to change live settings. |
+| `competency.createPlanWithVisibility` | `moodle.api.competency.createPlanWithVisibility` | `destructive` | Creates a learning plan. Calls core_competency_create_plan. Allows changes to visibility, status or notifications. |
+| `competency.createTemplate` | `moodle.api.competency.createTemplate` | `write` | Creates new learning plan templates. Calls core_competency_create_template. Use competency.createTemplateWithVisibility to change live settings. |
+| `competency.createTemplateWithVisibility` | `moodle.api.competency.createTemplateWithVisibility` | `destructive` | Creates new learning plan templates. Calls core_competency_create_template. Allows changes to visibility, status or notifications. |
+| `competency.createUserEvidenceCompetency` | `moodle.api.competency.createUserEvidenceCompetency` | `write` | Create an evidence of prior learning relationship with a competency. Calls core_competency_create_user_evidence_competency. Use competency.createUserEvidenceCompetencyWithVisibility to change live settings. |
+| `competency.createUserEvidenceCompetencyWithVisibility` | `moodle.api.competency.createUserEvidenceCompetencyWithVisibility` | `destructive` | Create an evidence of prior learning relationship with a competency. Calls core_competency_create_user_evidence_competency. Allows changes to visibility, status or notifications. |
+| `competency.createWithVisibility` | `moodle.api.competency.createWithVisibility` | `destructive` | Creates new competencies. Calls core_competency_create_competency. Allows changes to visibility, status or notifications. |
 | `competency.delete` | `moodle.api.competency.delete` | `destructive` | Delete a competency. Calls core_competency_delete_competency. |
 | `competency.deleteEvidence` | `moodle.api.competency.deleteEvidence` | `destructive` | Delete an evidence. Calls core_competency_delete_evidence. |
 | `competency.deleteFramework` | `moodle.api.competency.deleteFramework` | `destructive` | Delete a competency framework. Calls core_competency_delete_competency_framework. |
@@ -58,8 +69,10 @@ pnpm add @corsair-dev/moodle
 | `competency.deleteTemplate` | `moodle.api.competency.deleteTemplate` | `destructive` | Delete a learning plan template. Calls core_competency_delete_template. |
 | `competency.deleteUserEvidence` | `moodle.api.competency.deleteUserEvidence` | `destructive` | Delete an evidence of prior learning. Calls core_competency_delete_user_evidence. |
 | `competency.deleteUserEvidenceCompetency` | `moodle.api.competency.deleteUserEvidenceCompetency` | `destructive` | Delete an evidence of prior learning relationship with a competency. Calls core_competency_delete_user_evidence_competency. |
-| `competency.duplicateFramework` | `moodle.api.competency.duplicateFramework` | `write` | Duplicate a competency framework. Calls core_competency_duplicate_competency_framework. |
-| `competency.duplicateTemplate` | `moodle.api.competency.duplicateTemplate` | `write` | Duplicate learning plan template. Calls core_competency_duplicate_template. |
+| `competency.duplicateFramework` | `moodle.api.competency.duplicateFramework` | `write` | Duplicate a competency framework. Calls core_competency_duplicate_competency_framework. Use competency.duplicateFrameworkWithVisibility to change live settings. |
+| `competency.duplicateFrameworkWithVisibility` | `moodle.api.competency.duplicateFrameworkWithVisibility` | `destructive` | Duplicate a competency framework. Calls core_competency_duplicate_competency_framework. Allows changes to visibility, status or notifications. |
+| `competency.duplicateTemplate` | `moodle.api.competency.duplicateTemplate` | `write` | Duplicate learning plan template. Calls core_competency_duplicate_template. Use competency.duplicateTemplateWithVisibility to change live settings. |
+| `competency.duplicateTemplateWithVisibility` | `moodle.api.competency.duplicateTemplateWithVisibility` | `destructive` | Duplicate learning plan template. Calls core_competency_duplicate_template. Allows changes to visibility, status or notifications. |
 | `competency.getScaleValues` | `moodle.api.competency.getScaleValues` | `read` | Fetch the values for a specific scale. Calls core_competency_get_scale_values. |
 | `competency.grade` | `moodle.api.competency.grade` | `destructive` | Grade a competency. Calls core_competency_grade_competency. |
 | `competency.gradeCompetencyInCourse` | `moodle.api.competency.gradeCompetencyInCourse` | `destructive` | Grade a competency from the course page. Calls core_competency_grade_competency_in_course. |
@@ -75,30 +88,45 @@ pnpm add @corsair-dev/moodle
 | `competency.readPlan` | `moodle.api.competency.readPlan` | `read` | Load a learning plan. Calls core_competency_read_plan. |
 | `competency.readTemplate` | `moodle.api.competency.readTemplate` | `read` | Load a summary of a learning plan template. Calls core_competency_read_template. |
 | `competency.readUserEvidence` | `moodle.api.competency.readUserEvidence` | `read` | Read an evidence of prior learning. Calls core_competency_read_user_evidence. |
-| `competency.removeCompetencyFromCourse` | `moodle.api.competency.removeCompetencyFromCourse` | `write` | Remove a competency from a course. Calls core_competency_remove_competency_from_course. |
-| `competency.removeCompetencyFromPlan` | `moodle.api.competency.removeCompetencyFromPlan` | `write` | Remove the competency from a learning plan. Calls core_competency_remove_competency_from_plan. |
-| `competency.removeCompetencyFromTemplate` | `moodle.api.competency.removeCompetencyFromTemplate` | `write` | Remove a competency from a template. Calls core_competency_remove_competency_from_template. |
-| `competency.removeRelatedCompetency` | `moodle.api.competency.removeRelatedCompetency` | `write` | Remove a related competency. Calls core_competency_remove_related_competency. |
-| `competency.reopenPlan` | `moodle.api.competency.reopenPlan` | `write` | Reopen learning plan. Calls core_competency_reopen_plan. |
-| `competency.reorderCourseCompetency` | `moodle.api.competency.reorderCourseCompetency` | `write` | Move a course competency to a new relative sort order. Calls core_competency_reorder_course_competency. |
-| `competency.reorderPlanCompetency` | `moodle.api.competency.reorderPlanCompetency` | `write` | Move a plan competency to a new relative sort order. Calls core_competency_reorder_plan_competency. |
-| `competency.reorderTemplateCompetency` | `moodle.api.competency.reorderTemplateCompetency` | `write` | Move a template competency to a new relative sort order. Calls core_competency_reorder_template_competency. |
+| `competency.removeCompetencyFromCourse` | `moodle.api.competency.removeCompetencyFromCourse` | `write` | Remove a competency from a course. Calls core_competency_remove_competency_from_course. Use competency.removeCompetencyFromCourseWithVisibility to change live settings. |
+| `competency.removeCompetencyFromCourseWithVisibility` | `moodle.api.competency.removeCompetencyFromCourseWithVisibility` | `destructive` | Remove a competency from a course. Calls core_competency_remove_competency_from_course. Allows changes to visibility, status or notifications. |
+| `competency.removeCompetencyFromPlan` | `moodle.api.competency.removeCompetencyFromPlan` | `write` | Remove the competency from a learning plan. Calls core_competency_remove_competency_from_plan. Use competency.removeCompetencyFromPlanWithVisibility to change live settings. |
+| `competency.removeCompetencyFromPlanWithVisibility` | `moodle.api.competency.removeCompetencyFromPlanWithVisibility` | `destructive` | Remove the competency from a learning plan. Calls core_competency_remove_competency_from_plan. Allows changes to visibility, status or notifications. |
+| `competency.removeCompetencyFromTemplate` | `moodle.api.competency.removeCompetencyFromTemplate` | `write` | Remove a competency from a template. Calls core_competency_remove_competency_from_template. Use competency.removeCompetencyFromTemplateWithVisibility to change live settings. |
+| `competency.removeCompetencyFromTemplateWithVisibility` | `moodle.api.competency.removeCompetencyFromTemplateWithVisibility` | `destructive` | Remove a competency from a template. Calls core_competency_remove_competency_from_template. Allows changes to visibility, status or notifications. |
+| `competency.removeRelatedCompetency` | `moodle.api.competency.removeRelatedCompetency` | `write` | Remove a related competency. Calls core_competency_remove_related_competency. Use competency.removeRelatedCompetencyWithVisibility to change live settings. |
+| `competency.removeRelatedCompetencyWithVisibility` | `moodle.api.competency.removeRelatedCompetencyWithVisibility` | `destructive` | Remove a related competency. Calls core_competency_remove_related_competency. Allows changes to visibility, status or notifications. |
+| `competency.reopenPlan` | `moodle.api.competency.reopenPlan` | `write` | Reopen learning plan. Calls core_competency_reopen_plan. Use competency.reopenPlanWithVisibility to change live settings. |
+| `competency.reopenPlanWithVisibility` | `moodle.api.competency.reopenPlanWithVisibility` | `destructive` | Reopen learning plan. Calls core_competency_reopen_plan. Allows changes to visibility, status or notifications. |
+| `competency.reorderCourseCompetency` | `moodle.api.competency.reorderCourseCompetency` | `write` | Move a course competency to a new relative sort order. Calls core_competency_reorder_course_competency. Use competency.reorderCourseCompetencyWithVisibility to change live settings. |
+| `competency.reorderCourseCompetencyWithVisibility` | `moodle.api.competency.reorderCourseCompetencyWithVisibility` | `destructive` | Move a course competency to a new relative sort order. Calls core_competency_reorder_course_competency. Allows changes to visibility, status or notifications. |
+| `competency.reorderPlanCompetency` | `moodle.api.competency.reorderPlanCompetency` | `write` | Move a plan competency to a new relative sort order. Calls core_competency_reorder_plan_competency. Use competency.reorderPlanCompetencyWithVisibility to change live settings. |
+| `competency.reorderPlanCompetencyWithVisibility` | `moodle.api.competency.reorderPlanCompetencyWithVisibility` | `destructive` | Move a plan competency to a new relative sort order. Calls core_competency_reorder_plan_competency. Allows changes to visibility, status or notifications. |
+| `competency.reorderTemplateCompetency` | `moodle.api.competency.reorderTemplateCompetency` | `write` | Move a template competency to a new relative sort order. Calls core_competency_reorder_template_competency. Use competency.reorderTemplateCompetencyWithVisibility to change live settings. |
+| `competency.reorderTemplateCompetencyWithVisibility` | `moodle.api.competency.reorderTemplateCompetencyWithVisibility` | `destructive` | Move a template competency to a new relative sort order. Calls core_competency_reorder_template_competency. Allows changes to visibility, status or notifications. |
 | `competency.requestReviewForPlan` | `moodle.api.competency.requestReviewForPlan` | `destructive` | Request for a plan to be reviewed. Calls core_competency_plan_request_review. |
 | `competency.requestReviewForUser` | `moodle.api.competency.requestReviewForUser` | `destructive` | Request a review. Calls core_competency_user_competency_request_review. |
 | `competency.requestReviewOfUserEvidenceLinkedCompetencies` | `moodle.api.competency.requestReviewOfUserEvidenceLinkedCompetencies` | `destructive` | Send user evidence competencies in review. Calls core_competency_request_review_of_user_evidence_linked_competencies. |
 | `competency.search` | `moodle.api.competency.search` | `read` | Search a list of a competencies. Calls core_competency_search_competencies. |
-| `competency.setCourseCompetencyRuleoutcome` | `moodle.api.competency.setCourseCompetencyRuleoutcome` | `write` | Modify the ruleoutcome value for course competency. Calls core_competency_set_course_competency_ruleoutcome. |
-| `competency.setParentCompetency` | `moodle.api.competency.setParentCompetency` | `write` | Set a new parent for a competency. Calls core_competency_set_parent_competency. |
+| `competency.setCourseCompetencyRuleoutcome` | `moodle.api.competency.setCourseCompetencyRuleoutcome` | `write` | Modify the ruleoutcome value for course competency. Calls core_competency_set_course_competency_ruleoutcome. Use competency.setCourseCompetencyRuleoutcomeWithVisibility to change live settings. |
+| `competency.setCourseCompetencyRuleoutcomeWithVisibility` | `moodle.api.competency.setCourseCompetencyRuleoutcomeWithVisibility` | `destructive` | Modify the ruleoutcome value for course competency. Calls core_competency_set_course_competency_ruleoutcome. Allows changes to visibility, status or notifications. |
+| `competency.setParentCompetency` | `moodle.api.competency.setParentCompetency` | `write` | Set a new parent for a competency. Calls core_competency_set_parent_competency. Use competency.setParentCompetencyWithVisibility to change live settings. |
+| `competency.setParentCompetencyWithVisibility` | `moodle.api.competency.setParentCompetencyWithVisibility` | `destructive` | Set a new parent for a competency. Calls core_competency_set_parent_competency. Allows changes to visibility, status or notifications. |
 | `competency.startReviewForPlan` | `moodle.api.competency.startReviewForPlan` | `destructive` | Start the review of a plan. Calls core_competency_plan_start_review. |
 | `competency.startReviewForUser` | `moodle.api.competency.startReviewForUser` | `destructive` | Start a review. Calls core_competency_user_competency_start_review. |
 | `competency.stopReviewForPlan` | `moodle.api.competency.stopReviewForPlan` | `destructive` | Stop the review of a plan. Calls core_competency_plan_stop_review. |
 | `competency.stopReviewForUser` | `moodle.api.competency.stopReviewForUser` | `destructive` | Stop a review. Calls core_competency_user_competency_stop_review. |
 | `competency.unlinkPlanFromTemplate` | `moodle.api.competency.unlinkPlanFromTemplate` | `destructive` | Unlink a plan form it template. Calls core_competency_unlink_plan_from_template. |
-| `competency.update` | `moodle.api.competency.update` | `write` | Update a competency. Calls core_competency_update_competency. |
-| `competency.updateCourseCompetencySettings` | `moodle.api.competency.updateCourseCompetencySettings` | `write` | Update the course competency settings. Calls core_competency_update_course_competency_settings. |
-| `competency.updateFramework` | `moodle.api.competency.updateFramework` | `write` | Update a competency framework. Calls core_competency_update_competency_framework. |
-| `competency.updatePlan` | `moodle.api.competency.updatePlan` | `write` | Updates a learning plan. Calls core_competency_update_plan. |
-| `competency.updateTemplate` | `moodle.api.competency.updateTemplate` | `write` | Update a learning plan template. Calls core_competency_update_template. |
+| `competency.update` | `moodle.api.competency.update` | `write` | Update a competency. Calls core_competency_update_competency. Use competency.updateWithVisibility to change live settings. |
+| `competency.updateCourseCompetencySettings` | `moodle.api.competency.updateCourseCompetencySettings` | `write` | Update the course competency settings. Calls core_competency_update_course_competency_settings. Use competency.updateCourseCompetencySettingsWithVisibility to change live settings. |
+| `competency.updateCourseCompetencySettingsWithVisibility` | `moodle.api.competency.updateCourseCompetencySettingsWithVisibility` | `destructive` | Update the course competency settings. Calls core_competency_update_course_competency_settings. Allows changes to visibility, status or notifications. |
+| `competency.updateFramework` | `moodle.api.competency.updateFramework` | `write` | Update a competency framework. Calls core_competency_update_competency_framework. Use competency.updateFrameworkWithVisibility to change live settings. |
+| `competency.updateFrameworkWithVisibility` | `moodle.api.competency.updateFrameworkWithVisibility` | `destructive` | Update a competency framework. Calls core_competency_update_competency_framework. Allows changes to visibility, status or notifications. |
+| `competency.updatePlan` | `moodle.api.competency.updatePlan` | `write` | Updates a learning plan. Calls core_competency_update_plan. Use competency.updatePlanWithVisibility to change live settings. |
+| `competency.updatePlanWithVisibility` | `moodle.api.competency.updatePlanWithVisibility` | `destructive` | Updates a learning plan. Calls core_competency_update_plan. Allows changes to visibility, status or notifications. |
+| `competency.updateTemplate` | `moodle.api.competency.updateTemplate` | `write` | Update a learning plan template. Calls core_competency_update_template. Use competency.updateTemplateWithVisibility to change live settings. |
+| `competency.updateTemplateWithVisibility` | `moodle.api.competency.updateTemplateWithVisibility` | `destructive` | Update a learning plan template. Calls core_competency_update_template. Allows changes to visibility, status or notifications. |
+| `competency.updateWithVisibility` | `moodle.api.competency.updateWithVisibility` | `destructive` | Update a competency. Calls core_competency_update_competency. Allows changes to visibility, status or notifications. |
 | `competency.view` | `moodle.api.competency.view` | `read` | Log event competency viewed. Calls core_competency_competency_viewed. |
 | `competency.viewFramework` | `moodle.api.competency.viewFramework` | `read` | Log event competency framework viewed. Calls core_competency_competency_framework_viewed. |
 | `competency.viewTemplate` | `moodle.api.competency.viewTemplate` | `read` | Log event template viewed. Calls core_competency_template_viewed. |
@@ -110,14 +138,16 @@ pnpm add @corsair-dev/moodle
 | `completion.course` | `moodle.api.completion.course` | `read` | Check course completion for a learner. Calls core_completion_get_course_completion_status. |
 | `course.addContentItemToUserFavourites` | `moodle.api.course.addContentItemToUserFavourites` | `write` | Adds a content item (activity, resource or their subtypes) to the favourites for the user. Calls core_course_add_content_item_to_user_favourites. |
 | `course.checkUpdates` | `moodle.api.course.checkUpdates` | `read` | Check if there is updates affecting the user for the given course and contexts. Calls core_course_check_updates. |
-| `course.createCategories` | `moodle.api.course.createCategories` | `write` | Create course categories. Calls core_course_create_categories. |
-| `course.createCourses` | `moodle.api.course.createCourses` | `write` | Create new courses. Calls core_course_create_courses. |
+| `course.createCategories` | `moodle.api.course.createCategories` | `write` | Create course categories. Calls core_course_create_categories. Use course.createCategoriesWithVisibility to change live settings. |
+| `course.createCategoriesWithVisibility` | `moodle.api.course.createCategoriesWithVisibility` | `destructive` | Create course categories. Calls core_course_create_categories. Allows changes to visibility, status or notifications. |
+| `course.createCourses` | `moodle.api.course.createCourses` | `write` | Create new courses. Calls core_course_create_courses. Use course.createCoursesWithVisibility to change live settings. |
+| `course.createCoursesWithVisibility` | `moodle.api.course.createCoursesWithVisibility` | `destructive` | Create new courses. Calls core_course_create_courses. Allows changes to visibility, status or notifications. |
 | `course.deleteCategories` | `moodle.api.course.deleteCategories` | `destructive` | Delete course categories. Calls core_course_delete_categories. |
 | `course.deleteCourses` | `moodle.api.course.deleteCourses` | `destructive` | Deletes all specified courses. Calls core_course_delete_courses. |
 | `course.deleteModules` | `moodle.api.course.deleteModules` | `destructive` | Deletes all specified module instances. Calls core_course_delete_modules. |
 | `course.duplicateCourse` | `moodle.api.course.duplicateCourse` | `write` | Duplicate an existing course (creating a new one). Calls core_course_duplicate_course. |
-| `course.editModule` | `moodle.api.course.editModule` | `write` | Performs an action on course module (change visibility, duplicate, delete, etc.). Calls core_course_edit_module. |
-| `course.editSection` | `moodle.api.course.editSection` | `write` | Performs an action on course section (change visibility, set marker, delete). Calls core_course_edit_section. |
+| `course.editModule` | `moodle.api.course.editModule` | `destructive` | Performs an action on course module (change visibility, duplicate, delete, etc.). Calls core_course_edit_module. |
+| `course.editSection` | `moodle.api.course.editSection` | `destructive` | Performs an action on course section (change visibility, set marker, delete). Calls core_course_edit_section. |
 | `course.getCourseContentItems` | `moodle.api.course.getCourseContentItems` | `read` | Fetch all the content items (activities, resources and their subtypes) for the activity picker. Calls core_course_get_course_content_items. |
 | `course.getEnrolledCoursesByTimelineClassification` | `moodle.api.course.getEnrolledCoursesByTimelineClassification` | `read` | List of enrolled courses for the given timeline classification (past, inprogress, or future). Calls core_course_get_enrolled_courses_by_timeline_classification. |
 | `course.getEnrolledUsersByCmid` | `moodle.api.course.getEnrolledUsersByCmid` | `read` | List users by course module id, filter by group and active enrolment status. Calls core_course_get_enrolled_users_by_cmid. |
@@ -128,8 +158,10 @@ pnpm add @corsair-dev/moodle
 | `course.removeContentItemFromUserFavourites` | `moodle.api.course.removeContentItemFromUserFavourites` | `write` | Removes a content item (activity, resource or their subtypes) from the favourites for the user. Calls core_course_remove_content_item_from_user_favourites. |
 | `course.setFavouriteCourses` | `moodle.api.course.setFavouriteCourses` | `write` | Add a list of courses to the list of favourite courses. Calls core_course_set_favourite_courses. |
 | `course.toggleActivityRecommendation` | `moodle.api.course.toggleActivityRecommendation` | `write` | Adds or removes an activity as a recommendation in the activity chooser. Calls core_course_toggle_activity_recommendation. |
-| `course.updateCategories` | `moodle.api.course.updateCategories` | `write` | Update categories. Calls core_course_update_categories. |
-| `course.updateCourses` | `moodle.api.course.updateCourses` | `write` | Update courses. Calls core_course_update_courses. |
+| `course.updateCategories` | `moodle.api.course.updateCategories` | `write` | Update categories. Calls core_course_update_categories. Use course.updateCategoriesWithVisibility to change live settings. |
+| `course.updateCategoriesWithVisibility` | `moodle.api.course.updateCategoriesWithVisibility` | `destructive` | Update categories. Calls core_course_update_categories. Allows changes to visibility, status or notifications. |
+| `course.updateCourses` | `moodle.api.course.updateCourses` | `write` | Update courses. Calls core_course_update_courses. Use course.updateCoursesWithVisibility to change live settings. |
+| `course.updateCoursesWithVisibility` | `moodle.api.course.updateCoursesWithVisibility` | `destructive` | Update courses. Calls core_course_update_courses. Allows changes to visibility, status or notifications. |
 | `course.viewCourse` | `moodle.api.course.viewCourse` | `read` | Log that the course was viewed. Calls core_course_view_course. |
 | `courses.categories` | `moodle.api.courses.categories` | `read` | List course categories. Calls core_course_get_categories. |
 | `courses.contents` | `moodle.api.courses.contents` | `read` | Read sections and activities. Calls core_course_get_contents. |
@@ -145,9 +177,10 @@ pnpm add @corsair-dev/moodle
 | `enrollments.courses` | `moodle.api.enrollments.courses` | `read` | List courses a user is enrolled in. Calls core_enrol_get_users_courses. |
 | `enrollments.methods` | `moodle.api.enrollments.methods` | `read` | List enrollment methods. Calls core_enrol_get_course_enrolment_methods. |
 | `enrollments.users` | `moodle.api.enrollments.users` | `read` | List enrolled users with limitfrom and limitnumber options. Calls core_enrol_get_enrolled_users. |
+| `files.download` | `moodle.api.files.download` | `read` | Fetch a course resource with the current web service token. Requires file download permission. |
 | `files.getFiles` | `moodle.api.files.getFiles` | `read` | browse moodle files. Calls core_files_get_files. |
 | `files.upload` | `moodle.api.files.upload` | `write` | upload a file to moodle. Calls core_files_upload. |
-| `group.assignGrouping` | `moodle.api.group.assignGrouping` | `write` | Assing groups from groupings. Calls core_group_assign_grouping. |
+| `group.assignGrouping` | `moodle.api.group.assignGrouping` | `destructive` | Assing groups from groupings. Calls core_group_assign_grouping. |
 | `group.createGroupings` | `moodle.api.group.createGroupings` | `write` | Creates new groupings. Calls core_group_create_groupings. |
 | `group.deleteGroupings` | `moodle.api.group.deleteGroupings` | `destructive` | Deletes all specified groupings. Calls core_group_delete_groupings. |
 | `group.getActivityAllowedGroups` | `moodle.api.group.getActivityAllowedGroups` | `read` | Gets a list of groups that the user is allowed to access within the specified activity. Calls core_group_get_activity_allowed_groups. |
@@ -155,7 +188,7 @@ pnpm add @corsair-dev/moodle
 | `group.getCourseGroupings` | `moodle.api.group.getCourseGroupings` | `read` | Returns all groupings in specified course. Calls core_group_get_course_groupings. |
 | `group.getCourseUserGroups` | `moodle.api.group.getCourseUserGroups` | `read` | Returns all groups in specified course for the specified user. Calls core_group_get_course_user_groups. |
 | `group.getGroupings` | `moodle.api.group.getGroupings` | `read` | Returns groupings details. Calls core_group_get_groupings. |
-| `group.unassignGrouping` | `moodle.api.group.unassignGrouping` | `write` | Unassing groups from groupings. Calls core_group_unassign_grouping. |
+| `group.unassignGrouping` | `moodle.api.group.unassignGrouping` | `destructive` | Unassing groups from groupings. Calls core_group_unassign_grouping. |
 | `group.updateGroupings` | `moodle.api.group.updateGroupings` | `write` | Updates existing groupings. Calls core_group_update_groupings. |
 | `groups.addMembers` | `moodle.api.groups.addMembers` | `destructive` | Add group memberships. Calls core_group_add_group_members. |
 | `groups.create` | `moodle.api.groups.create` | `write` | Create groups in a course. Calls core_group_create_groups. |
@@ -222,7 +255,7 @@ pnpm add @corsair-dev/moodle
 | `user.getUserPreferences` | `moodle.api.user.getUserPreferences` | `read` | Return user preferences. Calls core_user_get_user_preferences. |
 | `user.removeUserDevice` | `moodle.api.user.removeUserDevice` | `destructive` | Remove a user device from the Moodle database. Calls core_user_remove_user_device. |
 | `user.setUserPreferences` | `moodle.api.user.setUserPreferences` | `write` | Set user preferences. Calls core_user_set_user_preferences. |
-| `user.updatePicture` | `moodle.api.user.updatePicture` | `write` | Update or delete the user picture in the site. Calls core_user_update_picture. |
+| `user.updatePicture` | `moodle.api.user.updatePicture` | `destructive` | Update or delete the user picture in the site. Calls core_user_update_picture. |
 | `user.updateUserPreferences` | `moodle.api.user.updateUserPreferences` | `write` | Update a user\\. Calls core_user_update_user_preferences. |
 | `user.viewUserList` | `moodle.api.user.viewUserList` | `read` | Simulates the web-interface view of user/index.php (triggering events),. Calls core_user_view_user_list. |
 | `user.viewUserProfile` | `moodle.api.user.viewUserProfile` | `read` | Simulates the web-interface view of user/view.php and user/profile.php (triggering events),. Calls core_user_view_user_profile. |

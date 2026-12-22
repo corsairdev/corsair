@@ -1,7 +1,7 @@
 ---
 title: "Moodle API: Course"
 sidebarTitle: "Course"
-description: "Moodle API reference for Course: 23 `moodle.api.*` operations with input and output types."
+description: "Moodle API reference for Course: 27 `moodle.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -81,7 +81,7 @@ await corsair.moodle.api.course.checkUpdates({
 
 `course.createCategories`
 
-Create course categories. Calls core_course_create_categories.
+Create course categories. Calls core_course_create_categories. Use course.createCategoriesWithVisibility to change live settings.
 
 **Risk:** `write`
 
@@ -104,16 +104,70 @@ await corsair.moodle.api.course.createCategories({
 
 ---
 
+## createCategoriesWithVisibility
+
+`course.createCategoriesWithVisibility`
+
+Create course categories. Calls core_course_create_categories. Allows changes to visibility, status or notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.course.createCategoriesWithVisibility({
+	categories: [{ name: 'Science' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `Record<string, any>[]` | Yes | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
 ## createCourses
 
 `course.createCourses`
 
-Create new courses. Calls core_course_create_courses.
+Create new courses. Calls core_course_create_courses. Use course.createCoursesWithVisibility to change live settings.
 
 **Risk:** `write`
 
 ```ts
 await corsair.moodle.api.course.createCourses({
+	courses: [{ fullname: 'Statistics', shortname: 'Stats', categoryid: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courses` | `Record<string, any>[]` | Yes | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## createCoursesWithVisibility
+
+`course.createCoursesWithVisibility`
+
+Create new courses. Calls core_course_create_courses. Allows changes to visibility, status or notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.course.createCoursesWithVisibility({
 	courses: [{ fullname: 'Statistics', shortname: 'Stats', categoryid: 1 }],
 });
 ```
@@ -264,7 +318,7 @@ await corsair.moodle.api.course.duplicateCourse({
 
 Performs an action on course module (change visibility, duplicate, delete, etc.). Calls core_course_edit_module.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.moodle.api.course.editModule({ id: 2, action: 'show' });
@@ -274,7 +328,7 @@ await corsair.moodle.api.course.editModule({ id: 2, action: 'show' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
 | `sectionreturn` | `number` | No | — |
 | `action` | `string` | Yes | — |
 
@@ -291,7 +345,7 @@ await corsair.moodle.api.course.editModule({ id: 2, action: 'show' });
 
 Performs an action on course section (change visibility, set marker, delete). Calls core_course_edit_section.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.moodle.api.course.editSection({ id: 2, action: 'show' });
@@ -301,7 +355,7 @@ await corsair.moodle.api.course.editSection({ id: 2, action: 'show' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
 | `sectionreturn` | `number` | No | — |
 | `action` | `string` | Yes | — |
 
@@ -433,7 +487,7 @@ await corsair.moodle.api.course.getModule({ id: 2 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
 | `sectionreturn` | `number` | No | — |
 
 
@@ -631,7 +685,7 @@ await corsair.moodle.api.course.toggleActivityRecommendation({ area: 'sample', i
 
 `course.updateCategories`
 
-Update categories. Calls core_course_update_categories.
+Update categories. Calls core_course_update_categories. Use course.updateCategoriesWithVisibility to change live settings.
 
 **Risk:** `write`
 
@@ -654,16 +708,75 @@ await corsair.moodle.api.course.updateCategories({
 
 ---
 
+## updateCategoriesWithVisibility
+
+`course.updateCategoriesWithVisibility`
+
+Update categories. Calls core_course_update_categories. Allows changes to visibility, status or notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.course.updateCategoriesWithVisibility({
+	categories: [{ id: 2, name: 'Science' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `Record<string, any>[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
 ## updateCourses
 
 `course.updateCourses`
 
-Update courses. Calls core_course_update_courses.
+Update courses. Calls core_course_update_courses. Use course.updateCoursesWithVisibility to change live settings.
 
 **Risk:** `write`
 
 ```ts
 await corsair.moodle.api.course.updateCourses({
+	courses: [{ id: 2 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courses` | `Record<string, any>[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## updateCoursesWithVisibility
+
+`course.updateCoursesWithVisibility`
+
+Update courses. Calls core_course_update_courses. Allows changes to visibility, status or notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.course.updateCoursesWithVisibility({
 	courses: [{ id: 2 }],
 });
 ```
