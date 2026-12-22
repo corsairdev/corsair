@@ -852,7 +852,7 @@ export const routes = {
 		path: '/xms/v1/~plan~/batches',
 		riskLevel: 'destructive',
 		description:
-			'Send a text or binary batch to one or more phone numbers or groups. SMS charges apply.',
+			'Send text, binary data or media. For mt_media set body.url and optionally body.message. SMS or MMS charges apply.',
 		empty: false,
 		service: 'sms',
 		scheme: 'sms',

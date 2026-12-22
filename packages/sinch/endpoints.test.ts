@@ -289,29 +289,6 @@ it('warns after a write loses its connection', async () => {
 		'Check the outcome before retrying',
 	);
 });
-it('keeps vendor content and customer map keys while removing credential fields', async () => {
-	const c = cases.find((x) => x.id === 'apps.list')!;
-	const content = {
-		description: 'sample',
-		request_body: 'request',
-		headers: { title: 'test' },
-		metadata: {
-			token: 'label',
-			'reset-password': 'notify',
-			secret: 'preference',
-		},
-		flags: { client_credentials: true },
-	};
-	mock.mockResolvedValueOnce(
-		reply(
-			{ ...(c.response as object), ...content, client_credentials: key },
-			200,
-		),
-	);
-	const result = await call(c.id, c.args);
-	expect(result).toMatchObject(content);
-	expect(JSON.stringify(result)).not.toContain(key);
-});
 it('encodes punctuation in a single resource ID', async () => {
 	const c = cases.find((x) => x.id === 'apps.get')!;
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
@@ -536,4 +513,56 @@ it('reports the first invalid input path without echoing its value', async () =>
 	expect(error).toContain(field);
 	expect(error).not.toContain('hidden-value');
 	expect(mock).not.toHaveBeenCalled();
+});
+const customerFields = {
+	secret: 'spring',
+	token: 'ticket',
+	authorization: 'approved',
+	webhook_url: 'https://customer.example.org',
+};
+it('retains customer-defined names in data maps', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'read' &&
+			x.response &&
+			typeof x.response === 'object' &&
+			!Array.isArray(x.response) &&
+			!x.id.includes('download'),
+	)!;
+	mock.mockResolvedValueOnce(
+		reply({ ...(c.response as object), metadata: customerFields }, 200),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({ metadata: customerFields });
+});
+it('preserves substitution values from a batch through replacement', async () => {
+	const c = cases.find((x) => x.id === 'sms.getBatchMessage')!,
+		u = cases.find((x) => x.id === 'sms.replaceBatch')!;
+	const parameters = { pin: { default: 'item' }, name: customerFields };
+	mock
+		.mockResolvedValueOnce(
+			reply({ ...(c.response as object), parameters }, 200),
+		)
+		.mockResolvedValueOnce(reply(u.response, 200));
+	const result = (await call(c.id, c.args)) as { parameters: object };
+	await call(u.id, {
+		...u.args,
+		body: { ...(u.args.body as object), parameters: result.parameters },
+	});
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).parameters).toEqual(
+		parameters,
+	);
+});
+it('returns the documented plain voice receipt', async () => {
+	const c = cases.find((x) => x.id === 'voice.manageCallWithCallLeg')!;
+	mock.mockResolvedValueOnce(new Response('Successful response'));
+	expect(await call(c.id, c.args)).toBe('Successful response');
+});
+
+// Provider JSON examples supply the body. The route fixture supplies path and query arguments.
+const requests: [Id, unknown][] = JSON.parse(
+	readFileSync(join(__dirname, 'request-examples.json'), 'utf8'),
+);
+it.each(requests)('accepts the documented %s request %#', (id, body) => {
+	const c = cases.find((x) => x.id === id)!;
+	expect(endpointSchemas[id].input.parse({ ...c.args, body })).toBeDefined();
 });

@@ -1,4 +1,4 @@
-// The provider leaves plugin-specific properties and customer-defined data open. Keep their values intact.
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
 
 import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
@@ -57,21 +57,7 @@ export const sinchEndpointInputSchemas = {
 					app_id: z
 						.union([z.string().min(1), z.number().int().transform(String)])
 						.optional(),
-					channel: z.enum([
-						'SMS',
-						'RCS',
-						'WHATSAPP',
-						'MMS',
-						'KAKAOTALK',
-						'KAKAOTALKCHAT',
-						'VIBERBM',
-						'LINE',
-						'INSTAGRAM',
-						'MESSENGER',
-						'WECHAT',
-						'TELEGRAM',
-						'APPLEBC',
-					]),
+					channel: z.string().min(1),
 					identity: z.string().min(1),
 				})
 				.optional(),
@@ -96,21 +82,7 @@ export const sinchEndpointInputSchemas = {
 				app_id: z
 					.union([z.string().min(1), z.number().int().transform(String)])
 					.optional(),
-				channel: z.enum([
-					'SMS',
-					'RCS',
-					'WHATSAPP',
-					'MMS',
-					'KAKAOTALK',
-					'KAKAOTALKCHAT',
-					'VIBERBM',
-					'LINE',
-					'INSTAGRAM',
-					'MESSENGER',
-					'WECHAT',
-					'TELEGRAM',
-					'APPLEBC',
-				]),
+				channel: z.string().min(1),
 				identity: z.string().min(1),
 			}),
 			contact_id: z.union([
@@ -153,23 +125,7 @@ export const sinchEndpointInputSchemas = {
 					})
 					.optional(),
 			}),
-			channels: z.array(
-				z.enum([
-					'SMS',
-					'RCS',
-					'WHATSAPP',
-					'MMS',
-					'KAKAOTALK',
-					'KAKAOTALKCHAT',
-					'VIBERBM',
-					'LINE',
-					'INSTAGRAM',
-					'MESSENGER',
-					'WECHAT',
-					'TELEGRAM',
-					'APPLEBC',
-				]),
-			),
+			channels: z.array(z.string().min(1)),
 			from: z.string().min(1).optional(),
 			to: z.string().min(1).optional(),
 		}),
@@ -405,6 +361,8 @@ export const sinchEndpointInputSchemas = {
 			z.number().int().transform(String),
 		]),
 		body: z.strictObject({
+			attachments: z.array(z.json()).optional(),
+			logs: z.array(z.json()).optional(),
 			requestDetails: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
@@ -634,15 +592,17 @@ export const sinchEndpointInputSchemas = {
 			z.looseObject({
 				method: z.literal('customCallout'),
 				customCallout: z.looseObject({
-					destination: z.looseObject({
-						type: z.string().min(1),
-						endpoint: z.string().min(1),
-					}),
+					destination: z
+						.looseObject({
+							type: z.string().min(1),
+							endpoint: z.string().min(1),
+						})
+						.optional(),
 					cli: z.string().min(1).optional(),
-					ice: z.record(z.string(), z.unknown()).optional(),
-					ace: z.record(z.string(), z.unknown()).optional(),
-					pie: z.record(z.string(), z.unknown()).optional(),
-					dice: z.record(z.string(), z.unknown()).optional(),
+					ice: z.string().min(1).optional(),
+					ace: z.string().min(1).optional(),
+					pie: z.string().min(1).optional(),
+					dice: z.string().min(1).optional(),
 				}),
 			}),
 			z.looseObject({
@@ -686,25 +646,7 @@ export const sinchEndpointInputSchemas = {
 		body: z.strictObject({
 			app_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 			callback_url: z.string().min(1).optional(),
-			channel_priority_order: z
-				.array(
-					z.enum([
-						'SMS',
-						'RCS',
-						'WHATSAPP',
-						'MMS',
-						'KAKAOTALK',
-						'KAKAOTALKCHAT',
-						'VIBERBM',
-						'LINE',
-						'INSTAGRAM',
-						'MESSENGER',
-						'WECHAT',
-						'TELEGRAM',
-						'APPLEBC',
-					]),
-				)
-				.optional(),
+			channel_priority_order: z.array(z.string().min(1)).optional(),
 			channel_properties: z.record(z.string(), z.json()).optional(),
 			message: z.looseObject({
 				explicit_channel_message: z.record(z.string(), z.json()).optional(),
@@ -793,23 +735,7 @@ export const sinchEndpointInputSchemas = {
 			.enum(['CONVERSATION_SOURCE', 'DISPATCH_SOURCE'])
 			.optional(),
 		only_recipient_originated: z.boolean().optional(),
-		channel: z
-			.enum([
-				'SMS',
-				'RCS',
-				'WHATSAPP',
-				'MMS',
-				'KAKAOTALK',
-				'KAKAOTALKCHAT',
-				'VIBERBM',
-				'LINE',
-				'INSTAGRAM',
-				'MESSENGER',
-				'WECHAT',
-				'TELEGRAM',
-				'APPLEBC',
-			])
-			.optional(),
+		channel: z.string().min(1).optional(),
 		direction: z.enum(['TO_APP', 'TO_CONTACT']).optional(),
 	}),
 	'messages.listByChannelIdentity': z.strictObject({
@@ -829,23 +755,7 @@ export const sinchEndpointInputSchemas = {
 			view: z.enum(['WITH_METADATA', 'WITHOUT_METADATA']).optional(),
 			start_time: z.string().min(1).optional(),
 			end_time: z.string().min(1).optional(),
-			channel: z
-				.enum([
-					'SMS',
-					'RCS',
-					'WHATSAPP',
-					'MMS',
-					'KAKAOTALK',
-					'KAKAOTALKCHAT',
-					'VIBERBM',
-					'LINE',
-					'INSTAGRAM',
-					'MESSENGER',
-					'WECHAT',
-					'TELEGRAM',
-					'APPLEBC',
-				])
-				.optional(),
+			channel: z.string().min(1).optional(),
 			direction: z.enum(['TO_APP', 'TO_CONTACT']).optional(),
 		}),
 	}),
@@ -873,23 +783,7 @@ export const sinchEndpointInputSchemas = {
 		external_id: z
 			.union([z.string().min(1), z.number().int().transform(String)])
 			.optional(),
-		channel: z
-			.enum([
-				'SMS',
-				'RCS',
-				'WHATSAPP',
-				'MMS',
-				'KAKAOTALK',
-				'KAKAOTALKCHAT',
-				'VIBERBM',
-				'LINE',
-				'INSTAGRAM',
-				'MESSENGER',
-				'WECHAT',
-				'TELEGRAM',
-				'APPLEBC',
-			])
-			.optional(),
+		channel: z.string().min(1).optional(),
 		identity: z.string().min(1).optional(),
 	}),
 	'contacts.create': z.strictObject({
@@ -899,43 +793,11 @@ export const sinchEndpointInputSchemas = {
 					app_id: z
 						.union([z.string().min(1), z.number().int().transform(String)])
 						.optional(),
-					channel: z.enum([
-						'SMS',
-						'RCS',
-						'WHATSAPP',
-						'MMS',
-						'KAKAOTALK',
-						'KAKAOTALKCHAT',
-						'VIBERBM',
-						'LINE',
-						'INSTAGRAM',
-						'MESSENGER',
-						'WECHAT',
-						'TELEGRAM',
-						'APPLEBC',
-					]),
+					channel: z.string().min(1),
 					identity: z.string().min(1),
 				}),
 			),
-			channel_priority: z
-				.array(
-					z.enum([
-						'SMS',
-						'RCS',
-						'WHATSAPP',
-						'MMS',
-						'KAKAOTALK',
-						'KAKAOTALKCHAT',
-						'VIBERBM',
-						'LINE',
-						'INSTAGRAM',
-						'MESSENGER',
-						'WECHAT',
-						'TELEGRAM',
-						'APPLEBC',
-					]),
-				)
-				.optional(),
+			channel_priority: z.array(z.string().min(1)).optional(),
 			display_name: z.string().min(1).optional(),
 			email: z.string().min(1).optional(),
 			external_id: z
@@ -1041,44 +903,12 @@ export const sinchEndpointInputSchemas = {
 						app_id: z
 							.union([z.string().min(1), z.number().int().transform(String)])
 							.optional(),
-						channel: z.enum([
-							'SMS',
-							'RCS',
-							'WHATSAPP',
-							'MMS',
-							'KAKAOTALK',
-							'KAKAOTALKCHAT',
-							'VIBERBM',
-							'LINE',
-							'INSTAGRAM',
-							'MESSENGER',
-							'WECHAT',
-							'TELEGRAM',
-							'APPLEBC',
-						]),
+						channel: z.string().min(1),
 						identity: z.string().min(1),
 					}),
 				)
 				.optional(),
-			channel_priority: z
-				.array(
-					z.enum([
-						'SMS',
-						'RCS',
-						'WHATSAPP',
-						'MMS',
-						'KAKAOTALK',
-						'KAKAOTALKCHAT',
-						'VIBERBM',
-						'LINE',
-						'INSTAGRAM',
-						'MESSENGER',
-						'WECHAT',
-						'TELEGRAM',
-						'APPLEBC',
-					]),
-				)
-				.optional(),
+			channel_priority: z.array(z.string().min(1)).optional(),
 			display_name: z.string().optional(),
 			email: z.string().min(1).optional(),
 			external_id: z
@@ -1187,44 +1017,13 @@ export const sinchEndpointInputSchemas = {
 		only_active: z.boolean().optional(),
 		page_size: z.number().int().optional(),
 		page_token: z.string().min(1).optional(),
-		active_channel: z
-			.enum([
-				'SMS',
-				'RCS',
-				'WHATSAPP',
-				'MMS',
-				'KAKAOTALK',
-				'KAKAOTALKCHAT',
-				'VIBERBM',
-				'LINE',
-				'INSTAGRAM',
-				'MESSENGER',
-				'WECHAT',
-				'TELEGRAM',
-				'APPLEBC',
-			])
-			.optional(),
+		active_channel: z.string().min(1).optional(),
 	}),
 	'conversations.create': z.strictObject({
 		body: z.strictObject({
+			id: z.string().optional(),
 			active: z.boolean().optional(),
-			active_channel: z
-				.enum([
-					'SMS',
-					'RCS',
-					'WHATSAPP',
-					'MMS',
-					'KAKAOTALK',
-					'KAKAOTALKCHAT',
-					'VIBERBM',
-					'LINE',
-					'INSTAGRAM',
-					'MESSENGER',
-					'WECHAT',
-					'TELEGRAM',
-					'APPLEBC',
-				])
-				.optional(),
+			active_channel: z.string().min(1).optional(),
 			app_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 			contact_id: z.union([
 				z.string().min(1),
@@ -1261,23 +1060,7 @@ export const sinchEndpointInputSchemas = {
 				.union([z.string().min(1), z.number().int().transform(String)])
 				.optional(),
 			active: z.boolean().optional(),
-			active_channel: z
-				.enum([
-					'SMS',
-					'RCS',
-					'WHATSAPP',
-					'MMS',
-					'KAKAOTALK',
-					'KAKAOTALKCHAT',
-					'VIBERBM',
-					'LINE',
-					'INSTAGRAM',
-					'MESSENGER',
-					'WECHAT',
-					'TELEGRAM',
-					'APPLEBC',
-				])
-				.optional(),
+			active_channel: z.string().min(1).optional(),
 			app_id: z
 				.union([z.string().min(1), z.number().int().transform(String)])
 				.optional(),
@@ -1302,25 +1085,7 @@ export const sinchEndpointInputSchemas = {
 		body: z.strictObject({
 			app_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 			callback_url: z.string().min(1).optional(),
-			channel_priority_order: z
-				.array(
-					z.enum([
-						'SMS',
-						'RCS',
-						'WHATSAPP',
-						'MMS',
-						'KAKAOTALK',
-						'KAKAOTALKCHAT',
-						'VIBERBM',
-						'LINE',
-						'INSTAGRAM',
-						'MESSENGER',
-						'WECHAT',
-						'TELEGRAM',
-						'APPLEBC',
-					]),
-				)
-				.optional(),
+			channel_priority_order: z.array(z.string().min(1)).optional(),
 			event: z.record(z.string(), z.json()),
 			event_metadata: z.string().min(1).optional(),
 			queue: z.enum(['NORMAL_PRIORITY', 'HIGH_PRIORITY']).optional(),
@@ -1449,7 +1214,13 @@ export const sinchEndpointInputSchemas = {
 	'sms.send': z.strictObject({
 		body: z.looseObject({
 			to: z.array(z.string().min(1)).min(1),
-			body: z.string().min(1),
+			body: z.union([
+				z.string().min(1),
+				z.looseObject({
+					url: z.string().min(1),
+					message: z.string().optional(),
+				}),
+			]),
 			from: z.string().optional(),
 			type: z.enum(['mt_text', 'mt_binary', 'mt_media']).optional(),
 			udh: z.string().optional(),
@@ -1546,6 +1317,7 @@ export const sinchEndpointInputSchemas = {
 	}),
 	'fax.send': z.strictObject({
 		body: z.strictObject({
+			file: z.string().optional(),
 			from: z.string().min(1).optional(),
 			to: z.json(),
 			contentUrl: z.json().optional(),
@@ -1702,6 +1474,7 @@ export const sinchEndpointInputSchemas = {
 	'voice.unassignNumber': z.strictObject({
 		body: z
 			.strictObject({
+				numbers: z.string().optional(),
 				number: z.string().min(1).optional(),
 				applicationkey: z.string().min(1).optional(),
 				capability: z.enum(['voice', 'sms']).optional(),

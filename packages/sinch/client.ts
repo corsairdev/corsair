@@ -1,3 +1,5 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
+
 import { createHash } from 'node:crypto';
 import { FileInputSchema, resolveFileInput, toFileOutput } from 'corsair/http';
 
@@ -135,31 +137,6 @@ async function readBytes(response: Response) {
 async function read(response: Response) {
 	return (await readBytes(response)).toString('utf8');
 }
-const privateField =
-	/^(?:cliFilter|cliPrefix|cliRange|flashCall|hmacSecret|hmac_secret|client_credentials|secret_for_overridden_callback_urls|channel_credentials|secret|access_token|authorization|credentials|password|pin|code_value|api_key|__proto__|constructor|prototype)$/i;
-const userMap =
-	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
-function scrub(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(scrub);
-	if (!value || typeof value !== 'object') return value;
-	return Object.fromEntries(
-		Object.entries(value)
-			.filter(
-				([k, v]) =>
-					!privateField.test(k) ||
-					v === null ||
-					(typeof v !== 'object' && typeof v !== 'string'),
-			)
-			.map(([k, v]) => [
-				k,
-				userMap.test(k)
-					? v
-					: callbackField.test(k) && typeof v === 'string'
-						? callback(v, false)
-						: scrub(v),
-			]),
-	);
-}
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
 	resolved: string,
@@ -169,7 +146,7 @@ export async function send(
 ): Promise<unknown> {
 	const route = routes[id];
 	const { method, path } = route;
-	checkCallbacks(args);
+	validateCallbacks(id, args);
 	const fields = { ...args };
 	const target = path.replace(/\{([\w-]+)\}/g, (_, name: string) => {
 		const value = fields[name];
@@ -351,18 +328,18 @@ export async function send(
 		if (route.empty) {
 			const data = await read(response);
 			if (!data.trim()) return null;
-			return scrub(JSON.parse(data));
+			if (
+				data.trim() === 'Successful response' &&
+				[
+					'voice.manageCallWithCallLeg',
+					'voice.manageConferenceParticipant',
+					'voice.kickConferenceParticipant',
+				].includes(id)
+			)
+				return data.trim();
+			return projectResponse(id, JSON.parse(data));
 		}
 		const text = await read(response);
-		if (
-			[
-				'voice.manageCallWithCallLeg',
-				'voice.manageConferenceParticipant',
-				'voice.kickConferenceParticipant',
-			].includes(id) &&
-			text === 'Successful response'
-		)
-			return text;
 		const mime = response.headers.get('content-type');
 		if (
 			id === 'fax.list' &&
@@ -373,9 +350,9 @@ export async function send(
 				filename: 'faxes.csv',
 				maxBytes: 128 * 1024 * 1024,
 			});
-		return scrub(JSON.parse(text));
+		return projectResponse(id, JSON.parse(text));
 	} catch (error) {
-		if (error instanceof ResponseTooLarge) throw error;
+		if (!(error instanceof SyntaxError)) throw error;
 		return undefined;
 	}
 }
@@ -415,8 +392,20 @@ async function errorCode(response: Response) {
 	}
 }
 
-const callbackField =
-	/^(?:incomingWebhookUrl|outgoingWebhookUrl|callbackUrl|callback_url|webhookUrl|statusCallback|deliveryReportUrl|target)$/i;
+function downloadName(id: string, args: Record<string, unknown>) {
+	switch (id) {
+		case 'reports.downloadReport':
+			return 'report.zip';
+		case 'voice.downloadRecording':
+			return 'recording.mp3';
+		case 'recordings.download':
+			return 'recording.' + String(args.format);
+		case 'fax.download':
+			return 'fax.pdf';
+		default:
+			return 'download';
+	}
+}
 function callback(value: unknown, writing: boolean) {
 	if (typeof value !== 'string' || !/^https?:\/\//i.test(value)) return value;
 	let u: URL;
@@ -433,25 +422,82 @@ function callback(value: unknown, writing: boolean) {
 	}
 	return value.replace(/^(https?:\/\/[^\/@]*?:)[^\/@]*@/i, '$1***@');
 }
-function checkCallbacks(value: unknown): void {
-	if (!value || typeof value !== 'object') return;
-	for (const [field, entry] of Object.entries(value)) {
-		if (userMap.test(field)) continue;
-		if (callbackField.test(field)) callback(entry, true);
-		else checkCallbacks(entry);
-	}
+
+// Only provider-owned paths carry credentials. A star selects each item of a documented array.
+const protectedFields: Readonly<Record<string, readonly string[]>> = {
+	'apps.get': [
+		'callback_settings.secret_for_overridden_callback_urls',
+		'channel_credentials',
+	],
+	'apps.list': [
+		'apps.*.callback_settings.secret_for_overridden_callback_urls',
+		'apps.*.channel_credentials',
+	],
+	'numbers.getCallbackConfiguration': ['hmacSecret'],
+	'numbers.updateCallbackConfiguration': ['hmacSecret'],
+	'verification.startVerification': ['flashCall', 'flashcall'],
+	'webhooks.create': ['client_credentials', 'secret'],
+	'webhooks.get': ['client_credentials', 'secret'],
+	'webhooks.list': ['webhooks.*.client_credentials', 'webhooks.*.secret'],
+	'webhooks.update': ['client_credentials', 'secret'],
+};
+const callbackFields: Readonly<Record<string, readonly string[]>> = {
+	'fax.createService': ['incomingWebhookUrl', 'outgoingWebhookUrl'],
+	'fax.get': ['callbackUrl'],
+	'fax.getService': ['incomingWebhookUrl', 'outgoingWebhookUrl'],
+	'fax.list': ['faxes.*.callbackUrl'],
+	'fax.listServices': ['services.*.incomingWebhookUrl'],
+	'fax.send': ['callbackUrl'],
+	'fax.updateService': ['incomingWebhookUrl', 'outgoingWebhookUrl'],
+	'numbers.getActiveNumber': ['callbackUrl'],
+	'numbers.listActiveNumbers': ['activeNumbers.*.callbackUrl'],
+	'numbers.releaseNumber': ['callbackUrl'],
+	'numbers.updateActiveNumber': ['callbackUrl'],
+	'sms.cancelBatchMessage': ['callback_url'],
+	'sms.getBatchMessage': ['callback_url'],
+	'sms.listBatches': ['batches.*.callback_url'],
+	'sms.replaceBatch': ['callback_url'],
+	'sms.send': ['callback_url'],
+	'sms.updateBatchMessage': ['callback_url'],
+	'webhooks.create': ['target'],
+	'webhooks.get': ['target'],
+	'webhooks.list': ['webhooks.*.target'],
+	'webhooks.update': ['target'],
+};
+function validateCallbacks(id: string, args: Record<string, unknown>) {
+	const body = args.body ?? args;
+	for (const field of callbackFields[id] ?? [])
+		visit(body, field.split('.'), 'check');
 }
-function downloadName(id: string, args: Record<string, unknown>) {
-	switch (id) {
-		case 'reports.downloadReport':
-			return 'report.zip';
-		case 'voice.downloadRecording':
-			return 'recording.mp3';
-		case 'recordings.download':
-			return 'recording.' + String(args.format);
-		case 'fax.download':
-			return 'fax.pdf';
-		default:
-			return 'download';
+
+// Payloads vary by endpoint. Traverse only the fields named by that endpoint's schema.
+function visit(
+	value: unknown,
+	path: string[],
+	action: 'hide' | 'mask' | 'check',
+): void {
+	if (!value || typeof value !== 'object') return;
+	const [field, ...rest] = path;
+	if (!field) return;
+	if (field === '*') {
+		if (Array.isArray(value))
+			for (const item of value) visit(item, rest, action);
+		return;
 	}
+	if (!Object.hasOwn(value, field)) return;
+	const obj = value as Record<string, unknown>;
+	if (rest.length) {
+		visit(obj[field], rest, action);
+		return;
+	}
+	if (action === 'hide') Reflect.deleteProperty(obj, field);
+	else if (action === 'mask') obj[field] = callback(obj[field], false);
+	else callback(obj[field], true);
+}
+function projectResponse(id: string, value: unknown) {
+	for (const path of protectedFields[id] ?? [])
+		visit(value, path.split('.'), 'hide');
+	for (const path of callbackFields[id] ?? [])
+		visit(value, path.split('.'), 'mask');
+	return value;
 }
