@@ -229,10 +229,19 @@ it('rejects empty reads and preserves customer-defined field names', async () =>
 	};
 	if (!item || typeof item !== 'object')
 		throw new Error('Expected a resource fixture');
-	Object.assign(item, { custom });
+	Object.assign(item, {
+		custom,
+		hostname: 'box.example.org',
+		root_password: key,
+		vnc_password: key,
+	});
 	mock.mockResolvedValueOnce(reply(data, c.status));
 	const result = await call(c.id, c.args);
-	expect(Array.isArray(result) ? result[0] : result).toMatchObject({ custom });
+	expect(Array.isArray(result) ? result[0] : result).toMatchObject({
+		custom,
+		hostname: 'box.example.org',
+	});
+	expect(JSON.stringify(result)).not.toContain(key);
 });
 it('returns a new PocketBase password only when generated', async () => {
 	const c = cases.find((x) => x.id === 'hosting.createPocketBase')!;
@@ -744,4 +753,18 @@ it('does not disguise a transfer error as invalid JSON', async () => {
 it('requires approval to send a campaign and allows drafting without sending', () => {
 	expect(endpointMeta['campaigns.create'].riskLevel).toBe('write');
 	expect(endpointMeta['campaigns.send'].riskLevel).toBe('destructive');
+});
+
+it('removes the webhook signing secret without deleting customer fields', async () => {
+	const request = cases.find((x) => x.id === 'ecommerce.getWebhook')!;
+	mock.mockResolvedValueOnce(
+		Response.json({
+			endpoint: { id: 17, secret: key, metadata: { secret: 'customer' } },
+		}),
+	);
+	const result = await call(request.id, request.args);
+	expect(result).toMatchObject({
+		endpoint: { id: 17, metadata: { secret: 'customer' } },
+	});
+	expect(JSON.stringify(result)).not.toContain(key);
 });
