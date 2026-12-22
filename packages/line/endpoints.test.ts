@@ -112,7 +112,7 @@ it.each(cases)(
 			);
 		expect([...url.searchParams]).toEqual(query);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
-		mock.mockResolvedValueOnce(new Response('invalid JSON'));
+		mock.mockResolvedValueOnce(new Response(binary ? null : 'invalid JSON'));
 		await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
 		expect(mock).toHaveBeenCalledTimes(2);
 	},
@@ -182,6 +182,18 @@ it('returns the LINE request ID for progress checks', async () => {
 	);
 	expect(await call(c.id, c.args)).toMatchObject({ requestId: 'req-1' });
 });
+it.each(['text/plain', 'application/json'])(
+	'returns the exact bytes for %s attachments',
+	async (contentType) => {
+		mock.mockResolvedValueOnce(
+			new Response('hello', { headers: { 'content-type': contentType } }),
+		);
+		expect(await call('files.content', { messageId: '123' })).toEqual({
+			base64: 'aGVsbG8=',
+			contentType,
+		});
+	},
+);
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'bot.getInfo')!;
 	const content = {

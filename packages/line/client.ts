@@ -152,12 +152,7 @@ export async function send(
 			id === 'files.richMenuImage'
 		) {
 			const contentType = response.headers.get('content-type');
-			if (
-				!contentType ||
-				contentType.startsWith('text/plain') ||
-				contentType.includes('application/json')
-			)
-				return undefined;
+			if (!contentType) return undefined;
 			const bytes = await read(response);
 			return bytes.length
 				? { base64: bytes.toString('base64'), contentType }
