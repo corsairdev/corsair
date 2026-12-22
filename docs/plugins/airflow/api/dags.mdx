@@ -1,0 +1,4256 @@
+---
+title: "Apache Airflow API: Dags"
+sidebarTitle: "Dags"
+description: "Apache Airflow API reference for Dags: 62 `airflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Apache Airflow API reference](/plugins/airflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulk
+
+`dags.bulk`
+
+Bulk pause, resume, or drain Dags by id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.bulk({
+	body: {
+		actions: [{
+			action: 'delete',
+			entities: ['daily_report'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  actions: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `create` | `Record<string, JsonValue> \| null` | No | — |
+| `update` | `Record<string, JsonValue> \| null` | No | — |
+| `delete` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## bulkRuns
+
+`dags.bulkRuns`
+
+Bulk update or delete Dag Runs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.bulkRuns({
+	dag_id: 'daily_report',
+	body: {
+		actions: [{
+			action: 'delete',
+			entities: ['daily_report'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  actions: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `create` | `Record<string, JsonValue> \| null` | No | — |
+| `update` | `Record<string, JsonValue> \| null` | No | — |
+| `delete` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## bulkTaskInstances
+
+`dags.bulkTaskInstances`
+
+Bulk update, and delete task instances.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.bulkTaskInstances({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	body: {
+		actions: [{
+			action: 'delete',
+			entities: ['daily_report'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  actions: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `create` | `Record<string, JsonValue> \| null` | No | — |
+| `update` | `Record<string, JsonValue> \| null` | No | — |
+| `delete` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## clearDagRun
+
+`dags.clearDagRun`
+
+Clear Dag Run. Set dry_run to true for a preview or false to clear and retry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.clearDagRun({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	body: { dry_run: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dry_run: boolean,
+  only_failed?: boolean,
+  only_new?: boolean,
+  run_on_latest_version?: boolean | null,
+  note?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, JsonValue> | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## clearDagRunPartitions
+
+`dags.clearDagRunPartitions`
+
+Set dry_run to true to preview the affected partitions or false to clear them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.clearDagRunPartitions({
+	dag_id: 'daily_report',
+	body: { dry_run: true, partition_key: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  partition_key?: string | null,
+  partition_date_start?: string | null,
+  partition_date_end?: string | null,
+  run_id?: string | number | null,
+  clear_task_instances?: boolean,
+  dry_run: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  dag_runs_cleared?: number | string | null,
+  task_instances_cleared?: number | string | null,
+  dry_run?: boolean | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## clearDagRuns
+
+`dags.clearDagRuns`
+
+Clear multiple Dag Runs in a single request. Set dry_run to true for a preview or false to clear and retry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.clearDagRuns({
+	dag_id: 'daily_report',
+	body: { partition_key: 'sample', dry_run: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  partition_key?: string | null,
+  partition_date_start?: string | null,
+  partition_date_end?: string | null,
+  dry_run: boolean,
+  only_failed?: boolean,
+  only_new?: boolean,
+  run_on_latest_version?: boolean | null,
+  note?: string | null,
+  dag_runs?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, JsonValue> | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## clearTaskInstances
+
+`dags.clearTaskInstances`
+
+Clear task instances. Set dry_run to true for a preview or false to clear and retry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.clearTaskInstances({
+	dag_id: 'daily_report',
+	body: { dry_run: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dry_run: boolean,
+  start_date?: string | null,
+  end_date?: string | null,
+  only_failed?: boolean,
+  only_running?: boolean,
+  reset_dag_runs?: boolean,
+  task_ids?: JsonValue[] | null,
+  task_group_id?: string | number | null,
+  task_instance_ids?: string[] | null,
+  whole_expansion_ids?: string[],
+  include_later_loop_iterations?: boolean,
+  dag_run_id?: string | number | null,
+  include_upstream?: boolean,
+  include_downstream?: boolean,
+  include_future?: boolean,
+  include_past?: boolean,
+  run_on_latest_version?: boolean | null,
+  prevent_running_task?: boolean,
+  keep_task_state?: boolean,
+  note?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  task_instances?: Record<string, JsonValue>[] | null,
+  total_entries?: number | string | null,
+  total_entries_limit?: number | string | null,
+  next_cursor?: string | null,
+  previous_cursor?: string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## clearTaskStateStore
+
+`dags.clearTaskStateStore`
+
+Delete all task state store keys for a task instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.clearTaskStateStore({ dag_id: 'daily_report', dag_run_id: 'manual__daily_report', task_id: 'aggregate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `map_index` | `number` | No | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+| `all_map_indices` | `boolean` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## delete
+
+`dags.delete`
+
+Delete the specific Dag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.delete({ dag_id: 'daily_report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteAssetQueuedEvent
+
+`dags.deleteAssetQueuedEvent`
+
+Delete a queued asset event for a Dag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.deleteAssetQueuedEvent({ dag_id: 'daily_report', asset_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `asset_id` | `string \| number` | Yes | — |
+| `before` | `string` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteAssetQueuedEvents
+
+`dags.deleteAssetQueuedEvents`
+
+Delete Dag Asset Queued Events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.deleteAssetQueuedEvents({ dag_id: 'daily_report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `before` | `string` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteRun
+
+`dags.deleteRun`
+
+Delete a Dag Run entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.deleteRun({ dag_id: 'daily_report', dag_run_id: 'manual__daily_report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteTaskInstance
+
+`dags.deleteTaskInstance`
+
+Delete a task instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.deleteTaskInstance({ dag_id: 'daily_report', dag_run_id: 'manual__daily_report', task_id: 'aggregate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `map_index` | `number` | No | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteTaskStateStore
+
+`dags.deleteTaskStateStore`
+
+Delete a single task state store key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.deleteTaskStateStore({
+	key: 'sample',
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	task_id: 'aggregate',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `map_index` | `number` | No | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## favoriteDag
+
+`dags.favoriteDag`
+
+Mark the Dag as favorite.
+
+**Risk:** `write`
+
+```ts
+await corsair.airflow.api.dags.favoriteDag({ dag_id: 'daily_report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`dags.get`
+
+Get basic information about a Dag.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.get({ dag_id: 'daily_report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+| `is_paused` | `boolean \| null` | No | — |
+| `scheduling_state` | `string \| null` | No | — |
+| `is_stale` | `boolean \| null` | No | — |
+| `last_parsed_time` | `string \| null` | No | — |
+| `last_parse_duration` | `number \| string \| null` | No | — |
+| `last_expired` | `string \| null` | No | — |
+| `bundle_name` | `string \| null` | No | — |
+| `bundle_version` | `string \| null` | No | — |
+| `relative_fileloc` | `string \| null` | No | — |
+| `fileloc` | `string \| null` | No | — |
+| `timetable_summary` | `string \| null` | No | — |
+| `timetable_description` | `string \| null` | No | — |
+| `timetable_partitioned` | `boolean \| null` | No | — |
+| `timetable_periodic` | `boolean \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `max_active_tasks` | `number \| string \| null` | No | — |
+| `max_active_runs` | `number \| string \| null` | No | — |
+| `max_consecutive_failed_dag_runs` | `number \| string \| null` | No | — |
+| `has_task_concurrency_limits` | `boolean \| null` | No | — |
+| `has_import_errors` | `boolean \| null` | No | — |
+| `next_dagrun_logical_date` | `string \| null` | No | — |
+| `next_dagrun_data_interval_start` | `string \| null` | No | — |
+| `next_dagrun_data_interval_end` | `string \| null` | No | — |
+| `next_dagrun_run_after` | `string \| null` | No | — |
+| `allowed_run_types` | `string[] \| null` | No | — |
+| `is_backfillable` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  dag_id?: string | number | null,
+  dag_display_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAssetQueuedEvent
+
+`dags.getAssetQueuedEvent`
+
+Get a queued asset event for a Dag.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getAssetQueuedEvent({ dag_id: 'daily_report', asset_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `asset_id` | `string \| number` | Yes | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number \| null` | No | — |
+| `asset_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+
+
+
+---
+
+## getAssetQueuedEvents
+
+`dags.getAssetQueuedEvents`
+
+Get queued asset events for a Dag.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getAssetQueuedEvents({ dag_id: 'daily_report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queued_events` | `object[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="queued_events full type">
+
+```text
+{
+  dag_id?: string | number | null,
+  asset_id?: number | string | null,
+  created_at?: string | null,
+  dag_display_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetails
+
+`dags.getDetails`
+
+Get details of Dag.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getDetails({ dag_id: 'daily_report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+| `is_paused` | `boolean \| null` | No | — |
+| `scheduling_state` | `string \| null` | No | — |
+| `is_stale` | `boolean \| null` | No | — |
+| `last_parsed_time` | `string \| null` | No | — |
+| `last_parse_duration` | `number \| string \| null` | No | — |
+| `last_expired` | `string \| null` | No | — |
+| `bundle_name` | `string \| null` | No | — |
+| `bundle_version` | `string \| null` | No | — |
+| `relative_fileloc` | `string \| null` | No | — |
+| `fileloc` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `timetable_summary` | `string \| null` | No | — |
+| `timetable_description` | `string \| null` | No | — |
+| `timetable_partitioned` | `boolean \| null` | No | — |
+| `timetable_periodic` | `boolean \| null` | No | — |
+| `tags` | `Record<string, JsonValue>[] \| null` | No | — |
+| `max_active_tasks` | `number \| string \| null` | No | — |
+| `max_active_runs` | `number \| string \| null` | No | — |
+| `max_consecutive_failed_dag_runs` | `number \| string \| null` | No | — |
+| `has_task_concurrency_limits` | `boolean \| null` | No | — |
+| `has_import_errors` | `boolean \| null` | No | — |
+| `next_dagrun_logical_date` | `string \| null` | No | — |
+| `next_dagrun_data_interval_start` | `string \| null` | No | — |
+| `next_dagrun_data_interval_end` | `string \| null` | No | — |
+| `next_dagrun_run_after` | `string \| null` | No | — |
+| `allowed_run_types` | `string[] \| null` | No | — |
+| `owners` | `string[] \| null` | No | — |
+| `catchup` | `boolean \| null` | No | — |
+| `dag_run_timeout` | `string \| null` | No | — |
+| `asset_expression` | `JsonValue \| null` | No | — |
+| `doc_md` | `string \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `is_paused_upon_creation` | `boolean \| null` | No | — |
+| `params` | `Record<string, JsonValue> \| null` | No | — |
+| `render_template_as_native_obj` | `boolean \| null` | No | — |
+| `template_search_path` | `string[] \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `last_parsed` | `string \| null` | No | — |
+| `default_args` | `Record<string, JsonValue> \| null` | No | — |
+| `rerun_with_latest_version` | `boolean \| null` | No | — |
+| `owner_links` | `Record<string, JsonValue> \| null` | No | — |
+| `is_favorite` | `boolean \| null` | No | — |
+| `active_runs_count` | `number \| string \| null` | No | — |
+| `team_name` | `string \| null` | No | — |
+| `latest_dag_version` | `Record<string, JsonValue> \| null` | No | — |
+| `is_backfillable` | `boolean \| null` | No | — |
+| `concurrency` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getExternalLogUrl
+
+`dags.getExternalLogUrl`
+
+Get external log URL for a specific task instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getExternalLogUrl({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	task_id: 'aggregate',
+	try_number: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `try_number` | `number` | Yes | — |
+| `map_index` | `number` | No | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## getExtraLinks
+
+`dags.getExtraLinks`
+
+Get extra links for task instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getExtraLinks({ dag_id: 'daily_report', dag_run_id: 'manual__daily_report', task_id: 'aggregate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `map_index` | `number` | No | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+| `try_number` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extra_links` | `Record<string, string \| null>` | Yes | — |
+| `total_entries` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getHitlDetail
+
+`dags.getHitlDetail`
+
+Get a Human-in-the-loop detail of a specific task instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getHitlDetail({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	task_id: 'aggregate',
+	map_index: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `map_index` | `number` | Yes | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `options` | `string[] \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `defaults` | `string[] \| null` | No | — |
+| `multiple` | `boolean \| null` | No | — |
+| `assigned_users` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `responded_by_user` | `object \| null` | No | — |
+| `responded_at` | `string \| null` | No | — |
+| `chosen_options` | `string[] \| null` | No | — |
+| `response_received` | `boolean \| null` | No | — |
+| `task_instance` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assigned_users full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="responded_by_user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task_instance full type">
+
+```text
+{
+  id?: string | number | null,
+  task_id?: string | number | null,
+  dag_id?: string | number | null,
+  dag_run_id?: string | number | null,
+  map_index?: number | string | null,
+  region_id?: string | number | null,
+  region_index?: number | string | null,
+  in_loop?: boolean | null,
+  loop_iteration?: {
+    loop_id?: string | number | null,
+    iteration?: number | string | null
+  } | null,
+  logical_date?: string | null,
+  run_after?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  duration?: number | string | null,
+  state?: string | null,
+  try_number?: number | string | null,
+  max_tries?: number | string | null,
+  dag_display_name?: string | null,
+  hostname?: string | null,
+  unixname?: string | null,
+  pool?: string | null,
+  pool_slots?: number | string | null,
+  queue?: string | null,
+  priority_weight?: number | string | null,
+  operator?: string | null,
+  operator_name?: string | null,
+  queued_when?: string | null,
+  scheduled_when?: string | null,
+  pid?: number | string | null,
+  executor?: string | null,
+  note?: string | null,
+  rendered_map_index?: string | null,
+  trigger?: {
+    id?: number | string | null,
+    classpath?: string | null,
+    kwargs?: string | null,
+    created_date?: string | null,
+    queue?: string | null,
+    triggerer_id?: number | string | null
+  } | null,
+  triggerer_job?: {
+    id?: number | string | null,
+    dag_id?: string | number | null,
+    state?: string | null,
+    job_type?: string | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    latest_heartbeat?: string | null,
+    executor_class?: string | null,
+    hostname?: string | null,
+    unixname?: string | null,
+    team_names?: string[] | null,
+    bundle_names?: string[] | null,
+    dag_display_name?: string | null
+  } | null,
+  dag_version?: {
+    id?: string | number | null,
+    version_number?: number | string | null,
+    dag_id?: string | number | null,
+    bundle_name?: string | null,
+    bundle_version?: string | null,
+    created_at?: string | null,
+    dag_display_name?: string | null,
+    bundle_url?: string | null
+  } | null,
+  team_name?: string | null,
+  state_reason?: string | null,
+  retry_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHitlDetails
+
+`dags.getHitlDetails`
+
+Get Human-in-the-loop details.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getHitlDetails({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	limit: 1,
+	offset: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `order_by` | `string \| string[]` | No | — |
+| `dag_id_pattern` | `string` | No | — |
+| `dag_id_prefix_pattern` | `string` | No | — |
+| `task_id` | `string \| number` | No | — |
+| `task_id_pattern` | `string` | No | — |
+| `task_id_prefix_pattern` | `string` | No | — |
+| `map_index` | `number` | No | — |
+| `state` | `string \| string[]` | No | — |
+| `teams` | `string \| string[]` | No | — |
+| `response_received` | `boolean` | No | — |
+| `responded_by_user_id` | `string \| string[]` | No | — |
+| `responded_by_user_name` | `string \| string[]` | No | — |
+| `subject_search` | `string` | No | — |
+| `body_search` | `string` | No | — |
+| `created_at_gte` | `string` | No | — |
+| `created_at_gt` | `string` | No | — |
+| `created_at_lte` | `string` | No | — |
+| `created_at_lt` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hitl_details` | `object[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hitl_details full type">
+
+```text
+{
+  options?: string[] | null,
+  subject?: string | null,
+  defaults?: string[] | null,
+  multiple?: boolean | null,
+  assigned_users?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  created_at?: string | null,
+  responded_by_user?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  responded_at?: string | null,
+  chosen_options?: string[] | null,
+  response_received?: boolean | null,
+  task_instance?: {
+    id?: string | number | null,
+    task_id?: string | number | null,
+    dag_id?: string | number | null,
+    dag_run_id?: string | number | null,
+    map_index?: number | string | null,
+    region_id?: string | number | null,
+    region_index?: number | string | null,
+    in_loop?: boolean | null,
+    logical_date?: string | null,
+    run_after?: string | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    duration?: number | string | null,
+    state?: string | null,
+    try_number?: number | string | null,
+    max_tries?: number | string | null,
+    dag_display_name?: string | null,
+    hostname?: string | null,
+    unixname?: string | null,
+    pool?: string | null,
+    pool_slots?: number | string | null,
+    queue?: string | null,
+    priority_weight?: number | string | null,
+    operator?: string | null,
+    operator_name?: string | null,
+    queued_when?: string | null,
+    scheduled_when?: string | null,
+    pid?: number | string | null,
+    executor?: string | null,
+    note?: string | null,
+    rendered_map_index?: string | null,
+    team_name?: string | null,
+    state_reason?: string | null,
+    retry_at?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHitlDetailTryDetail
+
+`dags.getHitlDetailTryDetail`
+
+Get a Human-in-the-loop detail of a specific task instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getHitlDetailTryDetail({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	task_id: 'aggregate',
+	map_index: 1,
+	try_number: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `map_index` | `number` | Yes | — |
+| `try_number` | `number` | Yes | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `options` | `string[] \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `defaults` | `string[] \| null` | No | — |
+| `multiple` | `boolean \| null` | No | — |
+| `assigned_users` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `responded_by_user` | `object \| null` | No | — |
+| `responded_at` | `string \| null` | No | — |
+| `chosen_options` | `string[] \| null` | No | — |
+| `response_received` | `boolean \| null` | No | — |
+| `task_instance` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assigned_users full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="responded_by_user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task_instance full type">
+
+```text
+{
+  id?: string | number | null,
+  task_id?: string | number | null,
+  dag_id?: string | number | null,
+  dag_run_id?: string | number | null,
+  map_index?: number | string | null,
+  region_id?: string | number | null,
+  region_index?: number | string | null,
+  loop_iteration?: {
+    loop_id?: string | number | null,
+    iteration?: number | string | null
+  } | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  duration?: number | string | null,
+  state?: string | null,
+  try_number?: number | string | null,
+  max_tries?: number | string | null,
+  dag_display_name?: string | null,
+  hostname?: string | null,
+  unixname?: string | null,
+  pool?: string | null,
+  pool_slots?: number | string | null,
+  queue?: string | null,
+  priority_weight?: number | string | null,
+  operator?: string | null,
+  operator_name?: string | null,
+  queued_when?: string | null,
+  scheduled_when?: string | null,
+  pid?: number | string | null,
+  executor?: string | null,
+  dag_version?: {
+    id?: string | number | null,
+    version_number?: number | string | null,
+    dag_id?: string | number | null,
+    bundle_name?: string | null,
+    bundle_version?: string | null,
+    created_at?: string | null,
+    dag_display_name?: string | null,
+    bundle_url?: string | null
+  } | null,
+  note?: string | null,
+  state_reason?: string | null,
+  retry_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLog
+
+`dags.getLog`
+
+Get logs for a specific task instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getLog({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	task_id: 'aggregate',
+	try_number: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `try_number` | `number` | Yes | — |
+| `full_content` | `boolean` | No | — |
+| `token` | `string` | No | — |
+| `map_index` | `number` | No | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## getMappedTaskInstance
+
+`dags.getMappedTaskInstance`
+
+Get task instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getMappedTaskInstance({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	task_id: 'aggregate',
+	map_index: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `map_index` | `number` | Yes | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
+| `dag_run_id` | `string \| number \| null` | No | — |
+| `map_index` | `number \| string \| null` | No | — |
+| `region_id` | `string \| number \| null` | No | — |
+| `region_index` | `number \| string \| null` | No | — |
+| `in_loop` | `boolean \| null` | No | — |
+| `loop_iteration` | `object \| null` | No | — |
+| `logical_date` | `string \| null` | No | — |
+| `run_after` | `string \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `try_number` | `number \| string \| null` | No | — |
+| `max_tries` | `number \| string \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+| `hostname` | `string \| null` | No | — |
+| `unixname` | `string \| null` | No | — |
+| `pool` | `string \| null` | No | — |
+| `pool_slots` | `number \| string \| null` | No | — |
+| `queue` | `string \| null` | No | — |
+| `priority_weight` | `number \| string \| null` | No | — |
+| `operator` | `string \| null` | No | — |
+| `operator_name` | `string \| null` | No | — |
+| `queued_when` | `string \| null` | No | — |
+| `scheduled_when` | `string \| null` | No | — |
+| `pid` | `number \| string \| null` | No | — |
+| `executor` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `rendered_map_index` | `string \| null` | No | — |
+| `trigger` | `object \| null` | No | — |
+| `triggerer_job` | `object \| null` | No | — |
+| `dag_version` | `object \| null` | No | — |
+| `team_name` | `string \| null` | No | — |
+| `state_reason` | `string \| null` | No | — |
+| `retry_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="loop_iteration full type">
+
+```text
+{
+  loop_id?: string | number | null,
+  iteration?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  id?: number | string | null,
+  classpath?: string | null,
+  kwargs?: string | null,
+  created_date?: string | null,
+  queue?: string | null,
+  triggerer_id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="triggerer_job full type">
+
+```text
+{
+  id?: number | string | null,
+  dag_id?: string | number | null,
+  state?: string | null,
+  job_type?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  latest_heartbeat?: string | null,
+  executor_class?: string | null,
+  hostname?: string | null,
+  unixname?: string | null,
+  team_names?: string[] | null,
+  bundle_names?: string[] | null,
+  dag_display_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dag_version full type">
+
+```text
+{
+  id?: string | number | null,
+  version_number?: number | string | null,
+  dag_id?: string | number | null,
+  bundle_name?: string | null,
+  bundle_version?: string | null,
+  created_at?: string | null,
+  dag_display_name?: string | null,
+  bundle_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMappedTaskInstances
+
+`dags.getMappedTaskInstances`
+
+Get list of mapped task instances.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getMappedTaskInstances({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	task_id: 'aggregate',
+	limit: 1,
+	offset: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+| `run_after_gte` | `string` | No | — |
+| `run_after_gt` | `string` | No | — |
+| `run_after_lte` | `string` | No | — |
+| `run_after_lt` | `string` | No | — |
+| `logical_date_gte` | `string` | No | — |
+| `logical_date_gt` | `string` | No | — |
+| `logical_date_lte` | `string` | No | — |
+| `logical_date_lt` | `string` | No | — |
+| `start_date_gte` | `string` | No | — |
+| `start_date_gt` | `string` | No | — |
+| `start_date_lte` | `string` | No | — |
+| `start_date_lt` | `string` | No | — |
+| `end_date_gte` | `string` | No | — |
+| `end_date_gt` | `string` | No | — |
+| `end_date_lte` | `string` | No | — |
+| `end_date_lt` | `string` | No | — |
+| `updated_at_gte` | `string` | No | — |
+| `updated_at_gt` | `string` | No | — |
+| `updated_at_lte` | `string` | No | — |
+| `updated_at_lt` | `string` | No | — |
+| `duration_gte` | `number` | No | — |
+| `duration_gt` | `number` | No | — |
+| `duration_lte` | `number` | No | — |
+| `duration_lt` | `number` | No | — |
+| `state` | `string \| string[]` | No | — |
+| `pool` | `string \| string[]` | No | — |
+| `pool_name_pattern` | `string` | No | — |
+| `pool_name_prefix_pattern` | `string` | No | — |
+| `queue` | `string \| string[]` | No | — |
+| `queue_name_pattern` | `string` | No | — |
+| `queue_name_prefix_pattern` | `string` | No | — |
+| `executor` | `string \| string[]` | No | — |
+| `version_number` | `string \| string[]` | No | — |
+| `try_number` | `string \| string[]` | No | — |
+| `operator` | `string \| string[]` | No | — |
+| `operator_name_pattern` | `string` | No | — |
+| `operator_name_prefix_pattern` | `string` | No | — |
+| `map_index` | `string \| string[]` | No | — |
+| `rendered_map_index_pattern` | `string` | No | — |
+| `rendered_map_index_prefix_pattern` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `order_by` | `string \| string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_instances` | `object[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_entries_limit` | `number \| string \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+| `previous_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task_instances full type">
+
+```text
+{
+  id?: string | number | null,
+  task_id?: string | number | null,
+  dag_id?: string | number | null,
+  dag_run_id?: string | number | null,
+  map_index?: number | string | null,
+  region_id?: string | number | null,
+  region_index?: number | string | null,
+  in_loop?: boolean | null,
+  loop_iteration?: {
+    loop_id?: string | number | null,
+    iteration?: number | string | null
+  } | null,
+  logical_date?: string | null,
+  run_after?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  duration?: number | string | null,
+  state?: string | null,
+  try_number?: number | string | null,
+  max_tries?: number | string | null,
+  dag_display_name?: string | null,
+  hostname?: string | null,
+  unixname?: string | null,
+  pool?: string | null,
+  pool_slots?: number | string | null,
+  queue?: string | null,
+  priority_weight?: number | string | null,
+  operator?: string | null,
+  operator_name?: string | null,
+  queued_when?: string | null,
+  scheduled_when?: string | null,
+  pid?: number | string | null,
+  executor?: string | null,
+  note?: string | null,
+  rendered_map_index?: string | null,
+  trigger?: {
+    id?: number | string | null,
+    classpath?: string | null,
+    kwargs?: string | null,
+    created_date?: string | null,
+    queue?: string | null,
+    triggerer_id?: number | string | null
+  } | null,
+  triggerer_job?: {
+    id?: number | string | null,
+    dag_id?: string | number | null,
+    state?: string | null,
+    job_type?: string | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    latest_heartbeat?: string | null,
+    executor_class?: string | null,
+    hostname?: string | null,
+    unixname?: string | null,
+    team_names?: string[] | null,
+    bundle_names?: string[] | null,
+    dag_display_name?: string | null
+  } | null,
+  dag_version?: {
+    id?: string | number | null,
+    version_number?: number | string | null,
+    dag_id?: string | number | null,
+    bundle_name?: string | null,
+    bundle_version?: string | null,
+    created_at?: string | null,
+    dag_display_name?: string | null,
+    bundle_url?: string | null
+  } | null,
+  team_name?: string | null,
+  state_reason?: string | null,
+  retry_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMappedTaskInstanceTries
+
+`dags.getMappedTaskInstanceTries`
+
+Get list of task instances history for a mapped task instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getMappedTaskInstanceTries({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	task_id: 'aggregate',
+	map_index: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `map_index` | `number` | Yes | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_instances` | `object[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task_instances full type">
+
+```text
+{
+  id?: string | number | null,
+  task_id?: string | number | null,
+  dag_id?: string | number | null,
+  dag_run_id?: string | number | null,
+  map_index?: number | string | null,
+  region_id?: string | number | null,
+  region_index?: number | string | null,
+  loop_iteration?: {
+    loop_id?: string | number | null,
+    iteration?: number | string | null
+  } | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  duration?: number | string | null,
+  state?: string | null,
+  try_number?: number | string | null,
+  max_tries?: number | string | null,
+  dag_display_name?: string | null,
+  hostname?: string | null,
+  unixname?: string | null,
+  pool?: string | null,
+  pool_slots?: number | string | null,
+  queue?: string | null,
+  priority_weight?: number | string | null,
+  operator?: string | null,
+  operator_name?: string | null,
+  queued_when?: string | null,
+  scheduled_when?: string | null,
+  pid?: number | string | null,
+  executor?: string | null,
+  dag_version?: {
+    id?: string | number | null,
+    version_number?: number | string | null,
+    dag_id?: string | number | null,
+    bundle_name?: string | null,
+    bundle_version?: string | null,
+    created_at?: string | null,
+    dag_display_name?: string | null,
+    bundle_url?: string | null
+  } | null,
+  note?: string | null,
+  state_reason?: string | null,
+  retry_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMappedTaskInstanceTryDetails
+
+`dags.getMappedTaskInstanceTryDetails`
+
+Get Mapped Task Instance Try Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getMappedTaskInstanceTryDetails({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	task_id: 'aggregate',
+	task_try_number: 1,
+	map_index: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `task_try_number` | `number` | Yes | — |
+| `map_index` | `number` | Yes | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
+| `dag_run_id` | `string \| number \| null` | No | — |
+| `map_index` | `number \| string \| null` | No | — |
+| `region_id` | `string \| number \| null` | No | — |
+| `region_index` | `number \| string \| null` | No | — |
+| `loop_iteration` | `object \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `try_number` | `number \| string \| null` | No | — |
+| `max_tries` | `number \| string \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+| `hostname` | `string \| null` | No | — |
+| `unixname` | `string \| null` | No | — |
+| `pool` | `string \| null` | No | — |
+| `pool_slots` | `number \| string \| null` | No | — |
+| `queue` | `string \| null` | No | — |
+| `priority_weight` | `number \| string \| null` | No | — |
+| `operator` | `string \| null` | No | — |
+| `operator_name` | `string \| null` | No | — |
+| `queued_when` | `string \| null` | No | — |
+| `scheduled_when` | `string \| null` | No | — |
+| `pid` | `number \| string \| null` | No | — |
+| `executor` | `string \| null` | No | — |
+| `dag_version` | `object \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `state_reason` | `string \| null` | No | — |
+| `retry_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="loop_iteration full type">
+
+```text
+{
+  loop_id?: string | number | null,
+  iteration?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dag_version full type">
+
+```text
+{
+  id?: string | number | null,
+  version_number?: number | string | null,
+  dag_id?: string | number | null,
+  bundle_name?: string | null,
+  bundle_version?: string | null,
+  created_at?: string | null,
+  dag_display_name?: string | null,
+  bundle_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRun
+
+`dags.getRun`
+
+Get Dag Run.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getRun({ dag_id: 'daily_report', dag_run_id: 'manual__daily_report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_run_id` | `string \| number \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
+| `logical_date` | `string \| null` | No | — |
+| `queued_at` | `string \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `data_interval_start` | `string \| null` | No | — |
+| `data_interval_end` | `string \| null` | No | — |
+| `run_after` | `string \| null` | No | — |
+| `last_scheduling_decision` | `string \| null` | No | — |
+| `run_type` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `triggered_by` | `string \| null` | No | — |
+| `triggering_user_name` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `dag_versions` | `object[] \| null` | No | — |
+| `bundle_version` | `string \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+| `partition_key` | `string \| null` | No | — |
+| `partition_date` | `string \| null` | No | — |
+| `team_name` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dag_versions full type">
+
+```text
+{
+  id?: string | number | null,
+  version_number?: number | string | null,
+  dag_id?: string | number | null,
+  bundle_name?: string | null,
+  bundle_version?: string | null,
+  created_at?: string | null,
+  dag_display_name?: string | null,
+  bundle_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRuns
+
+`dags.getRuns`
+
+Get all Dag Runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getRuns({ dag_id: 'daily_report', limit: 1, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `partition_date_gte` | `string` | No | — |
+| `partition_date_lte` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `run_after_gte` | `string` | No | — |
+| `run_after_gt` | `string` | No | — |
+| `run_after_lte` | `string` | No | — |
+| `run_after_lt` | `string` | No | — |
+| `logical_date_gte` | `string` | No | — |
+| `logical_date_gt` | `string` | No | — |
+| `logical_date_lte` | `string` | No | — |
+| `logical_date_lt` | `string` | No | — |
+| `start_date_gte` | `string` | No | — |
+| `start_date_gt` | `string` | No | — |
+| `start_date_lte` | `string` | No | — |
+| `start_date_lt` | `string` | No | — |
+| `end_date_gte` | `string` | No | — |
+| `end_date_gt` | `string` | No | — |
+| `end_date_lte` | `string` | No | — |
+| `end_date_lt` | `string` | No | — |
+| `duration_gte` | `number` | No | — |
+| `duration_gt` | `number` | No | — |
+| `duration_lte` | `number` | No | — |
+| `duration_lt` | `number` | No | — |
+| `updated_at_gte` | `string` | No | — |
+| `updated_at_gt` | `string` | No | — |
+| `updated_at_lte` | `string` | No | — |
+| `updated_at_lt` | `string` | No | — |
+| `conf_contains` | `string` | No | — |
+| `run_type` | `string \| string[]` | No | — |
+| `state` | `string \| string[]` | No | — |
+| `dag_version` | `string \| string[]` | No | — |
+| `bundle_version` | `string` | No | — |
+| `teams` | `string \| string[]` | No | — |
+| `tags` | `string \| string[]` | No | — |
+| `tags_match_mode` | `any \| all` | No | — |
+| `order_by` | `string \| string[]` | No | — |
+| `run_id_pattern` | `string` | No | — |
+| `run_id_prefix_pattern` | `string` | No | — |
+| `triggering_user_name_pattern` | `string` | No | — |
+| `triggering_user_name_prefix_pattern` | `string` | No | — |
+| `dag_id_pattern` | `string` | No | — |
+| `dag_id_prefix_pattern` | `string` | No | — |
+| `partition_key_pattern` | `string` | No | — |
+| `partition_key_prefix_pattern` | `string` | No | — |
+| `consuming_asset_pattern` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_runs` | `object[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_entries_limit` | `number \| string \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+| `previous_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dag_runs full type">
+
+```text
+{
+  dag_run_id?: string | number | null,
+  dag_id?: string | number | null,
+  logical_date?: string | null,
+  queued_at?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  duration?: number | string | null,
+  data_interval_start?: string | null,
+  data_interval_end?: string | null,
+  run_after?: string | null,
+  last_scheduling_decision?: string | null,
+  run_type?: string | null,
+  state?: string | null,
+  triggered_by?: string | null,
+  triggering_user_name?: string | null,
+  note?: string | null,
+  dag_versions?: {
+    id?: string | number | null,
+    version_number?: number | string | null,
+    dag_id?: string | number | null,
+    bundle_name?: string | null,
+    bundle_version?: string | null,
+    created_at?: string | null,
+    dag_display_name?: string | null,
+    bundle_url?: string | null
+  }[] | null,
+  bundle_version?: string | null,
+  dag_display_name?: string | null,
+  partition_key?: string | null,
+  partition_date?: string | null,
+  team_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTask
+
+`dags.getTask`
+
+Get simplified representation of a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getTask({ dag_id: 'daily_report', task_id: 'aggregate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `version_number` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `trigger_rule` | `string \| null` | No | — |
+| `depends_on_past` | `boolean \| null` | No | — |
+| `wait_for_downstream` | `boolean \| null` | No | — |
+| `retries` | `number \| string \| null` | No | — |
+| `queue` | `string \| null` | No | — |
+| `pool` | `string \| null` | No | — |
+| `pool_slots` | `number \| string \| null` | No | — |
+| `execution_timeout` | `object \| null` | No | — |
+| `retry_delay` | `object \| null` | No | — |
+| `retry_exponential_backoff` | `number \| string \| boolean \| null` | No | — |
+| `priority_weight` | `number \| string \| null` | No | — |
+| `weight_rule` | `string \| null` | No | — |
+| `ui_color` | `string \| null` | No | — |
+| `ui_fgcolor` | `string \| null` | No | — |
+| `template_fields` | `string[] \| null` | No | — |
+| `downstream_task_ids` | `string[] \| null` | No | — |
+| `operator_name` | `string \| null` | No | — |
+| `is_mapped` | `boolean \| null` | No | — |
+| `extra_links` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="execution_timeout full type">
+
+```text
+{
+  __type?: string | null,
+  days?: number | string | null,
+  seconds?: number | string | null,
+  microseconds?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retry_delay full type">
+
+```text
+{
+  __type?: string | null,
+  days?: number | string | null,
+  seconds?: number | string | null,
+  microseconds?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTaskInstance
+
+`dags.getTaskInstance`
+
+Get task instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getTaskInstance({ dag_id: 'daily_report', dag_run_id: 'manual__daily_report', task_id: 'aggregate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
+| `dag_run_id` | `string \| number \| null` | No | — |
+| `map_index` | `number \| string \| null` | No | — |
+| `region_id` | `string \| number \| null` | No | — |
+| `region_index` | `number \| string \| null` | No | — |
+| `in_loop` | `boolean \| null` | No | — |
+| `loop_iteration` | `object \| null` | No | — |
+| `logical_date` | `string \| null` | No | — |
+| `run_after` | `string \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `try_number` | `number \| string \| null` | No | — |
+| `max_tries` | `number \| string \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+| `hostname` | `string \| null` | No | — |
+| `unixname` | `string \| null` | No | — |
+| `pool` | `string \| null` | No | — |
+| `pool_slots` | `number \| string \| null` | No | — |
+| `queue` | `string \| null` | No | — |
+| `priority_weight` | `number \| string \| null` | No | — |
+| `operator` | `string \| null` | No | — |
+| `operator_name` | `string \| null` | No | — |
+| `queued_when` | `string \| null` | No | — |
+| `scheduled_when` | `string \| null` | No | — |
+| `pid` | `number \| string \| null` | No | — |
+| `executor` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `rendered_map_index` | `string \| null` | No | — |
+| `trigger` | `object \| null` | No | — |
+| `triggerer_job` | `object \| null` | No | — |
+| `dag_version` | `object \| null` | No | — |
+| `team_name` | `string \| null` | No | — |
+| `state_reason` | `string \| null` | No | — |
+| `retry_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="loop_iteration full type">
+
+```text
+{
+  loop_id?: string | number | null,
+  iteration?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  id?: number | string | null,
+  classpath?: string | null,
+  kwargs?: string | null,
+  created_date?: string | null,
+  queue?: string | null,
+  triggerer_id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="triggerer_job full type">
+
+```text
+{
+  id?: number | string | null,
+  dag_id?: string | number | null,
+  state?: string | null,
+  job_type?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  latest_heartbeat?: string | null,
+  executor_class?: string | null,
+  hostname?: string | null,
+  unixname?: string | null,
+  team_names?: string[] | null,
+  bundle_names?: string[] | null,
+  dag_display_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dag_version full type">
+
+```text
+{
+  id?: string | number | null,
+  version_number?: number | string | null,
+  dag_id?: string | number | null,
+  bundle_name?: string | null,
+  bundle_version?: string | null,
+  created_at?: string | null,
+  dag_display_name?: string | null,
+  bundle_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTaskInstanceDependencies
+
+`dags.getTaskInstanceDependencies`
+
+Get dependencies blocking task from getting scheduled.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getTaskInstanceDependencies({ dag_id: 'daily_report', dag_run_id: 'manual__daily_report', task_id: 'aggregate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `map_index` | `number` | No | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dependencies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+  name?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTaskInstanceDependenciesByMapIndex
+
+`dags.getTaskInstanceDependenciesByMapIndex`
+
+Get dependencies blocking task from getting scheduled.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getTaskInstanceDependenciesByMapIndex({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	task_id: 'aggregate',
+	map_index: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `map_index` | `number` | Yes | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dependencies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+  name?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTaskInstances
+
+`dags.getTaskInstances`
+
+Get list of task instances.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getTaskInstances({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	limit: 1,
+	offset: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+| `loop_id` | `string \| number` | No | — |
+| `iteration` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `task_id` | `string \| number` | No | — |
+| `run_after_gte` | `string` | No | — |
+| `run_after_gt` | `string` | No | — |
+| `run_after_lte` | `string` | No | — |
+| `run_after_lt` | `string` | No | — |
+| `logical_date_gte` | `string` | No | — |
+| `logical_date_gt` | `string` | No | — |
+| `logical_date_lte` | `string` | No | — |
+| `logical_date_lt` | `string` | No | — |
+| `start_date_gte` | `string` | No | — |
+| `start_date_gt` | `string` | No | — |
+| `start_date_lte` | `string` | No | — |
+| `start_date_lt` | `string` | No | — |
+| `end_date_gte` | `string` | No | — |
+| `end_date_gt` | `string` | No | — |
+| `end_date_lte` | `string` | No | — |
+| `end_date_lt` | `string` | No | — |
+| `updated_at_gte` | `string` | No | — |
+| `updated_at_gt` | `string` | No | — |
+| `updated_at_lte` | `string` | No | — |
+| `updated_at_lt` | `string` | No | — |
+| `duration_gte` | `number` | No | — |
+| `duration_gt` | `number` | No | — |
+| `duration_lte` | `number` | No | — |
+| `duration_lt` | `number` | No | — |
+| `task_display_name_pattern` | `string` | No | — |
+| `task_display_name_prefix_pattern` | `string` | No | — |
+| `task_group_id` | `string \| number` | No | — |
+| `dag_id_pattern` | `string` | No | — |
+| `dag_id_prefix_pattern` | `string` | No | — |
+| `run_id_pattern` | `string` | No | — |
+| `run_id_prefix_pattern` | `string` | No | — |
+| `state` | `string \| string[]` | No | — |
+| `pool` | `string \| string[]` | No | — |
+| `pool_name_pattern` | `string` | No | — |
+| `pool_name_prefix_pattern` | `string` | No | — |
+| `queue` | `string \| string[]` | No | — |
+| `queue_name_pattern` | `string` | No | — |
+| `queue_name_prefix_pattern` | `string` | No | — |
+| `executor` | `string \| string[]` | No | — |
+| `version_number` | `string \| string[]` | No | — |
+| `teams` | `string \| string[]` | No | — |
+| `try_number` | `string \| string[]` | No | — |
+| `operator` | `string \| string[]` | No | — |
+| `operator_name_pattern` | `string` | No | — |
+| `operator_name_prefix_pattern` | `string` | No | — |
+| `map_index` | `string \| string[]` | No | — |
+| `rendered_map_index_pattern` | `string` | No | — |
+| `rendered_map_index_prefix_pattern` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `order_by` | `string \| string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_instances` | `object[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_entries_limit` | `number \| string \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+| `previous_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task_instances full type">
+
+```text
+{
+  id?: string | number | null,
+  task_id?: string | number | null,
+  dag_id?: string | number | null,
+  dag_run_id?: string | number | null,
+  map_index?: number | string | null,
+  region_id?: string | number | null,
+  region_index?: number | string | null,
+  in_loop?: boolean | null,
+  loop_iteration?: {
+    loop_id?: string | number | null,
+    iteration?: number | string | null
+  } | null,
+  logical_date?: string | null,
+  run_after?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  duration?: number | string | null,
+  state?: string | null,
+  try_number?: number | string | null,
+  max_tries?: number | string | null,
+  dag_display_name?: string | null,
+  hostname?: string | null,
+  unixname?: string | null,
+  pool?: string | null,
+  pool_slots?: number | string | null,
+  queue?: string | null,
+  priority_weight?: number | string | null,
+  operator?: string | null,
+  operator_name?: string | null,
+  queued_when?: string | null,
+  scheduled_when?: string | null,
+  pid?: number | string | null,
+  executor?: string | null,
+  note?: string | null,
+  rendered_map_index?: string | null,
+  trigger?: {
+    id?: number | string | null,
+    classpath?: string | null,
+    kwargs?: string | null,
+    created_date?: string | null,
+    queue?: string | null,
+    triggerer_id?: number | string | null
+  } | null,
+  triggerer_job?: {
+    id?: number | string | null,
+    dag_id?: string | number | null,
+    state?: string | null,
+    job_type?: string | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    latest_heartbeat?: string | null,
+    executor_class?: string | null,
+    hostname?: string | null,
+    unixname?: string | null,
+    team_names?: string[] | null,
+    bundle_names?: string[] | null,
+    dag_display_name?: string | null
+  } | null,
+  dag_version?: {
+    id?: string | number | null,
+    version_number?: number | string | null,
+    dag_id?: string | number | null,
+    bundle_name?: string | null,
+    bundle_version?: string | null,
+    created_at?: string | null,
+    dag_display_name?: string | null,
+    bundle_url?: string | null
+  } | null,
+  team_name?: string | null,
+  state_reason?: string | null,
+  retry_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTaskInstanceTries
+
+`dags.getTaskInstanceTries`
+
+Get list of task instances history.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getTaskInstanceTries({ dag_id: 'daily_report', dag_run_id: 'manual__daily_report', task_id: 'aggregate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `map_index` | `number` | No | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_instances` | `object[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task_instances full type">
+
+```text
+{
+  id?: string | number | null,
+  task_id?: string | number | null,
+  dag_id?: string | number | null,
+  dag_run_id?: string | number | null,
+  map_index?: number | string | null,
+  region_id?: string | number | null,
+  region_index?: number | string | null,
+  loop_iteration?: {
+    loop_id?: string | number | null,
+    iteration?: number | string | null
+  } | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  duration?: number | string | null,
+  state?: string | null,
+  try_number?: number | string | null,
+  max_tries?: number | string | null,
+  dag_display_name?: string | null,
+  hostname?: string | null,
+  unixname?: string | null,
+  pool?: string | null,
+  pool_slots?: number | string | null,
+  queue?: string | null,
+  priority_weight?: number | string | null,
+  operator?: string | null,
+  operator_name?: string | null,
+  queued_when?: string | null,
+  scheduled_when?: string | null,
+  pid?: number | string | null,
+  executor?: string | null,
+  dag_version?: {
+    id?: string | number | null,
+    version_number?: number | string | null,
+    dag_id?: string | number | null,
+    bundle_name?: string | null,
+    bundle_version?: string | null,
+    created_at?: string | null,
+    dag_display_name?: string | null,
+    bundle_url?: string | null
+  } | null,
+  note?: string | null,
+  state_reason?: string | null,
+  retry_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTaskInstanceTryDetails
+
+`dags.getTaskInstanceTryDetails`
+
+Get task instance details by try number.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getTaskInstanceTryDetails({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	task_id: 'aggregate',
+	task_try_number: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `task_try_number` | `number` | Yes | — |
+| `map_index` | `number` | No | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
+| `dag_run_id` | `string \| number \| null` | No | — |
+| `map_index` | `number \| string \| null` | No | — |
+| `region_id` | `string \| number \| null` | No | — |
+| `region_index` | `number \| string \| null` | No | — |
+| `loop_iteration` | `object \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `try_number` | `number \| string \| null` | No | — |
+| `max_tries` | `number \| string \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+| `hostname` | `string \| null` | No | — |
+| `unixname` | `string \| null` | No | — |
+| `pool` | `string \| null` | No | — |
+| `pool_slots` | `number \| string \| null` | No | — |
+| `queue` | `string \| null` | No | — |
+| `priority_weight` | `number \| string \| null` | No | — |
+| `operator` | `string \| null` | No | — |
+| `operator_name` | `string \| null` | No | — |
+| `queued_when` | `string \| null` | No | — |
+| `scheduled_when` | `string \| null` | No | — |
+| `pid` | `number \| string \| null` | No | — |
+| `executor` | `string \| null` | No | — |
+| `dag_version` | `object \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `state_reason` | `string \| null` | No | — |
+| `retry_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="loop_iteration full type">
+
+```text
+{
+  loop_id?: string | number | null,
+  iteration?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dag_version full type">
+
+```text
+{
+  id?: string | number | null,
+  version_number?: number | string | null,
+  dag_id?: string | number | null,
+  bundle_name?: string | null,
+  bundle_version?: string | null,
+  created_at?: string | null,
+  dag_display_name?: string | null,
+  bundle_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTasks
+
+`dags.getTasks`
+
+Get tasks for Dag.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getTasks({ dag_id: 'daily_report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `order_by` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  task_id?: string | number | null,
+  owner?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  trigger_rule?: string | null,
+  depends_on_past?: boolean | null,
+  wait_for_downstream?: boolean | null,
+  retries?: number | string | null,
+  queue?: string | null,
+  pool?: string | null,
+  pool_slots?: number | string | null,
+  execution_timeout?: {
+    __type?: string | null,
+    days?: number | string | null,
+    seconds?: number | string | null,
+    microseconds?: number | string | null
+  } | null,
+  retry_delay?: {
+    __type?: string | null,
+    days?: number | string | null,
+    seconds?: number | string | null,
+    microseconds?: number | string | null
+  } | null,
+  retry_exponential_backoff?: number | string | boolean | null,
+  priority_weight?: number | string | null,
+  weight_rule?: string | null,
+  ui_color?: string | null,
+  ui_fgcolor?: string | null,
+  template_fields?: string[] | null,
+  downstream_task_ids?: string[] | null,
+  operator_name?: string | null,
+  is_mapped?: boolean | null,
+  extra_links?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTaskStateStore
+
+`dags.getTaskStateStore`
+
+Get a single task state store entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getTaskStateStore({
+	key: 'sample',
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	task_id: 'aggregate',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `map_index` | `number` | No | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `value` | `JsonValue` | Yes | — |
+| `updated_at` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getUpstreamAssetEvents
+
+`dags.getUpstreamAssetEvents`
+
+If dag run is asset-triggered, return the asset events that triggered it.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getUpstreamAssetEvents({ dag_id: 'daily_report', dag_run_id: 'manual__daily_report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_events` | `object[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asset_events full type">
+
+```text
+{
+  id?: number | string | null,
+  asset_id?: number | string | null,
+  name?: string | null,
+  group?: string | null,
+  source_task_id?: string | number | null,
+  source_dag_id?: string | number | null,
+  source_run_id?: string | number | null,
+  source_map_index?: number | string | null,
+  source_task_instance_id?: string | number | null,
+  source_region_id?: string | number | null,
+  source_region_index?: number | string | null,
+  created_dagruns?: {
+    run_id?: string | number | null,
+    dag_id?: string | number | null,
+    logical_date?: string | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    state?: string | null,
+    data_interval_start?: string | null,
+    data_interval_end?: string | null,
+    partition_key?: string | null,
+    triggering?: boolean | null
+  }[] | null,
+  timestamp?: string | null,
+  partition_key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`dags.getVersion`
+
+Get one Dag Version.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getVersion({ dag_id: 'daily_report', version_number: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `version_number` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `version_number` | `number \| string \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
+| `bundle_name` | `string \| null` | No | — |
+| `bundle_version` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+| `bundle_url` | `string \| null` | No | — |
+
+
+
+---
+
+## getVersionDiff
+
+`dags.getVersionDiff`
+
+🚧 This is an experimental endpoint and may change or be removed without notice.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getVersionDiff({ dag_id: 'daily_report', base_version_number: 1, target_version_number: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `base_version_number` | `number` | Yes | — |
+| `target_version_number` | `number` | Yes | — |
+| `max_changes` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `diff_schema_version` | `number \| string \| null` | No | — |
+| `base_version_number` | `number \| string \| null` | No | — |
+| `target_version_number` | `number \| string \| null` | No | — |
+| `serializer_versions` | `object \| null` | No | — |
+| `mode` | `string \| null` | No | — |
+| `unavailable_reason` | `string \| null` | No | — |
+| `values_status` | `string \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+| `total_changes` | `number \| string \| null` | No | — |
+| `changes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="serializer_versions full type">
+
+```text
+{
+  base?: number | string | null,
+  target?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="changes full type">
+
+```text
+{
+  path?: string | null,
+  operation?: string | null,
+  category?: string | null,
+  impact?: string | null,
+  occurrence_count?: number | string | null,
+  before_digest?: string | null,
+  after_digest?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersions
+
+`dags.getVersions`
+
+Get all Dag Versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.getVersions({ dag_id: 'daily_report', limit: 1, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `version_number` | `number` | No | — |
+| `bundle_name` | `string` | No | — |
+| `bundle_version` | `string` | No | — |
+| `order_by` | `string \| string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_versions` | `object[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dag_versions full type">
+
+```text
+{
+  id?: string | number | null,
+  version_number?: number | string | null,
+  dag_id?: string | number | null,
+  bundle_name?: string | null,
+  bundle_version?: string | null,
+  created_at?: string | null,
+  dag_display_name?: string | null,
+  bundle_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dags.list`
+
+Get all Dags.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.list({ limit: 1, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_scheduled` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `tags` | `string \| string[]` | No | — |
+| `tags_match_mode` | `any \| all` | No | — |
+| `owners` | `string \| string[]` | No | — |
+| `dag_id_pattern` | `string` | No | — |
+| `dag_id_prefix_pattern` | `string` | No | — |
+| `dag_display_name_pattern` | `string` | No | — |
+| `dag_display_name_prefix_pattern` | `string` | No | — |
+| `exclude_stale` | `boolean` | No | — |
+| `paused` | `boolean` | No | — |
+| `has_import_errors` | `boolean` | No | — |
+| `last_dag_run_state` | `queued \| running \| success \| failed` | No | — |
+| `bundle_name` | `string` | No | — |
+| `bundle_version` | `string` | No | — |
+| `has_asset_schedule` | `boolean` | No | — |
+| `asset_dependency` | `string` | No | — |
+| `dag_run_start_date_gte` | `string` | No | — |
+| `dag_run_start_date_gt` | `string` | No | — |
+| `dag_run_start_date_lte` | `string` | No | — |
+| `dag_run_start_date_lt` | `string` | No | — |
+| `dag_run_end_date_gte` | `string` | No | — |
+| `dag_run_end_date_gt` | `string` | No | — |
+| `dag_run_end_date_lte` | `string` | No | — |
+| `dag_run_end_date_lt` | `string` | No | — |
+| `dag_run_state` | `string \| string[]` | No | — |
+| `order_by` | `string \| string[]` | No | — |
+| `is_favorite` | `boolean` | No | — |
+| `timetable_type` | `string \| string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dags` | `object[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dags full type">
+
+```text
+{
+  dag_id?: string | number | null,
+  dag_display_name?: string | null,
+  is_paused?: boolean | null,
+  scheduling_state?: string | null,
+  is_stale?: boolean | null,
+  last_parsed_time?: string | null,
+  last_parse_duration?: number | string | null,
+  last_expired?: string | null,
+  bundle_name?: string | null,
+  bundle_version?: string | null,
+  relative_fileloc?: string | null,
+  fileloc?: string | null,
+  timetable_summary?: string | null,
+  timetable_description?: string | null,
+  timetable_partitioned?: boolean | null,
+  timetable_periodic?: boolean | null,
+  tags?: {
+    name?: string | null,
+    dag_id?: string | number | null,
+    dag_display_name?: string | null
+  }[] | null,
+  max_active_tasks?: number | string | null,
+  max_active_runs?: number | string | null,
+  max_consecutive_failed_dag_runs?: number | string | null,
+  has_task_concurrency_limits?: boolean | null,
+  has_import_errors?: boolean | null,
+  next_dagrun_logical_date?: string | null,
+  next_dagrun_data_interval_start?: string | null,
+  next_dagrun_data_interval_end?: string | null,
+  next_dagrun_run_after?: string | null,
+  allowed_run_types?: string[] | null,
+  is_backfillable?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRunsBatch
+
+`dags.listRunsBatch`
+
+Get List Dag Runs Batch.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.listRunsBatch({
+	dag_id: 'daily_report',
+	body: { order_by: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order_by?: string | null,
+  page_offset?: number,
+  page_limit?: number,
+  dag_ids?: string[] | null,
+  states?: (queued | running | success | failed)[] | null,
+  run_after_gte?: string | null,
+  run_after_gt?: string | null,
+  run_after_lte?: string | null,
+  run_after_lt?: string | null,
+  logical_date_gte?: string | null,
+  logical_date_gt?: string | null,
+  logical_date_lte?: string | null,
+  logical_date_lt?: string | null,
+  start_date_gte?: string | null,
+  start_date_gt?: string | null,
+  start_date_lte?: string | null,
+  start_date_lt?: string | null,
+  end_date_gte?: string | null,
+  end_date_gt?: string | null,
+  end_date_lte?: string | null,
+  end_date_lt?: string | null,
+  duration_gte?: number | null,
+  duration_gt?: number | null,
+  duration_lte?: number | null,
+  duration_lt?: number | null,
+  conf_contains?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_runs` | `Record<string, JsonValue>[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_entries_limit` | `number \| string \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+| `previous_cursor` | `string \| null` | No | — |
+
+
+
+---
+
+## listTaskInstancesBatch
+
+`dags.listTaskInstancesBatch`
+
+Get Task Instances Batch.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.listTaskInstancesBatch({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	body: {
+		dag_ids: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dag_ids?: string[] | null,
+  dag_run_ids?: string[] | null,
+  task_ids?: string[] | null,
+  state?: (removed | scheduled | queued | running | success | restarting | failed | up_for_retry | up_for_reschedule | upstream_failed | skipped | deferred | awaiting_input)[] | null,
+  run_after_gte?: string | null,
+  run_after_gt?: string | null,
+  run_after_lte?: string | null,
+  run_after_lt?: string | null,
+  logical_date_gte?: string | null,
+  logical_date_gt?: string | null,
+  logical_date_lte?: string | null,
+  logical_date_lt?: string | null,
+  start_date_gte?: string | null,
+  start_date_gt?: string | null,
+  start_date_lte?: string | null,
+  start_date_lt?: string | null,
+  end_date_gte?: string | null,
+  end_date_gt?: string | null,
+  end_date_lte?: string | null,
+  end_date_lt?: string | null,
+  duration_gte?: number | null,
+  duration_gt?: number | null,
+  duration_lte?: number | null,
+  duration_lt?: number | null,
+  pool?: string[] | null,
+  queue?: string[] | null,
+  executor?: string[] | null,
+  page_offset?: number,
+  page_limit?: number,
+  order_by?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_instances` | `Record<string, JsonValue>[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_entries_limit` | `number \| string \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+| `previous_cursor` | `string \| null` | No | — |
+
+
+
+---
+
+## listTaskStateStore
+
+`dags.listTaskStateStore`
+
+List all task state store entries for a task instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.listTaskStateStore({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	task_id: 'aggregate',
+	limit: 1,
+	offset: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `map_index` | `number` | No | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_state_store` | `object[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task_state_store full type">
+
+```text
+{
+  key: string,
+  value: JsonValue,
+  updated_at?: string | null,
+  expires_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## patchRun
+
+`dags.patchRun`
+
+Change run state and optionally its note. Use dags.updateRunNote for a note alone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.patchRun({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	body: { state: 'queued' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `update_mask` | `string[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  state?: queued | success | failed | null,
+  note?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_run_id` | `string \| number \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
+| `logical_date` | `string \| null` | No | — |
+| `queued_at` | `string \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `data_interval_start` | `string \| null` | No | — |
+| `data_interval_end` | `string \| null` | No | — |
+| `run_after` | `string \| null` | No | — |
+| `last_scheduling_decision` | `string \| null` | No | — |
+| `run_type` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `triggered_by` | `string \| null` | No | — |
+| `triggering_user_name` | `string \| null` | No | — |
+| `conf` | `Record<string, JsonValue> \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `dag_versions` | `Record<string, JsonValue>[] \| null` | No | — |
+| `bundle_version` | `string \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+| `partition_key` | `string \| null` | No | — |
+| `partition_date` | `string \| null` | No | — |
+| `team_name` | `string \| null` | No | — |
+
+
+
+---
+
+## patchTaskGroupInstances
+
+`dags.patchTaskGroupInstances`
+
+Update the state of all task instances in a task group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.patchTaskGroupInstances({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	group_id: 'sample',
+	body: { new_state: 'removed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `group_id` | `string \| number` | Yes | — |
+| `update_mask` | `string[]` | No | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  new_state?: removed | scheduled | queued | running | success | restarting | failed | up_for_retry | up_for_reschedule | upstream_failed | skipped | deferred | awaiting_input | null,
+  region_id?: string | number | null,
+  region_index?: number | null,
+  note?: string | null,
+  include_upstream?: boolean,
+  include_downstream?: boolean,
+  include_future?: boolean,
+  include_past?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_instances` | `Record<string, JsonValue>[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_entries_limit` | `number \| string \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+| `previous_cursor` | `string \| null` | No | — |
+
+
+
+---
+
+## patchTaskGroupInstancesDryRun
+
+`dags.patchTaskGroupInstancesDryRun`
+
+Dry-run of updating the state of all task instances in a task group.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.patchTaskGroupInstancesDryRun({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	group_id: 'sample',
+	body: { new_state: 'removed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `group_id` | `string \| number` | Yes | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  new_state?: removed | scheduled | queued | running | success | restarting | failed | up_for_retry | up_for_reschedule | upstream_failed | skipped | deferred | awaiting_input | null,
+  region_id?: string | number | null,
+  region_index?: number | null,
+  note?: string | null,
+  include_upstream?: boolean,
+  include_downstream?: boolean,
+  include_future?: boolean,
+  include_past?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_instances` | `Record<string, JsonValue>[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_entries_limit` | `number \| string \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+| `previous_cursor` | `string \| null` | No | — |
+
+
+
+---
+
+## patchTaskInstance
+
+`dags.patchTaskInstance`
+
+Update a task instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.patchTaskInstance({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	task_id: 'aggregate',
+	body: { new_state: 'removed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `map_index` | `number` | No | — |
+| `update_mask` | `string[]` | No | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  new_state?: removed | scheduled | queued | running | success | restarting | failed | up_for_retry | up_for_reschedule | upstream_failed | skipped | deferred | awaiting_input | null,
+  region_id?: string | number | null,
+  region_index?: number | null,
+  note?: string | null,
+  include_upstream?: boolean,
+  include_downstream?: boolean,
+  include_future?: boolean,
+  include_past?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_instances` | `Record<string, JsonValue>[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_entries_limit` | `number \| string \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+| `previous_cursor` | `string \| null` | No | — |
+
+
+
+---
+
+## patchTaskInstanceByMapIndex
+
+`dags.patchTaskInstanceByMapIndex`
+
+Update a task instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.patchTaskInstanceByMapIndex({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	task_id: 'aggregate',
+	map_index: 1,
+	body: { new_state: 'removed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `map_index` | `number` | Yes | — |
+| `update_mask` | `string[]` | No | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  new_state?: removed | scheduled | queued | running | success | restarting | failed | up_for_retry | up_for_reschedule | upstream_failed | skipped | deferred | awaiting_input | null,
+  region_id?: string | number | null,
+  region_index?: number | null,
+  note?: string | null,
+  include_upstream?: boolean,
+  include_downstream?: boolean,
+  include_future?: boolean,
+  include_past?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_instances` | `Record<string, JsonValue>[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_entries_limit` | `number \| string \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+| `previous_cursor` | `string \| null` | No | — |
+
+
+
+---
+
+## patchTaskInstanceDryRun
+
+`dags.patchTaskInstanceDryRun`
+
+Update a task instance dry_run mode.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.patchTaskInstanceDryRun({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	task_id: 'aggregate',
+	body: { new_state: 'removed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `map_index` | `number` | No | — |
+| `update_mask` | `string[]` | No | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  new_state?: removed | scheduled | queued | running | success | restarting | failed | up_for_retry | up_for_reschedule | upstream_failed | skipped | deferred | awaiting_input | null,
+  region_id?: string | number | null,
+  region_index?: number | null,
+  note?: string | null,
+  include_upstream?: boolean,
+  include_downstream?: boolean,
+  include_future?: boolean,
+  include_past?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_instances` | `Record<string, JsonValue>[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_entries_limit` | `number \| string \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+| `previous_cursor` | `string \| null` | No | — |
+
+
+
+---
+
+## patchTaskInstanceDryRunByMapIndex
+
+`dags.patchTaskInstanceDryRunByMapIndex`
+
+Update a task instance dry_run mode.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.dags.patchTaskInstanceDryRunByMapIndex({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	task_id: 'aggregate',
+	map_index: 1,
+	body: { new_state: 'removed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `map_index` | `number` | Yes | — |
+| `update_mask` | `string[]` | No | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  new_state?: removed | scheduled | queued | running | success | restarting | failed | up_for_retry | up_for_reschedule | upstream_failed | skipped | deferred | awaiting_input | null,
+  region_id?: string | number | null,
+  region_index?: number | null,
+  note?: string | null,
+  include_upstream?: boolean,
+  include_downstream?: boolean,
+  include_future?: boolean,
+  include_past?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_instances` | `Record<string, JsonValue>[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_entries_limit` | `number \| string \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+| `previous_cursor` | `string \| null` | No | — |
+
+
+
+---
+
+## patchTaskStateStore
+
+`dags.patchTaskStateStore`
+
+Update the value of an existing task state store key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.patchTaskStateStore({
+	key: 'sample',
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	task_id: 'aggregate',
+	body: {
+		value: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `map_index` | `number` | No | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  value: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## reparse
+
+`dags.reparse`
+
+Request re-parsing a Dag file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.reparse({ file_token: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_token` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setPaused
+
+`dags.setPaused`
+
+Patch the specific Dag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.setPaused({
+	dag_id: 'daily_report',
+	body: { is_paused: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  is_paused: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+| `is_paused` | `boolean \| null` | No | — |
+| `scheduling_state` | `string \| null` | No | — |
+| `is_stale` | `boolean \| null` | No | — |
+| `last_parsed_time` | `string \| null` | No | — |
+| `last_parse_duration` | `number \| string \| null` | No | — |
+| `last_expired` | `string \| null` | No | — |
+| `bundle_name` | `string \| null` | No | — |
+| `bundle_version` | `string \| null` | No | — |
+| `relative_fileloc` | `string \| null` | No | — |
+| `fileloc` | `string \| null` | No | — |
+| `timetable_summary` | `string \| null` | No | — |
+| `timetable_description` | `string \| null` | No | — |
+| `timetable_partitioned` | `boolean \| null` | No | — |
+| `timetable_periodic` | `boolean \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `max_active_tasks` | `number \| string \| null` | No | — |
+| `max_active_runs` | `number \| string \| null` | No | — |
+| `max_consecutive_failed_dag_runs` | `number \| string \| null` | No | — |
+| `has_task_concurrency_limits` | `boolean \| null` | No | — |
+| `has_import_errors` | `boolean \| null` | No | — |
+| `next_dagrun_logical_date` | `string \| null` | No | — |
+| `next_dagrun_data_interval_start` | `string \| null` | No | — |
+| `next_dagrun_data_interval_end` | `string \| null` | No | — |
+| `next_dagrun_run_after` | `string \| null` | No | — |
+| `allowed_run_types` | `string[] \| null` | No | — |
+| `is_backfillable` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  dag_id?: string | number | null,
+  dag_display_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unfavoriteDag
+
+`dags.unfavoriteDag`
+
+Unmark the Dag as favorite.
+
+**Risk:** `write`
+
+```ts
+await corsair.airflow.api.dags.unfavoriteDag({ dag_id: 'daily_report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`dags.update`
+
+Patch multiple Dags.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.update({
+	limit: 1,
+	offset: 0,
+	body: { is_paused: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `update_mask` | `string[]` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `tags` | `string[]` | No | — |
+| `tags_match_mode` | `any \| all` | No | — |
+| `owners` | `string[]` | No | — |
+| `dag_id_pattern` | `string` | No | — |
+| `dag_id_prefix_pattern` | `string` | No | — |
+| `exclude_stale` | `boolean` | No | — |
+| `paused` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  is_paused?: boolean | null,
+  scheduling_state?: active | draining | paused | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dags` | `Record<string, JsonValue>[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## updateHitlDetail
+
+`dags.updateHitlDetail`
+
+Update a Human-in-the-loop detail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.dags.updateHitlDetail({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	task_id: 'aggregate',
+	map_index: 1,
+	body: {
+		chosen_options: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `map_index` | `number` | Yes | — |
+| `region_id` | `string \| number` | No | — |
+| `region_index` | `number` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  chosen_options: string[],
+  params_input?: Record<string, JsonValue>,
+  request_created_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responded_by` | `Record<string, JsonValue> \| null` | No | — |
+| `responded_at` | `string \| null` | No | — |
+| `chosen_options` | `string[] \| null` | No | — |
+| `params_input` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## updateRunNote
+
+`dags.updateRunNote`
+
+Update just the run note. Use dags.patchRun to change the state.
+
+**Risk:** `write`
+
+```ts
+await corsair.airflow.api.dags.updateRunNote({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	body: { note: 'Checked upstream data' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  note: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_run_id` | `string \| number \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
+| `logical_date` | `string \| null` | No | — |
+| `queued_at` | `string \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `data_interval_start` | `string \| null` | No | — |
+| `data_interval_end` | `string \| null` | No | — |
+| `run_after` | `string \| null` | No | — |
+| `last_scheduling_decision` | `string \| null` | No | — |
+| `run_type` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `triggered_by` | `string \| null` | No | — |
+| `triggering_user_name` | `string \| null` | No | — |
+| `conf` | `Record<string, JsonValue> \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `dag_versions` | `Record<string, JsonValue>[] \| null` | No | — |
+| `bundle_version` | `string \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+| `partition_key` | `string \| null` | No | — |
+| `partition_date` | `string \| null` | No | — |
+| `team_name` | `string \| null` | No | — |
+
+
+
+---
+

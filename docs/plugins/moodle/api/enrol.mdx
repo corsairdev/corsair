@@ -1,0 +1,181 @@
+---
+title: "Moodle API: Enrol"
+sidebarTitle: "Enrol"
+description: "Moodle API reference for Enrol: 5 `moodle.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Moodle API reference](/plugins/moodle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getEnrolledUsersWithCapability
+
+`enrol.getEnrolledUsersWithCapability`
+
+For each course and capability specified, return a list of the users that are enrolled in the course
+                                  and have that capability. Calls core_enrol_get_enrolled_users_with_capability.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.enrol.getEnrolledUsersWithCapability({
+	coursecapabilities: [{
+		courseid: 2,
+		capabilities: ['moodle/course:view'],
+	}],
+	options: [{ name: 'limitnumber', value: '10' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coursecapabilities` | `Record<string, any>[]` | Yes | — |
+| `options` | `Record<string, any>[]` | Yes | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## getPotentialUsers
+
+`enrol.getPotentialUsers`
+
+Get the list of potential users to enrol. Calls core_enrol_get_potential_users.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.enrol.getPotentialUsers({
+	courseid: 3,
+	enrolid: 3,
+	search: 'Smith',
+	searchanywhere: true,
+	page: 3,
+	perpage: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseid` | `number` | Yes | — |
+| `enrolid` | `number` | Yes | — |
+| `search` | `string` | Yes | — |
+| `searchanywhere` | `boolean` | Yes | — |
+| `page` | `number` | Yes | — |
+| `perpage` | `number` | Yes | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## searchUsers
+
+`enrol.searchUsers`
+
+Search within the list of course participants. Calls core_enrol_search_users.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.enrol.searchUsers({
+	courseid: 3,
+	search: 'Smith',
+	searchanywhere: true,
+	page: 3,
+	perpage: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseid` | `number` | Yes | — |
+| `search` | `string` | Yes | — |
+| `searchanywhere` | `boolean` | Yes | — |
+| `page` | `number` | Yes | — |
+| `perpage` | `number` | Yes | — |
+| `contextid` | `number` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## submitUserEnrolmentForm
+
+`enrol.submitUserEnrolmentForm`
+
+Submit form data for enrolment form. Calls core_enrol_submit_user_enrolment_form.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.enrol.submitUserEnrolmentForm({ formdata: 'id=2&enrolid=3&userlist%5B%5D=4&roletoassign=5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formdata` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `validationerror` | `boolean \| null` | No | — |
+
+
+
+---
+
+## unenrolUserEnrolment
+
+`enrol.unenrolUserEnrolment`
+
+External function that unenrols a given user enrolment. Calls core_enrol_unenrol_user_enrolment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.enrol.unenrolUserEnrolment({ ueid: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ueid` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `errors` | `JsonValue \| null` | No | — |
+| `key` | `JsonValue \| null` | No | — |
+| `message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
