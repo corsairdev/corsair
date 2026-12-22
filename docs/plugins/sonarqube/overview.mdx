@@ -1,0 +1,145 @@
+---
+title: "SonarQube plugin"
+sidebarTitle: "Overview"
+description: "Manage SonarQube projects, quality gates, profiles, rules, issues, permissions and webhooks. Review analysis and branch results."
+---
+
+Use **SonarQube** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create a user token under My Account, Security. Set the base URL to https://sonarcloud.io, your regional Cloud URL or a SonarQube Server 2025.1 LTA or later instance. The connection reads your favorites. For Cloud, supply the organization key where required. Server editions can omit it. Each edition exposes a different subset of the Web API. Check /web_api on your instance for supported filters. Pages start at 1. Pass comma-separated lists for multi-value filters. Cloud and Server expose different APIs. Check your installation’s [reference](https://api-docs.sonarsource.com/content/server) before using an operation. The Server v2 user and group endpoints require the matching server version.  Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action. The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise. New applications and projects use private visibility by default. Use the matching creation operation with visibility to choose a different setting. See the [SonarQube API reference](https://sonarcloud.io/web_api). Under Administration, Webhooks, add a receiver with a unique secret. Set `webhook_signature` on the account or use `webhookSecret` for local development. Corsair verifies X-Sonar-Webhook-HMAC-SHA256 against the exact request bytes. Deduplicate by task ID and status.
+
+**What you get:**
+
+- 308 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/sonarqube better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/sonarqube better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/sonarqube better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/sonarqube better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { sonarqube } from '@corsair-dev/sonarqube';
+
+export const corsair = createCorsair({
+	plugins: [
+		sonarqube({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the SonarQube credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+sonarqube({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'sonarqube',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Search for the authenticated user favorites.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.sonarqube.api.favorites.search({ p: 1, ps: 10 });
+```
+
+
+**`almIntegrations.setPat`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.sonarqube.api.almIntegrations.setPat({
+	body: { pat: 'sample' },
+});
+```
+
+
+See the full list on the [API](/plugins/sonarqube/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/sonarqube/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/sonarqube/api">
+    Every `sonarqube.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/sonarqube/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

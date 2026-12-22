@@ -1,0 +1,322 @@
+---
+title: "Infobip API: Forms"
+sidebarTitle: "Forms"
+description: "Infobip API reference for Forms: 7 `infobip.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Infobip API reference](/plugins/infobip/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addFlowParticipants
+
+`forms.addFlowParticipants`
+
+Add participants to flow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.infobip.api.forms.addFlowParticipants({
+	campaignId: 1,
+	body: {
+		participants: [{
+			identifyBy: { identifier: '123456789', type: 'EMAIL' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  participants: {
+    identifyBy: Record<string, JsonValue>,
+    variables?: Record<string, JsonValue>,
+    person?: Record<string, JsonValue>
+  }[],
+  notifyUrl?: string,
+  callbackData?: string,
+  skipMergeDuplicates?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getForm
+
+`forms.getForm`
+
+Get form.
+
+**Risk:** `read`
+
+```ts
+await corsair.infobip.api.forms.getForm({ id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `elements` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `actionAfterSubmission` | `object \| null` | No | — |
+| `resubmitEnabled` | `boolean \| null` | No | — |
+| `formType` | `string \| null` | No | — |
+| `formStatus` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="actionAfterSubmission full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForms
+
+`forms.getForms`
+
+Get forms.
+
+**Risk:** `read`
+
+```ts
+await corsair.infobip.api.forms.getForms({ offset: 1, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `formType` | `OPT_IN \| OPT_OUT \| FACEBOOK \| LIVECHAT \| APPLE` | No | — |
+| `formStatus` | `ACTIVE \| DISABLED \| DRAFT` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `forms` | `object[] \| null` | No | — |
+| `offset` | `string \| number \| null` | No | — |
+| `limit` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="forms full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getParticipantReport
+
+`forms.getParticipantReport`
+
+Get a report on participants added to flow.
+
+**Risk:** `read`
+
+```ts
+await corsair.infobip.api.forms.getParticipantReport({ campaignId: 1, operationId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number \| string` | Yes | — |
+| `operationId` | `string \| number` | Yes | — |
+| `applicationId` | `string \| number` | No | — |
+| `entityId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| number \| null` | No | — |
+| `campaignId` | `string \| number \| null` | No | — |
+| `callbackData` | `string \| null` | No | — |
+| `participants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## incrementViewCount
+
+`forms.incrementViewCount`
+
+Use this method to increase the view counter of a specific form.
+
+**Risk:** `write`
+
+```ts
+await corsair.infobip.api.forms.incrementViewCount({ id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+
+
+
+---
+
+## removePeopleFromFlow
+
+`forms.removePeopleFromFlow`
+
+Remove person from flow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.infobip.api.forms.removePeopleFromFlow({ campaignId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number \| string` | Yes | — |
+| `phone` | `string` | No | — |
+| `email` | `string` | No | — |
+| `externalId` | `string \| number` | No | — |
+
+
+
+**Output:** `null \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+null | {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## submitFormData
+
+`forms.submitFormData`
+
+Submit form data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.infobip.api.forms.submitFormData({
+	id: '123456789',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+
+
+
+---
+

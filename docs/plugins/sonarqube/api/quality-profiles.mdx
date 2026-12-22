@@ -1,0 +1,855 @@
+---
+title: "SonarQube API: Quality Profiles"
+sidebarTitle: "Quality Profiles"
+description: "SonarQube API reference for Quality Profiles: 16 `sonarqube.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SonarQube API reference](/plugins/sonarqube/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activateRule
+
+`qualityProfiles.activateRule`
+
+Activate a rule on a Quality Profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.qualityProfiles.activateRule({
+	body: { key: 'sample', rule: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  impacts?: string,
+  key: string,
+  params?: string,
+  prioritizedRule?: boolean,
+  reset?: boolean,
+  rule: string,
+  severity?: BLOCKER | CRITICAL | INFO | MAJOR | MINOR
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## activateRules
+
+`qualityProfiles.activateRules`
+
+Bulk-activate rules on one quality profile. The organization key is supported on Cloud.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.qualityProfiles.activateRules({
+	body: { targetKey: 'sample', impactSeverities: 'HIGH,MEDIUM' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organization?: string,
+  activation?: boolean,
+  active_impactSeverities?: string,
+  active_severities?: string,
+  asc?: boolean,
+  available_since?: string,
+  cleanCodeAttributeCategories?: string,
+  compareToProfile?: string,
+  cwe?: string,
+  impactSeverities?: string,
+  impactSoftwareQualities?: string,
+  inheritance?: string,
+  is_template?: boolean,
+  languages?: string,
+  owaspMobileTop10-2024?: m1 | m10 | m2 | m3 | m4 | m5 | m6 | m7 | m8 | m9,
+  owaspTop10?: a1 | a10 | a2 | a3 | a4 | a5 | a6 | a7 | a8 | a9,
+  owaspTop10-2021?: a1 | a10 | a2 | a3 | a4 | a5 | a6 | a7 | a8 | a9,
+  prioritizedRule?: boolean,
+  q?: string,
+  qprofile?: string,
+  repositories?: string,
+  rule_key?: string,
+  s?: createdAt | key | name | updatedAt,
+  sansTop25?: insecure-interaction | porous-defenses | risky-resource,
+  severities?: string,
+  sonarsourceSecurity?: auth | buffer-overflow | command-injection | csrf | dos | encrypt-data | file-manipulation | http-response-splitting | insecure-conf | ldap-injection | log-injection | malicious-dependencies | object-injection | open-redirect | others | path-traversal-injection | permission | rce | sql-injection | ssrf | traceability | weak-cryptography | xpath-injection | xss | xxe,
+  statuses?: string,
+  tags?: string,
+  targetKey: string,
+  targetSeverity?: BLOCKER | CRITICAL | INFO | MAJOR | MINOR,
+  template_key?: string,
+  types?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  succeeded?: number | string | null,
+  failed?: number | string | null,
+  errors?: JsonValue[] | null
+} | null | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addProject
+
+`qualityProfiles.addProject`
+
+Associate a project with a quality profile. The organization key is supported on Cloud.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonarqube.api.qualityProfiles.addProject({
+	body: { language: 'sample', project: 'sample', qualityProfile: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organization?: string,
+  language: string,
+  project: string,
+  qualityProfile: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## changelog
+
+`qualityProfiles.changelog`
+
+Get the history of changes on a quality profile: rule activation/deactivation, change in parameters/severity/impacts. The organization key is supported on Cloud.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.qualityProfiles.changelog({
+	organization: 'my-org',
+	p: 1,
+	ps: 10,
+	qualityProfile: 'Default',
+	language: 'java',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string` | No | — |
+| `organization` | `string` | No | — |
+| `p` | `number` | No | — |
+| `ps` | `number` | No | — |
+| `qualityProfile` | `string` | No | — |
+| `since` | `string` | No | — |
+| `to` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string` | No | — |
+| `ps` | `number \| string` | No | — |
+| `p` | `number \| string` | No | — |
+| `events` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  date?: string | null,
+  action?: string | null,
+  authorLogin?: string | null,
+  authorName?: string | null,
+  ruleKey?: string | null,
+  ruleName?: string | null,
+  cleanCodeAttribute?: string | null,
+  cleanCodeAttributeCategory?: string | null,
+  impacts?: Record<string, any>[] | null,
+  params?: {
+    severity?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## changeParent
+
+`qualityProfiles.changeParent`
+
+Change a quality profile's parent. The organization key is supported on Cloud.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.qualityProfiles.changeParent({
+	body: { language: 'sample', qualityProfile: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organization?: string,
+  language: string,
+  parentQualityProfile?: string,
+  qualityProfile: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## copy
+
+`qualityProfiles.copy`
+
+Copy a quality profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonarqube.api.qualityProfiles.copy({
+	body: { fromKey: 'sample', toName: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromKey: string,
+  toName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## create
+
+`qualityProfiles.create`
+
+Create a quality profile. The organization key is required on Cloud.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonarqube.api.qualityProfiles.create({
+	body: { language: 'sample', name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organization?: string,
+  language: string,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## deactivateRule
+
+`qualityProfiles.deactivateRule`
+
+Deactivate a rule on a quality profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.qualityProfiles.deactivateRule({
+	body: { key: 'sample', rule: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key: string,
+  rule: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## deactivateRules
+
+`qualityProfiles.deactivateRules`
+
+Bulk deactivate rules on Quality profiles. The organization key is supported on Cloud.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.qualityProfiles.deactivateRules({
+	body: { targetKey: 'sample', impactSeverities: 'HIGH,MEDIUM' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organization?: string,
+  activation?: boolean,
+  active_impactSeverities?: string,
+  active_severities?: string,
+  asc?: boolean,
+  available_since?: string,
+  cleanCodeAttributeCategories?: string,
+  compareToProfile?: string,
+  cwe?: string,
+  impactSeverities?: string,
+  impactSoftwareQualities?: string,
+  inheritance?: string,
+  is_template?: boolean,
+  languages?: string,
+  owaspMobileTop10-2024?: m1 | m10 | m2 | m3 | m4 | m5 | m6 | m7 | m8 | m9,
+  owaspTop10?: a1 | a10 | a2 | a3 | a4 | a5 | a6 | a7 | a8 | a9,
+  owaspTop10-2021?: a1 | a10 | a2 | a3 | a4 | a5 | a6 | a7 | a8 | a9,
+  q?: string,
+  qprofile?: string,
+  repositories?: string,
+  rule_key?: string,
+  s?: createdAt | key | name | updatedAt,
+  sansTop25?: insecure-interaction | porous-defenses | risky-resource,
+  severities?: string,
+  sonarsourceSecurity?: auth | buffer-overflow | command-injection | csrf | dos | encrypt-data | file-manipulation | http-response-splitting | insecure-conf | ldap-injection | log-injection | malicious-dependencies | object-injection | open-redirect | others | path-traversal-injection | permission | rce | sql-injection | ssrf | traceability | weak-cryptography | xpath-injection | xss | xxe,
+  statuses?: string,
+  tags?: string,
+  targetKey: string,
+  template_key?: string,
+  types?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  succeeded?: number | string | null,
+  failed?: number | string | null,
+  errors?: JsonValue[] | null
+} | null | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`qualityProfiles.delete`
+
+Delete a quality profile and all its descendants. The organization key is supported on Cloud.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.qualityProfiles.delete({
+	body: { language: 'sample', qualityProfile: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organization?: string,
+  language: string,
+  qualityProfile: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## inheritance
+
+`qualityProfiles.inheritance`
+
+Show a quality profile's ancestors and children. The organization key is supported on Cloud.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.qualityProfiles.inheritance({ organization: 'my-org', qualityProfile: 'Default', language: 'java' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string` | No | — |
+| `organization` | `string` | No | — |
+| `qualityProfile` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile` | `object` | No | — |
+| `ancestors` | `object[]` | No | — |
+| `children` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  parent?: string | null,
+  activeRuleCount?: number | string | null,
+  overridingRuleCount?: number | string | null,
+  isBuiltIn?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="ancestors full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  parent?: string | null,
+  activeRuleCount?: number | string | null,
+  isBuiltIn?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="children full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  activeRuleCount?: number | string | null,
+  isBuiltIn?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects
+
+`qualityProfiles.projects`
+
+List projects with their association status regarding a quality profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.qualityProfiles.projects({ key: 'AU-Tpxb--iU5OvuD2FLy', p: 1, ps: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `p` | `number` | No | — |
+| `ps` | `number` | No | — |
+| `q` | `string` | No | — |
+| `selected` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object` | No | — |
+| `results` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  pageIndex?: number | string | null,
+  pageSize?: number | string | null,
+  total?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  key?: string | null,
+  name?: string | null,
+  selected?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeProject
+
+`qualityProfiles.removeProject`
+
+Remove a project's association with a quality profile. The organization key is supported on Cloud.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.qualityProfiles.removeProject({
+	body: { language: 'sample', project: 'sample', qualityProfile: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organization?: string,
+  language: string,
+  project: string,
+  qualityProfile: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## rename
+
+`qualityProfiles.rename`
+
+Rename a quality profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonarqube.api.qualityProfiles.rename({
+	body: { key: 'sample', name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key: string,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## search
+
+`qualityProfiles.search`
+
+Search quality profiles. The organization key is required on Cloud.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.qualityProfiles.search({ organization: 'my-org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaults` | `string` | No | — |
+| `language` | `string` | No | — |
+| `organization` | `string` | No | — |
+| `project` | `string` | No | — |
+| `qualityProfile` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profiles` | `object[]` | No | — |
+| `actions` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  language?: string | null,
+  languageName?: string | null,
+  isInherited?: boolean | null,
+  isBuiltIn?: boolean | null,
+  activeRuleCount?: number | string | null,
+  activeDeprecatedRuleCount?: number | string | null,
+  isDefault?: boolean | null,
+  ruleUpdatedAt?: string | null,
+  lastUsed?: string | null,
+  actions?: {
+    edit?: boolean | null,
+    setAsDefault?: boolean | null,
+    copy?: boolean | null,
+    delete?: boolean | null,
+    associateProjects?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  create?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDefault
+
+`qualityProfiles.setDefault`
+
+Select the default profile for a given language. The organization key is supported on Cloud.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.qualityProfiles.setDefault({
+	body: { language: 'sample', qualityProfile: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organization?: string,
+  language: string,
+  qualityProfile: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
