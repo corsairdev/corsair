@@ -1,7 +1,7 @@
 // https://github.com/namecheap/go-namecheap-sdk/blob/master/docs/namecheap-api-v2.md
 import { z } from 'zod';
 
-const pathId = z
+const segment = z
 	.string()
 	.trim()
 	.min(1)
@@ -25,6 +25,8 @@ const node = z.object({
 		}),
 	),
 });
+
+const pathId = z.union([segment, z.number().int()]);
 export const namecheapEndpointInputSchemas = {
 	'domains.list': z.strictObject({
 		Page: z.number().int().positive().optional(),
@@ -115,7 +117,9 @@ export const namecheapEndpointInputSchemas = {
 		TLD: z.string().min(1),
 		Nameserver: z.string().min(1),
 	}),
-	'transfer.getStatus': z.strictObject({ TransferID: z.string().min(1) }),
+	'transfer.getStatus': z.strictObject({
+		TransferID: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'transfer.list': z.strictObject({
 		Page: z.number().int().positive().optional(),
 		PageSize: z.number().int().positive().optional(),
@@ -243,11 +247,11 @@ export const namecheapEndpointInputSchemas = {
 		WGenable: z.string().min(1).optional(),
 	}),
 	'transfer.updateStatus': z.strictObject({
-		TransferID: z.string().min(1),
+		TransferID: z.union([z.string().min(1), z.number().int()]),
 		Resubmit: z.string().min(1),
 	}),
 	'ssl.activate': z.strictObject({
-		CertificateID: z.string().min(1),
+		CertificateID: z.union([z.string().min(1), z.number().int()]),
 		CSR: z.string().min(1),
 		AdminEmailAddress: z.string().min(1),
 		WebServerType: z.string().min(1).optional(),
@@ -260,7 +264,7 @@ export const namecheapEndpointInputSchemas = {
 	}),
 	'ssl.editDcvMethod': z
 		.strictObject({
-			CertificateID: z.string().min(1),
+			CertificateID: z.union([z.string().min(1), z.number().int()]),
 			DCVMethod: z.string().min(1).optional(),
 			DNSNames: z.string().min(1).optional(),
 			DCVMethods: z.string().min(1).optional(),
@@ -279,7 +283,7 @@ export const namecheapEndpointInputSchemas = {
 		CertificateType: z.string().min(1),
 	}),
 	'ssl.get': z.strictObject({
-		CertificateID: z.string().min(1),
+		CertificateID: z.union([z.string().min(1), z.number().int()]),
 		Returncertificate: z.string().min(1).optional(),
 		Returntype: z.string().min(1).optional(),
 	}),
@@ -292,29 +296,29 @@ export const namecheapEndpointInputSchemas = {
 	}),
 	'ssl.parseCsr': z.strictObject({ csr: z.string().min(1) }),
 	'ssl.purchaseAdditionalSans': z.strictObject({
-		CertificateID: z.string().min(1),
+		CertificateID: z.union([z.string().min(1), z.number().int()]),
 		NumberOfSANSToAdd: z.string().min(1),
 	}),
 	'ssl.reissue': z.strictObject({
-		CertificateID: z.string().min(1),
+		CertificateID: z.union([z.string().min(1), z.number().int()]),
 		CSR: z.string().min(1),
 		AdminEmailAddress: z.string().min(1).optional(),
 		WebServerType: z.string().min(1).optional(),
 		UniqueValue: z.string().min(1).optional(),
 	}),
 	'ssl.renew': z.strictObject({
-		CertificateID: z.string().min(1),
+		CertificateID: z.union([z.string().min(1), z.number().int()]),
 		Years: z.number().int().positive(),
 		SSLType: z.string().min(1),
 	}),
 	'ssl.resendApproverEmail': z.strictObject({
-		CertificateID: z.string().min(1),
+		CertificateID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'ssl.resendFulfillmentEmail': z.strictObject({
-		CertificateID: z.string().min(1),
+		CertificateID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'ssl.revoke': z.strictObject({
-		CertificateID: z.string().min(1),
+		CertificateID: z.union([z.string().min(1), z.number().int()]),
 		CertificateType: z.string().min(1),
 	}),
 	'address.create': z.strictObject({
@@ -336,12 +340,18 @@ export const namecheapEndpointInputSchemas = {
 		PhoneExt: z.string().min(1).optional(),
 		Fax: z.string().min(1).optional(),
 	}),
-	'address.delete': z.strictObject({ AddressId: z.string().min(1) }),
-	'address.get': z.strictObject({ AddressId: z.string().min(1) }),
+	'address.delete': z.strictObject({
+		AddressId: z.union([z.string().min(1), z.number().int()]),
+	}),
+	'address.get': z.strictObject({
+		AddressId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'address.list': z.strictObject({}),
-	'address.setDefault': z.strictObject({ AddressId: z.string().min(1) }),
+	'address.setDefault': z.strictObject({
+		AddressId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'address.update': z.strictObject({
-		AddressId: z.string().min(1),
+		AddressId: z.union([z.string().min(1), z.number().int()]),
 		AddressName: z.string().min(1),
 		DefaultYN: z.string().min(1).optional(),
 		EmailAddress: z.string().min(1),
@@ -383,11 +393,13 @@ export const namecheapEndpointInputSchemas = {
 		Fax: z.string().min(1).optional(),
 	}),
 	'whoisguard.changeEmailAddress': z.strictObject({
-		WhoisguardID: z.string().min(1),
+		WhoisguardID: z.union([z.string().min(1), z.number().int()]),
 	}),
-	'whoisguard.disable': z.strictObject({ WhoisguardID: z.string().min(1) }),
+	'whoisguard.disable': z.strictObject({
+		WhoisguardID: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'whoisguard.enable': z.strictObject({
-		WhoisguardID: z.string().min(1),
+		WhoisguardID: z.union([z.string().min(1), z.number().int()]),
 		ForwardedToEmail: z.string().min(1),
 	}),
 	'whoisguard.list': z.strictObject({

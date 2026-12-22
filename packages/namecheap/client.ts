@@ -25,7 +25,7 @@ async function read(response: Response) {
 			size += chunk.value.length;
 			if (size > 25 * 1024 * 1024) {
 				await reader.cancel();
-				throw new Error('Response too large');
+				throw new RangeError('Response too large (25 MiB limit)');
 			}
 			parts.push(chunk.value);
 		}
@@ -179,7 +179,15 @@ function parseXML(text: string, command: string, result: string) {
 		if (stack.length > 32) throw new Error('XML too deep');
 		const node: Element = {
 			name: tag.name,
-			attributes: { ...tag.attributes },
+			attributes: Object.fromEntries(
+				Object.entries(tag.attributes).filter(
+					([field, value]) =>
+						!/(?:password|eppcode|authcode|token|activationurl|privatekey)/i.test(
+							field,
+						) &&
+						!/https?:\/\/\S+[?&](?:token|code|signature)=/i.test(String(value)),
+				),
+			),
 			text: '',
 			children: [],
 		};
@@ -195,7 +203,17 @@ function parseXML(text: string, command: string, result: string) {
 	parser.on('text', onText);
 	parser.on('cdata', onText);
 	parser.on('closetag', () => {
-		stack.pop();
+		const current = stack.pop();
+		if (
+			current &&
+			(/password|eppcode|authcode|token|activationurl|privatekey/i.test(
+				current.name,
+			) ||
+				/https?:\/\/\S+[?&](?:token|code|signature)=|(?:transfer|verification) code is /i.test(
+					current.text,
+				))
+		)
+			current.text = '[redacted]';
 	});
 	parser.write(text).close();
 	if (root?.name !== 'ApiResponse' || root.attributes.Status !== 'OK')
@@ -338,7 +356,7 @@ export async function send(
 		}
 		return parseXML(text, command, result);
 	} catch (error) {
-		if (error instanceof ApiError) throw error;
+		if (error instanceof ApiError || error instanceof RangeError) throw error;
 		return undefined;
 	}
 }

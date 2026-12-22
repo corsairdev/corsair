@@ -335,3 +335,16 @@ it('distinguishes an explicit clear from an incomplete rule and skips undefined 
 	expect(params.has('TTL1')).toBe(false);
 	expect(params.has('MXPref1')).toBe(false);
 });
+
+it('strips transfer credentials in XML fields', async () => {
+	const c = cases.find((item) => item.id === 'domains.get')!;
+	mock.mockResolvedValueOnce(
+		new Response(
+			String(c.response).replace(
+				'<DomainGetInfoResult ',
+				'<DomainGetInfoResult EPPCode="' + key + '" ',
+			),
+		),
+	);
+	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
+});
