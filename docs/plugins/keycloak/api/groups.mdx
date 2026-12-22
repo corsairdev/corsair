@@ -13,9 +13,9 @@ Part of the [Keycloak API reference](/plugins/keycloak/api), which lists every o
 
 `groups.create`
 
-create or add a top level realm groupSet or create child.
+This will update the group and set the parent if it exists.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.keycloak.api.groups.create({
@@ -36,11 +36,11 @@ await corsair.keycloak.api.groups.create({
 
 ```text
 {
-  id?: string,
+  id?: string | number,
   name?: string,
   description?: string,
   path?: string,
-  parentId?: string,
+  parentId?: string | number,
   subGroupCount?: number,
   subGroups?: Record<string, JsonValue>[],
   attributes?: Record<string, JsonValue>,
@@ -58,7 +58,7 @@ await corsair.keycloak.api.groups.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | No | — |
+| `id` | `string \| number` | No | — |
 
 
 
@@ -68,9 +68,9 @@ await corsair.keycloak.api.groups.create({
 
 `groups.createChildren`
 
-Set or create child.
+This will just set the parent if it exists.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.keycloak.api.groups.createChildren({
@@ -85,7 +85,7 @@ await corsair.keycloak.api.groups.createChildren({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
-| `group-id` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -93,11 +93,11 @@ await corsair.keycloak.api.groups.createChildren({
 
 ```text
 {
-  id?: string,
+  id?: string | number,
   name?: string,
   description?: string,
   path?: string,
-  parentId?: string,
+  parentId?: string | number,
   subGroupCount?: number,
   subGroups?: Record<string, JsonValue>[],
   attributes?: Record<string, JsonValue>,
@@ -115,7 +115,7 @@ await corsair.keycloak.api.groups.createChildren({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | No | — |
+| `id` | `string \| number` | No | — |
 
 
 
@@ -143,8 +143,8 @@ await corsair.keycloak.api.groups.createRoleMappingsClients({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
-| `group-id` | `string` | Yes | — |
-| `client-id` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+| `client-id` | `string \| number` | Yes | — |
 | `body` | `Record<string, JsonValue>[]` | Yes | — |
 
 
@@ -175,7 +175,7 @@ await corsair.keycloak.api.groups.createRoleMappingsRealm({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
-| `group-id` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
 | `body` | `Record<string, JsonValue>[]` | Yes | — |
 
 
@@ -202,7 +202,7 @@ await corsair.keycloak.api.groups.get({ realm: 'acme', 'group-id': 'sample' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
-| `group-id` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
 
 
 
@@ -210,11 +210,11 @@ await corsair.keycloak.api.groups.get({ realm: 'acme', 'group-id': 'sample' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 | `name` | `string \| null` | No | — |
 | `description` | `string \| null` | No | — |
 | `path` | `string \| null` | No | — |
-| `parentId` | `string \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
 | `subGroupCount` | `number \| string \| null` | No | — |
 
 
@@ -265,7 +265,7 @@ await corsair.keycloak.api.groups.getManagementPermissions({ realm: 'acme', 'gro
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
-| `group-id` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
 
 
 
@@ -298,8 +298,8 @@ await corsair.keycloak.api.groups.getRoleMappingsClients({ realm: 'acme', 'group
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
-| `group-id` | `string` | Yes | — |
-| `client-id` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+| `client-id` | `string \| number` | Yes | — |
 
 
 
@@ -310,12 +310,12 @@ await corsair.keycloak.api.groups.getRoleMappingsClients({ realm: 'acme', 'group
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   description?: string | null,
   composite?: boolean | null,
   clientRole?: boolean | null,
-  containerId?: string | null
+  containerId?: string | number | null
 }[]
 ```
 </Accordion>
@@ -328,7 +328,7 @@ await corsair.keycloak.api.groups.getRoleMappingsClients({ realm: 'acme', 'group
 
 `groups.list`
 
-List in groups.
+Get group hierarchy.
 
 **Risk:** `read`
 
@@ -359,11 +359,11 @@ await corsair.keycloak.api.groups.list({ realm: 'acme', first: 0, max: 1 });
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   description?: string | null,
   path?: string | null,
-  parentId?: string | null,
+  parentId?: string | number | null,
   subGroupCount?: number | string | null
 }[]
 ```
@@ -395,7 +395,7 @@ await corsair.keycloak.api.groups.listChildren({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
-| `group-id` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
 | `briefRepresentation` | `boolean` | No | — |
 | `exact` | `boolean` | No | — |
 | `first` | `number` | No | — |
@@ -412,11 +412,11 @@ await corsair.keycloak.api.groups.listChildren({
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   description?: string | null,
   path?: string | null,
-  parentId?: string | null,
+  parentId?: string | number | null,
   subGroupCount?: number | string | null
 }[]
 ```
@@ -448,7 +448,7 @@ await corsair.keycloak.api.groups.listMembers({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
-| `group-id` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
 | `briefRepresentation` | `boolean` | No | — |
 | `first` | `number` | No | — |
 | `max` | `number` | No | — |
@@ -462,7 +462,7 @@ await corsair.keycloak.api.groups.listMembers({
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   username?: string | null,
   firstName?: string | null,
   lastName?: string | null,
@@ -494,7 +494,7 @@ await corsair.keycloak.api.groups.listRoleMappings({ realm: 'acme', 'group-id': 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
-| `group-id` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
 
 
 
@@ -509,12 +509,12 @@ await corsair.keycloak.api.groups.listRoleMappings({ realm: 'acme', 'group-id': 
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   description?: string | null,
   composite?: boolean | null,
   clientRole?: boolean | null,
-  containerId?: string | null
+  containerId?: string | number | null
 }[] | null
 ```
 </Accordion>
@@ -541,8 +541,8 @@ await corsair.keycloak.api.groups.listRoleMappingsClientsAvailable({ realm: 'acm
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
-| `group-id` | `string` | Yes | — |
-| `client-id` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+| `client-id` | `string \| number` | Yes | — |
 
 
 
@@ -553,12 +553,12 @@ await corsair.keycloak.api.groups.listRoleMappingsClientsAvailable({ realm: 'acm
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   description?: string | null,
   composite?: boolean | null,
   clientRole?: boolean | null,
-  containerId?: string | null
+  containerId?: string | number | null
 }[]
 ```
 </Accordion>
@@ -584,8 +584,8 @@ await corsair.keycloak.api.groups.listRoleMappingsClientsComposite({ realm: 'acm
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
-| `group-id` | `string` | Yes | — |
-| `client-id` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+| `client-id` | `string \| number` | Yes | — |
 | `briefRepresentation` | `boolean` | No | — |
 
 
@@ -597,12 +597,12 @@ await corsair.keycloak.api.groups.listRoleMappingsClientsComposite({ realm: 'acm
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   description?: string | null,
   composite?: boolean | null,
   clientRole?: boolean | null,
-  containerId?: string | null
+  containerId?: string | number | null
 }[]
 ```
 </Accordion>
@@ -628,7 +628,7 @@ await corsair.keycloak.api.groups.listRoleMappingsRealm({ realm: 'acme', 'group-
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
-| `group-id` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
 
 
 
@@ -639,12 +639,12 @@ await corsair.keycloak.api.groups.listRoleMappingsRealm({ realm: 'acme', 'group-
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   description?: string | null,
   composite?: boolean | null,
   clientRole?: boolean | null,
-  containerId?: string | null
+  containerId?: string | number | null
 }[]
 ```
 </Accordion>
@@ -670,7 +670,7 @@ await corsair.keycloak.api.groups.listRoleMappingsRealmAvailable({ realm: 'acme'
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
-| `group-id` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
 
 
 
@@ -681,12 +681,12 @@ await corsair.keycloak.api.groups.listRoleMappingsRealmAvailable({ realm: 'acme'
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   description?: string | null,
   composite?: boolean | null,
   clientRole?: boolean | null,
-  containerId?: string | null
+  containerId?: string | number | null
 }[]
 ```
 </Accordion>
@@ -712,7 +712,7 @@ await corsair.keycloak.api.groups.listRoleMappingsRealmComposite({ realm: 'acme'
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
-| `group-id` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
 | `briefRepresentation` | `boolean` | No | — |
 
 
@@ -724,12 +724,12 @@ await corsair.keycloak.api.groups.listRoleMappingsRealmComposite({ realm: 'acme'
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   description?: string | null,
   composite?: boolean | null,
   clientRole?: boolean | null,
-  containerId?: string | null
+  containerId?: string | number | null
 }[]
 ```
 </Accordion>
@@ -755,7 +755,7 @@ await corsair.keycloak.api.groups.remove({ realm: 'acme', 'group-id': 'sample' }
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
-| `group-id` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
 
 
 
@@ -786,8 +786,8 @@ await corsair.keycloak.api.groups.removeRoleMappingsClients({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
-| `group-id` | `string` | Yes | — |
-| `client-id` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+| `client-id` | `string \| number` | Yes | — |
 | `body` | `Record<string, JsonValue>[]` | Yes | — |
 
 
@@ -818,7 +818,7 @@ await corsair.keycloak.api.groups.removeRoleMappingsRealm({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
-| `group-id` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
 | `body` | `Record<string, JsonValue>[]` | Yes | — |
 
 
@@ -849,7 +849,7 @@ await corsair.keycloak.api.groups.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
-| `group-id` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -857,11 +857,11 @@ await corsair.keycloak.api.groups.update({
 
 ```text
 {
-  id?: string,
+  id?: string | number,
   name?: string,
   description?: string,
   path?: string,
-  parentId?: string,
+  parentId?: string | number,
   subGroupCount?: number,
   subGroups?: Record<string, JsonValue>[],
   attributes?: Record<string, JsonValue>,
@@ -901,7 +901,7 @@ await corsair.keycloak.api.groups.updateManagementPermissions({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
-| `group-id` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>

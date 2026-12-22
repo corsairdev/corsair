@@ -38,8 +38,8 @@ await corsair.keycloak.api.identityProviders.createInstances({
 {
   alias?: string,
   displayName?: string,
-  internalId?: string,
-  providerId?: string,
+  internalId?: string | number,
+  providerId?: string | number,
   enabled?: boolean,
   updateProfileFirstLoginMode?: string,
   trustEmail?: boolean,
@@ -54,7 +54,7 @@ await corsair.keycloak.api.identityProviders.createInstances({
   config?: Record<string, JsonValue>,
   types?: string[],
   updateProfileFirstLogin?: boolean,
-  organizationId?: string
+  organizationId?: string | number
 }
 ```
 </Accordion>
@@ -66,7 +66,7 @@ await corsair.keycloak.api.identityProviders.createInstances({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | No | — |
+| `id` | `string \| number` | No | — |
 
 
 
@@ -101,7 +101,7 @@ await corsair.keycloak.api.identityProviders.createInstancesMappers({
 
 ```text
 {
-  id?: string,
+  id?: string | number,
   name?: string,
   identityProviderAlias?: string,
   identityProviderMapper?: string,
@@ -129,7 +129,10 @@ Uploads a certificate, prepares the jwks or public key associated, and returns t
 ```ts
 await corsair.keycloak.api.identityProviders.createUploadCertificate({
 	realm: 'acme',
-	body: { base64: 'ZmlsZQ==', filename: 'public.pem', keystoreFormat: 'Certificate PEM' },
+	body: {
+		file: { filename: 'public.pem', base64: 'ZmlsZQ==' },
+		keystoreFormat: 'Certificate PEM',
+	},
 });
 ```
 
@@ -145,8 +148,15 @@ await corsair.keycloak.api.identityProviders.createUploadCertificate({
 
 ```text
 {
-  filename: string,
-  base64: string,
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
   keystoreFormat: string,
   keyAlias?: string,
   storePassword?: string
@@ -197,8 +207,8 @@ await corsair.keycloak.api.identityProviders.getInstances({ realm: 'acme', alias
 |------|------|----------|-------------|
 | `alias` | `string \| null` | No | — |
 | `displayName` | `string \| null` | No | — |
-| `internalId` | `string \| null` | No | — |
-| `providerId` | `string \| null` | No | — |
+| `internalId` | `string \| number \| null` | No | — |
+| `providerId` | `string \| number \| null` | No | — |
 | `enabled` | `boolean \| null` | No | — |
 | `updateProfileFirstLoginMode` | `string \| null` | No | — |
 | `trustEmail` | `boolean \| null` | No | — |
@@ -211,7 +221,7 @@ await corsair.keycloak.api.identityProviders.getInstances({ realm: 'acme', alias
 | `config` | `Record<string, JsonValue> \| null` | No | — |
 | `types` | `string[] \| null` | No | — |
 | `updateProfileFirstLogin` | `boolean \| null` | No | — |
-| `organizationId` | `string \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
 
 
 
@@ -295,7 +305,7 @@ await corsair.keycloak.api.identityProviders.getInstancesMappers({ realm: 'acme'
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
 | `alias` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -303,7 +313,7 @@ await corsair.keycloak.api.identityProviders.getInstancesMappers({ realm: 'acme'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 | `name` | `string \| null` | No | — |
 | `identityProviderAlias` | `string \| null` | No | — |
 | `identityProviderMapper` | `string \| null` | No | — |
@@ -382,7 +392,7 @@ await corsair.keycloak.api.identityProviders.getProviders({ realm: 'acme', provi
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
-| `provider_id` | `string` | Yes | — |
+| `provider_id` | `string \| number` | Yes | — |
 
 
 
@@ -493,7 +503,7 @@ await corsair.keycloak.api.identityProviders.removeInstancesMappers({ realm: 'ac
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
 | `alias` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -533,8 +543,8 @@ await corsair.keycloak.api.identityProviders.updateInstances({
 {
   alias?: string,
   displayName?: string,
-  internalId?: string,
-  providerId?: string,
+  internalId?: string | number,
+  providerId?: string | number,
   enabled?: boolean,
   updateProfileFirstLoginMode?: string,
   trustEmail?: boolean,
@@ -549,7 +559,7 @@ await corsair.keycloak.api.identityProviders.updateInstances({
   config?: Record<string, JsonValue>,
   types?: string[],
   updateProfileFirstLogin?: boolean,
-  organizationId?: string
+  organizationId?: string | number
 }
 ```
 </Accordion>
@@ -636,7 +646,7 @@ await corsair.keycloak.api.identityProviders.updateInstancesMappers({
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
 | `alias` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -644,7 +654,7 @@ await corsair.keycloak.api.identityProviders.updateInstancesMappers({
 
 ```text
 {
-  id?: string,
+  id?: string | number,
   name?: string,
   identityProviderAlias?: string,
   identityProviderMapper?: string,

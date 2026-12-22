@@ -145,7 +145,13 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 
 	grant();
 	mock.mockResolvedValueOnce(
-		new Response(['textFile', 'binary'].includes(c.reply) ? null : 'broken'),
+		new Response(
+			c.reply === 'text'
+				? '<html>login</html>'
+				: ['textFile', 'binary'].includes(c.reply)
+					? null
+					: 'broken',
+		),
 	);
 	await expect(call(c.id, c.args)).rejects.toThrow();
 });
