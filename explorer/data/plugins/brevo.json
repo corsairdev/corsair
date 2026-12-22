@@ -1,12 +1,12 @@
 {
   "id": "brevo",
   "displayName": "Brevo",
-  "description": "Marketing and email platform. Manage contacts and email campaigns, and read account details.",
+  "description": "Marketing and email platform. Manage contacts, contact lists, email templates, campaigns and marketing automations.",
   "npmPackageName": "@corsair-dev/brevo",
   "authTypes": ["api_key"],
   "defaultAuthType": "api_key",
   "counts": {
-    "api": 13,
+    "api": 50,
     "webhooks": 0,
     "db": 2
   },
@@ -45,32 +45,797 @@
           {
             "key": "firstName",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "lastName",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "companyName",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "address",
             "optional": true,
-            "type": "{ street?: string, city?: string, zipCode?: string, country?: string }"
+            "type": "{ street?: string | null, city?: string | null, zipCode?: string | null, country?: string | null } | null"
           },
           {
             "key": "plan",
             "optional": true,
-            "type": "{ type: string, credits: number, creditsType?: string, startDate?: string, endDate?: string }[]"
+            "type": "{ type: string, credits?: number | null, creditsType?: string | null, startDate?: string | null, endDate?: string | null }[] | null"
           },
           {
             "key": "relay",
             "optional": true,
-            "type": "{ enabled: boolean, data?: { userName?: string, relay?: string, port?: number } }"
+            "type": "{ enabled: boolean, data?: { userName?: string | null, relay?: string | null, port?: number | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.attributes.create",
+      "shortPath": "attributes.create",
+      "description": "Create a contact attribute (custom field)",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category",
+            "optional": false,
+            "type": "normal | transactional | category | calculated | global"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "text | date | float | boolean | id | category | multiple-choice | user",
+            "description": "Needed for normal, transactional and category attributes. For the category one it is 'category'."
+          },
+          {
+            "key": "isRecurring",
+            "optional": true,
+            "type": "boolean",
+            "description": "calculated and global attributes."
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string",
+            "description": "calculated and global attributes: the formula."
+          },
+          {
+            "key": "enumeration",
+            "optional": true,
+            "type": "{ value: number, label: string }[]",
+            "description": "category attributes: every value with its label."
+          },
+          {
+            "key": "multiCategoryOptions",
+            "optional": true,
+            "type": "string[]",
+            "description": "normal attributes of type multiple-choice: the options."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.attributes.delete",
+      "shortPath": "attributes.delete",
+      "description": "Delete a contact attribute [DESTRUCTIVE · IRREVERSIBLE]",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category",
+            "optional": false,
+            "type": "normal | transactional | category | calculated | global"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.attributes.list",
+      "shortPath": "attributes.list",
+      "description": "List the contact attributes (custom fields) of the account",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ name: string, category: string, type?: string | null, calculatedValue?: string | null, enumeration?: { value?: number | null, valueStr?: string | null, label?: string | null }[] | null, multiCategoryOptions?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.attributes.update",
+      "shortPath": "attributes.update",
+      "description": "Change the values, options or formula of a contact attribute",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category",
+            "optional": false,
+            "type": "normal | category | calculated | global"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string",
+            "description": "calculated and global attributes: the formula."
+          },
+          {
+            "key": "enumeration",
+            "optional": true,
+            "type": "{ value: number, label: string }[]",
+            "description": "category attributes: every value with its label."
+          },
+          {
+            "key": "multiCategoryOptions",
+            "optional": true,
+            "type": "string[]",
+            "description": "normal attributes of type multiple-choice: the options."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.automations.create",
+      "shortPath": "automations.create",
+      "description": "Create a marketing automation as a draft. Start it with automations.updateStatus",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reentry",
+            "optional": true,
+            "type": "{ allowed?: boolean, delay?: string }",
+            "description": "Left out, a contact goes through the automation once, ever."
+          },
+          {
+            "key": "triggers",
+            "optional": false,
+            "type": "{ type: string, lists?: { id: number, name: string }[], forms?: { id: string, name: string }[], event_name?: string, segment?: { id: number, name: string }, schedule?: Record<string, any>, attribute?: string, when?: same_day | before_the_date | after_the_date, offset?: { duration: number, unit: day | week | month } }[]",
+            "description": "What starts the automation, each type at most once."
+          },
+          {
+            "key": "steps",
+            "optional": false,
+            "type": "{ id: string, next: string | null, type: string, send_email?: Record<string, any>, time_delay?: Record<string, any>, add_to_list?: Record<string, any>, remove_from_list?: Record<string, any>, update_contact_attribute?: Record<string, any>, call_webhook?: Record<string, any>, send_sms?: Record<string, any>, delete_contact?: Record<string, any>, blocklist_contact?: Record<string, any>, start_another_workflow?: Record<string, any>, go_to_step?: Record<string, any>, percentage_split?: Record<string, any> }[]",
+            "description": "Each step carries its settings under its own type, e.g. { id: \"mail\", type: \"send_email\", send_email: { template_id: 12 }, next: null }. automations.getStepSchema gives the fields of a type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "active, pause, or inactive (a draft or a stopped automation)."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "{ path?: string | null, code?: string | null, message?: string | null, template_id?: number | null }[] | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, description?: string | null, version?: string | null, status?: string | null, editor?: string | null, editor_url?: string | null, triggers?: Record<string, any>[] | null, steps?: Record<string, any>[] | null, request?: Record<string, any> | null, templates?: Record<string, any> | null, unsupported?: Record<string, any>[] | null, preserved?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.automations.get",
+      "shortPath": "automations.get",
+      "description": "Get a marketing automation with its triggers and steps",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflow_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "request",
+            "description": "Return a body to edit and pass to automations.update."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null",
+            "description": "Needed by automations.update."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "active, pause, or inactive (a draft or a stopped automation)."
+          },
+          {
+            "key": "editor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "editor_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Opens the automation in Brevo."
+          },
+          {
+            "key": "triggers",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "Record<string, any> | null",
+            "description": "With format: request, the body to edit and send back."
+          },
+          {
+            "key": "templates",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "unsupported",
+            "optional": true,
+            "type": "Record<string, any>[] | null",
+            "description": "With format: request. When not empty, edit it in Brevo."
+          },
+          {
+            "key": "preserved",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.automations.getCatalog",
+      "shortPath": "automations.getCatalog",
+      "description": "List the trigger and step types this account can use in an automation",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string",
+            "description": "Only one category, e.g. contacts, email or ecommerce."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "triggers",
+            "optional": true,
+            "type": "{ type: string, category?: string | null, description?: string | null }[] | null"
+          },
+          {
+            "key": "unavailable_triggers",
+            "optional": true,
+            "type": "{ type: string, category?: string | null, description?: string | null }[] | null"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{ type: string, category?: string | null, description?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.automations.getMetrics",
+      "shortPath": "automations.getMetrics",
+      "description": "Get contacts, conversions and message results of a marketing automation",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflow_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "date_range",
+            "optional": true,
+            "type": "last_7_days | last_30_days | last_90_days",
+            "description": "Not together with from_date and to_date."
+          },
+          {
+            "key": "from_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "steps",
+            "description": "Adds the numbers of every step."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "active, pause, or inactive (a draft or a stopped automation)."
+          },
+          {
+            "key": "date_range",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "throughput",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "conversions",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "channels",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.automations.getStepSchema",
+      "shortPath": "automations.getStepSchema",
+      "description": "Get the fields of one automation trigger or step type",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string",
+            "description": "A trigger or step type from automations.getCatalog."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "required",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.automations.list",
+      "shortPath": "automations.list",
+      "description": "List marketing automations with their status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Part of the name."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | pause | inactive"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflows",
+            "optional": true,
+            "type": "{ id: number, name?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "total_workflows_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.automations.update",
+      "shortPath": "automations.update",
+      "description": "Replace the triggers and steps of a marketing automation, running ones included",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflow_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string",
+            "description": "From automations.get. An edit of an older version is refused."
+          },
+          {
+            "key": "confirm_contact_exit",
+            "optional": true,
+            "type": "boolean",
+            "description": "true accepts that contacts waiting on removed steps leave."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reentry",
+            "optional": true,
+            "type": "{ allowed?: boolean, delay?: string }",
+            "description": "Left out, a contact goes through the automation once, ever."
+          },
+          {
+            "key": "triggers",
+            "optional": false,
+            "type": "{ id?: number | string, type: string, lists?: { id: number, name: string }[], forms?: { id: string, name: string }[], event_name?: string, segment?: { id: number, name: string }, schedule?: Record<string, any>, attribute?: string, when?: same_day | before_the_date | after_the_date, offset?: { duration: number, unit: day | week | month } }[]",
+            "description": "The whole new list. Keep the numeric id of a trigger to keep it."
+          },
+          {
+            "key": "steps",
+            "optional": false,
+            "type": "{ id: number | string, next: number | string | null, type: string, send_email?: Record<string, any>, time_delay?: Record<string, any>, add_to_list?: Record<string, any>, remove_from_list?: Record<string, any>, update_contact_attribute?: Record<string, any>, call_webhook?: Record<string, any>, send_sms?: Record<string, any>, delete_contact?: Record<string, any>, blocklist_contact?: Record<string, any>, start_another_workflow?: Record<string, any>, go_to_step?: Record<string, any>, percentage_split?: Record<string, any> }[]",
+            "description": "The whole new list. A stored step left out is removed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "active, pause, or inactive (a draft or a stopped automation)."
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "{ path?: string | null, code?: string | null, message?: string | null, template_id?: number | null }[] | null"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "impact",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, description?: string | null, version?: string | null, status?: string | null, editor?: string | null, editor_url?: string | null, triggers?: Record<string, any>[] | null, steps?: Record<string, any>[] | null, request?: Record<string, any> | null, templates?: Record<string, any> | null, unsupported?: Record<string, any>[] | null, preserved?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.automations.updateStatus",
+      "shortPath": "automations.updateStatus",
+      "description": "Activate, pause or stop a marketing automation. Active ones message real contacts",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflow_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "active | pause | inactive",
+            "description": "active starts it for real contacts. pause lets no new contact in. inactive stops it, and every contact in it leaves for good."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "boolean",
+            "description": "true when the status changed."
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string | null",
+            "description": "Why it did not change."
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.automations.validate",
+      "shortPath": "automations.validate",
+      "description": "Check an automation without creating or changing anything",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reentry",
+            "optional": true,
+            "type": "{ allowed?: boolean, delay?: string }",
+            "description": "Left out, a contact goes through the automation once, ever."
+          },
+          {
+            "key": "triggers",
+            "optional": false,
+            "type": "{ id?: number | string, type: string, lists?: { id: number, name: string }[], forms?: { id: string, name: string }[], event_name?: string, segment?: { id: number, name: string }, schedule?: Record<string, any>, attribute?: string, when?: same_day | before_the_date | after_the_date, offset?: { duration: number, unit: day | week | month } }[]",
+            "description": "The whole new list. Keep the numeric id of a trigger to keep it."
+          },
+          {
+            "key": "steps",
+            "optional": false,
+            "type": "{ id: number | string, next: number | string | null, type: string, send_email?: Record<string, any>, time_delay?: Record<string, any>, add_to_list?: Record<string, any>, remove_from_list?: Record<string, any>, update_contact_attribute?: Record<string, any>, call_webhook?: Record<string, any>, send_sms?: Record<string, any>, delete_contact?: Record<string, any>, blocklist_contact?: Record<string, any>, start_another_workflow?: Record<string, any>, go_to_step?: Record<string, any>, percentage_split?: Record<string, any> }[]",
+            "description": "The whole new list. A stored step left out is removed."
+          },
+          {
+            "key": "workflow_id",
+            "optional": true,
+            "type": "number",
+            "description": "Check the body as an edit of this automation instead."
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string",
+            "description": "Only with workflow_id."
+          },
+          {
+            "key": "confirm_contact_exit",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only with workflow_id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "valid",
+            "optional": false,
+            "type": "boolean",
+            "description": "false means automations.create refuses it."
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ path?: string | null, code?: string | null, message?: string | null, template_id?: number | null }[] | null"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "{ path?: string | null, code?: string | null, message?: string | null, template_id?: number | null }[] | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, description?: string | null, version?: string | null, status?: string | null, editor?: string | null, editor_url?: string | null, triggers?: Record<string, any>[] | null, steps?: Record<string, any>[] | null, request?: Record<string, any> | null, templates?: Record<string, any> | null, unsupported?: Record<string, any>[] | null, preserved?: Record<string, any> | null } | null"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "impact",
+            "optional": true,
+            "type": "Record<string, any> | null"
           }
         ]
       }
@@ -130,8 +895,72 @@
         "fields": [
           {
             "key": "id",
+            "optional": true,
+            "type": "number",
+            "description": "The new contact. Absent when updateEnabled changed an existing contact: Brevo returns no body then."
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "boolean",
+            "description": "true when an existing contact was updated instead."
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.contacts.createDoubleOptIn",
+      "shortPath": "contacts.createDoubleOptIn",
+      "description": "Email someone a double opt-in confirmation. They join the lists once they confirm. Use it behind your own sign-up form: Brevo has no API that creates forms",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
             "optional": false,
-            "type": "number"
+            "type": "string",
+            "description": "Where the confirmation email is sent."
+          },
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "number",
+            "description": "An active double opt-in template (emailTemplates.get shows doiTemplate: true)."
+          },
+          {
+            "key": "includeListIds",
+            "optional": false,
+            "type": "number[]",
+            "description": "Lists the contact joins once they confirm."
+          },
+          {
+            "key": "excludeListIds",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "redirectionUrl",
+            "optional": false,
+            "type": "string",
+            "description": "Page the contact lands on after confirming."
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, string | number | boolean | string[]>",
+            "description": "Attributes must already exist in the account."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
           }
         ]
       }
@@ -194,37 +1023,128 @@
           {
             "key": "emailBlacklisted",
             "optional": true,
-            "type": "boolean"
+            "type": "boolean | null"
           },
           {
             "key": "smsBlacklisted",
             "optional": true,
-            "type": "boolean"
+            "type": "boolean | null"
+          },
+          {
+            "key": "whatsappBlacklisted",
+            "optional": true,
+            "type": "boolean | null"
           },
           {
             "key": "createdAt",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "modifiedAt",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "listIds",
             "optional": true,
-            "type": "number[]"
+            "type": "number[] | null"
           },
           {
             "key": "listUnsubscribed",
             "optional": true,
-            "type": "number[]"
+            "type": "number[] | null"
           },
           {
             "key": "attributes",
             "optional": true,
-            "type": "Record<string, any>"
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.contacts.import",
+      "shortPath": "contacts.import",
+      "description": "Import contacts in bulk into lists from a file URL, CSV text or JSON. Updates existing contacts by default. Runs in the background",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Public URL of a .csv, .txt or .json file."
+          },
+          {
+            "key": "fileBody",
+            "optional": true,
+            "type": "string",
+            "description": "CSV text, columns separated by semicolons. 10 MB at most."
+          },
+          {
+            "key": "jsonBody",
+            "optional": true,
+            "type": "{ email?: string, attributes?: Record<string, any> }[]",
+            "description": "Contacts as JSON. 10 MB at most."
+          },
+          {
+            "key": "listIds",
+            "optional": true,
+            "type": "number[]",
+            "description": "Lists to import into. Needed without newList."
+          },
+          {
+            "key": "newList",
+            "optional": true,
+            "type": "{ listName: string, folderId: number }",
+            "description": "Create this list first and import into it."
+          },
+          {
+            "key": "notifyUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Called when the import has finished."
+          },
+          {
+            "key": "disableNotification",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "emailBlacklist",
+            "optional": true,
+            "type": "boolean",
+            "description": "true blocklists every imported contact for email."
+          },
+          {
+            "key": "smsBlacklist",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "updateExistingContacts",
+            "optional": true,
+            "type": "boolean",
+            "description": "true by default."
+          },
+          {
+            "key": "emptyContactsAttributes",
+            "optional": true,
+            "type": "boolean",
+            "description": "true lets empty fields erase what a contact already has."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processId",
+            "optional": false,
+            "type": "number"
           }
         ]
       }
@@ -253,6 +1173,11 @@
             "type": "string"
           },
           {
+            "key": "createdSince",
+            "optional": true,
+            "type": "string"
+          },
+          {
             "key": "sort",
             "optional": true,
             "type": "asc | desc"
@@ -260,12 +1185,20 @@
           {
             "key": "segmentId",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "Only contacts in this segment. Not together with listIds."
+          },
+          {
+            "key": "listIds",
+            "optional": true,
+            "type": "number[]",
+            "description": "Only contacts in these lists. Not together with segmentId."
           },
           {
             "key": "listId",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "One list; same as listIds: [id]."
           }
         ]
       },
@@ -275,7 +1208,7 @@
           {
             "key": "contacts",
             "optional": false,
-            "type": "{ id: number, email?: string | null, emailBlacklisted?: boolean, smsBlacklisted?: boolean, createdAt?: string, modifiedAt?: string, listIds?: number[], listUnsubscribed?: number[], attributes?: Record<string, any> }[]"
+            "type": "{ id: number, email?: string | null, emailBlacklisted?: boolean | null, smsBlacklisted?: boolean | null, whatsappBlacklisted?: boolean | null, createdAt?: string | null, modifiedAt?: string | null, listIds?: number[] | null, listUnsubscribed?: number[] | null, attributes?: Record<string, any> | null }[]"
           },
           {
             "key": "count",
@@ -387,7 +1320,7 @@
           {
             "key": "recipients",
             "optional": true,
-            "type": "{ lists?: number[], exclusionLists?: number[] }"
+            "type": "{ listIds?: number[], exclusionListIds?: number[], segmentIds?: number[], exclusionSegmentIds?: number[], lists?: number[], exclusionLists?: number[] }"
           },
           {
             "key": "replyTo",
@@ -413,6 +1346,22 @@
             "key": "footer",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "previewText",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "unsubscriptionPageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updateFormId",
+            "optional": true,
+            "type": "string",
+            "description": "Needed when the template contains {{ update_profile }}: the id in the form's URL in Brevo."
           },
           {
             "key": "utmCampaign",
@@ -495,77 +1444,77 @@
           {
             "key": "subject",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "type",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "status",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "htmlContent",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "scheduledAt",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "sentDate",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "createdAt",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "modifiedAt",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "sender",
             "optional": true,
-            "type": "{ name?: string, email?: string, id?: number }"
+            "type": "{ name?: string | null, email?: string | null, id?: number | string | null } | null"
           },
           {
             "key": "replyTo",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "toField",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "htmlUrl",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "tag",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "recipients",
             "optional": true,
-            "type": "{ lists?: number[], exclusionLists?: number[] }"
+            "type": "{ lists?: number[] | null, exclusionLists?: number[] | null, segments?: number[] | null, excludedSegments?: number[] | null } | null"
           },
           {
             "key": "statistics",
             "optional": true,
-            "type": "Record<string, any>"
+            "type": "Record<string, any> | null"
           }
         ]
       }
@@ -586,7 +1535,8 @@
           {
             "key": "status",
             "optional": true,
-            "type": "suspended | archive | sent | queued | draft | in_process"
+            "type": "suspended | archive | sent | queued | draft | inProcess | inReview | cancelling | cancelled | in_process",
+            "description": "in_process is sent as inProcess, the name Brevo filters on."
           },
           {
             "key": "limit",
@@ -611,7 +1561,7 @@
           {
             "key": "campaigns",
             "optional": false,
-            "type": "{ id: number, name: string, subject?: string, type?: string, status?: string, scheduledAt?: string, sentDate?: string, createdAt?: string, modifiedAt?: string, recipients?: { lists?: number[], exclusionLists?: number[] } }[]"
+            "type": "{ id: number, name: string, subject?: string | null, type?: string | null, status?: string | null, scheduledAt?: string | null, sentDate?: string | null, createdAt?: string | null, modifiedAt?: string | null, recipients?: { lists?: number[] | null, exclusionLists?: number[] | null, segments?: number[] | null, excludedSegments?: number[] | null } | null }[]"
           },
           {
             "key": "count",
@@ -730,7 +1680,7 @@
           {
             "key": "recipients",
             "optional": true,
-            "type": "{ lists?: number[], exclusionLists?: number[] }"
+            "type": "{ listIds?: number[], exclusionListIds?: number[], segmentIds?: number[], exclusionSegmentIds?: number[], lists?: number[], exclusionLists?: number[] }"
           },
           {
             "key": "replyTo",
@@ -758,6 +1708,21 @@
             "type": "string"
           },
           {
+            "key": "previewText",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "unsubscriptionPageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updateFormId",
+            "optional": true,
+            "type": "string"
+          },
+          {
             "key": "utmCampaign",
             "optional": true,
             "type": "string"
@@ -776,6 +1741,1062 @@
             "key": "success",
             "optional": true,
             "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.emailTemplates.create",
+      "shortPath": "emailTemplates.create",
+      "description": "Create an email template. It is inactive unless isActive is true",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sender",
+            "optional": false,
+            "type": "{ id?: number, email?: string, name?: string }"
+          },
+          {
+            "key": "htmlContent",
+            "optional": true,
+            "type": "string",
+            "description": "The email as HTML. Pass this or htmlUrl."
+          },
+          {
+            "key": "htmlUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "replyTo",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "toField",
+            "optional": true,
+            "type": "string",
+            "description": "Personalised To name, e.g. {FNAME} {LNAME}."
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "attachmentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "isActive",
+            "optional": true,
+            "type": "boolean",
+            "description": "Campaigns and automations need an active template."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.emailTemplates.delete",
+      "shortPath": "emailTemplates.delete",
+      "description": "Delete an inactive email template [DESTRUCTIVE · IRREVERSIBLE]",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.emailTemplates.get",
+      "shortPath": "emailTemplates.get",
+      "description": "Get an email template with its HTML",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isActive",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "testSent",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "sender",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null } | null"
+          },
+          {
+            "key": "replyTo",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "toField",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "htmlContent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "doiTemplate",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true for a double opt-in template. Only on emailTemplates.get."
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modifiedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.emailTemplates.list",
+      "shortPath": "emailTemplates.list",
+      "description": "List email templates, automation templates included",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateStatus",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for active templates, false for inactive ones."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page, 50 by default, 1000 at most."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "By creation date. Newest first (desc) by default."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templates",
+            "optional": true,
+            "type": "{ id: number, name: string, subject?: string | null, isActive?: boolean | null, testSent?: boolean | null, sender?: { id?: string | number | null, name?: string | null, email?: string | null } | null, replyTo?: string | null, toField?: string | null, tag?: string | null, htmlContent?: string | null, doiTemplate?: boolean | null, createdAt?: string | null, modifiedAt?: string | null }[] | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.emailTemplates.update",
+      "shortPath": "emailTemplates.update",
+      "description": "Update or activate an email template",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "templateName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sender",
+            "optional": true,
+            "type": "{ id?: number, email?: string, name?: string }"
+          },
+          {
+            "key": "htmlContent",
+            "optional": true,
+            "type": "string",
+            "description": "The email as HTML. Pass this or htmlUrl."
+          },
+          {
+            "key": "htmlUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "replyTo",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "toField",
+            "optional": true,
+            "type": "string",
+            "description": "Personalised To name, e.g. {FNAME} {LNAME}."
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "attachmentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "isActive",
+            "optional": true,
+            "type": "boolean",
+            "description": "Campaigns and automations need an active template."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.folders.create",
+      "shortPath": "folders.create",
+      "description": "Create a folder for contact lists",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.folders.delete",
+      "shortPath": "folders.delete",
+      "description": "Delete a folder and every contact list in it [DESTRUCTIVE · IRREVERSIBLE]",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.folders.get",
+      "shortPath": "folders.get",
+      "description": "Get a contact list folder",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "totalSubscribers",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalBlacklisted",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "uniqueSubscribers",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.folders.list",
+      "shortPath": "folders.list",
+      "description": "List the folders that hold contact lists",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page, 10 by default, 50 at most."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "By creation date. Newest first (desc) by default."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folders",
+            "optional": true,
+            "type": "{ id: number, name: string, totalSubscribers?: number | null, totalBlacklisted?: number | null, uniqueSubscribers?: number | null }[] | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.folders.listLists",
+      "shortPath": "folders.listLists",
+      "description": "List the contact lists in a folder",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page, 10 by default, 50 at most."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "By creation date. Newest first (desc) by default."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lists",
+            "optional": true,
+            "type": "{ id: number, name: string, folderId?: number | null, totalSubscribers?: number | null, totalBlacklisted?: number | null, uniqueSubscribers?: number | null }[] | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.folders.update",
+      "shortPath": "folders.update",
+      "description": "Rename a contact list folder",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.lists.addContacts",
+      "shortPath": "lists.addContacts",
+      "description": "Add up to 150 existing contacts to a contact list. Brevo needs a few seconds before they show in it or can be removed",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "emails",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Contact ids."
+          },
+          {
+            "key": "extIds",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contacts",
+            "optional": true,
+            "type": "{ success?: (string | number)[] | null, failure?: (string | number)[] | null, total?: number | null, processId?: number | null } | null"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "failure",
+            "optional": true,
+            "type": "(string | number)[] | null",
+            "description": "Already in (or not in) the list, or no such contact."
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "processId",
+            "optional": true,
+            "type": "number | null",
+            "description": "With all: true. Follow it with processes.get."
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.lists.create",
+      "shortPath": "lists.create",
+      "description": "Create a contact list in a folder",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "folderId",
+            "optional": false,
+            "type": "number",
+            "description": "From folders.list. Every list lives in a folder."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "Delete a contact list. Its contacts stay in the account [DESTRUCTIVE · IRREVERSIBLE]",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.lists.get",
+      "shortPath": "lists.get",
+      "description": "Get a contact list with its size and campaign statistics",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string",
+            "description": "Campaign statistics from here. Needs endDate."
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "folderId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalSubscribers",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalBlacklisted",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "uniqueSubscribers",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dynamicList",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "campaignStats",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "List contact lists with their folder and size",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page, 10 by default, 50 at most."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "By creation date. Newest first (desc) by default."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lists",
+            "optional": true,
+            "type": "{ id: number, name: string, folderId?: number | null, totalSubscribers?: number | null, totalBlacklisted?: number | null, uniqueSubscribers?: number | null }[] | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.lists.listContacts",
+      "shortPath": "lists.listContacts",
+      "description": "List the contacts in a contact list",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "modifiedSince",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page, 50 by default, 500 at most."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "By creation date. Newest first (desc) by default."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contacts",
+            "optional": true,
+            "type": "{ id: number, email?: string | null, emailBlacklisted?: boolean | null, smsBlacklisted?: boolean | null, whatsappBlacklisted?: boolean | null, createdAt?: string | null, modifiedAt?: string | null, listIds?: number[] | null, listUnsubscribed?: number[] | null, attributes?: Record<string, any> | null }[] | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.lists.removeContacts",
+      "shortPath": "lists.removeContacts",
+      "description": "Remove up to 150 contacts, or all of them, from a contact list",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "emails",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Contact ids."
+          },
+          {
+            "key": "extIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "all",
+            "optional": true,
+            "type": "true",
+            "description": "Empty the whole list. Runs in the background."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contacts",
+            "optional": true,
+            "type": "{ success?: (string | number)[] | null, failure?: (string | number)[] | null, total?: number | null, processId?: number | null } | null"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "failure",
+            "optional": true,
+            "type": "(string | number)[] | null",
+            "description": "Already in (or not in) the list, or no such contact."
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "processId",
+            "optional": true,
+            "type": "number | null",
+            "description": "With all: true. Follow it with processes.get."
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.lists.update",
+      "shortPath": "lists.update",
+      "description": "Rename a contact list or move it to another folder",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "folderId",
+            "optional": true,
+            "type": "number",
+            "description": "Move the list to this folder."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.processes.get",
+      "shortPath": "processes.get",
+      "description": "Get the status of a background process, such as a contact import",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "queued, in_process, completed, failed or cancelled."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "export_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.segments.list",
+      "shortPath": "segments.list",
+      "description": "List contact segments with their ids",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page, 10 by default, 50 at most."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "By creation date. Newest first (desc) by default."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segments",
+            "optional": true,
+            "type": "{ id: number, segmentName?: string | null, categoryName?: string | null, updatedAt?: string | null }[] | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "brevo.api.senders.list",
+      "shortPath": "senders.list",
+      "description": "List the senders that campaigns and templates can send from",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "senders",
+            "optional": true,
+            "type": "{ id: number, name?: string | null, email?: string | null, active?: boolean | null, ips?: Record<string, any>[] | null }[] | null"
           }
         ]
       }
