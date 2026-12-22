@@ -55,40 +55,161 @@ async function read(response: Response) {
 	}
 }
 
-// Provider responses can include configuration credentials. Strip them even
-// in nested objects and undocumented fields before handing data to a caller.
-const privateField =
-	/^(?:api_key|kube_?config|kubernetes_config|connection_?string|connection_?uri|connection_?url|database_?url|database_?uri|postgres_?url|redis_?url|mongodb_?uri|api_keys|private_key|root_password|password|authorization|__proto__|constructor|prototype|auth_token|user_env|system_env|database_role_password|client_secret_key|authorization_stripe_payment_intent_client_secret|credentials|secrets|env|envs|environment_variables|env_vars|config_files|git_credentials|registry_secret|docker_config|image_registry_secret|connection_uri|connection_string|access_token|refresh_token|client_secret|docker_auth)$/i;
-// Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
-function scrub(value: unknown, depth = 0): unknown {
-	if (depth > 48) throw new Error('Response too deep');
-	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
-	if (!value || typeof value !== 'object') return value;
-	return Object.fromEntries(
-		Object.entries(value)
-			.filter(
-				([k, v]) =>
-					!privateField.test(k) ||
-					v === null ||
-					typeof v === 'number' ||
-					typeof v === 'boolean',
-			)
-			.map(([k, x]) => [
-				k,
-				[
-					'labels',
-					'tags',
-					'metadata',
-					'properties',
-					'attributes',
-					'preferences',
-					'fileInfo',
-					'bucketInfo',
-				].includes(k)
-					? x
-					: scrub(x, depth + 1),
-			]),
-	);
+// Only these response paths contain provider credentials. Array entries follow the
+// same contract. Do not search customer-defined maps, headers or text for secrets.
+const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
+	{
+		'deployments.get': [
+			'definition.env',
+			'definition.routes.security_policies.api_keys',
+			'deployment.connection_string',
+			'deployment.connection_uri',
+			'deployment.definition.config_files',
+			'deployment.definition.database.neon_postgres.roles.secret',
+			'deployment.definition.docker.image_registry_secret',
+			'deployment.definition.env',
+			'deployment.definition.git.credential_source',
+			'deployment.definition.routes.security_policies.api_keys',
+			'deployment.definition.routes.security_policies.basic_auths.password',
+		],
+		'deployments.list': [
+			'deployments.definition.config_files',
+			'deployments.definition.database.neon_postgres.roles.secret',
+			'deployments.definition.docker.image_registry_secret',
+			'deployments.definition.env',
+			'deployments.definition.git.credential_source',
+			'deployments.definition.routes.security_policies.api_keys',
+			'deployments.definition.routes.security_policies.basic_auths.password',
+		],
+		'regionalDeployments.get': [
+			'regional_deployment.definition.config_files',
+			'regional_deployment.definition.docker.image_registry_secret',
+			'regional_deployment.definition.env',
+			'regional_deployment.definition.git.credential_source',
+			'regional_deployment.definition.routes.security_policies.api_keys',
+			'regional_deployment.definition.routes.security_policies.basic_auths.password',
+		],
+		'regionalDeployments.list': [
+			'regional_deployments.definition.config_files',
+			'regional_deployments.definition.docker.image_registry_secret',
+			'regional_deployments.definition.env',
+			'regional_deployments.definition.git.credential_source',
+			'regional_deployments.definition.routes.security_policies.api_keys',
+			'regional_deployments.definition.routes.security_policies.basic_auths.password',
+		],
+		'servicePools.create': [
+			'service_pool.definition.config_files',
+			'service_pool.definition.database.neon_postgres.roles.secret',
+			'service_pool.definition.docker.image_registry_secret',
+			'service_pool.definition.env',
+			'service_pool.definition.git.credential_source',
+			'service_pool.definition.routes.security_policies.api_keys',
+			'service_pool.definition.routes.security_policies.basic_auths.password',
+		],
+		'servicePools.get': [
+			'service_pool.definition.config_files',
+			'service_pool.definition.database.neon_postgres.roles.secret',
+			'service_pool.definition.docker.image_registry_secret',
+			'service_pool.definition.env',
+			'service_pool.definition.git.credential_source',
+			'service_pool.definition.routes.security_policies.api_keys',
+			'service_pool.definition.routes.security_policies.basic_auths.password',
+		],
+		'servicePools.list': [
+			'service_pools.definition.config_files',
+			'service_pools.definition.database.neon_postgres.roles.secret',
+			'service_pools.definition.docker.image_registry_secret',
+			'service_pools.definition.env',
+			'service_pools.definition.git.credential_source',
+			'service_pools.definition.routes.security_policies.api_keys',
+			'service_pools.definition.routes.security_policies.basic_auths.password',
+		],
+		'servicePools.update': [
+			'service_pool.definition.config_files',
+			'service_pool.definition.database.neon_postgres.roles.secret',
+			'service_pool.definition.docker.image_registry_secret',
+			'service_pool.definition.env',
+			'service_pool.definition.git.credential_source',
+			'service_pool.definition.routes.security_policies.api_keys',
+			'service_pool.definition.routes.security_policies.basic_auths.password',
+		],
+		'services.create': [
+			'service.connection_string',
+			'service.connection_uri',
+			'service.definition.config_files',
+			'service.definition.docker.image_registry_secret',
+			'service.definition.env',
+			'service.definition.git.credential_source',
+			'service.definition.routes.security_policies.api_keys',
+			'service.definition.routes.security_policies.basic_auths.password',
+		],
+		'services.get': [
+			'service.connection_string',
+			'service.connection_uri',
+			'service.definition.config_files',
+			'service.definition.docker.image_registry_secret',
+			'service.definition.env',
+			'service.definition.git.credential_source',
+			'service.definition.routes.security_policies.api_keys',
+			'service.definition.routes.security_policies.basic_auths.password',
+		],
+		'services.list': [
+			'services.definition.config_files',
+			'services.definition.docker.image_registry_secret',
+			'services.definition.env',
+			'services.definition.git.credential_source',
+			'services.definition.routes.security_policies.api_keys',
+			'services.definition.routes.security_policies.basic_auths.password',
+		],
+		'services.redeploy': [
+			'deployment.connection_string',
+			'deployment.connection_uri',
+			'deployment.definition.config_files',
+			'deployment.definition.database.neon_postgres.roles.secret',
+			'deployment.definition.docker.image_registry_secret',
+			'deployment.definition.env',
+			'deployment.definition.git.credential_source',
+			'deployment.definition.routes.security_policies.api_keys',
+			'deployment.definition.routes.security_policies.basic_auths.password',
+		],
+		'services.update': [
+			'service.connection_string',
+			'service.connection_uri',
+			'service.definition.config_files',
+			'service.definition.docker.image_registry_secret',
+			'service.definition.env',
+			'service.definition.git.credential_source',
+			'service.definition.routes.security_policies.api_keys',
+			'service.definition.routes.security_policies.basic_auths.password',
+		],
+		'subscriptions.get': [
+			'subscription.payment_failure.stripe_sdk.client_secret_key',
+		],
+	};
+function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
+	function omit(
+		node: unknown,
+		parts: string[],
+		index: number,
+		depth: number,
+	): void {
+		if (depth > 48) throw new Error('Response too deep');
+		if (Array.isArray(node)) {
+			for (const item of node) omit(item, parts, index, depth + 1);
+			return;
+		}
+		const key = parts[index];
+		if (!node || typeof node !== 'object' || !key || !Object.hasOwn(node, key))
+			return;
+		if (index === parts.length - 1) {
+			Reflect.deleteProperty(node, key);
+			return;
+		}
+		omit(Reflect.get(node, key), parts, index + 1, depth + 1);
+	}
+	for (const path of credentialPaths[id] ?? [])
+		omit(value, path.split('.'), 0, 0);
+	return value;
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
@@ -173,7 +294,7 @@ export async function send(
 	}
 	try {
 		const text = await read(response);
-		return scrub(JSON.parse(text));
+		return omitCredentials(id, JSON.parse(text));
 	} catch (error) {
 		if (error instanceof RangeError) {
 			if (route.riskLevel === 'read') throw error;

@@ -635,7 +635,8 @@ export const routes = {
 	'servicePools.update': {
 		method: 'PUT',
 		path: '/v1/service_pools/{id}',
-		description: 'Update Service Pool.',
+		description:
+			'Replace the pool definition. Reads omit environment and configuration secrets. No partial pool edit is available, so supply the original private values.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -677,7 +678,8 @@ export const routes = {
 	'services.update': {
 		method: 'PATCH',
 		path: '/v1/services/{id}',
-		description: 'Update Service.',
+		description:
+			'Update a service definition. Reads omit private environment and configuration values. Use services.updateScaling for scaling alone. Supply the original private values for a full replacement.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
