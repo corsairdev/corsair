@@ -241,6 +241,19 @@ it('accepts supported audio lengths and full Signature Model strength', () => {
 	).toBe(true);
 });
 
+it('requires exactly three bounded sample prompts for creation', () => {
+	const c = cases.find((x) => x.id === 'models.create')!;
+	for (const sample_prompts of [
+		['only one'],
+		['a', 'b', 'c', 'd'],
+		['a', 'b', 'c'.repeat(1001)],
+	])
+		expect(
+			endpointSchemas['models.create'].input.safeParse({
+				body: { ...(c.args.body as object), sample_prompts },
+			}).success,
+		).toBe(false);
+});
 it.each(['123', '!!!'])(
 	'keeps %s credentials out of errors',
 	async (secret) => {

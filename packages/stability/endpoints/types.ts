@@ -53,7 +53,7 @@ export const stabilityEndpointInputSchemas = {
 			name: z.string().min(1).optional(),
 			description: z.string().min(1).optional().nullable(),
 			metadata: z.record(z.string(), z.unknown()).optional(),
-			sample_prompts: z.array(z.string().min(1)).min(1).optional(),
+			sample_prompts: z.array(z.string().min(1).max(1000)).length(3).optional(),
 		}),
 	}),
 	'audio2.transform': z.strictObject({
@@ -165,7 +165,7 @@ export const stabilityEndpointInputSchemas = {
 			name: z.string().min(1),
 			description: z.string().min(1).optional(),
 			base_model: z.enum(['stable-audio-3']),
-			sample_prompts: z.array(z.string().min(1)).min(1),
+			sample_prompts: z.array(z.string().min(1).max(1000)).length(3),
 			accept_terms: z.literal(true),
 			metadata: z.record(z.string(), z.unknown()).optional(),
 		}),
