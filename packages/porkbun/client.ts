@@ -23,7 +23,7 @@ function downloads(raw: unknown) {
 	const files = payload.files.map(({ path, error, text, content }) => {
 		if (error !== undefined) return { path, error };
 		if (content === undefined && text === undefined)
-			throw new Error('Missing file');
+			throw new RangeError('Porkbun returned no content for a requested file');
 		const bytes =
 			text !== undefined
 				? Buffer.from(text)
@@ -42,13 +42,35 @@ function downloads(raw: unknown) {
 		};
 	});
 	if (files.length && files.every((f) => 'error' in f))
-		throw new Error('No files returned');
+		throw new RangeError('No files returned. Check the file paths.');
 	return { status: payload.status, files };
 }
 
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
+
+// Surface only the provider's short machine code. Error messages can echo credentials.
+function errorCode(text: string, credential: string) {
+	try {
+		const data: {
+			code?: unknown;
+			id?: unknown;
+			status?: unknown;
+			type?: unknown;
+			name?: unknown;
+			error?: { code?: unknown };
+		} = JSON.parse(text);
+		const code = data.code;
+		if (typeof code !== 'string' && typeof code !== 'number') return '';
+		const value = String(code);
+		return /^[A-Za-z0-9_.:-]{1,96}$/.test(value) && value !== credential
+			? ' ' + value
+			: '';
+	} catch {
+		return '';
+	}
+}
 
 function retryAfter(response: Response) {
 	const header = response.headers.get('Retry-After');
@@ -86,26 +108,7 @@ async function read(response: Response) {
 const privateField =
 	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|inviteToken|inviteUrl|downloadUrl|pdfUrl|payUrl|transferAuthCode|transferCode|authCode|auth_code|transfer_auth_code|apikey|secretapikey|apiSecret|privateKey|secretKey|secret|secret_api_key|signingSecret|webhookSecret|endpointSecret|secretApiKey|passwordGenerated|privateKeyPem|signingKey|passphrase|authorizationCode|connectionString|customHeaders|requestBody|responseBody|token|loginUrl|accessToken|sslPrivateKey)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
-// Match credential markers directly. Searching forward from every URL
-// prefix would repeatedly traverse the same log or configuration text.
-function hasCredential(value: string) {
-	return (
-		/(?:transfer|validation|activation|verification|one[- ]time|recovery|login)\s{1,16}(?:code|password|token)\s{0,16}(?:is|:|=)\s{0,16}\S/i.test(
-			value,
-		) ||
-		(/https?:\/\//i.test(value) &&
-			(/[?&#](?:token|signature|x-amz-signature|x-goog-signature|sig|code|key|auth|access_token|secret)=/i.test(
-				value,
-			) ||
-				/\/(?:activate|invitation|accept-invite|reset-password|magic-link)\/[^\s/?#]+/i.test(
-					value,
-				) ||
-				/\/(?:auth|login)\/[a-z0-9_-]{24,}/i.test(value) ||
-				/https?:\/\/[^/\s:@]+:[^/\s@]+@/i.test(value)))
-	);
-}
 function scrub(value: unknown, depth = 0): unknown {
-	if (typeof value === 'string' && hasCredential(value)) return '[redacted]';
 	if (depth > 48) throw new Error('Response too deep');
 	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
 	if (!value || typeof value !== 'object') return value;
@@ -173,6 +176,10 @@ export async function send(
 	if (!/^[!-~]+$/.test(connection.secretApiKey))
 		throw new AuthMissingError('porkbun', 'secret_api_key');
 	headers.set('X-Secret-API-Key', connection.secretApiKey);
+	if (typeof fields.idempotencyKey === 'string') {
+		headers.set('Idempotency-Key', fields.idempotencyKey);
+		fields.idempotencyKey = undefined;
+	}
 	let body = fields.body;
 	if (body && typeof body === 'object') {
 		if (
@@ -240,7 +247,7 @@ export async function send(
 		);
 	}
 	if (!response.ok) {
-		await response.body?.cancel().catch(() => undefined);
+		const code = errorCode(await read(response).catch(() => ''), key);
 		throw new ApiError(
 			{ method, url: id },
 			{
@@ -255,7 +262,8 @@ export async function send(
 				' failed (' +
 				response.status +
 				')' +
-				(route.riskLevel === 'read'
+				code +
+				(response.status < 500 || route.riskLevel === 'read'
 					? ''
 					: '. Check the outcome before retrying.'),
 			{ retryAfter: retryAfter(response) },
@@ -264,6 +272,26 @@ export async function send(
 	try {
 		const text = await read(response);
 		const decoded: unknown = JSON.parse(text);
+
+		if (
+			decoded &&
+			typeof decoded === 'object' &&
+			'status' in decoded &&
+			decoded.status === 'ERROR'
+		) {
+			const code = errorCode(text, key);
+			const status =
+				/^(?: INVALID_API_KEY| INVALID_API_KEYS| INVALID_CREDENTIALS| AUTHENTICATION_FAILED| UNAUTHORIZED| INVALID_SECRET_API_KEY| AUTH_FAILED)$/.test(
+					code,
+				)
+					? 401
+					: 400;
+			throw new ApiError(
+				{ method, url: id },
+				{ status, ok: false, statusText: 'Rejected', url: id, body: undefined },
+				'Porkbun rejected ' + id + ' (HTTP 200)' + code,
+			);
+		}
 		const safe = scrub(decoded);
 		if (id === 'hosting.getFile') return downloads(safe);
 		if (id === 'account.getInvoicePdf') {
@@ -295,7 +323,7 @@ export async function send(
 				!Array.isArray(safe.deployed) ||
 				!safe.deployed.length)
 		)
-			throw new Error('No files deployed');
+			throw new RangeError('No files deployed. Check the rejected paths.');
 
 		if (
 			id === 'webhook.create' &&
@@ -319,6 +347,7 @@ export async function send(
 		}
 		return safe;
 	} catch (error) {
+		if (error instanceof ApiError) throw error;
 		if (error instanceof RangeError) {
 			if (route.riskLevel === 'read') throw error;
 			throw new RangeError(

@@ -22,15 +22,26 @@ export const events = {
 	'cloudflare.connect.failed': 'cloudflare.connectFailed',
 } as const;
 type Event = keyof typeof events;
+// Delivery and resource identifiers may be numbers or opaque strings.
+// Ignore an unusable identifier without discarding the signed event.
+const identifier = z
+	.union([z.string().min(1), z.number()])
+	.optional()
+	.catch(undefined);
 const eventSchema = z.object({
 	event: z.enum(Object.keys(events) as Event[]),
-	id: z.string().uuid(),
+	id: identifier,
 	data: z
 		.object({
-			domain: z.string().max(253).optional(),
-			zoneId: z.string().nullish(),
-			endpointId: z.number().optional(),
-			id: z.union([z.string(), z.number()]).optional(),
+			domain: identifier,
+			zoneId: identifier.nullable(),
+			recordId: identifier,
+			domainId: identifier,
+			orderId: identifier,
+			accountId: identifier,
+			transferId: identifier,
+			endpointId: identifier,
+			id: identifier,
 		})
 		.optional(),
 });

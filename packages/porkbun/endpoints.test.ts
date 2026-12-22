@@ -286,30 +286,6 @@ it('limits short POST throttling retries to lookups', async () => {
 	).toMatchObject({ maxRetries: 0 });
 });
 
-it('keeps ordinary messages and removes signed URLs and one-time codes', async () => {
-	const c = cases.find(
-		(x) =>
-			x.risk === 'read' &&
-			x.response &&
-			typeof x.response === 'object' &&
-			!Array.isArray(x.response),
-	)!;
-	const data = {
-		...(c.response as object),
-		extraNote: 'normal notice',
-		guide: 'See https://example.org/docs/auth/guide',
-		repeated: 'https://'.repeat(12000),
-		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
-		notice: 'Your transfer code is ' + key,
-	};
-	mock.mockResolvedValueOnce(reply(data, c.status));
-	const result = JSON.stringify(await call(c.id, c.args));
-	expect(result).toContain('normal notice');
-	expect(result).toContain('/docs/auth/guide');
-	expect(result).toContain('https://'.repeat(12000));
-	expect(result).not.toContain(key);
-});
-
 it('isolates linkinbio.addScheduledLink inputs from ordinary edits', () => {
 	const args = cases.find(
 		(item) => item.id === 'linkinbio.addScheduledLink',
@@ -383,4 +359,117 @@ it.each(providerSamples)(
 
 it('prevents read-only execution of manifest builds that can mark site files', () => {
 	expect(endpointMeta['hosting.buildManifest'].riskLevel).toBe('destructive');
+});
+
+it('passes through the machine code without echoing the error message', async () => {
+	const change = cases.find(
+		(x) =>
+			x.risk === 'destructive' && x.args.body && !/upload|deploy/i.test(x.id),
+	)!;
+	mock.mockResolvedValueOnce(
+		Response.json({ code: 'NOT_ALLOWED', message: key }, { status: 400 }),
+	);
+	const failure = await call(change.id, change.args).catch(
+		(error: unknown) => error,
+	);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(String(failure)).toContain('NOT_ALLOWED');
+	expect(String(failure)).not.toContain(key);
+	expect(String(failure)).not.toContain('before retrying');
+});
+
+it.each([
+	'domain.listTransfers',
+	'domain.list',
+	'dns.listRecords',
+	'dns.listByNameType',
+	'closeout.search',
+	'aftermarket.search',
+	'hosting.listPlans',
+	'hosting.listFiles',
+	'email.listForwards',
+	'email.listMailboxes',
+	'marketplace.list',
+	'account.listInvoices',
+	'webhook.listEventTypes',
+	'webhook.list',
+	'webhook.listDeliveries',
+	'hosting.listBackups',
+	'ans.list',
+	'ans.search',
+	'ans.listCertificates',
+] as const)('accepts an empty account envelope for %s', async (id) => {
+	const c = cases.find((x) => x.id === id)!;
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(id, c.args)).resolves.toEqual({});
+});
+
+it('round-trips customer text that contains a reset link and a verification code', async () => {
+	const content =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const source = cases.find((x) => x.id === 'dns.getRecord')!;
+	const save = cases.find((x) => x.id === 'dns.updateRecord')!;
+	mock
+		.mockResolvedValueOnce(
+			reply(
+				{
+					...(source.response as object),
+					records: [{ id: '1', type: 'TXT', name: '@', content }],
+				},
+				source.status,
+			),
+		)
+		.mockResolvedValueOnce(reply(save.response, save.status));
+	const result = (await call(source.id, source.args)) as {
+		records: Array<{ content: string }>;
+	};
+	const value = result.records![0]!.content!;
+	expect(value).toBe(content);
+	await call(save.id, { ...save.args, body: { content: value } });
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).content).toBe(
+		content,
+	);
+});
+
+it('sends the retry key only as a header and accepts a pending registration without an order id', async () => {
+	const buy = cases.find((c) => c.id === 'domain.register')!;
+	mock.mockResolvedValueOnce(Response.json({ status: 'PENDING' }));
+	const value = await call(buy.id, {
+		...buy.args,
+		idempotencyKey: 'purchase-87',
+	});
+	expect(value).toEqual({ status: 'PENDING' });
+	const [url, init] = mock.mock.calls[0]!;
+	expect(new Headers(init?.headers).get('Idempotency-Key')).toBe('purchase-87');
+	expect(String(url)).not.toContain('purchase-87');
+	expect(String(init?.body)).not.toContain('purchase-87');
+});
+it('recognizes provider failures even on a 200 reply', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ status: 'ERROR', code: 'INVALID_API_KEY', message: key }),
+	);
+	const failure = await call('account.ping', {}).catch(
+		(error: unknown) => error,
+	);
+	expect(failure).toMatchObject({ status: 401 });
+	expect(String(failure)).toContain('INVALID_API_KEY');
+	expect(String(failure)).not.toContain(key);
+});
+
+it('masks passwords on webhook endpoints without changing other links', async () => {
+	const get = cases.find((x) => x.id === 'webhook.get')!;
+	mock.mockResolvedValueOnce(
+		Response.json({
+			status: 'SUCCESS',
+			endpoint: { url: 'https://user:p%40ss@example.org/hook' },
+		}),
+	);
+	await expect(call(get.id, get.args)).resolves.toMatchObject({
+		endpoint: { url: 'https://user:***@example.org/hook' },
+	});
+	await expect(
+		call('webhook.create', {
+			body: { url: 'https://user:***@example.org/hook' },
+		}),
+	).rejects.toThrow('real callback password');
 });

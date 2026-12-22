@@ -1,13 +1,109 @@
 ---
 title: "Porkbun API: Account"
 sidebarTitle: "Account"
-description: "Porkbun API reference for Account: 12 `porkbun.api.*` operations with input and output types."
+description: "Porkbun API reference for Account: 16 `porkbun.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## confirmEmailVerification
+
+`account.confirmEmailVerification`
+
+Confirm the email verification code.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.account.confirmEmailVerification({
+	body: { code: 'EXAMPLE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `verified` | `boolean \| null` | No | — |
+| `alreadyVerified` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `phoneVerified` | `boolean \| null` | No | — |
+
+
+
+---
+
+## confirmPhoneVerification
+
+`account.confirmPhoneVerification`
+
+Confirm the phone verification code.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.account.confirmPhoneVerification({
+	body: { code: 'EXAMPLE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `verified` | `boolean \| null` | No | — |
+| `alreadyVerified` | `boolean \| null` | No | — |
+| `emailVerified` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
 
 ## fundWithCrypto
 
@@ -27,6 +123,7 @@ await corsair.porkbun.api.account.fundWithCrypto({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -356,7 +453,7 @@ await corsair.porkbun.api.account.listInvoices({ limit: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
+| `status` | `SUCCESS` | No | — |
 | `invoices` | `object[] \| null` | No | — |
 | `total` | `number \| string \| null` | No | — |
 | `start` | `number \| string \| null` | No | — |
@@ -409,6 +506,97 @@ await corsair.porkbun.api.account.ping({});
 
 ---
 
+## sendEmailVerification
+
+`account.sendEmailVerification`
+
+Email a verification code to the account's address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.account.sendEmailVerification({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `sent` | `boolean \| null` | No | — |
+| `codeAlreadySent` | `boolean \| null` | No | — |
+| `alreadyVerified` | `boolean \| null` | No | — |
+| `sentTo` | `string \| null` | No | — |
+| `expiresInMinutes` | `number \| string \| null` | No | — |
+| `retryAfterSeconds` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `phoneVerified` | `boolean \| null` | No | — |
+
+
+
+---
+
+## sendPhoneVerification
+
+`account.sendPhoneVerification`
+
+Text a verification code to the account's phone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.account.sendPhoneVerification({
+	body: { channel: 'sms' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel?: sms | call,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `sent` | `boolean \| null` | No | — |
+| `codeAlreadySent` | `boolean \| null` | No | — |
+| `alreadyVerified` | `boolean \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `sentTo` | `string \| null` | No | — |
+| `expiresInMinutes` | `number \| string \| null` | No | — |
+| `retryAfterSeconds` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
 ## setAutoTopUp
 
 `account.setAutoTopUp`
@@ -427,6 +615,7 @@ await corsair.porkbun.api.account.setAutoTopUp({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -498,6 +687,7 @@ await corsair.porkbun.api.account.topUp({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
