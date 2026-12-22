@@ -17,6 +17,7 @@ it.each(Object.entries(events))(
 			data: {
 				id: 42,
 				domain: 'example.org',
+				zoneId: null,
 				content: 'hidden',
 				password: 'hidden',
 			},
@@ -66,6 +67,7 @@ it.each(Object.entries(events))(
 		expect(before.mock.calls[0]?.[1]?.payload.data).toEqual({
 			id: 42,
 			domain: 'example.org',
+			zoneId: null,
 		});
 		expect(after).toHaveBeenCalledTimes(1);
 		expect(JSON.stringify(before.mock.calls[0]?.[1]?.payload)).not.toContain(
