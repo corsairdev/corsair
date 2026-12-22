@@ -15,6 +15,8 @@ const eventSchema = z.object({
 	eventType: z.string().min(1).max(128),
 	deliveryId: opaque,
 	resourceId: opaque,
+	relatedId: opaque.optional(),
+	relatedType: z.string().optional(),
 });
 function header(headers: RawWebhookRequest['headers'], key: string) {
 	const values = Object.entries(headers).filter(
@@ -40,7 +42,11 @@ function parse(raw: unknown, headers?: RawWebhookRequest['headers']) {
 				typeof body?.[k]?.[k === 'trustCenter' ? 'slugId' : 'id'] === 'string',
 		);
 		if (!kind) return;
+		const relatedType = ['comment', 'accessRequest', 'export'].find(
+			(key) => typeof body[key]?.id === 'string',
+		);
 		const data = {
+			...(relatedType ? { relatedType, relatedId: body[relatedType].id } : {}),
 			eventType: kind,
 			resourceId:
 				kind === 'trustCenter' ? body.trustCenter.slugId : body[kind].id,

@@ -515,6 +515,7 @@ export const endpoints = {
 			'vendors.deleteSecurityReviewDocument',
 		),
 		setStatus: operation('vendors.setStatus'),
+		setAuditorVisibility: operation('vendors.setAuditorVisibility'),
 	},
 	eventLogs: { list: operation('eventLogs.list') },
 	vulnerabilities: {

@@ -101,3 +101,20 @@ it('does not capture Clerk or invalid vendor-shaped messages', () => {
 			} as never),
 		).toBe(false);
 });
+it('returns the comment id separately without its text', async () => {
+	const result = await webhooks.events.received.handler({} as never, {
+		hubVerified: true,
+		headers: { 'svix-id': 'delivery' },
+		payload: {
+			evidence: { id: 'item' },
+			comment: { id: 'change', body: 'private' },
+		},
+	});
+	expect(result.data).toEqual({
+		eventType: 'evidence',
+		resourceId: 'item',
+		deliveryId: 'delivery',
+		relatedType: 'comment',
+		relatedId: 'change',
+	});
+});

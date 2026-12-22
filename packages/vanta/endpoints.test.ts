@@ -134,7 +134,7 @@ it.each(cases)(
 			redirect: 'manual',
 			credentials: 'omit',
 		});
-		if (multipart.has(c.id)) {
+		if (multipart.has(c.id) && init?.body instanceof FormData) {
 			const form = init?.body;
 			if (!(form instanceof FormData))
 				throw new Error('Missing multipart body');
@@ -148,6 +148,10 @@ it.each(cases)(
 					if (typeof v === 'string')
 						expect(v).toBe(
 							typeof item === 'object' ? JSON.stringify(item) : String(item),
+						);
+					else if (item && typeof item === 'object' && 'base64' in item)
+						expect(Buffer.from(await v.arrayBuffer()).toString('base64')).toBe(
+							item.base64,
 						);
 					else
 						expect({
@@ -354,6 +358,35 @@ it('accepts an empty risk custom field while requiring its label', () => {
 	expect(withLabel('')).toBe(false);
 });
 
+it('separates auditor visibility from routine vendor changes', async () => {
+	for (const k of ['vendors.create', 'vendors.update'] as const) {
+		const c = cases.find((c) => c.id === k)!;
+		expect(endpointMeta[k].riskLevel).toBe('write');
+		expect(
+			endpointSchemas[k].input.safeParse({
+				...c.args,
+				body: { ...(c.args.body as object), isVisibleToAuditors: true },
+			}).success,
+		).toBe(false);
+	}
+	for (const k of [
+		'vendors.setAuditorVisibility',
+		'knowledgeBase.createDocumentResource',
+		'knowledgeBase.updateDocumentResource',
+		'taskRequirementSets.create',
+		'frameworks.snoozeFramework',
+	] as const)
+		expect(endpointMeta[k].riskLevel).toBe('destructive');
+});
+it('accepts an unassigned group and a nullable subprocessor receipt', async () => {
+	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	expect(
+		await api.groups.getTaskRequirementSet({ groupId: 'example' }),
+	).toBeNull();
+	const c = cases.find((c) => c.id === 'trustCenters.createSubprocessor')!;
+	mock.mockResolvedValueOnce(Response.json(null, { status: 201 }));
+	expect(await call(c.id, c.args)).toBeNull();
+});
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'businessUnits.list')!;
 	const wire = {
@@ -422,9 +455,9 @@ it.each([200, 201, 202, 204])(
 	},
 );
 it('encodes reserved characters exactly once in a path identifier', async () => {
-	const c = cases.find((x) => x.id === 'businessUnits.get')!;
+	const c = cases.find((x) => x.id === 'integrations.getResourceKindDetails')!;
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
-	await call(c.id, { ...c.args, businessUnitId: 'x#?%' });
+	await call(c.id, { ...c.args, resourceKind: 'x#?%' });
 	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
 });
 it('refuses non-printable keys without echoing the value', async () => {

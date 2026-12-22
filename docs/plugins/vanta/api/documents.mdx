@@ -13,7 +13,7 @@ Part of the [Vanta API reference](/plugins/vanta/api), which lists every operati
 
 `documents.create`
 
-Create a custom document
+Create a custom document.
 
 **Risk:** `write`
 
@@ -76,7 +76,7 @@ await corsair.vanta.api.documents.create({
 
 `documents.createLink`
 
-Create document link
+Create a link for a document.
 
 **Risk:** `write`
 
@@ -91,7 +91,7 @@ await corsair.vanta.api.documents.createLink({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documentId` | `string` | Yes | — |
+| `documentId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -129,7 +129,7 @@ await corsair.vanta.api.documents.createLink({
 
 `documents.delete`
 
-Delete document by ID
+Delete a document by ID.
 
 **Risk:** `destructive`
 
@@ -141,7 +141,7 @@ await corsair.vanta.api.documents.delete({ documentId: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documentId` | `string` | Yes | — |
+| `documentId` | `string \| number` | Yes | — |
 
 
 
@@ -154,7 +154,7 @@ await corsair.vanta.api.documents.delete({ documentId: 'example' });
 
 `documents.deleteFile`
 
-Delete file for a document
+Delete a file for a document.
 
 **Risk:** `destructive`
 
@@ -166,8 +166,8 @@ await corsair.vanta.api.documents.deleteFile({ documentId: 'example', uploadedFi
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documentId` | `string` | Yes | — |
-| `uploadedFileId` | `string` | Yes | — |
+| `documentId` | `string \| number` | Yes | — |
+| `uploadedFileId` | `string \| number` | Yes | — |
 
 
 
@@ -180,7 +180,7 @@ await corsair.vanta.api.documents.deleteFile({ documentId: 'example', uploadedFi
 
 `documents.deleteLink`
 
-Remove document link
+Remove a link from a document.
 
 **Risk:** `destructive`
 
@@ -192,8 +192,8 @@ await corsair.vanta.api.documents.deleteLink({ documentId: 'example', linkId: 'e
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documentId` | `string` | Yes | — |
-| `linkId` | `string` | Yes | — |
+| `documentId` | `string \| number` | Yes | — |
+| `linkId` | `string \| number` | Yes | — |
 
 
 
@@ -206,7 +206,7 @@ await corsair.vanta.api.documents.deleteLink({ documentId: 'example', linkId: 'e
 
 `documents.evaluateDocument`
 
-Evaluate document evidence
+Request Vanta AI evaluation of all files and URLs in the document's current draft.
 
 **Risk:** `destructive`
 
@@ -218,7 +218,7 @@ await corsair.vanta.api.documents.evaluateDocument({ documentId: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documentId` | `string` | Yes | — |
+| `documentId` | `string \| number` | Yes | — |
 
 
 
@@ -231,7 +231,7 @@ await corsair.vanta.api.documents.evaluateDocument({ documentId: 'example' });
 
 `documents.get`
 
-Get document by ID
+Get a document by ID.
 
 **Risk:** `read`
 
@@ -243,7 +243,7 @@ await corsair.vanta.api.documents.get({ documentId: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documentId` | `string` | Yes | — |
+| `documentId` | `string \| number` | Yes | — |
 
 
 
@@ -289,7 +289,7 @@ await corsair.vanta.api.documents.get({ documentId: 'example' });
 
 `documents.getDraftEvaluation`
 
-Get document evaluation
+Retrieve the saved evaluation summary for the document's current draft.
 
 **Risk:** `read`
 
@@ -301,7 +301,7 @@ await corsair.vanta.api.documents.getDraftEvaluation({ documentId: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documentId` | `string` | Yes | — |
+| `documentId` | `string \| number` | Yes | — |
 
 
 
@@ -319,7 +319,7 @@ await corsair.vanta.api.documents.getDraftEvaluation({ documentId: 'example' });
 
 `documents.getUploadedFileMedia`
 
-Download file for document
+Download a file from a document.
 
 **Risk:** `read`
 
@@ -331,8 +331,8 @@ await corsair.vanta.api.documents.getUploadedFileMedia({ documentId: 'example', 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documentId` | `string` | Yes | — |
-| `uploadedFileId` | `string` | Yes | — |
+| `documentId` | `string \| number` | Yes | — |
+| `uploadedFileId` | `string \| number` | Yes | — |
 
 
 
@@ -340,8 +340,15 @@ await corsair.vanta.api.documents.getUploadedFileMedia({ documentId: 'example', 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `contentBase64` | `string` | Yes | — |
-| `contentType` | `string` | Yes | — |
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
 
 
 
@@ -351,7 +358,7 @@ await corsair.vanta.api.documents.getUploadedFileMedia({ documentId: 'example', 
 
 `documents.list`
 
-List documents
+List documents.
 
 **Risk:** `read`
 
@@ -411,7 +418,7 @@ await corsair.vanta.api.documents.list({ pageSize: 1 });
 
 `documents.listControls`
 
-List document's controls
+List a document's associated controls.
 
 **Risk:** `read`
 
@@ -423,7 +430,7 @@ await corsair.vanta.api.documents.listControls({ documentId: 'example', pageSize
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documentId` | `string` | Yes | — |
+| `documentId` | `string \| number` | Yes | — |
 | `pageSize` | `number` | No | — |
 | `pageCursor` | `string` | No | — |
 
@@ -463,7 +470,7 @@ await corsair.vanta.api.documents.listControls({ documentId: 'example', pageSize
 
 `documents.listFiles`
 
-List document's uploads
+List the uploaded files for a document.
 
 **Risk:** `read`
 
@@ -475,7 +482,7 @@ await corsair.vanta.api.documents.listFiles({ documentId: 'example', pageSize: 1
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documentId` | `string` | Yes | — |
+| `documentId` | `string \| number` | Yes | — |
 | `pageSize` | `number` | No | — |
 | `pageCursor` | `string` | No | — |
 
@@ -527,7 +534,7 @@ await corsair.vanta.api.documents.listFiles({ documentId: 'example', pageSize: 1
 
 `documents.listLinks`
 
-List document's links
+List the uploaded links for a document.
 
 **Risk:** `read`
 
@@ -539,7 +546,7 @@ await corsair.vanta.api.documents.listLinks({ documentId: 'example', pageSize: 1
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documentId` | `string` | Yes | — |
+| `documentId` | `string \| number` | Yes | — |
 | `pageSize` | `number` | No | — |
 | `pageCursor` | `string` | No | — |
 
@@ -583,7 +590,7 @@ await corsair.vanta.api.documents.listLinks({ documentId: 'example', pageSize: 1
 
 `documents.setOwner`
 
-Set document owner
+Assign or unassign a user to the document.
 
 **Risk:** `write`
 
@@ -598,7 +605,7 @@ await corsair.vanta.api.documents.setOwner({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documentId` | `string` | Yes | — |
+| `documentId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -636,7 +643,7 @@ await corsair.vanta.api.documents.setOwner({
 
 `documents.submitCollection`
 
-Submit document collection
+Submit document collection.
 
 **Risk:** `destructive`
 
@@ -648,7 +655,7 @@ await corsair.vanta.api.documents.submitCollection({ documentId: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documentId` | `string` | Yes | — |
+| `documentId` | `string \| number` | Yes | — |
 
 
 
@@ -661,7 +668,7 @@ await corsair.vanta.api.documents.submitCollection({ documentId: 'example' });
 
 `documents.uploadFile`
 
-Upload file for document
+Upload a file for a document.
 
 **Risk:** `write`
 
@@ -678,7 +685,7 @@ await corsair.vanta.api.documents.uploadFile({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `documentId` | `string` | Yes | — |
+| `documentId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -690,6 +697,14 @@ await corsair.vanta.api.documents.uploadFile({
     fileName: string,
     contentType: string,
     contentBase64: string
+  } | string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
   },
   effectiveAtDate?: string,
   description?: string
