@@ -26,9 +26,27 @@ describe('twitter-manifest.json', () => {
 		expect(() => TwitterManifestSchema.parse(manifestJson)).not.toThrow();
 	});
 
-	it('has 257 operations from X’s spec, ids unique and matching the generated types', () => {
+	// X lists these in its spec but answers a bare 404: the routes don't exist yet.
+	it('leaves out routes X documents but does not serve', () => {
+		const paths = manifestJson.operations.map((op) => op.path);
+		for (const dead of [
+			'/2/posts/drafts',
+			'/2/posts/drafts/{id}',
+			'/2/calls/scheduled',
+			'/2/calls/scheduled/{id}',
+			'/2/trends/locations',
+		]) {
+			expect(paths).not.toContain(dead);
+		}
+		const folders = manifestJson.operations.filter(
+			(op) => op.path === '/2/users/{id}/bookmarks/folders',
+		);
+		expect(folders.map((op) => op.method)).toEqual(['GET']);
+	});
+
+	it('has 246 operations from X’s spec, ids unique and matching the generated types', () => {
 		const ids = twitterOperations.map((o) => o.id);
-		expect(ids).toHaveLength(257);
+		expect(ids).toHaveLength(246);
 		expect(new Set(ids).size).toBe(ids.length);
 		expect([...ids].sort()).toEqual([...TWITTER_OPERATION_IDS].sort());
 	});
@@ -43,7 +61,7 @@ describe('twitter-manifest.json', () => {
 		const skipped = Object.keys(parsed.skipped);
 		expect(skipped).toContain('GET /2/tweets/search/stream');
 		expect(skipped).toContain('GET /2/tweets/sample/stream');
-		expect(skipped).toHaveLength(16);
+		expect(skipped).toHaveLength(27);
 	});
 
 	it('builds an input and output schema for every operation', () => {
