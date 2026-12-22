@@ -425,8 +425,7 @@ export const routes = {
 		path: '/job/{jobPath}/{number}/artifact/{filePath}',
 		method: 'GET',
 		riskLevel: 'read',
-		description:
-			'Download a build artifact as base64, up to 25 MiB. Returns a file.',
+		description: 'Download a build artifact up to 256 MiB. Returns a file.',
 		fixed: {},
 		status: 200,
 		form: false,

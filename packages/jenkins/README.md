@@ -62,7 +62,7 @@ Paste the dashboard URL, including a context path such as /jenkins. Use HTTPS un
 | `builds.stop` | destructive | Stop a build by number. |
 | `builds.remove` | destructive | Remove a build by number. |
 | `builds.artifacts` | read | List archived artifacts for a build. |
-| `builds.download` | read | Download a build artifact as base64, up to 25 MiB. Returns a file. |
+| `builds.download` | read | Download a build artifact up to 256 MiB. Returns a file. |
 | `builds.console` | read | Read console output with common credential assignments masked. |
 | `queue.cancel` | destructive | Cancel an item that has not started. |
 | `agents.create` | destructive | Register an agent with Jenkins form JSON. |
