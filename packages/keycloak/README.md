@@ -21,13 +21,13 @@ const app = createCorsair({
 const result = await app.keycloak.api.realms.list({"briefRepresentation": true});
 ```
 
-Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. The realm in an operation selects the resource. Pass the realm name and the internal client or user ID where the route calls for it. Use first and max on paginated lists. Logout operations require manage-users and terminate active access.
+Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. The realm in an operation selects the resource. Pass the realm name and the internal client or user ID where the route calls for it. Use first and max on paginated lists. Logout operations require manage-users and terminate active access. Files use the Corsair file format. Supply a public URL or a small base64 file with an optional filename. The transfer limit is 256 MiB. Larger downloads require the provider’s direct download tools.
 
 [API reference](https://www.keycloak.org/docs-api/latest/rest-api/index.html)
 
 | Operation | Risk | Purpose |
 | --- | --- | --- |
-| `realms.list` | read | List accessible realms. |
+| `realms.list` | read | Get accessible realms Returns a list of accessible realms. |
 | `realms.get` | read | Get the top-level representation of the realm It will not include nested information like User and Client representations. |
 | `authentication.listFlows` | read | Get authentication flows Returns a stream of authentication flows. |
 | `authentication.listFlowsExecutions` | read | Get authentication executions for a flow. |
@@ -39,14 +39,14 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `clientScopes.listScopeMappingsClientsComposite` | read | Get effective client roles Returns the roles for the client that are associated with the client's scope. |
 | `clientScopes.listScopeMappingsRealm` | read | Get realm-level roles associated with the client's scope. |
 | `clientScopes.listScopeMappingsRealmAvailable` | read | Get realm-level roles that are available to attach to this client's scope. |
-| `clientScopes.listScopeMappingsRealmComposite` | read | List scope mappings realm composite in clientScopes. |
-| `clients.list` | read | Get clients belonging to the realm. |
+| `clientScopes.listScopeMappingsRealmComposite` | read | The method is really to show a comprehensive total view of realm-level roles associated with the client. |
+| `clients.list` | read | If a client can’t be retrieved from the storage due to a problem with the underlying storage, it is silently removed from the returned list. |
 | `clients.get` | read | Get representation of the client. |
-| `clients.listDefaultClientScopes` | read | Get default client scopes.  Only name and ids are returned. |
+| `clients.listDefaultClientScopes` | read | Get default client scopes. |
 | `clients.listEvaluateScopesGenerateExampleSamlResponse` | read | Create JSON with an example SAML response as payload. |
-| `clients.listEvaluateScopesScopeMappingsGranted` | read | Get effective scope mapping of all roles of particular role container, which this client is defacto allowed to have in the accessToken issued for him. |
+| `clients.listEvaluateScopesScopeMappingsGranted` | read | This contains scope mappings, which this client has directly, as well as scope mappings, which are granted to all client scopes, which are linked with this client. |
 | `clients.listEvaluateScopesScopeMappingsNotGranted` | read | Get roles, which this client doesn't have scope for and can't have them in the accessToken issued for him. |
-| `clients.listOptionalClientScopes` | read | Get optional client scopes.  Only name and ids are returned. |
+| `clients.listOptionalClientScopes` | read | Get optional client scopes. |
 | `clients.listRoles` | read | Get all roles for the realm or client. |
 | `clients.getRoles` | read | Get a role by name. |
 | `clients.listRolesComposites` | read | Get composites of the role. |
@@ -59,12 +59,12 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `clients.listScopeMappingsClientsComposite` | read | Get effective client roles Returns the roles for the client that are associated with the client's scope. |
 | `clients.listScopeMappingsRealm` | read | Get realm-level roles associated with the client's scope. |
 | `clients.listScopeMappingsRealmAvailable` | read | Get realm-level roles that are available to attach to this client's scope. |
-| `clients.listScopeMappingsRealmComposite` | read | List scope mappings realm composite in clients. |
+| `clients.listScopeMappingsRealmComposite` | read | The method is really to show a comprehensive total view of realm-level roles associated with the client. |
 | `clients.listServiceAccountUser` | read | Get a user dedicated to the service account. |
 | `clients.listTestNodesAvailable` | read | Test if registered cluster nodes are available Tests availability by sending 'ping' request to all cluster nodes. |
-| `clients.listUserSessions` | read | Get user sessions for client. Returns a list of user sessions associated with this client. |
-| `defaultGroups.list` | read | Get group hierarchy.  Only name and ids are returned. |
-| `groups.list` | read | List in groups. |
+| `clients.listUserSessions` | read | Get user sessions for client. |
+| `defaultGroups.list` | read | Get group hierarchy. |
+| `groups.list` | read | Get group hierarchy. |
 | `groups.get` | read | Get. |
 | `groups.listChildren` | read | Return a paginated list of subgroups that have a parent group corresponding to the group on the URL. |
 | `groups.listMembers` | read | Get users Returns a stream of users, filtered according to query parameters. |
@@ -79,11 +79,11 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `organizations.listCount` | read | Returns the organizations counts. |
 | `organizations.listMembersOrganizations` | read | Returns the organizations associated with the user that has the specified id. |
 | `organizations.get` | read | Returns the organization representation. |
-| `organizations.listGroups` | read | Get organization groups. |
-| `organizations.getGroupByPath` | read | Get organization group by path. |
+| `organizations.listGroups` | read | Returns organization groups. |
+| `organizations.getGroupByPath` | read | Returns the organization group with the specified path. |
 | `organizations.getGroups` | read | Get organization group representation. |
-| `organizations.listGroupsChildren` | read | Get subgroups of this organization group. |
-| `organizations.listGroupsMembers` | read | Get members of this organization group. |
+| `organizations.listGroupsChildren` | read | Returns a paginated stream of subgroups that belong to this organization group. |
+| `organizations.listGroupsMembers` | read | Returns a paginated list of organization members that belong to this group. |
 | `organizations.listGroupsRoleMappings` | read | Get role mappings. |
 | `organizations.getGroupsRoleMappingsClients` | read | Get client-level role mappings for the user or group, and the app. |
 | `organizations.listGroupsRoleMappingsClientsAvailable` | read | Get available client-level roles that can be mapped to the user or group. |
@@ -95,8 +95,8 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `organizations.getInvitations` | read | Get invitation by ID. |
 | `organizations.listMembers` | read | Returns a paginated list of organization members filtered according to the specified parameters. |
 | `organizations.listMembersCount` | read | Returns number of members in the organization. |
-| `organizations.getMembers` | read | Returns the member of the organization with the specified id. |
-| `organizations.listMembersGroups` | read | Returns the organization group memberships for a member with the specified id. |
+| `organizations.getMembers` | read | Searches for auser with the given id. |
+| `organizations.listMembersGroups` | read | Searches for auser with the given id. |
 | `roles.list` | read | Get all roles for the realm or client. |
 | `rolesById.get` | read | Get a specific role's representation. |
 | `rolesById.listComposites` | read | Get role's children Returns a set of role's children provided the role is a composite. |
@@ -108,8 +108,8 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `roles.listCompositesRealm` | read | Get realm-level roles of the role's composite. |
 | `roles.listGroups` | read | Returns a stream of groups that have the specified role name. |
 | `roles.listUsers` | read | Returns a stream of users that have the specified role name. |
-| `users.list` | read | Get users Returns a stream of users, filtered according to query parameters. |
-| `users.listCount` | read | Returns the number of users that match the given criteria. |
+| `users.list` | read | Returns a stream of users. |
+| `users.listCount` | read | It can be called in three different ways. |
 | `users.get` | read | Get representation of the user. |
 | `users.listGroups` | read | List groups. |
 | `users.listRoleMappings` | read | Get role mappings. |
@@ -120,10 +120,10 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `users.listRoleMappingsRealmAvailable` | read | Get realm-level roles that can be mapped. |
 | `users.listRoleMappingsRealmComposite` | read | Get effective realm-level role mappings This will recurse all composite roles to get the result. |
 | `users.listSessions` | read | Get sessions associated with the user. |
-| `users.logout` | destructive | End all sessions for a user. |
-| `sessions.remove` | destructive | Delete one session. |
-| `realms.create` | destructive | Import a realm. Imports a realm from a full representation of that realm. |
-| `realms.update` | destructive | Update the top-level information of the realm Any user, roles or client information in the representation will be ignored. |
+| `users.logout` | destructive | Remove all user sessions associated with the user Also send notification to all clients that have an admin URL to invalidate the sessions for the particular user. |
+| `sessions.remove` | destructive | Any client that has an admin url will also be told to invalidate this particular session. |
+| `realms.create` | destructive | Import a realm and its access configuration from a JSON representation. |
+| `realms.update` | destructive | This will only update top-level attributes of the realm. |
 | `realms.remove` | destructive | Delete the realm. |
 | `adminEvents.list` | read | Get admin events Returns all admin events, or filters events based on URL query parameters listed here. |
 | `adminEvents.remove` | destructive | Delete all admin events. |
@@ -184,22 +184,22 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `clientScopes.removeScopeMappingsClients` | destructive | Remove client-level roles from the client's scope. |
 | `clientScopes.createScopeMappingsRealm` | destructive | Add a set of realm-level roles to the client's scope. |
 | `clientScopes.removeScopeMappingsRealm` | destructive | Remove a set of realm-level roles from the client's scope. |
-| `clientSessionStats.list` | read | Get client session stats Returns a JSON map. |
-| `clientTypes.get` | read | List all client types available in the current realm. |
-| `clientTypes.update` | destructive | Update a client type. |
+| `clientSessionStats.list` | read | The key is the client id, the value is the number of sessions that currently are active with that client. |
+| `clientTypes.get` | read | This endpoint returns a list of both global and realm level client types and the attributes they set. |
+| `clientTypes.update` | destructive | This endpoint allows you to update a realm level client type. |
 | `clients.create` | destructive | Create a new client Client’s client_id must be unique!. |
 | `clients.update` | destructive | Update the client. |
 | `clients.remove` | destructive | Delete the client. |
 | `clients.updateDefaultClientScopes` | destructive | Update clients default client scopes. |
 | `clients.removeDefaultClientScopes` | destructive | Remove clients default client scopes. |
 | `clients.getEvaluateScopesGenerateExampleUserinfo` | read | Create JSON with payload of example user info. |
-| `clients.listEvaluateScopesProtocolMappers` | read | Return list of all protocol mappers, which will be used when generating tokens issued for particular client. |
+| `clients.listEvaluateScopesProtocolMappers` | read | This means protocol mappers assigned to this client directly and protocol mappers assigned to all client scopes of this client. |
 | `clients.getManagementPermissions` | read | Return object stating whether client Authorization permissions have been initialized or not and a reference. |
 | `clients.updateManagementPermissions` | destructive | Return object stating whether client Authorization permissions have been initialized or not and a reference. |
-| `clients.createNodes` | destructive | Create clients nodes for clients. |
+| `clients.createNodes` | destructive | Register a cluster node with the client Manually register cluster node to this client - usually it’s not needed to call this directly as adapter should handle by sending registration request to Keycloak. |
 | `clients.removeNodes` | destructive | Unregister a cluster node from the client. |
 | `clients.getOfflineSessionCount` | read | Get clients offline session count for clients. |
-| `clients.getOfflineSessions` | read | Get offline sessions for client. Returns a list of offline user sessions associated with this client. |
+| `clients.getOfflineSessions` | read | Get offline sessions for client. |
 | `clients.updateOptionalClientScopes` | destructive | Update clients optional client scopes. |
 | `clients.removeOptionalClientScopes` | destructive | Remove clients optional client scopes. |
 | `clients.createProtocolMappersAddModels` | destructive | Create multiple mappers. |
@@ -229,12 +229,12 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `components.remove` | destructive | Remove components. |
 | `components.getSubComponentTypes` | read | List of subcomponent types that are available to configure for a particular parent component. |
 | `credentialRegistrators.list` | read | Get credential registrators. |
-| `defaultDefaultClientScopes.list` | read | Get realm default client scopes. Only name and ids are returned. |
+| `defaultDefaultClientScopes.list` | read | Get realm default client scopes. |
 | `defaultDefaultClientScopes.update` | destructive | Update default default client scopes. |
 | `defaultDefaultClientScopes.remove` | destructive | Remove default default client scopes. |
 | `defaultGroups.update` | destructive | Update default groups. |
 | `defaultGroups.remove` | destructive | Remove default groups. |
-| `defaultOptionalClientScopes.list` | read | Get realm optional client scopes. Only name and ids are returned. |
+| `defaultOptionalClientScopes.list` | read | Get realm optional client scopes. |
 | `defaultOptionalClientScopes.update` | destructive | Update default optional client scopes. |
 | `defaultOptionalClientScopes.remove` | destructive | Remove default optional client scopes. |
 | `events.list` | read | Get events Returns all events, or filters them based on URL query parameters listed here. |
@@ -242,11 +242,11 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `events.getConfig` | read | Get the events provider configuration Returns JSON object with events provider configuration. |
 | `events.updateConfig` | destructive | Update the events provider Change the events provider and/or its configuration. |
 | `groupByPath.get` | read | Get group by path. |
-| `groups.create` | write | create or add a top level realm groupSet or create child. |
+| `groups.create` | destructive | This will update the group and set the parent if it exists. |
 | `groups.getCount` | read | Returns the groups counts. |
 | `groups.update` | destructive | Update group, ignores subgroups. |
 | `groups.remove` | destructive | Remove groups. |
-| `groups.createChildren` | write | Set or create child. |
+| `groups.createChildren` | destructive | This will just set the parent if it exists. |
 | `groups.getManagementPermissions` | read | Return object stating whether client Authorization permissions have been initialized or not and a reference. |
 | `groups.updateManagementPermissions` | destructive | Return object stating whether client Authorization permissions have been initialized or not and a reference. |
 | `groups.createRoleMappingsClients` | destructive | Add client-level roles to the user or group role mapping. |
@@ -277,32 +277,32 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `localization.getTranslation` | read | Get localization. |
 | `localization.update` | write | Update localization. |
 | `localization.deleteTranslation` | destructive | Remove localization. |
-| `sessions.logoutAll` | destructive | Removes all user sessions. |
-| `organizations.create` | write | Creates a new organization. |
+| `sessions.logoutAll` | destructive | Any client that has an admin url will also be told to invalidate any sessions they have. |
+| `organizations.create` | destructive | Creates a new organization. |
 | `organizations.update` | destructive | Updates the organization. |
 | `organizations.remove` | destructive | Deletes the organization. |
-| `organizations.createGroups` | write | Creates a new top-level group or moves an existing group to top-level. |
-| `organizations.updateGroups` | destructive | Update organization group. |
-| `organizations.removeGroups` | destructive | Delete the organization group. |
-| `organizations.createGroupsChildren` | write | Create or move a subgroup. |
-| `organizations.updateGroupsMembers` | destructive | Add a user to this organization group. |
-| `organizations.removeGroupsMembers` | destructive | Remove a user from this organization group. |
+| `organizations.createGroups` | destructive | Creates a new top-level group in the organization. |
+| `organizations.updateGroups` | destructive | Updates the organization group's name, description, and attributes. |
+| `organizations.removeGroups` | destructive | Deletes the organization group and all its subgroups. |
+| `organizations.createGroupsChildren` | destructive | Creates a new subgroup under this organization group. |
+| `organizations.updateGroupsMembers` | destructive | Adds an organization member to this group. |
+| `organizations.removeGroupsMembers` | destructive | Removes a user from this organization group. |
 | `organizations.createGroupsRoleMappingsClients` | destructive | Add client-level roles to the user or group role mapping. |
 | `organizations.removeGroupsRoleMappingsClients` | destructive | Delete client-level roles from user or group role mapping. |
 | `organizations.createGroupsRoleMappingsRealm` | destructive | Add realm-level role mappings to the user. |
 | `organizations.removeGroupsRoleMappingsRealm` | destructive | Delete realm-level role mappings. |
 | `organizations.listIdentityProviders` | read | Returns all identity providers associated with the organization. |
-| `organizations.createIdentityProviders` | destructive | Adds the identity provider with the specified id to the organization. |
-| `organizations.getIdentityProviders` | read | Returns the identity provider associated with the organization that has the specified alias. |
-| `organizations.updateIdentityProviders` | destructive | Updates the per-association config for the identity provider linked to the organization. |
-| `organizations.removeIdentityProviders` | destructive | Removes the identity provider with the specified alias from the organization. |
-| `organizations.getIdentityProvidersGroups` | read | Returns organization groups for the identity provider. |
+| `organizations.createIdentityProviders` | destructive | Adds, or associates, an existing identity provider with the organization. |
+| `organizations.getIdentityProviders` | read | Searches for an identity provider with the given alias. |
+| `organizations.updateIdentityProviders` | destructive | Updates the autoMembership and membershipType settings for the link between the organization and the identity provider with the given alias. |
+| `organizations.removeIdentityProviders` | destructive | Breaks the association between the identity provider and the organization. |
+| `organizations.getIdentityProvidersGroups` | read | Returns organization groups that can be used in identity provider mappers. |
 | `organizations.removeInvitations` | destructive | Delete an invitation. |
 | `organizations.createInvitationsResend` | destructive | Resend an invitation. |
-| `organizations.createMembers` | destructive | Adds the user with the specified id as a member of the organization. |
-| `organizations.createMembersInviteExistingUser` | destructive | Invites an existing user to the organization, using the specified user id. |
-| `organizations.createMembersInviteUser` | destructive | Invites an existing user or sends a registration link to a new user, based on the provided e-mail address. |
-| `organizations.removeMembers` | destructive | Removes the user with the specified id from the organization. |
+| `organizations.createMembers` | destructive | Adds, or associates, an existing user with the organization. |
+| `organizations.createMembersInviteExistingUser` | destructive | The client_id query parameter is optional. |
+| `organizations.createMembersInviteUser` | destructive | If the user with the given e-mail address exists, it sends an invitation link, otherwise it sends a registration link. |
+| `organizations.removeMembers` | destructive | Breaks the association between the user and organization. |
 | `organizations.updateMembersMembershipType` | destructive | Updates the membership type of the member with the specified id. |
 | `organizations.getMembersOrganizations` | read | Returns the organizations associated with the user that has the specified id. |
 | `partialImport.create` | destructive | Partial import from a JSON file to an existing realm. |
@@ -328,11 +328,11 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `users.getProfileMetadata` | read | Get the UserProfileMetadata from the configuration. |
 | `users.update` | destructive | Update the user. |
 | `users.remove` | destructive | Delete the user. |
-| `users.getConfiguredUserStorageCredentialTypes` | read | Return credential types, which are provided by the user storage where user is stored. |
+| `users.getConfiguredUserStorageCredentialTypes` | read | Returned values can contain for example "password", "otp" etc. |
 | `users.getConsents` | read | Get consents granted by the user. |
 | `users.removeConsents` | destructive | Revoke consent and offline tokens for particular client from user. |
 | `users.updateDisableCredentialTypes` | destructive | Disable all credentials for a user of a specific type. |
-| `users.updateExecuteActionsEmail` | destructive | Send an email to the user with a link they can click to execute particular actions. |
+| `users.updateExecuteActionsEmail` | destructive | An email contains a link the user can click to perform a set of required actions. |
 | `users.getFederatedIdentity` | read | Get social logins associated with the user. |
 | `users.createFederatedIdentity` | destructive | Add a social login provider to the user. |
 | `users.removeFederatedIdentity` | destructive | Remove a social login provider from user. |
@@ -344,17 +344,17 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `users.removeRoleMappingsClients` | destructive | Delete client-level roles from user or group role mapping. |
 | `users.createRoleMappingsRealm` | destructive | Add realm-level role mappings to the user. |
 | `users.removeRoleMappingsRealm` | destructive | Delete realm-level role mappings. |
-| `users.updateSendVerifyEmail` | destructive | Send an email-verification email to the user An email contains a link the user can click to verify their email address. |
+| `users.updateSendVerifyEmail` | destructive | The redirectUri, clientId and lifespan parameters are optional. |
 | `users.getUnmanagedAttributes` | read | Get users unmanaged attributes. |
-| `workflows.list` | read | List workflows. |
-| `workflows.create` | write | Create workflow. |
-| `workflows.migrate` | destructive | Migrate scheduled resources from one step to another. |
-| `workflows.getScheduled` | read | List scheduled workflows for resource. |
-| `workflows.get` | read | Get workflow. |
-| `workflows.update` | write | Update workflow. |
-| `workflows.remove` | destructive | Delete workflow. |
-| `workflows.createActivate` | destructive | Activate workflow for resource. |
-| `workflows.createDeactivate` | destructive | Deactivate workflow for resource. |
+| `workflows.list` | read | List workflows filtered by name and paginated using first and max parameters. |
+| `workflows.create` | destructive | Create a new workflow from the provided representation. |
+| `workflows.migrate` | destructive | Migrate scheduled resources from one step to another step in the same or in a different workflow. |
+| `workflows.getScheduled` | read | Return workflows that have scheduled steps for the given resource identifier. |
+| `workflows.get` | read | Get the workflow representation. |
+| `workflows.update` | destructive | Update the workflow configuration. |
+| `workflows.remove` | destructive | Delete the workflow and its configuration. |
+| `workflows.createActivate` | destructive | Activate the workflow for the given resource type and identifier. |
+| `workflows.createDeactivate` | destructive | Deactivate the workflow for the given resource type and identifier. |
 | `clients.getAuthzResourceServer` | read | Get clients authz resource server. |
 | `clients.updateAuthzResourceServer` | destructive | Update clients authz resource server. |
 | `clients.createAuthzResourceServerImport` | destructive | Create clients authz resource server import. |
@@ -369,7 +369,7 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `clients.listAuthzResourceServerPolicyProviders` | read | Get clients authz resource server policy providers. |
 | `clients.getAuthzResourceServerPolicySearch` | read | Get clients authz resource server policy search. |
 | `clients.listAuthzResourceServerResource` | read | Get clients authz resource server resource. |
-| `clients.createAuthzResourceServerResource` | write | Create clients authz resource server resource. |
+| `clients.createAuthzResourceServerResource` | destructive | Create clients authz resource server resource. |
 | `clients.getAuthzResourceServerResourceSearch` | read | Get clients authz resource server resource search. |
 | `clients.getAuthzResourceServerResource` | read | Get clients authz resource server resource. |
 | `clients.updateAuthzResourceServerResource` | destructive | Update clients authz resource server resource. |
@@ -378,7 +378,7 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `clients.getAuthzResourceServerResourcePermissions` | read | Get clients authz resource server resource permissions. |
 | `clients.listAuthzResourceServerResourceScopes` | read | Get clients authz resource server resource scopes. |
 | `clients.listAuthzResourceServerScope` | read | Get clients authz resource server scope. |
-| `clients.createAuthzResourceServerScope` | write | Create clients authz resource server scope. |
+| `clients.createAuthzResourceServerScope` | destructive | Create clients authz resource server scope. |
 | `clients.getAuthzResourceServerScopeSearch` | read | Get clients authz resource server scope search. |
 | `clients.getAuthzResourceServerScope` | read | Get clients authz resource server scope. |
 | `clients.updateAuthzResourceServerScope` | destructive | Update clients authz resource server scope. |
