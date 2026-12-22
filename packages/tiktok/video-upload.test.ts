@@ -10,6 +10,7 @@ type Put = { url: string; headers: Headers; bytes: Uint8Array };
 
 /** Answers the init call and records every PUT; `statuses` are the PUTs' answers. */
 function fakeTikTok(statuses: number[] = [], uploadUrl = UPLOAD_URL) {
+	// `unknown` because the sent body differs per operation; each test checks its own.
 	const inits: { url: string; body: unknown }[] = [];
 	const puts: Put[] = [];
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
@@ -130,6 +131,10 @@ describe('chunks', () => {
 			chunk_size: 30_000_000,
 			total_chunk_count: 2,
 		});
+	});
+
+	it('refuses an empty file, which a link can answer with', () => {
+		expect(() => uploadSource(file(0))).toThrow('The video file is empty');
 	});
 
 	it('covers every byte once, in order', async () => {

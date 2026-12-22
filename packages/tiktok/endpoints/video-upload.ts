@@ -60,6 +60,8 @@ export async function readVideo(input: FileInput): Promise<TikTokVideoFile> {
 
 export function uploadSource(video: TikTokVideoFile): TikTokFileUploadSource {
 	const size = video.bytes.byteLength;
+	// A link can answer 200 with an empty body.
+	if (size === 0) throw new Error('The video file is empty.');
 	const chunk = size <= SINGLE_CHUNK_MAX_BYTES ? size : CHUNK_BYTES;
 	return {
 		source: 'FILE_UPLOAD',
