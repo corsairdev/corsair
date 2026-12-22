@@ -572,7 +572,7 @@ export const routes = {
 		path: '/v2/bot/insight/demographic',
 		riskLevel: 'read',
 		description:
-			"Retrieves the demographic attributes for a LINE Official Account's.",
+			'Get the age, gender and area breakdown of people who added this account as a friend.',
 		empty: false,
 	},
 	'insights.getNumberOfMessageDeliveries': {
@@ -601,7 +601,7 @@ export const routes = {
 		path: '/v2/bot/insight/message/event/aggregation',
 		riskLevel: 'read',
 		description:
-			'You can check the per-unit statistics of how users interact with.',
+			'Get opens, clicks and other engagement statistics for a custom aggregation unit.',
 		empty: false,
 	},
 	'insights.getRichMenuInsightSummary': {
@@ -621,14 +621,14 @@ export const routes = {
 	'audiences.createByFile': {
 		method: 'POST',
 		path: '/v2/bot/audienceGroup/upload/byFile',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Upload one user ID per line to a LINE audience.',
 		empty: false,
 	},
 	'audiences.addByFile': {
 		method: 'PUT',
 		path: '/v2/bot/audienceGroup/upload/byFile',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Upload one user ID per line to a LINE audience.',
 		empty: true,
 	},

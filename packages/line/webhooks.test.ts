@@ -26,12 +26,23 @@ it.each(Object.entries(events))(
 				{
 					type: 'message',
 					replyToken: 'reply-1',
-					markAsReadToken: 'mark-1',
 					webhookEventId: 'event_1',
-					message: { id: 'msg_1', text: 'Help with an order', type: 'text' },
+					message: {
+						markAsReadToken: 'mark-1',
+						id: 'msg_1',
+						text: 'Help with an order',
+						type: 'text',
+					},
 					source: { userId: 'user_1' },
 				},
 				{ type: 'follow' },
+				{
+					type: 'postback',
+					mode: 'standby',
+					deliveryContext: { isRedelivery: true },
+					postback: { data: 'select', params: { date: '2026-01-01' } },
+				},
+				{ type: 'unsend', unsend: { messageId: 'msg_2' } },
 			],
 		});
 		const headers = {
@@ -63,8 +74,19 @@ it.each(Object.entries(events))(
 		const delivered = after.mock.calls[0]?.[1].data;
 		expect(delivered).toEqual(before.mock.calls[0]?.[1].payload);
 		expect(delivered).toMatchObject({
-			items: [{ eventId: 'event_1', messageId: 'msg_1' }, { type: 'follow' }],
+			items: [
+				{ eventId: 'event_1', messageId: 'msg_1' },
+				{ type: 'follow' },
+				{ type: 'postback' },
+				{ type: 'unsend' },
+			],
 		});
+		expect(delivered.items[2]).toMatchObject({
+			mode: 'standby',
+			isRedelivery: true,
+			postback: { data: 'select', params: { date: '2026-01-01' } },
+		});
+		expect(delivered.items[3].unsend.messageId).toBe('msg_2');
 		expect(delivered.items[0]).toMatchObject({
 			senderId: 'user_1',
 			replyToken: 'reply-1',

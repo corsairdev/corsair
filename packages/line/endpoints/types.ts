@@ -1,3 +1,5 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
+
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
@@ -629,6 +631,7 @@ export const lineEndpointInputSchemas = {
 	}),
 	'audiences.createByFile': z.strictObject({
 		body: z.strictObject({
+			isIfaAudience: z.boolean().optional(),
 			description: z.string().min(1),
 			file: FileInputSchema,
 			uploadDescription: z.string().min(1).optional(),
@@ -663,8 +666,14 @@ export const lineEndpointOutputSchemas = {
 			detail: z.string().nullish(),
 		})
 		.refine(hasPayload),
-	'messages.multicast': z.record(z.string(), z.json()),
-	'messages.narrowcast': z.record(z.string(), z.json()),
+	'messages.multicast': z.union([
+		z.record(z.string(), z.json()),
+		z.object({ alreadyAccepted: z.literal(true), requestId: z.string() }),
+	]),
+	'messages.narrowcast': z.union([
+		z.record(z.string(), z.json()),
+		z.object({ alreadyAccepted: z.literal(true), requestId: z.string() }),
+	]),
 	'messages.getNarrowcastProgress': z
 		.looseObject({
 			requestId: z.string().optional(),
@@ -678,7 +687,10 @@ export const lineEndpointOutputSchemas = {
 			completedTime: z.string().nullish(),
 		})
 		.refine(hasPayload),
-	'messages.broadcast': z.record(z.string(), z.json()),
+	'messages.broadcast': z.union([
+		z.record(z.string(), z.json()),
+		z.object({ alreadyAccepted: z.literal(true), requestId: z.string() }),
+	]),
 	'messages.getMessageQuota': z
 		.looseObject({
 			requestId: z.string().optional(),
@@ -1017,16 +1029,19 @@ export const lineEndpointOutputSchemas = {
 				.nullish(),
 		})
 		.refine(hasPayload),
-	'messages.push': z
-		.looseObject({
-			requestId: z.string().optional(),
-			sentMessages: z
-				.array(
-					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
-				)
-				.nullish(),
-		})
-		.refine(hasPayload),
+	'messages.push': z.union([
+		z
+			.looseObject({
+				requestId: z.string().optional(),
+				sentMessages: z
+					.array(
+						z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+					)
+					.nullish(),
+			})
+			.refine(hasPayload),
+		z.object({ alreadyAccepted: z.literal(true), requestId: z.string() }),
+	]),
 	'menus.applyBatch': z
 		.looseObject({ requestId: z.string().optional() })
 		.nullable(),

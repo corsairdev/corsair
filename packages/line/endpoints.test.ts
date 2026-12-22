@@ -85,7 +85,15 @@ it.each(cases)(
 		const [target, init] = mock.mock.calls[0]!;
 		const url = new URL(String(target));
 		expect(url.origin + url.pathname).toBe(
-			(c.id.startsWith('files.') || c.id.endsWith('ByFile')
+			([
+				'files.content',
+				'files.preview',
+				'files.transcoding',
+				'files.richMenuImage',
+				'files.uploadRichMenu',
+				'audiences.addByFile',
+				'audiences.createByFile',
+			].includes(c.id)
 				? 'https://api-data.line.me'
 				: 'https://api.line.me') + c.path,
 		);
@@ -269,26 +277,6 @@ it('warns after a write loses its connection', async () => {
 		'Check the outcome before retrying',
 	);
 });
-it('keeps vendor content and customer map keys while removing credential fields', async () => {
-	const c = cases.find((x) => x.id === 'bot.getInfo')!;
-	const content = {
-		description: 'sample',
-		request_body: 'request',
-		headers: { title: 'test' },
-		metadata: {
-			token: 'label',
-			'reset-password': 'notify',
-			secret: 'preference',
-		},
-		flags: { channelSecret: true },
-	};
-	mock.mockResolvedValueOnce(
-		reply({ ...(c.response as object), ...content, channelSecret: key }, 200),
-	);
-	const result = await call(c.id, c.args);
-	expect(result).toMatchObject(content);
-	expect(JSON.stringify(result)).not.toContain(key);
-});
 it('encodes punctuation in a single resource ID', async () => {
 	const c = cases.find((x) => x.id === 'bot.getProfile')!;
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
@@ -406,4 +394,67 @@ it('reports the first invalid input path without echoing its value', async () =>
 	expect(error).toContain(field);
 	expect(error).not.toContain('hidden-value');
 	expect(mock).not.toHaveBeenCalled();
+});
+const customerFields = {
+	secret: 'spring',
+	token: 'ticket',
+	authorization: 'approved',
+	webhook_url: 'https://customer.example.org',
+};
+it('retains customer-defined names in data maps', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'read' &&
+			x.response &&
+			typeof x.response === 'object' &&
+			!Array.isArray(x.response) &&
+			!x.id.includes('download'),
+	)!;
+	mock.mockResolvedValueOnce(
+		reply({ ...(c.response as object), metadata: customerFields }, 200),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({ metadata: customerFields });
+});
+it('keeps the source message request ID', async () => {
+	const c = cases.find((x) => x.id === 'audiences.createFromClicks')!;
+	mock.mockResolvedValueOnce(
+		new Response(
+			JSON.stringify({ ...(c.response as object), requestId: 'original' }),
+			{ headers: { 'x-line-request-id': 'new' } },
+		),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({ requestId: 'original' });
+});
+it('recognizes an accepted retry and does not submit another send', async () => {
+	const c = cases.find((x) => x.id === 'messages.push')!;
+	mock.mockResolvedValueOnce(
+		new Response(null, {
+			status: 409,
+			headers: { 'x-line-accepted-request-id': 'accepted' },
+		}),
+	);
+	expect(
+		await call(c.id, {
+			...c.args,
+			retryKey: 'f4024057-8497-4c22-8c13-2dc96a604e7e',
+		}),
+	).toEqual({ requestId: 'accepted', alreadyAccepted: true });
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+it('accepts advertising ID uploads', () => {
+	const c = cases.find((c) => c.id === 'audiences.createByFile')!;
+	expect(
+		endpointSchemas[c.id].input.safeParse({
+			body: { ...(c.args.body as object), isIfaAudience: true },
+		}).success,
+	).toBe(true);
+});
+
+// Provider JSON examples supply the body. The route fixture supplies path and query arguments.
+const requests: [Id, unknown][] = JSON.parse(
+	readFileSync(join(__dirname, 'request-examples.json'), 'utf8'),
+);
+it.each(requests)('accepts the documented %s request %#', (id, body) => {
+	const c = cases.find((x) => x.id === id)!;
+	expect(endpointSchemas[id].input.parse({ ...c.args, body })).toBeDefined();
 });

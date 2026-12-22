@@ -1,3 +1,4 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
 import {
 	ApiError,
 	FileInputSchema,
@@ -50,24 +51,6 @@ async function readBytes(response: Response) {
 }
 async function read(response: Response) {
 	return (await readBytes(response)).toString('utf8');
-}
-const privateField =
-	/^(?:channelSecret|accessToken|linkToken|channelAccessToken|replyToken|__proto__|constructor|prototype)$/i;
-const userMap =
-	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
-function scrub(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(scrub);
-	if (!value || typeof value !== 'object') return value;
-	return Object.fromEntries(
-		Object.entries(value)
-			.filter(
-				([k, v]) =>
-					!privateField.test(k) ||
-					v === null ||
-					(typeof v !== 'object' && typeof v !== 'string'),
-			)
-			.map(([k, v]) => [k, userMap.test(k) ? v : scrub(v)]),
-	);
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
@@ -170,6 +153,11 @@ export async function send(
 					: ' Check the outcome before retrying.'),
 		);
 	}
+	const accepted = response.headers.get('x-line-accepted-request-id');
+	if (response.status === 409 && accepted && headers.has('X-Line-Retry-Key')) {
+		await response.body?.cancel().catch(() => undefined);
+		return { alreadyAccepted: true, requestId: accepted };
+	}
 	if (!response.ok) {
 		const code = await errorCode(response);
 		throw new ApiError(
@@ -207,7 +195,7 @@ export async function send(
 		if (route.empty) {
 			const data = await read(response);
 			if (!data.trim()) return null;
-			return scrub(JSON.parse(data));
+			return JSON.parse(data);
 		}
 		const text = await read(response);
 		const requestId = response.headers.get('x-line-request-id');
@@ -220,14 +208,14 @@ export async function send(
 			].includes(id)
 		)
 			return requestId ? { requestId } : {};
-		const value = scrub(JSON.parse(text));
+		const value = JSON.parse(text);
 		if (
 			requestId &&
 			value &&
 			typeof value === 'object' &&
 			!Array.isArray(value)
 		)
-			return { ...value, requestId };
+			return { requestId, ...value };
 		return value;
 	} catch (error) {
 		if (error instanceof ResponseTooLarge) throw error;

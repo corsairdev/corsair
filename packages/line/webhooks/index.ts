@@ -1,3 +1,4 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type {
 	CorsairWebhook,
@@ -20,6 +21,12 @@ const eventSchema = z.object({
 	items: z.array(
 		z.object({
 			type: z.string().regex(/^[A-Za-z0-9_-]{1,80}$/),
+			mode: z.string().optional(),
+			isRedelivery: z.boolean().optional(),
+			postback: z
+				.looseObject({ data: z.string(), params: z.looseObject({}).optional() })
+				.optional(),
+			unsend: z.object({ messageId: ref }).optional(),
 			sourceId: ref,
 			eventId: ref,
 			messageId: ref,
@@ -44,6 +51,9 @@ function parse(body: unknown) {
 				z.looseObject({
 					type: z.string(),
 					webhookEventId: ref,
+					deliveryContext: z
+						.looseObject({ isRedelivery: z.boolean().optional() })
+						.optional(),
 					replyToken: z.string().optional(),
 					markAsReadToken: z.string().optional(),
 					source: z
@@ -59,11 +69,17 @@ function parse(body: unknown) {
 			items: events.map((x) => ({
 				eventId: x.webhookEventId,
 				type: x.type,
+				mode: x.mode,
+				isRedelivery: x.deliveryContext?.isRedelivery,
+				postback: x.postback,
+				unsend: x.unsend,
 				sourceId: x.source?.groupId ?? x.source?.roomId ?? x.source?.userId,
-				messageId: x.message?.id,
+				messageId:
+					x.message?.id ??
+					(x.unsend as { messageId?: string } | undefined)?.messageId,
 				senderId: x.source?.userId,
 				replyToken: x.replyToken,
-				markAsReadToken: x.markAsReadToken,
+				markAsReadToken: x.message?.markAsReadToken ?? x.markAsReadToken,
 				message: x.type === 'message' ? x.message : undefined,
 			})),
 		});
