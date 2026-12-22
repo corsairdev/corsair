@@ -5099,7 +5099,7 @@ export const prestashopEndpointOutputSchemas = {
 	'orderReturns.remove': z.null(),
 	'orderSlip.list': z.union([
 		z.looseObject({
-			order_slip: z.array(
+			order_slips: z.array(
 				z.looseObject({
 					id: z.union([z.number(), z.string()]),
 					name: z
@@ -5363,7 +5363,7 @@ export const prestashopEndpointOutputSchemas = {
 	'priceRanges.remove': z.null(),
 	'productCustomizationFields.list': z.union([
 		z.looseObject({
-			product_customization_fields: z.array(
+			customization_fields: z.array(
 				z.looseObject({
 					id: z.union([z.number(), z.string()]),
 					name: z
@@ -5683,7 +5683,7 @@ export const prestashopEndpointOutputSchemas = {
 		z.tuple([]),
 	]),
 	'productSuppliers.get': z.looseObject({
-		product_suppliers: z.looseObject({
+		product_supplier: z.looseObject({
 			id: z.union([z.number(), z.string()]),
 			name: z
 				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
@@ -5694,7 +5694,7 @@ export const prestashopEndpointOutputSchemas = {
 		}),
 	}),
 	'productSuppliers.create': z.looseObject({
-		product_suppliers: z.looseObject({
+		product_supplier: z.looseObject({
 			id: z.union([z.number(), z.string()]),
 			name: z
 				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
@@ -5705,7 +5705,7 @@ export const prestashopEndpointOutputSchemas = {
 		}),
 	}),
 	'productSuppliers.replace': z.looseObject({
-		product_suppliers: z.looseObject({
+		product_supplier: z.looseObject({
 			id: z.union([z.number(), z.string()]),
 			name: z
 				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
@@ -5716,7 +5716,7 @@ export const prestashopEndpointOutputSchemas = {
 		}),
 	}),
 	'productSuppliers.update': z.looseObject({
-		product_suppliers: z.looseObject({
+		product_supplier: z.looseObject({
 			id: z.union([z.number(), z.string()]),
 			name: z
 				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
@@ -6205,7 +6205,7 @@ export const prestashopEndpointOutputSchemas = {
 	'stockMovementReasons.remove': z.null(),
 	'stockMovements.list': z.union([
 		z.looseObject({
-			stock_movements: z.array(
+			stock_mvts: z.array(
 				z.looseObject({
 					id: z.union([z.number(), z.string()]),
 					name: z

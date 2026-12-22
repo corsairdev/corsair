@@ -1823,7 +1823,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/product_suppliers/{id}',
 		riskLevel: 'read',
-		description: 'Read a single product suppliers by ID.',
+		description: 'Read a single product supplier by ID.',
 		empty: false,
 	},
 	'productSuppliers.create': {
@@ -1831,35 +1831,35 @@ export const routes = {
 		path: '/api/product_suppliers',
 		riskLevel: 'write',
 		description:
-			'Create a product suppliers. Supply the writable fields from the shop schema.',
+			'Create a product supplier. Supply the writable fields from the shop schema.',
 		empty: false,
-		resource: 'product_suppliers',
+		resource: 'product_supplier',
 	},
 	'productSuppliers.replace': {
 		method: 'PUT',
 		path: '/api/product_suppliers/{id}',
 		riskLevel: 'write',
 		description:
-			'Replace a product suppliers. Supply the writable fields from the shop schema.',
+			'Replace a product supplier. Supply the writable fields from the shop schema.',
 		empty: false,
-		resource: 'product_suppliers',
+		resource: 'product_supplier',
 	},
 	'productSuppliers.update': {
 		method: 'PATCH',
 		path: '/api/product_suppliers/{id}',
 		riskLevel: 'write',
 		description:
-			'Update a product suppliers. Supply the writable fields from the shop schema.',
+			'Update a product supplier. Supply the writable fields from the shop schema.',
 		empty: false,
-		resource: 'product_suppliers',
+		resource: 'product_supplier',
 	},
 	'productSuppliers.remove': {
 		method: 'DELETE',
 		path: '/api/product_suppliers/{id}',
 		riskLevel: 'destructive',
-		description: 'Delete a product suppliers.',
+		description: 'Delete a product supplier.',
 		empty: false,
-		resource: 'product_suppliers',
+		resource: 'product_supplier',
 	},
 	'shopGroups.list': {
 		method: 'GET',
