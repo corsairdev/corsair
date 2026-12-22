@@ -62,7 +62,7 @@ pnpm add @corsair-dev/tumblr
 
 ## Auth
 
-Auth: API key, OAuth 2.0 (default API key). Set `authType` on the plugin factory to pick one.
+Public reads use a Tumblr Consumer Key by default. Use `tumblr({ authType: 'managed' })` to connect a user through Corsair Hub or `tumblr({ authType: 'oauth_2' })` for your own OAuth app.
 
 ## Webhooks
 
