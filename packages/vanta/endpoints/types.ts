@@ -914,7 +914,7 @@ export const vantaEndpointInputSchemas = {
 				.array(
 					z.strictObject({
 						label: z.string().min(1),
-						value: z.union([z.string().min(1), z.array(z.string().min(1))]),
+						value: z.union([z.string(), z.array(z.string())]),
 					}),
 				)
 				.optional(),
@@ -977,7 +977,7 @@ export const vantaEndpointInputSchemas = {
 				.array(
 					z.strictObject({
 						label: z.string().min(1),
-						value: z.union([z.string().min(1), z.array(z.string().min(1))]),
+						value: z.union([z.string(), z.array(z.string())]),
 					}),
 				)
 				.optional(),
@@ -1029,7 +1029,7 @@ export const vantaEndpointInputSchemas = {
 				.array(
 					z.strictObject({
 						label: z.string().min(1),
-						value: z.union([z.string().min(1), z.array(z.string().min(1))]),
+						value: z.union([z.string(), z.array(z.string())]),
 					}),
 				)
 				.optional(),
@@ -1061,7 +1061,7 @@ export const vantaEndpointInputSchemas = {
 				.array(
 					z.strictObject({
 						label: z.string().min(1),
-						value: z.union([z.string().min(1), z.array(z.string().min(1))]),
+						value: z.union([z.string(), z.array(z.string())]),
 					}),
 				)
 				.optional(),
@@ -1663,7 +1663,7 @@ export const vantaEndpointInputSchemas = {
 				.array(
 					z.strictObject({
 						label: z.string().min(1),
-						value: z.union([z.string().min(1), z.array(z.string().min(1))]),
+						value: z.union([z.string(), z.array(z.string())]),
 					}),
 				)
 				.optional(),
@@ -1697,7 +1697,7 @@ export const vantaEndpointInputSchemas = {
 				.array(
 					z.strictObject({
 						label: z.string().min(1),
-						value: z.union([z.string().min(1), z.array(z.string().min(1))]),
+						value: z.union([z.string(), z.array(z.string())]),
 					}),
 				)
 				.optional(),
@@ -2661,7 +2661,7 @@ export const vantaEndpointInputSchemas = {
 						.array(
 							z.strictObject({
 								label: z.string().min(1),
-								value: z.union([z.string().min(1), z.array(z.string().min(1))]),
+								value: z.union([z.string(), z.array(z.string())]),
 							}),
 						)
 						.optional(),
@@ -3131,7 +3131,7 @@ export const vantaEndpointInputSchemas = {
 				.array(
 					z.strictObject({
 						label: z.string().min(1),
-						value: z.union([z.string().min(1), z.array(z.string().min(1))]),
+						value: z.union([z.string(), z.array(z.string())]),
 					}),
 				)
 				.optional(),
@@ -3497,7 +3497,7 @@ export const vantaEndpointInputSchemas = {
 				.array(
 					z.strictObject({
 						label: z.string().min(1),
-						value: z.union([z.string().min(1), z.array(z.string().min(1))]),
+						value: z.union([z.string(), z.array(z.string())]),
 					}),
 				)
 				.optional(),
@@ -4205,6 +4205,7 @@ export const vantaEndpointOutputSchemas = {
 							z.boolean(),
 							z.record(z.string(), z.unknown()),
 							z.array(z.unknown()),
+							z.null(),
 						]),
 					)
 					.optional()
@@ -8000,6 +8001,7 @@ export const vantaEndpointOutputSchemas = {
 							z.boolean(),
 							z.record(z.string(), z.unknown()),
 							z.array(z.unknown()),
+							z.null(),
 						]),
 					)
 					.optional()
@@ -8179,6 +8181,7 @@ export const vantaEndpointOutputSchemas = {
 							z.boolean(),
 							z.record(z.string(), z.unknown()),
 							z.array(z.unknown()),
+							z.null(),
 						]),
 					)
 					.optional()

@@ -328,6 +328,32 @@ it('accepts JSON Schema array examples on questionnaire responses', async () => 
 	mock.mockResolvedValueOnce(Response.json(data));
 	expect(await call(c.id, c.args)).toEqual(data);
 });
+it('accepts nullable schema choices and preserves answer keys', async () => {
+	const c = cases.find(
+		(c) => c.id === 'customerTrust.getQuestionnaireResponse',
+	)!;
+	const data = {
+		...(c.response as object),
+		answerPartsSchema: { enum: [null, 'N/A'] },
+		answerPartsValues: { token: 'customer answer' },
+	};
+	mock.mockResolvedValueOnce(Response.json(data));
+	expect(await call(c.id, c.args)).toEqual(data);
+});
+it('accepts an empty risk custom field while requiring its label', () => {
+	const c = cases.find((c) => c.id === 'riskScenarios.update')!;
+	const withLabel = (label: string) =>
+		endpointSchemas['riskScenarios.update'].input.safeParse({
+			...c.args,
+			body: {
+				...(c.args.body as object),
+				customFields: [{ label, value: '' }],
+			},
+		}).success;
+	expect(withLabel('Notes')).toBe(true);
+	expect(withLabel('')).toBe(false);
+});
+
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'businessUnits.list')!;
 	const wire = {

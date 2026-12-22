@@ -112,7 +112,15 @@ const received: CorsairWebhook<
 export const webhooks = { events: { received } };
 export const webhookSchemas = {
 	'events.received': {
-		payload: eventSchema,
+		payload: z.looseObject({
+			questionnaire: z.looseObject({ id: opaque }).optional(),
+			vendor: z.looseObject({ id: opaque }).optional(),
+			trustCenter: z.looseObject({ slugId: opaque }).optional(),
+			informationRequest: z.looseObject({ id: opaque }).optional(),
+			audit: z.looseObject({ id: opaque }).optional(),
+			control: z.looseObject({ id: opaque }).optional(),
+			evidence: z.looseObject({ id: opaque }).optional(),
+		}),
 		response: eventSchema,
 		description: 'Signed Vanta delivery. Customer content is omitted.',
 	},
