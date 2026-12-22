@@ -96,10 +96,10 @@ export const endpoints = {
 	},
 	evaluator: {
 		create: operation('evaluator.create'),
-		list: operation('evaluator.list'),
+		get: operation('evaluator.get'),
 		update: operation('evaluator.update'),
 		delete: operation('evaluator.delete'),
-		queryEvaluators: operation('evaluator.queryEvaluators'),
+		search: operation('evaluator.search'),
 		getOnlineEvaluators: operation('evaluator.getOnlineEvaluators'),
 		createOnlineEvaluator: operation('evaluator.createOnlineEvaluator'),
 		deleteOnlineEvaluator: operation('evaluator.deleteOnlineEvaluator'),
@@ -111,7 +111,7 @@ export const endpoints = {
 		create: operation('webhooks.create'),
 		list: operation('webhooks.list'),
 		delete: operation('webhooks.delete'),
-		testWebhook: operation('webhooks.testWebhook'),
+		test: operation('webhooks.test'),
 	},
 	trace: {
 		logCustom: operation('trace.logCustom'),
@@ -155,8 +155,8 @@ export const endpoints = {
 	},
 	prompt: {
 		hasPrompts: operation('prompt.hasPrompts'),
-		getPrompts: operation('prompt.getPrompts'),
 		list: operation('prompt.list'),
+		get: operation('prompt.get'),
 		delete: operation('prompt.delete'),
 		create: operation('prompt.create'),
 		updateUserDefinedId: operation('prompt.updateUserDefinedId'),
@@ -195,7 +195,7 @@ export const endpoints = {
 	dashboard: { getScoresOverTime: operation('dashboard.getScoresOverTime') },
 	customer: {
 		getUsage: operation('customer.getUsage'),
-		getCustomers: operation('customer.getCustomers'),
+		list: operation('customer.list'),
 	},
 	credits: {
 		getBalance: operation('credits.getBalance'),

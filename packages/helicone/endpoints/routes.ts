@@ -209,7 +209,7 @@ export const routes = {
 		riskLevel: 'write',
 		empty: false,
 	},
-	'evaluator.list': {
+	'evaluator.get': {
 		method: 'GET',
 		path: '/v1/evaluator/{evaluatorId}',
 		description: 'Get Evaluator',
@@ -230,7 +230,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'evaluator.queryEvaluators': {
+	'evaluator.search': {
 		method: 'POST',
 		path: '/v1/evaluator/query',
 		description: 'Query Evaluators',
@@ -335,7 +335,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'webhooks.testWebhook': {
+	'webhooks.test': {
 		method: 'POST',
 		path: '/v1/webhooks/{webhookId}/test',
 		description: 'Test Webhook',
@@ -437,7 +437,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/property/restore',
 		description: 'Restore Property',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'property.searchProperties': {
@@ -608,14 +608,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'prompt.getPrompts': {
+	'prompt.list': {
 		method: 'POST',
 		path: '/v1/prompt/query',
 		description: 'Get Prompts',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'prompt.list': {
+	'prompt.get': {
 		method: 'POST',
 		path: '/v1/prompt/{promptId}/query',
 		description: 'Get Prompt',
@@ -818,7 +818,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'customer.getCustomers': {
+	'customer.list': {
 		method: 'POST',
 		path: '/v1/customer/query',
 		description: 'Get Customers',

@@ -18,8 +18,8 @@ pnpm add @corsair-dev/helicone
 | `credits.getTotalSpend` | `helicone.api.credits.getTotalSpend` | `read` | Get Total Spend |
 | `credits.listInvoices` | `helicone.api.credits.listInvoices` | `read` | List Invoices |
 | `credits.listTokenUsagePayments` | `helicone.api.credits.listTokenUsagePayments` | `read` | List Token Usage Payments |
-| `customer.getCustomers` | `helicone.api.customer.getCustomers` | `read` | Get Customers |
 | `customer.getUsage` | `helicone.api.customer.getUsage` | `read` | Get Customer Usage |
+| `customer.list` | `helicone.api.customer.list` | `read` | Get Customers |
 | `dashboard.getScoresOverTime` | `helicone.api.dashboard.getScoresOverTime` | `read` | Get Scores Over Time |
 | `datasets.add` | `helicone.api.datasets.add` | `write` | Add Helicone Dataset |
 | `datasets.countDatasetRows` | `helicone.api.datasets.countDatasetRows` | `read` | Count Helicone Dataset Rows |
@@ -36,10 +36,10 @@ pnpm add @corsair-dev/helicone
 | `evaluator.createOnlineEvaluator` | `helicone.api.evaluator.createOnlineEvaluator` | `destructive` | Create Online Evaluator |
 | `evaluator.delete` | `helicone.api.evaluator.delete` | `destructive` | Delete Evaluator |
 | `evaluator.deleteOnlineEvaluator` | `helicone.api.evaluator.deleteOnlineEvaluator` | `destructive` | Delete Online Evaluator |
+| `evaluator.get` | `helicone.api.evaluator.get` | `read` | Get Evaluator |
 | `evaluator.getOnlineEvaluators` | `helicone.api.evaluator.getOnlineEvaluators` | `read` | Get Online Evaluators |
 | `evaluator.getStats` | `helicone.api.evaluator.getStats` | `read` | Get Evaluator Stats |
-| `evaluator.list` | `helicone.api.evaluator.list` | `read` | Get Evaluator |
-| `evaluator.queryEvaluators` | `helicone.api.evaluator.queryEvaluators` | `read` | Query Evaluators |
+| `evaluator.search` | `helicone.api.evaluator.search` | `read` | Query Evaluators |
 | `evaluator.testLastMileEvaluator` | `helicone.api.evaluator.testLastMileEvaluator` | `destructive` | Test Last Mile Evaluator |
 | `evaluator.testLlmEvaluator` | `helicone.api.evaluator.testLlmEvaluator` | `destructive` | Test LLMEvaluator |
 | `evaluator.update` | `helicone.api.evaluator.update` | `write` | Update Evaluator |
@@ -72,13 +72,13 @@ pnpm add @corsair-dev/helicone
 | `prompt.deleteVersion` | `helicone.api.prompt.deleteVersion` | `destructive` | Delete Prompt Version |
 | `prompt.editPromptVersionLabel` | `helicone.api.prompt.editPromptVersionLabel` | `write` | Edit Prompt Version Label |
 | `prompt.editPromptVersionTemplate` | `helicone.api.prompt.editPromptVersionTemplate` | `write` | Edit Prompt Version Template |
+| `prompt.get` | `helicone.api.prompt.get` | `read` | Get Prompt |
 | `prompt.getInputs` | `helicone.api.prompt.getInputs` | `read` | Get Inputs |
-| `prompt.getPrompts` | `helicone.api.prompt.getPrompts` | `read` | Get Prompts |
 | `prompt.getTemplates` | `helicone.api.prompt.getTemplates` | `read` | Get Prompt Version Templates |
 | `prompt.getVersion` | `helicone.api.prompt.getVersion` | `read` | Get Prompt Version |
 | `prompt.getVersions` | `helicone.api.prompt.getVersions` | `read` | Get Prompt Versions |
 | `prompt.hasPrompts` | `helicone.api.prompt.hasPrompts` | `read` | Has Prompts |
-| `prompt.list` | `helicone.api.prompt.list` | `read` | Get Prompt |
+| `prompt.list` | `helicone.api.prompt.list` | `read` | Get Prompts |
 | `prompt.promotePromptVersionToProduction` | `helicone.api.prompt.promotePromptVersionToProduction` | `destructive` | Promote Prompt Version To Production |
 | `prompt.updateUserDefinedId` | `helicone.api.prompt.updateUserDefinedId` | `write` | Update Prompt User Defined Id |
 | `promptVersions.createPrompt` | `helicone.api.promptVersions.createPrompt` | `write` | Create Prompt2025 |
@@ -107,7 +107,7 @@ pnpm add @corsair-dev/helicone
 | `property.hideProperty` | `helicone.api.property.hideProperty` | `write` | Hide Property |
 | `property.list` | `helicone.api.property.list` | `read` | Get Properties |
 | `property.listHidden` | `helicone.api.property.listHidden` | `read` | Get Hidden Properties |
-| `property.restoreProperty` | `helicone.api.property.restoreProperty` | `destructive` | Restore Property |
+| `property.restoreProperty` | `helicone.api.property.restoreProperty` | `write` | Restore Property |
 | `property.searchProperties` | `helicone.api.property.searchProperties` | `read` | Search Properties |
 | `requests.count` | `helicone.api.requests.count` | `read` | Get Request Count |
 | `requests.get` | `helicone.api.requests.get` | `read` | Get Request By Id |
@@ -135,7 +135,7 @@ pnpm add @corsair-dev/helicone
 | `webhooks.create` | `helicone.api.webhooks.create` | `destructive` | New Webhook |
 | `webhooks.delete` | `helicone.api.webhooks.delete` | `destructive` | Delete Webhook |
 | `webhooks.list` | `helicone.api.webhooks.list` | `read` | Get Webhooks |
-| `webhooks.testWebhook` | `helicone.api.webhooks.testWebhook` | `destructive` | Test Webhook |
+| `webhooks.test` | `helicone.api.webhooks.test` | `destructive` | Test Webhook |
 
 ## Auth
 

@@ -369,7 +369,7 @@ export const heliconeEndpointInputSchemas = {
 			last_mile_config: z.unknown().optional(),
 		}),
 	}),
-	'evaluator.list': z.strictObject({ evaluatorId: pathId }),
+	'evaluator.get': z.strictObject({ evaluatorId: pathId }),
 	'evaluator.update': z.strictObject({
 		evaluatorId: pathId,
 		body: z.strictObject({
@@ -381,7 +381,7 @@ export const heliconeEndpointInputSchemas = {
 		}),
 	}),
 	'evaluator.delete': z.strictObject({ evaluatorId: pathId }),
-	'evaluator.queryEvaluators': z.strictObject({
+	'evaluator.search': z.strictObject({
 		body: z.record(z.string(), z.unknown()),
 	}),
 	'evaluator.getOnlineEvaluators': z.strictObject({ evaluatorId: pathId }),
@@ -566,7 +566,7 @@ export const heliconeEndpointInputSchemas = {
 	}),
 	'webhooks.list': z.strictObject({}),
 	'webhooks.delete': z.strictObject({ webhookId: pathId }),
-	'webhooks.testWebhook': z.strictObject({ webhookId: pathId }),
+	'webhooks.test': z.strictObject({ webhookId: pathId }),
 	'users.list': z.strictObject({
 		body: z.strictObject({
 			userIds: z.array(z.string().min(1)).optional(),
@@ -1071,10 +1071,8 @@ export const heliconeEndpointInputSchemas = {
 		body: z.strictObject({ promptId: z.string().min(1) }),
 	}),
 	'prompt.hasPrompts': z.strictObject({}),
-	'prompt.getPrompts': z.strictObject({
-		body: z.strictObject({ filter: filter }),
-	}),
-	'prompt.list': z.strictObject({
+	'prompt.list': z.strictObject({ body: z.strictObject({ filter: filter }) }),
+	'prompt.get': z.strictObject({
 		promptId: pathId,
 		body: z.strictObject({
 			timeFilter: z.strictObject({
@@ -1275,9 +1273,7 @@ export const heliconeEndpointInputSchemas = {
 		customerId: pathId,
 		body: z.record(z.string(), z.unknown()),
 	}),
-	'customer.getCustomers': z.strictObject({
-		body: z.record(z.string(), z.unknown()),
-	}),
+	'customer.list': z.strictObject({ body: z.record(z.string(), z.unknown()) }),
 	'credits.getBalance': z.strictObject({}),
 	'credits.listTokenUsagePayments': z.strictObject({
 		page: z.number().optional(),
@@ -1512,7 +1508,7 @@ export const heliconeEndpointOutputSchemas = {
 		}),
 		error: z.null(),
 	}),
-	'evaluator.list': z.looseObject({
+	'evaluator.get': z.looseObject({
 		data: z.looseObject({
 			id: z.string(),
 			created_at: z.string(),
@@ -1541,7 +1537,7 @@ export const heliconeEndpointOutputSchemas = {
 		error: z.null(),
 	}),
 	'evaluator.delete': z.looseObject({ data: z.null(), error: z.null() }),
-	'evaluator.queryEvaluators': z.looseObject({
+	'evaluator.search': z.looseObject({
 		data: z.array(
 			z.looseObject({
 				id: z.string(),
@@ -1803,7 +1799,7 @@ export const heliconeEndpointOutputSchemas = {
 		error: z.null(),
 	}),
 	'webhooks.delete': z.looseObject({ data: z.null(), error: z.null() }),
-	'webhooks.testWebhook': z.looseObject({
+	'webhooks.test': z.looseObject({
 		data: z.looseObject({ message: z.string(), success: z.boolean() }),
 		error: z.null(),
 	}),
@@ -2173,7 +2169,7 @@ export const heliconeEndpointOutputSchemas = {
 		data: z.looseObject({ hasPrompts: z.boolean() }),
 		error: z.null(),
 	}),
-	'prompt.getPrompts': z.looseObject({
+	'prompt.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
 				id: z.string(),
@@ -2187,7 +2183,7 @@ export const heliconeEndpointOutputSchemas = {
 		),
 		error: z.null(),
 	}),
-	'prompt.list': z.looseObject({
+	'prompt.get': z.looseObject({
 		data: z.looseObject({
 			id: z.string(),
 			user_defined_id: z.string(),
@@ -2453,9 +2449,7 @@ export const heliconeEndpointOutputSchemas = {
 		prompt_tokens: numeric,
 		completion_tokens: numeric,
 	}),
-	'customer.getCustomers': z.array(
-		z.looseObject({ id: z.string(), name: z.string() }),
-	),
+	'customer.list': z.array(z.looseObject({ id: z.string(), name: z.string() })),
 	'credits.getBalance': z.looseObject({
 		data: z.looseObject({ totalCreditsPurchased: numeric, balance: numeric }),
 		error: z.null(),

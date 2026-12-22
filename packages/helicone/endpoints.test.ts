@@ -290,7 +290,7 @@ it('parses the dashboard query example', () => {
 	).toBe(true);
 });
 it('drops nested access credentials without changing numeric values', async () => {
-	const c = cases.find((c) => c.id === 'evaluator.list')!;
+	const c = cases.find((c) => c.id === 'evaluator.get')!;
 	const wire = {
 		...(c.response as object),
 		more: { count: 123, provider_key: key },
