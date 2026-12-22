@@ -1,0 +1,239 @@
+displayName: Leonardo.Ai
+domain: leonardo.ai
+description: Generate Leonardo.Ai images and video, request signed uploads for datasets and media, run blueprints and retrieve
+  results.
+category: ai
+readmeAuthLine: API key from Leonardo.Ai → API Access.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key from Leonardo.Ai → API Access
+  check:
+    op: models.listAvailable
+    args: {}
+overviewNote: 'Create an API key under API Access in Leonardo.Ai. API credits are separate from your web subscription. List
+  models before choosing parameters. Save the generation ID and poll generations.get. Generation, enhancement, training and
+  deletion require approval. Check job status before retrying a timeout. To upload, request a presigned POST with the file
+  extension, submit the returned form fields and the file directly to the upload URL, then fetch the media by its ID. Never
+  send the Leonardo API key to storage. The generation and media detail operations return the download URLs. Inline image
+  operations accept a data URL. Supply file alongside body for an automatic S3 upload to an init image, dataset or media slot.
+  Pass downloadIndex to generations.get to retrieve an image from the Leonardo CDN. Both paths use separate requests without
+  the API key. Use account.get for the user ID and remaining credits, and pricing.calculate to estimate the charge. Supply
+  a file URL or {base64, filename, contentType} for uploads and inline image edits. The blueprint list returns the default
+  first page only.
+
+
+  See the [Leonardo.Ai API reference](https://docs.leonardo.ai/docs/getting-started).'
+examples:
+  read:
+    path: models.listAvailable
+    title: Fetch all production API available models with their parameter specifications.
+    args: {}
+apiExamples:
+  models.listAvailable:
+    args: {}
+  generations.submit:
+    args:
+      body:
+        model: flux-dev
+        parameters:
+          prompt: Blue sky over a city
+  generations.sync:
+    args:
+      body:
+        model: remove-bg
+        parameters:
+          guidances:
+            image_reference:
+            - image:
+                type: UPLOADED
+                id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+  blueprints.get:
+    args:
+      id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+  blueprints.listVersions:
+    args:
+      id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+  blueprintExecutions.run:
+    args:
+      body:
+        blueprintVersionId: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+        input:
+          nodeInputs:
+          - nodeId: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+            settingName: text
+            value: example
+          public: true
+  blueprintExecutions.get:
+    args:
+      id: example
+  blueprintExecutions.listGenerations:
+    args:
+      id: example
+      first: 1
+  datasets.create:
+    args:
+      body:
+        name: example
+  datasets.get:
+    args:
+      id: example
+  datasets.delete:
+    args:
+      id: example
+  elements.get:
+    args:
+      id: 1
+  elements.delete:
+    args:
+      id: 1
+  elements.getCustomElementsByUserId:
+    args:
+      userId: example
+  elements.create:
+    args:
+      body:
+        name: example
+        datasetId: example
+        lora_focus: example
+        train_text_encoder: true
+        sd_version: SDXL_0_9
+        num_train_epochs: 1
+        learning_rate: 1
+  elements.list:
+    args: {}
+  generations.create:
+    args:
+      body:
+        prompt: example
+  generations.get:
+    args:
+      id: example
+  generations.delete:
+    args:
+      id: example
+  generations.getByUserId:
+    args:
+      offset: 1
+      limit: 1
+      userId: example
+  initImage.get:
+    args:
+      id: example
+  initImage.delete:
+    args:
+      id: example
+  media.get:
+    args:
+      id: example
+  media.delete:
+    args:
+      id: example
+  generationsImageToVideo.create:
+    args:
+      body:
+        prompt: example
+        imageId: example
+        imageType: GENERATED
+  generationsTextToVideo.create:
+    args:
+      body:
+        prompt: example
+  models.create:
+    args:
+      body:
+        name: example
+        datasetId: example
+        instance_prompt: example
+  models.get:
+    args:
+      id: example
+  models.delete:
+    args:
+      id: example
+  models.getCustomModelsByUserId:
+    args:
+      userId: example
+  models.listPlatform:
+    args: {}
+  prompt.randomize:
+    args: {}
+  prompt.improve:
+    args:
+      body:
+        prompt: example
+  variations.upscale:
+    args:
+      body:
+        id: example
+  variations.removeBackground:
+    args:
+      body:
+        id: example
+  variations.get:
+    args:
+      id: example
+  motionVariations.get:
+    args:
+      id: example
+  uploads.prepareDatasetImage:
+    args:
+      datasetId: example
+      body:
+        extension: example
+  uploads.addGeneratedImageToDataset:
+    args:
+      datasetId: example
+      body:
+        generatedImageId: example
+  uploads.prepareInitImage:
+    args:
+      body:
+        extension: example
+  uploads.prepareCanvasInitImage:
+    args:
+      body:
+        initExtension: example
+        maskExtension: example
+  uploads.prepareMedia:
+    args:
+      body:
+        extension: mp4
+  variations.refine:
+    args:
+      body:
+        imageDataUrl: data:image/png;base64,dGVzdA==
+        prompt: example
+  variations.upscaleAlchemy:
+    args:
+      body:
+        imageDataUrl: data:image/png;base64,dGVzdA==
+        prompt: example
+  variations.generateLcm:
+    args:
+      body:
+        imageDataUrl: data:image/png;base64,dGVzdA==
+        prompt: example
+  variations.unzoom:
+    args:
+      body:
+        id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+  variations.upscaleUniversal:
+    args:
+      body:
+        generatedImageId: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+  account.get:
+    args: {}
+  pricing.calculate:
+    args:
+      body:
+        service: IMAGE_GENERATION
+        serviceParams:
+          IMAGE_GENERATION:
+            imageWidth: 512
+            imageHeight: 512
+            numImages: 1
+  blueprints.list:
+    args: {}
