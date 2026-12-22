@@ -1867,7 +1867,7 @@ export const hetznerEndpointInputSchemas = {
 			start_after_create: z.boolean().optional(),
 			image: z.string(),
 			placement_group: z.number().int().optional(),
-			ssh_keys: z.array(z.string()).optional(),
+			ssh_keys: z.array(z.union([z.string(), z.number().int()])).optional(),
 			volumes: z.array(z.number().int()).optional(),
 			networks: z.array(z.number().int()).optional(),
 			firewalls: z
@@ -2834,11 +2834,13 @@ export const hetznerEndpointInputSchemas = {
 	}),
 };
 export const hetznerEndpointOutputSchemas = {
-	'actions.list': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-	}),
+	'actions.list': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+		})
+		.partial(),
 	'actions.get': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2851,25 +2853,33 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'certificates.list': z.looseObject({
-		certificates: z.array(
-			z.looseObject({
-				id: z.json().nullish(),
-				name: z.json().nullish(),
-				labels: z.json().nullish(),
-				type: z.json().nullish(),
-				created: z.json().nullish(),
-				status: z.json().nullish(),
-			}),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
-	'certificates.listActions': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'certificates.list': z
+		.looseObject({
+			certificates: z.array(
+				z.looseObject({
+					id: z.json().nullish(),
+					name: z.json().nullish(),
+					labels: z.json().nullish(),
+					type: z.json().nullish(),
+					created: z.json().nullish(),
+					status: z.json().nullish(),
+				}),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
+	'certificates.listActions': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'certificates.getAction': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2915,12 +2925,16 @@ export const hetznerEndpointOutputSchemas = {
 		}),
 	}),
 	'certificates.delete': z.null(),
-	'certificates.listActionsForCertificate': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'certificates.listActionsForCertificate': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'certificates.retry': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2933,17 +2947,21 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'firewalls.list': z.looseObject({
-		firewalls: z.array(
-			z.looseObject({
-				id: z.json().nullish(),
-				name: z.json().nullish(),
-				labels: z.json().nullish(),
-				created: z.json().nullish(),
-			}),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'firewalls.list': z
+		.looseObject({
+			firewalls: z.array(
+				z.looseObject({
+					id: z.json().nullish(),
+					name: z.json().nullish(),
+					labels: z.json().nullish(),
+					created: z.json().nullish(),
+				}),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'firewalls.create': z.looseObject({
 		firewall: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2959,12 +2977,16 @@ export const hetznerEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'firewalls.listActions': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'firewalls.listActions': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'firewalls.getAction': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2998,12 +3020,16 @@ export const hetznerEndpointOutputSchemas = {
 		}),
 	}),
 	'firewalls.delete': z.null(),
-	'firewalls.listActionsForFirewall': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'firewalls.listActionsForFirewall': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'firewalls.applyToResources': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
@@ -3019,19 +3045,23 @@ export const hetznerEndpointOutputSchemas = {
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 	}),
-	'floatingIps.list': z.looseObject({
-		floating_ips: z.array(
-			z.looseObject({
-				id: z.json().nullish(),
-				name: z.json().nullish(),
-				ip: z.json().nullish(),
-				type: z.json().nullish(),
-				labels: z.json().nullish(),
-				created: z.json().nullish(),
-			}),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'floatingIps.list': z
+		.looseObject({
+			floating_ips: z.array(
+				z.looseObject({
+					id: z.json().nullish(),
+					name: z.json().nullish(),
+					ip: z.json().nullish(),
+					type: z.json().nullish(),
+					labels: z.json().nullish(),
+					created: z.json().nullish(),
+				}),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'floatingIps.create': z.looseObject({
 		floating_ip: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3062,12 +3092,16 @@ export const hetznerEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'floatingIps.listActions': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'floatingIps.listActions': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'floatingIps.getAction': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3117,12 +3151,16 @@ export const hetznerEndpointOutputSchemas = {
 		}),
 	}),
 	'floatingIps.delete': z.null(),
-	'floatingIps.listActionsForIp': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'floatingIps.listActionsForIp': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'floatingIps.assign': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3171,25 +3209,33 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'images.list': z.looseObject({
-		images: z.array(
-			z.looseObject({
-				id: z.json().nullish(),
-				type: z.json().nullish(),
-				status: z.json().nullish(),
-				name: z.json().nullish(),
-				created: z.json().nullish(),
-				labels: z.json().nullish(),
-			}),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
-	'images.listActions': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'images.list': z
+		.looseObject({
+			images: z.array(
+				z.looseObject({
+					id: z.json().nullish(),
+					type: z.json().nullish(),
+					status: z.json().nullish(),
+					name: z.json().nullish(),
+					created: z.json().nullish(),
+					labels: z.json().nullish(),
+				}),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
+	'images.listActions': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'images.getAction': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3251,12 +3297,16 @@ export const hetznerEndpointOutputSchemas = {
 		}),
 	}),
 	'images.delete': z.null(),
-	'images.listActionsForImage': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'images.listActionsForImage': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'images.changeProtection': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3269,16 +3319,20 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'isos.list': z.looseObject({
-		isos: z.array(
-			z.looseObject({
-				id: z.json().nullish(),
-				name: z.json().nullish(),
-				type: z.json().nullish(),
-			}),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'isos.list': z
+		.looseObject({
+			isos: z.array(
+				z.looseObject({
+					id: z.json().nullish(),
+					name: z.json().nullish(),
+					type: z.json().nullish(),
+				}),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'isos.get': z.looseObject({
 		iso: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3289,12 +3343,16 @@ export const hetznerEndpointOutputSchemas = {
 			architecture: z.string().nullish(),
 		}),
 	}),
-	'loadBalancerTypes.list': z.looseObject({
-		load_balancer_types: z.array(
-			z.looseObject({ id: z.json().nullish(), name: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'loadBalancerTypes.list': z
+		.looseObject({
+			load_balancer_types: z.array(
+				z.looseObject({ id: z.json().nullish(), name: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'loadBalancerTypes.get': z.looseObject({
 		load_balancer_type: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3308,17 +3366,21 @@ export const hetznerEndpointOutputSchemas = {
 			prices: z.array(z.json()).nullish(),
 		}),
 	}),
-	'loadBalancers.list': z.looseObject({
-		load_balancers: z.array(
-			z.looseObject({
-				id: z.json().nullish(),
-				name: z.json().nullish(),
-				labels: z.json().nullish(),
-				created: z.json().nullish(),
-			}),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'loadBalancers.list': z
+		.looseObject({
+			load_balancers: z.array(
+				z.looseObject({
+					id: z.json().nullish(),
+					name: z.json().nullish(),
+					labels: z.json().nullish(),
+					created: z.json().nullish(),
+				}),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'loadBalancers.create': z.looseObject({
 		load_balancer: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3354,12 +3416,16 @@ export const hetznerEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'loadBalancers.listActions': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'loadBalancers.listActions': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'loadBalancers.getAction': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3430,12 +3496,16 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'loadBalancers.listActionsForBalancer': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'loadBalancers.listActionsForBalancer': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'loadBalancers.addService': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3600,12 +3670,16 @@ export const hetznerEndpointOutputSchemas = {
 			time_series: z.record(z.string(), z.json()).nullish(),
 		}),
 	}),
-	'locations.list': z.looseObject({
-		locations: z.array(
-			z.looseObject({ id: z.json().nullish(), name: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'locations.list': z
+		.looseObject({
+			locations: z.array(
+				z.looseObject({ id: z.json().nullish(), name: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'locations.get': z.looseObject({
 		location: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3618,17 +3692,21 @@ export const hetznerEndpointOutputSchemas = {
 			network_zone: z.string().nullish(),
 		}),
 	}),
-	'networks.list': z.looseObject({
-		networks: z.array(
-			z.looseObject({
-				id: z.json().nullish(),
-				name: z.json().nullish(),
-				labels: z.json().nullish(),
-				created: z.json().nullish(),
-			}),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'networks.list': z
+		.looseObject({
+			networks: z.array(
+				z.looseObject({
+					id: z.json().nullish(),
+					name: z.json().nullish(),
+					labels: z.json().nullish(),
+					created: z.json().nullish(),
+				}),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'networks.create': z.looseObject({
 		network: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3644,12 +3722,16 @@ export const hetznerEndpointOutputSchemas = {
 			expose_routes_to_vswitch: z.boolean().nullish(),
 		}),
 	}),
-	'networks.listActions': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'networks.listActions': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'networks.getAction': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3693,12 +3775,16 @@ export const hetznerEndpointOutputSchemas = {
 		}),
 	}),
 	'networks.delete': z.null(),
-	'networks.listActionsForNetwork': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'networks.listActionsForNetwork': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'networks.addRoute': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3771,29 +3857,37 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'networks.listMembers': z.looseObject({
-		members: z.array(
-			z.looseObject({
-				type: z.json().nullish(),
-				id: z.json().nullish(),
-				ip: z.json().nullish(),
-				status: z.json().nullish(),
-			}),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
-	'placementGroups.list': z.looseObject({
-		placement_groups: z.array(
-			z.looseObject({
-				id: z.json().nullish(),
-				name: z.json().nullish(),
-				labels: z.json().nullish(),
-				type: z.json().nullish(),
-				created: z.json().nullish(),
-			}),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'networks.listMembers': z
+		.looseObject({
+			members: z.array(
+				z.looseObject({
+					type: z.json().nullish(),
+					id: z.json().nullish(),
+					ip: z.json().nullish(),
+					status: z.json().nullish(),
+				}),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
+	'placementGroups.list': z
+		.looseObject({
+			placement_groups: z.array(
+				z.looseObject({
+					id: z.json().nullish(),
+					name: z.json().nullish(),
+					labels: z.json().nullish(),
+					type: z.json().nullish(),
+					created: z.json().nullish(),
+				}),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'placementGroups.create': z.looseObject({
 		placement_group: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3851,19 +3945,23 @@ export const hetznerEndpointOutputSchemas = {
 			floating_ip: z.looseObject({}).nullish(),
 		}),
 	}),
-	'primaryIps.list': z.looseObject({
-		primary_ips: z.array(
-			z.looseObject({
-				id: z.json().nullish(),
-				name: z.json().nullish(),
-				labels: z.json().nullish(),
-				created: z.json().nullish(),
-				ip: z.json().nullish(),
-				type: z.json().nullish(),
-			}),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'primaryIps.list': z
+		.looseObject({
+			primary_ips: z.array(
+				z.looseObject({
+					id: z.json().nullish(),
+					name: z.json().nullish(),
+					labels: z.json().nullish(),
+					created: z.json().nullish(),
+					ip: z.json().nullish(),
+					type: z.json().nullish(),
+				}),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'primaryIps.create': z.looseObject({
 		primary_ip: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3895,12 +3993,16 @@ export const hetznerEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'primaryIps.listActions': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'primaryIps.listActions': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'primaryIps.getAction': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3913,12 +4015,16 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'primaryIps.listActionsForIp': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'primaryIps.listActionsForIp': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'primaryIps.get': z.looseObject({
 		primary_ip: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4006,12 +4112,16 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'serverTypes.list': z.looseObject({
-		server_types: z.array(
-			z.looseObject({ id: z.json().nullish(), name: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'serverTypes.list': z
+		.looseObject({
+			server_types: z.array(
+				z.looseObject({ id: z.json().nullish(), name: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'serverTypes.get': z.looseObject({
 		server_type: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4029,18 +4139,22 @@ export const hetznerEndpointOutputSchemas = {
 			locations: z.array(z.json()).nullish(),
 		}),
 	}),
-	'servers.list': z.looseObject({
-		servers: z.array(
-			z.looseObject({
-				id: z.json().nullish(),
-				name: z.json().nullish(),
-				status: z.json().nullish(),
-				created: z.json().nullish(),
-				labels: z.json().nullish(),
-			}),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'servers.list': z
+		.looseObject({
+			servers: z.array(
+				z.looseObject({
+					id: z.json().nullish(),
+					name: z.json().nullish(),
+					status: z.json().nullish(),
+					created: z.json().nullish(),
+					labels: z.json().nullish(),
+				}),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'servers.create': z.looseObject({
 		server: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4111,12 +4225,16 @@ export const hetznerEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'servers.listActions': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'servers.listActions': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'servers.getAction': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4247,12 +4365,16 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.listActionsForServer': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'servers.listActionsForServer': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'servers.addToPlacementGroup': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4525,17 +4647,21 @@ export const hetznerEndpointOutputSchemas = {
 			time_series: z.record(z.string(), z.json()).nullish(),
 		}),
 	}),
-	'sshKeys.list': z.looseObject({
-		ssh_keys: z.array(
-			z.looseObject({
-				id: z.json().nullish(),
-				name: z.json().nullish(),
-				labels: z.json().nullish(),
-				created: z.json().nullish(),
-			}),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'sshKeys.list': z
+		.looseObject({
+			ssh_keys: z.array(
+				z.looseObject({
+					id: z.json().nullish(),
+					name: z.json().nullish(),
+					labels: z.json().nullish(),
+					created: z.json().nullish(),
+				}),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'sshKeys.create': z.looseObject({
 		ssh_key: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4567,18 +4693,22 @@ export const hetznerEndpointOutputSchemas = {
 		}),
 	}),
 	'sshKeys.delete': z.null(),
-	'volumes.list': z.looseObject({
-		volumes: z.array(
-			z.looseObject({
-				id: z.json().nullish(),
-				created: z.json().nullish(),
-				name: z.json().nullish(),
-				labels: z.json().nullish(),
-				status: z.json().nullish(),
-			}),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'volumes.list': z
+		.looseObject({
+			volumes: z.array(
+				z.looseObject({
+					id: z.json().nullish(),
+					created: z.json().nullish(),
+					name: z.json().nullish(),
+					labels: z.json().nullish(),
+					status: z.json().nullish(),
+				}),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'volumes.create': z.looseObject({
 		volume: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4616,12 +4746,16 @@ export const hetznerEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'volumes.listActions': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'volumes.listActions': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'volumes.getAction': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4675,12 +4809,16 @@ export const hetznerEndpointOutputSchemas = {
 		}),
 	}),
 	'volumes.delete': z.null(),
-	'volumes.listActionsForVolume': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'volumes.listActionsForVolume': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'volumes.attach': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4729,10 +4867,14 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'zones.list': z.looseObject({
-		zones: z.array(z.union([z.json(), z.json()])),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'zones.list': z
+		.looseObject({
+			zones: z.array(z.union([z.json(), z.json()])),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'zones.create': z.looseObject({
 		zone: z.union([
 			z.looseObject({
@@ -4812,12 +4954,16 @@ export const hetznerEndpointOutputSchemas = {
 		}),
 	}),
 	'zones.getZoneFile': z.looseObject({ zonefile: z.string() }),
-	'zones.listActions': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'zones.listActions': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'zones.getAction': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4830,12 +4976,16 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'zones.listActionsForZone': z.looseObject({
-		actions: z.array(
-			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'zones.listActionsForZone': z
+		.looseObject({
+			actions: z.array(
+				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'zones.changePrimaryNameservers': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4884,17 +5034,21 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'zones.listRrsets': z.looseObject({
-		rrsets: z.array(
-			z.looseObject({
-				id: z.json().nullish(),
-				name: z.json().nullish(),
-				type: z.json().nullish(),
-				labels: z.json().nullish(),
-			}),
-		),
-		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
-	}),
+	'zones.listRrsets': z
+		.looseObject({
+			rrsets: z.array(
+				z.looseObject({
+					id: z.json().nullish(),
+					name: z.json().nullish(),
+					type: z.json().nullish(),
+					labels: z.json().nullish(),
+				}),
+			),
+			meta: z
+				.looseObject({ pagination: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.partial(),
 	'zones.createRrset': z.looseObject({
 		rrset: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),

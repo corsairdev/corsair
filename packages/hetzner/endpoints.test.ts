@@ -266,26 +266,6 @@ it.each(cases.filter((item) => item.response === null))(
 	},
 );
 
-it('keeps ordinary messages and removes signed URLs and one-time codes', async () => {
-	const c = cases.find(
-		(x) =>
-			x.risk === 'read' &&
-			x.response &&
-			typeof x.response === 'object' &&
-			!Array.isArray(x.response),
-	)!;
-	const data = {
-		...(c.response as object),
-		extraNote: 'normal notice',
-		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
-		notice: 'Your transfer code is ' + key,
-	};
-	mock.mockResolvedValueOnce(reply(data, c.status));
-	const result = JSON.stringify(await call(c.id, c.args));
-	expect(result).toContain('normal notice');
-	expect(result).not.toContain(key);
-});
-
 it('isolates networks.createWithRoutes inputs from ordinary edits', () => {
 	const args = cases.find(
 		(item) => item.id === 'networks.createWithRoutes',
@@ -310,3 +290,126 @@ it.each(providerSamples)(
 		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
 	},
 );
+
+it('passes through the machine code without echoing the error message', async () => {
+	const change = cases.find(
+		(x) =>
+			x.risk === 'destructive' && x.args.body && !/upload|deploy/i.test(x.id),
+	)!;
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ error: { code: 'NOT_ALLOWED', message: key } },
+			{ status: 400 },
+		),
+	);
+	const failure = await call(change.id, change.args).catch(
+		(error: unknown) => error,
+	);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(String(failure)).toContain('NOT_ALLOWED');
+	expect(String(failure)).not.toContain(key);
+	expect(String(failure)).not.toContain('before retrying');
+});
+
+it.each([
+	'actions.list',
+	'certificates.list',
+	'certificates.listActions',
+	'certificates.listActionsForCertificate',
+	'firewalls.list',
+	'firewalls.listActions',
+	'firewalls.listActionsForFirewall',
+	'floatingIps.list',
+	'floatingIps.listActions',
+	'floatingIps.listActionsForIp',
+	'images.list',
+	'images.listActions',
+	'images.listActionsForImage',
+	'isos.list',
+	'loadBalancerTypes.list',
+	'loadBalancers.list',
+	'loadBalancers.listActions',
+	'loadBalancers.listActionsForBalancer',
+	'locations.list',
+	'networks.list',
+	'networks.listActions',
+	'networks.listActionsForNetwork',
+	'networks.listMembers',
+	'placementGroups.list',
+	'primaryIps.list',
+	'primaryIps.listActions',
+	'primaryIps.listActionsForIp',
+	'serverTypes.list',
+	'servers.list',
+	'servers.listActions',
+	'servers.listActionsForServer',
+	'sshKeys.list',
+	'volumes.list',
+	'volumes.listActions',
+	'volumes.listActionsForVolume',
+	'zones.list',
+	'zones.listActions',
+	'zones.listActionsForZone',
+	'zones.listRrsets',
+] as const)('accepts an empty account envelope for %s', async (id) => {
+	const c = cases.find((x) => x.id === id)!;
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(id, c.args)).resolves.toEqual({});
+});
+
+it('round-trips customer text that contains a reset link and a verification code', async () => {
+	const content =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const source = cases.find((x) => x.id === 'floatingIps.get')!;
+	const save = cases.find((x) => x.id === 'floatingIps.update')!;
+	mock
+		.mockResolvedValueOnce(
+			reply(
+				{
+					...(source.response as object),
+					floating_ip: { id: 1, name: 'site', description: content },
+				},
+				source.status,
+			),
+		)
+		.mockResolvedValueOnce(reply(save.response, save.status));
+	const result = (await call(source.id, source.args)) as {
+		floating_ip: { description: string };
+	};
+	const value = result.floating_ip!.description!;
+	expect(value).toBe(content);
+	await call(save.id, { ...save.args, body: { description: value } });
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).description).toBe(
+		content,
+	);
+});
+
+it('uses the provisioned server id to look up its public address', async () => {
+	const create = cases.find((x) => x.id === 'servers.create')!;
+	mock.mockResolvedValueOnce(Response.json(create.response));
+	const created = (await call(create.id, create.args)) as {
+		server: { id: number };
+	};
+	mock.mockResolvedValueOnce(
+		Response.json({
+			server: {
+				id: created.server.id,
+				status: 'running',
+				public_net: { ipv4: { ip: '192.0.2.15' } },
+			},
+		}),
+	);
+	const server = await api.servers.get({ id: String(created.server.id) });
+	expect(server).toMatchObject({
+		server: { public_net: { ipv4: { ip: '192.0.2.15' } } },
+	});
+	expect(String(mock.mock.calls[1]![0])).toBe(
+		'https://api.hetzner.cloud/v1/servers/' + created.server.id,
+	);
+});
+it('names a missing server type before making the request', async () => {
+	await expect(
+		call('servers.create', { body: { name: 'test', image: 'ubuntu-24.04' } }),
+	).rejects.toThrow('body.server_type');
+	expect(mock).not.toHaveBeenCalled();
+});
