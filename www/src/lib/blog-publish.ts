@@ -2,8 +2,11 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import type { PortableTextBlock } from '@portabletext/types';
 import { z } from 'zod';
 
+import type { blogPost } from '@/db/blog-schema';
 import type { ImageBlock } from '@/lib/blog-blocks';
 import { blocksFromMarkdown } from '@/lib/blog-from-markdown';
+import type { PortableBlock } from '@/lib/llms-full';
+import { portableTextToMarkdown } from '@/lib/llms-full';
 
 /** True when the request carries BLOG_PUBLISH_TOKEN. False when none is set. */
 export function mayPublish(
@@ -72,4 +75,26 @@ export function parsePostInput(input: unknown) {
 	}
 	// Readers of a body type every block as text, and check for the other two.
 	return { ...post, body: body as PortableTextBlock[] };
+}
+
+/** A stored post in the form it is published from, empty fields left out. */
+export function toPostInput(
+	post: typeof blogPost.$inferSelect,
+): z.input<typeof postInput> {
+	const { body, updatedAt: _, publishedAt, ...fields } = post;
+	const filled = Object.entries({
+		...fields,
+		publishedAt: publishedAt?.toISOString(),
+	}).filter(
+		([, value]) => value != null && !(Array.isArray(value) && !value.length),
+	);
+	return {
+		...(Object.fromEntries(filled) as Omit<
+			z.input<typeof postInput>,
+			'markdown'
+		>),
+		markdown: portableTextToMarkdown(body as PortableBlock[], {
+			forEditing: true,
+		}),
+	};
 }

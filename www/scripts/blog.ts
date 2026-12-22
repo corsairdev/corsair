@@ -1,0 +1,117 @@
+// Writes the blog from Markdown files:
+//
+//   pnpm blog:publish path/to/post.md   puts the post live, or replaces it
+//   pnpm blog:pull <slug>               saves a post as <slug>.md, to edit
+//
+// Both need BLOG_PUBLISH_TOKEN. The file starts with the post's fields (slug,
+// title, description, ...; the list is `postInput` in src/lib/blog-publish.ts).
+// Images are paths next to the file; publishing uploads them first.
+
+import fs from 'node:fs';
+import path from 'node:path';
+
+import matter from 'gray-matter';
+import { marked } from 'marked';
+
+const SITE = process.env.BLOG_SITE_URL ?? 'https://corsair.dev';
+const secret = process.env.BLOG_PUBLISH_TOKEN;
+const [command, target] = process.argv.slice(2);
+
+const TYPES: Record<string, string> = {
+	'.png': 'image/png',
+	'.jpg': 'image/jpeg',
+	'.jpeg': 'image/jpeg',
+	'.webp': 'image/webp',
+	'.gif': 'image/gif',
+};
+
+async function call(
+	route: string,
+	send?: { type: string; body: string | Uint8Array<ArrayBuffer> },
+) {
+	const response = await fetch(new URL(route, SITE), {
+		method: send ? 'POST' : 'GET',
+		headers: {
+			Authorization: `Bearer ${secret}`,
+			...(send && { 'Content-Type': send.type }),
+		},
+		body: send?.body,
+	});
+	const text = await response.text();
+	if (!response.ok) {
+		let message = text;
+		try {
+			message = JSON.parse(text).message;
+		} catch {
+			// Not our JSON: an error page from the host. Show it as it came.
+		}
+		throw new Error(`${response.status}: ${message}`);
+	}
+	return JSON.parse(text);
+}
+
+async function upload(image: string, folder: string): Promise<string> {
+	if (image.startsWith('/blog-images/')) return image;
+	const file = path.resolve(folder, image);
+	const type = TYPES[path.extname(file).toLowerCase()];
+	if (!type) throw new Error(`${image}: use a PNG, JPEG, WebP or GIF file`);
+	const body = new Uint8Array(fs.readFileSync(file));
+	return (await call('/api/blog/images', { type, body })).src;
+}
+
+async function publish(file: string) {
+	const { data, content } = matter(fs.readFileSync(file, 'utf8'));
+	const folder = path.dirname(file);
+
+	for (const field of ['shareImage', 'coverImage']) {
+		if (data[field]) data[field] = await upload(data[field], folder);
+	}
+
+	let markdown = content;
+	for (const token of marked.lexer(content)) {
+		const image = token.type === 'paragraph' ? token.tokens?.[0] : undefined;
+		if (image?.type !== 'image') continue;
+		const src = await upload(image.href, folder);
+		// Functions, so a "$" in the text isn't read as a replacement pattern.
+		markdown = markdown.replace(image.raw, (raw) =>
+			raw.replace(`](${image.href}`, () => `](${src}`),
+		);
+	}
+
+	const saved = await call('/api/blog/posts', {
+		type: 'application/json',
+		body: JSON.stringify({ ...data, markdown }),
+	});
+	console.log(
+		saved.status === 'published'
+			? `Live: ${new URL(`/blog/${saved.slug}`, SITE)}`
+			: `Saved as a draft: ${saved.slug}`,
+	);
+}
+
+async function pull(slug: string) {
+	const { markdown, ...fields } = await call(
+		`/api/blog/posts?slug=${encodeURIComponent(slug)}`,
+	);
+	const file = `${slug}.md`;
+	// wx: never overwrite a file, which may hold edits.
+	fs.writeFileSync(file, matter.stringify(`\n${markdown}\n`, fields), {
+		flag: 'wx',
+	});
+	console.log(`Saved ${file}`);
+}
+
+async function main() {
+	const run = { publish, pull }[command];
+	if (!run || !target || !secret) {
+		throw new Error(
+			'Usage: BLOG_PUBLISH_TOKEN=... pnpm blog:publish <post.md> | blog:pull <slug>',
+		);
+	}
+	await run(target);
+}
+
+main().catch((error) => {
+	console.error(error instanceof Error ? error.message : error);
+	process.exit(1);
+});

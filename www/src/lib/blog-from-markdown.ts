@@ -41,7 +41,8 @@ function inline(tokens: Token[], key: string) {
 			if (token.type === 'text' && 'tokens' in token && token.tokens) {
 				walk(token.tokens, marks);
 			} else if (token.type === 'text' || token.type === 'escape') {
-				add((token as Tokens.Text).text, marks);
+				// A line that only wraps in the file is one line on the page.
+				add((token as Tokens.Text).text.replace(/ *\n */g, ' '), marks);
 			} else if (token.type === 'br') {
 				add('\n', marks);
 			} else if (token.type === 'codespan') {
@@ -49,7 +50,12 @@ function inline(tokens: Token[], key: string) {
 			} else if (token.type === 'strong' || token.type === 'em') {
 				walk((token as Tokens.Strong).tokens, [...marks, token.type]);
 			} else if (token.type === 'link') {
-				const { href, tokens: inner } = token as Tokens.Link;
+				const { href, raw, text, tokens: inner } = token as Tokens.Link;
+				// A bare address in a sentence stays text. <https://...> links it.
+				if (raw === text) {
+					add(text, marks);
+					continue;
+				}
 				if (!/^(https?:|mailto:|\/|#)/.test(href)) {
 					throw new BlogMarkdownError(
 						`Link "${href}" must start with https://, /, # or mailto:.`,

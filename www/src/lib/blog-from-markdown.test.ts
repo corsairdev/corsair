@@ -36,6 +36,29 @@ describe('blocksFromMarkdown', () => {
 		);
 	});
 
+	it('gives back a stored post that was pulled to edit', () => {
+		const stored: PortableBlock[] = blocksFromMarkdown(
+			[
+				'One line\\\nand a break, see https://corsair.dev/pricing there.',
+				'- \\[ ] not a checkbox\n- [X](/integrations/twitter): an app',
+				'```toml title="~/.codex/config.toml"\na = 1\n```',
+				'![A "quoted" \\[alt\\]](/blog-images/a.png "Say \\"hi\\"")',
+			].join('\n\n'),
+		) as PortableBlock[];
+		assert.equal(stored[0]?.children?.length, 1);
+		assert.equal(stored[1]?.children?.[0]?.text, '[ ] not a checkbox');
+		assert.equal(stored[4]?.alt, 'A "quoted" [alt]');
+		assert.deepEqual(
+			blocksFromMarkdown(portableTextToMarkdown(stored, { forEditing: true })),
+			stored,
+		);
+	});
+
+	it('joins a line that only wraps in the file', () => {
+		const [block] = blocksFromMarkdown('one\ntwo') as PortableBlock[];
+		assert.equal(block?.children?.[0]?.text, 'one two');
+	});
+
 	it('reads a code block file name', () => {
 		assert.deepEqual(
 			blocksFromMarkdown('```toml title="~/.codex/config.toml"\na = 1\n```'),

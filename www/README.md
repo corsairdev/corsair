@@ -45,7 +45,7 @@ The first paragraph.
 BLOG_PUBLISH_TOKEN=... pnpm blog:publish path/to/post.md
 ```
 
-The post is live a few seconds later. Publishing the same slug again replaces it. `status: draft` saves it without showing it. A post can hold H2 and H3 headings, paragraphs, lists, quotes, links, code blocks (```` ```toml title="config.toml" ````) and images; anything else is refused with a message that names it.
+The post is live a few seconds later. To change one, `pnpm blog:pull <slug>` saves it as `<slug>.md`; edit that and publish it again. `status: draft` saves a new post without showing it. A post can hold H2 and H3 headings, paragraphs, lists, quotes, links, code blocks (```` ```toml title="config.toml" ````) and images; anything else is refused with a message that names it.
 
 `BLOG_PUBLISH_TOKEN` is set on the site too. `BLOG_SITE_URL` publishes to another address, such as a preview.
 

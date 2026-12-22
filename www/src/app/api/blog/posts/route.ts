@@ -1,11 +1,27 @@
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { ZodError, z } from 'zod';
 
 import { db } from '@/db';
 import { blogPost } from '@/db/blog-schema';
 import { BlogMarkdownError } from '@/lib/blog-from-markdown';
-import { mayPublish, parsePostInput } from '@/lib/blog-publish';
+import { mayPublish, parsePostInput, toPostInput } from '@/lib/blog-publish';
 import { refreshBlogPost } from '@/lib/blog-refresh';
+
+/** A post as it was published, to edit and publish again: `pnpm blog:pull`. */
+export async function GET(request: Request) {
+	if (!mayPublish(request)) {
+		return Response.json({ message: 'Not allowed' }, { status: 401 });
+	}
+
+	const slug = new URL(request.url).searchParams.get('slug') ?? '';
+	const [post] = await db
+		.select()
+		.from(blogPost)
+		.where(eq(blogPost.slug, slug));
+	return post
+		? Response.json(toPostInput(post))
+		: Response.json({ message: `No post "${slug}"` }, { status: 404 });
+}
 
 /**
  * Creates a post, or replaces the one at the same slug (the old one is kept in
@@ -34,6 +50,8 @@ export async function POST(request: Request) {
 
 	const now = new Date();
 	const { slug, publishedAt, ...fields } = post;
+	// A draft has no publish date until the day it goes live.
+	const firstPublished = fields.status === 'published' ? now : null;
 	const row = {
 		...fields,
 		// Left out of the input, these are cleared, not kept from the old post.
@@ -46,18 +64,30 @@ export async function POST(request: Request) {
 	};
 	const [saved] = await db
 		.insert(blogPost)
-		.values({ ...row, slug, publishedAt: publishedAt ?? now })
+		.values({ ...row, slug, publishedAt: publishedAt ?? firstPublished })
 		.onConflictDoUpdate({
 			target: blogPost.slug,
 			set: {
 				...row,
 				// An edit keeps the first publish date unless the post names one.
 				publishedAt:
-					publishedAt ?? sql`coalesce(${blogPost.publishedAt}, ${now})`,
+					publishedAt ??
+					sql`coalesce(${blogPost.publishedAt}, ${firstPublished})`,
 			},
+			// A draft over a live post would take its page down.
+			setWhere: sql`${blogPost.status} = 'draft' or excluded.status = 'published'`,
 		})
 		.returning({ slug: blogPost.slug, status: blogPost.status });
 
-	refreshBlogPost(saved.slug);
+	if (!saved) {
+		return Response.json(
+			{
+				message: `"${slug}" is live. Saving it as a draft would take it down.`,
+			},
+			{ status: 409 },
+		);
+	}
+
+	if (saved.status === 'published') refreshBlogPost(saved.slug);
 	return Response.json(saved);
 }

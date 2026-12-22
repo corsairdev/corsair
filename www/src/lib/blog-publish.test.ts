@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { imageName, mayPublish, parsePostInput } from './blog-publish';
+import {
+	imageName,
+	mayPublish,
+	parsePostInput,
+	toPostInput,
+} from './blog-publish';
 
 const post = {
 	slug: 'oura-mcp',
@@ -60,5 +65,34 @@ describe('parsePostInput', () => {
 			() => parsePostInput({ ...post, markdown: '![Setup](./setup.png)' }),
 			/uploaded/,
 		);
+	});
+});
+
+describe('toPostInput', () => {
+	it('gives back what the post was published from', () => {
+		const { publishedAt, ...parsed } = parsePostInput({
+			...post,
+			publishedAt: '2026-12-01T10:00:00.000Z',
+			keywords: ['oura mcp'],
+			faqs: [{ question: 'Free?', answer: 'Yes.' }],
+		});
+		const stored = {
+			...parsed,
+			publishedAt: publishedAt ?? null,
+			updatedAt: new Date(),
+			metaTitle: null,
+			metaDescription: null,
+			coverImage: null,
+			coverAlt: null,
+			shareImage: null,
+		};
+		assert.deepEqual(toPostInput(stored), {
+			...post,
+			author: 'Corsair Team',
+			status: 'published',
+			publishedAt: '2026-12-01T10:00:00.000Z',
+			keywords: ['oura mcp'],
+			faqs: [{ question: 'Free?', answer: 'Yes.' }],
+		});
 	});
 });

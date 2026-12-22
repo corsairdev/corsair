@@ -15,6 +15,8 @@ export function refreshBlogPost(slug: string | undefined) {
 		revalidatePath(`/blog-md/${slug}`);
 	}
 
+	// A preview has no public pages to announce.
+	if (process.env.VERCEL_ENV !== 'production') return;
 	// Tell Bing and IndexNow engines the post changed, after the response.
 	after(() => submitToIndexNow(blogPostIndexNowUrls(slug)));
 }
