@@ -223,10 +223,13 @@ export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,
 		{
-			payload: eventSchema,
+			payload: z.looseObject({
+				type: z.literal(event),
+				data: z.looseObject({}),
+				event_data: z.looseObject({}).optional(),
+			}),
 			response: eventSchema,
-			description:
-				'Knock ' + event + ' notification with sensitive fields omitted.',
+			description: 'Knock ' + event + ' notification.',
 		},
 	]),
 );
