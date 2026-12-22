@@ -82,6 +82,7 @@ export async function send(
 			throw new Error('Invalid path');
 		const parts =
 			name === 'path' ||
+			name === 'fileName' ||
 			name === 'filePath' ||
 			name === 'file_path' ||
 			name === 'subresource'
@@ -205,11 +206,7 @@ export async function send(
 function sanitize(value: unknown, depth = 0): unknown {
 	if (depth > 40) throw new Error('Response nesting limit exceeded');
 	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1));
-	if (typeof value === 'string')
-		return value.replace(
-			/((?:password|token|api[_-]?key|secret|authorization)\s*[:=]\s*)[^\r\n]+/gi,
-			'$1[redacted]',
-		);
+
 	if (value === null || typeof value !== 'object') return value;
 	const fields = Object.entries(value);
 

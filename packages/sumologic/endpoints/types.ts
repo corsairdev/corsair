@@ -2761,40 +2761,38 @@ const requestMutingSchedulesLibraryBaseUpdate = z.looseObject({
 
 export const sumologicEndpointInputSchemas = {
 	'account.status': z.strictObject({}),
-	'apps.listApps': z.strictObject({}),
-	'apps.getApp': z.strictObject({ uuid: z.string().min(1) }),
-	'apps.getAsyncInstallStatus': z.strictObject({ jobId: z.string().min(1) }),
+	'apps.get': z.strictObject({ uuid: z.string().min(1) }),
 	'apps.getAsyncInstallAppStatus': z.strictObject({ jobId: z.string().min(1) }),
 	'apps.getAsyncUninstallAppStatus': z.strictObject({
 		jobId: z.string().min(1),
 	}),
 	'apps.getAsyncUpgradeAppStatus': z.strictObject({ jobId: z.string().min(1) }),
-	'apps.listAppsV2': z.strictObject({
+	'apps.list': z.strictObject({
 		name: z.string().min(1).optional(),
 		author: z.string().min(1).optional(),
 	}),
-	'apps.getAppDetails': z.strictObject({
+	'apps.getDetails': z.strictObject({
 		uuid: z.string().min(1),
 		version: z.string().min(1).optional(),
 	}),
-	'apps.getAppNotificationSubscriptionStatus': z.strictObject({
+	'apps.getNotificationSubscriptionStatus': z.strictObject({
 		uuid: z.string().min(1),
 	}),
-	'scheduledViews.listScheduledViews': z.strictObject({
+	'scheduledViews.list': z.strictObject({
 		limit: z.number().int().min(1).max(1000).optional(),
 		token: z.string().min(1).optional(),
 	}),
-	'scheduledViews.getScheduledView': z.strictObject({ id: z.string().min(1) }),
-	'scheduledViews.getScheduledViewsQuota': z.strictObject({}),
-	'lookupTables.lookupTableById': z.strictObject({ id: z.string().min(1) }),
+	'scheduledViews.get': z.strictObject({ id: z.string().min(1) }),
+	'scheduledViews.getQuota': z.strictObject({}),
+	'lookupTables.lookupTable': z.strictObject({ id: z.string().min(1) }),
 	'lookupTables.requestJobStatus': z.strictObject({ jobId: z.string().min(1) }),
-	'partitions.listPartitions': z.strictObject({
+	'partitions.list': z.strictObject({
 		limit: z.number().int().min(1).max(1000).optional(),
 		token: z.string().min(1).optional(),
 		viewTypes: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
-	'partitions.getPartition': z.strictObject({ id: z.string().min(1) }),
-	'partitions.getPartitionsQuota': z.strictObject({}),
+	'partitions.get': z.strictObject({ id: z.string().min(1) }),
+	'partitions.getQuota': z.strictObject({}),
 	'logsDataForwarding.getRulesAndBuckets': z.strictObject({
 		limit: z.number().int().min(1).max(100).optional(),
 		token: z.string().min(1).optional(),
@@ -2802,59 +2800,48 @@ export const sumologicEndpointInputSchemas = {
 	'logsDataForwarding.getDataForwardingRule': z.strictObject({
 		indexId: z.string().min(1),
 	}),
-	'logSearches.listLogSearches': z.strictObject({
+	'logSearches.list': z.strictObject({
 		limit: z.number().int().min(1).max(100).optional(),
 		token: z.string().min(1).optional(),
 	}),
 	'logSearches.getLogSearch': z.strictObject({ id: z.string().min(1) }),
-	'extractionRules.listExtractionRules': z.strictObject({
+	'extractionRules.list': z.strictObject({
 		limit: z.number().int().min(1).max(1000).optional(),
 		token: z.string().min(1).optional(),
 	}),
-	'extractionRules.getExtractionRule': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'dynamicParsingRules.listDynamicParsingRules': z.strictObject({
+	'extractionRules.get': z.strictObject({ id: z.string().min(1) }),
+	'dynamicParsingRules.list': z.strictObject({
 		limit: z.number().int().min(1).max(1000).optional(),
 		token: z.string().min(1).optional(),
 	}),
-	'dynamicParsingRules.getDynamicParsingRule': z.strictObject({
-		id: z.string().min(1),
-	}),
+	'dynamicParsingRules.get': z.strictObject({ id: z.string().min(1) }),
 	'fields.listCustomFields': z.strictObject({}),
 	'fields.getCustomField': z.strictObject({ id: z.string().min(1) }),
 	'fields.listDroppedFields': z.strictObject({}),
 	'fields.listBuiltInFields': z.strictObject({}),
 	'fields.getBuiltInField': z.strictObject({ id: z.string().min(1) }),
-	'fields.getFieldQuota': z.strictObject({}),
-	'ingestBudgets.listIngestBudgetsV2': z.strictObject({
+	'fields.getQuota': z.strictObject({}),
+	'ingestBudgets.list': z.strictObject({
 		limit: z.number().int().min(1).max(1000).optional(),
 		token: z.string().min(1).optional(),
 	}),
-	'ingestBudgets.getIngestBudgetV2': z.strictObject({ id: z.string().min(1) }),
-	'users.listUsers': z.strictObject({
+	'ingestBudgets.get': z.strictObject({ id: z.string().min(1) }),
+	'users.list': z.strictObject({
 		limit: z.number().int().min(1).max(1000).optional(),
 		token: z.string().min(1).optional(),
 		sortBy: z.string().min(1).optional(),
 		email: z.string().min(1).optional(),
 		includeServiceAccounts: z.boolean().optional(),
 	}),
-	'users.getUser': z.strictObject({ id: z.string().min(1) }),
-	'roles.listRoles': z.strictObject({
+	'users.get': z.strictObject({ id: z.string().min(1) }),
+	'roles.list': z.strictObject({
 		limit: z.number().int().min(1).max(1000).optional(),
 		token: z.string().min(1).optional(),
 		sortBy: z.string().min(1).optional(),
 		name: z.string().min(1).optional(),
 	}),
-	'roles.getRole': z.strictObject({ id: z.string().min(1) }),
-	'roles.listRolesV2': z.strictObject({
-		limit: z.number().int().min(1).max(1000).optional(),
-		token: z.string().min(1).optional(),
-		sortBy: z.string().min(1).optional(),
-		name: z.string().min(1).optional(),
-	}),
-	'roles.getRoleV2': z.strictObject({ id: z.string().min(1) }),
-	'account.getAccountOwner': z.strictObject({}),
+	'roles.get': z.strictObject({ id: z.string().min(1) }),
+	'account.getOwner': z.strictObject({}),
 	'account.getSubdomain': z.strictObject({}),
 	'account.getStatusForReport': z.strictObject({ jobId: z.string().min(1) }),
 	'account.getUsageForecast': z.strictObject({
@@ -2872,22 +2859,18 @@ export const sumologicEndpointInputSchemas = {
 		limit: z.number().int().min(1).max(1000).optional(),
 		token: z.string().min(1).optional(),
 	}),
-	'archive.listArchiveJobsCountPerSource': z.strictObject({}),
-	'dashboards.listDashboards': z.strictObject({
+	'archive.listJobsCountPerSource': z.strictObject({}),
+	'dashboards.list': z.strictObject({
 		limit: z.number().int().min(1).max(100).optional(),
 		token: z.string().min(1).optional(),
 		mode: z.string().min(1).optional(),
 	}),
-	'dashboards.getDashboard': z.strictObject({ id: z.string().min(1) }),
+	'dashboards.get': z.strictObject({ id: z.string().min(1) }),
 	'dashboards.getAsyncReportGenerationStatus': z.strictObject({
 		jobId: z.string().min(1),
 	}),
-	'dashboards.getDashboardMigrationStatus': z.strictObject({
-		jobId: z.string().min(1),
-	}),
-	'dashboards.getDashboardMigrationResult': z.strictObject({
-		jobId: z.string().min(1),
-	}),
+	'dashboards.getMigrationStatus': z.strictObject({ jobId: z.string().min(1) }),
+	'dashboards.getMigrationResult': z.strictObject({ jobId: z.string().min(1) }),
 	'dashboards.listReportSchedules': z.strictObject({
 		dashboardId: z.string().min(1).optional(),
 		limit: z.number().int().min(1).max(100).optional(),
@@ -2896,14 +2879,14 @@ export const sumologicEndpointInputSchemas = {
 	'dashboards.getReportSchedule': z.strictObject({
 		scheduleId: z.string().min(1),
 	}),
-	'monitors.getMonitorUsageInfo': z.strictObject({}),
-	'monitors.getMonitorPlaybooks': z.strictObject({
+	'monitors.getUsageInfo': z.strictObject({}),
+	'monitors.getPlaybooks': z.strictObject({
 		playbookType: z.string().min(1).optional(),
 	}),
 	'monitors.getPlaybooksDetails': z.strictObject({
 		ids: z.union([z.string(), z.array(z.string())]),
 	}),
-	'slos.getSloUsageInfo': z.strictObject({}),
+	'slos.getUsageInfo': z.strictObject({}),
 	'tracing.getTraceQueryStatus': z.strictObject({ queryId: z.string().min(1) }),
 	'tracing.getTraceQueryResult': z.strictObject({
 		queryId: z.string().min(1),
@@ -2969,41 +2952,35 @@ export const sumologicEndpointInputSchemas = {
 	}),
 	'tracing.getServiceMap': z.strictObject({}),
 	'threatIntel.datastoreGet': z.strictObject({}),
-	'otCollectors.getOTCollector': z.strictObject({ id: z.string().min(1) }),
-	'otCollectors.getOTCollectorsCount': z.strictObject({}),
-	'otCollectors.getOTCollectorsByNames': z.strictObject({
+	'otCollectors.getOtCollector': z.strictObject({ id: z.string().min(1) }),
+	'otCollectors.getOtCollectorsCount': z.strictObject({}),
+	'otCollectors.getOtCollectorsByNames': z.strictObject({
 		names: z.union([z.string(), z.array(z.string())]),
 	}),
-	'monitors.getMonitorsLibraryRoot': z.strictObject({}),
-	'monitors.monitorsGetByPath': z.strictObject({ path: z.string().min(1) }),
-	'monitors.monitorsSearch': z.strictObject({
+	'monitors.getLibraryRoot': z.strictObject({}),
+	'monitors.getByPath': z.strictObject({ path: z.string().min(1) }),
+	'monitors.search': z.strictObject({
 		query: z.string().min(1),
 		limit: z.number().int().max(5000).optional(),
 		offset: z.number().int().optional(),
 		skipChildren: z.boolean().optional(),
 	}),
-	'monitors.monitorsReadById': z.strictObject({ id: z.string().min(1) }),
-	'monitors.getMonitorsFullPath': z.strictObject({ id: z.string().min(1) }),
-	'monitors.monitorsReadPermissionsById': z.strictObject({
+	'monitors.read': z.strictObject({ id: z.string().min(1) }),
+	'monitors.getFullPath': z.strictObject({ id: z.string().min(1) }),
+	'monitors.readPermissions': z.strictObject({ id: z.string().min(1) }),
+	'monitors.readPermissionSummariesBySubject': z.strictObject({
 		id: z.string().min(1),
 	}),
-	'monitors.monitorsReadPermissionSummariesByIdGroupBySubjects': z.strictObject(
-		{ id: z.string().min(1) },
-	),
-	'slos.getSlosLibraryRoot': z.strictObject({}),
-	'slos.slosGetByPath': z.strictObject({ path: z.string().min(1) }),
-	'slos.slosSearch': z.strictObject({
+	'slos.getLibraryRoot': z.strictObject({}),
+	'slos.getByPath': z.strictObject({ path: z.string().min(1) }),
+	'slos.search': z.strictObject({
 		query: z.string().min(1),
 		limit: z.number().int().max(5000).optional(),
 		offset: z.number().int().optional(),
 		skipChildren: z.boolean().optional(),
 	}),
-	'slos.slosReadById': z.strictObject({ id: z.string().min(1) }),
-	'slos.getSlosFullPath': z.strictObject({ id: z.string().min(1) }),
-	'apps.installApp': z.strictObject({
-		uuid: z.string().min(1),
-		body: requestAppInstallRequest,
-	}),
+	'slos.read': z.strictObject({ id: z.string().min(1) }),
+	'slos.getFullPath': z.strictObject({ id: z.string().min(1) }),
 	'apps.asyncInstallApp': z.strictObject({
 		uuid: z.string().min(1),
 		body: requestAsyncInstallAppRequest,
@@ -3019,41 +2996,37 @@ export const sumologicEndpointInputSchemas = {
 	'apps.unsubscribeFromAppNotification': z.strictObject({
 		uuid: z.string().min(1),
 	}),
-	'connections.listConnections': z.strictObject({
+	'connections.list': z.strictObject({
 		limit: z.number().int().min(1).max(1000).optional(),
 		token: z.string().optional(),
 	}),
-	'connections.createConnection': z.strictObject({
-		body: requestConnectionDefinition,
-	}),
+	'connections.create': z.strictObject({ body: requestConnectionDefinition }),
 	'connections.getIncidentTemplates': z.strictObject({
 		body: requestGetIncidentTemplatesRequest,
 	}),
-	'connections.getConnection': z.strictObject({
+	'connections.get': z.strictObject({
 		id: z.string().min(1),
 		type: z.string().optional(),
 	}),
-	'connections.updateConnection': z.strictObject({
+	'connections.update': z.strictObject({
 		id: z.string().min(1),
 		body: requestConnectionDefinition,
 	}),
-	'connections.deleteConnection': z.strictObject({
+	'connections.delete': z.strictObject({
 		id: z.string().min(1),
 		type: z.string(),
 	}),
-	'scheduledViews.createScheduledView': z.strictObject({
+	'scheduledViews.create': z.strictObject({
 		body: requestCreateScheduledViewDefinition,
 	}),
-	'scheduledViews.updateScheduledView': z.strictObject({
+	'scheduledViews.update': z.strictObject({
 		id: z.string().min(1),
 		body: requestUpdateScheduledViewDefinition,
 	}),
 	'scheduledViews.pauseScheduledView': z.strictObject({
 		id: z.string().min(1),
 	}),
-	'scheduledViews.startScheduledView': z.strictObject({
-		id: z.string().min(1),
-	}),
+	'scheduledViews.start': z.strictObject({ id: z.string().min(1) }),
 	'lookupTables.createTable': z.strictObject({
 		body: requestLookupTableDefinition,
 	}),
@@ -3071,10 +3044,10 @@ export const sumologicEndpointInputSchemas = {
 		id: z.string().min(1),
 		body: requestRowDeleteDefinition,
 	}),
-	'partitions.createPartition': z.strictObject({
+	'partitions.create': z.strictObject({
 		body: requestCreatePartitionDefinition,
 	}),
-	'partitions.updatePartition': z.strictObject({
+	'partitions.update': z.strictObject({
 		id: z.string().min(1),
 		body: requestUpdatePartitionDefinition,
 	}),
@@ -3088,26 +3061,24 @@ export const sumologicEndpointInputSchemas = {
 		body: requestLogSearchDefinition,
 	}),
 	'logSearches.deleteLogSearch': z.strictObject({ id: z.string().min(1) }),
-	'fields.createField': z.strictObject({ body: requestFieldName }),
-	'fields.deleteField': z.strictObject({ id: z.string().min(1) }),
-	'fields.enableField': z.strictObject({ id: z.string().min(1) }),
-	'ingestBudgets.createIngestBudgetV2': z.strictObject({
+	'fields.create': z.strictObject({ body: requestFieldName }),
+	'fields.delete': z.strictObject({ id: z.string().min(1) }),
+	'fields.enable': z.strictObject({ id: z.string().min(1) }),
+	'ingestBudgets.create': z.strictObject({
 		body: requestIngestBudgetDefinitionV2,
 	}),
-	'ingestBudgets.updateIngestBudgetV2': z.strictObject({
+	'ingestBudgets.update': z.strictObject({
 		id: z.string().min(1),
 		body: requestIngestBudgetDefinitionV2,
 	}),
-	'ingestBudgets.deleteIngestBudgetV2': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'ingestBudgets.resetUsageV2': z.strictObject({ id: z.string().min(1) }),
-	'users.createUser': z.strictObject({ body: requestCreateUserDefinition }),
-	'users.updateUser': z.strictObject({
+	'ingestBudgets.delete': z.strictObject({ id: z.string().min(1) }),
+	'ingestBudgets.resetUsage': z.strictObject({ id: z.string().min(1) }),
+	'users.create': z.strictObject({ body: requestCreateUserDefinition }),
+	'users.update': z.strictObject({
 		id: z.string().min(1),
 		body: requestUpdateUserDefinition,
 	}),
-	'users.deleteUser': z.strictObject({
+	'users.delete': z.strictObject({
 		id: z.string().min(1),
 		transferTo: z.string().optional(),
 		deleteContent: z.boolean().optional(),
@@ -3118,31 +3089,17 @@ export const sumologicEndpointInputSchemas = {
 	}),
 	'users.unlockUser': z.strictObject({ id: z.string().min(1) }),
 	'users.resendWelcomeEmail': z.strictObject({ id: z.string().min(1) }),
-	'roles.createRole': z.strictObject({ body: requestCreateRoleDefinition }),
-	'roles.updateRole': z.strictObject({
-		id: z.string().min(1),
-		body: requestUpdateRoleDefinition,
-	}),
-	'roles.deleteRole': z.strictObject({ id: z.string().min(1) }),
-	'roles.assignRoleToUser': z.strictObject({
-		roleId: z.string().min(1),
-		userId: z.string().min(1),
-	}),
-	'roles.removeRoleFromUser': z.strictObject({
-		roleId: z.string().min(1),
-		userId: z.string().min(1),
-	}),
-	'roles.createRoleV2': z.strictObject({ body: requestCreateRoleDefinitionV2 }),
-	'roles.updateRoleV2': z.strictObject({
+	'roles.create': z.strictObject({ body: requestCreateRoleDefinitionV2 }),
+	'roles.update': z.strictObject({
 		id: z.string().min(1),
 		body: requestUpdateRoleDefinitionV2,
 	}),
-	'roles.deleteRoleV2': z.strictObject({ id: z.string().min(1) }),
-	'roles.assignRoleToUserV2': z.strictObject({
+	'roles.delete': z.strictObject({ id: z.string().min(1) }),
+	'roles.assignToUser': z.strictObject({
 		roleId: z.string().min(1),
 		userId: z.string().min(1),
 	}),
-	'roles.removeRoleFromUserV2': z.strictObject({
+	'roles.removeFromUser': z.strictObject({
 		roleId: z.string().min(1),
 		userId: z.string().min(1),
 	}),
@@ -3174,20 +3131,20 @@ export const sumologicEndpointInputSchemas = {
 	'content.getInstalledAppsFolderAsyncResult': z.strictObject({
 		jobId: z.string().min(1),
 	}),
-	'content.getContentPermissions': z.strictObject({
+	'content.getPermissions': z.strictObject({
 		id: z.string().min(1),
 		explicitOnly: z.boolean().optional(),
 	}),
-	'content.addContentPermissions': z.strictObject({
+	'content.addPermissions': z.strictObject({
 		id: z.string().min(1),
 		body: requestContentPermissionUpdateRequest,
 	}),
-	'content.removeContentPermissions': z.strictObject({
+	'content.removePermissions': z.strictObject({
 		id: z.string().min(1),
 		body: requestContentPermissionUpdateRequest,
 	}),
 	'content.getItemByPath': z.strictObject({ path: z.string() }),
-	'content.getPathById': z.strictObject({ contentId: z.string().min(1) }),
+	'content.getPath': z.strictObject({ contentId: z.string().min(1) }),
 	'content.beginAsyncExport': z.strictObject({ id: z.string().min(1) }),
 	'content.getAsyncExportStatus': z.strictObject({
 		contentId: z.string().min(1),
@@ -3244,17 +3201,6 @@ export const sumologicEndpointInputSchemas = {
 	'account.provisionGranularUsageDashboard': z.strictObject({
 		body: requestGranularUsageProvisionRequest,
 	}),
-	'metricsSearches.createMetricsSearch': z.strictObject({
-		body: requestSaveMetricsSearchRequest,
-	}),
-	'metricsSearches.getMetricsSearch': z.strictObject({ id: z.string().min(1) }),
-	'metricsSearches.updateMetricsSearch': z.strictObject({
-		id: z.string().min(1),
-		body: requestMetricsSearchV1,
-	}),
-	'metricsSearches.deleteMetricsSearch': z.strictObject({
-		id: z.string().min(1),
-	}),
 	'policies.getAuditPolicy': z.strictObject({}),
 	'policies.setAuditPolicy': z.strictObject({ body: requestAuditPolicy }),
 	'policies.getSearchAuditPolicy': z.strictObject({}),
@@ -3293,27 +3239,25 @@ export const sumologicEndpointInputSchemas = {
 	'logSearches.getLogSearchEstimatedUsageByMeteringType': z.strictObject({
 		body: requestLogSearchEstimatedUsageRequestV3,
 	}),
-	'logSearches.logSearchesEstimatedUsageByView': z.strictObject({
+	'logSearches.estimatedUsageByView': z.strictObject({
 		body: requestLogSearchEstimatedUsageRequestV3,
 	}),
-	'dashboards.createDashboard': z.strictObject({
-		body: requestDashboardRequest,
-	}),
-	'dashboards.updateDashboard': z.strictObject({
+	'dashboards.create': z.strictObject({ body: requestDashboardRequest }),
+	'dashboards.update': z.strictObject({
 		id: z.string().min(1),
 		body: requestDashboardRequest,
 	}),
-	'dashboards.deleteDashboard': z.strictObject({ id: z.string().min(1) }),
+	'dashboards.delete': z.strictObject({ id: z.string().min(1) }),
 	'dashboards.generateDashboardReport': z.strictObject({
 		body: requestGenerateReportRequest,
 	}),
 	'dashboards.getAsyncReportGenerationResult': z.strictObject({
 		jobId: z.string().min(1),
 	}),
-	'dashboards.migrateReportToDashboard': z.strictObject({
+	'dashboards.migrateReport': z.strictObject({
 		body: requestDashboardMigrationRequest,
 	}),
-	'dashboards.previewMigrateReportToDashboard': z.strictObject({
+	'dashboards.previewMigrateReport': z.strictObject({
 		body: requestDashboardMigrationRequest,
 	}),
 	'dashboards.createScheduleReport': z.strictObject({
@@ -3326,26 +3270,22 @@ export const sumologicEndpointInputSchemas = {
 	'dashboards.deleteReportSchedule': z.strictObject({
 		scheduleId: z.string().min(1),
 	}),
-	'metricsSearches.listMetricsSearches': z.strictObject({
+	'metricsSearches.list': z.strictObject({
 		limit: z.number().int().min(1).max(100).optional(),
 		token: z.string().optional(),
 		mode: z.string().optional(),
 	}),
-	'metricsSearches.createMetricsSearches': z.strictObject({
+	'metricsSearches.create': z.strictObject({
 		body: requestMetricsSearchRequest,
 	}),
-	'metricsSearches.getMetricsSearches': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'metricsSearches.updateMetricsSearches': z.strictObject({
+	'metricsSearches.get': z.strictObject({ id: z.string().min(1) }),
+	'metricsSearches.update': z.strictObject({
 		id: z.string().min(1),
 		body: requestMetricsSearchRequest,
 	}),
-	'metricsSearches.deleteMetricsSearches': z.strictObject({
-		id: z.string().min(1),
-	}),
+	'metricsSearches.delete': z.strictObject({ id: z.string().min(1) }),
 	'slos.sli': z.strictObject({ ids: z.array(z.string()) }),
-	'parsers.parsersSearch': z.strictObject({
+	'parsers.search': z.strictObject({
 		query: z.string(),
 		limit: z.number().int().optional(),
 		offset: z.number().int().optional(),
@@ -3388,91 +3328,88 @@ export const sumologicEndpointInputSchemas = {
 	'multiAccountManagement.contentSyncJobInfo': z.strictObject({
 		jobId: z.string().min(1),
 	}),
-	'search.createSearchJob': z.strictObject({ body: requestCreateJobRequest }),
-	'search.getSearchJobSchemaFields': z.strictObject({
+	'search.createJob': z.strictObject({ body: requestCreateJobRequest }),
+	'search.getJobSchemaFields': z.strictObject({
 		body: requestSchemaFieldsRequest,
 	}),
-	'search.getSearchJobStatus': z.strictObject({ jobId: z.string().min(1) }),
-	'search.deleteSearchJob': z.strictObject({ jobId: z.string().min(1) }),
-	'search.putSearchJobInBackground': z.strictObject({
+	'search.getJobStatus': z.strictObject({ jobId: z.string().min(1) }),
+	'search.deleteJob': z.strictObject({ jobId: z.string().min(1) }),
+	'search.putJobInBackground': z.strictObject({
 		jobId: z.string().min(1),
 		name: z.string().optional(),
 	}),
-	'search.renameSearchJob': z.strictObject({
+	'search.renameJob': z.strictObject({
 		jobId: z.string().min(1),
 		body: requestRenameSearchJobRequest,
 	}),
-	'search.getSearchJobPaginatedMessages': z.strictObject({
+	'search.getJobPaginatedMessages': z.strictObject({
 		jobId: z.string().min(1),
 		offset: z.number().int(),
 		limit: z.number().int().max(10000),
 	}),
-	'search.getSearchJobPaginatedRecords': z.strictObject({
+	'search.getJobPaginatedRecords': z.strictObject({
 		jobId: z.string().min(1),
 		offset: z.number().int(),
 		limit: z.number().int().max(10000),
 	}),
-	'monitors.monitorsReadByIds': z.strictObject({
+	'monitors.readByIds': z.strictObject({
 		ids: z.array(z.string()),
 		skipChildren: z.boolean().optional(),
 	}),
-	'monitors.monitorsCreate': z.strictObject({
+	'monitors.create': z.strictObject({
 		parentId: z.string(),
 		body: requestMonitorsLibraryBase,
 	}),
-	'monitors.monitorsDeleteByIds': z.strictObject({ ids: z.array(z.string()) }),
-	'monitors.monitorsUpdateById': z.strictObject({
+	'monitors.deleteByIds': z.strictObject({ ids: z.array(z.string()) }),
+	'monitors.update': z.strictObject({
 		id: z.string().min(1),
 		body: requestMonitorsLibraryBaseUpdate,
 	}),
-	'monitors.monitorsDeleteById': z.strictObject({ id: z.string().min(1) }),
-	'monitors.monitorsMove': z.strictObject({
+	'monitors.delete': z.strictObject({ id: z.string().min(1) }),
+	'monitors.move': z.strictObject({
 		id: z.string().min(1),
 		parentId: z.string(),
 	}),
-	'monitors.monitorsCopy': z.strictObject({
+	'monitors.copy': z.strictObject({
 		id: z.string().min(1),
 		body: requestContentCopyParams,
 	}),
-	'monitors.monitorsExportItem': z.strictObject({ id: z.string().min(1) }),
-	'monitors.monitorsImportItem': z.strictObject({
+	'monitors.exportItem': z.strictObject({ id: z.string().min(1) }),
+	'monitors.importItem': z.strictObject({
 		parentId: z.string().min(1),
 		body: requestMonitorsLibraryBaseExport,
 	}),
-	'monitors.monitorsSetPermissions': z.strictObject({
+	'monitors.setPermissions': z.strictObject({
 		body: requestPermissionStatementDefinitions,
 	}),
-	'monitors.monitorsRevokePermissions': z.strictObject({
+	'monitors.revokePermissions': z.strictObject({
 		body: requestPermissionIdentifiers,
 	}),
-	'slos.slosReadByIds': z.strictObject({
+	'slos.readByIds': z.strictObject({
 		ids: z.array(z.string()),
 		skipChildren: z.boolean().optional(),
 	}),
-	'slos.slosCreate': z.strictObject({
+	'slos.create': z.strictObject({
 		parentId: z.string(),
 		body: requestSlosLibraryBase,
 	}),
-	'slos.slosDeleteByIds': z.strictObject({ ids: z.array(z.string()) }),
-	'slos.slosUpdateById': z.strictObject({
+	'slos.deleteByIds': z.strictObject({ ids: z.array(z.string()) }),
+	'slos.update': z.strictObject({
 		id: z.string().min(1),
 		body: requestSlosLibraryBaseUpdate,
 	}),
-	'slos.slosDeleteById': z.strictObject({ id: z.string().min(1) }),
-	'slos.slosMove': z.strictObject({
-		id: z.string().min(1),
-		parentId: z.string(),
-	}),
-	'slos.slosCopy': z.strictObject({
+	'slos.delete': z.strictObject({ id: z.string().min(1) }),
+	'slos.move': z.strictObject({ id: z.string().min(1), parentId: z.string() }),
+	'slos.copy': z.strictObject({
 		id: z.string().min(1),
 		body: requestContentCopyParams,
 	}),
-	'slos.slosExportItem': z.strictObject({ id: z.string().min(1) }),
-	'slos.slosImportItem': z.strictObject({
+	'slos.exportItem': z.strictObject({ id: z.string().min(1) }),
+	'slos.importItem': z.strictObject({
 		parentId: z.string().min(1),
 		body: requestSlosLibraryBaseExport,
 	}),
-	'mutingSchedules.mutingSchedulesSearch': z.strictObject({
+	'mutingSchedules.search': z.strictObject({
 		query: z.string(),
 		limit: z.number().int().max(5000).optional(),
 		offset: z.number().int().optional(),
@@ -3509,69 +3446,53 @@ export const sumologicEndpointInputSchemas = {
 		limit: z.number().int().min(1).max(100).optional(),
 		token: z.string().optional(),
 	}),
-	'dataDeletionRules.createDataDeletionRule': z.strictObject({
+	'dataDeletionRules.create': z.strictObject({
 		body: requestCreateDeletionRuleRequest,
 	}),
-	'dataDeletionRules.getDataDeletionRule': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'dataDeletionRules.cancelDataDeletionRule': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'dataDeletionRules.deleteDataDeletionRule': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'dataMaskingRules.listDataMaskingRules': z.strictObject({
+	'dataDeletionRules.get': z.strictObject({ id: z.string().min(1) }),
+	'dataDeletionRules.cancel': z.strictObject({ id: z.string().min(1) }),
+	'dataDeletionRules.delete': z.strictObject({ id: z.string().min(1) }),
+	'dataMaskingRules.list': z.strictObject({
 		limit: z.number().int().min(1).max(1000).optional(),
 		token: z.string().optional(),
 	}),
-	'dataMaskingRules.createDataMaskingRule': z.strictObject({
+	'dataMaskingRules.create': z.strictObject({
 		body: requestDataMaskingRuleDefinition,
 	}),
-	'dataMaskingRules.getDataMaskingRule': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'dataMaskingRules.updateDataMaskingRule': z.strictObject({
+	'dataMaskingRules.get': z.strictObject({ id: z.string().min(1) }),
+	'dataMaskingRules.update': z.strictObject({
 		id: z.string().min(1),
 		body: requestBaseDataMaskingRuleDefinition,
 	}),
-	'dataMaskingRules.deleteDataMaskingRule': z.strictObject({
-		id: z.string().min(1),
-	}),
+	'dataMaskingRules.delete': z.strictObject({ id: z.string().min(1) }),
 	'dataMaskingRules.evaluateDataMaskingPattern': z.strictObject({
 		body: requestDataMaskingEvaluateDefinition,
 	}),
-	'extractionRules.createExtractionRule': z.strictObject({
+	'extractionRules.create': z.strictObject({
 		body: requestExtractionRuleDefinition,
 	}),
-	'extractionRules.updateExtractionRule': z.strictObject({
+	'extractionRules.update': z.strictObject({
 		id: z.string().min(1),
 		body: requestUpdateExtractionRuleDefinition,
 	}),
-	'extractionRules.deleteExtractionRule': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'dynamicParsingRules.createDynamicParsingRule': z.strictObject({
+	'extractionRules.delete': z.strictObject({ id: z.string().min(1) }),
+	'dynamicParsingRules.create': z.strictObject({
 		body: requestDynamicRuleDefinition,
 	}),
-	'dynamicParsingRules.updateDynamicParsingRule': z.strictObject({
+	'dynamicParsingRules.update': z.strictObject({
 		id: z.string().min(1),
 		body: requestDynamicRuleDefinition,
 	}),
-	'dynamicParsingRules.deleteDynamicParsingRule': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'transformationRules.getTransformationRules': z.strictObject({
+	'dynamicParsingRules.delete': z.strictObject({ id: z.string().min(1) }),
+	'transformationRules.get': z.strictObject({
 		limit: z.number().int().min(1).max(1000).optional(),
 		token: z.string().optional(),
 	}),
 	'transformationRules.createRule': z.strictObject({
 		body: requestTransformationRuleRequest,
 	}),
-	'transformationRules.getTransformationRule': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'transformationRules.updateTransformationRule': z.strictObject({
+	'transformationRules.getById': z.strictObject({ id: z.string().min(1) }),
+	'transformationRules.update': z.strictObject({
 		id: z.string().min(1),
 		body: requestTransformationRuleRequest,
 	}),
@@ -3592,16 +3513,16 @@ export const sumologicEndpointInputSchemas = {
 		allowlistType: z.string(),
 	}),
 	'serviceAllowlist.getAllowlistingStatus': z.strictObject({}),
-	'archive.listArchiveJobsBySourceId': z.strictObject({
+	'archive.listJobsBySourceId': z.strictObject({
 		sourceId: z.string().min(1),
 		limit: z.number().int().min(1).max(100).optional(),
 		token: z.string().optional(),
 	}),
-	'archive.createArchiveJob': z.strictObject({
+	'archive.createJob': z.strictObject({
 		sourceId: z.string().min(1),
 		body: requestCreateArchiveJobRequest,
 	}),
-	'archive.deleteArchiveJob': z.strictObject({
+	'archive.deleteJob': z.strictObject({
 		sourceId: z.string().min(1),
 		id: z.string().min(1),
 	}),
@@ -3622,74 +3543,68 @@ export const sumologicEndpointInputSchemas = {
 	'dataarchiving.deleteDataArchivingDestination': z.strictObject({
 		id: z.string().min(1),
 	}),
-	'parsers.getParsersLibraryRoot': z.strictObject({}),
-	'parsers.parsersReadByIds': z.strictObject({ ids: z.array(z.string()) }),
-	'parsers.parsersCreate': z.strictObject({
+	'parsers.getLibraryRoot': z.strictObject({}),
+	'parsers.readByIds': z.strictObject({ ids: z.array(z.string()) }),
+	'parsers.create': z.strictObject({
 		parentId: z.string(),
 		body: requestParsersLibraryBase,
 	}),
-	'parsers.parsersDeleteByIds': z.strictObject({ ids: z.array(z.string()) }),
-	'parsers.parsersReadById': z.strictObject({ id: z.string().min(1) }),
-	'parsers.parsersUpdateById': z.strictObject({
+	'parsers.deleteByIds': z.strictObject({ ids: z.array(z.string()) }),
+	'parsers.read': z.strictObject({ id: z.string().min(1) }),
+	'parsers.update': z.strictObject({
 		id: z.string().min(1),
 		body: requestParsersLibraryBaseUpdate,
 	}),
-	'parsers.parsersDeleteById': z.strictObject({ id: z.string().min(1) }),
-	'parsers.getParsersFullPath': z.strictObject({ id: z.string().min(1) }),
-	'parsers.parsersLockById': z.strictObject({ id: z.string().min(1) }),
-	'parsers.parsersUnlockById': z.strictObject({ id: z.string().min(1) }),
-	'parsers.parsersMove': z.strictObject({
+	'parsers.delete': z.strictObject({ id: z.string().min(1) }),
+	'parsers.getFullPath': z.strictObject({ id: z.string().min(1) }),
+	'parsers.lock': z.strictObject({ id: z.string().min(1) }),
+	'parsers.unlock': z.strictObject({ id: z.string().min(1) }),
+	'parsers.move': z.strictObject({
 		id: z.string().min(1),
 		parentId: z.string(),
 	}),
-	'parsers.parsersCopy': z.strictObject({
+	'parsers.copy': z.strictObject({
 		id: z.string().min(1),
 		body: requestContentCopyParams,
 	}),
-	'parsers.parsersExportItem': z.strictObject({
+	'parsers.exportItem': z.strictObject({
 		id: z.string().min(1),
 		preserveLock: z.boolean().optional(),
 	}),
-	'parsers.parsersImportItem': z.strictObject({
+	'parsers.importItem': z.strictObject({
 		parentId: z.string().min(1),
 		body: requestParsersLibraryExportBase,
 	}),
-	'parsers.parsersGetByPath': z.strictObject({ path: z.string() }),
-	'system.systemParsersLockById': z.strictObject({ id: z.string().min(1) }),
-	'system.systemParsersUnlockById': z.strictObject({ id: z.string().min(1) }),
-	'serviceAccounts.listServiceAccounts': z.strictObject({}),
-	'serviceAccounts.createServiceAccount': z.strictObject({
+	'parsers.getByPath': z.strictObject({ path: z.string() }),
+	'system.parsersLock': z.strictObject({ id: z.string().min(1) }),
+	'system.parsersUnlock': z.strictObject({ id: z.string().min(1) }),
+	'serviceAccounts.list': z.strictObject({}),
+	'serviceAccounts.create': z.strictObject({
 		body: requestCreateServiceAccountDefinition,
 	}),
-	'serviceAccounts.getServiceAccount': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'serviceAccounts.updateServiceAccount': z.strictObject({
+	'serviceAccounts.get': z.strictObject({ id: z.string().min(1) }),
+	'serviceAccounts.update': z.strictObject({
 		id: z.string().min(1),
 		body: requestUpdateServiceAccountDefinition,
 	}),
-	'serviceAccounts.deleteServiceAccount': z.strictObject({
+	'serviceAccounts.delete': z.strictObject({
 		id: z.string().min(1),
 		transferTo: z.string().optional(),
 		deleteContent: z.boolean().optional(),
 	}),
-	'scim.listSCIMUsers': z.strictObject({
+	'scim.listScimUsers': z.strictObject({
 		startIndex: z.number().int().min(1).optional(),
 		count: z.number().int().min(1).max(1000).optional(),
 		filter: z.string().optional(),
 		sortOrder: z.enum(['ascending', 'descending']).optional(),
 		sortBy: z.string().optional(),
 	}),
-	'scim.createSCIMUser': z.strictObject({
+	'scim.createScimUser': z.strictObject({
 		body: requestListSCIMUserModelsResponse,
 	}),
-	'scim.getSCIMUserById': z.strictObject({ id: z.string().min(1) }),
-	'scim.updateSCIMUser': z.strictObject({
-		id: z.string().min(1),
-		body: requestListSCIMUserModelsResponse,
-	}),
-	'scim.deleteSCIMUserById': z.strictObject({ id: z.string().min(1) }),
-	'scim.patchSCIMUser': z.strictObject({
+	'scim.getScimUser': z.strictObject({ id: z.string().min(1) }),
+	'scim.deleteScimUser': z.strictObject({ id: z.string().min(1) }),
+	'scim.patchScimUser': z.strictObject({
 		id: z.string().min(1),
 		body: requestListSCIMUserModelsResponse,
 	}),
@@ -3721,44 +3636,38 @@ export const sumologicEndpointInputSchemas = {
 		body: requestBulkDeleteRequest,
 	}),
 	'threatIndicators.getIndicatorTypes': z.strictObject({}),
-	'threatIndicators.getIndicatorById': z.strictObject({
-		id: z.string().min(1),
-	}),
+	'threatIndicators.getIndicator': z.strictObject({ id: z.string().min(1) }),
 	'threatIndicators.updateIndicator': z.strictObject({
 		id: z.string().min(1),
 		body: jsonObject,
 	}),
 	'threatIndicators.deleteIndicator': z.strictObject({ id: z.string().min(1) }),
-	'otCollectors.getPaginatedOTCollectors': z.strictObject({
+	'otCollectors.getPaginatedOtCollectors': z.strictObject({
 		body: requestPaginatedOTCollectorsRequest,
 	}),
-	'otCollectors.deleteOTCollector': z.strictObject({ id: z.string().min(1) }),
-	'otCollectors.deleteOfflineOTCollectors': z.strictObject({}),
-	'sourceTemplates.getSourceTemplatesV2': z.strictObject({
+	'otCollectors.deleteOtCollector': z.strictObject({ id: z.string().min(1) }),
+	'otCollectors.deleteOfflineOtCollectors': z.strictObject({}),
+	'sourceTemplates.get': z.strictObject({
 		showDisabled: z.boolean().optional(),
 		name: z.string().optional(),
 		fleetIds: z.array(z.string()).optional(),
 		platform: z.string().optional(),
 	}),
-	'sourceTemplates.createSourceTemplateV2': z.strictObject({
+	'sourceTemplates.create': z.strictObject({
 		dryRun: z.boolean().optional(),
 		body: requestSourceTemplateRequest,
 	}),
-	'sourceTemplates.getSourceTemplateV2': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'sourceTemplates.updateSourceTemplateV2': z.strictObject({
+	'sourceTemplates.getById': z.strictObject({ id: z.string().min(1) }),
+	'sourceTemplates.update': z.strictObject({
 		id: z.string().min(1),
 		body: requestSourceTemplateUpdateRequest,
 	}),
-	'sourceTemplates.deleteSourceTemplateV2': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'sourceTemplates.updateSourceTemplateStatusV2': z.strictObject({
+	'sourceTemplates.delete': z.strictObject({ id: z.string().min(1) }),
+	'sourceTemplates.updateStatus': z.strictObject({
 		id: z.string().min(1),
 		body: requestSourceTemplateStatusUpdateRequest,
 	}),
-	'sourceTemplates.upgradeSourceTemplateV2': z.strictObject({
+	'sourceTemplates.upgradeSourceTemplate': z.strictObject({
 		id: z.string().min(1),
 		body: requestSourceTemplateUpgradeRequest,
 	}),
@@ -3768,38 +3677,34 @@ export const sumologicEndpointInputSchemas = {
 	'sourceTemplate.getLinkedSourceTemplatesUpdate': z.strictObject({
 		body: requestLinkedSourceTemplatesUpdateRequest,
 	}),
-	'schemaIdentitiesGrouped.getSchemaIdentitiesGrouped': z.strictObject({}),
-	'eventExtractionRules.getEventExtractionRules': z.strictObject({}),
-	'eventExtractionRules.createEventExtractionRule': z.strictObject({
+	'schemaIdentitiesGrouped.get': z.strictObject({}),
+	'eventExtractionRules.get': z.strictObject({}),
+	'eventExtractionRules.create': z.strictObject({
 		body: requestEventExtractionRule,
 	}),
-	'eventExtractionRules.getEventExtractionRulesQuota': z.strictObject({}),
-	'eventExtractionRules.getEventExtractionRule': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'eventExtractionRules.updateEventExtractionRule': z.strictObject({
+	'eventExtractionRules.getQuota': z.strictObject({}),
+	'eventExtractionRules.getById': z.strictObject({ id: z.string().min(1) }),
+	'eventExtractionRules.update': z.strictObject({
 		id: z.string().min(1),
 		body: requestEventExtractionRule,
 	}),
-	'eventExtractionRules.deleteEventExtractionRule': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'budgets.getBudgets': z.strictObject({
+	'eventExtractionRules.delete': z.strictObject({ id: z.string().min(1) }),
+	'budgets.get': z.strictObject({
 		limit: z.number().int().min(1).max(1000).optional(),
 		token: z.string().optional(),
 	}),
-	'budgets.createBudget': z.strictObject({ body: requestScanBudgetDefinition }),
-	'budgets.getBudget': z.strictObject({ budgetId: z.string().min(1) }),
-	'budgets.updateBudget': z.strictObject({
+	'budgets.create': z.strictObject({ body: requestScanBudgetDefinition }),
+	'budgets.getByBudgetId': z.strictObject({ budgetId: z.string().min(1) }),
+	'budgets.update': z.strictObject({
 		budgetId: z.string().min(1),
 		body: requestScanBudgetDefinition,
 	}),
-	'budgets.deleteBudget': z.strictObject({ budgetId: z.string().min(1) }),
-	'budgets.getBudgetUsages': z.strictObject({
+	'budgets.delete': z.strictObject({ budgetId: z.string().min(1) }),
+	'budgets.getUsages': z.strictObject({
 		limit: z.number().int().min(1).max(1000).optional(),
 		token: z.string().optional(),
 	}),
-	'budgets.getBudgetUsage': z.strictObject({ budgetId: z.string().min(1) }),
+	'budgets.getUsage': z.strictObject({ budgetId: z.string().min(1) }),
 	'pipelines.listDataPipelines': z.strictObject({}),
 	'pipelines.createDataPipeline': z.strictObject({
 		body: requestPipelineCreateRequest,
@@ -3831,90 +3736,82 @@ export const sumologicEndpointInputSchemas = {
 	'pipelines.discardDraftPipeline': z.strictObject({
 		pipelineId: z.string().min(1),
 	}),
-	'pipelines.updatePipelineMetadata': z.strictObject({
+	'pipelines.updateMetadata': z.strictObject({
 		pipelineId: z.string().min(1),
 		body: requestPipelineMetadataUpdateRequest,
 	}),
 	'pipelines.sampleTestDataPipeline': z.strictObject({
 		body: requestPipelineSampleTestRequest,
 	}),
-	'macros.listMacros': z.strictObject({
+	'macros.list': z.strictObject({
 		limit: z.number().int().min(1).max(100).optional(),
 		token: z.string().optional(),
 	}),
-	'macros.createMacro': z.strictObject({ body: requestMacroRequest }),
-	'macros.getMacro': z.strictObject({ id: z.string().min(1) }),
+	'macros.create': z.strictObject({ body: requestMacroRequest }),
+	'macros.get': z.strictObject({ id: z.string().min(1) }),
 	'macros.editMacro': z.strictObject({
 		id: z.string().min(1),
 		body: requestBaseMacroRequest,
 	}),
-	'macros.deleteMacro': z.strictObject({ id: z.string().min(1) }),
-	'featureSettings.listFeatureSettings': z.strictObject({}),
-	'featureSettings.updateFeatureSettings': z.strictObject({
+	'macros.delete': z.strictObject({ id: z.string().min(1) }),
+	'featureSettings.list': z.strictObject({}),
+	'featureSettings.update': z.strictObject({
 		body: requestUpdateFeatureSettingsRequest,
 	}),
-	'mutingSchedules.mutingSchedulesReadByIds': z.strictObject({
+	'mutingSchedules.readByIds': z.strictObject({
 		ids: z.array(z.string()),
 		skipChildren: z.boolean().optional(),
 	}),
-	'mutingSchedules.mutingSchedulesCreate': z.strictObject({
+	'mutingSchedules.create': z.strictObject({
 		parentId: z.string(),
 		body: requestMutingSchedulesLibraryBase,
 	}),
-	'mutingSchedules.mutingSchedulesDeleteByIds': z.strictObject({
-		ids: z.array(z.string()),
-	}),
-	'mutingSchedules.getMutingSchedulesLibraryRoot': z.strictObject({}),
-	'mutingSchedules.mutingSchedulesReadById': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'mutingSchedules.mutingSchedulesUpdateById': z.strictObject({
+	'mutingSchedules.deleteByIds': z.strictObject({ ids: z.array(z.string()) }),
+	'mutingSchedules.getLibraryRoot': z.strictObject({}),
+	'mutingSchedules.read': z.strictObject({ id: z.string().min(1) }),
+	'mutingSchedules.update': z.strictObject({
 		id: z.string().min(1),
 		body: requestMutingSchedulesLibraryBaseUpdate,
 	}),
 };
 export const sumologicEndpointOutputSchemas = {
 	'account.status': modelAccountStatusResponse,
-	'apps.listApps': modelListAppsResult,
-	'apps.getApp': modelApp,
-	'apps.getAsyncInstallStatus': modelAsyncJobStatus,
+	'apps.get': modelApp,
 	'apps.getAsyncInstallAppStatus': modelAsyncInstallAppJobStatus,
 	'apps.getAsyncUninstallAppStatus': modelAsyncUninstallAppJobStatus,
 	'apps.getAsyncUpgradeAppStatus': modelAsyncUpgradeAppJobStatus,
-	'apps.listAppsV2': modelListAppsV2Response,
-	'apps.getAppDetails': modelGetAppDetailsResponse,
-	'apps.getAppNotificationSubscriptionStatus': modelSubscriptionStatusResponse,
-	'scheduledViews.listScheduledViews': modelListScheduledViewsResponse,
-	'scheduledViews.getScheduledView': modelScheduledView,
-	'scheduledViews.getScheduledViewsQuota': modelScheduledViewsQuotaUsage,
-	'lookupTables.lookupTableById': modelLookupTable,
+	'apps.list': modelListAppsV2Response,
+	'apps.getDetails': modelGetAppDetailsResponse,
+	'apps.getNotificationSubscriptionStatus': modelSubscriptionStatusResponse,
+	'scheduledViews.list': modelListScheduledViewsResponse,
+	'scheduledViews.get': modelScheduledView,
+	'scheduledViews.getQuota': modelScheduledViewsQuotaUsage,
+	'lookupTables.lookupTable': modelLookupTable,
 	'lookupTables.requestJobStatus': modelLookupAsyncJobStatus,
-	'partitions.listPartitions': modelListPartitionsResponse,
-	'partitions.getPartition': modelPartition,
-	'partitions.getPartitionsQuota': modelPartitionsQuotaUsage,
+	'partitions.list': modelListPartitionsResponse,
+	'partitions.get': modelPartition,
+	'partitions.getQuota': modelPartitionsQuotaUsage,
 	'logsDataForwarding.getRulesAndBuckets': modelGetRulesAndBucketsResult,
 	'logsDataForwarding.getDataForwardingRule': modelRuleAndBucketDetail,
-	'logSearches.listLogSearches': modelPaginatedLogSearches,
+	'logSearches.list': modelPaginatedLogSearches,
 	'logSearches.getLogSearch': modelLogSearch,
-	'extractionRules.listExtractionRules': modelListExtractionRulesResponse,
-	'extractionRules.getExtractionRule': modelExtractionRule,
-	'dynamicParsingRules.listDynamicParsingRules': modelListDynamicRulesResponse,
-	'dynamicParsingRules.getDynamicParsingRule': modelDynamicRule,
+	'extractionRules.list': modelListExtractionRulesResponse,
+	'extractionRules.get': modelExtractionRule,
+	'dynamicParsingRules.list': modelListDynamicRulesResponse,
+	'dynamicParsingRules.get': modelDynamicRule,
 	'fields.listCustomFields': modelListCustomFieldsResponse,
 	'fields.getCustomField': modelCustomField,
 	'fields.listDroppedFields': modelListDroppedFieldsResponse,
 	'fields.listBuiltInFields': modelListBuiltinFieldsResponse,
 	'fields.getBuiltInField': modelBuiltinField,
-	'fields.getFieldQuota': modelFieldQuotaUsage,
-	'ingestBudgets.listIngestBudgetsV2': modelListIngestBudgetsResponseV2,
-	'ingestBudgets.getIngestBudgetV2': modelIngestBudgetV2,
-	'users.listUsers': modelListUserModelsResponse,
-	'users.getUser': modelUserModel,
-	'roles.listRoles': modelListRoleModelsResponse,
-	'roles.getRole': modelRoleModel,
-	'roles.listRolesV2': modelListRoleModelsResponseV2,
-	'roles.getRoleV2': modelGetRoleDefinitionV2,
-	'account.getAccountOwner': z.string(),
+	'fields.getQuota': modelFieldQuotaUsage,
+	'ingestBudgets.list': modelListIngestBudgetsResponseV2,
+	'ingestBudgets.get': modelIngestBudgetV2,
+	'users.list': modelListUserModelsResponse,
+	'users.get': modelUserModel,
+	'roles.list': modelListRoleModelsResponseV2,
+	'roles.get': modelGetRoleDefinitionV2,
+	'account.getOwner': z.string(),
 	'account.getSubdomain': modelSubdomainDefinitionResponse,
 	'account.getStatusForReport': modelUsageReportStatusResponse,
 	'account.getUsageForecast': modelUsageForecastResponse,
@@ -3929,18 +3826,18 @@ export const sumologicEndpointOutputSchemas = {
 	'policies.getTimestampFormatPolicy': modelTimestampFormatPolicy,
 	'policies.getOAuthCimdPolicy': modelOAuthCimdPolicy,
 	'healthEvents.listAllHealthEvents': modelListHealthEventResponse,
-	'archive.listArchiveJobsCountPerSource': modelListArchiveJobsCount,
-	'dashboards.listDashboards': modelPaginatedDashboards,
-	'dashboards.getDashboard': modelDashboard,
+	'archive.listJobsCountPerSource': modelListArchiveJobsCount,
+	'dashboards.list': modelPaginatedDashboards,
+	'dashboards.get': modelDashboard,
 	'dashboards.getAsyncReportGenerationStatus': modelAsyncJobStatus,
-	'dashboards.getDashboardMigrationStatus': modelAsyncJobStatus,
-	'dashboards.getDashboardMigrationResult': modelDashboardMigrationResult,
+	'dashboards.getMigrationStatus': modelAsyncJobStatus,
+	'dashboards.getMigrationResult': modelDashboardMigrationResult,
 	'dashboards.listReportSchedules': modelPaginatedReportSchedules,
 	'dashboards.getReportSchedule': modelReportSchedule,
-	'monitors.getMonitorUsageInfo': z.array(modelMonitorUsage),
-	'monitors.getMonitorPlaybooks': z.array(modelMonitorPlaybook),
+	'monitors.getUsageInfo': z.array(modelMonitorUsage),
+	'monitors.getPlaybooks': z.array(modelMonitorPlaybook),
 	'monitors.getPlaybooksDetails': z.array(modelMonitorPlaybook),
-	'slos.getSloUsageInfo': z.array(modelSloUsage),
+	'slos.getUsageInfo': z.array(modelSloUsage),
 	'tracing.getTraceQueryStatus': modelTraceQueryStatusResponse,
 	'tracing.getTraceQueryResult': modelTraceQueryResultResponse,
 	'tracing.getMetrics': modelTraceMetricsResponse,
@@ -3961,74 +3858,68 @@ export const sumologicEndpointOutputSchemas = {
 	'tracing.getSpanQueryFieldValues': modelTraceFieldValuesResponse,
 	'tracing.getServiceMap': modelServiceMapResponse,
 	'threatIntel.datastoreGet': modelDatastoreStatusResponse,
-	'otCollectors.getOTCollector': modelOTCollector,
-	'otCollectors.getOTCollectorsCount': modelOTCollectorCountResponse,
-	'otCollectors.getOTCollectorsByNames': modelOTCollectorListResponse,
-	'monitors.getMonitorsLibraryRoot': modelMonitorsLibraryFolderResponse,
-	'monitors.monitorsGetByPath': modelMonitorsLibraryBaseResponse,
-	'monitors.monitorsSearch': z.array(modelMonitorsLibraryItemWithPath),
-	'monitors.monitorsReadById': modelMonitorsLibraryBaseResponse,
-	'monitors.getMonitorsFullPath': modelPath,
-	'monitors.monitorsReadPermissionsById': modelListPermissionsResponse,
-	'monitors.monitorsReadPermissionSummariesByIdGroupBySubjects':
+	'otCollectors.getOtCollector': modelOTCollector,
+	'otCollectors.getOtCollectorsCount': modelOTCollectorCountResponse,
+	'otCollectors.getOtCollectorsByNames': modelOTCollectorListResponse,
+	'monitors.getLibraryRoot': modelMonitorsLibraryFolderResponse,
+	'monitors.getByPath': modelMonitorsLibraryBaseResponse,
+	'monitors.search': z.array(modelMonitorsLibraryItemWithPath),
+	'monitors.read': modelMonitorsLibraryBaseResponse,
+	'monitors.getFullPath': modelPath,
+	'monitors.readPermissions': modelListPermissionsResponse,
+	'monitors.readPermissionSummariesBySubject':
 		modelPermissionSummariesBySubjects,
-	'slos.getSlosLibraryRoot': modelSlosLibraryFolderResponse,
-	'slos.slosGetByPath': modelSlosLibraryBaseResponse,
-	'slos.slosSearch': z.array(modelSlosLibraryItemWithPath),
-	'slos.slosReadById': modelSlosLibraryBaseResponse,
-	'slos.getSlosFullPath': modelPath,
-	'apps.installApp': responseBeginAsyncJobResponse,
+	'slos.getLibraryRoot': modelSlosLibraryFolderResponse,
+	'slos.getByPath': modelSlosLibraryBaseResponse,
+	'slos.search': z.array(modelSlosLibraryItemWithPath),
+	'slos.read': modelSlosLibraryBaseResponse,
+	'slos.getFullPath': modelPath,
 	'apps.asyncInstallApp': responseBeginAsyncJobResponseV2,
 	'apps.asyncUninstallApp': responseBeginAsyncJobResponseV2,
 	'apps.asyncUpgradeApp': responseBeginAsyncJobResponseV2,
 	'apps.subscribeToAppNotification': z.null(),
 	'apps.unsubscribeFromAppNotification': z.null(),
-	'connections.listConnections': responseListConnectionsResponse,
-	'connections.createConnection': responseConnection,
+	'connections.list': responseListConnectionsResponse,
+	'connections.create': responseConnection,
 	'connections.getIncidentTemplates': responseGetIncidentTemplatesResponse,
-	'connections.getConnection': responseConnection,
-	'connections.updateConnection': responseConnection,
-	'connections.deleteConnection': z.null(),
-	'scheduledViews.createScheduledView': responseScheduledView,
-	'scheduledViews.updateScheduledView': responseScheduledView,
+	'connections.get': responseConnection,
+	'connections.update': responseConnection,
+	'connections.delete': z.null(),
+	'scheduledViews.create': responseScheduledView,
+	'scheduledViews.update': responseScheduledView,
 	'scheduledViews.pauseScheduledView': responseScheduledView,
-	'scheduledViews.startScheduledView': responseScheduledView,
+	'scheduledViews.start': responseScheduledView,
 	'lookupTables.createTable': responseLookupTable,
 	'lookupTables.updateTable': responseLookupTable,
 	'lookupTables.deleteTable': z.null(),
 	'lookupTables.truncateTable': responseLookupRequestToken,
 	'lookupTables.updateTableRow': z.null(),
 	'lookupTables.deleteTableRow': z.null(),
-	'partitions.createPartition': responsePartition,
-	'partitions.updatePartition': responsePartition,
+	'partitions.create': responsePartition,
+	'partitions.update': responsePartition,
 	'partitions.decommissionPartition': z.null(),
 	'partitions.cancelRetentionUpdate': z.null(),
 	'logSearches.createLogSearch': responseLogSearch,
 	'logSearches.updateLogSearch': responseLogSearch,
 	'logSearches.deleteLogSearch': z.null(),
-	'fields.createField': responseCustomField,
-	'fields.deleteField': z.null(),
-	'fields.enableField': z.null(),
-	'ingestBudgets.createIngestBudgetV2': responseIngestBudgetV2,
-	'ingestBudgets.updateIngestBudgetV2': responseIngestBudgetV2,
-	'ingestBudgets.deleteIngestBudgetV2': z.null(),
-	'ingestBudgets.resetUsageV2': z.null(),
-	'users.createUser': responseUserModel,
-	'users.updateUser': responseUserModel,
-	'users.deleteUser': z.null(),
+	'fields.create': responseCustomField,
+	'fields.delete': z.null(),
+	'fields.enable': z.null(),
+	'ingestBudgets.create': responseIngestBudgetV2,
+	'ingestBudgets.update': responseIngestBudgetV2,
+	'ingestBudgets.delete': z.null(),
+	'ingestBudgets.resetUsage': z.null(),
+	'users.create': responseUserModel,
+	'users.update': responseUserModel,
+	'users.delete': z.null(),
 	'users.requestChangeEmail': z.null(),
 	'users.unlockUser': z.null(),
 	'users.resendWelcomeEmail': z.null(),
-	'roles.createRole': responseRoleModel,
-	'roles.updateRole': responseRoleModel,
-	'roles.deleteRole': z.null(),
-	'roles.assignRoleToUser': responseRoleModel,
-	'roles.removeRoleFromUser': z.null(),
-	'roles.createRoleV2': responseRoleModelV2,
-	'roles.updateRoleV2': responseRoleModelV2,
-	'roles.deleteRoleV2': z.null(),
-	'roles.assignRoleToUserV2': responseRoleModelV2,
-	'roles.removeRoleFromUserV2': z.null(),
+	'roles.create': responseRoleModelV2,
+	'roles.update': responseRoleModelV2,
+	'roles.delete': z.null(),
+	'roles.assignToUser': responseRoleModelV2,
+	'roles.removeFromUser': z.null(),
 	'content.createFolder': responseFolder,
 	'content.getFolder': responseFolder,
 	'content.updateFolder': responseFolder,
@@ -4042,11 +3933,11 @@ export const sumologicEndpointOutputSchemas = {
 	'content.getInstalledAppsFolderAsync': responseBeginAsyncJobResponse,
 	'content.getInstalledAppsFolderAsyncStatus': responseAsyncJobStatus,
 	'content.getInstalledAppsFolderAsyncResult': responseFolder,
-	'content.getContentPermissions': responseContentPermissionResult,
-	'content.addContentPermissions': responseContentPermissionResult,
-	'content.removeContentPermissions': responseContentPermissionResult,
+	'content.getPermissions': responseContentPermissionResult,
+	'content.addPermissions': responseContentPermissionResult,
+	'content.removePermissions': responseContentPermissionResult,
 	'content.getItemByPath': responseContent,
-	'content.getPathById': responseContentPath,
+	'content.getPath': responseContentPath,
 	'content.beginAsyncExport': responseBeginAsyncJobResponse,
 	'content.getAsyncExportStatus': responseAsyncJobStatus,
 	'content.getAsyncExportResult': responseContentSyncDefinition,
@@ -4066,10 +3957,6 @@ export const sumologicEndpointOutputSchemas = {
 	'account.updateGranularUsageConfig': responseGranularUsageConfig,
 	'account.provisionGranularUsageDashboard':
 		responseGranularUsageProvisionResponse,
-	'metricsSearches.createMetricsSearch': responseMetricsSearchInstance,
-	'metricsSearches.getMetricsSearch': responseMetricsSearchInstance,
-	'metricsSearches.updateMetricsSearch': responseMetricsSearchInstance,
-	'metricsSearches.deleteMetricsSearch': z.null(),
 	'policies.getAuditPolicy': responseAuditPolicy,
 	'policies.setAuditPolicy': responseAuditPolicy,
 	'policies.getSearchAuditPolicy': responseSearchAuditPolicy,
@@ -4091,26 +3978,25 @@ export const sumologicEndpointOutputSchemas = {
 		responseLogSearchEstimatedUsageByTierDefinition,
 	'logSearches.getLogSearchEstimatedUsageByMeteringType':
 		responseLogSearchEstimatedUsageByMeteringTypeDefinition,
-	'logSearches.logSearchesEstimatedUsageByView':
+	'logSearches.estimatedUsageByView':
 		responseLogSearchEstimatedUsageByViewDefinition,
-	'dashboards.createDashboard': responseDashboard,
-	'dashboards.updateDashboard': responseDashboard,
-	'dashboards.deleteDashboard': z.null(),
+	'dashboards.create': responseDashboard,
+	'dashboards.update': responseDashboard,
+	'dashboards.delete': z.null(),
 	'dashboards.generateDashboardReport': responseBeginAsyncJobResponse,
 	'dashboards.getAsyncReportGenerationResult': jsonObject,
-	'dashboards.migrateReportToDashboard': responseBeginAsyncJobResponseV2,
-	'dashboards.previewMigrateReportToDashboard':
-		responseMigrationPreviewResponse,
+	'dashboards.migrateReport': responseBeginAsyncJobResponseV2,
+	'dashboards.previewMigrateReport': responseMigrationPreviewResponse,
 	'dashboards.createScheduleReport': responseReportSchedule,
 	'dashboards.updateReportSchedule': responseReportSchedule,
 	'dashboards.deleteReportSchedule': z.null(),
-	'metricsSearches.listMetricsSearches': responsePaginatedMetricsSearches,
-	'metricsSearches.createMetricsSearches': responseMetricsSearchResponse,
-	'metricsSearches.getMetricsSearches': responseMetricsSearchResponse,
-	'metricsSearches.updateMetricsSearches': responseMetricsSearchResponse,
-	'metricsSearches.deleteMetricsSearches': z.null(),
+	'metricsSearches.list': responsePaginatedMetricsSearches,
+	'metricsSearches.create': responseMetricsSearchResponse,
+	'metricsSearches.get': responseMetricsSearchResponse,
+	'metricsSearches.update': responseMetricsSearchResponse,
+	'metricsSearches.delete': z.null(),
 	'slos.sli': jsonObject,
-	'parsers.parsersSearch': z.array(jsonObject),
+	'parsers.search': z.array(jsonObject),
 	'metricsQueries.runMetricsQueries': responseMetricsQueryResponse,
 	'tracing.createTraceQuery': responseCreateTraceQueryResponse,
 	'tracing.cancelTraceQuery': z.null(),
@@ -4129,35 +4015,35 @@ export const sumologicEndpointOutputSchemas = {
 	'multiAccountManagement.contentSyncCancel': z.null(),
 	'multiAccountManagement.contentSyncResult': responseContentSyncResult,
 	'multiAccountManagement.contentSyncJobInfo': responseContentSyncJobInfo,
-	'search.createSearchJob': responseCreateJobResponse,
-	'search.getSearchJobSchemaFields': responseSchemaFieldsResponse,
-	'search.getSearchJobStatus': responseSearchJobStatusResponse,
-	'search.deleteSearchJob': responseSearchJobDeleteResponse,
-	'search.putSearchJobInBackground': z.null(),
-	'search.renameSearchJob': z.null(),
-	'search.getSearchJobPaginatedMessages': responseSearchQueryPaginatedMessages,
-	'search.getSearchJobPaginatedRecords': responseSearchQueryPaginatedRecords,
-	'monitors.monitorsReadByIds': jsonObject,
-	'monitors.monitorsCreate': responseMonitorsLibraryBaseResponse,
-	'monitors.monitorsDeleteByIds': jsonObject,
-	'monitors.monitorsUpdateById': responseMonitorsLibraryBaseResponse,
-	'monitors.monitorsDeleteById': z.null(),
-	'monitors.monitorsMove': responseMonitorsLibraryBaseResponse,
-	'monitors.monitorsCopy': responseMonitorsLibraryBaseResponse,
-	'monitors.monitorsExportItem': responseMonitorsLibraryBaseExport,
-	'monitors.monitorsImportItem': responseMonitorsLibraryBaseResponse,
-	'monitors.monitorsSetPermissions': responsePermissionStatements,
-	'monitors.monitorsRevokePermissions': z.null(),
-	'slos.slosReadByIds': jsonObject,
-	'slos.slosCreate': responseSlosLibraryBaseResponse,
-	'slos.slosDeleteByIds': jsonObject,
-	'slos.slosUpdateById': responseSlosLibraryBaseResponse,
-	'slos.slosDeleteById': z.null(),
-	'slos.slosMove': responseSlosLibraryBaseResponse,
-	'slos.slosCopy': responseSlosLibraryBaseResponse,
-	'slos.slosExportItem': responseSlosLibraryBaseExport,
-	'slos.slosImportItem': responseSlosLibraryBaseResponse,
-	'mutingSchedules.mutingSchedulesSearch': z.array(jsonObject),
+	'search.createJob': responseCreateJobResponse,
+	'search.getJobSchemaFields': responseSchemaFieldsResponse,
+	'search.getJobStatus': responseSearchJobStatusResponse,
+	'search.deleteJob': responseSearchJobDeleteResponse,
+	'search.putJobInBackground': z.null(),
+	'search.renameJob': z.null(),
+	'search.getJobPaginatedMessages': responseSearchQueryPaginatedMessages,
+	'search.getJobPaginatedRecords': responseSearchQueryPaginatedRecords,
+	'monitors.readByIds': jsonObject,
+	'monitors.create': responseMonitorsLibraryBaseResponse,
+	'monitors.deleteByIds': jsonObject,
+	'monitors.update': responseMonitorsLibraryBaseResponse,
+	'monitors.delete': z.null(),
+	'monitors.move': responseMonitorsLibraryBaseResponse,
+	'monitors.copy': responseMonitorsLibraryBaseResponse,
+	'monitors.exportItem': responseMonitorsLibraryBaseExport,
+	'monitors.importItem': responseMonitorsLibraryBaseResponse,
+	'monitors.setPermissions': responsePermissionStatements,
+	'monitors.revokePermissions': z.null(),
+	'slos.readByIds': jsonObject,
+	'slos.create': responseSlosLibraryBaseResponse,
+	'slos.deleteByIds': jsonObject,
+	'slos.update': responseSlosLibraryBaseResponse,
+	'slos.delete': z.null(),
+	'slos.move': responseSlosLibraryBaseResponse,
+	'slos.copy': responseSlosLibraryBaseResponse,
+	'slos.exportItem': responseSlosLibraryBaseExport,
+	'slos.importItem': responseSlosLibraryBaseResponse,
+	'mutingSchedules.search': z.array(jsonObject),
 	'logsDataForwarding.getDataForwardingBuckets':
 		responseGetDataForwardingDestinations,
 	'logsDataForwarding.createDataForwardingBucket': responseBucketDefinition,
@@ -4168,30 +4054,27 @@ export const sumologicEndpointOutputSchemas = {
 	'logsDataForwarding.updateDataForwardingRule': responseDataForwardingRule,
 	'logsDataForwarding.deleteDataForwardingRule': z.null(),
 	'dataDeletionRules.listDeletionRules': responseListDeletionRulesResponse,
-	'dataDeletionRules.createDataDeletionRule': responseDeletionRuleDefinition,
-	'dataDeletionRules.getDataDeletionRule': responseDeletionRuleDefinition,
-	'dataDeletionRules.cancelDataDeletionRule': responseDeletionRuleDefinition,
-	'dataDeletionRules.deleteDataDeletionRule': z.null(),
-	'dataMaskingRules.listDataMaskingRules': responseListDataMaskingRulesResponse,
-	'dataMaskingRules.createDataMaskingRule': responseDataMaskingRule,
-	'dataMaskingRules.getDataMaskingRule': responseDataMaskingRule,
-	'dataMaskingRules.updateDataMaskingRule': responseDataMaskingRule,
-	'dataMaskingRules.deleteDataMaskingRule': z.null(),
+	'dataDeletionRules.create': responseDeletionRuleDefinition,
+	'dataDeletionRules.get': responseDeletionRuleDefinition,
+	'dataDeletionRules.cancel': responseDeletionRuleDefinition,
+	'dataDeletionRules.delete': z.null(),
+	'dataMaskingRules.list': responseListDataMaskingRulesResponse,
+	'dataMaskingRules.create': responseDataMaskingRule,
+	'dataMaskingRules.get': responseDataMaskingRule,
+	'dataMaskingRules.update': responseDataMaskingRule,
+	'dataMaskingRules.delete': z.null(),
 	'dataMaskingRules.evaluateDataMaskingPattern':
 		responseDataMaskingEvaluateResponse,
-	'extractionRules.createExtractionRule': responseExtractionRule,
-	'extractionRules.updateExtractionRule': responseExtractionRule,
-	'extractionRules.deleteExtractionRule': z.null(),
-	'dynamicParsingRules.createDynamicParsingRule': responseDynamicRule,
-	'dynamicParsingRules.updateDynamicParsingRule': responseDynamicRule,
-	'dynamicParsingRules.deleteDynamicParsingRule': z.null(),
-	'transformationRules.getTransformationRules':
-		responseTransformationRulesResponse,
+	'extractionRules.create': responseExtractionRule,
+	'extractionRules.update': responseExtractionRule,
+	'extractionRules.delete': z.null(),
+	'dynamicParsingRules.create': responseDynamicRule,
+	'dynamicParsingRules.update': responseDynamicRule,
+	'dynamicParsingRules.delete': z.null(),
+	'transformationRules.get': responseTransformationRulesResponse,
 	'transformationRules.createRule': responseTransformationRuleResponse,
-	'transformationRules.getTransformationRule':
-		responseTransformationRuleResponse,
-	'transformationRules.updateTransformationRule':
-		responseTransformationRuleResponse,
+	'transformationRules.getById': responseTransformationRuleResponse,
+	'transformationRules.update': responseTransformationRuleResponse,
 	'transformationRules.deleteRule': z.null(),
 	'plan.getPendingUpdateRequest': responsePendingUpdateRequest,
 	'plan.deletePendingUpdateRequest': z.null(),
@@ -4201,9 +4084,9 @@ export const sumologicEndpointOutputSchemas = {
 	'serviceAllowlist.deleteAllowlistedCidrs': responseCidrList,
 	'serviceAllowlist.enableAllowlisting': z.null(),
 	'serviceAllowlist.getAllowlistingStatus': responseAllowlistingStatus,
-	'archive.listArchiveJobsBySourceId': responseListArchiveJobsResponse,
-	'archive.createArchiveJob': responseArchiveJob,
-	'archive.deleteArchiveJob': z.null(),
+	'archive.listJobsBySourceId': responseListArchiveJobsResponse,
+	'archive.createJob': responseArchiveJob,
+	'archive.deleteJob': z.null(),
 	'dataarchiving.getDataArchivingDestinations':
 		responseGetDataArchivingDestinationsResponse,
 	'dataarchiving.createDataArchivingDestination':
@@ -4212,35 +4095,33 @@ export const sumologicEndpointOutputSchemas = {
 	'dataarchiving.updateDataArchivingDestination':
 		responseDataArchivingDestination,
 	'dataarchiving.deleteDataArchivingDestination': z.null(),
-	'parsers.getParsersLibraryRoot': responseParsersLibraryFolderResponse,
-	'parsers.parsersReadByIds': jsonObject,
-	'parsers.parsersCreate': responseParsersLibraryBaseResponse,
-	'parsers.parsersDeleteByIds': jsonObject,
-	'parsers.parsersReadById': responseParsersLibraryBaseResponse,
-	'parsers.parsersUpdateById': responseParsersLibraryBaseResponse,
-	'parsers.parsersDeleteById': z.null(),
-	'parsers.getParsersFullPath': responsePath,
-	'parsers.parsersLockById': responseParsersLibraryBaseResponse,
-	'parsers.parsersUnlockById': responseParsersLibraryBaseResponse,
-	'parsers.parsersMove': responseParsersLibraryBaseResponse,
-	'parsers.parsersCopy': responseParsersLibraryBaseResponse,
-	'parsers.parsersExportItem': responseParsersLibraryExportBase,
-	'parsers.parsersImportItem': responseParsersLibraryBaseResponse,
-	'parsers.parsersGetByPath': responseParsersLibraryBaseResponse,
-	'system.systemParsersLockById': responseParsersLibraryBaseResponse,
-	'system.systemParsersUnlockById': responseParsersLibraryBaseResponse,
-	'serviceAccounts.listServiceAccounts':
-		responseListServiceAccountModelsResponse,
-	'serviceAccounts.createServiceAccount': responseServiceAccountModel,
-	'serviceAccounts.getServiceAccount': responseServiceAccountModel,
-	'serviceAccounts.updateServiceAccount': responseServiceAccountModel,
-	'serviceAccounts.deleteServiceAccount': z.null(),
-	'scim.listSCIMUsers': responseListSCIMUserModelsResponse,
-	'scim.createSCIMUser': responseSCIMUserModel,
-	'scim.getSCIMUserById': responseSCIMUserModel,
-	'scim.updateSCIMUser': responseSCIMUserModel,
-	'scim.deleteSCIMUserById': z.null(),
-	'scim.patchSCIMUser': responseSCIMUserModel,
+	'parsers.getLibraryRoot': responseParsersLibraryFolderResponse,
+	'parsers.readByIds': jsonObject,
+	'parsers.create': responseParsersLibraryBaseResponse,
+	'parsers.deleteByIds': jsonObject,
+	'parsers.read': responseParsersLibraryBaseResponse,
+	'parsers.update': responseParsersLibraryBaseResponse,
+	'parsers.delete': z.null(),
+	'parsers.getFullPath': responsePath,
+	'parsers.lock': responseParsersLibraryBaseResponse,
+	'parsers.unlock': responseParsersLibraryBaseResponse,
+	'parsers.move': responseParsersLibraryBaseResponse,
+	'parsers.copy': responseParsersLibraryBaseResponse,
+	'parsers.exportItem': responseParsersLibraryExportBase,
+	'parsers.importItem': responseParsersLibraryBaseResponse,
+	'parsers.getByPath': responseParsersLibraryBaseResponse,
+	'system.parsersLock': responseParsersLibraryBaseResponse,
+	'system.parsersUnlock': responseParsersLibraryBaseResponse,
+	'serviceAccounts.list': responseListServiceAccountModelsResponse,
+	'serviceAccounts.create': responseServiceAccountModel,
+	'serviceAccounts.get': responseServiceAccountModel,
+	'serviceAccounts.update': responseServiceAccountModel,
+	'serviceAccounts.delete': z.null(),
+	'scim.listScimUsers': responseListSCIMUserModelsResponse,
+	'scim.createScimUser': responseSCIMUserModel,
+	'scim.getScimUser': responseSCIMUserModel,
+	'scim.deleteScimUser': z.null(),
+	'scim.patchScimUser': responseSCIMUserModel,
 	'threatIntel.removeDatastore': z.null(),
 	'threatIntel.uploadNormalizedIndicators': z.null(),
 	'threatIntel.uploadStixIndicators': responseUploadStixIndicatorsResponse,
@@ -4249,45 +4130,38 @@ export const sumologicEndpointOutputSchemas = {
 	'threatIndicators.listIndicators': responseIndicatorListResponse,
 	'threatIndicators.bulkDeleteIndicators': responseBulkDeleteResponse,
 	'threatIndicators.getIndicatorTypes': responseIndicatorTypesResponse,
-	'threatIndicators.getIndicatorById': responseIndicator,
+	'threatIndicators.getIndicator': responseIndicator,
 	'threatIndicators.updateIndicator': responseUpdateIndicatorAcceptedResponse,
 	'threatIndicators.deleteIndicator': z.null(),
-	'otCollectors.getPaginatedOTCollectors':
+	'otCollectors.getPaginatedOtCollectors':
 		responsePaginatedOTCollectorsResponse,
-	'otCollectors.deleteOTCollector': z.null(),
-	'otCollectors.deleteOfflineOTCollectors': z.null(),
-	'sourceTemplates.getSourceTemplatesV2': responseSourceTemplateListResponse,
-	'sourceTemplates.createSourceTemplateV2': responseSourceTemplateDefinition,
-	'sourceTemplates.getSourceTemplateV2': responseSourceTemplateDefinition,
-	'sourceTemplates.updateSourceTemplateV2': responseSourceTemplateDefinition,
-	'sourceTemplates.deleteSourceTemplateV2': z.null(),
-	'sourceTemplates.updateSourceTemplateStatusV2':
-		responseSourceTemplateDefinition,
-	'sourceTemplates.upgradeSourceTemplateV2': responseSourceTemplateDefinition,
+	'otCollectors.deleteOtCollector': z.null(),
+	'otCollectors.deleteOfflineOtCollectors': z.null(),
+	'sourceTemplates.get': responseSourceTemplateListResponse,
+	'sourceTemplates.create': responseSourceTemplateDefinition,
+	'sourceTemplates.getById': responseSourceTemplateDefinition,
+	'sourceTemplates.update': responseSourceTemplateDefinition,
+	'sourceTemplates.delete': z.null(),
+	'sourceTemplates.updateStatus': responseSourceTemplateDefinition,
+	'sourceTemplates.upgradeSourceTemplate': responseSourceTemplateDefinition,
 	'sourceTemplates.getLinkedSourceTemplatesImpact':
 		responseLinkedSourceTemplatesUpdateResponse,
 	'sourceTemplate.getLinkedSourceTemplatesUpdate':
 		responseLinkedSourceTemplatesUpdateResponse,
-	'schemaIdentitiesGrouped.getSchemaIdentitiesGrouped':
-		responseListSchemaBaseTypeToVersionsResponse,
-	'eventExtractionRules.getEventExtractionRules':
-		responseListEventExtractionRulesResponse,
-	'eventExtractionRules.createEventExtractionRule':
-		responseEventExtractionRuleWithDetails,
-	'eventExtractionRules.getEventExtractionRulesQuota':
-		responseEventExtractionRulesQuotaUsage,
-	'eventExtractionRules.getEventExtractionRule':
-		responseEventExtractionRuleWithDetails,
-	'eventExtractionRules.updateEventExtractionRule':
-		responseEventExtractionRuleWithDetails,
-	'eventExtractionRules.deleteEventExtractionRule': z.null(),
-	'budgets.getBudgets': responseScanBudgetList,
-	'budgets.createBudget': responseScanBudget,
-	'budgets.getBudget': responseScanBudget,
-	'budgets.updateBudget': responseScanBudget,
-	'budgets.deleteBudget': z.null(),
-	'budgets.getBudgetUsages': responseScanBudgetUsageList,
-	'budgets.getBudgetUsage': responseScanBudgetUsage,
+	'schemaIdentitiesGrouped.get': responseListSchemaBaseTypeToVersionsResponse,
+	'eventExtractionRules.get': responseListEventExtractionRulesResponse,
+	'eventExtractionRules.create': responseEventExtractionRuleWithDetails,
+	'eventExtractionRules.getQuota': responseEventExtractionRulesQuotaUsage,
+	'eventExtractionRules.getById': responseEventExtractionRuleWithDetails,
+	'eventExtractionRules.update': responseEventExtractionRuleWithDetails,
+	'eventExtractionRules.delete': z.null(),
+	'budgets.get': responseScanBudgetList,
+	'budgets.create': responseScanBudget,
+	'budgets.getByBudgetId': responseScanBudget,
+	'budgets.update': responseScanBudget,
+	'budgets.delete': z.null(),
+	'budgets.getUsages': responseScanBudgetUsageList,
+	'budgets.getUsage': responseScanBudgetUsage,
 	'pipelines.listDataPipelines': responsePipelineListResponse,
 	'pipelines.createDataPipeline': responsePipelineDetails,
 	'pipelines.validateDataPipeline': responsePipelineValidateResponse,
@@ -4298,23 +4172,20 @@ export const sumologicEndpointOutputSchemas = {
 	'pipelines.enableDataPipeline': z.null(),
 	'pipelines.publishDataPipeline': responsePipelineDetails,
 	'pipelines.discardDraftPipeline': responsePipelineListResponse,
-	'pipelines.updatePipelineMetadata': responsePipelineDetails,
+	'pipelines.updateMetadata': responsePipelineDetails,
 	'pipelines.sampleTestDataPipeline': responsePipelineSampleTestResponse,
-	'macros.listMacros': responsePaginatedMacros,
-	'macros.createMacro': responseMacro,
-	'macros.getMacro': responseMacro,
+	'macros.list': responsePaginatedMacros,
+	'macros.create': responseMacro,
+	'macros.get': responseMacro,
 	'macros.editMacro': responseMacro,
-	'macros.deleteMacro': z.null(),
-	'featureSettings.listFeatureSettings': responseFeatureSettingsResponse,
-	'featureSettings.updateFeatureSettings': responseFeatureSettingsResponse,
-	'mutingSchedules.mutingSchedulesReadByIds': jsonObject,
-	'mutingSchedules.mutingSchedulesCreate':
-		responseMutingSchedulesLibraryBaseResponse,
-	'mutingSchedules.mutingSchedulesDeleteByIds': jsonObject,
-	'mutingSchedules.getMutingSchedulesLibraryRoot':
+	'macros.delete': z.null(),
+	'featureSettings.list': responseFeatureSettingsResponse,
+	'featureSettings.update': responseFeatureSettingsResponse,
+	'mutingSchedules.readByIds': jsonObject,
+	'mutingSchedules.create': responseMutingSchedulesLibraryBaseResponse,
+	'mutingSchedules.deleteByIds': jsonObject,
+	'mutingSchedules.getLibraryRoot':
 		responseMutingSchedulesLibraryFolderResponse,
-	'mutingSchedules.mutingSchedulesReadById':
-		responseMutingSchedulesLibraryBaseResponse,
-	'mutingSchedules.mutingSchedulesUpdateById':
-		responseMutingSchedulesLibraryBaseResponse,
+	'mutingSchedules.read': responseMutingSchedulesLibraryBaseResponse,
+	'mutingSchedules.update': responseMutingSchedulesLibraryBaseResponse,
 };

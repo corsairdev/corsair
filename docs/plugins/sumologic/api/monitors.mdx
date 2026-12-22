@@ -9,55 +9,262 @@ robots: "noindex"
 Part of the [Sumo Logic API reference](/plugins/sumologic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## getMonitorPlaybooks
+## copy
 
-`monitors.getMonitorPlaybooks`
+`monitors.copy`
 
-List all playbooks.
+Copy a monitor or folder.
 
-**Risk:** `read`
+**Risk:** `write`
 
 ```ts
-await corsair.sumologic.api.monitors.getMonitorPlaybooks({});
+await corsair.sumologic.api.monitors.copy({
+	id: '0000000000000001',
+	body: { parentId: 'sample', name: 'sample', description: 'sample' },
+});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `playbookType` | `string` | No | — |
-
-
-
-**Output:** `object[]`
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="body full type">
 
 ```text
 {
-  playbookId?: string | null,
-  name?: string | null,
-  versionId?: string | null,
-  type?: string | null
-}[]
+  parentId: string,
+  name?: string,
+  description?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
 
 
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+| `modifiedBy` | `string \| null` | No | — |
+| `parentId` | `string \| null` | No | — |
+| `contentType` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `isSystem` | `boolean \| null` | No | — |
+| `isMutable` | `boolean \| null` | No | — |
+| `permissions` | `string[] \| null` | No | — |
+
+
+
 ---
 
-## getMonitorsFullPath
+## create
 
-`monitors.getMonitorsFullPath`
+`monitors.create`
+
+Monitors create for monitors.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.monitors.create({
+	parentId: 'sample',
+	body: { name: 'sample', description: 'sample', type: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+| `modifiedBy` | `string \| null` | No | — |
+| `parentId` | `string \| null` | No | — |
+| `contentType` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `isSystem` | `boolean \| null` | No | — |
+| `isMutable` | `boolean \| null` | No | — |
+| `permissions` | `string[] \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`monitors.delete`
+
+Monitors delete by id for monitors.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.monitors.delete({ id: '0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteByIds
+
+`monitors.deleteByIds`
+
+Monitors delete by ids for monitors.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.monitors.deleteByIds({
+	ids: ['sample'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## exportItem
+
+`monitors.exportItem`
+
+Export a monitor or folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.monitors.exportItem({ id: '0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+
+
+---
+
+## getByPath
+
+`monitors.getByPath`
+
+Read a monitor or folder by its path.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.monitors.getByPath({ path: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+| `modifiedBy` | `string \| null` | No | — |
+| `parentId` | `string \| null` | No | — |
+| `contentType` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `isSystem` | `boolean \| null` | No | — |
+| `isMutable` | `boolean \| null` | No | — |
+| `permissions` | `string[] \| null` | No | — |
+
+
+
+---
+
+## getFullPath
+
+`monitors.getFullPath`
 
 Get the path of a monitor or folder.
 
 **Risk:** `read`
 
 ```ts
-await corsair.sumologic.api.monitors.getMonitorsFullPath({ id: '0000000000000001' });
+await corsair.sumologic.api.monitors.getFullPath({ id: '0000000000000001' });
 ```
 
 **Input**
@@ -91,16 +298,16 @@ await corsair.sumologic.api.monitors.getMonitorsFullPath({ id: '0000000000000001
 
 ---
 
-## getMonitorsLibraryRoot
+## getLibraryRoot
 
-`monitors.getMonitorsLibraryRoot`
+`monitors.getLibraryRoot`
 
 Get the root monitors folder.
 
 **Risk:** `read`
 
 ```ts
-await corsair.sumologic.api.monitors.getMonitorsLibraryRoot({});
+await corsair.sumologic.api.monitors.getLibraryRoot({});
 ```
 
 **Input:** _empty object_
@@ -152,19 +359,24 @@ await corsair.sumologic.api.monitors.getMonitorsLibraryRoot({});
 
 ---
 
-## getMonitorUsageInfo
+## getPlaybooks
 
-`monitors.getMonitorUsageInfo`
+`monitors.getPlaybooks`
 
-Usage info of monitors.
+List all playbooks.
 
 **Risk:** `read`
 
 ```ts
-await corsair.sumologic.api.monitors.getMonitorUsageInfo({});
+await corsair.sumologic.api.monitors.getPlaybooks({});
 ```
 
-**Input:** _empty object_
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playbookType` | `string` | No | — |
+
 
 
 **Output:** `object[]`
@@ -174,10 +386,10 @@ await corsair.sumologic.api.monitors.getMonitorUsageInfo({});
 
 ```text
 {
-  monitorType?: string | null,
-  usage?: number | string | null,
-  limit?: number | string | null,
-  total?: number | string | null
+  playbookId?: string | null,
+  name?: string | null,
+  versionId?: string | null,
+  type?: string | null
 }[]
 ```
 </Accordion>
@@ -225,262 +437,50 @@ await corsair.sumologic.api.monitors.getPlaybooksDetails({ ids: 'sample' });
 
 ---
 
-## monitorsCopy
+## getUsageInfo
 
-`monitors.monitorsCopy`
+`monitors.getUsageInfo`
 
-Copy a monitor or folder.
+Usage info of monitors.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.sumologic.api.monitors.monitorsCopy({
-	id: '0000000000000001',
-	body: { parentId: 'sample', name: 'sample', description: 'sample' },
-});
+await corsair.sumologic.api.monitors.getUsageInfo({});
 ```
 
-**Input**
+**Input:** _empty object_
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
+
+**Output:** `object[]`
 
 <AccordionGroup>
-<Accordion title="body full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  parentId: string,
-  name?: string,
-  description?: string
-}
+  monitorType?: string | null,
+  usage?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+}[]
 ```
 </Accordion>
 </AccordionGroup>
 
 
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `version` | `number \| string \| null` | No | — |
-| `createdAt` | `string \| null` | No | — |
-| `createdBy` | `string \| null` | No | — |
-| `modifiedAt` | `string \| null` | No | — |
-| `modifiedBy` | `string \| null` | No | — |
-| `parentId` | `string \| null` | No | — |
-| `contentType` | `string \| null` | No | — |
-| `type` | `string \| null` | No | — |
-| `isSystem` | `boolean \| null` | No | — |
-| `isMutable` | `boolean \| null` | No | — |
-| `permissions` | `string[] \| null` | No | — |
-
-
-
 ---
 
-## monitorsCreate
+## importItem
 
-`monitors.monitorsCreate`
-
-Monitors create for monitors.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.sumologic.api.monitors.monitorsCreate({
-	parentId: 'sample',
-	body: { name: 'sample', description: 'sample', type: 'sample' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `parentId` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  name: string,
-  description?: string,
-  type: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `version` | `number \| string \| null` | No | — |
-| `createdAt` | `string \| null` | No | — |
-| `createdBy` | `string \| null` | No | — |
-| `modifiedAt` | `string \| null` | No | — |
-| `modifiedBy` | `string \| null` | No | — |
-| `parentId` | `string \| null` | No | — |
-| `contentType` | `string \| null` | No | — |
-| `type` | `string \| null` | No | — |
-| `isSystem` | `boolean \| null` | No | — |
-| `isMutable` | `boolean \| null` | No | — |
-| `permissions` | `string[] \| null` | No | — |
-
-
-
----
-
-## monitorsDeleteById
-
-`monitors.monitorsDeleteById`
-
-Monitors delete by id for monitors.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.sumologic.api.monitors.monitorsDeleteById({ id: '0000000000000001' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
-
-**Output:** `null`
-
-
----
-
-## monitorsDeleteByIds
-
-`monitors.monitorsDeleteByIds`
-
-Monitors delete by ids for monitors.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.sumologic.api.monitors.monitorsDeleteByIds({
-	ids: ['sample'],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ids` | `string[]` | Yes | — |
-
-
-
-**Output:** `Record<string, JsonValue>`
-
-
----
-
-## monitorsExportItem
-
-`monitors.monitorsExportItem`
-
-Export a monitor or folder.
-
-**Risk:** `read`
-
-```ts
-await corsair.sumologic.api.monitors.monitorsExportItem({ id: '0000000000000001' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `type` | `string \| null` | No | — |
-
-
-
----
-
-## monitorsGetByPath
-
-`monitors.monitorsGetByPath`
-
-Read a monitor or folder by its path.
-
-**Risk:** `read`
-
-```ts
-await corsair.sumologic.api.monitors.monitorsGetByPath({ path: 'sample' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `path` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `version` | `number \| string \| null` | No | — |
-| `createdAt` | `string \| null` | No | — |
-| `createdBy` | `string \| null` | No | — |
-| `modifiedAt` | `string \| null` | No | — |
-| `modifiedBy` | `string \| null` | No | — |
-| `parentId` | `string \| null` | No | — |
-| `contentType` | `string \| null` | No | — |
-| `type` | `string \| null` | No | — |
-| `isSystem` | `boolean \| null` | No | — |
-| `isMutable` | `boolean \| null` | No | — |
-| `permissions` | `string[] \| null` | No | — |
-
-
-
----
-
-## monitorsImportItem
-
-`monitors.monitorsImportItem`
+`monitors.importItem`
 
 Import a monitor or folder.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.sumologic.api.monitors.monitorsImportItem({
+await corsair.sumologic.api.monitors.importItem({
 	parentId: 'sample',
 	body: { name: 'sample', description: 'sample', type: 'sample' },
 });
@@ -531,16 +531,16 @@ await corsair.sumologic.api.monitors.monitorsImportItem({
 
 ---
 
-## monitorsMove
+## move
 
-`monitors.monitorsMove`
+`monitors.move`
 
 Move a monitor or folder.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.sumologic.api.monitors.monitorsMove({ id: '0000000000000001', parentId: 'sample' });
+await corsair.sumologic.api.monitors.move({ id: '0000000000000001', parentId: 'sample' });
 ```
 
 **Input**
@@ -575,16 +575,16 @@ await corsair.sumologic.api.monitors.monitorsMove({ id: '0000000000000001', pare
 
 ---
 
-## monitorsReadById
+## read
 
-`monitors.monitorsReadById`
+`monitors.read`
 
 Get a monitor or folder.
 
 **Risk:** `read`
 
 ```ts
-await corsair.sumologic.api.monitors.monitorsReadById({ id: '0000000000000001' });
+await corsair.sumologic.api.monitors.read({ id: '0000000000000001' });
 ```
 
 **Input**
@@ -617,16 +617,16 @@ await corsair.sumologic.api.monitors.monitorsReadById({ id: '0000000000000001' }
 
 ---
 
-## monitorsReadByIds
+## readByIds
 
-`monitors.monitorsReadByIds`
+`monitors.readByIds`
 
 Bulk read a monitor or folder.
 
 **Risk:** `read`
 
 ```ts
-await corsair.sumologic.api.monitors.monitorsReadByIds({
+await corsair.sumologic.api.monitors.readByIds({
 	ids: ['sample'],
 });
 ```
@@ -645,16 +645,16 @@ await corsair.sumologic.api.monitors.monitorsReadByIds({
 
 ---
 
-## monitorsReadPermissionsById
+## readPermissions
 
-`monitors.monitorsReadPermissionsById`
+`monitors.readPermissions`
 
 List explicit permissions on monitor or folder.
 
 **Risk:** `read`
 
 ```ts
-await corsair.sumologic.api.monitors.monitorsReadPermissionsById({ id: '0000000000000001' });
+await corsair.sumologic.api.monitors.readPermissions({ id: '0000000000000001' });
 ```
 
 **Input**
@@ -693,16 +693,16 @@ await corsair.sumologic.api.monitors.monitorsReadPermissionsById({ id: '00000000
 
 ---
 
-## monitorsReadPermissionSummariesByIdGroupBySubjects
+## readPermissionSummariesBySubject
 
-`monitors.monitorsReadPermissionSummariesByIdGroupBySubjects`
+`monitors.readPermissionSummariesBySubject`
 
 List permission summaries for a monitor or folder.
 
 **Risk:** `read`
 
 ```ts
-await corsair.sumologic.api.monitors.monitorsReadPermissionSummariesByIdGroupBySubjects({ id: '0000000000000001' });
+await corsair.sumologic.api.monitors.readPermissionSummariesBySubject({ id: '0000000000000001' });
 ```
 
 **Input**
@@ -743,16 +743,16 @@ await corsair.sumologic.api.monitors.monitorsReadPermissionSummariesByIdGroupByS
 
 ---
 
-## monitorsRevokePermissions
+## revokePermissions
 
-`monitors.monitorsRevokePermissions`
+`monitors.revokePermissions`
 
 Monitors revoke permissions for monitors.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.sumologic.api.monitors.monitorsRevokePermissions({
+await corsair.sumologic.api.monitors.revokePermissions({
 	body: {
 		permissionIdentifiers: [{}],
 	},
@@ -783,16 +783,16 @@ await corsair.sumologic.api.monitors.monitorsRevokePermissions({
 
 ---
 
-## monitorsSearch
+## search
 
-`monitors.monitorsSearch`
+`monitors.search`
 
 Search for a monitor or folder.
 
 **Risk:** `read`
 
 ```ts
-await corsair.sumologic.api.monitors.monitorsSearch({ query: 'sample', limit: 1, offset: 0 });
+await corsair.sumologic.api.monitors.search({ query: 'sample', limit: 1, offset: 0 });
 ```
 
 **Input**
@@ -837,16 +837,16 @@ await corsair.sumologic.api.monitors.monitorsSearch({ query: 'sample', limit: 1,
 
 ---
 
-## monitorsSetPermissions
+## setPermissions
 
-`monitors.monitorsSetPermissions`
+`monitors.setPermissions`
 
 Monitors set permissions for monitors.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.sumologic.api.monitors.monitorsSetPermissions({
+await corsair.sumologic.api.monitors.setPermissions({
 	body: {
 		permissionStatementDefinitions: [{}],
 	},
@@ -882,16 +882,16 @@ await corsair.sumologic.api.monitors.monitorsSetPermissions({
 
 ---
 
-## monitorsUpdateById
+## update
 
-`monitors.monitorsUpdateById`
+`monitors.update`
 
 Monitors update by id for monitors.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.sumologic.api.monitors.monitorsUpdateById({
+await corsair.sumologic.api.monitors.update({
 	id: '0000000000000001',
 	body: {
 		name: 'sample',

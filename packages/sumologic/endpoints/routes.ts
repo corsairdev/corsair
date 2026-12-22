@@ -10,33 +10,11 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'apps.listApps': {
-		path: '/v1/apps',
-		method: 'GET',
-		riskLevel: 'read',
-		description: 'List available apps.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'apps.getApp': {
+	'apps.get': {
 		path: '/v1/apps/{uuid}',
 		method: 'GET',
 		riskLevel: 'read',
 		description: 'Get an app by UUID.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'apps.getAsyncInstallStatus': {
-		path: '/v1/apps/install/{jobId}/status',
-		method: 'GET',
-		riskLevel: 'read',
-		description: 'App install job status.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -76,7 +54,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'apps.listAppsV2': {
+	'apps.list': {
 		path: '/v2/apps',
 		method: 'GET',
 		riskLevel: 'read',
@@ -87,7 +65,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'apps.getAppDetails': {
+	'apps.getDetails': {
 		path: '/v2/apps/{uuid}/details',
 		method: 'GET',
 		riskLevel: 'read',
@@ -98,7 +76,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'apps.getAppNotificationSubscriptionStatus': {
+	'apps.getNotificationSubscriptionStatus': {
 		path: '/v2/apps/{uuid}/subscription',
 		method: 'GET',
 		riskLevel: 'read',
@@ -109,7 +87,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'scheduledViews.listScheduledViews': {
+	'scheduledViews.list': {
 		path: '/v1/scheduledViews',
 		method: 'GET',
 		riskLevel: 'read',
@@ -120,7 +98,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'scheduledViews.getScheduledView': {
+	'scheduledViews.get': {
 		path: '/v1/scheduledViews/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -131,7 +109,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'scheduledViews.getScheduledViewsQuota': {
+	'scheduledViews.getQuota': {
 		path: '/v1/scheduledViews/quota',
 		method: 'GET',
 		riskLevel: 'read',
@@ -142,7 +120,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'lookupTables.lookupTableById': {
+	'lookupTables.lookupTable': {
 		path: '/v1/lookupTables/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -164,7 +142,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'partitions.listPartitions': {
+	'partitions.list': {
 		path: '/v1/partitions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -175,7 +153,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'partitions.getPartition': {
+	'partitions.get': {
 		path: '/v1/partitions/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -186,7 +164,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'partitions.getPartitionsQuota': {
+	'partitions.getQuota': {
 		path: '/v1/partitions/quota',
 		method: 'GET',
 		riskLevel: 'read',
@@ -219,7 +197,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'logSearches.listLogSearches': {
+	'logSearches.list': {
 		path: '/v1/logSearches',
 		method: 'GET',
 		riskLevel: 'read',
@@ -241,7 +219,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'extractionRules.listExtractionRules': {
+	'extractionRules.list': {
 		path: '/v1/extractionRules',
 		method: 'GET',
 		riskLevel: 'read',
@@ -252,7 +230,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'extractionRules.getExtractionRule': {
+	'extractionRules.get': {
 		path: '/v1/extractionRules/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -263,7 +241,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dynamicParsingRules.listDynamicParsingRules': {
+	'dynamicParsingRules.list': {
 		path: '/v1/dynamicParsingRules',
 		method: 'GET',
 		riskLevel: 'read',
@@ -274,7 +252,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dynamicParsingRules.getDynamicParsingRule': {
+	'dynamicParsingRules.get': {
 		path: '/v1/dynamicParsingRules/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -340,7 +318,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'fields.getFieldQuota': {
+	'fields.getQuota': {
 		path: '/v1/fields/quota',
 		method: 'GET',
 		riskLevel: 'read',
@@ -351,7 +329,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'ingestBudgets.listIngestBudgetsV2': {
+	'ingestBudgets.list': {
 		path: '/v2/ingestBudgets',
 		method: 'GET',
 		riskLevel: 'read',
@@ -362,7 +340,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'ingestBudgets.getIngestBudgetV2': {
+	'ingestBudgets.get': {
 		path: '/v2/ingestBudgets/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -373,7 +351,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.listUsers': {
+	'users.list': {
 		path: '/v1/users',
 		method: 'GET',
 		riskLevel: 'read',
@@ -384,7 +362,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.getUser': {
+	'users.get': {
 		path: '/v1/users/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -395,29 +373,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'roles.listRoles': {
-		path: '/v1/roles',
-		method: 'GET',
-		riskLevel: 'read',
-		description: 'Get a list of roles.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'roles.getRole': {
-		path: '/v1/roles/{id}',
-		method: 'GET',
-		riskLevel: 'read',
-		description: 'Get a role.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'roles.listRolesV2': {
+	'roles.list': {
 		path: '/v2/roles',
 		method: 'GET',
 		riskLevel: 'read',
@@ -428,7 +384,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'roles.getRoleV2': {
+	'roles.get': {
 		path: '/v2/roles/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -439,7 +395,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'account.getAccountOwner': {
+	'account.getOwner': {
 		path: '/v1/account/accountOwner',
 		method: 'GET',
 		riskLevel: 'read',
@@ -584,7 +540,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'archive.listArchiveJobsCountPerSource': {
+	'archive.listJobsCountPerSource': {
 		path: '/v1/archive/jobs/count',
 		method: 'GET',
 		riskLevel: 'read',
@@ -595,7 +551,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dashboards.listDashboards': {
+	'dashboards.list': {
 		path: '/v2/dashboards',
 		method: 'GET',
 		riskLevel: 'read',
@@ -606,7 +562,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dashboards.getDashboard': {
+	'dashboards.get': {
 		path: '/v2/dashboards/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -628,7 +584,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dashboards.getDashboardMigrationStatus': {
+	'dashboards.getMigrationStatus': {
 		path: '/v2/dashboards/migrate/{jobId}/status',
 		method: 'GET',
 		riskLevel: 'read',
@@ -639,7 +595,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dashboards.getDashboardMigrationResult': {
+	'dashboards.getMigrationResult': {
 		path: '/v2/dashboards/migrate/{jobId}/result',
 		method: 'GET',
 		riskLevel: 'read',
@@ -672,7 +628,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'monitors.getMonitorUsageInfo': {
+	'monitors.getUsageInfo': {
 		path: '/v1/monitors/usageInfo',
 		method: 'GET',
 		riskLevel: 'read',
@@ -683,7 +639,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'monitors.getMonitorPlaybooks': {
+	'monitors.getPlaybooks': {
 		path: '/v1/monitors/playbooks',
 		method: 'GET',
 		riskLevel: 'read',
@@ -705,7 +661,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'slos.getSloUsageInfo': {
+	'slos.getUsageInfo': {
 		path: '/v1/slos/usageInfo',
 		method: 'GET',
 		riskLevel: 'read',
@@ -926,7 +882,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'otCollectors.getOTCollector': {
+	'otCollectors.getOtCollector': {
 		path: '/v1/otCollectors/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -937,7 +893,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'otCollectors.getOTCollectorsCount': {
+	'otCollectors.getOtCollectorsCount': {
 		path: '/v1/otCollectors/totalCount',
 		method: 'GET',
 		riskLevel: 'read',
@@ -948,7 +904,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'otCollectors.getOTCollectorsByNames': {
+	'otCollectors.getOtCollectorsByNames': {
 		path: '/v1/otCollectors/otCollectorsByName',
 		method: 'GET',
 		riskLevel: 'read',
@@ -959,7 +915,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'monitors.getMonitorsLibraryRoot': {
+	'monitors.getLibraryRoot': {
 		path: '/v1/monitors/root',
 		method: 'GET',
 		riskLevel: 'read',
@@ -970,7 +926,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'monitors.monitorsGetByPath': {
+	'monitors.getByPath': {
 		path: '/v1/monitors/path',
 		method: 'GET',
 		riskLevel: 'read',
@@ -981,7 +937,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'monitors.monitorsSearch': {
+	'monitors.search': {
 		path: '/v1/monitors/search',
 		method: 'GET',
 		riskLevel: 'read',
@@ -992,7 +948,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'monitors.monitorsReadById': {
+	'monitors.read': {
 		path: '/v1/monitors/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1003,7 +959,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'monitors.getMonitorsFullPath': {
+	'monitors.getFullPath': {
 		path: '/v1/monitors/{id}/path',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1014,7 +970,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'monitors.monitorsReadPermissionsById': {
+	'monitors.readPermissions': {
 		path: '/v1/monitors/{id}/permissions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1025,7 +981,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'monitors.monitorsReadPermissionSummariesByIdGroupBySubjects': {
+	'monitors.readPermissionSummariesBySubject': {
 		path: '/v1/monitors/{id}/permissionSummariesBySubjects',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1036,7 +992,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'slos.getSlosLibraryRoot': {
+	'slos.getLibraryRoot': {
 		path: '/v1/slos/root',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1047,7 +1003,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'slos.slosGetByPath': {
+	'slos.getByPath': {
 		path: '/v1/slos/path',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1058,7 +1014,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'slos.slosSearch': {
+	'slos.search': {
 		path: '/v1/slos/search',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1069,7 +1025,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'slos.slosReadById': {
+	'slos.read': {
 		path: '/v1/slos/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1080,22 +1036,11 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'slos.getSlosFullPath': {
+	'slos.getFullPath': {
 		path: '/v1/slos/{id}/path',
 		method: 'GET',
 		riskLevel: 'read',
 		description: 'Get the path of a slo or folder.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'apps.installApp': {
-		path: '/v1/apps/{uuid}/install',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Install an app by UUID.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -1157,7 +1102,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'connections.listConnections': {
+	'connections.list': {
 		path: '/v1/connections',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1168,7 +1113,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'connections.createConnection': {
+	'connections.create': {
 		path: '/v1/connections',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1182,7 +1127,7 @@ export const routes = {
 	'connections.getIncidentTemplates': {
 		path: '/v1/connections/incidentTemplates',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Get incident templates for CloudSOAR connections.',
 		fixed: {},
 		status: 200,
@@ -1190,7 +1135,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'connections.getConnection': {
+	'connections.get': {
 		path: '/v1/connections/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1201,7 +1146,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'connections.updateConnection': {
+	'connections.update': {
 		path: '/v1/connections/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1212,7 +1157,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'connections.deleteConnection': {
+	'connections.delete': {
 		path: '/v1/connections/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1223,7 +1168,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'scheduledViews.createScheduledView': {
+	'scheduledViews.create': {
 		path: '/v1/scheduledViews',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1234,7 +1179,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'scheduledViews.updateScheduledView': {
+	'scheduledViews.update': {
 		path: '/v1/scheduledViews/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1256,7 +1201,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'scheduledViews.startScheduledView': {
+	'scheduledViews.start': {
 		path: '/v1/scheduledViews/{id}/start',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1270,7 +1215,7 @@ export const routes = {
 	'lookupTables.createTable': {
 		path: '/v1/lookupTables',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a lookup table.',
 		fixed: {},
 		status: 200,
@@ -1281,7 +1226,7 @@ export const routes = {
 	'lookupTables.updateTable': {
 		path: '/v1/lookupTables/{id}',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Edit a lookup table.',
 		fixed: {},
 		status: 200,
@@ -1314,7 +1259,7 @@ export const routes = {
 	'lookupTables.updateTableRow': {
 		path: '/v1/lookupTables/{id}/row',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Insert or Update a lookup table row.',
 		fixed: {},
 		status: 204,
@@ -1333,7 +1278,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'partitions.createPartition': {
+	'partitions.create': {
 		path: '/v1/partitions',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1344,7 +1289,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'partitions.updatePartition': {
+	'partitions.update': {
 		path: '/v1/partitions/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1380,7 +1325,7 @@ export const routes = {
 	'logSearches.createLogSearch': {
 		path: '/v1/logSearches',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Save a log search.',
 		fixed: {},
 		status: 200,
@@ -1391,7 +1336,7 @@ export const routes = {
 	'logSearches.updateLogSearch': {
 		path: '/v1/logSearches/{id}',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update the saved log Search.',
 		fixed: {},
 		status: 200,
@@ -1410,10 +1355,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'fields.createField': {
+	'fields.create': {
 		path: '/v1/fields',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new field.',
 		fixed: {},
 		status: 200,
@@ -1421,7 +1366,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'fields.deleteField': {
+	'fields.delete': {
 		path: '/v1/fields/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1432,7 +1377,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'fields.enableField': {
+	'fields.enable': {
 		path: '/v1/fields/{id}/enable',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1443,7 +1388,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'ingestBudgets.createIngestBudgetV2': {
+	'ingestBudgets.create': {
 		path: '/v2/ingestBudgets',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1454,7 +1399,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'ingestBudgets.updateIngestBudgetV2': {
+	'ingestBudgets.update': {
 		path: '/v2/ingestBudgets/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1465,7 +1410,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'ingestBudgets.deleteIngestBudgetV2': {
+	'ingestBudgets.delete': {
 		path: '/v2/ingestBudgets/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1476,7 +1421,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'ingestBudgets.resetUsageV2': {
+	'ingestBudgets.resetUsage': {
 		path: '/v2/ingestBudgets/{id}/usage/reset',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1487,7 +1432,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'users.createUser': {
+	'users.create': {
 		path: '/v1/users',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1498,7 +1443,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.updateUser': {
+	'users.update': {
 		path: '/v1/users/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1509,7 +1454,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.deleteUser': {
+	'users.delete': {
 		path: '/v1/users/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1553,62 +1498,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'roles.createRole': {
-		path: '/v1/roles',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Create a new role.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'roles.updateRole': {
-		path: '/v1/roles/{id}',
-		method: 'PUT',
-		riskLevel: 'destructive',
-		description: 'Update a role.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'roles.deleteRole': {
-		path: '/v1/roles/{id}',
-		method: 'DELETE',
-		riskLevel: 'destructive',
-		description: 'Delete a role.',
-		fixed: {},
-		status: 204,
-		form: false,
-		reply: 'empty',
-		encoding: 'json',
-	},
-	'roles.assignRoleToUser': {
-		path: '/v1/roles/{roleId}/users/{userId}',
-		method: 'PUT',
-		riskLevel: 'destructive',
-		description: 'Assign a role to a user.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'roles.removeRoleFromUser': {
-		path: '/v1/roles/{roleId}/users/{userId}',
-		method: 'DELETE',
-		riskLevel: 'destructive',
-		description: 'Remove role from a user.',
-		fixed: {},
-		status: 204,
-		form: false,
-		reply: 'empty',
-		encoding: 'json',
-	},
-	'roles.createRoleV2': {
+	'roles.create': {
 		path: '/v2/roles',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1619,7 +1509,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'roles.updateRoleV2': {
+	'roles.update': {
 		path: '/v2/roles/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1630,7 +1520,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'roles.deleteRoleV2': {
+	'roles.delete': {
 		path: '/v2/roles/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1641,7 +1531,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'roles.assignRoleToUserV2': {
+	'roles.assignToUser': {
 		path: '/v2/roles/{roleId}/users/{userId}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1652,7 +1542,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'roles.removeRoleFromUserV2': {
+	'roles.removeFromUser': {
 		path: '/v2/roles/{roleId}/users/{userId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1806,7 +1696,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'content.getContentPermissions': {
+	'content.getPermissions': {
 		path: '/v2/content/{id}/permissions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1817,7 +1707,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'content.addContentPermissions': {
+	'content.addPermissions': {
 		path: '/v2/content/{id}/permissions/add',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1828,7 +1718,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'content.removeContentPermissions': {
+	'content.removePermissions': {
 		path: '/v2/content/{id}/permissions/remove',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1850,7 +1740,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'content.getPathById': {
+	'content.getPath': {
 		path: '/v2/content/{contentId}/path',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1952,7 +1842,7 @@ export const routes = {
 	'content.beginAsyncCopy': {
 		path: '/v2/content/{id}/copy',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Start a content copy job.',
 		fixed: {},
 		status: 200,
@@ -1974,7 +1864,7 @@ export const routes = {
 	'content.moveItem': {
 		path: '/v2/content/{id}/move',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Move an item.',
 		fixed: {},
 		status: 200,
@@ -2057,50 +1947,6 @@ export const routes = {
 		status: 200,
 		form: false,
 		reply: 'json',
-		encoding: 'json',
-	},
-	'metricsSearches.createMetricsSearch': {
-		path: '/v1/metricsSearches',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Save a metrics search.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'metricsSearches.getMetricsSearch': {
-		path: '/v1/metricsSearches/{id}',
-		method: 'GET',
-		riskLevel: 'read',
-		description: 'Get a metrics search.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'metricsSearches.updateMetricsSearch': {
-		path: '/v1/metricsSearches/{id}',
-		method: 'PUT',
-		riskLevel: 'destructive',
-		description: 'Updates a metrics search.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'metricsSearches.deleteMetricsSearch': {
-		path: '/v1/metricsSearches/{id}',
-		method: 'DELETE',
-		riskLevel: 'destructive',
-		description: 'Deletes a metrics search.',
-		fixed: {},
-		status: 204,
-		form: false,
-		reply: 'empty',
 		encoding: 'json',
 	},
 	'policies.getAuditPolicy': {
@@ -2216,7 +2062,7 @@ export const routes = {
 	'healthEvents.listAllHealthEventsForResources': {
 		path: '/v1/healthEvents/resources',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Health events for specific resources.',
 		fixed: {},
 		status: 200,
@@ -2227,7 +2073,7 @@ export const routes = {
 	'logSearches.getLogSearchEstimatedUsage': {
 		path: '/v1/logSearches/estimatedUsage',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Gets estimated usage details.',
 		fixed: {},
 		status: 200,
@@ -2238,7 +2084,7 @@ export const routes = {
 	'logSearches.getLogSearchEstimatedUsageByTier': {
 		path: '/v1/logSearches/estimatedUsageByTier',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Gets Tier Wise estimated usage details.',
 		fixed: {},
 		status: 200,
@@ -2249,7 +2095,7 @@ export const routes = {
 	'logSearches.getLogSearchEstimatedUsageByMeteringType': {
 		path: '/v1/logSearches/estimatedUsageByMeteringType',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Gets estimated usage details per metering type.',
 		fixed: {},
 		status: 200,
@@ -2257,10 +2103,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'logSearches.logSearchesEstimatedUsageByView': {
+	'logSearches.estimatedUsageByView': {
 		path: '/v1/logSearches/estimatedUsageByView',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Gets estimated usage details per view.',
 		fixed: {},
 		status: 200,
@@ -2268,10 +2114,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dashboards.createDashboard': {
+	'dashboards.create': {
 		path: '/v2/dashboards',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new dashboard.',
 		fixed: {},
 		status: 200,
@@ -2279,10 +2125,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dashboards.updateDashboard': {
+	'dashboards.update': {
 		path: '/v2/dashboards/{id}',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update a dashboard.',
 		fixed: {},
 		status: 200,
@@ -2290,7 +2136,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dashboards.deleteDashboard': {
+	'dashboards.delete': {
 		path: '/v2/dashboards/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2323,10 +2169,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dashboards.migrateReportToDashboard': {
+	'dashboards.migrateReport': {
 		path: '/v2/dashboards/migrate',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Migrate Legacy Dashboards to Dashboards(New).',
 		fixed: {},
 		status: 200,
@@ -2334,10 +2180,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dashboards.previewMigrateReportToDashboard': {
+	'dashboards.previewMigrateReport': {
 		path: '/v2/dashboards/migrate/preview',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Preview of Migrating Legacy Dashboards to Dashboards(New).',
 		fixed: {},
 		status: 200,
@@ -2378,7 +2224,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'metricsSearches.listMetricsSearches': {
+	'metricsSearches.list': {
 		path: '/v2/metricsSearches',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2389,10 +2235,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'metricsSearches.createMetricsSearches': {
+	'metricsSearches.create': {
 		path: '/v2/metricsSearches',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new metrics search page.',
 		fixed: {},
 		status: 200,
@@ -2400,7 +2246,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'metricsSearches.getMetricsSearches': {
+	'metricsSearches.get': {
 		path: '/v2/metricsSearches/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2411,10 +2257,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'metricsSearches.updateMetricsSearches': {
+	'metricsSearches.update': {
 		path: '/v2/metricsSearches/{id}',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update a metrics search page.',
 		fixed: {},
 		status: 200,
@@ -2422,7 +2268,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'metricsSearches.deleteMetricsSearches': {
+	'metricsSearches.delete': {
 		path: '/v2/metricsSearches/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2445,7 +2291,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'parsers.parsersSearch': {
+	'parsers.search': {
 		path: '/v1/parsers/search',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2459,7 +2305,7 @@ export const routes = {
 	'metricsQueries.runMetricsQueries': {
 		path: '/v1/metricsQueries',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Run metrics queries.',
 		fixed: {},
 		status: 200,
@@ -2470,7 +2316,7 @@ export const routes = {
 	'tracing.createTraceQuery': {
 		path: '/v1/tracing/tracequery',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Run a trace search query asynchronously.',
 		fixed: {},
 		status: 200,
@@ -2503,7 +2349,7 @@ export const routes = {
 	'tracing.createSpanQuery': {
 		path: '/v1/tracing/spanquery',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Run a span analytics query asynchronously.',
 		fixed: {},
 		status: 200,
@@ -2643,10 +2489,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'search.createSearchJob': {
+	'search.createJob': {
 		path: '/v2/search/jobs',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Create a search job.',
 		fixed: {},
 		status: 202,
@@ -2654,10 +2500,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'search.getSearchJobSchemaFields': {
+	'search.getJobSchemaFields': {
 		path: '/v2/search/jobs/schemaFields',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Get the schema fields of a search query.',
 		fixed: {},
 		status: 200,
@@ -2665,7 +2511,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'search.getSearchJobStatus': {
+	'search.getJobStatus': {
 		path: '/v2/search/jobs/{jobId}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2676,7 +2522,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'search.deleteSearchJob': {
+	'search.deleteJob': {
 		path: '/v2/search/jobs/{jobId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2687,7 +2533,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'search.putSearchJobInBackground': {
+	'search.putJobInBackground': {
 		path: '/v2/search/jobs/{jobId}/background',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2698,10 +2544,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'search.renameSearchJob': {
+	'search.renameJob': {
 		path: '/v2/search/jobs/{jobId}/rename',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Rename a search job.',
 		fixed: {},
 		status: 200,
@@ -2709,7 +2555,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'search.getSearchJobPaginatedMessages': {
+	'search.getJobPaginatedMessages': {
 		path: '/v2/search/jobs/{jobId}/messages',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2720,7 +2566,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'search.getSearchJobPaginatedRecords': {
+	'search.getJobPaginatedRecords': {
 		path: '/v2/search/jobs/{jobId}/records',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2731,7 +2577,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'monitors.monitorsReadByIds': {
+	'monitors.readByIds': {
 		path: '/v1/monitors',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2742,7 +2588,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'monitors.monitorsCreate': {
+	'monitors.create': {
 		path: '/v1/monitors',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2753,7 +2599,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'monitors.monitorsDeleteByIds': {
+	'monitors.deleteByIds': {
 		path: '/v1/monitors',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2764,7 +2610,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'monitors.monitorsUpdateById': {
+	'monitors.update': {
 		path: '/v1/monitors/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2775,7 +2621,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'monitors.monitorsDeleteById': {
+	'monitors.delete': {
 		path: '/v1/monitors/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2786,10 +2632,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'monitors.monitorsMove': {
+	'monitors.move': {
 		path: '/v1/monitors/{id}/move',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Move a monitor or folder.',
 		fixed: {},
 		status: 200,
@@ -2797,10 +2643,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'monitors.monitorsCopy': {
+	'monitors.copy': {
 		path: '/v1/monitors/{id}/copy',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Copy a monitor or folder.',
 		fixed: {},
 		status: 200,
@@ -2808,7 +2654,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'monitors.monitorsExportItem': {
+	'monitors.exportItem': {
 		path: '/v1/monitors/{id}/export',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2819,7 +2665,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'monitors.monitorsImportItem': {
+	'monitors.importItem': {
 		path: '/v1/monitors/{parentId}/import',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2830,7 +2676,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'monitors.monitorsSetPermissions': {
+	'monitors.setPermissions': {
 		path: '/v1/monitors/permissions/set',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2841,7 +2687,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'monitors.monitorsRevokePermissions': {
+	'monitors.revokePermissions': {
 		path: '/v1/monitors/permissions/revoke',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2852,7 +2698,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'slos.slosReadByIds': {
+	'slos.readByIds': {
 		path: '/v1/slos',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2863,7 +2709,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'slos.slosCreate': {
+	'slos.create': {
 		path: '/v1/slos',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2874,7 +2720,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'slos.slosDeleteByIds': {
+	'slos.deleteByIds': {
 		path: '/v1/slos',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2885,7 +2731,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'slos.slosUpdateById': {
+	'slos.update': {
 		path: '/v1/slos/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2896,7 +2742,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'slos.slosDeleteById': {
+	'slos.delete': {
 		path: '/v1/slos/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2907,10 +2753,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'slos.slosMove': {
+	'slos.move': {
 		path: '/v1/slos/{id}/move',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Move a slo or folder.',
 		fixed: {},
 		status: 200,
@@ -2918,10 +2764,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'slos.slosCopy': {
+	'slos.copy': {
 		path: '/v1/slos/{id}/copy',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Copy a slo or folder.',
 		fixed: {},
 		status: 200,
@@ -2929,7 +2775,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'slos.slosExportItem': {
+	'slos.exportItem': {
 		path: '/v1/slos/{id}/export',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2940,7 +2786,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'slos.slosImportItem': {
+	'slos.importItem': {
 		path: '/v1/slos/{parentId}/import',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2951,7 +2797,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'mutingSchedules.mutingSchedulesSearch': {
+	'mutingSchedules.search': {
 		path: '/v1/mutingSchedules/search',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3061,7 +2907,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dataDeletionRules.createDataDeletionRule': {
+	'dataDeletionRules.create': {
 		path: '/v1/dataDeletionRules',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3072,7 +2918,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dataDeletionRules.getDataDeletionRule': {
+	'dataDeletionRules.get': {
 		path: '/v1/dataDeletionRules/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3083,7 +2929,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dataDeletionRules.cancelDataDeletionRule': {
+	'dataDeletionRules.cancel': {
 		path: '/v1/dataDeletionRules/{id}/cancel',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3094,7 +2940,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dataDeletionRules.deleteDataDeletionRule': {
+	'dataDeletionRules.delete': {
 		path: '/v1/dataDeletionRules/{id}/delete',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3105,7 +2951,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'dataMaskingRules.listDataMaskingRules': {
+	'dataMaskingRules.list': {
 		path: '/v1/dataMaskingRules',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3116,7 +2962,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dataMaskingRules.createDataMaskingRule': {
+	'dataMaskingRules.create': {
 		path: '/v1/dataMaskingRules',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3127,7 +2973,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dataMaskingRules.getDataMaskingRule': {
+	'dataMaskingRules.get': {
 		path: '/v1/dataMaskingRules/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3138,7 +2984,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dataMaskingRules.updateDataMaskingRule': {
+	'dataMaskingRules.update': {
 		path: '/v1/dataMaskingRules/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3149,7 +2995,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dataMaskingRules.deleteDataMaskingRule': {
+	'dataMaskingRules.delete': {
 		path: '/v1/dataMaskingRules/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3163,7 +3009,7 @@ export const routes = {
 	'dataMaskingRules.evaluateDataMaskingPattern': {
 		path: '/v1/dataMaskingRules/evaluate',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Evaluate data masking pattern for data masking rules.',
 		fixed: {},
 		status: 200,
@@ -3171,10 +3017,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'extractionRules.createExtractionRule': {
+	'extractionRules.create': {
 		path: '/v1/extractionRules',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new field extraction rule.',
 		fixed: {},
 		status: 200,
@@ -3182,7 +3028,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'extractionRules.updateExtractionRule': {
+	'extractionRules.update': {
 		path: '/v1/extractionRules/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3193,7 +3039,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'extractionRules.deleteExtractionRule': {
+	'extractionRules.delete': {
 		path: '/v1/extractionRules/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3204,7 +3050,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'dynamicParsingRules.createDynamicParsingRule': {
+	'dynamicParsingRules.create': {
 		path: '/v1/dynamicParsingRules',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3215,7 +3061,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dynamicParsingRules.updateDynamicParsingRule': {
+	'dynamicParsingRules.update': {
 		path: '/v1/dynamicParsingRules/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3226,7 +3072,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dynamicParsingRules.deleteDynamicParsingRule': {
+	'dynamicParsingRules.delete': {
 		path: '/v1/dynamicParsingRules/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3237,7 +3083,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'transformationRules.getTransformationRules': {
+	'transformationRules.get': {
 		path: '/v1/transformationRules',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3259,7 +3105,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'transformationRules.getTransformationRule': {
+	'transformationRules.getById': {
 		path: '/v1/transformationRules/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3270,7 +3116,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'transformationRules.updateTransformationRule': {
+	'transformationRules.update': {
 		path: '/v1/transformationRules/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3317,7 +3163,7 @@ export const routes = {
 	'organizations.getChildUsages': {
 		path: '/v1/organizations/usages',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Get usages for child orgs.',
 		fixed: {},
 		status: 200,
@@ -3380,7 +3226,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'archive.listArchiveJobsBySourceId': {
+	'archive.listJobsBySourceId': {
 		path: '/v1/archive/{sourceId}/jobs',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3391,7 +3237,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'archive.createArchiveJob': {
+	'archive.createJob': {
 		path: '/v1/archive/{sourceId}/jobs',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3402,7 +3248,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'archive.deleteArchiveJob': {
+	'archive.deleteJob': {
 		path: '/v1/archive/{sourceId}/jobs/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3468,7 +3314,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'parsers.getParsersLibraryRoot': {
+	'parsers.getLibraryRoot': {
 		path: '/v1/parsers/root',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3479,7 +3325,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'parsers.parsersReadByIds': {
+	'parsers.readByIds': {
 		path: '/v1/parsers',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3490,7 +3336,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'parsers.parsersCreate': {
+	'parsers.create': {
 		path: '/v1/parsers',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3501,7 +3347,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'parsers.parsersDeleteByIds': {
+	'parsers.deleteByIds': {
 		path: '/v1/parsers',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3512,7 +3358,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'parsers.parsersReadById': {
+	'parsers.read': {
 		path: '/v1/parsers/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3523,7 +3369,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'parsers.parsersUpdateById': {
+	'parsers.update': {
 		path: '/v1/parsers/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3534,7 +3380,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'parsers.parsersDeleteById': {
+	'parsers.delete': {
 		path: '/v1/parsers/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3545,7 +3391,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'parsers.getParsersFullPath': {
+	'parsers.getFullPath': {
 		path: '/v1/parsers/{id}/path',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3556,10 +3402,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'parsers.parsersLockById': {
+	'parsers.lock': {
 		path: '/v1/parsers/{id}/lock',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Lock a folder or a parser.',
 		fixed: {},
 		status: 200,
@@ -3567,10 +3413,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'parsers.parsersUnlockById': {
+	'parsers.unlock': {
 		path: '/v1/parsers/{id}/unlock',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Unlock a folder or a parser.',
 		fixed: {},
 		status: 200,
@@ -3578,10 +3424,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'parsers.parsersMove': {
+	'parsers.move': {
 		path: '/v1/parsers/{id}/move',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Move a folder or parser.',
 		fixed: {},
 		status: 200,
@@ -3589,10 +3435,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'parsers.parsersCopy': {
+	'parsers.copy': {
 		path: '/v1/parsers/{id}/copy',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Copy a folder or parser.',
 		fixed: {},
 		status: 200,
@@ -3600,7 +3446,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'parsers.parsersExportItem': {
+	'parsers.exportItem': {
 		path: '/v1/parsers/{id}/export',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3611,7 +3457,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'parsers.parsersImportItem': {
+	'parsers.importItem': {
 		path: '/v1/parsers/{parentId}/import',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3622,7 +3468,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'parsers.parsersGetByPath': {
+	'parsers.getByPath': {
 		path: '/v1/parsers/path',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3633,10 +3479,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'system.systemParsersLockById': {
+	'system.parsersLock': {
 		path: '/v1/system/parsers/{id}/lock',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Lock a folder or a parser.',
 		fixed: {},
 		status: 200,
@@ -3644,10 +3490,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'system.systemParsersUnlockById': {
+	'system.parsersUnlock': {
 		path: '/v1/system/parsers/{id}/unlock',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Unlock a folder or a parser.',
 		fixed: {},
 		status: 200,
@@ -3655,7 +3501,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'serviceAccounts.listServiceAccounts': {
+	'serviceAccounts.list': {
 		path: '/v1/serviceAccounts',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3666,7 +3512,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'serviceAccounts.createServiceAccount': {
+	'serviceAccounts.create': {
 		path: '/v1/serviceAccounts',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3677,7 +3523,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'serviceAccounts.getServiceAccount': {
+	'serviceAccounts.get': {
 		path: '/v1/serviceAccounts/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3688,7 +3534,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'serviceAccounts.updateServiceAccount': {
+	'serviceAccounts.update': {
 		path: '/v1/serviceAccounts/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3699,7 +3545,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'serviceAccounts.deleteServiceAccount': {
+	'serviceAccounts.delete': {
 		path: '/v1/serviceAccounts/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3710,7 +3556,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'scim.listSCIMUsers': {
+	'scim.listScimUsers': {
 		path: '/v1/scim/Users',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3721,7 +3567,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'scim.createSCIMUser': {
+	'scim.createScimUser': {
 		path: '/v1/scim/Users',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3732,7 +3578,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'scim.getSCIMUserById': {
+	'scim.getScimUser': {
 		path: '/v1/scim/Users/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3743,18 +3589,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'scim.updateSCIMUser': {
-		path: '/v1/scim/Users/{id}',
-		method: 'PUT',
-		riskLevel: 'destructive',
-		description: 'Update SCIM User.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'scim.deleteSCIMUserById': {
+	'scim.deleteScimUser': {
 		path: '/v1/scim/Users/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3765,7 +3600,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'scim.patchSCIMUser': {
+	'scim.patchScimUser': {
 		path: '/v1/scim/Users/{id}',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -3790,7 +3625,7 @@ export const routes = {
 	'threatIntel.uploadNormalizedIndicators': {
 		path: '/v1/threatIntel/datastore/indicators/normalized',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Uploads indicators in a Sumo normalized format.',
 		fixed: {},
 		status: 204,
@@ -3801,7 +3636,7 @@ export const routes = {
 	'threatIntel.uploadStixIndicators': {
 		path: '/v1/threatIntel/datastore/indicators/stix',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Uploads indicators in a STIX 2.x json format.',
 		fixed: {},
 		status: 200,
@@ -3864,7 +3699,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'threatIndicators.getIndicatorById': {
+	'threatIndicators.getIndicator': {
 		path: '/v1/threatIndicators/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3878,7 +3713,7 @@ export const routes = {
 	'threatIndicators.updateIndicator': {
 		path: '/v1/threatIndicators/{id}',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Override confidence and/or expiration (TTL).',
 		fixed: {},
 		status: 202,
@@ -3897,10 +3732,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'otCollectors.getPaginatedOTCollectors': {
+	'otCollectors.getPaginatedOtCollectors': {
 		path: '/v1/otCollectors',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Get paginated list of OT Collectors.',
 		fixed: {},
 		status: 200,
@@ -3908,7 +3743,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'otCollectors.deleteOTCollector': {
+	'otCollectors.deleteOtCollector': {
 		path: '/v1/otCollectors/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3919,7 +3754,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'otCollectors.deleteOfflineOTCollectors': {
+	'otCollectors.deleteOfflineOtCollectors': {
 		path: '/v1/otCollectors/offline',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3930,7 +3765,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'sourceTemplates.getSourceTemplatesV2': {
+	'sourceTemplates.get': {
 		path: '/v1/sourceTemplates',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3941,10 +3776,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'sourceTemplates.createSourceTemplateV2': {
+	'sourceTemplates.create': {
 		path: '/v1/sourceTemplates',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create source template.',
 		fixed: {},
 		status: 200,
@@ -3952,7 +3787,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'sourceTemplates.getSourceTemplateV2': {
+	'sourceTemplates.getById': {
 		path: '/v1/sourceTemplates/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3963,7 +3798,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'sourceTemplates.updateSourceTemplateV2': {
+	'sourceTemplates.update': {
 		path: '/v1/sourceTemplates/{id}',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3974,7 +3809,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'sourceTemplates.deleteSourceTemplateV2': {
+	'sourceTemplates.delete': {
 		path: '/v1/sourceTemplates/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3985,7 +3820,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'sourceTemplates.updateSourceTemplateStatusV2': {
+	'sourceTemplates.updateStatus': {
 		path: '/v1/sourceTemplates/{id}/status',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3996,7 +3831,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'sourceTemplates.upgradeSourceTemplateV2': {
+	'sourceTemplates.upgradeSourceTemplate': {
 		path: '/v1/sourceTemplates/{id}/upgrade',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -4010,7 +3845,7 @@ export const routes = {
 	'sourceTemplates.getLinkedSourceTemplatesImpact': {
 		path: '/v1/sourceTemplates/getLinkedSourceTemplatesImpact',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Preview source template linking changes.',
 		fixed: {},
 		status: 200,
@@ -4021,7 +3856,7 @@ export const routes = {
 	'sourceTemplate.getLinkedSourceTemplatesUpdate': {
 		path: '/v1/sourceTemplate/getLinkedSourceTemplatesImpact',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Get linked source templates update based on the ot-collector tags user is wants to update.',
 		fixed: {},
@@ -4030,7 +3865,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'schemaIdentitiesGrouped.getSchemaIdentitiesGrouped': {
+	'schemaIdentitiesGrouped.get': {
 		path: '/v1/schemaIdentitiesGrouped',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4042,7 +3877,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'eventExtractionRules.getEventExtractionRules': {
+	'eventExtractionRules.get': {
 		path: '/v1/eventExtractionRules',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4053,7 +3888,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'eventExtractionRules.createEventExtractionRule': {
+	'eventExtractionRules.create': {
 		path: '/v1/eventExtractionRules',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -4064,7 +3899,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'eventExtractionRules.getEventExtractionRulesQuota': {
+	'eventExtractionRules.getQuota': {
 		path: '/v1/eventExtractionRules/quota',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4075,7 +3910,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'eventExtractionRules.getEventExtractionRule': {
+	'eventExtractionRules.getById': {
 		path: '/v1/eventExtractionRules/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4086,7 +3921,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'eventExtractionRules.updateEventExtractionRule': {
+	'eventExtractionRules.update': {
 		path: '/v1/eventExtractionRules/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -4097,7 +3932,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'eventExtractionRules.deleteEventExtractionRule': {
+	'eventExtractionRules.delete': {
 		path: '/v1/eventExtractionRules/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -4108,7 +3943,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'budgets.getBudgets': {
+	'budgets.get': {
 		path: '/v1/budgets',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4119,10 +3954,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'budgets.createBudget': {
+	'budgets.create': {
 		path: '/v1/budgets',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Creates a budget definition.',
 		fixed: {},
 		status: 200,
@@ -4130,7 +3965,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'budgets.getBudget': {
+	'budgets.getByBudgetId': {
 		path: '/v1/budgets/{budgetId}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4141,10 +3976,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'budgets.updateBudget': {
+	'budgets.update': {
 		path: '/v1/budgets/{budgetId}',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update budget.',
 		fixed: {},
 		status: 200,
@@ -4152,7 +3987,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'budgets.deleteBudget': {
+	'budgets.delete': {
 		path: '/v1/budgets/{budgetId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -4163,7 +3998,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'budgets.getBudgetUsages': {
+	'budgets.getUsages': {
 		path: '/v1/budgets/usage',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4174,7 +4009,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'budgets.getBudgetUsage': {
+	'budgets.getUsage': {
 		path: '/v1/budgets/{budgetId}/usage',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4199,7 +4034,7 @@ export const routes = {
 	'pipelines.createDataPipeline': {
 		path: '/v1/pipelines',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new data pipeline.',
 		fixed: {},
 		status: 201,
@@ -4210,7 +4045,7 @@ export const routes = {
 	'pipelines.validateDataPipeline': {
 		path: '/v1/pipelines/validate',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Validate pipeline metadata, processing group nodes, or router nodes.',
 		fixed: {},
@@ -4296,10 +4131,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'pipelines.updatePipelineMetadata': {
+	'pipelines.updateMetadata': {
 		path: '/v1/pipelines/{pipelineId}/metadata',
 		method: 'PATCH',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update pipeline metadata.',
 		fixed: {},
 		status: 200,
@@ -4310,7 +4145,7 @@ export const routes = {
 	'pipelines.sampleTestDataPipeline': {
 		path: '/v1/pipelines/test',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Test a data pipeline against sample data.',
 		fixed: {},
 		status: 200,
@@ -4318,7 +4153,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'macros.listMacros': {
+	'macros.list': {
 		path: '/v2/macros',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4329,10 +4164,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'macros.createMacro': {
+	'macros.create': {
 		path: '/v2/macros',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new macro.',
 		fixed: {},
 		status: 200,
@@ -4340,7 +4175,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'macros.getMacro': {
+	'macros.get': {
 		path: '/v2/macros/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4354,7 +4189,7 @@ export const routes = {
 	'macros.editMacro': {
 		path: '/v2/macros/{id}',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Edit a macro.',
 		fixed: {},
 		status: 200,
@@ -4362,7 +4197,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'macros.deleteMacro': {
+	'macros.delete': {
 		path: '/v2/macros/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -4373,7 +4208,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'featureSettings.listFeatureSettings': {
+	'featureSettings.list': {
 		path: '/v1/featureSettings',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4384,7 +4219,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'featureSettings.updateFeatureSettings': {
+	'featureSettings.update': {
 		path: '/v1/featureSettings',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -4395,7 +4230,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'mutingSchedules.mutingSchedulesReadByIds': {
+	'mutingSchedules.readByIds': {
 		path: '/v1/mutingSchedules',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4406,10 +4241,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'mutingSchedules.mutingSchedulesCreate': {
+	'mutingSchedules.create': {
 		path: '/v1/mutingSchedules',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Muting schedules create for muting schedules.',
 		fixed: {},
 		status: 200,
@@ -4417,7 +4252,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'mutingSchedules.mutingSchedulesDeleteByIds': {
+	'mutingSchedules.deleteByIds': {
 		path: '/v1/mutingSchedules',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -4428,7 +4263,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'mutingSchedules.getMutingSchedulesLibraryRoot': {
+	'mutingSchedules.getLibraryRoot': {
 		path: '/v1/mutingSchedules/root',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4439,7 +4274,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'mutingSchedules.mutingSchedulesReadById': {
+	'mutingSchedules.read': {
 		path: '/v1/mutingSchedules/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4450,10 +4285,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'mutingSchedules.mutingSchedulesUpdateById': {
+	'mutingSchedules.update': {
 		path: '/v1/mutingSchedules/{id}',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Muting schedules update by id for muting schedules.',
 		fixed: {},
 		status: 200,

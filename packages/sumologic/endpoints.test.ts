@@ -270,7 +270,7 @@ it('keeps customer content and filters vendor secrets at the transport boundary'
 it('accepts ESC deployments and preserves saved search pagination', async () => {
 	expect(deployment('https://service.esc.sumologic.com/home?x=1')).toBe('esc');
 	expect(deployment('esc')).toBe('esc');
-	const c = cases.find((x) => x.id === 'logSearches.listLogSearches')!;
+	const c = cases.find((x) => x.id === 'logSearches.list')!;
 	mock.mockResolvedValueOnce(
 		Response.json({ logSearches: [], token: 'page2' }),
 	);
