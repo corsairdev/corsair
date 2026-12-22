@@ -1,0 +1,660 @@
+---
+title: "SignalWire API: Messaging"
+sidebarTitle: "Messaging"
+description: "SignalWire API reference for Messaging: 12 `signalwire.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SignalWire API reference](/plugins/signalwire/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMessage
+
+`messaging.createMessage`
+
+Send a message from a SignalWire number to a recipient. Messaging charges apply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signalwire.api.messaging.createMessage({
+	body: { from: '+12025550101', to: '+12025550102', body: 'Your order is ready.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from: string,
+  to: string,
+  body?: string,
+  media?: string[],
+  status_callback?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `from` | `string \| number \| null` | No | — |
+| `to` | `string \| number \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `direction` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `media` | `string[] \| null` | No | — |
+| `number_of_segments` | `string \| number \| null` | No | — |
+| `error_code` | `JsonValue \| null` | No | — |
+| `error_message` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `status_callback_url` | `JsonValue \| null` | No | — |
+| `message_uri` | `string \| null` | No | — |
+
+
+
+---
+
+## createWhatsappTemplate
+
+`messaging.createWhatsappTemplate`
+
+Create a message template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signalwire.api.messaging.createWhatsappTemplate({
+	body: {
+		whatsapp_business_id: '123456789',
+		name: 'order_shipped',
+		language: 'en_US',
+		category: 'utility',
+		parameter_format: 'named',
+		components: [{ type: 'BODY', text: 'Your order has shipped.' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  whatsapp_business_id: string | number,
+  name: string,
+  language: string,
+  category: utility | marketing | authentication,
+  parameter_format: named | positional,
+  components: {
+    type: string,
+    text?: string,
+    buttons?: Record<string, JsonValue>[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `components` | `object[] \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `parameter_format` | `string \| null` | No | — |
+| `template_id` | `string \| number \| null` | No | — |
+| `template_status` | `string \| null` | No | — |
+| `whatsapp_business_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `discarded_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteWhatsappTemplate
+
+`messaging.deleteWhatsappTemplate`
+
+Delete a message template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signalwire.api.messaging.deleteWhatsappTemplate({ id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `errors` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## getMessageLog
+
+`messaging.getMessageLog`
+
+Get message log.
+
+**Risk:** `read`
+
+```ts
+await corsair.signalwire.api.messaging.getMessageLog({ id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `from` | `string \| number \| null` | No | — |
+| `to` | `string \| number \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `direction` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url` | `JsonValue \| null` | No | — |
+| `number_of_segments` | `string \| number \| null` | No | — |
+| `charge` | `string \| number \| null` | No | — |
+| `charge_details` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `error_message` | `JsonValue \| null` | No | — |
+| `error_code` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="charge_details full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessageLogs
+
+`messaging.listMessageLogs`
+
+List message logs.
+
+**Risk:** `read`
+
+```ts
+await corsair.signalwire.api.messaging.listMessageLogs({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_before` | `string` | No | — |
+| `created_on` | `string` | No | — |
+| `created_after` | `string` | No | — |
+| `page_number` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  first?: string | null,
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | null,
+  type?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWhatsappBusinesses
+
+`messaging.listWhatsappBusinesses`
+
+List WhatsApp Business Accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.signalwire.api.messaging.listWhatsappBusinesses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_token` | `string` | No | — |
+| `page_number` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWhatsappNumbers
+
+`messaging.listWhatsappNumbers`
+
+List WhatsApp numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.signalwire.api.messaging.listWhatsappNumbers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_token` | `string` | No | — |
+| `page_number` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWhatsappTemplates
+
+`messaging.listWhatsappTemplates`
+
+List message templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.signalwire.api.messaging.listWhatsappTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_token` | `string` | No | — |
+| `page_number` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `whatsapp_business_id` | `string \| number` | No | — |
+| `status` | `approved \| archived \| deleted \| disabled \| flagged \| in_appeal \| limit_exceeded \| locked \| paused \| pending \| reinstated \| pending_deletion \| rejected` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redact
+
+`messaging.redact`
+
+Redact a message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signalwire.api.messaging.redact({
+	message_id: '123456789',
+	body: { body: '' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  body: ""
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `from` | `string \| number \| null` | No | — |
+| `to` | `string \| number \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `direction` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `media` | `string[] \| null` | No | — |
+| `number_of_segments` | `string \| number \| null` | No | — |
+| `error_code` | `JsonValue \| null` | No | — |
+| `error_message` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `status_callback_url` | `JsonValue \| null` | No | — |
+| `message_uri` | `string \| null` | No | — |
+
+
+
+---
+
+## retrieveWhatsappNumber
+
+`messaging.retrieveWhatsappNumber`
+
+Get a WhatsApp number.
+
+**Risk:** `read`
+
+```ts
+await corsair.signalwire.api.messaging.retrieveWhatsappNumber({ id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `business_phone_number_id` | `string \| number \| null` | No | — |
+| `phone_number` | `string \| null` | No | — |
+| `calling_handler_resource_id` | `JsonValue \| null` | No | — |
+| `messaging_handler_resource_id` | `JsonValue \| null` | No | — |
+| `business_name` | `JsonValue \| null` | No | — |
+| `waba_id` | `string \| number \| null` | No | — |
+| `whatsapp_business_id` | `string \| number \| null` | No | — |
+| `voice_enabled` | `boolean \| null` | No | — |
+| `voice_capable` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## retrieveWhatsappTemplate
+
+`messaging.retrieveWhatsappTemplate`
+
+Get a message template.
+
+**Risk:** `read`
+
+```ts
+await corsair.signalwire.api.messaging.retrieveWhatsappTemplate({ id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `components` | `object[] \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `parameter_format` | `string \| null` | No | — |
+| `template_id` | `string \| number \| null` | No | — |
+| `template_status` | `string \| null` | No | — |
+| `whatsapp_business_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `discarded_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWhatsappTemplate
+
+`messaging.updateWhatsappTemplate`
+
+Update a message template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signalwire.api.messaging.updateWhatsappTemplate({
+	id: '123456789',
+	body: {
+		components: [{ type: 'BODY', text: 'Your order has shipped.' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  category?: utility | marketing | authentication,
+  components?: {
+    type: string,
+    text?: string,
+    buttons?: Record<string, JsonValue>[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `components` | `object[] \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `parameter_format` | `string \| null` | No | — |
+| `template_id` | `string \| number \| null` | No | — |
+| `template_status` | `string \| null` | No | — |
+| `whatsapp_business_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `discarded_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,286 @@
+---
+title: "Octopus Deploy API: Users"
+sidebarTitle: "Users"
+description: "Octopus Deploy API reference for Users: 7 `octopusdeploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Octopus Deploy API reference](/plugins/octopusdeploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createInvitation
+
+`users.createInvitation`
+
+Create an invitation to allow a new person to join this Octopus instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.octopusdeploy.api.users.createInvitation({
+	spaceId: 'Spaces-1',
+	body: {
+		AddToTeamIds: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  AddToTeamIds: string[],
+  SpaceId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  AddToTeamIds?: string[] | null,
+  Expires?: string | null,
+  Id?: string | number | null,
+  InvitationCode?: string | null,
+  LastModifiedBy?: string | null,
+  LastModifiedOn?: string | null,
+  Links?: Record<string, JsonValue> | null,
+  SpaceId?: string | number | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## current
+
+`users.current`
+
+Get information about the current user.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.users.current({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | — |
+| `Username` | `string \| null` | No | — |
+| `DisplayName` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get a User by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.users.get({ id: 'Users-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Created` | `string \| null` | No | — |
+| `Id` | `string \| null` | No | — |
+| `IsActive` | `boolean \| null` | No | — |
+| `IsService` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getInvitation
+
+`users.getInvitation`
+
+Get an Invitation by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.users.getInvitation({ spaceId: 'Spaces-1', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AddToTeamIds` | `string[] \| null` | No | — |
+| `Expires` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
+| `InvitationCode` | `string \| null` | No | — |
+| `LastModifiedBy` | `string \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+| `Links` | `Record<string, JsonValue> \| null` | No | — |
+| `SpaceId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getPermissions
+
+`users.getPermissions`
+
+Get the user's permission information.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.users.getPermissions({ spaceId: 'Spaces-1', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `includeSystem` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| number \| null` | No | — |
+| `IsPermissionsComplete` | `boolean \| null` | No | — |
+| `IsTeamsComplete` | `boolean \| null` | No | — |
+| `LastModifiedBy` | `string \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+| `Links` | `Record<string, JsonValue> \| null` | No | — |
+| `SpacePermissions` | `Record<string, JsonValue> \| null` | No | — |
+| `SystemPermissions` | `string[] \| null` | No | — |
+| `Teams` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## getTeamMembershipByUserId
+
+`users.getTeamMembershipByUserId`
+
+Lists all Teams a user is a member of, including any from external auth-provider security groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.users.getTeamMembershipByUserId({ spaceId: 'Spaces-1', userId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `userId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## list
+
+`users.list`
+
+Lists all of the Users in the current Octopus Deploy instance, from all Teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.users.list({ skip: 0, take: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | — |
+| `take` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalResults` | `number \| null` | No | — |
+| `ItemsPerPage` | `number \| null` | No | — |
+| `NumberOfPages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Created?: string | null,
+  Id?: string | null,
+  IsActive?: boolean | null,
+  IsService?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

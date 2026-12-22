@@ -1,0 +1,390 @@
+---
+title: "Octopus Deploy API: Teams"
+sidebarTitle: "Teams"
+description: "Octopus Deploy API reference for Teams: 8 `octopusdeploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Octopus Deploy API reference](/plugins/octopusdeploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teams.create`
+
+Create a new team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.octopusdeploy.api.teams.create({
+	spaceId: 'Spaces-1',
+	body: {
+		Description: 'sample',
+		ExternalSecurityGroups: [{}],
+		MemberUserIds: ['sample'],
+		Name: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Description?: string,
+  ExternalSecurityGroups: Record<string, JsonValue>[],
+  MemberUserIds: string[],
+  Name: string,
+  Slug?: string,
+  SpaceId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  CanBeDeleted?: boolean | null,
+  CanBeRenamed?: boolean | null,
+  CanChangeMembers?: boolean | null,
+  CanChangeRoles?: boolean | null,
+  Description?: string | null,
+  ExternalSecurityGroups?: Record<string, JsonValue>[] | null,
+  Id?: string | number | null,
+  LastModifiedBy?: string | null,
+  LastModifiedOn?: string | null,
+  Links?: Record<string, JsonValue> | null,
+  MemberUserIds?: string[] | null,
+  Name?: string | null,
+  Slug?: string | null,
+  SpaceId?: string | number | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Delete an existing Team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.octopusdeploy.api.teams.delete({ spaceId: 'Spaces-1', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`teams.get`
+
+Get a Team by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.teams.get({ spaceId: 'Spaces-1', id: 'Teams-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Description` | `string \| null` | No | — |
+| `Id` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Slug` | `string \| null` | No | — |
+| `SpaceId` | `string \| null` | No | — |
+
+
+
+---
+
+## getAllTeams
+
+`teams.getAllTeams`
+
+Lists all of the Teams in the supplied Octopus Deploy Space.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.teams.getAllTeams({ spaceId: 'Spaces-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## getMembershipPreview
+
+`teams.getMembershipPreview`
+
+Lists all the Users that would belong to the specified Team, including information about whether they are directly assigned and/or indirectly assigned via external security groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.teams.getMembershipPreview({
+	spaceId: 'Spaces-1',
+	body: {
+		Description: 'sample',
+		ExternalSecurityGroups: [{}],
+		MemberUserIds: ['sample'],
+		Name: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Description?: string,
+  ExternalSecurityGroups: Record<string, JsonValue>[],
+  Id?: string | number,
+  MemberUserIds: string[],
+  Name: string,
+  Slug?: string,
+  SpaceId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## getScopedUserRoles
+
+`teams.getScopedUserRoles`
+
+List all the Scoped User Roles for the Team.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.teams.getScopedUserRoles({
+	spaceId: 'Spaces-1',
+	id: 'sample',
+	skip: 0,
+	take: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `skip` | `number` | No | — |
+| `take` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| number \| null` | No | — |
+| `Items` | `Record<string, JsonValue>[] \| null` | No | — |
+| `ItemsPerPage` | `number \| string \| null` | No | — |
+| `ItemType` | `string \| null` | No | — |
+| `LastModifiedBy` | `string \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+| `LastPageNumber` | `number \| string \| null` | No | — |
+| `Links` | `Record<string, JsonValue> \| null` | No | — |
+| `NumberOfPages` | `number \| string \| null` | No | — |
+| `TotalResults` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`teams.list`
+
+List teams in the specified space.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.teams.list({ spaceId: 'Spaces-1', skip: 0, take: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `ids` | `string[]` | No | — |
+| `name` | `string` | No | — |
+| `partialName` | `string` | No | — |
+| `skip` | `number` | No | — |
+| `take` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalResults` | `number \| null` | No | — |
+| `ItemsPerPage` | `number \| null` | No | — |
+| `NumberOfPages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Description?: string | null,
+  Id?: string | null,
+  Name?: string | null,
+  Slug?: string | null,
+  SpaceId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`teams.update`
+
+The Everyone Team is treated as a special case and its members and external groups may not be changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.octopusdeploy.api.teams.update({
+	spaceId: 'Spaces-1',
+	id: 'sample',
+	body: { Description: 'sample', Id: 'sample', Name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Description?: string | null,
+  ExternalSecurityGroups?: Record<string, JsonValue>[] | null,
+  Id: string | number,
+  MemberUserIds?: string[] | null,
+  Name: string,
+  Slug?: string | null,
+  SpaceId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CanBeDeleted` | `boolean \| null` | No | — |
+| `CanBeRenamed` | `boolean \| null` | No | — |
+| `CanChangeMembers` | `boolean \| null` | No | — |
+| `CanChangeRoles` | `boolean \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `ExternalSecurityGroups` | `Record<string, JsonValue>[] \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
+| `LastModifiedBy` | `string \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+| `Links` | `Record<string, JsonValue> \| null` | No | — |
+| `MemberUserIds` | `string[] \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Slug` | `string \| null` | No | — |
+| `SpaceId` | `string \| number \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,488 @@
+---
+title: "Airbyte API: Groups"
+sidebarTitle: "Groups"
+description: "Airbyte API reference for Groups: 11 `airbyte.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airbyte API reference](/plugins/airbyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMember
+
+`groups.addMember`
+
+Add a user to a group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airbyte.api.groups.addMember({
+	groupId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826',
+	body: { userId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  userId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  memberId?: string | number | null,
+  groupId?: string | number | null,
+  userId?: string | number | null,
+  userEmail?: string | null,
+  userName?: string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`groups.create`
+
+Create a new group within an organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.airbyte.api.groups.create({
+	body: { name: 'sample', description: 'sample', organizationId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  organizationId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  groupId?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  organizationId?: string | number | null,
+  memberCount?: number | string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createPermission
+
+`groups.createPermission`
+
+Assign a permission to a group. Supply exactly one scope, either workspaceId or organizationId.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airbyte.api.groups.createPermission({
+	groupId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826',
+	body: { permissionType: 'workspace_reader', workspaceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  permissionType: instance_admin | organization_admin | organization_editor | organization_runner | organization_reader | organization_member | workspace_owner | workspace_admin | workspace_runner | workspace_editor | workspace_reader,
+  workspaceId?: string | number | null,
+  organizationId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  permissionId?: string | number | null,
+  groupId?: string | number | null,
+  permissionType?: string | null,
+  workspaceId?: string | number | null,
+  organizationId?: string | number | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Delete a group and remove all associated memberships.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airbyte.api.groups.delete({ groupId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deletePermission
+
+`groups.deletePermission`
+
+Remove a permission from a group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airbyte.api.groups.deletePermission({ groupId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826', permissionId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+| `permissionId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`groups.get`
+
+Get a specific group by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.airbyte.api.groups.get({ groupId: '6d765ccd-f30c-46ba-83dd-e27ddd17be87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `memberCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List all groups within the specified organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.airbyte.api.groups.list({ organizationId: '6d765ccd-f30c-46ba-83dd-e27ddd17be87', limit: 1, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  groupId?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  organizationId?: string | number | null,
+  memberCount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`groups.listMembers`
+
+Get all members of a specific group.
+
+**Risk:** `read`
+
+```ts
+await corsair.airbyte.api.groups.listMembers({ groupId: '6d765ccd-f30c-46ba-83dd-e27ddd17be87', limit: 1, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  memberId?: string | number | null,
+  groupId?: string | number | null,
+  userId?: string | number | null,
+  userEmail?: string | null,
+  userName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPermissions
+
+`groups.listPermissions`
+
+Get all permissions assigned to a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.airbyte.api.groups.listPermissions({ groupId: '6d765ccd-f30c-46ba-83dd-e27ddd17be87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permissionId?: string | number | null,
+  groupId?: string | number | null,
+  permissionType?: string | null,
+  workspaceId?: string | number | null,
+  organizationId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMember
+
+`groups.removeMember`
+
+Remove a user from a group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airbyte.api.groups.removeMember({ groupId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826', userId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+| `userId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`groups.update`
+
+Update an existing group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airbyte.api.groups.update({
+	groupId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826',
+	body: { name: 'sample', description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `memberCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
