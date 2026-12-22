@@ -138,16 +138,16 @@ await corsair.moodle.api.competency.approvePlan({ id: 3 });
 
 ---
 
-## competencyFrameworkViewed
+## cancelReviewRequestForPlan
 
-`competency.competencyFrameworkViewed`
+`competency.cancelReviewRequestForPlan`
 
-Log event competency framework viewed. Calls core_competency_competency_framework_viewed.
+Cancel the review of a plan. Calls core_competency_plan_cancel_review_request.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
-await corsair.moodle.api.competency.competencyFrameworkViewed({ id: 3 });
+await corsair.moodle.api.competency.cancelReviewRequestForPlan({ id: 3 });
 ```
 
 **Input**
@@ -163,23 +163,24 @@ await corsair.moodle.api.competency.competencyFrameworkViewed({ id: 3 });
 
 ---
 
-## competencyViewed
+## cancelReviewRequestForUser
 
-`competency.competencyViewed`
+`competency.cancelReviewRequestForUser`
 
-Log event competency viewed. Calls core_competency_competency_viewed.
+Cancel a review request. Calls core_competency_user_competency_cancel_review_request.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
-await corsair.moodle.api.competency.competencyViewed({ id: 3 });
+await corsair.moodle.api.competency.cancelReviewRequestForUser({ userid: 3, competencyid: 3 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `userid` | `number` | Yes | — |
+| `competencyid` | `number` | Yes | — |
 
 
 
@@ -213,16 +214,16 @@ await corsair.moodle.api.competency.completePlan({ planid: 3 });
 
 ---
 
-## countCompetencies
+## count
 
-`competency.countCompetencies`
+`competency.count`
 
 Count a list of a competencies. Calls core_competency_count_competencies.
 
 **Risk:** `read`
 
 ```ts
-await corsair.moodle.api.competency.countCompetencies({
+await corsair.moodle.api.competency.count({
 	filters: [{ column: 'competencyframeworkid', value: '2' }],
 });
 ```
@@ -252,35 +253,6 @@ await corsair.moodle.api.competency.countCompetencies({
 
 ---
 
-## countCompetencyFrameworks
-
-`competency.countCompetencyFrameworks`
-
-Count a list of a competency frameworks. Calls core_competency_count_competency_frameworks.
-
-**Risk:** `read`
-
-```ts
-await corsair.moodle.api.competency.countCompetencyFrameworks({
-	context: { id: 2 },
-	includes: 'sample',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `Record<string, any>` | Yes | — |
-| `includes` | `string \| number \| boolean \| Record<string, JsonValue> \| JsonValue[]` | Yes | — |
-
-
-
-**Output:** `number \| string`
-
-
----
-
 ## countCourseModuleCompetencies
 
 `competency.countCourseModuleCompetencies`
@@ -298,6 +270,35 @@ await corsair.moodle.api.competency.countCourseModuleCompetencies({ cmid: 3 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `cmid` | `number` | Yes | — |
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## countFrameworks
+
+`competency.countFrameworks`
+
+Count a list of a competency frameworks. Calls core_competency_count_competency_frameworks.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.competency.countFrameworks({
+	context: { id: 2 },
+	includes: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `Record<string, any>` | Yes | — |
+| `includes` | `string \| number \| boolean \| Record<string, JsonValue> \| JsonValue[]` | Yes | — |
 
 
 
@@ -335,16 +336,16 @@ await corsair.moodle.api.competency.countTemplates({
 
 ---
 
-## createCompetency
+## create
 
-`competency.createCompetency`
+`competency.create`
 
 Creates new competencies. Calls core_competency_create_competency.
 
 **Risk:** `write`
 
 ```ts
-await corsair.moodle.api.competency.createCompetency({
+await corsair.moodle.api.competency.create({
 	competency: { id: 2 },
 });
 ```
@@ -362,16 +363,16 @@ await corsair.moodle.api.competency.createCompetency({
 
 ---
 
-## createCompetencyFramework
+## createFramework
 
-`competency.createCompetencyFramework`
+`competency.createFramework`
 
 Creates new competency frameworks. Calls core_competency_create_competency_framework.
 
 **Risk:** `write`
 
 ```ts
-await corsair.moodle.api.competency.createCompetencyFramework({
+await corsair.moodle.api.competency.createFramework({
 	competencyframework: { id: 2 },
 });
 ```
@@ -469,41 +470,16 @@ await corsair.moodle.api.competency.createUserEvidenceCompetency({ userevidencei
 
 ---
 
-## deleteCompetency
+## delete
 
-`competency.deleteCompetency`
+`competency.delete`
 
 Delete a competency. Calls core_competency_delete_competency.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.moodle.api.competency.deleteCompetency({ id: 3 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | — |
-
-
-
-**Output:** `boolean`
-
-
----
-
-## deleteCompetencyFramework
-
-`competency.deleteCompetencyFramework`
-
-Delete a competency framework. Calls core_competency_delete_competency_framework.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.moodle.api.competency.deleteCompetencyFramework({ id: 3 });
+await corsair.moodle.api.competency.delete({ id: 3 });
 ```
 
 **Input**
@@ -529,6 +505,31 @@ Delete an evidence. Calls core_competency_delete_evidence.
 
 ```ts
 await corsair.moodle.api.competency.deleteEvidence({ id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## deleteFramework
+
+`competency.deleteFramework`
+
+Delete a competency framework. Calls core_competency_delete_competency_framework.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.competency.deleteFramework({ id: 3 });
 ```
 
 **Input**
@@ -646,16 +647,16 @@ await corsair.moodle.api.competency.deleteUserEvidenceCompetency({ userevidencei
 
 ---
 
-## duplicateCompetencyFramework
+## duplicateFramework
 
-`competency.duplicateCompetencyFramework`
+`competency.duplicateFramework`
 
 Duplicate a competency framework. Calls core_competency_duplicate_competency_framework.
 
 **Risk:** `write`
 
 ```ts
-await corsair.moodle.api.competency.duplicateCompetencyFramework({ id: 3 });
+await corsair.moodle.api.competency.duplicateFramework({ id: 3 });
 ```
 
 **Input**
@@ -721,16 +722,16 @@ await corsair.moodle.api.competency.getScaleValues({ scaleid: 3 });
 
 ---
 
-## gradeCompetency
+## grade
 
-`competency.gradeCompetency`
+`competency.grade`
 
 Grade a competency. Calls core_competency_grade_competency.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.moodle.api.competency.gradeCompetency({ userid: 3, competencyid: 3, grade: 'sample' });
+await corsair.moodle.api.competency.grade({ userid: 3, competencyid: 3, grade: 'sample' });
 ```
 
 **Input**
@@ -811,16 +812,16 @@ await corsair.moodle.api.competency.gradeCompetencyInPlan({ planid: 3, competenc
 
 ---
 
-## listCompetencies
+## list
 
-`competency.listCompetencies`
+`competency.list`
 
 Load a list of a competencies. Calls core_competency_list_competencies.
 
 **Risk:** `read`
 
 ```ts
-await corsair.moodle.api.competency.listCompetencies({
+await corsair.moodle.api.competency.list({
 	filters: [{ column: 'competencyframeworkid', value: '2' }],
 });
 ```
@@ -854,16 +855,41 @@ await corsair.moodle.api.competency.listCompetencies({
 
 ---
 
-## listCompetencyFrameworks
+## listCourseModuleCompetencies
 
-`competency.listCompetencyFrameworks`
+`competency.listCourseModuleCompetencies`
+
+List the competencies in a course module. Calls core_competency_list_course_module_competencies.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.competency.listCourseModuleCompetencies({ cmid: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cmid` | `number` | Yes | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## listFrameworks
+
+`competency.listFrameworks`
 
 Load a list of a competency frameworks. Calls core_competency_list_competency_frameworks.
 
 **Risk:** `read`
 
 ```ts
-await corsair.moodle.api.competency.listCompetencyFrameworks({
+await corsair.moodle.api.competency.listFrameworks({
 	sort: 'sample',
 	order: 'sample',
 	skip: 'sample',
@@ -886,31 +912,6 @@ await corsair.moodle.api.competency.listCompetencyFrameworks({
 | `includes` | `string \| number \| boolean \| Record<string, JsonValue> \| JsonValue[]` | Yes | — |
 | `onlyvisible` | `string \| number \| boolean \| Record<string, JsonValue> \| JsonValue[]` | Yes | — |
 | `query` | `string \| number \| boolean \| Record<string, JsonValue> \| JsonValue[]` | No | — |
-
-
-
-**Output:** `JsonValue[]`
-
-
----
-
-## listCourseModuleCompetencies
-
-`competency.listCourseModuleCompetencies`
-
-List the competencies in a course module. Calls core_competency_list_course_module_competencies.
-
-**Risk:** `read`
-
-```ts
-await corsair.moodle.api.competency.listCourseModuleCompetencies({ cmid: 3 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `cmid` | `number` | Yes | — |
 
 
 
@@ -1008,116 +1009,16 @@ await corsair.moodle.api.competency.listUserPlans({ userid: 3 });
 
 ---
 
-## planCancelReviewRequest
+## read
 
-`competency.planCancelReviewRequest`
-
-Cancel the review of a plan. Calls core_competency_plan_cancel_review_request.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.moodle.api.competency.planCancelReviewRequest({ id: 3 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | — |
-
-
-
-**Output:** `boolean`
-
-
----
-
-## planRequestReview
-
-`competency.planRequestReview`
-
-Request for a plan to be reviewed. Calls core_competency_plan_request_review.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.moodle.api.competency.planRequestReview({ id: 3 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | — |
-
-
-
-**Output:** `boolean`
-
-
----
-
-## planStartReview
-
-`competency.planStartReview`
-
-Start the review of a plan. Calls core_competency_plan_start_review.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.moodle.api.competency.planStartReview({ id: 3 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | — |
-
-
-
-**Output:** `boolean`
-
-
----
-
-## planStopReview
-
-`competency.planStopReview`
-
-Stop the review of a plan. Calls core_competency_plan_stop_review.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.moodle.api.competency.planStopReview({ id: 3 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | — |
-
-
-
-**Output:** `boolean`
-
-
----
-
-## readCompetency
-
-`competency.readCompetency`
+`competency.read`
 
 Load a summary of a competency. Calls core_competency_read_competency.
 
 **Risk:** `read`
 
 ```ts
-await corsair.moodle.api.competency.readCompetency({ id: 3 });
+await corsair.moodle.api.competency.read({ id: 3 });
 ```
 
 **Input**
@@ -1133,16 +1034,16 @@ await corsair.moodle.api.competency.readCompetency({ id: 3 });
 
 ---
 
-## readCompetencyFramework
+## readFramework
 
-`competency.readCompetencyFramework`
+`competency.readFramework`
 
 Load a summary of a competency framework. Calls core_competency_read_competency_framework.
 
 **Risk:** `read`
 
 ```ts
-await corsair.moodle.api.competency.readCompetencyFramework({ id: 3 });
+await corsair.moodle.api.competency.readFramework({ id: 3 });
 ```
 
 **Input**
@@ -1443,6 +1344,57 @@ await corsair.moodle.api.competency.reorderTemplateCompetency({ templateid: 3, c
 
 ---
 
+## requestReviewForPlan
+
+`competency.requestReviewForPlan`
+
+Request for a plan to be reviewed. Calls core_competency_plan_request_review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.competency.requestReviewForPlan({ id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## requestReviewForUser
+
+`competency.requestReviewForUser`
+
+Request a review. Calls core_competency_user_competency_request_review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.competency.requestReviewForUser({ userid: 3, competencyid: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userid` | `number` | Yes | — |
+| `competencyid` | `number` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
 ## requestReviewOfUserEvidenceLinkedCompetencies
 
 `competency.requestReviewOfUserEvidenceLinkedCompetencies`
@@ -1468,16 +1420,16 @@ await corsair.moodle.api.competency.requestReviewOfUserEvidenceLinkedCompetencie
 
 ---
 
-## searchCompetencies
+## search
 
-`competency.searchCompetencies`
+`competency.search`
 
 Search a list of a competencies. Calls core_competency_search_competencies.
 
 **Risk:** `read`
 
 ```ts
-await corsair.moodle.api.competency.searchCompetencies({ searchtext: 'sample', competencyframeworkid: 3 });
+await corsair.moodle.api.competency.search({ searchtext: 'sample', competencyframeworkid: 3 });
 ```
 
 **Input**
@@ -1546,16 +1498,16 @@ await corsair.moodle.api.competency.setParentCompetency({ competencyid: 3, paren
 
 ---
 
-## templateViewed
+## startReviewForPlan
 
-`competency.templateViewed`
+`competency.startReviewForPlan`
 
-Log event template viewed. Calls core_competency_template_viewed.
+Start the review of a plan. Calls core_competency_plan_start_review.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
-await corsair.moodle.api.competency.templateViewed({ id: 3 });
+await corsair.moodle.api.competency.startReviewForPlan({ id: 3 });
 ```
 
 **Input**
@@ -1563,6 +1515,83 @@ await corsair.moodle.api.competency.templateViewed({ id: 3 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## startReviewForUser
+
+`competency.startReviewForUser`
+
+Start a review. Calls core_competency_user_competency_start_review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.competency.startReviewForUser({ userid: 3, competencyid: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userid` | `number` | Yes | — |
+| `competencyid` | `number` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## stopReviewForPlan
+
+`competency.stopReviewForPlan`
+
+Stop the review of a plan. Calls core_competency_plan_stop_review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.competency.stopReviewForPlan({ id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## stopReviewForUser
+
+`competency.stopReviewForUser`
+
+Stop a review. Calls core_competency_user_competency_stop_review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.competency.stopReviewForUser({ userid: 3, competencyid: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userid` | `number` | Yes | — |
+| `competencyid` | `number` | Yes | — |
 
 
 
@@ -1596,16 +1625,16 @@ await corsair.moodle.api.competency.unlinkPlanFromTemplate({ planid: 3 });
 
 ---
 
-## updateCompetency
+## update
 
-`competency.updateCompetency`
+`competency.update`
 
 Update a competency. Calls core_competency_update_competency.
 
 **Risk:** `write`
 
 ```ts
-await corsair.moodle.api.competency.updateCompetency({
+await corsair.moodle.api.competency.update({
 	competency: { id: 2 },
 });
 ```
@@ -1615,33 +1644,6 @@ await corsair.moodle.api.competency.updateCompetency({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `competency` | `Record<string, any>` | Yes | — |
-
-
-
-**Output:** `boolean`
-
-
----
-
-## updateCompetencyFramework
-
-`competency.updateCompetencyFramework`
-
-Update a competency framework. Calls core_competency_update_competency_framework.
-
-**Risk:** `write`
-
-```ts
-await corsair.moodle.api.competency.updateCompetencyFramework({
-	competencyframework: { id: 2 },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `competencyframework` | `Record<string, any>` | Yes | — |
 
 
 
@@ -1668,6 +1670,33 @@ await corsair.moodle.api.competency.updateCourseCompetencySettings({ courseid: 3
 |------|------|----------|-------------|
 | `courseid` | `number` | Yes | — |
 | `settings` | `string \| number \| boolean \| Record<string, JsonValue> \| JsonValue[]` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## updateFramework
+
+`competency.updateFramework`
+
+Update a competency framework. Calls core_competency_update_competency_framework.
+
+**Risk:** `write`
+
+```ts
+await corsair.moodle.api.competency.updateFramework({
+	competencyframework: { id: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competencyframework` | `Record<string, any>` | Yes | — |
 
 
 
@@ -1730,51 +1759,23 @@ await corsair.moodle.api.competency.updateTemplate({
 
 ---
 
-## userCompetencyCancelReviewRequest
+## view
 
-`competency.userCompetencyCancelReviewRequest`
+`competency.view`
 
-Cancel a review request. Calls core_competency_user_competency_cancel_review_request.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.moodle.api.competency.userCompetencyCancelReviewRequest({ userid: 3, competencyid: 3 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `userid` | `number` | Yes | — |
-| `competencyid` | `number` | Yes | — |
-
-
-
-**Output:** `boolean`
-
-
----
-
-## userCompetencyPlanViewed
-
-`competency.userCompetencyPlanViewed`
-
-Log the user competency plan viewed event. Calls core_competency_user_competency_plan_viewed.
+Log event competency viewed. Calls core_competency_competency_viewed.
 
 **Risk:** `read`
 
 ```ts
-await corsair.moodle.api.competency.userCompetencyPlanViewed({ competencyid: 3, userid: 3, planid: 3 });
+await corsair.moodle.api.competency.view({ id: 3 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `competencyid` | `number` | Yes | — |
-| `userid` | `number` | Yes | — |
-| `planid` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
 
 
 
@@ -1783,24 +1784,23 @@ await corsair.moodle.api.competency.userCompetencyPlanViewed({ competencyid: 3, 
 
 ---
 
-## userCompetencyRequestReview
+## viewFramework
 
-`competency.userCompetencyRequestReview`
+`competency.viewFramework`
 
-Request a review. Calls core_competency_user_competency_request_review.
+Log event competency framework viewed. Calls core_competency_competency_framework_viewed.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.moodle.api.competency.userCompetencyRequestReview({ userid: 3, competencyid: 3 });
+await corsair.moodle.api.competency.viewFramework({ id: 3 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `userid` | `number` | Yes | — |
-| `competencyid` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
 
 
 
@@ -1809,24 +1809,23 @@ await corsair.moodle.api.competency.userCompetencyRequestReview({ userid: 3, com
 
 ---
 
-## userCompetencyStartReview
+## viewTemplate
 
-`competency.userCompetencyStartReview`
+`competency.viewTemplate`
 
-Start a review. Calls core_competency_user_competency_start_review.
+Log event template viewed. Calls core_competency_template_viewed.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.moodle.api.competency.userCompetencyStartReview({ userid: 3, competencyid: 3 });
+await corsair.moodle.api.competency.viewTemplate({ id: 3 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `userid` | `number` | Yes | — |
-| `competencyid` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
 
 
 
@@ -1835,42 +1834,16 @@ await corsair.moodle.api.competency.userCompetencyStartReview({ userid: 3, compe
 
 ---
 
-## userCompetencyStopReview
+## viewUserCompetency
 
-`competency.userCompetencyStopReview`
-
-Stop a review. Calls core_competency_user_competency_stop_review.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.moodle.api.competency.userCompetencyStopReview({ userid: 3, competencyid: 3 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `userid` | `number` | Yes | — |
-| `competencyid` | `number` | Yes | — |
-
-
-
-**Output:** `boolean`
-
-
----
-
-## userCompetencyViewed
-
-`competency.userCompetencyViewed`
+`competency.viewUserCompetency`
 
 Log the user competency viewed event. Calls core_competency_user_competency_viewed.
 
 **Risk:** `read`
 
 ```ts
-await corsair.moodle.api.competency.userCompetencyViewed({ usercompetencyid: 3 });
+await corsair.moodle.api.competency.viewUserCompetency({ usercompetencyid: 3 });
 ```
 
 **Input**
@@ -1886,16 +1859,16 @@ await corsair.moodle.api.competency.userCompetencyViewed({ usercompetencyid: 3 }
 
 ---
 
-## userCompetencyViewedInCourse
+## viewUserCompetencyInCourse
 
-`competency.userCompetencyViewedInCourse`
+`competency.viewUserCompetencyInCourse`
 
 Log the user competency viewed in course event. Calls core_competency_user_competency_viewed_in_course.
 
 **Risk:** `read`
 
 ```ts
-await corsair.moodle.api.competency.userCompetencyViewedInCourse({ competencyid: 3, userid: 3, courseid: 3 });
+await corsair.moodle.api.competency.viewUserCompetencyInCourse({ competencyid: 3, userid: 3, courseid: 3 });
 ```
 
 **Input**
@@ -1913,16 +1886,43 @@ await corsair.moodle.api.competency.userCompetencyViewedInCourse({ competencyid:
 
 ---
 
-## userCompetencyViewedInPlan
+## viewUserCompetencyInPlan
 
-`competency.userCompetencyViewedInPlan`
+`competency.viewUserCompetencyInPlan`
 
 Log the user competency viewed in plan event. Calls core_competency_user_competency_viewed_in_plan.
 
 **Risk:** `read`
 
 ```ts
-await corsair.moodle.api.competency.userCompetencyViewedInPlan({ competencyid: 3, userid: 3, planid: 3 });
+await corsair.moodle.api.competency.viewUserCompetencyInPlan({ competencyid: 3, userid: 3, planid: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competencyid` | `number` | Yes | — |
+| `userid` | `number` | Yes | — |
+| `planid` | `number` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## viewUserPlan
+
+`competency.viewUserPlan`
+
+Log the user competency plan viewed event. Calls core_competency_user_competency_plan_viewed.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.competency.viewUserPlan({ competencyid: 3, userid: 3, planid: 3 });
 ```
 
 **Input**

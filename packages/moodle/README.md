@@ -39,43 +39,39 @@ pnpm add @corsair-dev/moodle
 | `competency.addCompetencyToTemplate` | `moodle.api.competency.addCompetencyToTemplate` | `write` | Add the competency to a template. Calls core_competency_add_competency_to_template. |
 | `competency.addRelatedCompetency` | `moodle.api.competency.addRelatedCompetency` | `write` | Adds a related competency. Calls core_competency_add_related_competency. |
 | `competency.approvePlan` | `moodle.api.competency.approvePlan` | `destructive` | Approve a plan. Calls core_competency_approve_plan. |
-| `competency.competencyFrameworkViewed` | `moodle.api.competency.competencyFrameworkViewed` | `read` | Log event competency framework viewed. Calls core_competency_competency_framework_viewed. |
-| `competency.competencyViewed` | `moodle.api.competency.competencyViewed` | `read` | Log event competency viewed. Calls core_competency_competency_viewed. |
+| `competency.cancelReviewRequestForPlan` | `moodle.api.competency.cancelReviewRequestForPlan` | `destructive` | Cancel the review of a plan. Calls core_competency_plan_cancel_review_request. |
+| `competency.cancelReviewRequestForUser` | `moodle.api.competency.cancelReviewRequestForUser` | `destructive` | Cancel a review request. Calls core_competency_user_competency_cancel_review_request. |
 | `competency.completePlan` | `moodle.api.competency.completePlan` | `write` | Complete learning plan. Calls core_competency_complete_plan. |
-| `competency.countCompetencies` | `moodle.api.competency.countCompetencies` | `read` | Count a list of a competencies. Calls core_competency_count_competencies. |
-| `competency.countCompetencyFrameworks` | `moodle.api.competency.countCompetencyFrameworks` | `read` | Count a list of a competency frameworks. Calls core_competency_count_competency_frameworks. |
+| `competency.count` | `moodle.api.competency.count` | `read` | Count a list of a competencies. Calls core_competency_count_competencies. |
 | `competency.countCourseModuleCompetencies` | `moodle.api.competency.countCourseModuleCompetencies` | `read` | Count the competencies in a course module. Calls core_competency_count_course_module_competencies. |
+| `competency.countFrameworks` | `moodle.api.competency.countFrameworks` | `read` | Count a list of a competency frameworks. Calls core_competency_count_competency_frameworks. |
 | `competency.countTemplates` | `moodle.api.competency.countTemplates` | `read` | Count a list of a learning plan templates. Calls core_competency_count_templates. |
-| `competency.createCompetency` | `moodle.api.competency.createCompetency` | `write` | Creates new competencies. Calls core_competency_create_competency. |
-| `competency.createCompetencyFramework` | `moodle.api.competency.createCompetencyFramework` | `write` | Creates new competency frameworks. Calls core_competency_create_competency_framework. |
+| `competency.create` | `moodle.api.competency.create` | `write` | Creates new competencies. Calls core_competency_create_competency. |
+| `competency.createFramework` | `moodle.api.competency.createFramework` | `write` | Creates new competency frameworks. Calls core_competency_create_competency_framework. |
 | `competency.createPlan` | `moodle.api.competency.createPlan` | `write` | Creates a learning plan. Calls core_competency_create_plan. |
 | `competency.createTemplate` | `moodle.api.competency.createTemplate` | `write` | Creates new learning plan templates. Calls core_competency_create_template. |
 | `competency.createUserEvidenceCompetency` | `moodle.api.competency.createUserEvidenceCompetency` | `write` | Create an evidence of prior learning relationship with a competency. Calls core_competency_create_user_evidence_competency. |
-| `competency.deleteCompetency` | `moodle.api.competency.deleteCompetency` | `destructive` | Delete a competency. Calls core_competency_delete_competency. |
-| `competency.deleteCompetencyFramework` | `moodle.api.competency.deleteCompetencyFramework` | `destructive` | Delete a competency framework. Calls core_competency_delete_competency_framework. |
+| `competency.delete` | `moodle.api.competency.delete` | `destructive` | Delete a competency. Calls core_competency_delete_competency. |
 | `competency.deleteEvidence` | `moodle.api.competency.deleteEvidence` | `destructive` | Delete an evidence. Calls core_competency_delete_evidence. |
+| `competency.deleteFramework` | `moodle.api.competency.deleteFramework` | `destructive` | Delete a competency framework. Calls core_competency_delete_competency_framework. |
 | `competency.deletePlan` | `moodle.api.competency.deletePlan` | `destructive` | Delete a learning plan. Calls core_competency_delete_plan. |
 | `competency.deleteTemplate` | `moodle.api.competency.deleteTemplate` | `destructive` | Delete a learning plan template. Calls core_competency_delete_template. |
 | `competency.deleteUserEvidence` | `moodle.api.competency.deleteUserEvidence` | `destructive` | Delete an evidence of prior learning. Calls core_competency_delete_user_evidence. |
 | `competency.deleteUserEvidenceCompetency` | `moodle.api.competency.deleteUserEvidenceCompetency` | `destructive` | Delete an evidence of prior learning relationship with a competency. Calls core_competency_delete_user_evidence_competency. |
-| `competency.duplicateCompetencyFramework` | `moodle.api.competency.duplicateCompetencyFramework` | `write` | Duplicate a competency framework. Calls core_competency_duplicate_competency_framework. |
+| `competency.duplicateFramework` | `moodle.api.competency.duplicateFramework` | `write` | Duplicate a competency framework. Calls core_competency_duplicate_competency_framework. |
 | `competency.duplicateTemplate` | `moodle.api.competency.duplicateTemplate` | `write` | Duplicate learning plan template. Calls core_competency_duplicate_template. |
 | `competency.getScaleValues` | `moodle.api.competency.getScaleValues` | `read` | Fetch the values for a specific scale. Calls core_competency_get_scale_values. |
-| `competency.gradeCompetency` | `moodle.api.competency.gradeCompetency` | `destructive` | Grade a competency. Calls core_competency_grade_competency. |
+| `competency.grade` | `moodle.api.competency.grade` | `destructive` | Grade a competency. Calls core_competency_grade_competency. |
 | `competency.gradeCompetencyInCourse` | `moodle.api.competency.gradeCompetencyInCourse` | `destructive` | Grade a competency from the course page. Calls core_competency_grade_competency_in_course. |
 | `competency.gradeCompetencyInPlan` | `moodle.api.competency.gradeCompetencyInPlan` | `destructive` | Grade a competency from the user plan page. Calls core_competency_grade_competency_in_plan. |
-| `competency.listCompetencies` | `moodle.api.competency.listCompetencies` | `read` | Load a list of a competencies. Calls core_competency_list_competencies. |
-| `competency.listCompetencyFrameworks` | `moodle.api.competency.listCompetencyFrameworks` | `read` | Load a list of a competency frameworks. Calls core_competency_list_competency_frameworks. |
+| `competency.list` | `moodle.api.competency.list` | `read` | Load a list of a competencies. Calls core_competency_list_competencies. |
 | `competency.listCourseModuleCompetencies` | `moodle.api.competency.listCourseModuleCompetencies` | `read` | List the competencies in a course module. Calls core_competency_list_course_module_competencies. |
+| `competency.listFrameworks` | `moodle.api.competency.listFrameworks` | `read` | Load a list of a competency frameworks. Calls core_competency_list_competency_frameworks. |
 | `competency.listPlanCompetencies` | `moodle.api.competency.listPlanCompetencies` | `read` | List the competencies in a plan. Calls core_competency_list_plan_competencies. |
 | `competency.listTemplates` | `moodle.api.competency.listTemplates` | `read` | Load a list of a learning plan templates. Calls core_competency_list_templates. |
 | `competency.listUserPlans` | `moodle.api.competency.listUserPlans` | `read` | List a user\\. Calls core_competency_list_user_plans. |
-| `competency.planCancelReviewRequest` | `moodle.api.competency.planCancelReviewRequest` | `destructive` | Cancel the review of a plan. Calls core_competency_plan_cancel_review_request. |
-| `competency.planRequestReview` | `moodle.api.competency.planRequestReview` | `destructive` | Request for a plan to be reviewed. Calls core_competency_plan_request_review. |
-| `competency.planStartReview` | `moodle.api.competency.planStartReview` | `destructive` | Start the review of a plan. Calls core_competency_plan_start_review. |
-| `competency.planStopReview` | `moodle.api.competency.planStopReview` | `destructive` | Stop the review of a plan. Calls core_competency_plan_stop_review. |
-| `competency.readCompetency` | `moodle.api.competency.readCompetency` | `read` | Load a summary of a competency. Calls core_competency_read_competency. |
-| `competency.readCompetencyFramework` | `moodle.api.competency.readCompetencyFramework` | `read` | Load a summary of a competency framework. Calls core_competency_read_competency_framework. |
+| `competency.read` | `moodle.api.competency.read` | `read` | Load a summary of a competency. Calls core_competency_read_competency. |
+| `competency.readFramework` | `moodle.api.competency.readFramework` | `read` | Load a summary of a competency framework. Calls core_competency_read_competency_framework. |
 | `competency.readPlan` | `moodle.api.competency.readPlan` | `read` | Load a learning plan. Calls core_competency_read_plan. |
 | `competency.readTemplate` | `moodle.api.competency.readTemplate` | `read` | Load a summary of a learning plan template. Calls core_competency_read_template. |
 | `competency.readUserEvidence` | `moodle.api.competency.readUserEvidence` | `read` | Read an evidence of prior learning. Calls core_competency_read_user_evidence. |
@@ -87,25 +83,29 @@ pnpm add @corsair-dev/moodle
 | `competency.reorderCourseCompetency` | `moodle.api.competency.reorderCourseCompetency` | `write` | Move a course competency to a new relative sort order. Calls core_competency_reorder_course_competency. |
 | `competency.reorderPlanCompetency` | `moodle.api.competency.reorderPlanCompetency` | `write` | Move a plan competency to a new relative sort order. Calls core_competency_reorder_plan_competency. |
 | `competency.reorderTemplateCompetency` | `moodle.api.competency.reorderTemplateCompetency` | `write` | Move a template competency to a new relative sort order. Calls core_competency_reorder_template_competency. |
+| `competency.requestReviewForPlan` | `moodle.api.competency.requestReviewForPlan` | `destructive` | Request for a plan to be reviewed. Calls core_competency_plan_request_review. |
+| `competency.requestReviewForUser` | `moodle.api.competency.requestReviewForUser` | `destructive` | Request a review. Calls core_competency_user_competency_request_review. |
 | `competency.requestReviewOfUserEvidenceLinkedCompetencies` | `moodle.api.competency.requestReviewOfUserEvidenceLinkedCompetencies` | `destructive` | Send user evidence competencies in review. Calls core_competency_request_review_of_user_evidence_linked_competencies. |
-| `competency.searchCompetencies` | `moodle.api.competency.searchCompetencies` | `read` | Search a list of a competencies. Calls core_competency_search_competencies. |
+| `competency.search` | `moodle.api.competency.search` | `read` | Search a list of a competencies. Calls core_competency_search_competencies. |
 | `competency.setCourseCompetencyRuleoutcome` | `moodle.api.competency.setCourseCompetencyRuleoutcome` | `write` | Modify the ruleoutcome value for course competency. Calls core_competency_set_course_competency_ruleoutcome. |
 | `competency.setParentCompetency` | `moodle.api.competency.setParentCompetency` | `write` | Set a new parent for a competency. Calls core_competency_set_parent_competency. |
-| `competency.templateViewed` | `moodle.api.competency.templateViewed` | `read` | Log event template viewed. Calls core_competency_template_viewed. |
+| `competency.startReviewForPlan` | `moodle.api.competency.startReviewForPlan` | `destructive` | Start the review of a plan. Calls core_competency_plan_start_review. |
+| `competency.startReviewForUser` | `moodle.api.competency.startReviewForUser` | `destructive` | Start a review. Calls core_competency_user_competency_start_review. |
+| `competency.stopReviewForPlan` | `moodle.api.competency.stopReviewForPlan` | `destructive` | Stop the review of a plan. Calls core_competency_plan_stop_review. |
+| `competency.stopReviewForUser` | `moodle.api.competency.stopReviewForUser` | `destructive` | Stop a review. Calls core_competency_user_competency_stop_review. |
 | `competency.unlinkPlanFromTemplate` | `moodle.api.competency.unlinkPlanFromTemplate` | `destructive` | Unlink a plan form it template. Calls core_competency_unlink_plan_from_template. |
-| `competency.updateCompetency` | `moodle.api.competency.updateCompetency` | `write` | Update a competency. Calls core_competency_update_competency. |
-| `competency.updateCompetencyFramework` | `moodle.api.competency.updateCompetencyFramework` | `write` | Update a competency framework. Calls core_competency_update_competency_framework. |
+| `competency.update` | `moodle.api.competency.update` | `write` | Update a competency. Calls core_competency_update_competency. |
 | `competency.updateCourseCompetencySettings` | `moodle.api.competency.updateCourseCompetencySettings` | `write` | Update the course competency settings. Calls core_competency_update_course_competency_settings. |
+| `competency.updateFramework` | `moodle.api.competency.updateFramework` | `write` | Update a competency framework. Calls core_competency_update_competency_framework. |
 | `competency.updatePlan` | `moodle.api.competency.updatePlan` | `write` | Updates a learning plan. Calls core_competency_update_plan. |
 | `competency.updateTemplate` | `moodle.api.competency.updateTemplate` | `write` | Update a learning plan template. Calls core_competency_update_template. |
-| `competency.userCompetencyCancelReviewRequest` | `moodle.api.competency.userCompetencyCancelReviewRequest` | `destructive` | Cancel a review request. Calls core_competency_user_competency_cancel_review_request. |
-| `competency.userCompetencyPlanViewed` | `moodle.api.competency.userCompetencyPlanViewed` | `read` | Log the user competency plan viewed event. Calls core_competency_user_competency_plan_viewed. |
-| `competency.userCompetencyRequestReview` | `moodle.api.competency.userCompetencyRequestReview` | `destructive` | Request a review. Calls core_competency_user_competency_request_review. |
-| `competency.userCompetencyStartReview` | `moodle.api.competency.userCompetencyStartReview` | `destructive` | Start a review. Calls core_competency_user_competency_start_review. |
-| `competency.userCompetencyStopReview` | `moodle.api.competency.userCompetencyStopReview` | `destructive` | Stop a review. Calls core_competency_user_competency_stop_review. |
-| `competency.userCompetencyViewed` | `moodle.api.competency.userCompetencyViewed` | `read` | Log the user competency viewed event. Calls core_competency_user_competency_viewed. |
-| `competency.userCompetencyViewedInCourse` | `moodle.api.competency.userCompetencyViewedInCourse` | `read` | Log the user competency viewed in course event. Calls core_competency_user_competency_viewed_in_course. |
-| `competency.userCompetencyViewedInPlan` | `moodle.api.competency.userCompetencyViewedInPlan` | `read` | Log the user competency viewed in plan event. Calls core_competency_user_competency_viewed_in_plan. |
+| `competency.view` | `moodle.api.competency.view` | `read` | Log event competency viewed. Calls core_competency_competency_viewed. |
+| `competency.viewFramework` | `moodle.api.competency.viewFramework` | `read` | Log event competency framework viewed. Calls core_competency_competency_framework_viewed. |
+| `competency.viewTemplate` | `moodle.api.competency.viewTemplate` | `read` | Log event template viewed. Calls core_competency_template_viewed. |
+| `competency.viewUserCompetency` | `moodle.api.competency.viewUserCompetency` | `read` | Log the user competency viewed event. Calls core_competency_user_competency_viewed. |
+| `competency.viewUserCompetencyInCourse` | `moodle.api.competency.viewUserCompetencyInCourse` | `read` | Log the user competency viewed in course event. Calls core_competency_user_competency_viewed_in_course. |
+| `competency.viewUserCompetencyInPlan` | `moodle.api.competency.viewUserCompetencyInPlan` | `read` | Log the user competency viewed in plan event. Calls core_competency_user_competency_viewed_in_plan. |
+| `competency.viewUserPlan` | `moodle.api.competency.viewUserPlan` | `read` | Log the user competency plan viewed event. Calls core_competency_user_competency_plan_viewed. |
 | `completion.activities` | `moodle.api.completion.activities` | `read` | Read activity completion for a learner. Calls core_completion_get_activities_completion_status. |
 | `completion.course` | `moodle.api.completion.course` | `read` | Check course completion for a learner. Calls core_completion_get_course_completion_status. |
 | `course.addContentItemToUserFavourites` | `moodle.api.course.addContentItemToUserFavourites` | `write` | Adds a content item (activity, resource or their subtypes) to the favourites for the user. Calls core_course_add_content_item_to_user_favourites. |
@@ -164,6 +164,7 @@ pnpm add @corsair-dev/moodle
 | `groups.list` | `moodle.api.groups.list` | `read` | List groups in a course. Calls core_group_get_course_groups. |
 | `groups.members` | `moodle.api.groups.members` | `read` | List members of each group. Calls core_group_get_group_members. |
 | `groups.remove` | `moodle.api.groups.remove` | `destructive` | Delete the selected groups. Calls core_group_delete_groups. |
+| `message.configureProcessor` | `moodle.api.message.configureProcessor` | `destructive` | Process the message processor config form. Calls core_message_message_processor_config_form. |
 | `message.createContactRequest` | `moodle.api.message.createContactRequest` | `destructive` | Creates a contact request. Calls core_message_create_contact_request. |
 | `message.dataForMessageareaSearchMessages` | `moodle.api.message.dataForMessageareaSearchMessages` | `read` | Retrieve the template data for searching for messages. Calls core_message_data_for_messagearea_search_messages. |
 | `message.deleteContacts` | `moodle.api.message.deleteContacts` | `destructive` | Remove contacts from the contact list. Calls core_message_delete_contacts. |
@@ -189,9 +190,8 @@ pnpm add @corsair-dev/moodle
 | `message.markAllNotificationsAsRead` | `moodle.api.message.markAllNotificationsAsRead` | `write` | Mark all notifications as read for a given user. Calls core_message_mark_all_notifications_as_read. |
 | `message.markMessageRead` | `moodle.api.message.markMessageRead` | `write` | Mark a single message as read, trigger message_viewed event. Calls core_message_mark_message_read. |
 | `message.markNotificationRead` | `moodle.api.message.markNotificationRead` | `write` | Mark a single notification as read, trigger notification_viewed event. Calls core_message_mark_notification_read. |
-| `message.messageProcessorConfigForm` | `moodle.api.message.messageProcessorConfigForm` | `destructive` | Process the message processor config form. Calls core_message_message_processor_config_form. |
-| `message.messageSearchUsers` | `moodle.api.message.messageSearchUsers` | `read` | Retrieve the data for searching for people. Calls core_message_message_search_users. |
 | `message.searchContacts` | `moodle.api.message.searchContacts` | `read` | Search for contacts. Calls core_message_search_contacts. |
+| `message.searchUsers` | `moodle.api.message.searchUsers` | `read` | Retrieve the data for searching for people. Calls core_message_message_search_users. |
 | `message.sendInstantMessages` | `moodle.api.message.sendInstantMessages` | `destructive` | Send instant messages. Calls core_message_send_instant_messages. |
 | `message.sendMessagesToConversation` | `moodle.api.message.sendMessagesToConversation` | `destructive` | Send messages to an existing conversation between users. Calls core_message_send_messages_to_conversation. |
 | `notes.createNotes` | `moodle.api.notes.createNotes` | `write` | Create notes. Calls core_notes_create_notes. |
