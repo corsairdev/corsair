@@ -1,0 +1,357 @@
+---
+title: "Semgrep API: Teams"
+sidebarTitle: "Teams"
+description: "Semgrep API reference for Teams: 8 `semgrep.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Semgrep API reference](/plugins/semgrep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkRbacStatus
+
+`teams.checkRbacStatus`
+
+Indicates if deployment has Role-Based Access Control enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.teams.checkRbacStatus({ deploymentId: 120 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `selfServeEnabled` | `boolean \| null` | No | — |
+
+
+
+---
+
+## create
+
+`teams.create`
+
+Create a new Role-Based Access Control team for a deployment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.semgrep.api.teams.create({
+	deploymentId: 120,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  team?: {
+    name?: string,
+    repositoryIds?: string[],
+    users?: {
+      userId?: string,
+      role?: TEAM_ROLE_MEMBER | TEAM_ROLE_MANAGER | TEAM_ROLE_READONLY
+    }[],
+    parentTeamId?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Delete a deployment's Role-Based Access Control team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.semgrep.api.teams.delete({ deploymentId: 120, teamId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+| `teamId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## get
+
+`teams.get`
+
+Get a deployment's Role-Based Access Control team.
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.teams.get({ deploymentId: 120, teamId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+| `teamId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | null,
+  deploymentId?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  parentTeamId?: string | null,
+  repositoryCount?: string | null,
+  userCount?: string | null,
+  childTeamCount?: string | null,
+  isProjectDefault?: boolean | null,
+  isUserDefault?: boolean | null,
+  scimManaged?: boolean | null,
+  authorizedScopes?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`teams.list`
+
+List a deployment's Role-Based Access Control teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.teams.list({
+	deploymentId: 120,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  limit?: string,
+  cursor?: string,
+  filter?: {
+    name?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teams` | `Record<string, any>[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+
+
+---
+
+## listRepos
+
+`teams.listRepos`
+
+List the projects assigned to a Role-Based Access Control team.
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.teams.listRepos({ deploymentId: 120, teamId: 1, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+| `teamId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| null` | No | — |
+| `teamId` | `string \| null` | No | — |
+| `repositoryIds` | `(number \| string)[] \| null` | No | — |
+| `limit` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+
+
+---
+
+## listUsers
+
+`teams.listUsers`
+
+List the users assigned to a Role-Based Access Control team.
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.teams.listUsers({ deploymentId: 120, teamId: 1, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+| `teamId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| null` | No | — |
+| `teamId` | `string \| null` | No | — |
+| `users` | `Record<string, any>[] \| null` | No | — |
+| `limit` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`teams.update`
+
+Update a deployment team's name, users, and projects.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.semgrep.api.teams.update({
+	deploymentId: 120,
+	teamId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+| `teamId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  team?: {
+    name?: string,
+    repositories?: {
+      repositoryId?: string | number,
+      action?: UPDATE_ACTION_ADD | UPDATE_ACTION_UPDATE | UPDATE_ACTION_REMOVE
+    }[],
+    users?: {
+      userId?: string | number,
+      action?: UPDATE_ACTION_ADD | UPDATE_ACTION_UPDATE | UPDATE_ACTION_REMOVE,
+      role?: TEAM_ROLE_MEMBER | TEAM_ROLE_MANAGER | TEAM_ROLE_READONLY
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
