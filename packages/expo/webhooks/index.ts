@@ -22,7 +22,7 @@ const normalized = z.object({
 	platform: z.enum(['android', 'ios']),
 	status: z.enum(['errored', 'finished', 'canceled']),
 });
-const eventSchema = normalized
+const wireSchema = normalized
 	.omit({ kind: true })
 	.extend({
 		buildDetailsPageUrl: z.string().optional(),
@@ -31,13 +31,10 @@ const eventSchema = normalized
 	.refine(
 		(v) =>
 			Boolean(v.buildDetailsPageUrl) !== Boolean(v.submissionDetailsPageUrl),
-	)
-	.transform((v) =>
-		normalized.parse({
-			...v,
-			kind: v.buildDetailsPageUrl ? 'build' : 'submit',
-		}),
 	);
+const eventSchema = wireSchema.transform((v) =>
+	normalized.parse({ ...v, kind: v.buildDetailsPageUrl ? 'build' : 'submit' }),
+);
 function parse(body: unknown) {
 	try {
 		return eventSchema.parse(
@@ -111,7 +108,7 @@ export const webhookSchemas = Object.fromEntries(
 	Object.values(events).map((path) => [
 		path,
 		{
-			payload: eventSchema,
+			payload: wireSchema,
 			response: normalized,
 			description: 'Signed Expo ' + path + ' event.',
 		},

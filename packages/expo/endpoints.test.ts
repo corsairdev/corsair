@@ -333,3 +333,19 @@ it('warns before retrying a disconnected write', async () => {
 		/check the outcome before retrying/i,
 	);
 });
+
+it('sends the continuation value from the previous response unchanged', async () => {
+	const c = cases.find((x) => x.id === 'simulators.list')!;
+	const marker = 'page+A/B==';
+	mock.mockResolvedValueOnce(
+		Response.json({ data: { sessions: [], nextCursor: marker } }),
+	);
+	const previous = (await call(c.id, c.args)) as {
+		data: { nextCursor: string };
+	};
+	mock.mockResolvedValueOnce(reply(c));
+	await call(c.id, { ...c.args, cursor: previous.data.nextCursor });
+	expect(
+		new URL(String(mock.mock.calls.at(-1)![0])).searchParams.get('cursor'),
+	).toBe(marker);
+});

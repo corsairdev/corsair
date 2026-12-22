@@ -176,11 +176,19 @@ export const expoEndpointOutputSchemas = {
 	'workflows.get': z.looseObject({ data: workflow }),
 	'simulators.create': z.looseObject({ data: session }),
 	'simulators.get': z.looseObject({ data: session }),
-	'simulators.list': z.looseObject({
-		data: z.looseObject({
-			sessions: z.array(session),
-			nextCursor: text.nullish(),
-		}),
-	}),
+	'simulators.list': z
+		.looseObject({
+			data: z.looseObject({
+				sessions: z.array(session),
+				nextCursor: text.nullish(),
+			}),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'simulators.stop': z.looseObject({ data: session }),
 };

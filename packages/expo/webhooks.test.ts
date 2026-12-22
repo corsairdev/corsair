@@ -2,7 +2,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { expo } from './index';
-import { events } from './webhooks';
+import { events, webhookSchemas } from './webhooks';
 
 const secret = randomBytes(32).toString('hex');
 const plugin = expo({ webhookSecret: secret });
@@ -39,6 +39,10 @@ it.each(Object.entries(events))(
 		const req = delivery(event as keyof typeof deliveries);
 		expect(await contract.verify(req, secret)).toBe(true);
 		expect(contract.eventName(req)).toBe(action);
+		const incoming = webhookSchemas[action]!.payload.parse(
+			JSON.parse(req.rawBody),
+		);
+		expect(incoming).not.toHaveProperty('kind');
 		const result = await processWebhook(client, req.headers, req.rawBody);
 		expect(result).toMatchObject({
 			plugin: 'expo',

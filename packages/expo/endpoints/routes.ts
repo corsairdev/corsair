@@ -114,7 +114,7 @@ export const routes = {
 		method: 'GET',
 		riskLevel: 'read',
 		description:
-			'List sessions for one project, using nextCursor for later pages.',
+			'List sessions for one project. Pass data.nextCursor as cursor on the next request.',
 		fixed: {},
 		status: 200,
 		form: false,
