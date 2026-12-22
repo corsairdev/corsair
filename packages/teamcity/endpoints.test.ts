@@ -61,7 +61,7 @@ function reply(c: Case) {
 	return new Response(
 		['empty', 'created'].includes(c.reply) || c.location
 			? null
-			: c.reply === 'text'
+			: ['text', 'textFile'].includes(c.reply)
 				? String(c.response)
 				: c.reply === 'binary'
 					? 'file'
@@ -129,10 +129,23 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		);
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
+	if (c.reply === 'binary')
+		expect(result).toMatchObject({ byteLength: 4, contentBase64: 'ZmlsZQ==' });
+	if (['textFile', 'logs'].includes(c.reply))
+		expect(result).toHaveProperty('byteLength');
+
 	mock.mockResolvedValueOnce(
-		new Response(['empty', 'created'].includes(c.reply) ? 'broken' : null),
+		new Response(
+			['textFile', 'binary'].includes(c.reply)
+				? null
+				: ['logs', 'text'].includes(c.reply)
+					? null
+					: 'broken',
+		),
 	);
-	await expect(call(c.id, c.args)).rejects.toThrow();
+	if (['binary', 'textFile'].includes(c.reply))
+		expect(await call(c.id, c.args)).toMatchObject({ byteLength: 0 });
+	else await expect(call(c.id, c.args)).rejects.toThrow();
 });
 it('resolves each field only in an implicit default scope', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
@@ -185,6 +198,20 @@ it.each(['http://outside.example', 'https://name@host'])(
 		}).teamcity;
 		await expect(account.api.account.current({})).rejects.toThrow();
 		expect(mock).not.toHaveBeenCalled();
+	},
+);
+
+const published: { id: Id; value: unknown }[] = JSON.parse(
+	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
+);
+it.each(published)(
+	'$id parses the published example',
+	async ({ id, value }) => {
+		expect(endpointSchemas[id].output.safeParse(value).success).toBe(true);
+		const c = cases.find((x) => x.id === id)!;
+
+		mock.mockResolvedValueOnce(reply({ ...c, response: value }));
+		expect(await call(id, c.args)).toBeDefined();
 	},
 );
 
@@ -253,6 +280,7 @@ it('accepts a documented empty response on a different 2xx status', async () => 
 it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
 	const c = cases[0]!;
 	const sample = {
+		link: 'https://example.org/file?X-Amz-Signature=' + key,
 		message: 'review',
 		metadata: { secret: 'label' },
 		description: 'notes',
@@ -290,3 +318,25 @@ it.each(['builds.get', 'buildQueue.get'] as const)(
 		});
 	},
 );
+
+it('reports oversized files without reading the stream', async () => {
+	const c = cases.find((v) =>
+		['logs', 'binary', 'textFile'].includes(v.reply),
+	)!;
+	mock.mockResolvedValueOnce(
+		new Response('file', {
+			headers: { 'Content-Length': String(300 * 1024 * 1024) },
+		}),
+	);
+	await expect(call(c.id, c.args)).rejects.toThrow(/too large/i);
+});
+
+it('routes privileged settings away from buildTypes.create', () => {
+	const c = cases.find((x) => x.id === 'buildTypes.create')!;
+	expect(
+		endpointSchemas[c.id].input.safeParse({
+			...c.args,
+			body: { ...(c.args.body as object), ['paused']: true },
+		}).success,
+	).toBe(false);
+});

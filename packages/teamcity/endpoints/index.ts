@@ -243,6 +243,7 @@ export const endpoints = {
 		getFilesList: operation('buildTypes.getFilesList'),
 		getVcsRootInstances: operation('buildTypes.getVcsRootInstances'),
 		setField: operation('buildTypes.setField'),
+		createWithAutomation: operation('buildTypes.createWithAutomation'),
 	},
 	builds: {
 		list: operation('builds.list'),
