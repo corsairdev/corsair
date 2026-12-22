@@ -1,0 +1,166 @@
+---
+title: "Bugcrowd plugin"
+sidebarTitle: "Overview"
+description: "Triage Bugcrowd submissions, comment, issue rewards and manage targets, teams, engagements and program access."
+---
+
+Use **Bugcrowd** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Generate a customer API credential for your organization. Use the token username and password together. Grant permission to list programs. Supply page[limit] and page[offset] to page through results. For blocker and submission changes, set up Outgoing Webhooks and save the unique signing secret as webhook_signature. Use events.received as a signal to refresh your records. Deduplicate deliveries before acting. Use the JSON:API data object in body for changes. Comments, access changes, submissions and rewards require approval. Use attributes.severity (1 to 5) to change priority. Pass CSV strings for include and sparse fields. Bugcrowd signs the raw body followed by the timestamp from X-Bugcrowd-Digest. Scope and shared target changes can immediately alter a live engagement. A claim link is available only once, when created. Give it only to the intended reporter.
+
+See the [Bugcrowd API reference](https://docs.bugcrowd.com/api/1.4.1/).
+
+**What you get:**
+
+- 60 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/bugcrowd better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/bugcrowd better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/bugcrowd better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/bugcrowd better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { bugcrowd } from '@corsair-dev/bugcrowd';
+
+export const corsair = createCorsair({
+	plugins: [
+		bugcrowd({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Bugcrowd credentials for the selected tenant and account. Supply `api_key`, `username`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+bugcrowd({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'bugcrowd',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Index programs.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bugcrowd.api.programs.list({ 'page[limit]': 1 });
+```
+
+
+**`accessInvitations.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bugcrowd.api.accessInvitations.create({
+	body: {
+		data: {
+			type: 'access_invitation',
+			attributes: { grantee_email: 'example' },
+			relationships: {
+				organization: {
+					data: { type: 'organization', id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2beb5' },
+				},
+			},
+		},
+		included: [{
+			type: 'resource_role',
+			attributes: { role: 'owner' },
+			relationships: {
+				resource: {
+					data: { type: 'organization', id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2beb5' },
+				},
+			},
+		}],
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/bugcrowd/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/bugcrowd/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/bugcrowd/api">
+    Every `bugcrowd.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/bugcrowd/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
