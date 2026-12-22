@@ -82,7 +82,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v2beta/audio/stable-audio-2/audio-to-audio',
 		description:
-			'Generate audio-to-audio audio. The default model costs 20 credits. Stable Audio 2.5 costs 8.',
+			'Transform a recording using a text prompt. The default settings cost 20 credits. Stable Audio 2.5 costs 8.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -90,7 +90,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v2beta/audio/stable-audio-2/inpaint',
 		description:
-			'Generate inpaint audio. The default model costs 20 credits. Stable Audio 2.5 costs 8.',
+			'Replace part of a recording with Stable Audio 2.5. Each successful generation costs 8 credits.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -98,7 +98,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v2beta/audio/stable-audio-2/text-to-audio',
 		description:
-			'Generate text-to-audio audio. The default model costs 20 credits. Stable Audio 2.5 costs 8.',
+			'Generate audio from a text prompt. The default settings cost 20 credits. Stable Audio 2.5 costs 8.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -122,7 +122,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v2beta/audio/stable-audio/text-to-audio',
 		description:
-			'Stable Audio transforms existing audio samples into new high-quality compositions up to six minutes long at 44.1kHz stereo using text instructions.',
+			'Generate audio from a text prompt. Poll audio.getResult with the returned job ID.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

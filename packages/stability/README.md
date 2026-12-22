@@ -12,13 +12,13 @@ pnpm add @corsair-dev/stability
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `audio.generate` | `stability.api.audio.generate` | `destructive` | Stable Audio transforms existing audio samples into new high-quality compositions up to six minutes long at 44.1kHz stereo using text instructions. |
+| `audio.generate` | `stability.api.audio.generate` | `destructive` | Generate audio from a text prompt. Poll audio.getResult with the returned job ID. |
 | `audio.getResult` | `stability.api.audio.getResult` | `read` | Fetch the result of an audio generation by ID. |
 | `audio.inpaint` | `stability.api.audio.inpaint` | `destructive` | Stable Audio transforms existing audio samples into new high-quality compositions up to six minutes long at 44.1kHz stereo using text instructions. |
 | `audio.transform` | `stability.api.audio.transform` | `destructive` | Stable Audio transforms existing audio samples into new high-quality compositions up to six minutes long at 44.1kHz stereo using text instructions. |
-| `audio2.generate` | `stability.api.audio2.generate` | `destructive` | Generate text-to-audio audio. The default model costs 20 credits. Stable Audio 2.5 costs 8. |
-| `audio2.inpaint` | `stability.api.audio2.inpaint` | `destructive` | Generate inpaint audio. The default model costs 20 credits. Stable Audio 2.5 costs 8. |
-| `audio2.transform` | `stability.api.audio2.transform` | `destructive` | Generate audio-to-audio audio. The default model costs 20 credits. Stable Audio 2.5 costs 8. |
+| `audio2.generate` | `stability.api.audio2.generate` | `destructive` | Generate audio from a text prompt. The default settings cost 20 credits. Stable Audio 2.5 costs 8. |
+| `audio2.inpaint` | `stability.api.audio2.inpaint` | `destructive` | Replace part of a recording with Stable Audio 2.5. Each successful generation costs 8 credits. |
+| `audio2.transform` | `stability.api.audio2.transform` | `destructive` | Transform a recording using a text prompt. The default settings cost 20 credits. Stable Audio 2.5 costs 8. |
 | `models.cancel` | `stability.api.models.cancel` | `destructive` | Stops the Signature Model's training run and moves it to cancelled. |
 | `models.create` | `stability.api.models.create` | `write` | Create a free draft Signature Model after accepting Stability’s training terms. |
 | `models.finalize` | `stability.api.models.finalize` | `destructive` | Keeps one checkpoint as the Signature Model's result and makes it finalized, ready to generate with. |

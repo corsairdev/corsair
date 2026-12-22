@@ -334,6 +334,57 @@ it('uploads a training track with the granted length and no API credentials', as
 	expect(new Headers(init.headers).has('authorization')).toBe(false);
 });
 
+it('normalizes a numeric pending job identifier to text', async () => {
+	mock.mockResolvedValueOnce(new Response(null, { status: 202 }));
+	expect(await api.audio.getResult({ id: 123 })).toEqual({
+		id: '123',
+		status: 'in-progress',
+	});
+});
+it('includes multipart overhead in the preflight size limit', async () => {
+	const bytes = Buffer.alloc(49999998).toString('base64');
+	await expect(
+		api.audio2.transform({
+			body: {
+				prompt: 'Sky',
+				audio: {
+					base64: bytes,
+					filename: 'song.wav',
+					contentType: 'audio/wav',
+				},
+			},
+		}),
+	).rejects.toThrow('Multipart request');
+	expect(mock).not.toHaveBeenCalled();
+});
+it('retains storage throttling details without exposing the upload URL', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			uploads: [
+				{
+					filename: 'x.wav',
+					method: 'PUT',
+					url: 'https://example.s3.amazonaws.com/track?signature=' + key,
+					headers: { 'content-length': '4' },
+					url_expires_at: '2026-12-22T00:00:00Z',
+				},
+			],
+		}),
+	);
+	mock.mockResolvedValueOnce(
+		new Response(null, { status: 429, headers: { 'Retry-After': '3' } }),
+	);
+	const failure = await api.models
+		.requestUploadUrls({
+			id: 'model',
+			body: { files: [{ filename: 'x.wav', size_bytes: 4 }] },
+			source: { base64: 'dGVzdA==', filename: 'x.wav' },
+		})
+		.catch((e: unknown) => e);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(failure).toMatchObject({ status: 429, retryAfter: 3000 });
+	expect(String(failure)).not.toContain(key);
+});
 it.each(['123', '!!!'])(
 	'keeps %s credentials out of errors',
 	async (secret) => {

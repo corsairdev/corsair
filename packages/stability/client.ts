@@ -158,6 +158,21 @@ export async function send(
 				form.set(k, audio.file, audio.filename);
 			} else form.set(k, typeof v === 'object' ? JSON.stringify(v) : String(v));
 		}
+		// Include headers, field values, boundaries and the closing delimiter in the request budget.
+		const limit = id.startsWith('audio2.') ? 50_000_000 : 100_000_000;
+		let upperBound = 128;
+		for (const [name, part] of form.entries()) {
+			upperBound += 512 + Buffer.byteLength(name);
+			if (typeof part === 'string')
+				upperBound += Buffer.byteLength(part.replace(/\r\n|\r|\n/g, '\r\n'));
+			else
+				upperBound +=
+					part.size +
+					Buffer.byteLength(part.name) * 3 +
+					Buffer.byteLength(part.type);
+		}
+		if (upperBound > limit)
+			throw new Error('Multipart request exceeds the audio upload limit');
 		payload = form;
 	} else if (body !== undefined) payload = JSON.stringify(body);
 
@@ -208,7 +223,7 @@ export async function send(
 		}
 		const bytes = await read(response);
 		if (id === 'audio.getResult' && response.status === 202 && !bytes.length)
-			return { id: fields.id ?? args.id, status: 'in-progress' };
+			return { id: String(args.id), status: 'in-progress' };
 		if (binary && response.status !== 202) {
 			const type = response.headers.get('content-type');
 			if (!bytes.length || !type?.startsWith('audio/')) return undefined;
@@ -264,12 +279,28 @@ export async function send(
 				redirect: 'manual',
 				signal: AbortSignal.timeout(180000),
 			});
-			if (!done.ok) throw new Error('Training upload failed');
+			await done.body?.cancel().catch(() => undefined);
+			if (!done.ok)
+				throw new ApiError(
+					{ method: 'PUT', url: id },
+					{
+						status: done.status,
+						ok: false,
+						statusText: 'Storage request failed',
+						url: id,
+						body: undefined,
+					},
+					'Stability created an upload slot, but the storage upload failed (' +
+						done.status +
+						'). Check its status before retrying.',
+					{ retryAfter: retryAfter(done) },
+				);
 		}
 		return scrub(value);
 	} catch (error) {
 		if (error instanceof Error && error.message === 'Response too large')
 			throw error;
+		if (error instanceof ApiError) throw error;
 		if (track)
 			throw new Error(
 				'Stability issued an upload slot but the file transfer failed. Check its status before retrying.',
