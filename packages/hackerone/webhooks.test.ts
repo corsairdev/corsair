@@ -51,6 +51,7 @@ it('requires an intact signed raw delivery and suppresses customer content', asy
 			eventType: 'activity-bug-filed',
 			deliveryId: '1337',
 			resourceId: '548',
+			reportId: '548',
 		},
 	});
 	expect(JSON.stringify(result.response)).not.toContain('private');
@@ -64,6 +65,25 @@ it('requires an intact signed raw delivery and suppresses customer content', asy
 			eventType: 'activity-bug-filed',
 			deliveryId: '1337',
 			resourceId: '548',
+			reportId: '548',
 		},
+	});
+});
+it('retains usable secondary IDs even when another identifier is malformed', async () => {
+	const result = await webhooks.events.received.handler({} as never, {
+		hubVerified: true,
+		headers: { 'svix-id': 'delivery' },
+		payload: {
+			data: {
+				activity: { id: 21, type: 'activity-bug-filed' },
+				report: { id: 9 },
+				program: { id: 3 },
+				organization: { id: { unexpected: true } },
+			},
+		},
+	});
+	expect(result).toMatchObject({
+		success: true,
+		data: { programId: '3', reportId: '9' },
 	});
 });

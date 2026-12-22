@@ -8,13 +8,15 @@ import { z } from 'zod';
 import type { HackerOneContext } from '../index';
 
 // Route all signed deliveries through one handler. Only the delivery category leaves the receiver.
-const opaque = z
-	.union([z.string().min(1).max(512), z.number().int()])
-	.transform(String);
+const opaque = z.union([z.string().min(1), z.number().int()]).transform(String);
 const eventSchema = z.object({
 	eventType: z.string().min(1).max(128),
 	deliveryId: opaque,
 	resourceId: opaque,
+	reportId: opaque.optional().catch(undefined),
+	programId: opaque.optional().catch(undefined),
+	organizationId: opaque.optional().catch(undefined),
+	userId: opaque.optional().catch(undefined),
 });
 function header(headers: RawWebhookRequest['headers'], key: string) {
 	const values = Object.entries(headers).filter(
@@ -34,6 +36,10 @@ function parse(raw: unknown, headers?: RawWebhookRequest['headers']) {
 		)
 			return;
 		const data = {
+			reportId: body.data.report?.id,
+			programId: body.data.program?.id,
+			organizationId: body.data.organization?.id,
+			userId: activity.relationships?.actor?.data?.id,
 			eventType: activity.type,
 			deliveryId: activity.id,
 			resourceId: body.data.report?.id ?? body.data.program?.id ?? activity.id,

@@ -143,7 +143,7 @@ pnpm add @corsair-dev/hackerone
 | `reports.updateReference` | `hackerone.api.reports.updateReference` | `destructive` | Update reference. |
 | `reports.updateSeverity` | `hackerone.api.reports.updateSeverity` | `destructive` | Update severity. |
 | `reports.updateStructuredScope` | `hackerone.api.reports.updateStructuredScope` | `destructive` | Update structured scope. |
-| `reports.updateTags` | `hackerone.api.reports.updateTags` | `write` | Update report tags. |
+| `reports.updateTags` | `hackerone.api.reports.updateTags` | `destructive` | Replace all tags on this report. Omitted tags are removed. |
 | `reports.updateTitle` | `hackerone.api.reports.updateTitle` | `destructive` | Update title. |
 | `reports.updateWeakness` | `hackerone.api.reports.updateWeakness` | `destructive` | Update weakness. |
 | `reports.uploadAttachments` | `hackerone.api.reports.uploadAttachments` | `write` | Upload attachments. |

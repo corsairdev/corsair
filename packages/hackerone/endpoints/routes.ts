@@ -778,8 +778,8 @@ export const routes = {
 	'reports.updateTags': {
 		method: 'PUT',
 		path: '/reports/{id}/report_tags',
-		description: 'Update report tags.',
-		riskLevel: 'write',
+		description: 'Replace all tags on this report. Omitted tags are removed.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'reports.requestRetest': {
