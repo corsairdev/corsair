@@ -12,10 +12,10 @@ pnpm add @corsair-dev/line
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `audiences.addByFile` | `line.api.audiences.addByFile` | `destructive` | Upload one user ID per line to a LINE audience. |
+| `audiences.addByFile` | `line.api.audiences.addByFile` | `write` | Upload one user ID per line to a LINE audience. |
 | `audiences.addUsers` | `line.api.audiences.addUsers` | `write` | Add user IDs or Identifiers for Advertisers (IFAs) to an audience for uploading user IDs (by JSON). |
 | `audiences.create` | `line.api.audiences.create` | `write` | Create audience for uploading user IDs (by JSON). |
-| `audiences.createByFile` | `line.api.audiences.createByFile` | `destructive` | Upload one user ID per line to a LINE audience. |
+| `audiences.createByFile` | `line.api.audiences.createByFile` | `write` | Upload one user ID per line to a LINE audience. |
 | `audiences.createFromClicks` | `line.api.audiences.createFromClicks` | `destructive` | Create audience for click-based retargeting. |
 | `audiences.createFromImpressions` | `line.api.audiences.createFromImpressions` | `destructive` | Create audience for impression-based retargeting. |
 | `audiences.delete` | `line.api.audiences.delete` | `destructive` | Delete audience. |
@@ -53,13 +53,13 @@ pnpm add @corsair-dev/line
 | `files.richMenuImage` | `line.api.files.richMenuImage` | `read` | Download rich menu image as a file and return the media type. |
 | `files.transcoding` | `line.api.files.transcoding` | `read` | Check media preparation status. |
 | `files.uploadRichMenu` | `line.api.files.uploadRichMenu` | `write` | Upload PNG or JPEG artwork for a rich menu. |
-| `insights.getFriendsDemographics` | `line.api.insights.getFriendsDemographics` | `read` | Retrieves the demographic attributes for a LINE Official Account's. |
+| `insights.getFriendsDemographics` | `line.api.insights.getFriendsDemographics` | `read` | Get the age, gender and area breakdown of people who added this account as a friend. |
 | `insights.getMessageEvent` | `line.api.insights.getMessageEvent` | `read` | Get user interaction statistics. |
 | `insights.getNumberOfFollowers` | `line.api.insights.getNumberOfFollowers` | `read` | Get number of followers. |
 | `insights.getNumberOfMessageDeliveries` | `line.api.insights.getNumberOfMessageDeliveries` | `read` | Get number of message deliveries. |
 | `insights.getRichMenuInsightDaily` | `line.api.insights.getRichMenuInsightDaily` | `read` | Get rich menu insight daily. |
 | `insights.getRichMenuInsightSummary` | `line.api.insights.getRichMenuInsightSummary` | `read` | Get rich menu insight summary. |
-| `insights.getStatisticsPerUnit` | `line.api.insights.getStatisticsPerUnit` | `read` | You can check the per-unit statistics of how users interact with. |
+| `insights.getStatisticsPerUnit` | `line.api.insights.getStatisticsPerUnit` | `read` | Get opens, clicks and other engagement statistics for a custom aggregation unit. |
 | `menus.applyBatch` | `line.api.menus.applyBatch` | `destructive` | You can use this endpoint to batch control the rich menu linked to the users using the endpoint such as Link rich menu to user. |
 | `menus.cancelDefaultRichMenu` | `line.api.menus.cancelDefaultRichMenu` | `destructive` | Cancel default rich menu. |
 | `menus.createRichMenu` | `line.api.menus.createRichMenu` | `write` | Create rich menu. |
