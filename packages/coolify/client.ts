@@ -55,40 +55,160 @@ async function read(response: Response) {
 	}
 }
 
-// Provider responses can include configuration credentials. Strip them even
-// in nested objects and undocumented fields before handing data to a caller.
-const privateField =
-	/^(?:api_key|kube_?config|kubernetes_config|connection_?string|connection_?uri|connection_?url|database_?url|database_?uri|postgres_?url|redis_?url|mongodb_?uri|logdrain_newrelic_license_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|.*(?:password|private_key|secret|access_token|auth_token|api_token|_auth_key|_credentials|connection_string|env_vars).*|token|env|envs|environment_variables|docker_compose_raw|docker_compose|redis_conf|keydb_conf|postgres_conf|logdrain_custom_config|database_url|internal_db_url|external_db_url|basic_auth|ssh_key|git_ssh_command|custom_ssl_cert_key)$/i;
-// Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
-function scrub(value: unknown, depth = 0): unknown {
-	if (depth > 48) throw new Error('Response too deep');
-	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
-	if (!value || typeof value !== 'object') return value;
-	return Object.fromEntries(
-		Object.entries(value)
-			.filter(
-				([k, v]) =>
-					!privateField.test(k) ||
-					v === null ||
-					typeof v === 'number' ||
-					typeof v === 'boolean',
-			)
-			.map(([k, x]) => [
-				k,
-				[
-					'labels',
-					'tags',
-					'metadata',
-					'properties',
-					'attributes',
-					'preferences',
-					'fileInfo',
-					'bucketInfo',
-				].includes(k)
-					? x
-					: scrub(x, depth + 1),
-			]),
-	);
+// Only these response paths contain provider credentials. Array entries follow the
+// same contract. Do not search customer-defined maps, headers or text for secrets.
+const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
+	{
+		'applications.get': [
+			'custom_ssl_cert_key',
+			'docker_compose',
+			'docker_compose_raw',
+			'environment_variables',
+			'http_basic_auth_password',
+			'manual_webhook_secret_bitbucket',
+			'manual_webhook_secret_gitea',
+			'manual_webhook_secret_github',
+			'manual_webhook_secret_gitlab',
+		],
+		'applications.list': [
+			'custom_ssl_cert_key',
+			'docker_compose',
+			'docker_compose_raw',
+			'environment_variables',
+			'http_basic_auth_password',
+			'manual_webhook_secret_bitbucket',
+			'manual_webhook_secret_gitea',
+			'manual_webhook_secret_github',
+			'manual_webhook_secret_gitlab',
+		],
+		'databases.get': [
+			'clickhouse_admin_password',
+			'database_url',
+			'destination.server.settings.logdrain_axiom_api_key',
+			'destination.server.settings.logdrain_custom_config',
+			'destination.server.settings.logdrain_newrelic_license_key',
+			'destination.server.settings.sentinel_token',
+			'dragonfly_password',
+			'external_db_url',
+			'internal_db_url',
+			'keydb_conf',
+			'keydb_password',
+			'mariadb_conf',
+			'mariadb_password',
+			'mariadb_root_password',
+			'mongo_conf',
+			'mongo_initdb_root_password',
+			'mysql_conf',
+			'mysql_password',
+			'mysql_root_password',
+			'postgres_conf',
+			'postgres_password',
+			'redis_conf',
+			'redis_password',
+		],
+		'databases.list': [
+			'clickhouse_admin_password',
+			'database_url',
+			'destination.server.settings.logdrain_axiom_api_key',
+			'destination.server.settings.logdrain_custom_config',
+			'destination.server.settings.logdrain_newrelic_license_key',
+			'destination.server.settings.sentinel_token',
+			'dragonfly_password',
+			'external_db_url',
+			'internal_db_url',
+			'keydb_conf',
+			'keydb_password',
+			'mariadb_conf',
+			'mariadb_password',
+			'mariadb_root_password',
+			'mongo_conf',
+			'mongo_initdb_root_password',
+			'mysql_conf',
+			'mysql_password',
+			'mysql_root_password',
+			'postgres_conf',
+			'postgres_password',
+			'redis_conf',
+			'redis_password',
+		],
+		'servers.get': [
+			'keydb_conf',
+			'logdrain_custom_config',
+			'postgres_conf',
+			'redis_conf',
+			'settings.logdrain_axiom_api_key',
+			'settings.logdrain_custom_config',
+			'settings.logdrain_newrelic_license_key',
+			'settings.sentinel_token',
+		],
+		'servers.getSentinel': ['sentinel_token'],
+		'servers.list': [
+			'keydb_conf',
+			'logdrain_custom_config',
+			'postgres_conf',
+			'redis_conf',
+			'settings.logdrain_axiom_api_key',
+			'settings.logdrain_custom_config',
+			'settings.logdrain_newrelic_license_key',
+			'settings.sentinel_token',
+		],
+		'servers.update': [
+			'keydb_conf',
+			'logdrain_custom_config',
+			'postgres_conf',
+			'redis_conf',
+			'settings.logdrain_axiom_api_key',
+			'settings.logdrain_custom_config',
+			'settings.logdrain_newrelic_license_key',
+			'settings.sentinel_token',
+		],
+		'services.get': [
+			'docker_compose',
+			'docker_compose_raw',
+			'environment_variables',
+		],
+		'services.getDatabase': [
+			'external_db_url',
+			'internal_db_url',
+			'mysql_password',
+			'postgres_password',
+		],
+		'services.list': [
+			'docker_compose',
+			'docker_compose_raw',
+			'environment_variables',
+		],
+		'services.updateDatabase': [
+			'external_db_url',
+			'internal_db_url',
+			'mysql_password',
+			'postgres_password',
+		],
+	};
+function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
+	function omit(
+		node: unknown,
+		parts: string[],
+		index: number,
+		depth: number,
+	): void {
+		if (depth > 48) throw new Error('Response too deep');
+		if (Array.isArray(node)) {
+			for (const item of node) omit(item, parts, index, depth + 1);
+			return;
+		}
+		const key = parts[index];
+		if (!node || typeof node !== 'object' || !key || !Object.hasOwn(node, key))
+			return;
+		if (index === parts.length - 1) {
+			Reflect.deleteProperty(node, key);
+			return;
+		}
+		omit(Reflect.get(node, key), parts, index + 1, depth + 1);
+	}
+	for (const path of credentialPaths[id] ?? [])
+		omit(value, path.split('.'), 0, 0);
+	return value;
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
@@ -142,7 +262,7 @@ export async function send(
 			'',
 		)
 		.replace(
-			/\/(?:dashboard|settings|projects|servers|applications|services|databases|security)(?:\/(?:api|keys|tokens))?$/,
+			/\/(?:dashboard|settings|projects|servers|applications|services|databases|security|keys)(?:\/(?:api|keys|tokens))?$/,
 			'',
 		);
 	const origin = host.origin + segments;
@@ -205,7 +325,7 @@ export async function send(
 	}
 	try {
 		const text = await read(response);
-		return scrub(JSON.parse(text));
+		return omitCredentials(id, JSON.parse(text));
 	} catch (error) {
 		if (error instanceof RangeError) {
 			if (route.riskLevel === 'read') throw error;
