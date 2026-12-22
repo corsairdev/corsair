@@ -177,6 +177,21 @@ type Element = {
 };
 function parseXML(text: string, command: string, result: string) {
 	if (/<!DOCTYPE/i.test(text)) throw new Error('Unexpected XML declaration');
+	// Only the command result element and its immediate credential children are private.
+	const sensitive = (field: string) => {
+		switch (result) {
+			case 'DomainGetInfoResult':
+			case 'DomainTransferGetStatusResult':
+			case 'DomainTransferCreateResult':
+				return /^(?:EPPCode|AuthCode|TransferCode)$/i.test(field);
+			case 'SSLGetInfoResult':
+			case 'SSLActivateResult':
+			case 'SSLCreateResult':
+				return /^(?:ActivationURL|PrivateKey)$/i.test(field);
+			default:
+				return false;
+		}
+	};
 	const parser = new SaxesParser();
 	const stack: Element[] = [];
 	let root: Element | undefined;
@@ -187,8 +202,10 @@ function parseXML(text: string, command: string, result: string) {
 			attributes: Object.fromEntries(
 				Object.entries(tag.attributes).filter(
 					([field]) =>
-						!/^(?:password|eppcode|authcode|token|activationurl|privatekey|apikey|transfercode)$/i.test(
-							field,
+						!(
+							tag.name === result &&
+							stack.at(-1)?.name === 'CommandResponse' &&
+							sensitive(field)
 						),
 				),
 			),
@@ -208,12 +225,7 @@ function parseXML(text: string, command: string, result: string) {
 	parser.on('cdata', onText);
 	parser.on('closetag', () => {
 		const current = stack.pop();
-		if (
-			current &&
-			/^(?:password|eppcode|authcode|token|activationurl|privatekey|apikey|transfercode)$/i.test(
-				current.name,
-			)
-		)
+		if (current && stack.at(-1)?.name === result && sensitive(current.name))
 			current.text = '[redacted]';
 	});
 	parser.write(text).close();

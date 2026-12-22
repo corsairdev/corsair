@@ -162,6 +162,7 @@ it.each(cases)(
 			c.args.body,
 		);
 		const h = new Headers(init?.headers);
+		expect(h.get('Content-Type')).toBe(null);
 		expect(h.get('Authorization')).toBeNull();
 		expect(h.get('Accept')).toBe('application/xml');
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
@@ -394,4 +395,20 @@ it('preserves a TXT record containing a reset link and a verification template i
 	expect(
 		new URL(String(mock.mock.calls[1]![0])).searchParams.get('Address1'),
 	).toBe(content);
+});
+
+it('retains customer-defined XML fields outside credential paths', async () => {
+	const c = cases.find((x) => x.id === 'dns.getHosts')!;
+	const xml = String(c.response).replace(
+		'<host ',
+		'<host secret="one" token="two" authorization="three" webhook_url="four" ',
+	);
+	mock.mockResolvedValueOnce(new Response(xml));
+	const result = await api.dns.getHosts({ SLD: 'example', TLD: 'com' });
+	expect(result.items[0]?.children[0]?.attributes).toMatchObject({
+		secret: 'one',
+		token: 'two',
+		authorization: 'three',
+		webhook_url: 'four',
+	});
 });
