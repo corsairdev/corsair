@@ -29,6 +29,7 @@ export async function request(
 			signal: AbortSignal.timeout(60000),
 		});
 		if (!res.ok) {
+			void res.body?.cancel().catch(() => {});
 			const retry = res.headers.get('retry-after');
 			const retryAfter = retry
 				? /^\d+$/.test(retry)
@@ -76,7 +77,10 @@ export async function request(
 					statusText: 'Request failed',
 					body: undefined,
 				},
-				'Govee rejected the request (' + data.code + ').' + hint,
+				'Govee rejected the request (' +
+					data.code +
+					').' +
+					(data.code >= 500 || data.code === 408 ? hint : ''),
 			);
 		return data;
 	} catch (error) {
