@@ -10,7 +10,6 @@ import {
 	ReadingSection,
 } from '@/components/site/reading/reading-frame';
 import { TrackedLink } from '@/components/site/tracked-link';
-import type { BlogPost } from '@/lib/blog';
 import {
 	formatPostDate,
 	getAllSlugs,
@@ -26,7 +25,6 @@ import {
 	serializeJsonLd,
 } from '@/lib/blog-seo';
 import { clampMetaDescription } from '@/lib/page-seo';
-import { urlForImage } from '@/lib/sanity/client';
 import {
 	CHATGPT_LISTING_URL,
 	CLAIM_HREF,
@@ -40,18 +38,6 @@ type PageProps = {
 };
 
 const DEFAULT_SHARE_IMAGE = '/og-image.png';
-
-function shareImageUrl(post: BlogPost) {
-	const image = post.socialShareImage ?? post.coverImage;
-	if (!image) return undefined;
-
-	return urlForImage(image)
-		.width(1200)
-		.height(630)
-		.fit('crop')
-		.auto('format')
-		.url();
-}
 
 export async function generateStaticParams() {
 	const slugs = await getAllSlugs();
@@ -75,7 +61,7 @@ export async function generateMetadata({
 	// results cut it, so the meta description is shortened; shared links keep
 	// the full text.
 	const description = clampMetaDescription(fullDescription);
-	const image = shareImageUrl(post) ?? DEFAULT_SHARE_IMAGE;
+	const image = post.shareImage ?? DEFAULT_SHARE_IMAGE;
 
 	return {
 		title,
@@ -120,7 +106,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
 		updatedAt: post.updatedAt,
 		keywords: post.keywords,
 		faqs: faqsVisibleInBody(post.faqs, post.body),
-		imageUrl: shareImageUrl(post),
+		imageUrl: post.shareImage,
 	});
 
 	const outline = blogOutline(post.body);
