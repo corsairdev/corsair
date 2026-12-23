@@ -346,8 +346,8 @@ export type CorsairPermissionsNamespace = {
 	find_by_token(token: string): Promise<CorsairPermission | undefined>;
 	/**
 	 * Takes an approved record for the call about to run, marking it 'executing'.
-	 * Returns false when the record is not 'approved', which includes another
-	 * call having taken it first: don't run the endpoint then.
+	 * Returns false when the record is not 'approved' or has expired, which
+	 * includes another call having taken it first: don't run the endpoint then.
 	 */
 	set_executing(id: string): Promise<boolean>;
 	/**
@@ -454,7 +454,11 @@ export type EnforcePermissionResult = {
 async function allowOnApproval(
 	db: CorsairDatabase,
 	permissionId: string,
+	expiresAt: string,
 ): Promise<EnforcePermissionResult> {
+	if (expiresAt <= new Date().toISOString()) {
+		return { result: 'blocked', reason: 'timeout' };
+	}
 	const claim = await claimApproval(db, permissionId);
 	return claim
 		? { result: 'allow', claim }
@@ -475,14 +479,14 @@ async function pollUntilResolved(
 	while (Date.now() < deadline) {
 		const record = await db.db
 			.selectFrom('corsair_permissions')
-			.select(['id', 'status'])
+			.select(['id', 'status', 'expires_at'])
 			.where('id', '=', permissionId)
 			.executeTakeFirst();
 
 		if (!record) return { result: 'blocked', reason: 'pending' };
 
 		if (record.status === 'approved') {
-			return allowOnApproval(db, permissionId);
+			return allowOnApproval(db, permissionId, record.expires_at);
 		}
 
 		// An identical call, or executePermission, got to the approval first.
@@ -577,7 +581,7 @@ export async function enforcePermission(
 
 	if (existing && !abandoned) {
 		if (existing.status === 'approved') {
-			return allowOnApproval(opts.db, existing.id);
+			return allowOnApproval(opts.db, existing.id, existing.expires_at);
 		}
 
 		if (existing.status === 'executing') {

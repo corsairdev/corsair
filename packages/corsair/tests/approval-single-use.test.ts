@@ -307,6 +307,21 @@ describe('one approval runs one call', () => {
 		expect(runs).toBe(1);
 	});
 
+	it('does not start a call on an approval that has just expired', async () => {
+		const api = bind();
+		await approved(api);
+		const [{ id }] = (await rows()) as [{ id: string }];
+		await database.db
+			.updateTable('corsair_permissions')
+			.set({ expires_at: new Date(Date.now() - 1).toISOString() })
+			.execute();
+		await expect(claimApproval(database, id)).resolves.toBeUndefined();
+		await expect(
+			buildPermissionsNamespace(database).set_executing(id),
+		).resolves.toBe(false);
+		expect((await rows())[0]!.status).toBe('approved');
+	});
+
 	it('does not close an approval another call has just taken', async () => {
 		const api = bind();
 		await approved(api);
@@ -339,9 +354,9 @@ describe('one approval runs one call', () => {
 		await expect(api.purge({ id: 1 })).rejects.toThrow(PermissionRequiredError);
 		finish('purged');
 		await expect(slow).resolves.toBe('purged');
-		expect((await rows()).map((r) => r.status).sort()).toEqual([
-			'completed',
-			'pending',
+		expect((await rows()).map((r) => [r.status, r.error]).sort()).toEqual([
+			['completed', null],
+			['pending', null],
 		]);
 	});
 

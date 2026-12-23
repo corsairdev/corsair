@@ -198,7 +198,7 @@ export async function executePermission(
 			plugin: permission.plugin,
 			endpoint: permission.endpoint,
 			result: null,
-			error: `executePermission: permission '${permission.id}' was already used by another call.`,
+			error: `executePermission: permission '${permission.id}' can no longer be used: another call has used it, or it has expired.`,
 		};
 	}
 
@@ -218,13 +218,22 @@ export async function executePermission(
 		};
 		const result = await runHeldCall(held, () => endpointFn(parsedArgs));
 		if (held.state === 'taken') {
-			// A before hook stopped the call, so the approval was not used.
-			await db?.db
-				.updateTable('corsair_permissions')
-				.set({ status: 'approved', updated_at: new Date() })
-				.where('id', '=', permission.id)
-				.where('status', '=', 'executing')
-				.execute();
+			// A before hook stopped the call, so the approval was not used. Not
+			// left to the catch below: once released, the record may be another
+			// call's, and that would mark it failed.
+			try {
+				await db?.db
+					.updateTable('corsair_permissions')
+					.set({ status: 'approved', updated_at: new Date() })
+					.where('id', '=', permission.id)
+					.where('status', '=', 'executing')
+					.execute();
+			} catch (error) {
+				console.error(
+					`executePermission: could not give back permission '${permission.id}':`,
+					error,
+				);
+			}
 			return {
 				plugin: permission.plugin,
 				endpoint: permission.endpoint,

@@ -26,8 +26,8 @@ export type ApprovalClaim = {
 };
 
 /**
- * Moves a record from `approved` to `executing` in one statement, so of any
- * number of callers exactly one gets true.
+ * Moves an unexpired record from `approved` to `executing` in one statement, so
+ * of any number of callers exactly one gets true.
  */
 export async function takeApproval(
 	db: CorsairDatabase,
@@ -38,6 +38,7 @@ export async function takeApproval(
 		.set({ status: 'executing', updated_at: new Date() })
 		.where('id', '=', id)
 		.where('status', '=', 'approved')
+		.where('expires_at', '>', new Date().toISOString())
 		.returning('id')
 		.executeTakeFirst();
 	return taken !== undefined;
@@ -55,7 +56,12 @@ export async function claimApproval(
 	const close = async (status: 'completed' | 'approved') => {
 		await db.db
 			.updateTable('corsair_permissions')
-			.set({ status, updated_at: new Date() })
+			.set({
+				status,
+				updated_at: new Date(),
+				// Drops the abandonment error if the call returned after all.
+				...(status === 'completed' ? { error: null } : {}),
+			})
 			.where('id', '=', id)
 			.where((eb) =>
 				// A call that returns after its approval was closed as abandoned did
