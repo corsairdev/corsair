@@ -27,8 +27,8 @@ await sdk.bookstack.api.books.list({})
 | `pages.list` | read | Get a listing of pages visible to the user. |
 | `pages.create` | write | Create a new page in the system. |
 | `pages.get` | read | View the details of a single page. |
-| `pages.update` | destructive | Update the details of a single page. Supplied tags replace all current tags. |
-| `pages.editText` | write | Edit text without moving the item or replacing files or lists. |
+| `pages.update` | destructive | Use raw_html from pages.get for HTML edits to preserve includes. Saving HTML clears Markdown, so edit markdown instead when present. Supplied tags replace the full list. Changing the parent moves the page. |
+| `pages.editText` | write | Use raw_html from pages.get for HTML edits to preserve includes. Saving HTML clears Markdown, so edit markdown instead when present. |
 | `pages.delete` | destructive | Delete a page. |
 | `pages.exportHtml` | read | Export a page as a contained HTML file. |
 | `pages.exportPdf` | read | Export a page as a PDF file. |

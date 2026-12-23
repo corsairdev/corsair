@@ -101,12 +101,12 @@ it('preserves rate limits without exposing the response', async () => {
 		async () =>
 			new Response('private content', {
 				status: 429,
-				headers: { 'retry-after': '9' },
+				headers: { 'retry-after': '61' },
 			}),
 	);
 	const err = await invoke(check, cases[check]!.args).catch((e: Error) => e);
 	expect(err).toBeInstanceOf(ApiError);
-	expect(err).toMatchObject({ status: 429, retryAfter: 9000 });
+	expect(err).toMatchObject({ status: 429, retryAfter: 61000 });
 	expect(JSON.stringify(err)).not.toContain('private content');
 	expect(spy).toHaveBeenCalledTimes(1);
 });
@@ -125,4 +125,83 @@ it('rejects malformed replies', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockImplementation(async () => Response.json({}));
 	await expect(invoke(check, cases[check]!.args)).rejects.toThrow();
+});
+
+it('retries a short throttle on a read and never on a change', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '1' } }),
+		)
+		.mockResolvedValueOnce(Response.json(cases[check]!.reply));
+	await invoke(check, cases[check]!.args);
+	expect(spy).toHaveBeenCalledTimes(2);
+	const [name, item] = Object.entries(cases).find(
+		([, v]) => v.risk === 'destructive',
+	)!;
+	spy.mockResolvedValueOnce(new Response(null, { status: 429 }));
+	await expect(invoke(name, item.args)).rejects.toMatchObject({ status: 429 });
+	expect(spy).toHaveBeenCalledTimes(3);
+});
+
+it('encodes both boolean SQL filters as integers', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({ data: [], total: 0 }));
+	for (const external of [true, false])
+		await api.attachments.list({ filter: { external } });
+	expect(
+		spy.mock.calls.map(([url]) =>
+			new URL(String(url)).searchParams.get('filter[external]'),
+		),
+	).toEqual(['1', '0']);
+});
+it('reads Markdown export names from Content-Disposition and attachment types from extensions', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response('# Guide', {
+				headers: {
+					'content-type': 'application/octet-stream',
+					'Content-Disposition': "attachment; filename*=UTF-8''Team%20guide.md",
+				},
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				id: 2,
+				name: 'Guide',
+				extension: 'txt',
+				external: false,
+				content: 'SGk=',
+			}),
+		);
+	expect(await api.pages.exportMarkdown({ id: 1 })).toMatchObject({
+		filename: 'Team guide.md',
+		contentType: 'text/markdown',
+		text: '# Guide',
+	});
+	expect(await api.attachments.get({ id: 2 })).toMatchObject({
+		content: { text: 'Hi', contentType: 'text/plain', filename: 'Guide.txt' },
+	});
+});
+it('preserves raw includes when editing a page and limits search counts', async () => {
+	const row = { id: 1, html: '<p>expanded</p>', raw_html: '<p>{{@2}}</p>' };
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json(row));
+	const page = await api.pages.get({ id: 1 });
+	await api.pages.editText({ id: 1, html: String(page.raw_html) });
+	expect(JSON.parse(String(spy.mock.calls[1]?.[1]?.body))).toEqual({
+		html: row.raw_html,
+	});
+	expect(plugin.endpointMeta?.['pages.editText']?.description).toMatch(
+		/raw_html.*Markdown/,
+	);
+	expect(
+		bookstackEndpointSchemas['search.all'].input.safeParse({
+			query: 'test',
+			count: 101,
+		}).success,
+	).toBe(false);
 });

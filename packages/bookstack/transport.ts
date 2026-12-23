@@ -53,11 +53,19 @@ export async function send(
 			redirect: 'manual',
 			signal: AbortSignal.timeout(120000),
 		});
-		if (!response.ok) {
-			await response.body?.cancel().catch(() => {});
-			throw failure(c, response);
+		if (response.ok) return response;
+		// Error responses may contain user content. Keep only a bounded vendor code.
+		let code = '';
+		try {
+			const raw = await read(c, response);
+			const data = JSON.parse(String(raw));
+			const value = data?.error?.code;
+			if (typeof value === 'string' || typeof value === 'number')
+				code = String(value);
+		} catch {
+			/* Text and empty refusals still retain the HTTP status. */
 		}
-		return response;
+		throw failure(c, response, response.status, code);
 	} catch (e) {
 		if (e instanceof ApiError) throw e;
 		throw new Error('BookStack connection failed' + (c.write ? caution : ''));
@@ -85,11 +93,15 @@ export async function read(c: Call, r: Response, file?: string) {
 		}
 		const data = Buffer.concat(chunks);
 		if (file)
-			return toFileOutput(data, r.headers.get('content-type'), {
-				filename: file,
-				includeContent: true,
-				maxBytes: limit,
-			});
+			return toFileOutput(
+				data,
+				mediaType(file, r.headers.get('content-type')),
+				{
+					filename: file,
+					includeContent: true,
+					maxBytes: limit,
+				},
+			);
 		return data.toString();
 	} catch (e) {
 		throw new Error(
@@ -98,4 +110,28 @@ export async function read(c: Call, r: Response, file?: string) {
 				: 'Cannot read BookStack response') + (c.write ? caution : ''),
 		);
 	}
+}
+
+export function mediaType(filename: string, header?: string | null) {
+	if (header && !/^application\/octet-stream\b/i.test(header)) return header;
+	const types: Record<string, string> = {
+		md: 'text/markdown',
+		markdown: 'text/markdown',
+		txt: 'text/plain',
+		html: 'text/html',
+		pdf: 'application/pdf',
+		zip: 'application/zip',
+		png: 'image/png',
+		jpg: 'image/jpeg',
+		jpeg: 'image/jpeg',
+		gif: 'image/gif',
+		webp: 'image/webp',
+		avif: 'image/avif',
+		csv: 'text/csv',
+		json: 'application/json',
+	};
+	const extension = filename.split('.').at(-1)?.toLowerCase() ?? '';
+	return Object.hasOwn(types, extension)
+		? types[extension]
+		: 'application/octet-stream';
 }

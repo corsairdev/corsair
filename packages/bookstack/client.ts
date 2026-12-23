@@ -2,7 +2,7 @@
 import type { FileInput } from 'corsair/http';
 import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { Call } from './endpoints/operation';
-import { failure, limit, read, send } from './transport';
+import { failure, limit, mediaType, read, send } from './transport';
 export function serverRoot(value: string) {
 	try {
 		if (
@@ -70,7 +70,10 @@ export async function request(key: string, c: Call) {
 		for (const [k, v] of Object.entries(args)) {
 			if (k === 'filter' && v && typeof v === 'object') {
 				for (const [field, value] of Object.entries(v))
-					url.searchParams.append('filter[' + field + ']', String(value));
+					url.searchParams.append(
+						'filter[' + field + ']',
+						typeof value === 'boolean' ? String(Number(value)) : String(value),
+					);
 			} else if (v !== undefined) url.searchParams.set(k, String(v));
 		}
 	} else if (args.image || args.file) {
@@ -95,7 +98,7 @@ export async function request(key: string, c: Call) {
 		body = JSON.stringify(args);
 	}
 	const r = await send({ ...c, method }, url, headers, body);
-	const text = await read(c, r, file ? 'export' : undefined);
+	const text = await read(c, r, file ? downloadName(r, c.path) : undefined);
 	if (typeof text !== 'string') return text;
 	if (!text && c.mode === 'empty') return null;
 	try {
@@ -105,14 +108,46 @@ export async function request(key: string, c: Call) {
 			result.external === false &&
 			typeof result.content === 'string'
 		) {
+			const name = String(result.name ?? 'attachment');
+			const ext =
+				typeof result.extension === 'string'
+					? result.extension.replace(/^\./, '')
+					: '';
+			const filename =
+				ext && !name.toLowerCase().endsWith('.' + ext.toLowerCase())
+					? name + '.' + ext
+					: name;
 			result.content = toFileOutput(
 				Buffer.from(result.content, 'base64'),
-				r.headers.get('x-file-type'),
-				{ filename: result.name, includeContent: true, maxBytes: limit },
+				mediaType(filename),
+				{ filename, includeContent: true, maxBytes: limit },
 			);
 		}
 		return result;
 	} catch {
 		throw failure(c, r);
 	}
+}
+
+function downloadName(r: Response, path: string) {
+	const header = r.headers.get('content-disposition') ?? '';
+	const encoded = /filename\*=UTF-8''([^;]+)/i.exec(header)?.[1];
+	const plain = /filename="([^"]+)"|filename=([^;]+)/i.exec(header);
+	let name = plain?.[1] ?? plain?.[2];
+	if (encoded) {
+		try {
+			name = decodeURIComponent(encoded);
+		} catch {
+			/* Fall back to the ASCII filename. */
+		}
+	}
+	const leaf = name?.split(/[\\/]/).at(-1)?.trim();
+	if (leaf && leaf !== '.' && leaf !== '..' && !/[\x00-\x1f\x7f]/.test(leaf))
+		return leaf;
+	if (!path.includes('/export/')) return 'image';
+	const kind = path.split('/').at(-1);
+	return (
+		'export.' +
+		(kind === 'markdown' ? 'md' : kind === 'plaintext' ? 'txt' : kind)
+	);
 }
