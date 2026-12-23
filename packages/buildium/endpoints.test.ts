@@ -10,13 +10,16 @@ const wire: {
 	method: string;
 	path: string;
 	query: string[][];
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	body: unknown;
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	response: unknown;
 	status: number;
 	risk: string;
 	accept: string;
 	contentType: string;
 }[] = JSON.parse(readFileSync(join(__dirname, 'wire.json'), 'utf8'));
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 const examples: unknown = JSON.parse(
 	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
 );
@@ -24,10 +27,13 @@ const examples: unknown = JSON.parse(
 const options = { key: 'fixture', ...{ clientId: 'client-fixture' } };
 const plugin = buildium({ ...options, permissions: { mode: 'open' } });
 const app = createCorsair({ plugins: [plugin] });
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 const api = app.buildium.api as unknown as Record<
 	string,
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	Record<string, (args: unknown) => Promise<unknown>>
 >;
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 function call(id: string, args: unknown) {
 	const [group, verb] = id.split('.');
 	return api[group!]![verb!]!(args);
@@ -75,7 +81,9 @@ it.each(wire)('$id $method $path', async (c) => {
 it('parses vendor examples', () => {
 	for (const v of examples as {
 		id: keyof typeof buildiumEndpointSchemas;
+		// The fixture harness exercises heterogeneous operation types and malformed payloads.
 		input?: unknown;
+		// The fixture harness exercises heterogeneous operation types and malformed payloads.
 		output?: unknown;
 	}[]) {
 		const io = 'input' in v ? 'input' : 'output';
@@ -168,4 +176,164 @@ it('rejects a missing result for architecturalRequests.getFilesHistoryPaged', ()
 			'architecturalRequests.getFilesHistoryPaged'
 		].output.safeParse({}).success,
 	).toBe(false);
+});
+
+it('retains the vendor code without the response message', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{
+				UserMessage: 'private',
+				ErrorCode: 'Invalid',
+				Errors: [{ Key: 'AccountId', Value: 'private' }],
+			},
+			{ status: 422 },
+		),
+	);
+	await expect(call('account.get', {})).rejects.toThrow('AccountId');
+});
+
+it('requires the real bank number and keeps upload requests distinct from file transfers', () => {
+	const input = wire.find((c) => c.id === 'bankAccounts.update')!;
+	const body = input.body as Record<string, string>;
+	expect(
+		buildiumEndpointSchemas['bankAccounts.update'].input.safeParse({
+			...input.args,
+			body: { ...body, AccountNumber: '****1234' },
+		}).success,
+	).toBe(false);
+	expect(
+		buildiumEndpointSchemas['bankAccounts.update'].input.safeParse({
+			...input.args,
+			body: { ...body, AccountNumber: '1234' },
+		}).success,
+	).toBe(true);
+	const uploads = wire.filter((c) => c.id.endsWith('.startUpload'));
+	expect(uploads).toHaveLength(7);
+	for (const c of uploads)
+		expect(
+			endpointMeta[c.id as keyof typeof endpointMeta].description,
+		).toContain('Within five minutes');
+});
+it('keeps totals on every supplemental page', async () => {
+	for (const id of [
+		'applicationTransactions.list',
+		'associations.list',
+		'committees.list',
+		'ownershipAccountTransactions.getOwnershipAccountLedger',
+		'architecturalRequests.list',
+		'files.list',
+		'inventoryAndAssets.getInventoryAssets',
+		'leases.list',
+		'leaseTransactions.getLeaseLedgers',
+		'rentalProperties.list',
+		'listings.list',
+		'administration.listUsers',
+		'applicationTransactions.getApplicationOutstandingBalances',
+		'ownershipAccountTransactions.getOwnershipAccountOutstandingBalances',
+		'associationUnits.list',
+		'leaseTransactions.getLeaseOutstandingBalances',
+		'listings.listContacts',
+		'administration.listUserRoles',
+		'applicationTransactions.getApplicationCharges',
+		'ownershipAccountTransactions.listOwnershipAccountCharges',
+		'leaseTransactions.listCharges',
+		'ownershipAccounts.list',
+		'leases.getMoveOutInformation',
+		'inventoryAndAssets.getAssetServiceHistory',
+		'associationOwners.list',
+		'rentalProperties.getPreferredVendors',
+		'inventoryAndAssets.listAssetCategories',
+		'associationTenants.list',
+		'leases.getNotes',
+		'inventoryAndAssets.getInventoryStorages',
+		'leases.listRenewalsForAllProperties',
+		'leases.listRenewals',
+		'ownershipAccountTransactions.getAssociationRecurringTransaction',
+		'leaseTransactions.getLeaseRecurringTransactions',
+		'applicants.list',
+		'applicants.getApplications',
+		'applicants.listNotes',
+		'applicants.getGroups',
+		'applicants.getGroupNotes',
+		'boardMembers.listAssociation',
+		'associationMeterReadings.getMeterReadingsForAssociation',
+		'associations.getNotes',
+		'associations.getPreferredVendors',
+		'associations.getBankLockBoxData',
+		'associationOwners.getNotes',
+		'associationOwners.getUnitOccupancyStatuses',
+		'ownershipAccounts.getAssociationNotes',
+		'ownershipAccountTransactions.getRecurringTransactionsForAllOwnershipAccounts',
+		'associationTenants.getNotes',
+		'associationUnits.getNotes',
+		'bankAccounts.list',
+		'bankAccounts.getChecks',
+		'bankAccounts.getFilesForCheck',
+		'bankAccounts.getDeposits',
+		'bankAccounts.listQuickDeposits',
+		'bankAccounts.getReconciliations',
+		'bankAccounts.getReconciliationTransactions',
+		'bankAccounts.getTransactions',
+		'bankAccounts.getTransfers',
+		'bankAccounts.getUndepositedFunds',
+		'bankAccounts.getWithdrawals',
+		'bills.list',
+		'bills.listFiles',
+		'bills.getPayments',
+		'budgets.list',
+		'clientLeads.list',
+		'communications.listAnnouncements',
+		'communications.getAnnouncementProperties',
+		'communications.getEmails',
+		'communications.getEmailRecipients',
+		'communications.getPhoneLogs',
+		'communications.getMailingTemplates',
+		'creditCardAccounts.list',
+		'creditCardAccounts.getTransactions',
+		'customFields.getDefinitionsByEntityType',
+		'customFields.getValues',
+		'customFields.getGroups',
+		'files.getCategories',
+		'generalLedger.getEntries',
+		'generalLedger.listTransactions',
+		'generalLedger.listGLAccounts',
+		'generalLedger.getGlAccountBalances',
+		'leases.getRent',
+		'leases.getRentersInsurancePolicies',
+		'leaseTransactions.getRecurringTransactionsForAllLeases',
+		'leases.getRenewalHistory',
+		'leases.getRentPaged',
+		'rentalTenants.listTenants',
+		'rentalTenants.listTenantNotes',
+		'propertyGroups.list',
+		'rentalProperties.getImages',
+		'rentalMeterReadings.getMeterReadingsForRental',
+		'rentalProperties.getNotes',
+		'rentalOwners.list',
+		'rentalOwners.getNotes',
+		'rentalUnits.list',
+		'rentalUnits.getImages',
+		'rentalUnits.getNotes',
+		'residentCenter.getUsers',
+		'residentCenter.getRetailCashUsers',
+		'tasks.list',
+		'tasks.getHistories',
+		'tasks.listHistoryFiles',
+		'tasks.listCategories',
+		'contactRequests.getTasks',
+		'rentalOwnerRequests.listTasks',
+		'residentRequests.getTasks',
+		'toDoRequests.getToDoTasks',
+		'vendors.list',
+		'vendors.getNotes',
+		'vendors.listTransactions',
+		'vendors.listCategories',
+		'workOrders.list',
+	]) {
+		const c = wire.find((x) => x.id === id)!;
+		mock.mockResolvedValueOnce(
+			Response.json([], { headers: { 'X-Total-Count': '50' } }),
+		);
+		expect(await call(id, c.args)).toEqual({ items: [], total: 50 });
+	}
 });

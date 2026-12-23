@@ -22,7 +22,7 @@ connect:
 overviewNote: "An administrator on a Premium account enables Open API and creates an API key. Store its client secret in api_key and its client\
   \ ID in client_id. Allow Administration \u2192 Account Information \u2192 View to check the connection.\n\nUse rentalProperties.list to find\
   \ property IDs. Pass offset and limit for pages. Paged calls return items and total from X-Total-Count. Money movements, full replacements and\
-  \ messages require approval. Check the ledger before retrying an interrupted payment. File upload requests return temporary storage instructions\
+  \ messages require approval. Check the ledger before retrying an interrupted payment. The seven startUpload calls return temporary storage instructions\
   \ and download requests return short-lived links. Set up webhooks in Buildium and store the generated secret as webhook_signature. Deduplicate\
   \ by event name, time and record IDs.\n\n[API reference](https://developer.buildium.com/)"
 examples:
@@ -850,13 +850,13 @@ apiExamples:
     args: {}
   administration.patchGlobalPartialPaymentSettings:
     args:
-      body: &id001
+      body:
       - op: replace
         path: /myPath
         value: myNewValue
       - op: move
-        path: /oldPath
-        value: /newPath
+        path: /newPath
+        from: /oldPath
       - op: test
         path: /myCollection/0/value
         value: '42'
@@ -1134,7 +1134,19 @@ apiExamples:
   ownershipAccounts.patchPartialPayment:
     args:
       ownershipAccountId: 12
-      body: *id001
+      body:
+      - op: replace
+        path: /myPath
+        value: myNewValue
+      - op: move
+        path: /newPath
+        from: /oldPath
+      - op: test
+        path: /myCollection/0/value
+        value: '42'
+      - op: replace
+        path: /myCollection/0/value
+        value: '77'
   ownershipAccountTransactions.createOwnershipAccountsChargeRecurringTransaction:
     args:
       ownershipAccountId: 12
@@ -1180,11 +1192,6 @@ apiExamples:
     args:
       architecturalRequestId: 12
       fileId: 12
-  architecturalRequests.createPreAuthenticatedFileUploadRequest:
-    args:
-      architecturalRequestId: 12
-      body:
-        FileName: support
   ownershipAccountTransactions.getRecurringTransactionsForAllOwnershipAccounts:
     args:
       ownershipaccountids:
@@ -1318,12 +1325,6 @@ apiExamples:
       bankAccountId: 12
       checkId: 12
       fileId: 12
-  bankAccounts.createUploadRequestV2:
-    args:
-      bankAccountId: 12
-      checkId: 12
-      body:
-        FileName: support
   bankAccounts.getDeposits:
     args:
       startdate: support
@@ -1551,8 +1552,8 @@ apiExamples:
         path: /myPath
         value: myNewValue
       - op: move
-        path: /oldPath
-        value: /newPath
+        path: /newPath
+        from: /oldPath
       - op: test
         path: /myCollection/0/value
         value: '42'
@@ -1576,11 +1577,6 @@ apiExamples:
     args:
       billId: 12
       fileId: 12
-  bills.createUploadRequest:
-    args:
-      billId: 12
-      body:
-        FileName: support
   bills.getPayments:
     args:
       offset: 0
@@ -1839,8 +1835,8 @@ apiExamples:
         path: /myPath
         value: myNewValue
       - op: move
-        path: /oldPath
-        value: /newPath
+        path: /newPath
+        from: /oldPath
       - op: test
         path: /myCollection/0/value
         value: '42'
@@ -1896,8 +1892,8 @@ apiExamples:
         path: /myPath
         value: myNewValue
       - op: move
-        path: /oldPath
-        value: /newPath
+        path: /newPath
+        from: /oldPath
       - op: test
         path: /myCollection/0/value
         value: '42'
@@ -1934,13 +1930,6 @@ apiExamples:
       fileCategoryId: 12
       body:
         Name: support
-  files.createUploadRequest:
-    args:
-      body:
-        EntityType: Account
-        FileName: support
-        Title: support
-        CategoryId: 12
   generalLedger.getEntries:
     args:
       accountingbasis: Accrual
@@ -2033,7 +2022,19 @@ apiExamples:
   leases.patchPartialPaymentSettings:
     args:
       leaseId: 12
-      body: *id001
+      body:
+      - op: replace
+        path: /myPath
+        value: myNewValue
+      - op: move
+        path: /newPath
+        from: /oldPath
+      - op: test
+        path: /myCollection/0/value
+        value: '42'
+      - op: replace
+        path: /myCollection/0/value
+        value: '77'
   leaseTransactions.createLeaseChargeRecurringTransaction:
     args:
       leaseId: 12
@@ -2261,12 +2262,6 @@ apiExamples:
       body:
         Ids:
         - 12
-  rentalProperties.createUploadRequest:
-    args:
-      propertyId: 12
-      body:
-        FileName: support
-        ShowInListing: false
   rentalProperties.createVideoLinkRequest:
     args:
       propertyId: 12
@@ -2437,12 +2432,6 @@ apiExamples:
       body:
         Ids:
         - 12
-  rentalUnits.createUploadRequest:
-    args:
-      unitId: 12
-      body:
-        FileName: support
-        ShowInListing: false
   rentalUnits.createUnitVideoLinkRequest:
     args:
       unitId: 12
@@ -2544,12 +2533,6 @@ apiExamples:
       taskId: 12
       taskHistoryId: 12
       fileId: 12
-  tasks.createUploadRequest:
-    args:
-      taskId: 12
-      taskHistoryId: 12
-      body:
-        FileName: support
   tasks.listCategories:
     args:
       offset: 0
@@ -2806,3 +2789,50 @@ apiExamples:
       body:
         EntryAllowed: Unknown
         VendorId: 12
+  architecturalRequests.startUpload:
+    args:
+      architecturalRequestId: 12
+      body:
+        FileName: support
+  bankAccounts.startUpload:
+    args:
+      bankAccountId: 12
+      checkId: 12
+      body:
+        FileName: support
+  bills.startUpload:
+    args:
+      billId: 12
+      body:
+        FileName: support
+  files.startUpload:
+    args:
+      body:
+        EntityType: Account
+        FileName: support
+        Title: support
+        CategoryId: 12
+  rentalProperties.startUpload:
+    args:
+      propertyId: 12
+      body:
+        FileName: support
+        ShowInListing: false
+  rentalUnits.startUpload:
+    args:
+      unitId: 12
+      body:
+        FileName: support
+        ShowInListing: false
+  tasks.startUpload:
+    args:
+      taskId: 12
+      taskHistoryId: 12
+      body:
+        FileName: support
+  applicants.createAndEmail:
+    args:
+      body:
+        FirstName: support
+        LastName: support
+        SendRentalApplicationEmail: true

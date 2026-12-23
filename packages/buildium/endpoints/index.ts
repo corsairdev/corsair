@@ -189,9 +189,7 @@ export const endpoints = {
 		),
 		getFile: operation('architecturalRequests.getFile'),
 		downloadFile: operation('architecturalRequests.downloadFile'),
-		createPreAuthenticatedFileUploadRequest: operation(
-			'architecturalRequests.createPreAuthenticatedFileUploadRequest',
-		),
+		startUpload: operation('architecturalRequests.startUpload'),
 	},
 	files: {
 		list: operation('files.list'),
@@ -204,7 +202,7 @@ export const endpoints = {
 		createCategory: operation('files.createCategory'),
 		getCategory: operation('files.getCategory'),
 		updateCategory: operation('files.updateCategory'),
-		createUploadRequest: operation('files.createUploadRequest'),
+		startUpload: operation('files.startUpload'),
 	},
 	inventoryAndAssets: {
 		getInventoryAssets: operation('inventoryAndAssets.getInventoryAssets'),
@@ -339,7 +337,6 @@ export const endpoints = {
 		deleteImage: operation('rentalProperties.deleteImage'),
 		getImageDownloadUrl: operation('rentalProperties.getImageDownloadUrl'),
 		reorderImages: operation('rentalProperties.reorderImages'),
-		createUploadRequest: operation('rentalProperties.createUploadRequest'),
 		createVideoLinkRequest: operation(
 			'rentalProperties.createVideoLinkRequest',
 		),
@@ -347,6 +344,7 @@ export const endpoints = {
 		createNote: operation('rentalProperties.createNote'),
 		getNote: operation('rentalProperties.getNote'),
 		updateNote: operation('rentalProperties.updateNote'),
+		startUpload: operation('rentalProperties.startUpload'),
 	},
 	listings: {
 		list: operation('listings.list'),
@@ -448,6 +446,7 @@ export const endpoints = {
 		updateApplicationGroupNote: operation(
 			'applicants.updateApplicationGroupNote',
 		),
+		createAndEmail: operation('applicants.createAndEmail'),
 	},
 	boardMembers: {
 		listAssociation: operation('boardMembers.listAssociation'),
@@ -479,7 +478,6 @@ export const endpoints = {
 		getCheckFile: operation('bankAccounts.getCheckFile'),
 		deleteCheckFile: operation('bankAccounts.deleteCheckFile'),
 		downloadCheckFile: operation('bankAccounts.downloadCheckFile'),
-		createUploadRequestV2: operation('bankAccounts.createUploadRequestV2'),
 		getDeposits: operation('bankAccounts.getDeposits'),
 		createDeposit: operation('bankAccounts.createDeposit'),
 		getDeposit: operation('bankAccounts.getDeposit'),
@@ -517,6 +515,7 @@ export const endpoints = {
 		createWithdrawal: operation('bankAccounts.createWithdrawal'),
 		getWithdrawal: operation('bankAccounts.getWithdrawal'),
 		updateWithdrawal: operation('bankAccounts.updateWithdrawal'),
+		startUpload: operation('bankAccounts.startUpload'),
 	},
 	bills: {
 		list: operation('bills.list'),
@@ -528,11 +527,11 @@ export const endpoints = {
 		getFile: operation('bills.getFile'),
 		deleteFile: operation('bills.deleteFile'),
 		downloadFile: operation('bills.downloadFile'),
-		createUploadRequest: operation('bills.createUploadRequest'),
 		getPayments: operation('bills.getPayments'),
 		createPayment: operation('bills.createPayment'),
 		getPayment: operation('bills.getPayment'),
 		createMultiplePayments: operation('bills.createMultiplePayments'),
+		startUpload: operation('bills.startUpload'),
 	},
 	budgets: {
 		list: operation('budgets.list'),
@@ -665,7 +664,6 @@ export const endpoints = {
 		deleteImage: operation('rentalUnits.deleteImage'),
 		getImageDownloadUrl: operation('rentalUnits.getImageDownloadUrl'),
 		reorderImages: operation('rentalUnits.reorderImages'),
-		createUploadRequest: operation('rentalUnits.createUploadRequest'),
 		createUnitVideoLinkRequest: operation(
 			'rentalUnits.createUnitVideoLinkRequest',
 		),
@@ -673,6 +671,7 @@ export const endpoints = {
 		createNote: operation('rentalUnits.createNote'),
 		getNote: operation('rentalUnits.getNote'),
 		updateNote: operation('rentalUnits.updateNote'),
+		startUpload: operation('rentalUnits.startUpload'),
 	},
 	residentCenter: {
 		getUsers: operation('residentCenter.getUsers'),
@@ -690,11 +689,11 @@ export const endpoints = {
 		getHistoryFile: operation('tasks.getHistoryFile'),
 		deleteHistoryFile: operation('tasks.deleteHistoryFile'),
 		getFileDownloadRequest: operation('tasks.getFileDownloadRequest'),
-		createUploadRequest: operation('tasks.createUploadRequest'),
 		listCategories: operation('tasks.listCategories'),
 		createCategory: operation('tasks.createCategory'),
 		getCategory: operation('tasks.getCategory'),
 		updateCategory: operation('tasks.updateCategory'),
+		startUpload: operation('tasks.startUpload'),
 	},
 	contactRequests: {
 		getTasks: operation('contactRequests.getTasks'),

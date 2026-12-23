@@ -1665,7 +1665,7 @@ export const buildiumEndpointInputSchemas = {
 					Fax: z.string().nullish(),
 				})
 				.nullish(),
-			SendRentalApplicationEmail: z.boolean(),
+			SendRentalApplicationEmail: z.literal(false).default(false),
 		}),
 	}),
 	'applicants.get': z.strictObject({ applicantId: segment }),
@@ -2029,11 +2029,6 @@ export const buildiumEndpointInputSchemas = {
 		architecturalRequestId: segment,
 		fileId: segment,
 	}),
-	'architecturalRequests.createPreAuthenticatedFileUploadRequest':
-		z.strictObject({
-			architecturalRequestId: segment,
-			body: z.strictObject({ FileName: z.string() }),
-		}),
 	'ownershipAccountTransactions.getRecurringTransactionsForAllOwnershipAccounts':
 		z.strictObject({
 			ownershipaccountids: z.array(z.number()).optional(),
@@ -2151,7 +2146,10 @@ export const buildiumEndpointInputSchemas = {
 			Description: z.string().nullish(),
 			BankAccountType: z.string(),
 			Country: z.string(),
-			AccountNumber: z.string().nullish(),
+			AccountNumber: z
+				.string()
+				.refine((number) => !number.includes('*'), 'Use AccountNumberUnmasked')
+				.nullish(),
 			RoutingNumber: z.string().nullish(),
 		}),
 	}),
@@ -2233,11 +2231,6 @@ export const buildiumEndpointInputSchemas = {
 		bankAccountId: segment,
 		checkId: segment,
 		fileId: segment,
-	}),
-	'bankAccounts.createUploadRequestV2': z.strictObject({
-		bankAccountId: segment,
-		checkId: segment,
-		body: z.strictObject({ FileName: z.string() }),
 	}),
 	'bankAccounts.getDeposits': z.strictObject({
 		startdate: z.string(),
@@ -2591,10 +2584,6 @@ export const buildiumEndpointInputSchemas = {
 	'bills.getFile': z.strictObject({ billId: segment, fileId: segment }),
 	'bills.deleteFile': z.strictObject({ billId: segment, fileId: segment }),
 	'bills.downloadFile': z.strictObject({ billId: segment, fileId: segment }),
-	'bills.createUploadRequest': z.strictObject({
-		billId: segment,
-		body: z.strictObject({ FileName: z.string() }),
-	}),
 	'bills.getPayments': z.strictObject({
 		orderby: z.string().optional(),
 		offset: z.number().optional(),
@@ -3107,16 +3096,6 @@ export const buildiumEndpointInputSchemas = {
 		fileCategoryId: segment,
 		body: z.strictObject({ Name: z.string() }),
 	}),
-	'files.createUploadRequest': z.strictObject({
-		body: z.strictObject({
-			EntityType: z.string(),
-			EntityId: identifier.nullish(),
-			FileName: z.string(),
-			Title: z.string(),
-			Description: z.string().nullish(),
-			CategoryId: identifier,
-		}),
-	}),
 	'generalLedger.getEntries': z.strictObject({
 		accountingbasis: z.string(),
 		entitytype: z.string().optional(),
@@ -3601,14 +3580,6 @@ export const buildiumEndpointInputSchemas = {
 		propertyId: segment,
 		body: z.strictObject({ Ids: z.array(identifier) }),
 	}),
-	'rentalProperties.createUploadRequest': z.strictObject({
-		propertyId: segment,
-		body: z.strictObject({
-			FileName: z.string(),
-			Description: z.string().nullish(),
-			ShowInListing: z.boolean(),
-		}),
-	}),
 	'rentalProperties.createVideoLinkRequest': z.strictObject({
 		propertyId: segment,
 		body: z.strictObject({ VideoUrl: z.string(), ShowInListing: z.boolean() }),
@@ -3871,14 +3842,6 @@ export const buildiumEndpointInputSchemas = {
 		unitId: segment,
 		body: z.strictObject({ Ids: z.array(identifier) }),
 	}),
-	'rentalUnits.createUploadRequest': z.strictObject({
-		unitId: segment,
-		body: z.strictObject({
-			FileName: z.string(),
-			Description: z.string().nullish(),
-			ShowInListing: z.boolean(),
-		}),
-	}),
 	'rentalUnits.createUnitVideoLinkRequest': z.strictObject({
 		unitId: segment,
 		body: z.strictObject({ VideoUrl: z.string(), ShowInListing: z.boolean() }),
@@ -3988,11 +3951,6 @@ export const buildiumEndpointInputSchemas = {
 		taskId: segment,
 		taskHistoryId: segment,
 		fileId: segment,
-	}),
-	'tasks.createUploadRequest': z.strictObject({
-		taskId: segment,
-		taskHistoryId: segment,
-		body: z.strictObject({ FileName: z.string() }),
 	}),
 	'tasks.listCategories': z.strictObject({
 		orderby: z.string().optional(),
@@ -4563,6 +4521,67 @@ export const buildiumEndpointInputSchemas = {
 					}),
 				)
 				.nullish(),
+		}),
+	}),
+	'architecturalRequests.startUpload': z.strictObject({
+		architecturalRequestId: segment,
+		body: z.strictObject({ FileName: z.string() }),
+	}),
+	'bankAccounts.startUpload': z.strictObject({
+		bankAccountId: segment,
+		checkId: segment,
+		body: z.strictObject({ FileName: z.string() }),
+	}),
+	'bills.startUpload': z.strictObject({
+		billId: segment,
+		body: z.strictObject({ FileName: z.string() }),
+	}),
+	'files.startUpload': z.strictObject({
+		body: z.strictObject({
+			EntityType: z.string(),
+			EntityId: identifier.nullish(),
+			FileName: z.string(),
+			Title: z.string(),
+			Description: z.string().nullish(),
+			CategoryId: identifier,
+		}),
+	}),
+	'rentalProperties.startUpload': z.strictObject({
+		propertyId: segment,
+		body: z.strictObject({
+			FileName: z.string(),
+			Description: z.string().nullish(),
+			ShowInListing: z.boolean(),
+		}),
+	}),
+	'rentalUnits.startUpload': z.strictObject({
+		unitId: segment,
+		body: z.strictObject({
+			FileName: z.string(),
+			Description: z.string().nullish(),
+			ShowInListing: z.boolean(),
+		}),
+	}),
+	'tasks.startUpload': z.strictObject({
+		taskId: segment,
+		taskHistoryId: segment,
+		body: z.strictObject({ FileName: z.string() }),
+	}),
+	'applicants.createAndEmail': z.strictObject({
+		body: z.strictObject({
+			UnitId: identifier.nullish(),
+			FirstName: z.string(),
+			LastName: z.string(),
+			Email: z.string().nullish(),
+			PhoneNumbers: z
+				.looseObject({
+					Home: z.string().nullish(),
+					Work: z.string().nullish(),
+					Mobile: z.string().nullish(),
+					Fax: z.string().nullish(),
+				})
+				.nullish(),
+			SendRentalApplicationEmail: z.literal(true).default(true),
 		}),
 	}),
 };
@@ -5474,14 +5493,7 @@ export const buildiumEndpointOutputSchemas = {
 		NoticeGivenDate: scalar.nullish(),
 	}),
 	'rentalProperties.inactivate': map.nullable(),
-	'inventoryAndAssets.getAssetServiceHistory': z.array(
-		z.looseObject({
-			Id: z.json().nullish(),
-			EventType: z.json().nullish(),
-			EventDate: z.json().nullish(),
-			Details: z.json().nullish(),
-		}),
-	),
+	'inventoryAndAssets.getAssetServiceHistory': page,
 	'inventoryAndAssets.createAssetServiceHistory': z.looseObject({
 		Id: identifier.nullish(),
 		EventType: scalar.nullish(),
@@ -5753,9 +5765,7 @@ export const buildiumEndpointOutputSchemas = {
 				.looseObject({ Memo: z.json().nullish(), Lines: z.json().nullish() })
 				.nullish(),
 		}),
-	'inventoryAndAssets.listAssetCategories': z.array(
-		z.looseObject({ Id: z.json().nullish(), Name: z.json().nullish() }),
-	),
+	'inventoryAndAssets.listAssetCategories': page,
 	'ownershipAccountTransactions.updateOwnershipAccountLedgerPayment':
 		z.looseObject({
 			Id: identifier.nullish(),
@@ -5956,9 +5966,7 @@ export const buildiumEndpointOutputSchemas = {
 		MoveOutDate: scalar.nullish(),
 		CreatedDateTime: scalar.nullish(),
 	}),
-	'inventoryAndAssets.getInventoryStorages': z.array(
-		z.looseObject({ Id: z.json().nullish(), Name: z.json().nullish() }),
-	),
+	'inventoryAndAssets.getInventoryStorages': page,
 	'leases.getNote': z.looseObject({
 		Id: identifier.nullish(),
 		Note: scalar.nullish(),
@@ -6787,12 +6795,6 @@ export const buildiumEndpointOutputSchemas = {
 	'architecturalRequests.downloadFile': z.looseObject({
 		DownloadUrl: scalar.nullish(),
 	}),
-	'architecturalRequests.createPreAuthenticatedFileUploadRequest':
-		z.looseObject({
-			UploadUrl: scalar.nullish(),
-			PhysicalFileName: scalar.nullish(),
-			Headers: map.nullish(),
-		}),
 	'ownershipAccountTransactions.getRecurringTransactionsForAllOwnershipAccounts':
 		page,
 	'associationTenants.getNotes': page,
@@ -7123,11 +7125,6 @@ export const buildiumEndpointOutputSchemas = {
 	'bankAccounts.deleteCheckFile': map.nullable(),
 	'bankAccounts.downloadCheckFile': z.looseObject({
 		DownloadUrl: scalar.nullish(),
-	}),
-	'bankAccounts.createUploadRequestV2': z.looseObject({
-		BucketUrl: scalar.nullish(),
-		FormData: map.nullish(),
-		PhysicalFileName: scalar.nullish(),
 	}),
 	'bankAccounts.getDeposits': page,
 	'bankAccounts.createDeposit': z.looseObject({
@@ -7472,11 +7469,6 @@ export const buildiumEndpointOutputSchemas = {
 	}),
 	'bills.deleteFile': map.nullable(),
 	'bills.downloadFile': z.looseObject({ DownloadUrl: scalar.nullish() }),
-	'bills.createUploadRequest': z.looseObject({
-		UploadUrl: scalar.nullish(),
-		PhysicalFileName: scalar.nullish(),
-		Headers: map.nullish(),
-	}),
 	'bills.getPayments': page,
 	'bills.createPayment': z.looseObject({
 		Id: identifier.nullish(),
@@ -7702,17 +7694,7 @@ export const buildiumEndpointOutputSchemas = {
 		Description: scalar.nullish(),
 		RecipientType: scalar.nullish(),
 	}),
-	'creditCardAccounts.list': z.array(
-		z.looseObject({
-			Id: z.json().nullish(),
-			Name: z.json().nullish(),
-			Description: z.json().nullish(),
-			PaymentDueDay: z.json().nullish(),
-			CreditLimit: z.json().nullish(),
-			IsActive: z.json().nullish(),
-			Balance: z.json().nullish(),
-		}),
-	),
+	'creditCardAccounts.list': page,
 	'creditCardAccounts.create': z.looseObject({
 		Id: identifier.nullish(),
 		Name: scalar.nullish(),
@@ -7846,17 +7828,7 @@ export const buildiumEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'customFields.deleteDefinition': map.nullable(),
-	'customFields.getDefinitionsByEntityType': z.array(
-		z.looseObject({
-			Id: z.json().nullish(),
-			GroupId: z.json().nullish(),
-			Name: z.json().nullish(),
-			EntityTypeName: z.json().nullish(),
-			IsRequired: z.json().nullish(),
-			IsActive: z.json().nullish(),
-			Configuration: z.json().nullish(),
-		}),
-	),
+	'customFields.getDefinitionsByEntityType': page,
 	'customFields.createDefinition': z.looseObject({
 		Id: identifier.nullish(),
 		GroupId: identifier.nullish(),
@@ -7871,13 +7843,7 @@ export const buildiumEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'customFields.getValues': z.array(
-		z.looseObject({
-			Id: z.json().nullish(),
-			DefinitionId: z.json().nullish(),
-			RawValue: z.json().nullish(),
-		}),
-	),
+	'customFields.getValues': page,
 	'customFields.upsertValues': z.array(
 		z.looseObject({
 			Id: z.json().nullish(),
@@ -8050,11 +8016,6 @@ export const buildiumEndpointOutputSchemas = {
 		Id: identifier.nullish(),
 		Name: scalar.nullish(),
 		IsEditable: z.union([z.boolean(), numeric]).nullish(),
-	}),
-	'files.createUploadRequest': z.looseObject({
-		UploadUrl: scalar.nullish(),
-		PhysicalFileName: scalar.nullish(),
-		Headers: map.nullish(),
 	}),
 	'generalLedger.getEntries': page,
 	'generalLedger.createGeneralJournalEntry': z.looseObject({
@@ -8704,11 +8665,6 @@ export const buildiumEndpointOutputSchemas = {
 			ShowInListing: z.json().nullish(),
 		}),
 	),
-	'rentalProperties.createUploadRequest': z.looseObject({
-		UploadUrl: scalar.nullish(),
-		PhysicalFileName: scalar.nullish(),
-		Headers: map.nullish(),
-	}),
 	'rentalProperties.createVideoLinkRequest': z.looseObject({
 		Id: identifier.nullish(),
 		Description: scalar.nullish(),
@@ -9024,11 +8980,6 @@ export const buildiumEndpointOutputSchemas = {
 			ShowInListing: z.json().nullish(),
 		}),
 	),
-	'rentalUnits.createUploadRequest': z.looseObject({
-		UploadUrl: scalar.nullish(),
-		PhysicalFileName: scalar.nullish(),
-		Headers: map.nullish(),
-	}),
 	'rentalUnits.createUnitVideoLinkRequest': z.looseObject({
 		Id: identifier.nullish(),
 		Description: scalar.nullish(),
@@ -9273,11 +9224,6 @@ export const buildiumEndpointOutputSchemas = {
 	'tasks.deleteHistoryFile': map.nullable(),
 	'tasks.getFileDownloadRequest': z.looseObject({
 		DownloadUrl: scalar.nullish(),
-	}),
-	'tasks.createUploadRequest': z.looseObject({
-		UploadUrl: scalar.nullish(),
-		PhysicalFileName: scalar.nullish(),
-		Headers: map.nullish(),
 	}),
 	'tasks.listCategories': page,
 	'tasks.createCategory': z.looseObject({
@@ -10117,5 +10063,58 @@ export const buildiumEndpointOutputSchemas = {
 		BillTransactionIds: z.array(z.json()).nullish(),
 		Amount: numeric.nullish(),
 		LineItems: z.array(z.json()).nullish(),
+	}),
+	'architecturalRequests.startUpload': z.looseObject({
+		UploadUrl: scalar.nullish(),
+		PhysicalFileName: scalar.nullish(),
+		Headers: map.nullish(),
+	}),
+	'bankAccounts.startUpload': z.union([
+		z.looseObject({
+			BucketUrl: scalar.nullish(),
+			FormData: map.nullish(),
+			PhysicalFileName: scalar.nullish(),
+		}),
+		z.looseObject({ UploadUrl: z.string(), Headers: map }),
+	]),
+	'bills.startUpload': z.looseObject({
+		UploadUrl: scalar.nullish(),
+		PhysicalFileName: scalar.nullish(),
+		Headers: map.nullish(),
+	}),
+	'files.startUpload': z.looseObject({
+		UploadUrl: scalar.nullish(),
+		PhysicalFileName: scalar.nullish(),
+		Headers: map.nullish(),
+	}),
+	'rentalProperties.startUpload': z.looseObject({
+		UploadUrl: scalar.nullish(),
+		PhysicalFileName: scalar.nullish(),
+		Headers: map.nullish(),
+	}),
+	'rentalUnits.startUpload': z.looseObject({
+		UploadUrl: scalar.nullish(),
+		PhysicalFileName: scalar.nullish(),
+		Headers: map.nullish(),
+	}),
+	'tasks.startUpload': z.looseObject({
+		UploadUrl: scalar.nullish(),
+		PhysicalFileName: scalar.nullish(),
+		Headers: map.nullish(),
+	}),
+	'applicants.createAndEmail': z.looseObject({
+		Id: identifier.nullish(),
+		ApplicantGroupId: identifier.nullish(),
+		PropertyId: identifier.nullish(),
+		UnitId: identifier.nullish(),
+		TenantId: identifier.nullish(),
+		FirstName: scalar.nullish(),
+		LastName: scalar.nullish(),
+		Email: scalar.nullish(),
+		PhoneNumbers: z.array(z.json()).nullish(),
+		Status: scalar.nullish(),
+		Applications: z.array(z.json()).nullish(),
+		UnsubmittedApplications: z.array(z.json()).nullish(),
+		LastUpdatedDateTime: scalar.nullish(),
 	}),
 };

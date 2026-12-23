@@ -153,6 +153,7 @@ const normalized = refs.extend({
 });
 type Payload = z.output<typeof normalized>;
 type Incoming = z.input<typeof incoming>;
+// The selected operation validates this dynamic value at runtime.
 function parse(body: unknown, _headers?: RawWebhookRequest['headers']) {
 	try {
 		const v = incoming.parse(

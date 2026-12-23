@@ -218,58 +218,11 @@ await corsair.buildium.api.bills.createPayment({
 
 ---
 
-## createUploadRequest
-
-`bills.createUploadRequest`
-
-Upload a bill file
-
-**Risk:** `write`
-
-```ts
-await corsair.buildium.api.bills.createUploadRequest({
-	billId: 12,
-	body: { FileName: 'support' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `billId` | `number \| string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  FileName: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `UploadUrl` | `number \| string \| boolean \| null` | No | — |
-| `PhysicalFileName` | `number \| string \| boolean \| null` | No | — |
-| `Headers` | `Record<string, JsonValue> \| null` | No | — |
-
-
-
----
-
 ## deleteFile
 
 `bills.deleteFile`
 
-Delete a bill file
+Permanently remove the bill file. It cannot be recovered.
 
 **Risk:** `destructive`
 
@@ -559,7 +512,7 @@ Update a bill. Supply an ordered JSON Patch array.
 ```ts
 await corsair.buildium.api.bills.patch({
 	billId: 12,
-	body: [{ op: 'replace', path: '/myPath', value: 'myNewValue' }, { op: 'move', path: '/oldPath', value: '/newPath' }, { op: 'test', path: '/myCollection/0/value', value: '42' }, { op: 'replace', path: '/myCollection/0/value', value: '77' }],
+	body: [{ op: 'replace', path: '/myPath', value: 'myNewValue' }, { op: 'move', path: '/newPath', from: '/oldPath' }, { op: 'test', path: '/myCollection/0/value', value: '42' }, { op: 'replace', path: '/myCollection/0/value', value: '77' }],
 });
 ```
 
@@ -600,6 +553,53 @@ await corsair.buildium.api.bills.patch({
 | `ReferenceNumber` | `number \| string \| boolean \| null` | No | — |
 | `ApprovalStatus` | `number \| string \| boolean \| null` | No | — |
 | `Lines` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## startUpload
+
+`bills.startUpload`
+
+Start an upload. Within five minutes PUT the binary file to UploadUrl using the returned Headers and Content-Type application/octet-stream. Metadata is lost if the upload does not finish.
+
+**Risk:** `write`
+
+```ts
+await corsair.buildium.api.bills.startUpload({
+	billId: 12,
+	body: { FileName: 'support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FileName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UploadUrl` | `number \| string \| boolean \| null` | No | — |
+| `PhysicalFileName` | `number \| string \| boolean \| null` | No | — |
+| `Headers` | `Record<string, JsonValue> \| null` | No | — |
 
 
 

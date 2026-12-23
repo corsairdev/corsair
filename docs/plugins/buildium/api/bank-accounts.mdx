@@ -551,55 +551,6 @@ await corsair.buildium.api.bankAccounts.createTransfer({
 
 ---
 
-## createUploadRequestV2
-
-`bankAccounts.createUploadRequestV2`
-
-Upload a file for a check. This changes financial records. Check the ledger before retrying.
-
-**Risk:** `write`
-
-```ts
-await corsair.buildium.api.bankAccounts.createUploadRequestV2({
-	bankAccountId: 12,
-	checkId: 12,
-	body: { FileName: 'support' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `bankAccountId` | `number \| string` | Yes | — |
-| `checkId` | `number \| string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  FileName: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `BucketUrl` | `number \| string \| boolean \| null` | No | — |
-| `FormData` | `Record<string, JsonValue> \| null` | No | — |
-| `PhysicalFileName` | `number \| string \| boolean \| null` | No | — |
-
-
-
----
-
 ## createWithdrawal
 
 `bankAccounts.createWithdrawal`
@@ -708,7 +659,7 @@ await corsair.buildium.api.bankAccounts.deleteCheckFile({ bankAccountId: 12, che
 
 `bankAccounts.downloadCheckFile`
 
-Download a file for a check. This changes financial records. Check the ledger before retrying.. Use the transient link before it expires.
+Download a file for a check. Use the transient link before it expires.
 
 **Risk:** `read`
 
@@ -1774,6 +1725,64 @@ await corsair.buildium.api.bankAccounts.listQuickDeposits({
 
 ---
 
+## startUpload
+
+`bankAccounts.startUpload`
+
+Start an upload. Within five minutes PUT the binary file to UploadUrl using the returned Headers and Content-Type application/octet-stream. Metadata is lost if the upload does not finish. If the ticket has BucketUrl and FormData instead, POST the returned form fields and append the file last to BucketUrl.
+
+**Risk:** `write`
+
+```ts
+await corsair.buildium.api.bankAccounts.startUpload({
+	bankAccountId: 12,
+	checkId: 12,
+	body: { FileName: 'support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bankAccountId` | `number \| string` | Yes | — |
+| `checkId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FileName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  BucketUrl?: number | string | boolean | null,
+  FormData?: Record<string, JsonValue> | null,
+  PhysicalFileName?: number | string | boolean | null
+} | {
+  UploadUrl: string,
+  Headers: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ## unclearTransactions
 
 `bankAccounts.unclearTransactions`
@@ -1822,7 +1831,7 @@ await corsair.buildium.api.bankAccounts.unclearTransactions({
 
 `bankAccounts.update`
 
-Update a bank account. This replaces the record. Include fields that should be kept.
+Update a bank account. This replaces the record. Include fields that should be kept. Send AccountNumberUnmasked as AccountNumber. Never copy the masked account number back.
 
 **Risk:** `destructive`
 

@@ -55,60 +55,11 @@ await corsair.buildium.api.tasks.createCategory({
 
 ---
 
-## createUploadRequest
-
-`tasks.createUploadRequest`
-
-Upload a task history file
-
-**Risk:** `write`
-
-```ts
-await corsair.buildium.api.tasks.createUploadRequest({
-	taskId: 12,
-	taskHistoryId: 12,
-	body: { FileName: 'support' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `taskId` | `number \| string` | Yes | — |
-| `taskHistoryId` | `number \| string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  FileName: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `UploadUrl` | `number \| string \| boolean \| null` | No | — |
-| `PhysicalFileName` | `number \| string \| boolean \| null` | No | — |
-| `Headers` | `Record<string, JsonValue> \| null` | No | — |
-
-
-
----
-
 ## deleteHistoryFile
 
 `tasks.deleteHistoryFile`
 
-Delete task history file
+Delete this task history file. It cannot be recovered.
 
 **Risk:** `destructive`
 
@@ -551,6 +502,55 @@ await corsair.buildium.api.tasks.listHistoryFiles({
 |------|------|----------|-------------|
 | `items` | `JsonValue[]` | Yes | — |
 | `total` | `number \| null` | No | — |
+
+
+
+---
+
+## startUpload
+
+`tasks.startUpload`
+
+Start an upload. Within five minutes PUT the binary file to UploadUrl using the returned Headers and Content-Type application/octet-stream. Metadata is lost if the upload does not finish.
+
+**Risk:** `write`
+
+```ts
+await corsair.buildium.api.tasks.startUpload({
+	taskId: 12,
+	taskHistoryId: 12,
+	body: { FileName: 'support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `number \| string` | Yes | — |
+| `taskHistoryId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FileName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UploadUrl` | `number \| string \| boolean \| null` | No | — |
+| `PhysicalFileName` | `number \| string \| boolean \| null` | No | — |
+| `Headers` | `Record<string, JsonValue> \| null` | No | — |
 
 
 
