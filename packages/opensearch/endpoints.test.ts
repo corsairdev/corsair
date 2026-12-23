@@ -1,0 +1,265 @@
+import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createCorsair } from 'corsair/core';
+import { endpointMeta, endpointSchemas } from './endpoints';
+import type { OpensearchPluginOptions } from './index';
+import { opensearch } from './index';
+import { serverUrl } from './server';
+
+const key = randomBytes(12).toString('hex');
+function connect(options: OpensearchPluginOptions = {}) {
+	return createCorsair({
+		plugins: [
+			opensearch({
+				key,
+				serverUrl:
+					'search.example.org:9200/proxy/_dashboards/app/home?tenant=org#/',
+				...options,
+				permissions: { mode: 'open' },
+			}),
+		],
+	}).opensearch.api;
+}
+const api = connect();
+const mock = jest
+	.spyOn(globalThis, 'fetch')
+	.mockRejectedValue(new Error('offline'));
+afterEach(() => mock.mockReset().mockRejectedValue(new Error('offline')));
+afterAll(() => mock.mockRestore());
+// Arbitrary JSON structures vary by operation in the published REST specification.
+type Case = {
+	id: keyof typeof endpointMeta;
+	method: string;
+	args: { body?: unknown };
+	path: string;
+	query: Record<string, string>;
+	reply: unknown;
+};
+const cases: Case[] = JSON.parse(
+	readFileSync(join(__dirname, 'wire-cases.json'), 'utf8'),
+);
+const published: Pick<Case, 'id' | 'reply'>[] = JSON.parse(
+	readFileSync(join(__dirname, 'published.json'), 'utf8'),
+);
+it('covers every operation', () =>
+	expect(cases.map((x) => x.id).sort()).toEqual(
+		Object.keys(endpointMeta).sort(),
+	));
+it.each(cases)(
+	'$id sends the documented request and parses the response',
+	async (c) => {
+		const [group, action] = c.id.split('.');
+		mock.mockResolvedValueOnce(
+			c.method === 'HEAD'
+				? new Response(null)
+				: typeof c.reply === 'string'
+					? new Response(c.reply)
+					: Response.json(c.reply),
+		);
+		const actual = await Reflect.get(Reflect.get(api, group!), action!)(c.args);
+		expect(actual).toEqual(c.reply);
+		const [uri, opt] = mock.mock.calls[0]!;
+		const url = new URL(String(uri));
+		expect(url.origin + decodeURIComponent(url.pathname)).toBe(
+			'https://search.example.org:9200/proxy' + c.path,
+		);
+		expect(Object.fromEntries(url.searchParams)).toEqual(c.query);
+		expect(opt).toMatchObject({
+			method: c.method,
+			redirect: 'manual',
+			credentials: 'omit',
+		});
+		const h = new Headers(opt?.headers);
+		expect(h.get('authorization')).toBe('ApiKey ' + key);
+		if (h.get('content-type') === 'application/x-ndjson')
+			expect(String(opt?.body).endsWith('\n')).toBe(true);
+		else
+			expect(
+				opt?.body === undefined ? undefined : JSON.parse(String(opt.body)),
+			).toEqual(c.args.body);
+	},
+);
+it.each(published)(
+	'$id accepts the OpenSearch documentation example %#',
+	(c) => {
+		expect(endpointSchemas[c.id].output.parse(c.reply)).toEqual(c.reply);
+	},
+);
+it('handles partial success without replay and serializes one line per bulk action or source', async () => {
+	const reply = {
+		errors: true,
+		items: [{ create: { status: 201 } }, { delete: { status: 429 } }],
+	};
+	mock.mockResolvedValueOnce(Response.json(reply));
+	await expect(
+		api.documents.bulk({
+			body: [
+				{
+					action: 'create',
+					meta: { _index: 'movies' },
+					document: { title: 'one' },
+				},
+				{ action: 'delete', meta: { _index: 'movies', _id: '2' } },
+			],
+		}),
+	).resolves.toEqual(reply);
+	expect(mock).toHaveBeenCalledTimes(1);
+	expect(mock.mock.calls[0]?.[1]?.body).toBe(
+		'{"create":{"_index":"movies"}}\n{"title":"one"}\n{"delete":{"_index":"movies","_id":"2"}}\n',
+	);
+});
+it('sends a final newline for multi-search and serializes booleans', async () => {
+	mock.mockResolvedValueOnce(Response.json({ responses: [] }));
+	await api.search.multi({
+		index: ['movies', 'tv'],
+		body: [{ header: {}, body: { track_total_hits: true } }],
+	});
+	expect(mock.mock.calls[0]?.[1]?.body).toBe('{}\n{"track_total_hits":true}\n');
+	expect(mock.mock.calls[0]?.[0]).toContain('/movies,tv/_msearch');
+});
+it('passes the document version to a replacement and preserves customer field names', async () => {
+	const identity = { index: 'sample-index', id: '1' };
+	const source = { password: 'column', token: 'column' };
+	mock
+		.mockResolvedValueOnce(
+			Response.json({
+				_id: '1',
+				found: true,
+				_seq_no: 0,
+				_primary_term: 1,
+				_source: source,
+			}),
+		)
+		.mockResolvedValueOnce(Response.json(published[2]!.reply));
+	const previous = await api.documents.get(identity);
+	expect(previous._source).toEqual(source);
+	await api.documents.index({
+		...identity,
+		if_seq_no: previous._seq_no!,
+		if_primary_term: previous._primary_term!,
+		body: previous._source!,
+		refresh: false,
+	});
+	const url = new URL(String(mock.mock.calls[1]?.[0]));
+	expect(Object.fromEntries(url.searchParams)).toEqual({
+		if_seq_no: '0',
+		if_primary_term: '1',
+		refresh: 'false',
+	});
+});
+it('treats a missing document as false on HEAD', async () => {
+	mock.mockResolvedValueOnce(new Response(null, { status: 404 }));
+	await expect(api.documents.exists({ index: 'movies', id: 12 })).resolves.toBe(
+		false,
+	);
+});
+it.each([
+	'example.org/app/home#/',
+	'example.org/_plugins/_dashboards/app/home',
+	'example.org:443/auth/login',
+	'example.org/_dashboards/app/discover',
+])('strips browser navigation from %s', (host) =>
+	expect(serverUrl(host)).toBe('https://example.org'),
+);
+it.each(['http://example.org', 'https://a:b@example.org', 'file:///tmp/file'])(
+	'rejects unsafe address %s',
+	(host) => expect(() => serverUrl(host)).toThrow(),
+);
+it.each([
+	{
+		username: 'reader',
+		expected: 'Basic ' + Buffer.from('reader:' + key).toString('base64'),
+	},
+	{ scheme: 'Bearer' as const, expected: 'Bearer ' + key },
+])(
+	'uses the selected credential and refuses redirects %#',
+	async ({ expected, ...options }) => {
+		mock.mockResolvedValueOnce(
+			new Response(null, {
+				status: 307,
+				headers: { location: 'https://elsewhere.invalid' },
+			}),
+		);
+		await expect(connect(options).security.authinfo({})).rejects.toThrow(/307/);
+		expect(mock).toHaveBeenCalledTimes(1);
+		expect(
+			new Headers(mock.mock.calls[0]?.[1]?.headers).get('authorization'),
+		).toBe(expected);
+	},
+);
+it('never exposes password hashes or repeats provisioned tokens on lists', async () => {
+	mock
+		.mockResolvedValueOnce(
+			Response.json({ user: { hash: key, password: key, roles: [] } }),
+		)
+		.mockResolvedValueOnce(
+			Response.json([{ id: '1', name: 'test', token: key }]),
+		)
+		.mockResolvedValueOnce(Response.json({ token: key }));
+	expect(await api.security.getUsers({})).toEqual({ user: { roles: [] } });
+	expect(await api.security.getApiKeys({})).toEqual([
+		{ id: '1', name: 'test' },
+	]);
+	expect(await api.security.createApiKey({ body: { name: 'test' } })).toEqual({
+		token: key,
+	});
+});
+it('rejects anonymous security identities', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ user_name: 'opendistro_security_anonymous' }),
+	);
+	await expect(api.security.authinfo({})).rejects.toThrow(/Invalid/);
+});
+it('retries a short 429 on reads and never repeats a change', async () => {
+	const busy = () =>
+		new Response(null, { status: 429, headers: { 'retry-after': '0' } });
+	mock
+		.mockResolvedValueOnce(busy())
+		.mockResolvedValueOnce(Response.json({ user_name: 'reader' }))
+		.mockResolvedValueOnce(busy());
+	await api.security.authinfo({});
+	await expect(api.indices.close({ index: 'movies' })).rejects.toThrow(/429/);
+	expect(mock).toHaveBeenCalledTimes(3);
+});
+it('does not leak upstream error bodies on interrupted changes', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ error: { reason: key } }, { status: 503 }),
+	);
+	await expect(api.indices.close({ index: 'movies' })).rejects.toThrow(
+		/^OpenSearch indices.close \(503\) Check the outcome before retrying\.$/,
+	);
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+it('refuses unsafe selectors and an empty delete query', async () => {
+	await expect(api.documents.get({ index: '..', id: '1' })).rejects.toThrow();
+	await expect(
+		api.documents.deleteByQuery({ index: 'movies', body: { query: {} } }),
+	).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+});
+it.each([
+	'documents.bulk',
+	'documents.index',
+	'documents.deleteByQuery',
+	'indices.close',
+	'indices.delete',
+	'cluster.putSettings',
+] as const)('requires destructive authorization for %s', (id) =>
+	expect(endpointMeta[id].riskLevel).toBe('destructive'),
+);
+it('rejects a malformed key before calling fetch', async () => {
+	await expect(connect({ key: key + '\n' }).cluster.info({})).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+});
+it('checks cluster version using an API key without the security API', async () => {
+	mock.mockResolvedValueOnce(Response.json({ version: { number: '3.7.0' } }));
+	expect((await api.cluster.info({})).version.number).toEqual('3.7.0');
+	expect(mock.mock.calls[0]?.[0]).toBe(
+		'https://search.example.org:9200/proxy/',
+	);
+});
+it('preserves a sparse acknowledgement after a successful change', async () => {
+	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	await expect(api.indices.close({ index: 'movies' })).resolves.toBeNull();
+});

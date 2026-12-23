@@ -1,0 +1,900 @@
+---
+title: "OpenSearch API: Documents"
+sidebarTitle: "Documents"
+description: "OpenSearch API reference for Documents: 19 `opensearch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenSearch API reference](/plugins/opensearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`documents.add`
+
+Add a new document with an automatically assigned ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.opensearch.api.documents.add({
+	index: 'movies',
+	body: { title: 'The Matrix', year: 1999 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+| `if_primary_term` | `string \| number` | No | — |
+| `if_seq_no` | `string \| number` | No | — |
+| `pipeline` | `string` | No | — |
+| `refresh` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `require_alias` | `boolean` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `timeout` | `string` | No | — |
+| `version` | `string \| number` | No | — |
+| `version_type` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `wait_for_active_shards` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## bulk
+
+`documents.bulk`
+
+Index, replace, update or delete documents in one batch. Inspect each item before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.documents.bulk({
+	index: 'movies',
+	body: [{
+		action: 'index',
+		meta: { _id: '1', _index: 'movies' },
+		document: { title: 'The Matrix' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | No | — |
+| `_source` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_excludes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_includes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `pipeline` | `string` | No | — |
+| `refresh` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `require_alias` | `boolean` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `timeout` | `string` | No | — |
+| `type` | `string` | No | — |
+| `wait_for_active_shards` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+(
+  {
+    action: create,
+    meta: Record<string, JsonValue>,
+    document: Record<string, JsonValue>
+  } | {
+    action: index,
+    meta: Record<string, JsonValue>,
+    document: Record<string, JsonValue>
+  } | {
+    action: delete,
+    meta: Record<string, JsonValue>
+  } | {
+    action: update,
+    meta: Record<string, JsonValue>,
+    document: Record<string, JsonValue>
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `Record<string, JsonValue>[]` | Yes | — |
+| `errors` | `boolean \| null` | No | — |
+| `took` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`documents.create`
+
+Create a document with an explicit ID. Existing IDs cause a conflict.
+
+**Risk:** `write`
+
+```ts
+await corsair.opensearch.api.documents.create({
+	id: '1',
+	index: 'movies',
+	body: { title: 'The Matrix', year: 1999 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+| `pipeline` | `string` | No | — |
+| `refresh` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `timeout` | `string` | No | — |
+| `version` | `string \| number` | No | — |
+| `version_type` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `wait_for_active_shards` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## delete
+
+`documents.delete`
+
+Delete a document by index and ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.documents.delete({ id: '1', index: 'movies' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+| `if_primary_term` | `string \| number` | No | — |
+| `if_seq_no` | `string \| number` | No | — |
+| `refresh` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `timeout` | `string` | No | — |
+| `version` | `string \| number` | No | — |
+| `version_type` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `wait_for_active_shards` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deleteByQuery
+
+`documents.deleteByQuery`
+
+Delete every matching document. An interrupted job can still delete some documents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.documents.deleteByQuery({
+	index: 'movies',
+	body: {
+		query: {
+			match_none: {},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+| `_source` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_excludes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_includes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `allow_no_indices` | `boolean` | No | — |
+| `analyze_wildcard` | `boolean` | No | — |
+| `analyzer` | `string` | No | — |
+| `conflicts` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `default_operator` | `string` | No | — |
+| `df` | `string` | No | — |
+| `expand_wildcards` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `from` | `string \| number` | No | — |
+| `ignore_unavailable` | `boolean` | No | — |
+| `lenient` | `boolean` | No | — |
+| `max_docs` | `number` | No | — |
+| `preference` | `string` | No | — |
+| `q` | `string` | No | — |
+| `refresh` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `request_cache` | `boolean` | No | — |
+| `requests_per_second` | `number` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `scroll` | `string` | No | — |
+| `scroll_size` | `number` | No | — |
+| `search_timeout` | `string` | No | — |
+| `search_type` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `size` | `string \| number` | No | — |
+| `slices` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `sort` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `stats` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `terminate_after` | `number` | No | — |
+| `timeout` | `string` | No | — |
+| `version` | `string \| number` | No | — |
+| `wait_for_active_shards` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `wait_for_completion` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deleteByQueryRethrottle
+
+`documents.deleteByQueryRethrottle`
+
+Changes the number of requests per second for a particular Delete By Query operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.documents.deleteByQueryRethrottle({ task_id: 'node:123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | Yes | — |
+| `requests_per_second` | `number` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## exists
+
+`documents.exists`
+
+Returns information about whether a document exists in an index.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.documents.exists({ id: '1', index: 'movies' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+| `_source` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_excludes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_includes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `preference` | `string` | No | — |
+| `realtime` | `boolean` | No | — |
+| `refresh` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `stored_fields` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `version` | `string \| number` | No | — |
+| `version_type` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## get
+
+`documents.get`
+
+Returns a document.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.documents.get({ id: '1', index: 'movies' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+| `_source` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_excludes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_includes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `preference` | `string` | No | — |
+| `realtime` | `boolean` | No | — |
+| `refresh` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `stored_fields` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `version` | `string \| number` | No | — |
+| `version_type` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number` | Yes | — |
+| `found` | `boolean \| null` | No | — |
+| `_source` | `Record<string, JsonValue> \| null` | No | — |
+| `_seq_no` | `string \| number \| null` | No | — |
+| `_primary_term` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getMany
+
+`documents.getMany`
+
+Allows to get multiple documents in one request.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.documents.getMany({
+	index: 'movies',
+	body: {
+		docs: [{ _index: 'movies', _id: '1' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | No | — |
+| `_source` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_excludes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_includes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `preference` | `string` | No | — |
+| `realtime` | `boolean` | No | — |
+| `refresh` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `stored_fields` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids?: (string | number)[],
+  docs?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docs` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+## getSource
+
+`documents.getSource`
+
+Returns the source of a document.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.documents.getSource({ id: '1', index: 'movies' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+| `_source` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_excludes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_includes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `preference` | `string` | No | — |
+| `realtime` | `boolean` | No | — |
+| `refresh` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `version` | `string \| number` | No | — |
+| `version_type` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## index
+
+`documents.index`
+
+Index a document by ID, replacing any previous document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.documents.index({
+	id: '1',
+	index: 'movies',
+	if_seq_no: 2,
+	if_primary_term: 1,
+	body: { title: 'The Matrix', year: 1999 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+| `if_primary_term` | `string \| number` | No | — |
+| `if_seq_no` | `string \| number` | No | — |
+| `op_type` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `pipeline` | `string` | No | — |
+| `refresh` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `require_alias` | `boolean` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `timeout` | `string` | No | — |
+| `version` | `string \| number` | No | — |
+| `version_type` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `wait_for_active_shards` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## multiTermVectors
+
+`documents.multiTermVectors`
+
+Returns multiple term vectors in one request.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.documents.multiTermVectors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | No | — |
+| `field_statistics` | `boolean` | No | — |
+| `fields` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `ids` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `offsets` | `boolean` | No | — |
+| `payloads` | `boolean` | No | — |
+| `positions` | `boolean` | No | — |
+| `preference` | `string` | No | — |
+| `realtime` | `boolean` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `term_statistics` | `boolean` | No | — |
+| `version` | `string \| number` | No | — |
+| `version_type` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  docs?: JsonValue[],
+  ids?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## reindex
+
+`documents.reindex`
+
+Copy documents into a destination index. Matching IDs may be overwritten.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.documents.reindex({
+	body: {
+		source: { index: 'movies' },
+		dest: { index: 'movies-copy' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_docs` | `number` | No | — |
+| `refresh` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `requests_per_second` | `number` | No | — |
+| `require_alias` | `boolean` | No | — |
+| `scroll` | `string` | No | — |
+| `slices` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `timeout` | `string` | No | — |
+| `wait_for_active_shards` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `wait_for_completion` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  source: {
+    index: string | number | (string | number)[]
+  },
+  dest: {
+    index: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## reindexRethrottle
+
+`documents.reindexRethrottle`
+
+Changes the number of requests per second for a particular reindex operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.documents.reindexRethrottle({ task_id: 'node:123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | Yes | — |
+| `requests_per_second` | `number` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## sourceExists
+
+`documents.sourceExists`
+
+Returns information about whether a document source exists in an index.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.documents.sourceExists({ id: '1', index: 'movies' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+| `_source` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_excludes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_includes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `preference` | `string` | No | — |
+| `realtime` | `boolean` | No | — |
+| `refresh` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `version` | `string \| number` | No | — |
+| `version_type` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## termVectors
+
+`documents.termVectors`
+
+Returns information and statistics about terms in the fields of a particular document.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.documents.termVectors({ index: 'movies' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | — |
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+| `field_statistics` | `boolean` | No | — |
+| `fields` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `offsets` | `boolean` | No | — |
+| `payloads` | `boolean` | No | — |
+| `positions` | `boolean` | No | — |
+| `preference` | `string` | No | — |
+| `realtime` | `boolean` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `term_statistics` | `boolean` | No | — |
+| `version` | `string \| number` | No | — |
+| `version_type` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  doc?: Record<string, JsonValue>,
+  filter?: Record<string, JsonValue>,
+  per_field_analyzer?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## update
+
+`documents.update`
+
+Updates a document with a script or partial document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.documents.update({
+	id: '1',
+	index: 'movies',
+	if_seq_no: 2,
+	if_primary_term: 1,
+	body: {
+		doc: { title: 'The Matrix' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+| `_source` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_excludes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_includes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `if_primary_term` | `string \| number` | No | — |
+| `if_seq_no` | `string \| number` | No | — |
+| `lang` | `string` | No | — |
+| `refresh` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `require_alias` | `boolean` | No | — |
+| `retry_on_conflict` | `number` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `timeout` | `string` | No | — |
+| `wait_for_active_shards` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  doc?: Record<string, JsonValue>,
+  script?: Record<string, JsonValue> | string,
+  upsert?: Record<string, JsonValue>,
+  doc_as_upsert?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## updateByQuery
+
+`documents.updateByQuery`
+
+Update every matching document. Partial changes can survive cancellation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.documents.updateByQuery({
+	index: 'movies',
+	body: {
+		query: {
+			match_none: {},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+| `_source` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_excludes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_includes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `allow_no_indices` | `boolean` | No | — |
+| `analyze_wildcard` | `boolean` | No | — |
+| `analyzer` | `string` | No | — |
+| `conflicts` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `default_operator` | `string` | No | — |
+| `df` | `string` | No | — |
+| `expand_wildcards` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `from` | `string \| number` | No | — |
+| `ignore_unavailable` | `boolean` | No | — |
+| `lenient` | `boolean` | No | — |
+| `max_docs` | `number` | No | — |
+| `pipeline` | `string` | No | — |
+| `preference` | `string` | No | — |
+| `q` | `string` | No | — |
+| `refresh` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `request_cache` | `boolean` | No | — |
+| `requests_per_second` | `number` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `scroll` | `string` | No | — |
+| `scroll_size` | `number` | No | — |
+| `search_timeout` | `string` | No | — |
+| `search_type` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `size` | `string \| number` | No | — |
+| `slices` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `sort` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `stats` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `terminate_after` | `number` | No | — |
+| `timeout` | `string` | No | — |
+| `version` | `string \| number` | No | — |
+| `wait_for_active_shards` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `wait_for_completion` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query: Record<string, JsonValue>,
+  script?: Record<string, JsonValue> | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## updateByQueryRethrottle
+
+`documents.updateByQueryRethrottle`
+
+Changes the number of requests per second for a particular Update By Query operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.documents.updateByQueryRethrottle({ task_id: 'node:123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | Yes | — |
+| `requests_per_second` | `number` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+

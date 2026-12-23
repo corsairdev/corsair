@@ -1,0 +1,802 @@
+---
+title: "OpenSearch API: Search"
+sidebarTitle: "Search"
+description: "OpenSearch API reference for Search: 16 `opensearch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenSearch API reference](/plugins/opensearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clearScroll
+
+`search.clearScroll`
+
+Explicitly clears the search context for a scroll.
+
+**Risk:** `write`
+
+```ts
+await corsair.opensearch.api.search.clearScroll({
+	body: {
+		scroll_id: ['cursor'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scroll_id: string | string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## count
+
+`search.count`
+
+Returns number of documents matching a query.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.search.count({ index: 'movies' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | No | — |
+| `allow_no_indices` | `boolean` | No | — |
+| `analyze_wildcard` | `boolean` | No | — |
+| `analyzer` | `string` | No | — |
+| `default_operator` | `string` | No | — |
+| `df` | `string` | No | — |
+| `expand_wildcards` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `ignore_throttled` | `boolean` | No | — |
+| `ignore_unavailable` | `boolean` | No | — |
+| `lenient` | `boolean` | No | — |
+| `min_score` | `number` | No | — |
+| `preference` | `string` | No | — |
+| `q` | `string` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `terminate_after` | `number` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `string \| number` | Yes | — |
+
+
+
+---
+
+## createPit
+
+`search.createPit`
+
+Creates point in time context.
+
+**Risk:** `write`
+
+```ts
+await corsair.opensearch.api.search.createPit({ index: 'movies', keep_alive: '1m' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+| `allow_no_indices` | `boolean` | No | — |
+| `allow_partial_pit_creation` | `boolean` | No | — |
+| `expand_wildcards` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `ignore_throttled` | `boolean` | No | — |
+| `ignore_unavailable` | `boolean` | No | — |
+| `keep_alive` | `string` | Yes | — |
+| `preference` | `string` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deleteAllPits
+
+`search.deleteAllPits`
+
+Deletes all active point in time searches.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.search.deleteAllPits({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deletePit
+
+`search.deletePit`
+
+Deletes one or more point in time searches based on the IDs passed.
+
+**Risk:** `write`
+
+```ts
+await corsair.opensearch.api.search.deletePit({
+	body: {
+		pit_id: ['pit'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  pit_id: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## explain
+
+`search.explain`
+
+Returns information about why a specific document matches (or doesn't match) a query.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.search.explain({ id: '1', index: 'movies' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+| `_source` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_excludes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_includes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `analyze_wildcard` | `boolean` | No | — |
+| `analyzer` | `string` | No | — |
+| `default_operator` | `string` | No | — |
+| `df` | `string` | No | — |
+| `lenient` | `boolean` | No | — |
+| `preference` | `string` | No | — |
+| `q` | `string` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `stored_fields` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## fieldCaps
+
+`search.fieldCaps`
+
+Returns the information about the capabilities of fields among multiple indexes.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.search.fieldCaps({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | No | — |
+| `allow_no_indices` | `boolean` | No | — |
+| `expand_wildcards` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `fields` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `ignore_unavailable` | `boolean` | No | — |
+| `include_unmapped` | `boolean` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  index_filter?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getAllPits
+
+`search.getAllPits`
+
+Lists all active point in time searches.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.search.getAllPits({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## multi
+
+`search.multi`
+
+Allows to execute several search operations in one request.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.search.multi({
+	index: 'movies',
+	body: [{
+		header: { index: 'movies' },
+		body: {
+			query: {
+				match_all: {},
+			},
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | No | — |
+| `allow_partial_results` | `boolean` | No | — |
+| `ccs_minimize_roundtrips` | `boolean` | No | — |
+| `max_concurrent_searches` | `number` | No | — |
+| `max_concurrent_shard_requests` | `number` | No | — |
+| `pre_filter_shard_size` | `number` | No | — |
+| `rest_total_hits_as_int` | `boolean` | No | — |
+| `search_type` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `typed_keys` | `boolean` | No | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  header: Record<string, JsonValue>,
+  body: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responses` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+## multiTemplate
+
+`search.multiTemplate`
+
+Allows to execute several search template operations in one request.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.search.multiTemplate({
+	body: [{
+		header: { index: 'movies' },
+		body: {
+			id: 'by-title',
+			params: { title: 'matrix' },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | No | — |
+| `ccs_minimize_roundtrips` | `boolean` | No | — |
+| `max_concurrent_searches` | `number` | No | — |
+| `rest_total_hits_as_int` | `boolean` | No | — |
+| `search_type` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `typed_keys` | `boolean` | No | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  header: Record<string, JsonValue>,
+  body: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responses` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+## query
+
+`search.query`
+
+Run a search using query DSL, aggregations, sort and search_after pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.search.query({
+	index: 'movies',
+	from: 0,
+	size: 10,
+	body: {
+		query: {
+			match: { title: 'matrix' },
+		},
+		size: 10,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | No | — |
+| `_source` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_excludes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_includes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `allow_no_indices` | `boolean` | No | — |
+| `allow_partial_search_results` | `boolean` | No | — |
+| `analyze_wildcard` | `boolean` | No | — |
+| `analyzer` | `string` | No | — |
+| `batched_reduce_size` | `number` | No | — |
+| `cancel_after_time_interval` | `string` | No | — |
+| `ccs_minimize_roundtrips` | `boolean` | No | — |
+| `default_operator` | `string` | No | — |
+| `df` | `string` | No | — |
+| `docvalue_fields` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `expand_wildcards` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `explain` | `boolean` | No | — |
+| `from` | `string \| number` | No | — |
+| `ignore_throttled` | `boolean` | No | — |
+| `ignore_unavailable` | `boolean` | No | — |
+| `include_named_queries_score` | `boolean` | No | — |
+| `lenient` | `boolean` | No | — |
+| `max_concurrent_shard_requests` | `number` | No | — |
+| `phase_took` | `boolean` | No | — |
+| `pre_filter_shard_size` | `number` | No | — |
+| `preference` | `string` | No | — |
+| `q` | `string` | No | — |
+| `request_cache` | `boolean` | No | — |
+| `rest_total_hits_as_int` | `boolean` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `scroll` | `string` | No | — |
+| `search_pipeline` | `string` | No | — |
+| `search_type` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `seq_no_primary_term` | `boolean` | No | — |
+| `size` | `string \| number` | No | — |
+| `sort` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `stats` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `stored_fields` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `suggest_field` | `string` | No | — |
+| `suggest_mode` | `string` | No | — |
+| `suggest_size` | `number` | No | — |
+| `suggest_text` | `string` | No | — |
+| `terminate_after` | `number` | No | — |
+| `timeout` | `string` | No | — |
+| `track_scores` | `boolean` | No | — |
+| `track_total_hits` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `typed_keys` | `boolean` | No | — |
+| `verbose_pipeline` | `boolean` | No | — |
+| `version` | `string \| number` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query?: Record<string, JsonValue>,
+  aggs?: Record<string, JsonValue>,
+  aggregations?: Record<string, JsonValue>,
+  from?: number,
+  size?: number,
+  sort?: string | Record<string, JsonValue> | JsonValue[],
+  search_after?: JsonValue[],
+  pit?: Record<string, JsonValue>,
+  track_total_hits?: string | number | boolean,
+  _source?: boolean | string | string[] | Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hits` | `object` | Yes | — |
+| `_scroll_id` | `string \| null` | No | — |
+| `aggregations` | `Record<string, JsonValue> \| null` | No | — |
+| `timed_out` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hits full type">
+
+```text
+{
+  hits: Record<string, JsonValue>[],
+  total?: string | number | Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rankEval
+
+`search.rankEval`
+
+Allows to evaluate the quality of ranked search results over a set of typical search queries.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.search.rankEval({
+	body: {
+		requests: [{
+			id: {},
+			ratings: {},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | No | — |
+| `allow_no_indices` | `boolean` | No | — |
+| `expand_wildcards` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `ignore_unavailable` | `boolean` | No | — |
+| `search_type` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  requests: JsonValue[],
+  metric?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## renderSearchTemplate
+
+`search.renderSearchTemplate`
+
+Allows to use the Mustache language to pre-render a search definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.search.renderSearchTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | number,
+  params?: Record<string, JsonValue>,
+  source?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## scroll
+
+`search.scroll`
+
+Allows to retrieve a large numbers of results from a single search request.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.search.scroll({
+	body: { scroll_id: 'cursor', scroll: '1m' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rest_total_hits_as_int` | `boolean` | No | — |
+| `scroll` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scroll_id: string,
+  scroll?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hits` | `object` | Yes | — |
+| `_scroll_id` | `string \| null` | No | — |
+| `aggregations` | `Record<string, JsonValue> \| null` | No | — |
+| `timed_out` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hits full type">
+
+```text
+{
+  hits: Record<string, JsonValue>[],
+  total?: string | number | Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchShards
+
+`search.searchShards`
+
+Returns information about the indexes and shards that a search request would be executed against.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.search.searchShards({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | No | — |
+| `allow_no_indices` | `boolean` | No | — |
+| `expand_wildcards` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `ignore_unavailable` | `boolean` | No | — |
+| `local` | `boolean` | No | — |
+| `preference` | `string` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  slice?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## searchTemplate
+
+`search.searchTemplate`
+
+Allows to use the Mustache language to pre-render a search definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.search.searchTemplate({
+	body: { id: '1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | No | — |
+| `allow_no_indices` | `boolean` | No | — |
+| `ccs_minimize_roundtrips` | `boolean` | No | — |
+| `expand_wildcards` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `explain` | `boolean` | No | — |
+| `ignore_throttled` | `boolean` | No | — |
+| `ignore_unavailable` | `boolean` | No | — |
+| `phase_took` | `boolean` | No | — |
+| `preference` | `string` | No | — |
+| `profile` | `boolean` | No | — |
+| `rest_total_hits_as_int` | `boolean` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `scroll` | `string` | No | — |
+| `search_pipeline` | `string` | No | — |
+| `search_type` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `typed_keys` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  explain?: boolean,
+  id?: string | number,
+  params?: Record<string, JsonValue>,
+  profile?: boolean,
+  source?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+

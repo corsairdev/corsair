@@ -1,0 +1,345 @@
+---
+title: "OpenSearch API: Replication"
+sidebarTitle: "Replication"
+description: "OpenSearch API reference for Replication: 11 `opensearch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenSearch API reference](/plugins/opensearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## autofollowStats
+
+`replication.autofollowStats`
+
+Retrieves information about any auto-follow activity and any replication rules configured on the specified cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.replication.autofollowStats({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## createReplicationRule
+
+`replication.createReplicationRule`
+
+Automatically starts the replication on indexes matching a specified pattern.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.replication.createReplicationRule({
+	body: { name: 'movies-v1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  leader_alias?: string,
+  name?: string,
+  pattern?: string,
+  use_roles?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deleteReplicationRule
+
+`replication.deleteReplicationRule`
+
+Deletes the specified replication rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.replication.deleteReplicationRule({
+	body: { name: 'movies-v1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  leader_alias?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## followerStats
+
+`replication.followerStats`
+
+Retrieves information about any follower (syncing) indexes on a specified cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.replication.followerStats({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## leaderStats
+
+`replication.leaderStats`
+
+Retrieves information about any replicated leader indexes on a specified cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.replication.leaderStats({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## pause
+
+`replication.pause`
+
+Pauses the replication of the leader index.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.replication.pause({
+	index: 'movies',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## resume
+
+`replication.resume`
+
+Resumes replication of the leader index.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.replication.resume({
+	index: 'movies',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## start
+
+`replication.start`
+
+Initiates the replication of an index from the leader cluster to the follower cluster.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.replication.start({
+	index: 'movies',
+	body: { leader_alias: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  leader_alias?: string,
+  leader_index?: string,
+  use_roles?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## status
+
+`replication.status`
+
+Retrieves the the status of an index replication.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.replication.status({ index: 'movies' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## stop
+
+`replication.stop`
+
+Terminates the replication and converts the follower index to a standard index.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.replication.stop({
+	index: 'movies',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## updateSettings
+
+`replication.updateSettings`
+
+Updates any settings on the follower index.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.replication.updateSettings({
+	index: 'movies',
+	body: { settings: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  settings?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+

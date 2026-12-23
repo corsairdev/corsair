@@ -1104,6 +1104,7 @@ export const BaseProviders = [
 	'openmeteo',
 	'openrouter',
 	'opensea',
+	'opensearch',
 	'openseo',
 	'openverse',
 	'openweathermap',
@@ -2832,6 +2833,7 @@ export const ProviderDisplayNames = {
 	openmeteo: 'Open-Meteo',
 	openrouter: 'OpenRouter',
 	opensea: 'OpenSea',
+	opensearch: 'OpenSearch',
 	openseo: 'OpenSEO',
 	openverse: 'Openverse',
 	openweathermap: 'OpenWeatherMap',
@@ -4567,6 +4569,7 @@ export type AllProviders =
 	| 'openmeteo'
 	| 'openrouter'
 	| 'opensea'
+	| 'opensearch'
 	| 'openseo'
 	| 'openverse'
 	| 'openweathermap'

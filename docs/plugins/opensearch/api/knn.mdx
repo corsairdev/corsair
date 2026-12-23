@@ -1,0 +1,232 @@
+---
+title: "OpenSearch API: Knn"
+sidebarTitle: "Knn"
+description: "OpenSearch API reference for Knn: 6 `opensearch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenSearch API reference](/plugins/opensearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteModel
+
+`knn.deleteModel`
+
+Used to delete a particular model in the cluster.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.knn.deleteModel({ model_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## getModel
+
+`knn.getModel`
+
+Used to retrieve information about models present in the cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.knn.getModel({ model_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## searchModels
+
+`knn.searchModels`
+
+Use an OpenSearch query to search for models in the index.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.knn.searchModels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_source` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_excludes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `_source_includes` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `allow_no_indices` | `boolean` | No | — |
+| `allow_partial_search_results` | `boolean` | No | — |
+| `analyze_wildcard` | `boolean` | No | — |
+| `analyzer` | `string` | No | — |
+| `batched_reduce_size` | `number` | No | — |
+| `ccs_minimize_roundtrips` | `boolean` | No | — |
+| `default_operator` | `string` | No | — |
+| `df` | `string` | No | — |
+| `docvalue_fields` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `expand_wildcards` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `explain` | `boolean` | No | — |
+| `from` | `string \| number` | No | — |
+| `ignore_throttled` | `boolean` | No | — |
+| `ignore_unavailable` | `boolean` | No | — |
+| `lenient` | `boolean` | No | — |
+| `max_concurrent_shard_requests` | `number` | No | — |
+| `pre_filter_shard_size` | `number` | No | — |
+| `preference` | `string` | No | — |
+| `q` | `string` | No | — |
+| `request_cache` | `boolean` | No | — |
+| `rest_total_hits_as_int` | `boolean` | No | — |
+| `routing` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `scroll` | `string` | No | — |
+| `search_type` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `seq_no_primary_term` | `boolean` | No | — |
+| `size` | `string \| number` | No | — |
+| `sort` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `stats` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `stored_fields` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `suggest_field` | `string` | No | — |
+| `suggest_mode` | `string` | No | — |
+| `suggest_size` | `number` | No | — |
+| `suggest_text` | `string` | No | — |
+| `terminate_after` | `number` | No | — |
+| `timeout` | `string` | No | — |
+| `track_scores` | `boolean` | No | — |
+| `track_total_hits` | `boolean` | No | — |
+| `typed_keys` | `boolean` | No | — |
+| `version` | `string \| number` | No | — |
+| `body` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## stats
+
+`knn.stats`
+
+Provides information about the current status of the k-NN plugin.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.knn.stats({ node_id: 'node' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node_id` | `string \| number \| (string \| number)[]` | No | — |
+| `stat` | `string \| number \| (string \| number)[]` | No | — |
+| `timeout` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## trainModel
+
+`knn.trainModel`
+
+Create and train a model that can be used for initializing k-NN native library indexes during indexing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.knn.trainModel({
+	body: { dimension: 1, training_field: 'sample', training_index: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string \| number` | No | — |
+| `preference` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  training_index: string,
+  training_field: string,
+  dimension: number,
+  max_training_vector_count?: number,
+  search_size?: number,
+  description?: string,
+  mode?: string,
+  compression_level?: string,
+  method?: Record<string, JsonValue>,
+  data_type?: string,
+  space_type?: string,
+  engine?: string,
+  spaceType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## warmup
+
+`knn.warmup`
+
+Preloads native library files into memory, reducing initial search latency for specified indexes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.knn.warmup({ index: 'movies' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+

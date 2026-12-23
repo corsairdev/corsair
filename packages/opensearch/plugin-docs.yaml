@@ -1,0 +1,825 @@
+displayName: OpenSearch
+domain: opensearch.org
+category: databases
+description: "Search OpenSearch indexes and manage documents, bulk operations, snapshots, pipelines and cluster settings."
+readmeAuthLine: "Connect to the HTTPS REST endpoint of a secured cluster with an API key, Basic credentials or a JWT."
+recommendedAuth: api_key
+connect:
+  fields:
+    server_url: {required: true, label: Cluster REST address, example: https://search.example.org:9200}
+    api_key: {required: true, label: API key, placeholder: "os_… or password or JWT"}
+    username: {label: Basic username, placeholder: analyst}
+    scheme: {label: Authorization scheme, placeholder: "ApiKey, Basic or Bearer"}
+  check: {op: cluster.info, args: {}}
+overviewNote: |
+  Use the REST endpoint of a secured OpenSearch cluster, including its port and proxy prefix. Browser links under /app, /_dashboards or /_plugins/_dashboards are trimmed. If Dashboards has a separate host or port, use the cluster address. Bare names use HTTPS. Only loopback accepts HTTP. Credentials are never forwarded to redirects.
+
+  OpenSearch 1.0 and newer support the core document API. The connection check uses GET / and requires cluster:monitor/main. Use a cluster with authentication required. API keys cannot call Security endpoints. Use Basic or JWT with the appropriate role for those. Supply a Basic username with a password, choose Bearer for JWT, or use a scoped [API key](https://docs.opensearch.org/latest/security/access-control/api-keys/) on 3.7 or newer. Grant read access only to needed indexes. Authorize writes, snapshot administration and cluster management separately. Additional APIs require their matching cluster version and plugins. AWS domains requiring SigV4 need a separate signing client.
+
+  Provide body as a JSON object. For bulk use one action, meta and optional document per item. For multi-search pair each header with a body. Pass index as a string or supported list. Use from and size for short pages, then sort and search_after, or return the scroll ID with search.scroll. Use _seq_no and _primary_term from a document as if_seq_no and if_primary_term on the next change.
+
+  Check errors and each item in a bulk response. Do not repeat a whole batch after partial completion. Verify task, index and document state before retrying an interrupted write. Requests and responses are limited to 128 MiB. Preserve a newly created API key securely because it is returned only once.
+
+  [REST reference](https://docs.opensearch.org/latest/api-reference/) · [Bulk operations](https://docs.opensearch.org/latest/api-reference/document-apis/bulk/)
+examples:
+  read:
+    path: search.query
+    title: Find movies by title
+    args: {index: movies, body: {query: {match: {title: matrix}}, size: 10}}
+apiExamples:
+  asynchronousSearch.delete:
+    args: {"id":"1"}
+  asynchronousSearch.get:
+    args: {"id":"1"}
+  asynchronousSearch.search:
+    args: {}
+  asynchronousSearch.stats:
+    args: {}
+  blockCache.prune:
+    args: {}
+  documents.bulk:
+    args: {"index":"movies","body":[{"action":"index","meta":{"_id":"1","_index":"movies"},"document":{"title":"The Matrix"}}]}
+  cat.aliases:
+    args: {}
+  cat.allPitSegments:
+    args: {}
+  cat.allocation:
+    args: {}
+  cat.clusterManager:
+    args: {}
+  cat.count:
+    args: {}
+  cat.fielddata:
+    args: {}
+  cat.health:
+    args: {}
+  cat.indices:
+    args: {"index":"movies"}
+  cat.nodeattrs:
+    args: {}
+  cat.nodes:
+    args: {}
+  cat.pendingTasks:
+    args: {}
+  cat.plugins:
+    args: {}
+  cat.recovery:
+    args: {}
+  cat.repositories:
+    args: {}
+  cat.segmentReplication:
+    args: {}
+  cat.segments:
+    args: {}
+  cat.shards:
+    args: {}
+  cat.snapshots:
+    args: {}
+  cat.tasks:
+    args: {}
+  cat.templates:
+    args: {}
+  cat.threadPool:
+    args: {}
+  search.clearScroll:
+    args: {"body":{"scroll_id":["cursor"]}}
+  cluster.allocationExplain:
+    args: {}
+  cluster.deleteComponentTemplate:
+    args: {"name":"movies-v1"}
+  cluster.deleteDecommissionAwareness:
+    args: {}
+  cluster.deleteVotingConfigExclusions:
+    args: {}
+  cluster.deleteWeightedRouting:
+    args: {"attribute":"sample"}
+  cluster.describeSettings:
+    args: {"settings":"sample"}
+  cluster.existsComponentTemplate:
+    args: {"name":"movies-v1"}
+  cluster.getComponentTemplate:
+    args: {}
+  cluster.getDecommissionAwareness:
+    args: {"awareness_attribute_name":"sample"}
+  cluster.getDeployment:
+    args: {}
+  cluster.getSettings:
+    args: {}
+  cluster.getWeightedRouting:
+    args: {"attribute":"sample"}
+  cluster.health:
+    args: {"index":"movies"}
+  cluster.pendingTasks:
+    args: {}
+  cluster.postVotingConfigExclusions:
+    args: {}
+  cluster.putComponentTemplate:
+    args: {"name":"movies-v1","body":{"template":{}}}
+  cluster.putDecommissionAwareness:
+    args: {"awareness_attribute_name":"sample","awareness_attribute_value":"sample"}
+  cluster.putSettings:
+    args: {"body":{"persistent":{"cluster.routing.allocation.enable":"all"}}}
+  cluster.putWeightedRouting:
+    args: {"attribute":"sample","body":{}}
+  cluster.remoteInfo:
+    args: {}
+  cluster.reroute:
+    args: {}
+  cluster.state:
+    args: {}
+  cluster.stats:
+    args: {}
+  cluster.transitionDeployment:
+    args: {"action":"read","deployment_id":"sample"}
+  search.count:
+    args: {"index":"movies"}
+  documents.create:
+    args: {"id":"1","index":"movies","body":{"title":"The Matrix","year":1999}}
+  search.createPit:
+    args: {"index":"movies","keep_alive":"1m"}
+  danglingIndices.deleteDanglingIndex:
+    args: {"index_uuid":"sample","accept_data_loss":false}
+  danglingIndices.importDanglingIndex:
+    args: {"index_uuid":"sample","accept_data_loss":false}
+  danglingIndices.listDanglingIndices:
+    args: {}
+  documents.delete:
+    args: {"id":"1","index":"movies"}
+  search.deleteAllPits:
+    args: {}
+  documents.deleteByQuery:
+    args: {"index":"movies","body":{"query":{"match_none":{}}}}
+  documents.deleteByQueryRethrottle:
+    args: {"task_id":"node:123"}
+  search.deletePit:
+    args: {"body":{"pit_id":["pit"]}}
+  scripts.delete:
+    args: {"id":"1"}
+  documents.exists:
+    args: {"id":"1","index":"movies"}
+  documents.sourceExists:
+    args: {"id":"1","index":"movies"}
+  search.explain:
+    args: {"id":"1","index":"movies"}
+  search.fieldCaps:
+    args: {}
+  fileCache.prune:
+    args: {}
+  geospatial.deleteIp2geoDatasource:
+    args: {"name":"movies-v1"}
+  geospatial.getIp2geoDatasource:
+    args: {}
+  geospatial.getUploadStats:
+    args: {}
+  documents.get:
+    args: {"id":"1","index":"movies"}
+  search.getAllPits:
+    args: {}
+  scripts.get:
+    args: {"id":"1"}
+  scripts.context:
+    args: {}
+  scripts.languages:
+    args: {}
+  documents.getSource:
+    args: {"id":"1","index":"movies"}
+  documents.index:
+    args: {"id":"1","index":"movies","if_seq_no":2,"if_primary_term":1,"body":{"title":"The Matrix","year":1999}}
+  indices.addBlock:
+    args: {"block":"write","index":"movies"}
+  indices.analyze:
+    args: {"body":{"text":"The Matrix","analyzer":"standard"}}
+  indices.clearCache:
+    args: {}
+  indices.clone:
+    args: {"index":"movies","target":"movies-copy"}
+  indices.close:
+    args: {"index":"movies"}
+  indices.create:
+    args: {"index":"movies","body":{"settings":{"number_of_shards":1}}}
+  indices.createDataStream:
+    args: {"name":"movies-v1"}
+  indices.dataStreamsStats:
+    args: {}
+  indices.delete:
+    args: {"index":"movies"}
+  indices.deleteAlias:
+    args: {"index":"movies","name":"movies-v1"}
+  indices.deleteDataStream:
+    args: {"name":"movies-v1"}
+  indices.deleteIndexTemplate:
+    args: {"name":"movies-v1"}
+  indices.exists:
+    args: {"index":"movies"}
+  indices.existsAlias:
+    args: {"name":"movies-v1"}
+  indices.existsIndexTemplate:
+    args: {"name":"movies-v1"}
+  indices.flush:
+    args: {}
+  indices.forcemerge:
+    args: {}
+  indices.get:
+    args: {"index":"movies"}
+  indices.getAlias:
+    args: {}
+  indices.getDataStream:
+    args: {}
+  indices.getFieldMapping:
+    args: {"fields":"title"}
+  indices.getIndexTemplate:
+    args: {}
+  indices.getMapping:
+    args: {"index":"movies"}
+  indices.getSettings:
+    args: {"index":"movies"}
+  indices.getTierStatus:
+    args: {"index":"movies"}
+  indices.listTierStatus:
+    args: {}
+  indices.modifyDataStream:
+    args: {"body":{"actions":[{}]}}
+  indices.open:
+    args: {"index":"movies"}
+  indices.putAlias:
+    args: {"index":"movies","name":"movies-v1"}
+  indices.putIndexTemplate:
+    args: {"name":"movies-v1","body":{"index_patterns":"sample"}}
+  indices.putMapping:
+    args: {"index":"movies","body":{"properties":{"title":{"type":"text"}}}}
+  indices.putSettings:
+    args: {"index":"movies","body":{"index":{"number_of_replicas":1}}}
+  indices.recovery:
+    args: {}
+  indices.refresh:
+    args: {}
+  indices.resolveIndex:
+    args: {"name":"movies-v1"}
+  indices.rollover:
+    args: {"alias":"current"}
+  indices.scale:
+    args: {"index":"movies","body":{"search_only":false}}
+  indices.segments:
+    args: {}
+  indices.shardStores:
+    args: {}
+  indices.shrink:
+    args: {"index":"movies","target":"movies-copy"}
+  indices.simulateIndexTemplate:
+    args: {"name":"movies-v1"}
+  indices.simulateTemplate:
+    args: {"body":{"index_patterns":"sample"}}
+  indices.split:
+    args: {"index":"movies","target":"movies-copy"}
+  indices.stats:
+    args: {}
+  indices.tierCancel:
+    args: {"index":"movies"}
+  indices.tierHot:
+    args: {"index":"movies"}
+  indices.tierWarm:
+    args: {"index":"movies"}
+  indices.updateAliases:
+    args: {"body":{"actions":[{}]}}
+  indices.validateQuery:
+    args: {}
+  cluster.info:
+    args: {}
+  ingest.deletePipeline:
+    args: {"id":"1"}
+  ingest.getPipeline:
+    args: {}
+  ingest.processorGrok:
+    args: {}
+  ingest.putPipeline:
+    args: {"id":"1","body":{"description":"sample"}}
+  ingest.simulate:
+    args: {"body":{"docs":[{"_source":"sample"}]}}
+  ingestion.getState:
+    args: {"index":"movies"}
+  ingestion.pause:
+    args: {"index":"movies"}
+  ingestion.resume:
+    args: {"index":"movies"}
+  insights.topQueries:
+    args: {"type":"cpu"}
+  ism.addPolicy:
+    args: {"body":{"policy_id":"sample"}}
+  ism.changePolicy:
+    args: {"body":{"policy_id":"sample"}}
+  ism.deletePolicy:
+    args: {"policy_id":"sample"}
+  ism.existsPolicy:
+    args: {"policy_id":"sample"}
+  ism.explainPolicy:
+    args: {}
+  ism.getPolicies:
+    args: {}
+  ism.getPolicy:
+    args: {"policy_id":"sample"}
+  ism.putPolicies:
+    args: {"policyID":"logs","body":{"policy":{"default_state":"sample","description":"sample","states":[{"name":{}}]}}}
+  ism.putPolicy:
+    args: {"policy_id":"sample","body":{"policy":{"default_state":"sample","description":"sample","states":[{"name":{}}]}}}
+  ism.refreshSearchAnalyzers:
+    args: {"index":"movies"}
+  ism.removePolicy:
+    args: {}
+  ism.retryIndex:
+    args: {}
+  knn.deleteModel:
+    args: {"model_id":"sample"}
+  knn.getModel:
+    args: {"model_id":"sample"}
+  knn.searchModels:
+    args: {}
+  knn.stats:
+    args: {"node_id":"node"}
+  knn.trainModel:
+    args: {"body":{"dimension":1,"training_field":"sample","training_index":"sample"}}
+  knn.warmup:
+    args: {"index":"movies"}
+  list.indices:
+    args: {}
+  list.shards:
+    args: {}
+  list.wlmStats:
+    args: {}
+  ltr.addFeaturesToSet:
+    args: {"name":"movies-v1","body":{}}
+  ltr.addFeaturesToSetByQuery:
+    args: {"name":"movies-v1","query":"title:matrix"}
+  ltr.cacheStats:
+    args: {}
+  ltr.clearCache:
+    args: {}
+  ltr.createDefaultStore:
+    args: {}
+  ltr.createFeature:
+    args: {"id":"1","body":{}}
+  ltr.createFeatureset:
+    args: {"id":"1","body":{}}
+  ltr.createModel:
+    args: {"id":"1","body":{}}
+  ltr.createModelFromSet:
+    args: {"name":"movies-v1","body":{}}
+  ltr.createStore:
+    args: {"store":"sample"}
+  ltr.deleteDefaultStore:
+    args: {}
+  ltr.deleteFeature:
+    args: {"id":"1"}
+  ltr.deleteFeatureset:
+    args: {"id":"1"}
+  ltr.deleteModel:
+    args: {"id":"1"}
+  ltr.deleteStore:
+    args: {"store":"sample"}
+  ltr.getFeature:
+    args: {"id":"1"}
+  ltr.getFeatureset:
+    args: {"id":"1"}
+  ltr.getModel:
+    args: {"id":"1"}
+  ltr.getStore:
+    args: {"store":"sample"}
+  ltr.listStores:
+    args: {}
+  ltr.searchFeatures:
+    args: {}
+  ltr.searchFeaturesets:
+    args: {}
+  ltr.searchModels:
+    args: {}
+  ltr.stats:
+    args: {"node_id":"node"}
+  ltr.updateFeature:
+    args: {"id":"1","body":{}}
+  ltr.updateFeatureset:
+    args: {"id":"1","body":{}}
+  documents.getMany:
+    args: {"index":"movies","body":{"docs":[{"_index":"movies","_id":"1"}]}}
+  ml.deleteModel:
+    args: {"model_id":"sample"}
+  ml.deleteModelGroup:
+    args: {"model_group_id":"sample"}
+  ml.deleteTask:
+    args: {"task_id":"node:123"}
+  ml.getModel:
+    args: {"model_id":"sample"}
+  ml.getModelGroup:
+    args: {"model_group_id":"sample"}
+  ml.getStats:
+    args: {"node_id":"node"}
+  ml.getTask:
+    args: {"task_id":"node:123"}
+  ml.registerModelGroup:
+    args: {"body":{"name":"movies-v1"}}
+  ml.searchModelGroup:
+    args: {}
+  ml.searchModels:
+    args: {}
+  ml.searchTasks:
+    args: {}
+  ml.updateModelGroup:
+    args: {"model_group_id":"sample"}
+  search.multi:
+    args: {"index":"movies","body":[{"header":{"index":"movies"},"body":{"query":{"match_all":{}}}}]}
+  search.multiTemplate:
+    args: {"body":[{"header":{"index":"movies"},"body":{"id":"by-title","params":{"title":"matrix"}}}]}
+  documents.multiTermVectors:
+    args: {}
+  neural.stats:
+    args: {"node_id":"node"}
+  nodes.info:
+    args: {}
+  nodes.stats:
+    args: {"node_id":"node"}
+  nodes.usage:
+    args: {"node_id":"node"}
+  notifications.deleteConfig:
+    args: {"config_id":"sample"}
+  notifications.deleteConfigs:
+    args: {"config_id":"sample"}
+  notifications.listChannels:
+    args: {}
+  notifications.listFeatures:
+    args: {}
+  observability.createObject:
+    args: {"body":{"objectId":"sample"}}
+  observability.deleteObject:
+    args: {"object_id":"sample"}
+  observability.deleteObjects:
+    args: {}
+  observability.getLocalstats:
+    args: {}
+  observability.getObject:
+    args: {"object_id":"sample"}
+  observability.listObjects:
+    args: {}
+  observability.updateObject:
+    args: {"object_id":"sample","body":{"objectId":"sample"}}
+  cluster.ping:
+    args: {}
+  ppl.explain:
+    args: {"body":{"query":"title:matrix"}}
+  ppl.getStats:
+    args: {}
+  ppl.query:
+    args: {"body":{"query":"source=movies | fields title"}}
+  scripts.put:
+    args: {"id":"1","body":{"script":{"lang":"expression","source":"sample"}}}
+  query.datasourceDelete:
+    args: {"datasource_name":"sample"}
+  query.datasourceRetrieve:
+    args: {"datasource_name":"sample"}
+  query.datasourcesCreate:
+    args: {"body":{"connector":"sample","name":"movies-v1","properties":{},"resultIndex":"sample","status":"sample"}}
+  query.datasourcesList:
+    args: {}
+  query.datasourcesUpdate:
+    args: {"body":{"connector":"sample","name":"movies-v1","properties":{},"resultIndex":"sample","status":"sample"}}
+  search.rankEval:
+    args: {"body":{"requests":[{"id":{},"ratings":{}}]}}
+  documents.reindex:
+    args: {"body":{"source":{"index":"movies"},"dest":{"index":"movies-copy"}}}
+  documents.reindexRethrottle:
+    args: {"task_id":"node:123"}
+  remoteStore.metadata:
+    args: {"index":"movies"}
+  remoteStore.restore:
+    args: {"body":{"indices":["sample"]}}
+  remoteStore.stats:
+    args: {"index":"movies"}
+  search.renderSearchTemplate:
+    args: {}
+  replication.autofollowStats:
+    args: {}
+  replication.createReplicationRule:
+    args: {"body":{"name":"movies-v1"}}
+  replication.deleteReplicationRule:
+    args: {"body":{"name":"movies-v1"}}
+  replication.followerStats:
+    args: {}
+  replication.leaderStats:
+    args: {}
+  replication.pause:
+    args: {"index":"movies","body":{}}
+  replication.resume:
+    args: {"index":"movies","body":{}}
+  replication.start:
+    args: {"index":"movies","body":{"leader_alias":"sample"}}
+  replication.status:
+    args: {"index":"movies"}
+  replication.stop:
+    args: {"index":"movies","body":{}}
+  replication.updateSettings:
+    args: {"index":"movies","body":{"settings":"sample"}}
+  rollups.delete:
+    args: {"id":"1"}
+  rollups.explain:
+    args: {"id":"1"}
+  rollups.get:
+    args: {"id":"1"}
+  rollups.put:
+    args: {"id":"1","body":{"_id":"sample"}}
+  rollups.start:
+    args: {"id":"1"}
+  rollups.stop:
+    args: {"id":"1"}
+  rules.create:
+    args: {"feature_type":"sample","body":{"description":"sample","workload_group":"sample"}}
+  rules.delete:
+    args: {"feature_type":"sample","id":"1"}
+  rules.get:
+    args: {"feature_type":"sample","id":"1"}
+  rules.list:
+    args: {"feature_type":"sample"}
+  rules.update:
+    args: {"feature_type":"sample","id":"1","body":{"description":"sample"}}
+  scripts.painlessContext:
+    args: {}
+  search.scroll:
+    args: {"body":{"scroll_id":"cursor","scroll":"1m"}}
+  search.query:
+    args: {"index":"movies","from":0,"size":10,"body":{"query":{"match":{"title":"matrix"}},"size":10}}
+  searchPipeline.delete:
+    args: {"id":"1"}
+  searchPipeline.get:
+    args: {}
+  searchPipeline.put:
+    args: {"id":"1","body":{"description":"sample"}}
+  searchRelevance.deleteExperiments:
+    args: {"experiment_id":"sample"}
+  searchRelevance.deleteJudgments:
+    args: {"judgment_id":"sample"}
+  searchRelevance.deleteQuerySets:
+    args: {"query_set_id":"sample"}
+  searchRelevance.deleteScheduledExperiments:
+    args: {"experiment_id":"sample"}
+  searchRelevance.deleteSearchConfigurations:
+    args: {"search_configuration_id":"sample"}
+  searchRelevance.experimentsSearch:
+    args: {}
+  searchRelevance.getExperiments:
+    args: {}
+  searchRelevance.getJudgments:
+    args: {}
+  searchRelevance.getNodeStats:
+    args: {"node_id":"node"}
+  searchRelevance.getQuerySets:
+    args: {}
+  searchRelevance.getScheduledExperiments:
+    args: {}
+  searchRelevance.getSearchConfigurations:
+    args: {}
+  searchRelevance.getStats:
+    args: {}
+  searchRelevance.judgmentsSearch:
+    args: {}
+  searchRelevance.patchExperiment:
+    args: {"experiment_id":"sample"}
+  searchRelevance.postQuerySets:
+    args: {"body":{"name":"movies-v1"}}
+  searchRelevance.postScheduledExperiments:
+    args: {"body":{"cronExpression":"sample","experimentId":"sample"}}
+  searchRelevance.putExperiments:
+    args: {}
+  searchRelevance.putJudgments:
+    args: {}
+  searchRelevance.putQuerySets:
+    args: {"body":{"name":"movies-v1"}}
+  searchRelevance.putSearchConfigurations:
+    args: {"body":{"name":"movies-v1"}}
+  searchRelevance.querySetsSearch:
+    args: {}
+  searchRelevance.retryJudgments:
+    args: {"judgment_id":"sample"}
+  searchRelevance.searchConfigurationsSearch:
+    args: {}
+  searchRelevance.updateJudgmentRatings:
+    args: {"judgment_id":"sample","body":{"judgmentRatings":[{"query":{},"ratings":{}}]}}
+  searchRelevance.validateExperiments:
+    args: {"experiment_id":"sample"}
+  search.searchShards:
+    args: {}
+  search.searchTemplate:
+    args: {"body":{"id":"1"}}
+  security.authinfo:
+    args: {}
+  security.cache:
+    args: {}
+  security.configUpgradeCheck:
+    args: {}
+  security.createActionGroup:
+    args: {"action_group":"sample","body":{}}
+  security.createActionGroups:
+    args: {"body":{}}
+  security.createAllowlist:
+    args: {"body":{"enabled":false}}
+  security.createApiKey:
+    args: {"body":{"name":"reporting","duration_seconds":3600}}
+  security.createRole:
+    args: {"role":"reader","body":{"description":"sample"}}
+  security.createRoleMapping:
+    args: {"role":"reader","body":{"description":"sample"}}
+  security.createRoleMappings:
+    args: {"body":{}}
+  security.createTenant:
+    args: {"tenant":"sample","body":{"description":"sample"}}
+  security.createUpdateTenancyConfig:
+    args: {"body":{"default_tenant":"sample"}}
+  security.createUser:
+    args: {"username":"analyst","body":{"password":"<new password>","backend_roles":["reader"]}}
+  security.deleteActionGroup:
+    args: {"action_group":"sample"}
+  security.deleteApiKey:
+    args: {"id":"1"}
+  security.deleteDistinguishedName:
+    args: {"cluster_name":"sample"}
+  security.deleteRole:
+    args: {"role":"reader"}
+  security.deleteRoleMapping:
+    args: {"role":"reader"}
+  security.deleteTenant:
+    args: {"tenant":"sample"}
+  security.deleteUser:
+    args: {"username":"analyst"}
+  security.flushCache:
+    args: {}
+  security.getAccountDetails:
+    args: {}
+  security.getActionGroup:
+    args: {"action_group":"sample"}
+  security.getActionGroups:
+    args: {}
+  security.getAllowlist:
+    args: {}
+  security.getApiKeys:
+    args: {}
+  security.getDashboardsInfo:
+    args: {}
+  security.getDistinguishedName:
+    args: {"cluster_name":"sample"}
+  security.getDistinguishedNames:
+    args: {}
+  security.getPermissionsInfo:
+    args: {}
+  security.getRole:
+    args: {"role":"reader"}
+  security.getRoleMapping:
+    args: {"role":"reader"}
+  security.getRoleMappings:
+    args: {}
+  security.getRoles:
+    args: {}
+  security.getTenancyConfig:
+    args: {}
+  security.getTenant:
+    args: {"tenant":"sample"}
+  security.getTenants:
+    args: {}
+  security.getUser:
+    args: {"username":"analyst"}
+  security.getUsers:
+    args: {}
+  security.health:
+    args: {}
+  security.patchActionGroup:
+    args: {"action_group":"sample","body":[{"op":"replace","path":"/description","value":"Updated"}]}
+  security.patchActionGroups:
+    args: {"body":[{"op":"replace","path":"/description","value":"Updated"}]}
+  security.patchAllowlist:
+    args: {"body":[{"op":"replace","path":"/description","value":"Updated"}]}
+  security.patchDistinguishedName:
+    args: {"cluster_name":"sample"}
+  security.patchDistinguishedNames:
+    args: {"body":[{"op":"replace","path":"/description","value":"Updated"}]}
+  security.patchRole:
+    args: {"role":"reader","body":[{"op":"replace","path":"/description","value":"Updated"}]}
+  security.patchRoleMapping:
+    args: {"role":"reader","body":[{"op":"replace","path":"/description","value":"Updated"}]}
+  security.patchRoleMappings:
+    args: {"body":[{"op":"replace","path":"/description","value":"Updated"}]}
+  security.patchRoles:
+    args: {"body":[{"op":"replace","path":"/description","value":"Updated"}]}
+  security.patchTenant:
+    args: {"tenant":"sample","body":[{"op":"replace","path":"/description","value":"Updated"}]}
+  security.patchTenants:
+    args: {"body":[{"op":"replace","path":"/description","value":"Updated"}]}
+  security.patchUser:
+    args: {"username":"analyst","body":[{"op":"replace","path":"/description","value":"Updated"}]}
+  security.patchUsers:
+    args: {"body":[{"op":"replace","path":"/description","value":"Updated"}]}
+  security.postDashboardsInfo:
+    args: {}
+  security.tenantInfo:
+    args: {}
+  security.updateDistinguishedName:
+    args: {"cluster_name":"sample"}
+  security.validate:
+    args: {}
+  security.whoAmI:
+    args: {}
+  security.whoAmIProtected:
+    args: {}
+  securityAnalytics.getAlerts:
+    args: {}
+  securityAnalytics.getFindings:
+    args: {}
+  securityAnalytics.searchFindingCorrelations:
+    args: {"detector_type":"sample","finding":"sample"}
+  sm.createPolicy:
+    args: {"policy_name":"sample","body":{"creation":{"schedule":{}},"snapshot_config":{"repository":"archive"}}}
+  sm.deletePolicy:
+    args: {"policy_name":"sample"}
+  sm.explainPolicy:
+    args: {"policy_name":"sample"}
+  sm.getPolicies:
+    args: {}
+  sm.getPolicy:
+    args: {"policy_name":"sample"}
+  sm.startPolicy:
+    args: {"policy_name":"sample"}
+  sm.stopPolicy:
+    args: {"policy_name":"sample"}
+  sm.updatePolicy:
+    args: {"policy_name":"sample","if_primary_term":1,"if_seq_no":1,"body":{"creation":{"schedule":{}},"snapshot_config":{"repository":"archive"}}}
+  snapshot.cleanupRepository:
+    args: {"repository":"archive"}
+  snapshot.clone:
+    args: {"repository":"archive","snapshot":"nightly","target_snapshot":"sample","body":{"indices":"sample"}}
+  snapshot.create:
+    args: {"repository":"archive","snapshot":"nightly"}
+  snapshot.createRepository:
+    args: {"repository":"archive","body":{"settings":{},"type":"latency"}}
+  snapshot.delete:
+    args: {"repository":"archive","snapshot":"nightly"}
+  snapshot.deleteRepository:
+    args: {"repository":"archive"}
+  snapshot.get:
+    args: {"repository":"archive","snapshot":"nightly"}
+  snapshot.getRepository:
+    args: {}
+  snapshot.restore:
+    args: {"repository":"archive","snapshot":"nightly"}
+  snapshot.status:
+    args: {}
+  snapshot.verifyRepository:
+    args: {"repository":"archive"}
+  sql.close:
+    args: {"body":{"cursor":"cursor"}}
+  sql.explain:
+    args: {}
+  sql.getStats:
+    args: {}
+  sql.query:
+    args: {"body":{"query":"SELECT title FROM movies LIMIT 5"}}
+  sql.settings:
+    args: {}
+  tasks.cancel:
+    args: {}
+  tasks.delete:
+    args: {"task_id":"node:123"}
+  tasks.get:
+    args: {"task_id":"node:123"}
+  tasks.list:
+    args: {}
+  documents.termVectors:
+    args: {"index":"movies"}
+  transforms.delete:
+    args: {"id":"1"}
+  transforms.explain:
+    args: {"id":"1"}
+  transforms.get:
+    args: {"id":"1"}
+  transforms.preview:
+    args: {"body":{"transform":{}}}
+  transforms.put:
+    args: {"id":"1","body":{"transform":{}}}
+  transforms.search:
+    args: {}
+  transforms.start:
+    args: {"id":"1"}
+  transforms.stop:
+    args: {"id":"1"}
+  ubi.initialize:
+    args: {}
+  documents.update:
+    args: {"id":"1","index":"movies","if_seq_no":2,"if_primary_term":1,"body":{"doc":{"title":"The Matrix"}}}
+  documents.updateByQuery:
+    args: {"index":"movies","body":{"query":{"match_none":{}}}}
+  documents.updateByQueryRethrottle:
+    args: {"task_id":"node:123"}
+  wlm.createWorkloadGroup:
+    args: {"body":{"name":"movies-v1","resiliency_mode":"enforced","resource_limits":"sample"}}
+  wlm.deleteWorkloadGroup:
+    args: {"name":"movies-v1"}
+  wlm.getWorkloadGroup:
+    args: {}
+  wlm.stats:
+    args: {"node_id":"node"}
+  wlm.updateWorkloadGroup:
+    args: {"name":"movies-v1","body":{"settings":{}}}
+  documents.add:
+    args: {"index":"movies","body":{"title":"The Matrix","year":1999}}
