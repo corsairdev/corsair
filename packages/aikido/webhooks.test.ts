@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair, getWebhookSubscription } from 'corsair/core';
+import type { AikidoPluginOptions } from './index';
 import { aikido } from './index';
 import { webhookContract as contract } from './webhooks';
 import { events } from './webhooks/events';
@@ -257,3 +258,72 @@ it('checks freshness at receipt even when a verified hook takes over 30 seconds'
 	});
 	expect(await contract.verify(req, secret)).toBe(false);
 });
+it.each([
+	['scan.image.finished', { scan_id: 11 }, { scan_id: 11, resourceId: 11 }],
+	[
+		'zen.attack',
+		{ eventId: 12, service: { id: 21 }, instance: { id: 22 } },
+		{ event_id: 12, app_id: 21, resourceId: 21 },
+	],
+	[
+		'task_tracking.creation.failed',
+		{ task_id: 13 },
+		{ task_id: 13, resourceId: 13 },
+	],
+	[
+		'pentest.finished',
+		{ assessment_id: 14 },
+		{ assessment_id: 14, resourceId: 14 },
+	],
+] as const)(
+	'preserves safe references for %s across both hooks',
+	async (event_type, payload, expected) => {
+		const rawBody = JSON.stringify({
+			event_type,
+			workspace_id: 123,
+			created_at: time,
+			dispatched_at: time,
+			payload: { ...payload, private_text: 'omitted' },
+		});
+		const headers = {
+			'X-Aikido-Webhook-Signature': createHmac('sha256', secret)
+				.update(rawBody)
+				.digest('hex'),
+		};
+		const seen = jest.fn();
+		type Hook = NonNullable<
+			NonNullable<AikidoPluginOptions['webhookHooks']>['zen']
+		>;
+		const hook: NonNullable<Hook['attack']> = {
+			before(ctx, args) {
+				seen(args.payload);
+				return { ctx, args, continue: true };
+			},
+			after(_ctx, result) {
+				seen(result.data);
+			},
+		};
+		const client = createCorsair({
+			plugins: [
+				aikido({
+					webhookSecret: secret,
+					webhookHooks: {
+						scans: { imageFinished: hook },
+						tasks: { trackingCreationFailed: hook },
+						zen: { attack: hook },
+						pentest: { finished: hook },
+					},
+				}),
+			],
+		});
+		expect(await processWebhook(client, headers, rawBody)).toMatchObject({
+			response: { success: true },
+		});
+		expect(seen).toHaveBeenCalledTimes(2);
+		for (const [refs] of seen.mock.calls) {
+			expect(refs).toMatchObject(expected);
+			expect(refs).not.toHaveProperty('private_text');
+			expect(refs).not.toHaveProperty('instance');
+		}
+	},
+);

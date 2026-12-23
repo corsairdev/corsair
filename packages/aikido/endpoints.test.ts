@@ -412,3 +412,124 @@ it.each([
 ])('provides a passive read for %s', (id) =>
 	expect(Reflect.get(endpointMeta, id)).toMatchObject({ riskLevel: 'read' }),
 );
+
+const settings = [
+	'updateDependencyAutofixSettings',
+	'updateSastAutofixSettings',
+	'updateContainerAutofixSettings',
+] as const;
+it.each(settings)(
+	'rejects unchecked enable and disable fields for %s',
+	async (name) => {
+		const field =
+			name === 'updateContainerAutofixSettings' ? 'container_ids' : 'repo_ids';
+		for (const body of [
+			{ enabled: true },
+			{ enabled: true, [field]: 'invalid' },
+			{ enabled: false, [field]: [] },
+		]) {
+			await expect(api.autofix[name]({ body } as never)).rejects.toThrow(
+				/Invalid Aikido/,
+			);
+		}
+		expect(mock).not.toHaveBeenCalled();
+	},
+);
+it('checks the complete enable shapes and documented enum values', async () => {
+	const repos = {
+		enabled: true,
+		repos_scope: 'selected',
+		repo_ids: [1],
+		severity_filter: 'critical_issues_only',
+	} as const;
+	await expect(
+		api.autofix.updateDependencyAutofixSettings({
+			body: {
+				...repos,
+				repo_ids: ['invalid'],
+				use_aikido_library_for_major: false,
+			} as never,
+		}),
+	).rejects.toThrow(/Invalid Aikido/);
+	await expect(
+		api.autofix.updateSastAutofixSettings({
+			body: { ...repos, severity_filter: 'bogus' } as never,
+		}),
+	).rejects.toThrow(/Invalid Aikido/);
+	await expect(
+		api.autofix.updateContainerAutofixSettings({
+			body: {
+				enabled: true,
+				containers_scope: 'all',
+				container_ids: [],
+				unknown: true,
+			} as never,
+		}),
+	).rejects.toThrow(/Invalid Aikido/);
+	expect(mock).not.toHaveBeenCalled();
+	mock
+		.mockResolvedValueOnce(Response.json({ success: 1 }))
+		.mockResolvedValueOnce(Response.json({ success: 1 }))
+		.mockResolvedValueOnce(Response.json({ success: 1 }));
+	await api.autofix.updateDependencyAutofixSettings({
+		body: { ...repos, repo_ids: [1], use_aikido_library_for_major: false },
+	});
+	await api.autofix.updateSastAutofixSettings({
+		body: { ...repos, repo_ids: [1] },
+	});
+	await api.autofix.updateContainerAutofixSettings({
+		body: {
+			enabled: true,
+			containers_scope: 'all',
+			container_ids: [],
+			update_os_packages: false,
+		},
+	});
+	expect(mock).toHaveBeenCalledTimes(3);
+});
+it('uses the dependency task id to read the typed pull request', async () => {
+	const task = cases.find(
+		(c) => c.id === 'autofix.getAutofixHistoryTask',
+	)!.reply;
+	mock
+		.mockResolvedValueOnce(
+			Response.json({ task_id: 12345, status: 'creating' }, { status: 202 }),
+		)
+		.mockResolvedValueOnce(Response.json(task));
+	const result = await api.autofix.createDependencyAutofix({
+		body: {
+			code_repo_id: 1,
+			target_path: 'package-lock.json',
+			packages: [{ name: 'example' }],
+		},
+	});
+	if (!result) throw new Error('Missing task');
+	const taskId: number = result.task_id;
+	const status: string = result.status;
+	expect(status).toBe('creating');
+	const detail = await api.autofix.getAutofixHistoryTask({
+		autofix_task_id: taskId,
+	});
+	const url: string | undefined = detail.pull_request?.url;
+	const state: string = detail.status;
+	expect(state).toBe('pr_open');
+	expect(url).toBe('https://github.com/org/repo/pull/123');
+	expect(String(mock.mock.calls.at(-1)?.[0])).toContain(
+		'/autofix/history/12345',
+	);
+});
+it('checks task fields and accepts a pending task without a pull request', async () => {
+	const base = cases.find((c) => c.id === 'autofix.getAutofixHistoryTask')!
+		.reply as object;
+	mock
+		.mockResolvedValueOnce(
+			Response.json({ ...base, pull_request: { url: 23 } }),
+		)
+		.mockResolvedValueOnce(Response.json({ ...base, pull_request: null }));
+	await expect(
+		api.autofix.getAutofixHistoryTask({ autofix_task_id: 1 }),
+	).rejects.toThrow(/Invalid or empty/);
+	await expect(
+		api.autofix.getAutofixHistoryTask({ autofix_task_id: 1 }),
+	).resolves.toMatchObject({ pull_request: null });
+});

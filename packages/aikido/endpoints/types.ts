@@ -547,38 +547,47 @@ export const aikidoEndpointInputSchemas = {
 	'autofix.getDependencyAutofixSettings': z.strictObject({}),
 	'autofix.updateDependencyAutofixSettings': z.strictObject({
 		body: z.union([
-			z.looseObject({
-				enabled: z.boolean(),
-				severity_filter: z.string(),
-				repos_scope: z.string(),
-				repo_ids: z.array(identifier),
+			z.strictObject({
+				enabled: z.literal(true),
+				severity_filter: z.enum([
+					'upgrade_all_packages',
+					'critical_and_high_only',
+					'critical_issues_only',
+					'minor_and_patch_versions_only',
+				]),
+				repos_scope: z.enum(['all', 'selected']),
+				repo_ids: z.array(z.int()),
 				use_aikido_library_for_major: z.boolean(),
 			}),
-			z.looseObject({ enabled: z.boolean() }),
+			z.strictObject({ enabled: z.literal(false) }),
 		]),
 	}),
 	'autofix.getSastAutofixSettings': z.strictObject({}),
 	'autofix.updateSastAutofixSettings': z.strictObject({
 		body: z.union([
-			z.looseObject({
-				enabled: z.boolean(),
-				severity_filter: z.string(),
-				repos_scope: z.string(),
-				repo_ids: z.array(identifier),
+			z.strictObject({
+				enabled: z.literal(true),
+				severity_filter: z.enum([
+					'critical_issues_only',
+					'critical_and_high_only',
+					'all',
+				]),
+				repos_scope: z.enum(['all', 'selected']),
+				repo_ids: z.array(z.int()),
 			}),
-			z.looseObject({ enabled: z.boolean() }),
+			z.strictObject({ enabled: z.literal(false) }),
 		]),
 	}),
 	'autofix.getContainerAutofixSettings': z.strictObject({}),
 	'autofix.updateContainerAutofixSettings': z.strictObject({
 		body: z.union([
-			z.looseObject({
-				enabled: z.boolean(),
-				containers_scope: z.string(),
-				container_ids: z.array(identifier),
+			z.strictObject({
+				enabled: z.literal(true),
+				containers_scope: z.enum(['all', 'selected']),
+				container_ids: z.array(z.int()),
 				update_os_packages: z.boolean().optional(),
 			}),
-			z.looseObject({ enabled: z.boolean() }),
+			z.strictObject({ enabled: z.literal(false) }),
 		]),
 	}),
 	'autofix.listAikidoImages': z.strictObject({
@@ -971,6 +980,22 @@ const analysis = z.object({
 		}),
 	),
 });
+const autofixTask = z.looseObject({
+	id: z.int(),
+	type: z.string(),
+	status: z.string(),
+	triggered_at: z.int(),
+	finished_at: z.int().nullable(),
+	triggered_by: z.looseObject({ type: z.string(), user_id: z.int() }),
+	autofix_target: z.looseObject({
+		code_repo_id: identifier,
+		location: z.string(),
+		title: z.string(),
+	}),
+	pull_request: z
+		.looseObject({ url: z.string(), close_reason: z.string() })
+		.nullable(),
+});
 export const aikidoEndpointOutputSchemas = {
 	'workspace.getLatestLocalScanInfo': z.object({ version: z.string() }),
 	'zen.getEvent': z.object({
@@ -1127,9 +1152,11 @@ export const aikidoEndpointOutputSchemas = {
 	'containers.updateContainerLabel': receipt,
 	'containers.removeContainerLabel': receipt,
 	'containers.updateContainerBuildArgs': receipt,
-	'autofix.createDependencyAutofix': receipt,
-	'autofix.listAutofixHistory': page(z.array(z.json())),
-	'autofix.getAutofixHistoryTask': item,
+	'autofix.createDependencyAutofix': z
+		.looseObject({ task_id: z.int(), status: z.string() })
+		.nullable(),
+	'autofix.listAutofixHistory': page(z.array(autofixTask)),
+	'autofix.getAutofixHistoryTask': autofixTask,
 	'autofix.listAutofixTaskIssues': z.looseObject({
 		targeted_issues: z.array(z.json()),
 	}),

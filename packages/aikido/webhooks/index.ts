@@ -23,6 +23,7 @@ const delivery = z.looseObject({
 			issue_group_id: id.optional(),
 			scan_id: id.optional(),
 			app_id: id.optional(),
+			assessment_id: id.optional(),
 			task_id: id.optional(),
 			id: id.optional(),
 		})
@@ -39,6 +40,7 @@ const reference = z.object({
 	scan_id: id.optional(),
 	app_id: id.optional(),
 	event_id: id.optional(),
+	assessment_id: id.optional(),
 	task_id: id.optional(),
 	id: id.optional(),
 });
@@ -48,14 +50,30 @@ function parse(body: unknown) {
 		const { payload, ...envelope } = delivery.parse(
 			typeof body === 'string' ? JSON.parse(body) : body,
 		);
+		// Zen uses eventId and service.id. Keep those references without
+		// passing request, user or instance details to hooks.
+		const zen = envelope.event_type.startsWith('zen.')
+			? z
+					.object({
+						eventId: id.optional(),
+						service: z.object({ id }).optional(),
+					})
+					.safeParse(payload).data
+			: undefined;
+		const appId = payload?.app_id ?? zen?.service?.id ?? envelope.app_id;
+		const eventId = payload?.event_id ?? zen?.eventId ?? envelope.event_id;
 		const data = reference.parse({
 			...payload,
 			...envelope,
+			app_id: appId,
+			event_id: eventId,
 			resourceId:
 				payload?.issue_id ??
 				payload?.issue_group_id ??
 				payload?.scan_id ??
-				payload?.app_id ??
+				appId ??
+				eventId ??
+				payload?.assessment_id ??
 				payload?.task_id ??
 				payload?.id,
 		});

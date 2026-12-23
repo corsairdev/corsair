@@ -51,22 +51,13 @@ await corsair.aikido.api.autofix.createDependencyAutofix({
 
 
 
-**Output:** `object \| JsonValue[] \| null`
+**Output**
 
-<AccordionGroup>
-<Accordion title="Output full type">
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | — |
+| `status` | `string` | Yes | — |
 
-```text
-{
-  id?: number | string | null,
-  success?: boolean | number | null,
-  webhook_id?: number | string | null,
-  app_id?: number | string | null,
-  token?: string | null
-} | JsonValue[] | null
-```
-</Accordion>
-</AccordionGroup>
 
 
 ---
@@ -95,8 +86,47 @@ await corsair.aikido.api.autofix.getAutofixHistoryTask({ autofix_task_id: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string` | Yes | — |
-| `name` | `string \| null` | No | — |
+| `id` | `number` | Yes | — |
+| `type` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `triggered_at` | `number` | Yes | — |
+| `finished_at` | `number \| null` | Yes | — |
+| `triggered_by` | `object` | Yes | — |
+| `autofix_target` | `object` | Yes | — |
+| `pull_request` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="triggered_by full type">
+
+```text
+{
+  type: string,
+  user_id: number
+}
+```
+</Accordion>
+
+<Accordion title="autofix_target full type">
+
+```text
+{
+  code_repo_id: number | string,
+  location: string,
+  title: string
+}
+```
+</Accordion>
+
+<Accordion title="pull_request full type">
+
+```text
+{
+  url: string,
+  close_reason: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -223,9 +253,37 @@ await corsair.aikido.api.autofix.listAutofixHistory({ page: 0, per_page: 20 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue[]` | Yes | — |
+| `data` | `object[]` | Yes | — |
 | `hasNextPage` | `boolean` | No | — |
 | `nextPage` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  type: string,
+  status: string,
+  triggered_at: number,
+  finished_at: number | null,
+  triggered_by: {
+    type: string,
+    user_id: number
+  },
+  autofix_target: {
+    code_repo_id: number | string,
+    location: string,
+    title: string
+  },
+  pull_request: {
+    url: string,
+    close_reason: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -361,12 +419,12 @@ await corsair.aikido.api.autofix.updateContainerAutofixSettings({
 
 ```text
 {
-  enabled: boolean,
-  containers_scope: string,
-  container_ids: (number | string)[],
+  enabled: true,
+  containers_scope: all | selected,
+  container_ids: number[],
   update_os_packages?: boolean
 } | {
-  enabled: boolean
+  enabled: false
 }
 ```
 </Accordion>
@@ -419,13 +477,13 @@ await corsair.aikido.api.autofix.updateDependencyAutofixSettings({
 
 ```text
 {
-  enabled: boolean,
-  severity_filter: string,
-  repos_scope: string,
-  repo_ids: (number | string)[],
+  enabled: true,
+  severity_filter: upgrade_all_packages | critical_and_high_only | critical_issues_only | minor_and_patch_versions_only,
+  repos_scope: all | selected,
+  repo_ids: number[],
   use_aikido_library_for_major: boolean
 } | {
-  enabled: boolean
+  enabled: false
 }
 ```
 </Accordion>
@@ -478,12 +536,12 @@ await corsair.aikido.api.autofix.updateSastAutofixSettings({
 
 ```text
 {
-  enabled: boolean,
-  severity_filter: string,
-  repos_scope: string,
-  repo_ids: (number | string)[]
+  enabled: true,
+  severity_filter: critical_issues_only | critical_and_high_only | all,
+  repos_scope: all | selected,
+  repo_ids: number[]
 } | {
-  enabled: boolean
+  enabled: false
 }
 ```
 </Accordion>
