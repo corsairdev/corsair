@@ -18,10 +18,11 @@ export const getProfile: GmailEndpoints['usersGetProfile'] = async (
 	});
 	const validated = GmailEndpointOutputSchemas.usersGetProfile.parse(response);
 
+	// An explicit userId can be an email address, which stays out of events.
 	await logEventFromContext(
 		ctx,
 		'gmail.users.getProfile',
-		{ ...parsed },
+		parsed.userId?.includes('@') ? {} : { ...parsed },
 		'completed',
 	);
 	return validated;

@@ -27,7 +27,7 @@ import {
 	GmailEndpointInputSchemas,
 	GmailEndpointOutputSchemas,
 } from './endpoints/types';
-import { createErrorHandlers, mergeErrorHandlers } from './error-handlers';
+import { createErrorHandlers } from './error-handlers';
 import type { GmailCredentials } from './schema';
 import { GmailSchema } from './schema';
 import { gmailSubscribe } from './subscribe';
@@ -483,10 +483,10 @@ export function gmail<const T extends GmailPluginOptions>(
 		endpointMeta: gmailEndpointMeta,
 		endpointSchemas: gmailEndpointSchemas,
 		webhookSchemas: gmailWebhookSchemas,
-		errorHandlers: mergeErrorHandlers(
-			createErrorHandlers(isReadOperation),
-			options.errorHandlers,
-		),
+		errorHandlers: {
+			...createErrorHandlers(isReadOperation),
+			...options.errorHandlers,
+		},
 		keyBuilder: async (ctx: GmailKeyBuilderContext) => {
 			const authType = ctx.authType;
 

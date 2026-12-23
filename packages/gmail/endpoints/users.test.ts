@@ -107,6 +107,20 @@ describe('Gmail users.getProfile', () => {
 		);
 	});
 
+	it('keeps an email address out of the logged event', async () => {
+		mockRequest.mockResolvedValue(PROFILE);
+		const ctx = createContext();
+
+		await UsersEndpoints.getProfile(ctx, { userId: 'someone@example.com' });
+
+		expect(mockLog).toHaveBeenCalledWith(
+			ctx,
+			'gmail.users.getProfile',
+			{},
+			'completed',
+		);
+	});
+
 	it('rejects input that does not match the input schema', async () => {
 		await expect(
 			// Deliberately malformed input to exercise runtime validation

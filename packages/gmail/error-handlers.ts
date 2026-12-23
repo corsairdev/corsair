@@ -1,8 +1,4 @@
-import type {
-	CorsairErrorHandler,
-	ErrorContext,
-	ErrorHandlerAndMatchFunction,
-} from 'corsair/core';
+import type { ErrorContext, ErrorHandlerAndMatchFunction } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 
 /**
@@ -27,9 +23,30 @@ function messageIncludes(error: Error, phrases: string[]): boolean {
 const QUOTA_REASONS = [
 	'ratelimitexceeded',
 	'userratelimitexceeded',
+	'dailylimitexceeded',
 	'quotaexceeded',
 	'rate limit exceeded',
 ];
+
+/**
+ * The message and the error body, lowercased. Core puts Google's sentence in the
+ * message, while reason codes such as `userRateLimitExceeded` stay on the body.
+ */
+function reasonText(error: Error): string {
+	const body =
+		error instanceof ApiError ? JSON.stringify(error.body ?? '') : '';
+	return `${error.message} ${body}`.toLowerCase();
+}
+
+function isQuotaRefusal(error: Error): boolean {
+	const text = reasonText(error);
+	return QUOTA_REASONS.some((reason) => text.includes(reason));
+}
+
+/** A quota used up for the day: waiting out a backoff cannot refill it. */
+function isDailyLimit(error: Error): boolean {
+	return /dailylimitexceeded|per ?day|daily/.test(reasonText(error));
+}
 
 /**
  * Matches by HTTP status when the error carries one, and by message only for
@@ -66,7 +83,7 @@ export function createErrorHandlers(
 			match: (error: Error) => {
 				const status = statusOf(error);
 				if (status === 429) return true;
-				if (status === 403) return messageIncludes(error, QUOTA_REASONS);
+				if (status === 403) return isQuotaRefusal(error);
 				if (status !== undefined) return false;
 				return messageIncludes(error, [
 					...QUOTA_REASONS,
@@ -75,13 +92,18 @@ export function createErrorHandlers(
 				]);
 			},
 			handler: async (error: Error, context: ErrorContext) => {
-				if (!canRetry(context.operation)) return { maxRetries: 0 };
-				const retryAfterMs =
-					error instanceof ApiError ? error.retryAfter : undefined;
+				// Core's request() has already retried a 429, honouring Retry-After.
+				// It does not retry Gmail's 403 form, so reads back off here.
+				if (
+					statusOf(error) !== 403 ||
+					isDailyLimit(error) ||
+					!canRetry(context.operation)
+				) {
+					return { maxRetries: 0 };
+				}
 				return {
-					maxRetries: 5,
+					maxRetries: 3,
 					retryStrategy: 'exponential_backoff_jitter' as const,
-					headersRetryAfterMs: retryAfterMs,
 				};
 			},
 		},
@@ -127,23 +149,5 @@ export function createErrorHandlers(
 			match: (_error: Error) => true,
 			handler: async () => ({ maxRetries: 0 }),
 		},
-	};
-}
-
-/**
- * Combines the built-in handlers with caller overrides. Corsair uses the first
- * handler that matches, and `DEFAULT` matches everything, so `DEFAULT` must stay
- * last or a handler the caller adds for a new key would never run.
- */
-export function mergeErrorHandlers(
-	builtIn: CorsairErrorHandler,
-	custom: CorsairErrorHandler | undefined,
-): CorsairErrorHandler {
-	const { DEFAULT: builtInDefault, ...builtInSpecific } = builtIn;
-	const { DEFAULT: customDefault, ...customSpecific } = custom ?? {};
-	return {
-		...builtInSpecific,
-		...customSpecific,
-		DEFAULT: customDefault ?? builtInDefault,
 	};
 }
