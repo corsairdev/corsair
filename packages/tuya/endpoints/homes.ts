@@ -10,6 +10,7 @@ import {
 	status,
 	visibleFields,
 } from './operation';
+import { appDevices, own, ownHome, ownHomes } from './personal';
 
 const appDevice = z.object({
 	id,
@@ -17,6 +18,8 @@ const appDevice = z.object({
 	uid: z.string().nullish(),
 	owner_id: z.string().nullish(),
 	category: z.string().nullish(),
+	category_name: z.string().nullish(),
+	room_id: z.string().nullish(),
 	icon: z.string().nullish(),
 	online: z.boolean(),
 	product_id: z.string().nullish(),
@@ -77,11 +80,27 @@ export const homes = {
 	),
 	list: op(
 		'read',
-		'List homes of a linked Tuya Smart or Smart Life app user.',
-		z.strictObject({ uid: id }),
+		'List homes of a Tuya Smart or Smart Life app user.',
+		z.strictObject({
+			uid: id
+				.optional()
+				.describe(
+					'App user, required with a developer project. A personal key lists its owner’s homes.',
+				),
+		}),
 		z.array(home),
-		(a) => ({ path: '/v1.0/users/' + a.uid + '/homes' }),
+		(a) => {
+			if (!a.uid)
+				throw new Error(
+					'Invalid Tuya input. Check uid. A developer project needs it; homes.linkedDevices returns one for each device.',
+				);
+			return { path: '/v1.0/users/' + a.uid + '/homes' };
+		},
 		visibleFields,
+		{
+			request: () => ({ path: own + '/homes/all' }),
+			unwrap: ownHomes,
+		},
 	),
 	get: op(
 		'read',
@@ -90,6 +109,10 @@ export const homes = {
 		home,
 		(a) => ({ path: homePath(a.home_id) }),
 		visibleFields,
+		{
+			request: () => ({ path: own + '/homes/all' }),
+			unwrap: (result, a) => ownHome(result, a.home_id),
+		},
 	),
 	revealLocation: op(
 		'destructive',
@@ -101,14 +124,32 @@ export const homes = {
 			...location,
 		}),
 		(a) => ({ path: homePath(a.home_id) }),
+		undefined,
+		{
+			request: () => ({ path: own + '/homes/all' }),
+			unwrap: (result, a) => {
+				const found = ownHome(result, a.home_id);
+				return (
+					found && {
+						home_id: found.home_id,
+						lat: found.latitude?.Value,
+						lon: found.longitude?.Value,
+					}
+				);
+			},
+		},
 	),
 	devices: op(
 		'read',
-		'List devices in a home with their latest reported status.',
+		'List devices in a home. A developer project also gets their latest status.',
 		homeRef,
 		z.array(appDevice),
 		(a) => ({ path: homePath(a.home_id) + '/devices' }),
 		visibleFields,
+		{
+			request: (a) => ({ path: own + '/homes/' + a.home_id + '/devices' }),
+			unwrap: appDevices,
+		},
 	),
 	userDevices: op(
 		'read',
@@ -176,18 +217,33 @@ export const rooms = {
 		'List rooms and their IDs in a home.',
 		homeRef,
 		home.extend({
+			// A personal key gets the rooms without their home's name.
+			name: z.string().nullish(),
 			rooms: z.array(z.object({ room_id: numericId, name: z.string() })),
 		}),
 		(a) => ({ path: homePath(a.home_id) + '/rooms' }),
 		visibleFields,
+		{
+			request: (a) => ({ path: own + '/homes/' + a.home_id + '/rooms' }),
+			unwrap: (result, a) => ({
+				home_id: a.home_id,
+				...z.looseObject({}).safeParse(result).data,
+			}),
+		},
 	),
 	devices: op(
 		'read',
-		'List devices and their current status in one room.',
+		'List devices in one room. A developer project also gets their current status.',
 		roomRef,
 		z.array(appDevice),
 		(a) => ({ path: roomPath(a) + '/devices' }),
 		visibleFields,
+		{
+			request: (a) => ({
+				path: own + '/homes/room/' + a.room_id + '/devices',
+			}),
+			unwrap: appDevices,
+		},
 	),
 	create: op(
 		'write',

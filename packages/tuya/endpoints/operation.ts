@@ -1,7 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
 import type { Request } from '../client';
-import { send } from '../client';
+import { isPersonalKey, send } from '../client';
 import type { TuyaContext } from '../index';
 
 export const id = z
@@ -57,15 +57,24 @@ export function visibleFields(result: unknown): unknown {
 	return result;
 }
 
+/** The same action through a personal key, where Tuya has one. */
+type Personal<I extends z.ZodType> = {
+	request: (args: z.output<I>) => Request;
+	unwrap?: (result: unknown, args: z.output<I>) => unknown;
+};
+/** For writes: Tuya reports success on the envelope, which the client has already checked. */
+export const confirmed = () => ({ success: true });
+
 export function operation<I extends z.ZodType, O extends z.ZodType>(
 	riskLevel: 'read' | 'write' | 'destructive',
 	description: string,
 	input: I,
 	output: O,
-	request: (args: z.output<I>) => Request,
+	request: ((args: z.output<I>) => Request) | null,
 	// Some results are encoded JSON or empty acknowledgements. Both the raw and
 	// unpacked values remain untrusted until output.safeParse succeeds.
 	unwrap: (result: unknown) => unknown = (result) => result,
+	personal?: Personal<I>,
 ) {
 	const endpoint: CorsairEndpoint<
 		TuyaContext,
@@ -79,8 +88,23 @@ export function operation<I extends z.ZodType, O extends z.ZodType>(
 					String(parsed.error.issues[0]?.path[0] ?? 'arguments') +
 					'.',
 			);
-		const wire = request(parsed.data);
-		const result = output.safeParse(unwrap(await send(ctx.key, wire)));
+		const own = isPersonalKey(ctx.key);
+		const build = own ? personal?.request : request;
+		if (!build)
+			throw new Error(
+				own
+					? 'This action needs a Tuya developer project. A personal key covers homes, rooms and devices: use devices.list to find a device and devices.model for its codes.'
+					: 'This action needs a personal key from tuya.ai. This connection uses a Tuya developer project.',
+			);
+		const wire = build(parsed.data);
+		const sent = await send(ctx.key, wire);
+		const result = output.safeParse(
+			own
+				? personal?.unwrap
+					? personal.unwrap(sent, parsed.data)
+					: sent
+				: unwrap(sent),
+		);
 		if (!result.success)
 			throw new Error(
 				!wire.method && !wire.body
@@ -89,5 +113,16 @@ export function operation<I extends z.ZodType, O extends z.ZodType>(
 			);
 		return result.data;
 	};
-	return { endpoint, input, output, riskLevel, description };
+	const needs = !personal
+		? ' Needs a Tuya developer project.'
+		: !request
+			? ' Needs a personal key from tuya.ai.'
+			: '';
+	return {
+		endpoint,
+		input,
+		output,
+		riskLevel,
+		description: description + needs,
+	};
 }

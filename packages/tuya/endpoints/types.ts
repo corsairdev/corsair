@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import { categories, devices } from './devices';
 import { homes, rooms } from './homes';
 import { automations, rules, scenes, timers } from './scenes';
+import { cameras, notifications, statistics, weather } from './services';
 import { groups, spaces } from './spaces';
 
 export const operations = {
@@ -16,6 +17,10 @@ export const operations = {
 	scenes,
 	automations,
 	timers,
+	weather,
+	notifications,
+	statistics,
+	cameras,
 };
 
 type Operations = typeof operations;

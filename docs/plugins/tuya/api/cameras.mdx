@@ -1,0 +1,117 @@
+---
+title: "Tuya API: Cameras"
+sidebarTitle: "Cameras"
+description: "Tuya API reference for Cameras: 2 `tuya.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tuya API reference](/plugins/tuya/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## capture
+
+`cameras.capture`
+
+Take a photo or short video with a camera in someone’s home. Confirm the camera first. Wait two seconds, or the length of the video plus two, then call cameras.result. Needs a personal key from tuya.ai.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.cameras.capture({ device_id: 'camera', capture_type: 'PIC', pic_count: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `capture_type` | `PIC \| VIDEO` | Yes | — |
+| `pic_count` | `number` | No | — |
+| `video_duration_seconds` | `number` | No | Defaults to 10. |
+| `home_id` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `bucket` | `string \| null` | No | — |
+| `image_object_key` | `string \| null` | No | — |
+| `video_object_key` | `string \| null` | No | — |
+| `cover_image_object_key` | `string \| null` | No | — |
+| `encryption_key` | `string \| null` | No | — |
+| `pic_slots` | `object[] \| null` | No | — |
+| `video_duration_seconds_effective` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pic_slots full type">
+
+```text
+{
+  success?: boolean | null,
+  image_object_key?: string | null,
+  encryption_key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## result
+
+`cameras.result`
+
+Get the link to a photo or video from cameras.capture. While the status is NOT_READY, try again every two seconds. Needs a personal key from tuya.ai.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.cameras.result({
+	device_id: 'camera',
+	capture_type: 'PIC',
+	bucket: 'ty-us-storage30',
+	image_object_key: '/path/to/photo.jpg',
+	encryption_key: 'key-from-capture',
+	privacy_consent: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `capture_type` | `PIC \| VIDEO` | Yes | — |
+| `bucket` | `string` | Yes | — |
+| `image_object_key` | `string` | No | — |
+| `video_object_key` | `string` | No | — |
+| `cover_image_object_key` | `string` | No | — |
+| `encryption_key` | `string` | No | — |
+| `privacy_consent` | `boolean` | No | True only when the person agreed to see this recording. Without it Tuya returns an encrypted file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `decrypt_image_url` | `string \| null` | No | — |
+| `decrypt_video_url` | `string \| null` | No | — |
+| `decrypt_cover_image_url` | `string \| null` | No | — |
+| `raw_presigned_image_url` | `string \| null` | No | — |
+| `raw_presigned_video_url` | `string \| null` | No | — |
+| `raw_presigned_cover_image_url` | `string \| null` | No | — |
+| `error_code` | `string \| null` | No | — |
+| `message_for_user` | `string \| null` | No | — |
+
+
+
+---
+

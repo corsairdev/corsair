@@ -1,8 +1,9 @@
 import { createHash, createHmac, randomUUID } from 'node:crypto';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
-import { failure } from './error-handlers';
+import { failure, personalFailure } from './error-handlers';
 
 // Tuya's data centers have distinct signing endpoints. Never accept an arbitrary origin.
 const origins = new Map([
@@ -33,11 +34,27 @@ export const credentials = z.object({
 	region: z.string().trim().toLowerCase().min(1),
 });
 type Project = z.infer<typeof credentials>;
+// The two letters after "sk-" name the data center a personal key belongs to.
+const personalRegions = new Map([
+	['AY', 'cn'],
+	['AZ', 'us'],
+	['UE', 'us-east'],
+	['EU', 'eu'],
+	['WE', 'eu-west'],
+	['IN', 'in'],
+	['SG', 'sg'],
+]);
+/** A key someone makes for their own app account at tuya.ai. A project's Access Secret never starts with "sk-". */
+export function isPersonalKey(key: string) {
+	return key.startsWith('sk-');
+}
 export type Request = {
 	path: string;
 	method?: 'POST' | 'PUT' | 'DELETE';
 	query?: Record<string, string | number | boolean | undefined>;
 	body?: object;
+	/** What to do when it isn't known whether Tuya acted. Device commands have their own. */
+	unsure?: string;
 };
 
 function decode(key: string) {
@@ -68,13 +85,7 @@ const responseSchema = z.object({
 	result: z.unknown().optional(),
 });
 
-async function signedRequest(
-	project: Project,
-	origin: string,
-	request: Request,
-	token = '',
-) {
-	const { clientId, secret } = project;
+function encodeRequest(request: Request) {
 	// Sign the decoded query. Tuya verifies the literal "=" padding on log cursors.
 	const entries = Object.entries(request.query ?? {})
 		.filter(([, v]) => v !== undefined)
@@ -89,7 +100,21 @@ async function signedRequest(
 		encodeURIComponent(v).replaceAll('%2C', ','),
 	);
 	const body = request.body ? JSON.stringify(request.body) : '';
-	const method = request.method ?? (body ? 'POST' : 'GET');
+	const method: 'GET' | 'POST' | 'PUT' | 'DELETE' =
+		request.method ?? (body ? 'POST' : 'GET');
+	return { path, wirePath, body, method, unsure: request.unsure };
+}
+type Wire = ReturnType<typeof encodeRequest>;
+
+async function signedRequest(
+	project: Project,
+	origin: string,
+	request: Request,
+	token = '',
+) {
+	const { clientId, secret } = project;
+	const wire = encodeRequest(request);
+	const { path, body, method } = wire;
 	const t = String(Date.now());
 	const nonce = randomUUID().replaceAll('-', '');
 	const canonical = [method, sha256(body), '', path].join('\n');
@@ -97,6 +122,27 @@ async function signedRequest(
 		.update(clientId + token + t + nonce + canonical)
 		.digest('hex')
 		.toUpperCase();
+	return dispatch(
+		origin,
+		wire,
+		{
+			client_id: clientId,
+			sign,
+			sign_method: 'HMAC-SHA256',
+			t,
+			nonce,
+			...(token ? { access_token: token } : {}),
+		},
+		failure,
+	);
+}
+
+async function dispatch(
+	origin: string,
+	{ wirePath, body, method, unsure }: Wire,
+	headers: Record<string, string>,
+	explain: (code: number) => readonly [number, string],
+) {
 	const caution =
 		method !== 'GET'
 			? ' Check device status before sending another command.'
@@ -109,18 +155,10 @@ async function signedRequest(
 			redirect: 'manual',
 			credentials: 'omit',
 			signal: AbortSignal.timeout(20000),
-			headers: {
-				client_id: clientId,
-				sign,
-				sign_method: 'HMAC-SHA256',
-				t,
-				nonce,
-				...(token ? { access_token: token } : {}),
-				'Content-Type': 'application/json',
-			},
+			headers: { ...headers, 'Content-Type': 'application/json' },
 		});
 	} catch {
-		throw new Error('Tuya request failed.' + caution);
+		throw new Error('Tuya request failed.' + (unsure ?? caution));
 	}
 	const parsed = responseSchema.safeParse(
 		await response.json().catch(() => undefined),
@@ -129,11 +167,15 @@ async function signedRequest(
 		const raw = parsed.success
 			? (parsed.data.code ?? parsed.data.error_code)
 			: undefined;
-		const code = /^\d{1,9}$/.test(String(raw)) ? Number(raw) : undefined;
+		// Renaming a missing device is the one route documented to answer with a name instead of a number.
+		const listed = raw === 'DEVICE_NOT_EXIST_V2' ? 40000901 : raw;
+		const code = /^\d{1,9}$/.test(String(listed)) ? Number(listed) : undefined;
+		// With a code, Tuya said no. Without one, it may have acted.
+		const known = code !== undefined;
 		const [status, message] =
 			code === undefined
 				? ([502, 'Invalid Tuya response.'] as const)
-				: failure(code);
+				: explain(code);
 		const reason =
 			code !== undefined
 				? 'Tuya ' + code + '. ' + message
@@ -150,7 +192,7 @@ async function signedRequest(
 				statusText: 'Tuya request failed',
 				body: { code },
 			},
-			reason + caution,
+			reason + (unsure === undefined ? caution : known ? '' : unsure),
 			{ retryAfter: retryDelay(response.headers.get('retry-after')) },
 		);
 	}
@@ -204,7 +246,36 @@ async function accessToken(
 	}
 }
 
+const TOO_FREQUENT = 1199;
+async function sendPersonal(key: string, request: Request) {
+	const region = personalRegions.get(key.slice(3, 5).toUpperCase());
+	const origin = region && origins.get(region);
+	if (!origin || !/^sk-[a-z]{2}[a-z0-9]+$/i.test(key))
+		throw new AuthMissingError(
+			'tuya',
+			'api_key',
+			'[auth-missing:tuya:api_key] This is not a complete Tuya personal key. Copy it again from tuya.ai.',
+		);
+	const wire = encodeRequest(request);
+	const attempt = () =>
+		dispatch(origin, wire, { Authorization: 'Bearer ' + key }, personalFailure);
+	// Tuya refuses more than about six calls a second. Reading several devices at
+	// once gets there, so a read waits its turn. A command is never repeated.
+	for (const seconds of wire.method === 'GET' ? [1, 2] : []) {
+		try {
+			return await attempt();
+		} catch (error) {
+			if (!(error instanceof ApiError) || error.body?.code !== TOO_FREQUENT)
+				throw error;
+			// Spread out calls that were refused together.
+			await sleep((seconds + Math.random()) * 1000);
+		}
+	}
+	return attempt();
+}
+
 export async function send(key: string, request: Request) {
+	if (isPersonalKey(key)) return sendPersonal(key, request);
 	const project = decode(key);
 	const region = project.region.replace(/ data center$/, '');
 	const origin = origins.get(regionNames.get(region) ?? region);

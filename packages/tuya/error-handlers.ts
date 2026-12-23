@@ -41,3 +41,32 @@ export function failure(code: number) {
 		return [400, 'Check the system clock used to sign requests.'] as const;
 	return [502, 'Tuya rejected the request.'] as const;
 }
+
+/** Personal keys have their own codes for the account and for messages sent to its owner. */
+export function personalFailure(code: number): readonly [number, string] {
+	if (code === 1010 || code === 10010)
+		return [
+			401,
+			'Tuya rejected this personal key. Create a new one at tuya.ai.',
+		];
+	if (code === 429 || code === 1199)
+		return [429, 'Too many requests to Tuya. Wait a few seconds.'];
+	if ([20002, 30002, 40002].includes(code))
+		return [429, 'Tuya’s daily limit for messages to this account is reached.'];
+	if ([20003, 30003, 40003].includes(code))
+		return [429, 'The same message was just sent. Wait a minute.'];
+	if ([10011, 20001, 20005, 30001, 30004, 40005, 50001].includes(code))
+		return [
+			409,
+			'The Tuya account has no usable phone number or email for this message. Add one in the Tuya or Smart Life app.',
+		];
+	if (code === 40000901) return [404, 'Device not found in this Tuya account.'];
+	if (code === 40000903) return [404, 'Tuya has no model for this device.'];
+	if (code === 10001 || code === 1109)
+		return [400, 'Check the values sent to Tuya.'];
+	if (code === 1106 || code === 40000804)
+		return [403, 'This Tuya account has no access to that home or device.'];
+	if (code === 501)
+		return [502, 'Tuya gave no reason. Check the device ID and code.'];
+	return failure(code);
+}

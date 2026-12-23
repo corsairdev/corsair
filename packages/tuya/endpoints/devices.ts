@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
 	code,
 	command,
+	confirmed,
 	device,
 	id,
 	location,
@@ -12,6 +13,7 @@ import {
 	status,
 	visibleFields,
 } from './operation';
+import { detail, entries, own, ownDevice, statuses } from './personal';
 
 const things = '/v2.0/cloud/thing';
 const standard = '/v1.0/iot-03/devices';
@@ -31,6 +33,7 @@ const listed = summary.extend({
 	customName: z.string().nullish(),
 	productId: z.string().nullish(),
 	productName: z.string().nullish(),
+	categoryName: z.string().nullish(),
 	timeZone: z.string().nullish(),
 	createTime: z.number().nullish(),
 	activeTime: z.number().nullish(),
@@ -40,6 +43,7 @@ const listed = summary.extend({
 const details = summary.extend({
 	is_online: z.boolean(),
 	custom_name: z.string().nullish(),
+	category_name: z.string().nullish(),
 	product_id: z.string().nullish(),
 	product_name: z.string().nullish(),
 	active_time: z.number().nullish(),
@@ -68,6 +72,26 @@ function filters(a: z.output<typeof list>) {
 		page_size: a.page_size ?? 20,
 		product_ids: a.product_ids?.join(','),
 	};
+}
+// A personal key gets every device in one reply. Filter and cut it here so the
+// same arguments and paging work with either kind of key.
+function ownPage(result: unknown, a: z.output<typeof list>) {
+	const found = entries(result)?.filter(
+		(item) =>
+			(!a.categories || a.categories.includes(item.category ?? '')) &&
+			(!a.product_ids || a.product_ids.includes(item.product_id ?? '')),
+	);
+	const last = found?.findIndex((item) => item.device_id === a.last_id) ?? -1;
+	if (found && a.last_id && last < 0)
+		throw new Error('last_id is not in this list. Start again without it.');
+	return found?.slice(last + 1, last + 1 + (a.page_size ?? 20)).map((item) => ({
+		id: item.device_id,
+		name: item.name,
+		category: item.category ?? '',
+		categoryName: item.category_name,
+		productId: item.product_id,
+		isOnline: item.online,
+	}));
 }
 const batch = z.strictObject({ device_ids: z.array(id).min(1).max(20) });
 const definition = z.object({
@@ -106,6 +130,15 @@ const model = z.object({
 		}),
 	),
 });
+function parseModel(result: unknown) {
+	const data = z.object({ model: z.string() }).safeParse(result);
+	if (!data.success) return undefined;
+	try {
+		return JSON.parse(data.data.model);
+	} catch {
+		return undefined;
+	}
+}
 const withCodes = device.extend({ codes: z.array(code).min(1).optional() });
 const accepted = z.object({ success: ok });
 // Property and action APIs confirm success on the envelope. Inspect the raw
@@ -115,6 +148,10 @@ function acknowledgement(result: unknown) {
 		? { success: true }
 		: undefined;
 }
+const ownIssue = (device_id: string, values: z.output<typeof properties>) => ({
+	path: ownDevice({ device_id }) + '/shadow/properties/issue',
+	body: { properties: JSON.stringify(values) },
+});
 const windowFields = {
 	start_time: z
 		.number()
@@ -177,11 +214,12 @@ const firmware = z.object({
 export const devices = {
 	list: op(
 		'read',
-		'List project devices. On a full page pass the final ID as last_id to continue.',
+		'List devices. On a full page pass the final ID as last_id to continue.',
 		list,
 		z.array(listed),
 		(a) => ({ path: things + '/device', query: filters(a) }),
 		visibleFields,
+		{ request: () => ({ path: own + '/devices/all' }), unwrap: ownPage },
 	),
 	get: op(
 		'read',
@@ -190,6 +228,23 @@ export const devices = {
 		details,
 		deviceDetails,
 		visibleFields,
+		{
+			request: (a) => ({ path: ownDevice(a) + '/detail' }),
+			unwrap: (result) => {
+				const found = detail(result);
+				return (
+					found && {
+						id: found.device_id,
+						name: found.name,
+						category: found.category ?? '',
+						category_name: found.category_name,
+						product_id: found.product_id,
+						product_name: found.product_name,
+						is_online: found.online,
+					}
+				);
+			},
+		},
 	),
 	// Disclosure is irreversible. Each operation has its own permission even
 	// though Tuya serves these fields and ordinary details on the same GET.
@@ -268,6 +323,11 @@ export const devices = {
 		device,
 		z.array(status),
 		(a) => ({ path: standard + '/' + a.device_id + '/status' }),
+		undefined,
+		{
+			request: (a) => ({ path: ownDevice(a) + '/detail' }),
+			unwrap: (result) => statuses(result),
+		},
 	),
 	batchStatus: op(
 		'read',
@@ -281,13 +341,26 @@ export const devices = {
 	),
 	sendCommands: op(
 		'destructive',
-		'Control a physical device using codes from devices.specification. Confirm the target and action first. Read devices.status afterward.',
+		'Control a physical device using codes from devices.specification, or from devices.model with a personal key. Confirm the target and action first. Read devices.status afterward.',
 		device.extend({ commands: z.array(command).min(1) }),
 		ok,
 		(a) => ({
 			path: standard + '/' + a.device_id + '/commands',
 			body: { commands: a.commands },
 		}),
+		undefined,
+		{
+			request: (a) => {
+				const codes = a.commands.map((item) => item.code);
+				if (new Set(codes).size !== codes.length)
+					throw new Error('Send each code once per call.');
+				return ownIssue(
+					a.device_id,
+					Object.fromEntries(a.commands.map((c) => [c.code, c.value])),
+				);
+			},
+			unwrap: () => true,
+		},
 	),
 	model: op(
 		'read',
@@ -295,14 +368,10 @@ export const devices = {
 		device,
 		model,
 		(a) => ({ path: things + '/' + a.device_id + '/model' }),
-		(result) => {
-			const data = z.object({ model: z.string() }).safeParse(result);
-			if (!data.success) return undefined;
-			try {
-				return JSON.parse(data.data.model);
-			} catch {
-				return undefined;
-			}
+		parseModel,
+		{
+			request: (a) => ({ path: ownDevice(a) + '/model' }),
+			unwrap: parseModel,
 		},
 	),
 	properties: op(
@@ -314,6 +383,14 @@ export const devices = {
 			path: things + '/' + a.device_id + '/shadow/properties',
 			query: { codes: a.codes?.join(',') },
 		}),
+		undefined,
+		{
+			request: (a) => ({ path: ownDevice(a) + '/detail' }),
+			unwrap: (result, a) => {
+				const found = statuses(result, a.codes);
+				return found && { properties: found };
+			},
+		},
 	),
 	setProperties: op(
 		'destructive',
@@ -325,6 +402,10 @@ export const devices = {
 			body: { properties: JSON.stringify(a.properties) },
 		}),
 		acknowledgement,
+		{
+			request: (a) => ownIssue(a.device_id, a.properties),
+			unwrap: confirmed,
+		},
 	),
 	desiredProperties: op(
 		'read',
@@ -388,6 +469,14 @@ export const devices = {
 			path: things + '/' + a.device_id + '/attribute',
 			body: { type: 1, data: a.name },
 		}),
+		undefined,
+		{
+			request: (a) => ({
+				path: ownDevice(a) + '/attribute',
+				body: { name: a.name },
+			}),
+			unwrap: () => true,
+		},
 	),
 	subDevices: op(
 		'read',

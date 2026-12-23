@@ -90,3 +90,44 @@ const virtual = enabled && process.env.TUYA_TEST_VIRTUAL_PLUG === '1';
 	},
 	120000,
 );
+
+// Read-only. The account can be empty, so each deeper read waits for something to read.
+const personalKey = process.env.TUYA_PERSONAL_KEY;
+(personalKey ? it : it.skip)(
+	'reads homes, devices and weather with a personal key',
+	async () => {
+		const { homes, rooms, devices, statistics, weather } = createCorsair({
+			plugins: [tuya({ key: personalKey })],
+		}).tuya.api;
+		const [mine, found, stats, sky] = await Promise.all([
+			homes.list({}),
+			devices.list({}),
+			statistics.available({}),
+			weather.get({ lat: 40.7128, lon: -74.006, hours: 2 }),
+		]);
+		expect(Array.isArray(stats)).toBe(true);
+		expect(sky.data).toHaveProperty(['w.temp.0']);
+		const home = mine[0];
+		if (home) {
+			const ref = { home_id: home.home_id };
+			// Compare inside the assertion so a failure cannot print a home's name or place.
+			expect((await homes.get(ref)).home_id === home.home_id).toBe(true);
+			expect('latitude' in home || 'lat' in home).toBe(false);
+			expect(Array.isArray((await rooms.list(ref)).rooms)).toBe(true);
+			expect(Array.isArray(await homes.devices(ref))).toBe(true);
+		}
+		const device = found[0];
+		if (device) {
+			const ref = { device_id: device.id };
+			expect((await devices.get(ref)).id === device.id).toBe(true);
+			expect((await devices.model(ref)).services.length).toBeGreaterThan(0);
+			expect(Array.isArray((await devices.properties(ref)).properties)).toBe(
+				true,
+			);
+		}
+		await expect(
+			devices.get({ device_id: 'missing0000000000' }),
+		).rejects.toThrow(/not found/i);
+	},
+	60000,
+);

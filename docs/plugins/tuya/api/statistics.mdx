@@ -1,0 +1,93 @@
+---
+title: "Tuya API: Statistics"
+sidebarTitle: "Statistics"
+description: "Tuya API reference for Statistics: 2 `tuya.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tuya API reference](/plugins/tuya/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## available
+
+`statistics.available`
+
+List which devices keep hourly statistics, such as energy use (ele_usage), and how each is totalled. Needs a personal key from tuya.ai.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.statistics.available({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  dev_id: string,
+  dp_id?: number | null,
+  dp_code: string,
+  statistic_type: string,
+  interval?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## hourly
+
+`statistics.hourly`
+
+Get a device’s hourly statistics for up to 24 hours. Take code and statistic_type from statistics.available. Needs a personal key from tuya.ai.
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.statistics.hourly({
+	device_id: 'plug',
+	code: 'ele_usage',
+	statistic_type: 'SUM',
+	start_time: '2026122300',
+	end_time: '2026122323',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `code` | `string` | Yes | — |
+| `statistic_type` | `SUM \| COUNT \| MAX \| MIN` | Yes | — |
+| `start_time` | `string` | Yes | An hour as yyyyMMddHH, such as 2026122309. |
+| `end_time` | `string` | Yes | An hour as yyyyMMddHH, such as 2026122309. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  hour: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
