@@ -150,9 +150,7 @@ export function plane<const T extends PlanePluginOptions>(
 					throw new AuthMissingError('plane', options.authType);
 				const baseUrl =
 					(await storedValue(() => ctx.keys?.get_base_url?.())) ??
-					(ctx.authType === 'oauth_2' && fallback
-						? options.baseUrl
-						: undefined);
+					(ctx.authType === 'managed' ? 'https://api.plane.so' : oauthOrigin);
 				if (
 					!baseUrl ||
 					server(baseUrl) !== oauthOrigin ||

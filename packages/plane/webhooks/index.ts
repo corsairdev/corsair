@@ -70,8 +70,15 @@ const incoming = z.object({
 	delivery_id: maybeId,
 	event_id: maybeId,
 	entity_id: maybeId,
+	previous_attributes: z.object({ project_id: maybeId }).nullish(),
 	data: z
-		.object({ id: maybeId, project_id: maybeId, work_item_id: maybeId })
+		.object({
+			id: maybeId,
+			project_id: maybeId,
+			work_item_id: maybeId,
+			issue_id: maybeId,
+			comment: z.object({ id: maybeId }).nullish(),
+		})
 		.nullish(),
 });
 const normalized = z.object({
@@ -83,19 +90,24 @@ const normalized = z.object({
 	entityId: maybeId,
 	projectId: maybeId,
 	workItemId: maybeId,
+	commentId: maybeId,
 });
 type Payload = z.output<typeof normalized>;
 type Incoming = z.input<typeof incoming>;
+// The selected operation validates this dynamic value at runtime.
 function parse(body: unknown, _headers?: RawWebhookRequest['headers']) {
 	try {
 		const v = incoming.parse(
 			typeof body === 'string' ? JSON.parse(body) : body,
 		);
-		const name = v.event
-			.replace(/^WebhookScope\.ScopeChoices\./, '')
-			.toLowerCase()
-			.replace('work_item', 'workitem')
-			.replaceAll('_', '.');
+		const name = Object.hasOwn(events, v.event)
+			? v.event
+			: v.event
+					.replace(/^WebhookScope\.ScopeChoices\./, '')
+					.toLowerCase()
+					.replace('work_item', 'workitem')
+					.replaceAll('_', '.')
+					.replace('.page.link.', '.page_link.');
 		if (v.version !== 'v2' || !Object.hasOwn(events, name)) return;
 		return normalized.parse({
 			kind: name as Event,
@@ -104,8 +116,9 @@ function parse(body: unknown, _headers?: RawWebhookRequest['headers']) {
 			deliveryId: v.delivery_id,
 			eventId: v.event_id,
 			entityId: v.entity_id ?? v.data?.id,
-			projectId: v.data?.project_id,
-			workItemId: v.data?.work_item_id,
+			projectId: v.data?.project_id ?? v.previous_attributes?.project_id,
+			commentId: v.data?.comment?.id,
+			workItemId: v.data?.work_item_id ?? v.data?.issue_id,
 		});
 	} catch {
 		return;
@@ -254,6 +267,7 @@ const hook = z.object({
 	version: z.string().optional(),
 	scopes: z.array(z.string()),
 	is_active: z.boolean(),
+	content_type: z.string().nullish(),
 	rich_filters: z.record(z.string(), z.json()).nullish(),
 	pql_filters: z.record(z.string(), z.json()).nullish(),
 });
@@ -305,24 +319,49 @@ export const webhookContract: PluginWebhookContract = {
 				is_active: true,
 				content_type: 'application/json',
 			};
-			if (
-				same &&
-				current?.vendorId === String(same.id) &&
-				same.version === 'v2' &&
-				same.is_active &&
-				same.scopes.length === scopes.length &&
-				scopes.every((k) => same.scopes.includes(k)) &&
-				!Object.keys(same.rich_filters ?? {}).length &&
-				!Object.keys(same.pql_filters ?? {}).length
-			)
-				return { vendorId: current.vendorId };
-			for (const h of records)
-				if (h === same || String(h.id) === current?.vendorId)
-					await send(ctx.key, 'webhooks.delete', { slug, pk: h.id });
-			const made = z
-				.object({ id: ref, secret_key: z.string().min(1) })
-				.parse(await send(ctx.key, 'webhooks.create', { slug, body }));
-			return { vendorId: String(made.id), secret: made.secret_key };
+			const known = same && current?.vendorId === String(same.id);
+			let result: { vendorId: string; secret?: string };
+			if (same) {
+				const filtered =
+					Object.keys(same.rich_filters ?? {}).length > 0 ||
+					Boolean(same.pql_filters?.stripped);
+				if (
+					same.version !== 'v2' ||
+					same.content_type !== 'application/json' ||
+					!same.is_active ||
+					filtered ||
+					same.scopes.length !== scopes.length ||
+					scopes.some((k) => !same.scopes.includes(k))
+				) {
+					await send(ctx.key, 'webhooks.update', {
+						slug,
+						pk: same.id,
+						body: { ...body, rich_filters: {}, pql_filters: { stripped: '' } },
+					});
+				}
+				result = { vendorId: String(same.id) };
+				if (!known) {
+					const renewed = z.object({ secret_key: z.string().min(1) }).parse(
+						await send(ctx.key, 'webhooks.regenerateSecret', {
+							slug,
+							pk: same.id,
+						}),
+					);
+					result.secret = renewed.secret_key;
+				}
+			} else {
+				const made = z
+					.object({ id: ref, secret_key: z.string().min(1) })
+					.parse(await send(ctx.key, 'webhooks.create', { slug, body }));
+				result = { vendorId: String(made.id), secret: made.secret_key };
+			}
+			const old = records.find(
+				(h) =>
+					String(h.id) === current?.vendorId &&
+					String(h.id) !== result.vendorId,
+			);
+			if (old) await send(ctx.key, 'webhooks.delete', { slug, pk: old.id });
+			return result;
 		});
 	},
 	async unsubscribe(ctx: { key: string }, { vendorId, resource: slug }) {

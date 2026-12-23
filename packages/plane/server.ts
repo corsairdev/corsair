@@ -22,12 +22,13 @@ export function server(raw: string) {
 		url.origin === 'https://api.plane.so'
 	)
 		return 'https://api.plane.so';
+	if (/^\/[^/]+\/$/.test(url.pathname)) return url.origin;
 	return (
 		url.origin +
 		url.pathname
 			.replace(/\/+$/, '')
 			.replace(
-				/\/(?:api\/v2|settings|[^/]+\/(?:projects|workspace-settings|settings|views|notifications|dashboard|profile))(?:\/.*)?$/,
+				/\/(?:api\/v2|settings|[^/]+\/(?:projects|browse|analytics|drafts|workspace-settings|settings|views|notifications|dashboard|profile))(?:\/.*)?$/,
 				'',
 			)
 	);

@@ -10,13 +10,16 @@ const wire: {
 	method: string;
 	path: string;
 	query: string[][];
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	body: unknown;
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	response: unknown;
 	status: number;
 	risk: string;
 	accept: string;
 	contentType: string;
 }[] = JSON.parse(readFileSync(join(__dirname, 'wire.json'), 'utf8'));
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 const examples: unknown = JSON.parse(
 	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
 );
@@ -30,10 +33,13 @@ const options = {
 };
 const plugin = plane({ ...options, permissions: { mode: 'open' } });
 const app = createCorsair({ plugins: [plugin] });
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 const api = app.plane.api as unknown as Record<
 	string,
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	Record<string, (args: unknown) => Promise<unknown>>
 >;
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 function call(id: string, args: unknown) {
 	const [group, verb] = id.split('.');
 	return api[group!]![verb!]!(args);
@@ -46,6 +52,20 @@ afterAll(() => {
 	mock.mockRestore();
 });
 it.each(wire)('$id $method $path', async (c) => {
+	const upload = c.id.endsWith('Attachments.upload');
+	if (upload) {
+		mock
+			.mockResolvedValueOnce(
+				Response.json({
+					asset_id: 'asset-1',
+					upload_data: {
+						url: 'https://plane-uploads.s3.amazonaws.com/',
+						fields: { key: 'note.txt' },
+					},
+				}),
+			)
+			.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	}
 	mock.mockResolvedValueOnce(
 		new Response(
 			c.response === null
@@ -58,7 +78,18 @@ it.each(wire)('$id $method $path', async (c) => {
 	);
 	const reply = await call(c.id, c.args);
 	expect(reply).toBeDefined();
-	expect(mock).toHaveBeenCalledTimes(1);
+	expect(mock).toHaveBeenCalledTimes(upload ? 3 : 1);
+	if (upload) {
+		const [, storage, confirmation] = mock.mock.calls;
+		expect(storage![1]?.method).toBe('POST');
+		expect(storage![1]?.headers).toBeUndefined();
+		expect((storage![1]?.body as FormData).get('file')).toBeTruthy();
+		expect(confirmation![1]?.method).toBe('PATCH');
+		expect(String(confirmation![0])).toContain('/attachments/asset-1/');
+		expect(JSON.parse(String(confirmation![1]?.body))).toEqual({
+			is_uploaded: true,
+		});
+	}
 	const [u, init] = mock.mock.calls[0]!;
 	const url = new URL(String(u));
 	expect(url.origin + url.pathname).toBe(
@@ -80,11 +111,17 @@ it.each(wire)('$id $method $path', async (c) => {
 it('parses vendor examples', () => {
 	for (const v of examples as {
 		id: keyof typeof planeEndpointSchemas;
+		// The fixture harness exercises heterogeneous operation types and malformed payloads.
 		input?: unknown;
+		// The fixture harness exercises heterogeneous operation types and malformed payloads.
 		output?: unknown;
 	}[]) {
 		const io = 'input' in v ? 'input' : 'output';
-		const parsed = planeEndpointSchemas[v.id][io].safeParse(v[io]);
+		const selected = planeEndpointSchemas[v.id] as {
+			input: import('zod').ZodType;
+			output: import('zod').ZodType;
+		};
+		const parsed = selected[io].safeParse(v[io]);
 		if (!parsed.success)
 			throw new Error(
 				v.id + ' ' + io + ' ' + parsed.error.issues[0]?.path.join('.'),
@@ -153,4 +190,39 @@ it('rejects a missing result for workItemDependencies.list', () => {
 		planeEndpointSchemas['workItemDependencies.list'].output.safeParse({})
 			.success,
 	).toBe(false);
+});
+
+it('retains the vendor code without the response message', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{
+				code: 'invalid_request',
+				errors: [{ field: 'name', code: 'required', message: 'private' }],
+			},
+			{ status: 422 },
+		),
+	);
+	await expect(call('users.getCurrent', {})).rejects.toThrow('name:required');
+});
+
+it('encodes membership filters and null checks, and guards access changes', async () => {
+	mock.mockResolvedValueOnce(Response.json({ data: [] }));
+	await call('workItems.list', {
+		slug: 'engineering',
+		project_id: 12,
+		state_id__in: ['a', 'b'],
+		cycle_id__isnull: true,
+	});
+	const q = new URL(String(mock.mock.calls[0]![0])).searchParams;
+	expect(q.getAll('state_id__in')).toEqual(['a,b']);
+	expect(q.get('cycle_id__isnull')).toBe('true');
+	expect(endpointMeta['projects.update'].riskLevel).toBe('destructive');
+	const { server } = await import('./server');
+	for (const tail of [
+		'my-team/',
+		'my-team/browse/ENG-1',
+		'my-team/analytics',
+		'my-team/drafts',
+	])
+		expect(server('https://example.org/' + tail)).toBe('https://example.org');
 });

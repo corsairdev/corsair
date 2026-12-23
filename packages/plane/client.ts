@@ -1,4 +1,4 @@
-import { ApiError } from 'corsair/http';
+import { ApiError, FileInputSchema, resolveFileInput } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
 function retryAfter(response: Response) {
@@ -37,14 +37,28 @@ import { server } from './server';
 export async function send(
 	resolved: string,
 	id: keyof typeof routes,
+	// The selected operation validates this dynamic value at runtime.
 	args: Record<string, unknown>,
+	// The selected operation validates this dynamic value at runtime.
 ): Promise<unknown> {
 	const { key, baseUrl, oauth } = JSON.parse(resolved);
 
 	const route = routes[id];
 	const { method, path, accept, contentType, wrap } = route;
 	const fields = { ...args };
-	const body = fields.body;
+	const upload = id.endsWith('Attachments.upload')
+		? await resolveFileInput(FileInputSchema.parse(fields.file), {
+				maxBytes: 100 * 1024 * 1024,
+			})
+		: undefined;
+	Reflect.deleteProperty(fields, 'file');
+	const body = upload
+		? {
+				name: upload.filename,
+				size: upload.bytes.length,
+				type: upload.contentType,
+			}
+		: fields.body;
 	Reflect.deleteProperty(fields, 'body');
 	const target = path.replace(/\{([^}]+)\}/g, (_, field: string) => {
 		const v = fields[field];
@@ -87,7 +101,22 @@ export async function send(
 		});
 		if (!res.ok) {
 			const code = await read(res)
-				.then((s) => JSON.parse(s)?.code)
+				.then((s) =>
+					(() => {
+						const body = JSON.parse(s);
+						const parts = [body.code];
+						if (Array.isArray(body.errors))
+							for (const e of body.errors) {
+								if (
+									typeof e?.field === 'string' &&
+									/^[a-zA-Z][a-zA-Z0-9_.]{0,42}$/.test(e.field)
+								)
+									parts.push(e.field);
+								if (typeof e?.code === 'string') parts.push(e.code);
+							}
+						return parts.slice(0, 5).join(':');
+					})(),
+				)
 				.catch(() => undefined);
 			const suffix =
 				typeof code === 'string' &&
@@ -117,7 +146,82 @@ export async function send(
 		const text = await read(res);
 		if (!text && route.empty) return null;
 
-		return JSON.parse(text);
+		const result = JSON.parse(text);
+		if (upload) {
+			const asset = result?.asset_id;
+			if (typeof asset !== 'string' || !/^[-a-zA-Z0-9]+$/.test(asset))
+				throw new Error();
+			const store = new URL(result.upload_data.url);
+			if (
+				store.username ||
+				store.password ||
+				(store.origin !== url.origin &&
+					!(
+						store.protocol === 'https:' &&
+						/\.s3(?:[.-][a-z0-9-]+)?\.amazonaws\.com$/.test(store.hostname)
+					))
+			)
+				throw new Error();
+			const form = new FormData();
+			for (const [name, value] of Object.entries(result.upload_data.fields)) {
+				if (typeof value !== 'string') throw new Error();
+				form.append(name, value);
+			}
+			form.append('file', upload.file);
+			// Storage receives the form grant, never the Plane credential.
+			const stored = await fetch(store, {
+				method: 'POST',
+				body: form,
+				redirect: 'error',
+				signal: AbortSignal.timeout(60000),
+			});
+			if (!stored.ok) throw new Error();
+			const confirm = new URL(url);
+			confirm.search = '';
+			confirm.pathname += asset + '/';
+			const done = await fetch(confirm, {
+				method: 'PATCH',
+				headers,
+				body: JSON.stringify({ is_uploaded: true }),
+				redirect: 'error',
+				signal: AbortSignal.timeout(60000),
+			});
+			if (!done.ok) throw new Error();
+			const ack = await read(done);
+			return ack ? JSON.parse(ack) : { id: asset, is_uploaded: true };
+		}
+		if (
+			id.startsWith('workspaceWorkflows.') ||
+			id.startsWith('workflows.') ||
+			id.startsWith('workspaceWorkflowTransitions.') ||
+			id.startsWith('workflowTransitions.')
+		) {
+			// Traverse Plane's workflow model only, leaving customer properties intact.
+			const queue = [result];
+			while (queue.length) {
+				const v = queue.pop();
+				if (!v || typeof v !== 'object') continue;
+				if (Array.isArray(v)) {
+					for (const item of v) queue.push(item);
+					continue;
+				}
+				if (v.config && typeof v.config === 'object') {
+					Reflect.deleteProperty(v.config, 'secret');
+					if (Array.isArray(v.config.headers))
+						for (const header of v.config.headers)
+							if (header?.is_secret) Reflect.deleteProperty(header, 'value');
+				}
+				for (const field of [
+					'data',
+					'states',
+					'transitions',
+					'post_rules',
+					'pre_rules',
+				])
+					if (Object.hasOwn(v, field)) queue.push(v[field]);
+			}
+		}
+		return result;
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
 		const reason =

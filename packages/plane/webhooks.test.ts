@@ -67,6 +67,7 @@ it('creates and reuses a v2 hook and removes only its own registration', async (
 			...JSON.parse(String(mock.mock.calls[1]![1]?.body)),
 		};
 		expect(hook.scopes).toContain('workitem.created');
+		hook.pql_filters = { json: {}, stripped: '' };
 		mock.mockResolvedValueOnce(Response.json({ data: [hook] }));
 		expect(await contract.subscribe!({ key }, { ...req, current })).toEqual({
 			vendorId: 'hook',
@@ -79,7 +80,61 @@ it('creates and reuses a v2 hook and removes only its own registration', async (
 			{ vendorId: 'hook', resource: 'engineering' },
 		);
 		expect(mock).toHaveBeenCalledTimes(4);
+		mock
+			.mockResolvedValueOnce(
+				Response.json({
+					data: [
+						{ ...hook, content_type: 'application/x-www-form-urlencoded' },
+					],
+				}),
+			)
+			.mockResolvedValueOnce(Response.json(hook));
+		expect(await contract.subscribe!({ key }, { ...req, current })).toEqual({
+			vendorId: 'hook',
+		});
+		expect(mock.mock.calls[5]![1]?.method).toBe('PATCH');
+		mock
+			.mockResolvedValueOnce(Response.json({ data: [hook] }))
+			.mockResolvedValueOnce(new Response(null, { status: 403 }));
+		await expect(
+			contract.subscribe!(
+				{ key },
+				{ ...req, current, target: req.target + '/new' },
+			),
+		).rejects.toThrow();
+		expect(mock.mock.calls[7]![1]?.method).toBe('POST');
 	} finally {
 		mock.mockRestore();
 	}
+});
+
+it.each([
+	'workitem.page_link.created',
+	'workitem.page_link.deleted',
+	'WebhookScope.ScopeChoices.WORK_ITEM_PAGE_LINK_CREATED',
+])('accepts %s', async (event) => {
+	const rawBody = JSON.stringify({
+		version: 'v2',
+		event,
+		data: { issue_id: 'i', comment: { id: 'c' } },
+		previous_attributes: { project_id: 'p' },
+	});
+	const headers = {
+		'x-plane-signature': createHmac('sha256', secret)
+			.update(rawBody)
+			.digest('hex'),
+	};
+	const req = { headers, rawBody, url: 'https://example.org/hook', query: {} };
+	expect(await contract.verify(req, secret)).toBe(true);
+	expect(contract.eventName(req)).toMatch(/^workItemPageLink/);
+	const { webhooks } = await import('./webhooks');
+	const result = await (event.endsWith('deleted')
+		? webhooks.workItemPageLink.deleted
+		: webhooks.workItemPageLink.created
+	).handler({ key: secret } as never, { ...req, payload: JSON.parse(rawBody) });
+	expect(result.data).toMatchObject({
+		workItemId: 'i',
+		projectId: 'p',
+		commentId: 'c',
+	});
 });

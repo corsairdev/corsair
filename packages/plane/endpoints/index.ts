@@ -226,6 +226,8 @@ export const endpoints = {
 		get: operation('projectPages.get'),
 		update: operation('projectPages.update'),
 		unarchive: operation('projectPages.unarchive'),
+		createPrivate: operation('projectPages.createPrivate'),
+		updatePrivate: operation('projectPages.updatePrivate'),
 	},
 	projectReleaseComments: {
 		create: operation('projectReleaseComments.create'),
@@ -268,6 +270,8 @@ export const endpoints = {
 		delete: operation('projectViews.delete'),
 		get: operation('projectViews.get'),
 		update: operation('projectViews.update'),
+		createPrivate: operation('projectViews.createPrivate'),
+		updatePrivate: operation('projectViews.updatePrivate'),
 	},
 	projects: {
 		archive: operation('projects.archive'),
@@ -365,6 +369,8 @@ export const endpoints = {
 		getComment: operation('workItemComments.getComment'),
 		updateComment: operation('workItemComments.updateComment'),
 		upsertComment: operation('workItemComments.upsertComment'),
+		createCommentInternal: operation('workItemComments.createCommentInternal'),
+		updateCommentInternal: operation('workItemComments.updateCommentInternal'),
 	},
 	workItemDependencies: {
 		create: operation('workItemDependencies.create'),
@@ -512,6 +518,8 @@ export const endpoints = {
 		get: operation('workspacePages.get'),
 		update: operation('workspacePages.update'),
 		unarchive: operation('workspacePages.unarchive'),
+		createPrivate: operation('workspacePages.createPrivate'),
+		updatePrivate: operation('workspacePages.updatePrivate'),
 	},
 	workspaceViews: {
 		create: operation('workspaceViews.create'),
@@ -519,6 +527,138 @@ export const endpoints = {
 		delete: operation('workspaceViews.delete'),
 		get: operation('workspaceViews.get'),
 		update: operation('workspaceViews.update'),
+		createPrivate: operation('workspaceViews.createPrivate'),
+		updatePrivate: operation('workspaceViews.updatePrivate'),
 	},
 	workspaces: { get: operation('workspaces.get') },
+	audiences: {
+		list: operation('audiences.list'),
+		get: operation('audiences.get'),
+		listAudienceEffectiveUsers: operation(
+			'audiences.listAudienceEffectiveUsers',
+		),
+		listAudienceWorkItemTypes: operation('audiences.listAudienceWorkItemTypes'),
+		listAudienceWorkItems: operation('audiences.listAudienceWorkItems'),
+	},
+	auditLogs: {
+		get: operation('auditLogs.get'),
+		list: operation('auditLogs.list'),
+	},
+	collections: {
+		list: operation('collections.list'),
+		get: operation('collections.get'),
+		listCollectionMembers: operation('collections.listCollectionMembers'),
+		listCollectionPages: operation('collections.listCollectionPages'),
+		search: operation('collections.search'),
+	},
+	dashboards: {
+		list: operation('dashboards.list'),
+		get: operation('dashboards.get'),
+		listWidgetTypes: operation('dashboards.listWidgetTypes'),
+	},
+	permissionGrants: {
+		list: operation('permissionGrants.list'),
+		get: operation('permissionGrants.get'),
+	},
+	permissionSchemes: {
+		list: operation('permissionSchemes.list'),
+		get: operation('permissionSchemes.get'),
+	},
+	permissions: {
+		check: operation('permissions.check'),
+		getProjectPermissions: operation('permissions.getProjectPermissions'),
+		getResourceRelation: operation('permissions.getResourceRelation'),
+		getWorkspacePermissions: operation('permissions.getWorkspacePermissions'),
+		listAccessibleResources: operation('permissions.listAccessibleResources'),
+		listResourcePermissions: operation('permissions.listResourcePermissions'),
+	},
+	projectPageAttachments: {
+		upload: operation('projectPageAttachments.upload'),
+		list: operation('projectPageAttachments.list'),
+		remove: operation('projectPageAttachments.remove'),
+		get: operation('projectPageAttachments.get'),
+		confirm: operation('projectPageAttachments.confirm'),
+	},
+	roles: { list: operation('roles.list'), get: operation('roles.get') },
+	stickies: {
+		list: operation('stickies.list'),
+		get: operation('stickies.get'),
+	},
+	teamspaces: {
+		list: operation('teamspaces.list'),
+		get: operation('teamspaces.get'),
+		listTeamspaceMembers: operation('teamspaces.listTeamspaceMembers'),
+		listTeamspaceProjects: operation('teamspaces.listTeamspaceProjects'),
+	},
+	workItemAttachments: {
+		confirm: operation('workItemAttachments.confirm'),
+		remove: operation('workItemAttachments.remove'),
+		get: operation('workItemAttachments.get'),
+		upload: operation('workItemAttachments.upload'),
+		list: operation('workItemAttachments.list'),
+	},
+	workItemTypeGovernance: {
+		list: operation('workItemTypeGovernance.list'),
+		get: operation('workItemTypeGovernance.get'),
+		getWorkItemTypeGovernance: operation(
+			'workItemTypeGovernance.getWorkItemTypeGovernance',
+		),
+	},
+	workflowStates: {
+		list: operation('workflowStates.list'),
+		get: operation('workflowStates.get'),
+	},
+	workflowTransitions: {
+		list: operation('workflowTransitions.list'),
+		get: operation('workflowTransitions.get'),
+	},
+	workflows: {
+		list: operation('workflows.list'),
+		get: operation('workflows.get'),
+	},
+	workspacePageAttachments: {
+		upload: operation('workspacePageAttachments.upload'),
+		list: operation('workspacePageAttachments.list'),
+		remove: operation('workspacePageAttachments.remove'),
+		get: operation('workspacePageAttachments.get'),
+		confirm: operation('workspacePageAttachments.confirm'),
+	},
+	workspaceStates: {
+		list: operation('workspaceStates.list'),
+		get: operation('workspaceStates.get'),
+	},
+	workspaceWorkItemProperties: {
+		list: operation('workspaceWorkItemProperties.list'),
+		get: operation('workspaceWorkItemProperties.get'),
+	},
+	workspaceWorkItemPropertyOptions: {
+		list: operation('workspaceWorkItemPropertyOptions.list'),
+		get: operation('workspaceWorkItemPropertyOptions.get'),
+	},
+	workspaceWorkItemTypeProperties: {
+		list: operation('workspaceWorkItemTypeProperties.list'),
+		get: operation('workspaceWorkItemTypeProperties.get'),
+	},
+	workspaceWorkItemTypes: {
+		list: operation('workspaceWorkItemTypes.list'),
+		get: operation('workspaceWorkItemTypes.get'),
+		getWorkspaceWorkItemTypeAudiences: operation(
+			'workspaceWorkItemTypes.getWorkspaceWorkItemTypeAudiences',
+		),
+	},
+	workspaceWorkflowStates: {
+		list: operation('workspaceWorkflowStates.list'),
+		get: operation('workspaceWorkflowStates.get'),
+	},
+	workspaceWorkflowTransitions: {
+		list: operation('workspaceWorkflowTransitions.list'),
+		get: operation('workspaceWorkflowTransitions.get'),
+	},
+	workspaceWorkflows: {
+		list: operation('workspaceWorkflows.list'),
+		get: operation('workspaceWorkflows.get'),
+		getWorkspaceWorkflowUsage: operation(
+			'workspaceWorkflows.getWorkspaceWorkflowUsage',
+		),
+	},
 };

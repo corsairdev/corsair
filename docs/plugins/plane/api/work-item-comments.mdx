@@ -1,7 +1,7 @@
 ---
 title: "Plane API: Work Item Comments"
 sidebarTitle: "Work Item Comments"
-description: "Plane API reference for Work Item Comments: 9 `plane.api.*` operations with input and output types."
+description: "Plane API reference for Work Item Comments: 11 `plane.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -175,7 +175,7 @@ await corsair.plane.api.workItemComments.bulkUpdateComments({
 
 `workItemComments.createComment`
 
-Create a comment
+Create a comment. This can expose content to other users.
 
 **Risk:** `destructive`
 
@@ -206,6 +206,68 @@ await corsair.plane.api.workItemComments.createComment({
 {
   comment_html: string,
   access?: string | null,
+  parent_id?: number | string | null,
+  external_id?: number | string | null,
+  external_source?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `work_item_id` | `JsonValue \| null` | No | — |
+| `parent_id` | `JsonValue \| null` | No | — |
+| `comment_html` | `JsonValue \| null` | No | — |
+| `comment_stripped` | `JsonValue \| null` | No | — |
+| `access` | `JsonValue \| null` | No | — |
+| `actor_id` | `JsonValue \| null` | No | — |
+| `external_id` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## createCommentInternal
+
+`workItemComments.createCommentInternal`
+
+Create a comment. Only visible internally.
+
+**Risk:** `write`
+
+```ts
+await corsair.plane.api.workItemComments.createCommentInternal({
+	slug: 'engineering',
+	project_id: 12,
+	work_item_id: 12,
+	body: { comment_html: '<p>Deployed the fix to staging. Please re-test.</p>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | — |
+| `expand` | `string` | No | — |
+| `slug` | `number \| string` | Yes | — |
+| `project_id` | `number \| string` | Yes | — |
+| `work_item_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  comment_html: string,
+  access: INTERNAL,
   parent_id?: number | string | null,
   external_id?: number | string | null,
   external_source?: string | null
@@ -371,7 +433,7 @@ await corsair.plane.api.workItemComments.listComments({
 
 `workItemComments.updateComment`
 
-Update a comment
+Update a comment. This can expose content to other users.
 
 **Risk:** `destructive`
 
@@ -404,6 +466,70 @@ await corsair.plane.api.workItemComments.updateComment({
 {
   comment_html?: string | null,
   access?: string | null,
+  parent_id?: number | string | null,
+  external_id?: number | string | null,
+  external_source?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `work_item_id` | `JsonValue \| null` | No | — |
+| `parent_id` | `JsonValue \| null` | No | — |
+| `comment_html` | `JsonValue \| null` | No | — |
+| `comment_stripped` | `JsonValue \| null` | No | — |
+| `access` | `JsonValue \| null` | No | — |
+| `actor_id` | `JsonValue \| null` | No | — |
+| `external_id` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## updateCommentInternal
+
+`workItemComments.updateCommentInternal`
+
+Update a comment. Only visible internally.
+
+**Risk:** `write`
+
+```ts
+await corsair.plane.api.workItemComments.updateCommentInternal({
+	slug: 'engineering',
+	project_id: 12,
+	work_item_id: 12,
+	pk: 12,
+	body: { comment_html: '<p>Deployed the fix to staging and production.</p>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | — |
+| `expand` | `string` | No | — |
+| `slug` | `number \| string` | Yes | — |
+| `project_id` | `number \| string` | Yes | — |
+| `work_item_id` | `number \| string` | Yes | — |
+| `pk` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  comment_html?: string | null,
+  access: INTERNAL,
   parent_id?: number | string | null,
   external_id?: number | string | null,
   external_source?: string | null

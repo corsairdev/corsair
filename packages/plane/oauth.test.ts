@@ -28,6 +28,7 @@ it('exchanges an authorization code at the configured endpoint', async () => {
 				res.emit('end');
 			},
 		});
+		// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	}) as unknown as typeof import('node:https').request);
 	expect(
 		await exchangeCodeForTokens(
@@ -56,7 +57,7 @@ it('keeps managed connections separate from options', async () => {
 			get_access_token: async () => 'managed',
 			get_refresh_token: async () => null,
 			get_expires_at: async () => null,
-			get_base_url: async () => 'https://app.plane.so',
+			get_base_url: async () => null,
 		},
 	};
 	const value = await plugin.keyBuilder!(ctx as never, 'endpoint');
@@ -113,7 +114,18 @@ it('refuses managed tokens for self-hosted installations', async () => {
 		plugin.keyBuilder!(
 			{
 				authType: 'managed',
-				keys: { get_base_url: async () => baseUrl },
+				tenantId: 'default',
+				hub: {
+					apiUrl: 'https://hub.test',
+					projectApiKey: 'fixture',
+					signingSecret: 'fixture',
+				},
+				keys: {
+					get_base_url: async () => baseUrl,
+					get_access_token: async () => 'granted',
+					get_refresh_token: async () => null,
+					get_expires_at: async () => null,
+				},
 			} as never,
 			'endpoint',
 		),
@@ -139,7 +151,7 @@ it('uses a Hub-backed customer grant without local client credentials', async ()
 			get_access_token: async () => 'account-token',
 			get_refresh_token: async () => null,
 			get_expires_at: async () => null,
-			get_base_url: async () => 'https://app.plane.so',
+			get_base_url: async () => null,
 		},
 	};
 	const value = await plugin.keyBuilder!(ctx as never, 'endpoint');

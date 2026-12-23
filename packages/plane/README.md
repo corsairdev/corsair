@@ -19,6 +19,6 @@ const app = createCorsair({ plugins: [plane({
 const result = await app.plane.api.users.getCurrent({});
 ```
 
-Verify your connection with users.getCurrent. Pass slug to projects.list, then project_id to workItems.list. Use offset or cursor from the next field and keep the same pagination mode. Use integrations settings to add a v2 webhook. Deduplicate by event_id across retries. Automatic subscription requires a workspace slug as resource. For OAuth, set baseUrl to the server registered with your app. The read and write scopes cover reads and changes respectively. Project worklog summaries also need projects.work_items.worklogs:read.
+Verify your connection with users.getCurrent. Pass slug to projects.list, then project_id to workItems.list. Use offset or cursor from the next field and keep the same pagination mode. Use Workspace settings → Webhooks to add a v2 webhook. Use roles.list, audiences.list, workspaceStates.list and workspaceWorkItemTypes.list for workspace IDs. Attachment uploads support same-site and Amazon S3 form targets. Deduplicate by event_id across retries. Automatic subscription requires a workspace slug as resource. For OAuth, set baseUrl to the server registered with your app. The read and write scopes cover reads and changes respectively. Project worklog summaries also need projects.work_items.worklogs:read.
 
 [API reference](https://developers.plane.so/api-reference/v2/introduction)
