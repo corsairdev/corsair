@@ -15,15 +15,15 @@ import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { HostawaySchema } from './schema';
 export const hostawayAuthConfig = {
-	api_key: {account:["account_id"] as const},
+	api_key: { account: ['account_id'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type HostawayPluginOptions = {
 	authType?: PickAuth<'api_key'>;
-	key?:string;
-accountId?:string;
-hooks?: HostawayPlugin<HostawayPluginOptions>['hooks'];
-	
+	key?: string;
+	accountId?: string;
+	hooks?: HostawayPlugin<HostawayPluginOptions>['hooks'];
+
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof endpoints>;
 };
@@ -75,14 +75,14 @@ export function hostaway<const T extends HostawayPluginOptions>(
 		schema: HostawaySchema,
 		options,
 		hooks: options.hooks,
-		
+
 		endpoints,
-		webhooks:{},
+		webhooks: {},
 		endpointMeta: endpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof endpoints
 		>,
 		endpointSchemas,
-		
+
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -93,17 +93,23 @@ export function hostaway<const T extends HostawayPluginOptions>(
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
 		keyBuilder: async (
-			ctx: KeyBuilderContext<
-				HostawayPluginOptions,
-				typeof hostawayAuthConfig
-			>,
+			ctx: KeyBuilderContext<HostawayPluginOptions, typeof hostawayAuthConfig>,
 			source,
 		) => {
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const key=(await storedValue(()=>ctx.keys?.get_api_key?.()))??(fallback?options.key:undefined);
-if(!key||/[^!-~]/.test(key))throw new AuthMissingError('hostaway','api_key');
-const accountId=(await storedValue(()=>ctx.keys?.get_account_id?.()))??(fallback?options.accountId:undefined);
-if(!accountId||/[^!-~]/.test(accountId))throw new AuthMissingError('hostaway','account_id');
-return JSON.stringify({key,accountId});},};}
+			const key =
+				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
+				(fallback ? options.key : undefined);
+			if (!key || /[^!-~]/.test(key))
+				throw new AuthMissingError('hostaway', 'api_key');
+			const accountId =
+				(await storedValue(() => ctx.keys?.get_account_id?.())) ??
+				(fallback ? options.accountId : undefined);
+			if (!accountId || /[^!-~]/.test(accountId))
+				throw new AuthMissingError('hostaway', 'account_id');
+			return JSON.stringify({ key, accountId });
+		},
+	};
+}

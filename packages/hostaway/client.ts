@@ -1,5 +1,6 @@
-import {ApiError} from 'corsair/http';
-import {routes} from './endpoints/routes';
+import { ApiError } from 'corsair/http';
+import { routes } from './endpoints/routes';
+
 function retryAfter(response: Response) {
 	const header = response.headers.get('Retry-After');
 	if (!header) return undefined;
@@ -19,7 +20,7 @@ async function read(response: Response) {
 			const chunk = await reader.read();
 			if (chunk.done) break;
 			size += chunk.value.length;
-			if (size > 25 * 1024 * 1024) {
+			if (size > 100 * 1024 * 1024) {
 				await reader.cancel();
 				throw new Error('Response too large');
 			}
@@ -31,106 +32,269 @@ async function read(response: Response) {
 	}
 }
 
+import { createHash } from 'node:crypto';
+import { toFileOutput } from 'corsair/http';
 
-import {createHash} from 'node:crypto';
-import {toFileOutput} from 'corsair/http';
 // Hostaway access tokens become usable one second after issuance. Share the exchange,
 // including this delay, so simultaneous calls never mint one token per request.
-type Grant={token:string;expires:number};
-const grants=new Map<string,Promise<Grant>>();
-async function issue(accountId:string,key:string){
- try{
- const response=await fetch('https://api.hostaway.com/v1/accessTokens',{method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),headers:{Accept:'application/json','Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'client_credentials',client_id:accountId,client_secret:key,scope:'general'})});
- if(!response.ok)throw new ApiError({method:'POST',url:'accessTokens'},{status:response.status,ok:false,statusText:'Access denied',url:'accessTokens',body:undefined},'Hostaway token request failed ('+response.status+')',{retryAfter:retryAfter(response)});
- const data=JSON.parse(await read(response));
- if(typeof data.access_token!=='string'||!data.access_token||/[^!-~]/.test(data.access_token)||!Number.isFinite(Number(data.expires_in))||Number(data.expires_in)<=0)throw new Error();
- const expires=Date.now()+Number(data.expires_in)*1000;
- await new Promise(resolve=>setTimeout(resolve,1050));
- return {token:String(data.access_token),expires};
- }catch(e){if(e instanceof ApiError)throw e;throw new Error('Hostaway could not issue an access token')}
+type Grant = { token: string; expires: number };
+const grants = new Map<string, Promise<Grant>>();
+async function issue(accountId: string, key: string) {
+	try {
+		const response = await fetch('https://api.hostaway.com/v1/accessTokens', {
+			method: 'POST',
+			redirect: 'error',
+			signal: AbortSignal.timeout(20000),
+			headers: {
+				Accept: 'application/json',
+				'Content-Type': 'application/x-www-form-urlencoded',
+			},
+			body: new URLSearchParams({
+				grant_type: 'client_credentials',
+				client_id: accountId,
+				client_secret: key,
+				scope: 'general',
+			}),
+		});
+		if (!response.ok)
+			throw new ApiError(
+				{ method: 'POST', url: 'accessTokens' },
+				{
+					status: response.status,
+					ok: false,
+					statusText: 'Access denied',
+					url: 'accessTokens',
+					body: undefined,
+				},
+				'Hostaway token request failed (' + response.status + ')',
+				{ retryAfter: retryAfter(response) },
+			);
+		const data = JSON.parse(await read(response));
+		if (
+			typeof data.access_token !== 'string' ||
+			!data.access_token ||
+			/[^!-~]/.test(data.access_token) ||
+			!Number.isFinite(Number(data.expires_in)) ||
+			Number(data.expires_in) <= 0
+		)
+			throw new Error();
+		const expires = Date.now() + Number(data.expires_in) * 1000;
+		await new Promise((resolve) => setTimeout(resolve, 1050));
+		return { token: String(data.access_token), expires };
+	} catch (e) {
+		if (e instanceof ApiError) throw e;
+		throw new Error('Hostaway could not issue an access token');
+	}
 }
-async function authorize(accountId:string,key:string,refused?:string):Promise<string>{
- const hash=createHash('sha256').update(JSON.stringify([accountId,key])).digest('hex');
- const cached=grants.get(hash);
- if(cached){
- const grant=await cached;
- if(grant.token!==refused&&grant.expires>Date.now()+60000)return grant.token;
- if(grants.get(hash)!==cached)return authorize(accountId,key);
- grants.delete(hash)
- }
- const next=issue(accountId,key);
- if(grants.size>=256)grants.delete(grants.keys().next().value!);
- grants.set(hash,next);
- try{return (await next).token}catch(e){if(grants.get(hash)===next)grants.delete(hash);throw e}
+async function authorize(
+	accountId: string,
+	key: string,
+	refused?: string,
+): Promise<string> {
+	const hash = createHash('sha256')
+		.update(JSON.stringify([accountId, key]))
+		.digest('hex');
+	const cached = grants.get(hash);
+	if (cached) {
+		const grant = await cached;
+		if (grant.token !== refused && grant.expires > Date.now() + 60000)
+			return grant.token;
+		if (grants.get(hash) !== cached) return authorize(accountId, key);
+		grants.delete(hash);
+	}
+	const next = issue(accountId, key);
+	if (grants.size >= 256) grants.delete(grants.keys().next().value!);
+	grants.set(hash, next);
+	try {
+		return (await next).token;
+	} catch (e) {
+		if (grants.get(hash) === next) grants.delete(hash);
+		throw e;
+	}
 }
 // Follow only the documented result rows. Never filter guest messages or custom fields.
-function clean(id:string,value:unknown){
- if(!value||typeof value!=='object')return value;
- const result=Reflect.get(value,'result');
- for(const v of Array.isArray(result)?result:[result]){
- if(!v||typeof v!=='object')continue;
- const remove=(item:object,names:string[])=>{for(const field of names)Reflect.deleteProperty(item,field)};
- if(id.startsWith('webhooks.')){remove(v,['password','login']);if(typeof v.url==='string'){try{const address=new URL(v.url);if(address.password){address.password='***';v.url=address.toString()}}catch{Reflect.deleteProperty(v,'url')}}}
- if(id.startsWith('users.'))remove(v,['verificationCode']);
- if(id.startsWith('listings.'))remove(v,['doorSecurityCode','wifiPassword']);
- if(id.startsWith('reservations.'))remove(v,['doorCode','doorCodeInstruction','guestPortalUrl']);
- if(v.reservation&&typeof v.reservation==='object')remove(v.reservation,['doorCode','doorCodeInstruction','guestPortalUrl']);
- if(v.listing&&typeof v.listing==='object')remove(v.listing,['doorSecurityCode','wifiPassword']);
- }
- return value
+function clean(id: string, value: unknown) {
+	if (!value || typeof value !== 'object') return value;
+	const result = Reflect.get(value, 'result');
+	for (const v of Array.isArray(result) ? result : [result]) {
+		if (!v || typeof v !== 'object') continue;
+		const remove = (item: object, names: string[]) => {
+			for (const field of names) Reflect.deleteProperty(item, field);
+		};
+		if (id.startsWith('webhooks.')) {
+			remove(v, ['password', 'login']);
+			if (typeof v.url === 'string') {
+				try {
+					const address = new URL(v.url);
+					if (address.password) {
+						address.password = '***';
+						v.url = address.toString();
+					}
+				} catch {
+					Reflect.deleteProperty(v, 'url');
+				}
+			}
+		}
+		if (id.startsWith('users.')) remove(v, ['verificationCode']);
+		if (id.startsWith('listings.'))
+			remove(v, ['doorSecurityCode', 'wifiPassword']);
+		if (id.startsWith('reservations.'))
+			remove(v, ['doorCode', 'doorCodeInstruction', 'guestPortalUrl']);
+		if (v.reservation && typeof v.reservation === 'object')
+			remove(v.reservation, [
+				'doorCode',
+				'doorCodeInstruction',
+				'guestPortalUrl',
+			]);
+		if (v.listing && typeof v.listing === 'object')
+			remove(v.listing, ['doorSecurityCode', 'wifiPassword']);
+	}
+	return value;
 }
 
 // Transport input has already passed the operation-specific schema.
-export async function send(resolved:string,id:keyof typeof routes,args:Record<string,unknown>):Promise<unknown>{
-const {key,accountId}=JSON.parse(resolved);
-const token=await authorize(accountId,key);
-const route=routes[id];const {method,path,accept,contentType,wrap}=route;
-const fields={...args};const body=fields.body;Reflect.deleteProperty(fields,'body');
-const target=path.replace(/\{([^}]+)\}/g,(_,field:string)=>{
- const v=fields[field];Reflect.deleteProperty(fields,field);if(typeof v!=='number'&&typeof v!=='string'||/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(v)))throw new Error('Invalid path field '+field);
- return encodeURIComponent(String(v))
-});
-const url=new URL("https://api.hostaway.com"+target);
-for(const [k,v] of Object.entries(fields)){
- if(v==null)continue;
- const list=Array.isArray(v)?v:[v];
- for(const item of (route.csv as readonly string[]).includes(k)?[list.join(',')]:list)if(item!=null)url.searchParams.append(k,String(item));
+export async function send(
+	resolved: string,
+	id: keyof typeof routes,
+	args: Record<string, unknown>,
+): Promise<unknown> {
+	const { key, accountId } = JSON.parse(resolved);
+	const token = await authorize(accountId, key);
+	const route = routes[id];
+	const { method, path, accept, contentType, wrap } = route;
+	const fields = { ...args };
+	const body = fields.body;
+	Reflect.deleteProperty(fields, 'body');
+	const target = path.replace(/\{([^}]+)\}/g, (_, field: string) => {
+		const v = fields[field];
+		Reflect.deleteProperty(fields, field);
+		if (
+			(typeof v !== 'number' && typeof v !== 'string') ||
+			/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(v))
+		)
+			throw new Error('Invalid path field ' + field);
+		return encodeURIComponent(String(v));
+	});
+	const url = new URL('https://api.hostaway.com' + target);
+	for (const [k, v] of Object.entries(fields)) {
+		if (v == null) continue;
+		const list = Array.isArray(v) ? v : [v];
+		for (const item of (route.csv as readonly string[]).includes(k)
+			? [list.join(',')]
+			: list)
+			if (item != null) url.searchParams.append(k, String(item));
+	}
+	const headers: Record<string, string> = {
+		Accept: accept,
+		Authorization: 'Bearer ' + token,
+	};
+	let payload: RequestInit['body'] | undefined;
+	if (body !== undefined) {
+		headers['Content-Type'] = contentType;
+		payload = JSON.stringify(wrap ? { [wrap]: body } : body);
+	}
+	if (contentType === 'multipart/form-data') {
+		const form = new FormData();
+		for (const [name, value] of Object.entries(
+			body as Record<string, unknown>,
+		)) {
+			if (Array.isArray(value)) {
+				value.forEach((item, i) =>
+					form.append(name + '[' + i + ']', String(item)),
+				);
+			} else if (value != null) form.append(name, String(value));
+		}
+		Reflect.deleteProperty(headers, 'Content-Type');
+		payload = form;
+	}
+	if (id.startsWith('webhooks.') && body && typeof body === 'object') {
+		const address = Reflect.get(body, 'url');
+		if (typeof address === 'string' && new URL(address).password === '***')
+			throw new Error('Enter a webhook URL with its actual password.');
+	}
+	const warning =
+		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+	try {
+		const attempt = () =>
+			fetch(url, {
+				method,
+				headers,
+				body: payload,
+				redirect: 'error',
+				signal: AbortSignal.timeout(60000),
+			});
+		let res = await attempt();
+		if (res.status === 401) {
+			await res.body?.cancel();
+			headers.Authorization =
+				'Bearer ' + (await authorize(accountId, key, token));
+			res = await attempt();
+		}
+		if (!res.ok) {
+			const code = await read(res)
+				.then((s) => JSON.parse(s)?.code)
+				.catch(() => undefined);
+			const suffix =
+				typeof code === 'string' &&
+				/^[A-Za-z0-9_.:-]{1,96}$/.test(code) &&
+				code !== key &&
+				code !== token
+					? ' ' + code
+					: '';
+			throw new ApiError(
+				{ method, url: id },
+				{
+					status: res.status,
+					ok: false,
+					statusText: 'Request failed',
+					url: id,
+					body: undefined,
+				},
+				'Hostaway ' +
+					id +
+					' failed (' +
+					res.status +
+					')' +
+					suffix +
+					(res.status >= 500 ? warning : ''),
+				{ retryAfter: retryAfter(res) },
+			);
+		}
+		const text = await read(res);
+		if (!text && route.empty) return null;
+		if (
+			accept === 'text/csv' &&
+			!res.headers.get('content-type')?.includes('json')
+		)
+			return toFileOutput(Buffer.from(text), 'text/csv', {
+				filename: 'report.csv',
+			});
+		const data = JSON.parse(text);
+		if (data?.status === 'fail' || data?.status === 'error') {
+			const code =
+				typeof data.code === 'string' &&
+				/^[A-Za-z0-9_.:-]{1,96}$/.test(data.code)
+					? data.code
+					: 'refused';
+			throw new ApiError(
+				{ method, url: id },
+				{
+					status: res.status,
+					ok: false,
+					statusText: 'Request refused',
+					url: id,
+					body: undefined,
+				},
+				'Hostaway ' + id + ' ' + code,
+			);
+		}
+		return clean(id, data);
+	} catch (error) {
+		if (error instanceof ApiError) throw error;
+		const reason =
+			error instanceof Error && error.message === 'Response too large'
+				? 'Response too large'
+				: 'Request failed or response unreadable';
+		throw new Error('Hostaway ' + id + ': ' + reason + '.' + warning);
+	}
 }
-const headers:Record<string,string>={Accept:accept,Authorization:'Bearer '+token};
-let payload:RequestInit["body"]|undefined;
-if(body!==undefined){headers['Content-Type']=contentType;payload=JSON.stringify(wrap?{[wrap]:body}:body)}
-if(contentType==='multipart/form-data'){
-const form=new FormData();for(const [name,value] of Object.entries(body as Record<string,unknown>)){
- if(Array.isArray(value)){value.forEach((item,i)=>form.append(name+'['+i+']',String(item)))}else if(value!=null)form.append(name,String(value))
-}
-Reflect.deleteProperty(headers,'Content-Type');payload=form;
-}
-if(id.startsWith('webhooks.')&&body&&typeof body==='object'){
-const address=Reflect.get(body,'url');if(typeof address==='string'&&new URL(address).password==='***')throw new Error('Enter a webhook URL with its actual password.');
-}
-const warning=route.riskLevel==='read'?'':' Check the outcome before retrying.';
-try{
- const attempt=()=>fetch(url,{method,headers,body:payload,redirect:'error',signal:AbortSignal.timeout(60000)});
- let res=await attempt();if(res.status===401){await res.body?.cancel();headers.Authorization='Bearer '+await authorize(accountId,key,token);res=await attempt()}
- if(!res.ok){
- const code=await read(res).then(s=>JSON.parse(s)?.code).catch(()=>undefined);
- const suffix=typeof code==='string'&&/^[A-Za-z0-9_.:-]{1,96}$/.test(code)&&code!==key?' '+code:'';
- throw new ApiError({method,url:id},{status:res.status,ok:false,statusText:'Request failed',url:id,body:undefined},'Hostaway '+id+' failed ('+res.status+')'+suffix+(res.status>=500?warning:''),{retryAfter:retryAfter(res)});
- }
- const text=await read(res);
- if(!text&&route.empty)return null;
- if(accept==='text/csv'&&!res.headers.get('content-type')?.includes('json'))return toFileOutput(Buffer.from(text),'text/csv',{filename:'report.csv'});
-const data=JSON.parse(text);
-if(data?.status==='fail'||data?.status==='error'){
-const code=typeof data.code==='string'&&/^[A-Za-z0-9_.:-]{1,96}$/.test(data.code)?data.code:'refused';
-throw new ApiError({method,url:id},{status:res.status,ok:false,statusText:'Request refused',url:id,body:undefined},'Hostaway '+id+' '+code)
-}
-return clean(id,data)
- 
-}catch(error){
- if(error instanceof ApiError)throw error;
- const reason=error instanceof Error&&error.message==='Response too large'?'Response too large':'Request failed or response unreadable';
- throw new Error('Hostaway '+id+': '+reason+'.'+warning)
-}
-}
-
