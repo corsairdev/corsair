@@ -1,0 +1,129 @@
+---
+title: "Aikido Security API: Research"
+sidebarTitle: "Research"
+description: "Aikido Security API reference for Research: 4 `aikido.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aikido Security API reference](/plugins/aikido/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getChangelogSummary
+
+`research.getChangelogSummary`
+
+Get changelog summary for package Requires research:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.research.getChangelogSummary({
+	package_name: 'sample',
+	from_version: 'sample',
+	to_version: 'sample',
+	language: 'JS',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package_name` | `string` | Yes | — |
+| `from_version` | `string` | Yes | — |
+| `to_version` | `string` | Yes | — |
+| `language` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## getPackageDetails
+
+`research.getPackageDetails`
+
+Returns the health of the latest available version of a package, plus any malware and known vulnerabilities found across all its versions. Requires research:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.research.getPackageDetails({ ecosystem: 'pypi', package_name: 'litellm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ecosystem` | `string` | Yes | — |
+| `package_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `malware` | `JsonValue[]` | Yes | — |
+| `cves` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## getPackageHealthBulk
+
+`research.getPackageHealthBulk`
+
+Returns a health score and summary for each requested package version that has been scored. Packages must use the name@version format. Maven package names must include the group and artifact IDs, for example org.springframework:spring-core@6.2.3. Packages without a score are not included. A missing result does not mean that the package or version does not exist. Requires research:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.research.getPackageHealthBulk({ ecosystem: 'npm', packages: 'express@2.2.1,react@19.0.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ecosystem` | `string` | Yes | — |
+| `packages` | `string` | Yes | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## listEolRuntimes
+
+`research.listEolRuntimes`
+
+Returns the global end-of-life catalog for runtimes, frameworks, and operating systems. This is reference data, not the runtimes detected in a workspace. Match an end-of-life finding's affected package to runtime_name. A date of 0000-00-00 means the version is end-of-life without a known date. A date of 9999-01-01 means no end-of-life date has been announced. Requires research:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.research.listEolRuntimes({ page: 0, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `package_name` | `string` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+

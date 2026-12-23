@@ -51,6 +51,7 @@ export const BaseProviders = [
 	'aha',
 	'ahrefs',
 	'aiark',
+	'aikido',
 	'aimfox',
 	'aimlapi',
 	'aimtell',
@@ -1779,6 +1780,7 @@ export const ProviderDisplayNames = {
 	aha: 'Aha!',
 	ahrefs: 'Ahrefs',
 	aiark: 'AI Ark',
+	aikido: 'Aikido Security',
 	aimfox: 'Aimfox',
 	aimlapi: 'AI/ML API',
 	aimtell: 'Aimtell',
@@ -3514,6 +3516,7 @@ export type AllProviders =
 	| 'aha'
 	| 'ahrefs'
 	| 'aiark'
+	| 'aikido'
 	| 'aimfox'
 	| 'aimlapi'
 	| 'aimtell'

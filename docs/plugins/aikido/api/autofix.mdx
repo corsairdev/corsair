@@ -1,0 +1,513 @@
+---
+title: "Aikido Security API: Autofix"
+sidebarTitle: "Autofix"
+description: "Aikido Security API reference for Autofix: 13 `aikido.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aikido Security API reference](/plugins/aikido/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDependencyAutofix
+
+`autofix.createDependencyAutofix`
+
+Remediate selected open findings in a single dependency file. Aikido chooses patch/minor versions and remediation strategy, including Aikido Libraries for breaking upstream fixes. PR settings follow normal workspace and repository configuration. Omitting cve_ids attempts all known open vulnerability findings for that package in this file, across affected installed versions. Invalid requests, unresolvable CVE selections and requests with no resolvable findings are rejected without creating a task. Use the task ID to poll GET /autofix/history/&#123;autofix_task_id&#125; and GET /autofix/history/&#123;autofix_task_id&#125;/issues to retrieve the issue IDs actually targeted. Requires an active, SCM-connected repository and Autofix write access. Requires autofix:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.autofix.createDependencyAutofix({
+	body: {
+		code_repo_id: 123,
+		target_path: 'app/package-lock.json',
+		packages: [{ name: 'lodash' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code_repo_id: number | string,
+  target_path: string,
+  packages: {
+    name: string,
+    cve_ids?: JsonValue[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAutofixHistoryTask
+
+`autofix.getAutofixHistoryTask`
+
+Returns one task using the same schema as the autofix history list. Poll its status to monitor execution and retrieve the resulting pull request. Requires autofix:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.autofix.getAutofixHistoryTask({ autofix_task_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autofix_task_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## getContainerAutofixSettings
+
+`autofix.getContainerAutofixSettings`
+
+Get the workspace container AutoFix PR creation settings. Container selection is returned as containers_scope ("all" or "selected") plus container_ids (empty when scope is "all"). Inactive or unknown container repository IDs are filtered out of the response. Requires autofix:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.autofix.getContainerAutofixSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## getDependencyAutofixSettings
+
+`autofix.getDependencyAutofixSettings`
+
+Get the workspace dependency AutoFix PR creation settings. Repository selection is returned as repos_scope ("all" or "selected") plus repo_ids (empty when scope is "all"). Inactive or unknown repository IDs are filtered out of the response. Requires autofix:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.autofix.getDependencyAutofixSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## getSastAutofixSettings
+
+`autofix.getSastAutofixSettings`
+
+Get the workspace SAST & IaC AutoFix PR creation settings. Repository selection is returned as repos_scope ("all" or "selected") plus repo_ids (empty when scope is "all"). Inactive or unknown repository IDs are filtered out of the response. Requires autofix:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.autofix.getSastAutofixSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## listAikidoImages
+
+`autofix.listAikidoImages`
+
+Returns a paginated list of Aikido images in your account. Follow nextPage for more data. Requires autofix:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.autofix.listAikidoImages({ page: 0, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `filter_image_name` | `string` | No | — |
+| `filter_image_tag` | `string` | No | — |
+| `filter_public_image` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue[]` | Yes | — |
+| `hasNextPage` | `boolean` | No | — |
+| `nextPage` | `number` | No | — |
+
+
+
+---
+
+## listAutofixHistory
+
+`autofix.listAutofixHistory`
+
+Returns a paginated list of autofix tasks in your account. Follow nextPage for more data. Requires autofix:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.autofix.listAutofixHistory({ page: 0, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue[]` | Yes | — |
+| `hasNextPage` | `boolean` | No | — |
+| `nextPage` | `number` | No | — |
+
+
+
+---
+
+## listAutofixTaskIssues
+
+`autofix.listAutofixTaskIssues`
+
+Returns the issues that an autofix task was trying to solve. Use the autofix task ID (the id field) from the /autofix/history endpoint. Requires autofix:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.autofix.listAutofixTaskIssues({ autofix_task_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autofix_task_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targeted_issues` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listImageRequests
+
+`autofix.listImageRequests`
+
+Returns the list of hardened image requests that have been submitted for your account, including their current status. Requires autofix:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.autofix.listImageRequests({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## requestContainerImage
+
+`autofix.requestContainerImage`
+
+Request that a specific image tag be secured. The request is recorded and does not trigger an immediate rebuild. Requires autofix:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.autofix.requestContainerImage({
+	body: { image_name: 'node', image_tag: '22', urgency: 'high' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  image_name: string,
+  image_tag: string,
+  urgency: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateContainerAutofixSettings
+
+`autofix.updateContainerAutofixSettings`
+
+Update the workspace container AutoFix PR creation settings. PRs are created and re-evaluated every day. Use containers_scope of "all" or "selected"; when "selected", pass container repository IDs (as returned by GET /containers) in container_ids. Inactive or unknown container repository IDs are ignored when reading the settings and when creating fixes. "all" is paying accounts only. Send enabled: false to turn container AutoFix off; the other fields are then ignored. This only affects container AutoFix, other AutoFix features keep their own settings. Requires autofix:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.autofix.updateContainerAutofixSettings({
+	body: { enabled: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled: boolean,
+  containers_scope: string,
+  container_ids: (number | string)[],
+  update_os_packages?: boolean
+} | {
+  enabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateDependencyAutofixSettings
+
+`autofix.updateDependencyAutofixSettings`
+
+Update the workspace dependency AutoFix PR creation settings. PRs are created and re-evaluated every day. Use severity_filter to set which dependency upgrades to autofix. Use repos_scope of "all" or "selected"; when "selected", pass repository IDs in repo_ids. Inactive or unknown repository IDs are filtered out. "all" is paying accounts only. Send enabled: false to turn dependency AutoFix off; the other fields are then ignored. This only affects dependency AutoFix, other AutoFix features keep their own settings. Requires autofix:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.autofix.updateDependencyAutofixSettings({
+	body: { enabled: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled: boolean,
+  severity_filter: string,
+  repos_scope: string,
+  repo_ids: (number | string)[],
+  use_aikido_library_for_major: boolean
+} | {
+  enabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSastAutofixSettings
+
+`autofix.updateSastAutofixSettings`
+
+Update the workspace SAST & IaC AutoFix PR creation settings. PRs are created and re-evaluated every day. Use severity_filter to set which severities to autofix. Use repos_scope of "all" or "selected"; when "selected", pass repository IDs in repo_ids. Inactive or unknown repository IDs are filtered out. "all" is paying accounts only. Send enabled: false to turn SAST AutoFix off; the other fields are then ignored. This only affects SAST AutoFix, other AutoFix features keep their own settings. Requires autofix:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.autofix.updateSastAutofixSettings({
+	body: { enabled: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled: boolean,
+  severity_filter: string,
+  repos_scope: string,
+  repo_ids: (number | string)[]
+} | {
+  enabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
