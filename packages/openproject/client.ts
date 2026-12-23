@@ -45,7 +45,9 @@ import { server } from './server';
 export async function send(
 	resolved: string,
 	id: keyof typeof routes,
+	// The selected operation validates this dynamic value at runtime.
 	args: Record<string, unknown>,
+	// The selected operation validates this dynamic value at runtime.
 ): Promise<unknown> {
 	const { key, baseUrl, oauth } = JSON.parse(resolved);
 
@@ -59,9 +61,16 @@ export async function send(
 		Reflect.deleteProperty(fields, field);
 		if (
 			(typeof v !== 'number' && typeof v !== 'string') ||
-			/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(v))
+			String(v)
+				.split('/')
+				.some((p) => !p || /^(?:\.|\.\.)$|[\\\u0000-\u001f\u007f]/.test(p))
 		)
 			throw new Error('Invalid path field ' + field);
+		if (
+			id === 'actionsCapabilities.getAction' ||
+			id === 'actionsCapabilities.getCapabilities'
+		)
+			return String(v).split('/').map(encodeURIComponent).join('/');
 		return encodeURIComponent(String(v));
 	});
 	const url = new URL(server(baseUrl) + target);
@@ -71,29 +80,37 @@ export async function send(
 		for (const item of (route.csv as readonly string[]).includes(k)
 			? [list.join(',')]
 			: list)
-			if (item != null) url.searchParams.append(k, String(item));
+			if (item != null)
+				url.searchParams.append(
+					Array.isArray(v) && ['columns', 'highlightedAttributes'].includes(k)
+						? k + '[]'
+						: k,
+					String(item),
+				);
 	}
 	const headers: Record<string, string> = {
 		Accept: accept,
-		Authorization: 'Bearer ' + key,
+		Authorization: oauth
+			? 'Bearer ' + key
+			: 'Basic ' + Buffer.from('apikey:' + key).toString('base64'),
 	};
 	let payload: RequestInit['body'] | undefined;
+	if (method === 'POST' || method === 'PATCH')
+		headers['Content-Type'] = 'application/json';
 	if (body !== undefined) {
 		headers['Content-Type'] = contentType;
 		payload = JSON.stringify(wrap ? { [wrap]: body } : body);
 	}
 	if (contentType === 'multipart/form-data') {
 		const form = new FormData();
+		// The selected operation validates this dynamic value at runtime.
 		const data = body as Record<string, unknown>;
 		const f = await resolveFileInput(FileInputSchema.parse(data.file), {
 			maxBytes: 100 * 1024 * 1024,
 		});
 		form.append(
 			'metadata',
-			new Blob([JSON.stringify(data.metadata ?? { fileName: f.filename })], {
-				type: 'application/json',
-			}),
-			'metadata.json',
+			JSON.stringify(data.metadata ?? { fileName: f.filename }),
 		);
 		form.append('file', f.file);
 		Reflect.deleteProperty(headers, 'Content-Type');
@@ -120,13 +137,17 @@ export async function send(
 		}
 		if (!res.ok) {
 			const code = await read(res)
-				.then((s) => JSON.parse(s)?.code)
+				.then((s) => JSON.parse(s)?.errorIdentifier?.split(':').pop())
 				.catch(() => undefined);
 			const suffix =
 				typeof code === 'string' &&
 				/^[A-Za-z0-9_.:-]{1,96}$/.test(code) &&
 				code !== key
-					? ' ' + code
+					? ' ' +
+						code +
+						(code === 'UpdateConflict'
+							? '. Read the work package again for its latest lockVersion.'
+							: '')
 					: '';
 			throw new ApiError(
 				{ method, url: id },

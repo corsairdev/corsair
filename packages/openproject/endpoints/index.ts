@@ -53,6 +53,22 @@ export const endpointSchemas = Object.fromEntries(
 ) as { [K in Id]: { input: (typeof inputs)[K]; output: (typeof outputs)[K] } };
 
 export const endpoints = {
+	projects: {
+		copy: operation('projects.copy'),
+		getCopyStatus: operation('projects.getCopyStatus'),
+		list: operation('projects.list'),
+		create: operation('projects.create'),
+		validateCreateForm: operation('projects.validateCreateForm'),
+		delete: operation('projects.delete'),
+		get: operation('projects.get'),
+		update: operation('projects.update'),
+		validateUpdateForm: operation('projects.validateUpdateForm'),
+		validateCopyForm: operation('projects.validateCopyForm'),
+		getStatus: operation('projects.getStatus'),
+		listAvailableParentCandidates: operation(
+			'projects.listAvailableParentCandidates',
+		),
+	},
 	root: { get: operation('root.get') },
 	actionsCapabilities: {
 		listActions: operation('actionsCapabilities.listActions'),
@@ -267,22 +283,6 @@ export const endpoints = {
 		getFiles: operation('storages.getFiles'),
 		getFile: operation('storages.getFile'),
 		createFolder: operation('storages.createFolder'),
-	},
-	projects: {
-		copy: operation('projects.copy'),
-		getCopyStatus: operation('projects.getCopyStatus'),
-		list: operation('projects.list'),
-		create: operation('projects.create'),
-		validateCreateForm: operation('projects.validateCreateForm'),
-		delete: operation('projects.delete'),
-		get: operation('projects.get'),
-		update: operation('projects.update'),
-		validateUpdateForm: operation('projects.validateUpdateForm'),
-		validateCopyForm: operation('projects.validateCopyForm'),
-		getStatus: operation('projects.getStatus'),
-		listAvailableParentCandidates: operation(
-			'projects.listAvailableParentCandidates',
-		),
 	},
 	sprints: {
 		listInProject: operation('sprints.listInProject'),
@@ -502,6 +502,11 @@ export const endpoints = {
 		createWorkspace: operation('workPackages.createWorkspace'),
 		validateWorkspaceCreateForm: operation(
 			'workPackages.validateWorkspaceCreateForm',
+		),
+		createAndNotify: operation('workPackages.createAndNotify'),
+		updateAndNotify: operation('workPackages.updateAndNotify'),
+		createWorkspaceAndNotify: operation(
+			'workPackages.createWorkspaceAndNotify',
 		),
 	},
 	workspaces: {

@@ -4,7 +4,7 @@ Plan projects, change work packages, upload attachments and log time on an OpenP
 
 ## Connect
 
-Use OpenProject Cloud or your own server with API v3. Copy your token from My account → Access tokens. Paste the site URL, including any installation prefix. For OAuth, register a confidential application with the api_v3 scope on the same server and pass its baseUrl to the plugin.
+Use OpenProject Cloud or your own server with API v3. Some operations require a newer server. The API reference targets 17.9. Copy your token from My account → Access tokens. Paste the site URL, including any installation prefix. For OAuth, register a confidential application with the api_v3 scope on the same server and pass its baseUrl to the plugin.
 
 Install `@corsair-dev/openproject` and `corsair`. Keep credentials on your server.
 

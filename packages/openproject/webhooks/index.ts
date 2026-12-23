@@ -31,6 +31,12 @@ const maybeId = ref.nullish().catch(undefined);
 const record = z
 	.object({
 		id: maybeId,
+		_links: z
+			.object({
+				workPackage: z.object({ href: z.string() }).nullish(),
+				container: z.object({ href: z.string() }).nullish(),
+			})
+			.nullish(),
 		lockVersion: maybeId,
 		updatedAt: z.string().nullish(),
 	})
@@ -50,9 +56,11 @@ const normalized = z.object({
 	lockVersion: maybeId,
 	updatedAt: z.string().nullish(),
 	actorId: maybeId,
+	workPackageId: maybeId,
 });
 type Payload = z.output<typeof normalized>;
 type Incoming = z.input<typeof incoming>;
+// The selected operation validates this dynamic value at runtime.
 function parse(body: unknown, _headers?: RawWebhookRequest['headers']) {
 	try {
 		const v = incoming.parse(
@@ -68,6 +76,9 @@ function parse(body: unknown, _headers?: RawWebhookRequest['headers']) {
 			lockVersion: item.lockVersion,
 			updatedAt: item.updatedAt,
 			actorId: v.actor?.id,
+			workPackageId: (
+				item._links?.workPackage?.href ?? item._links?.container?.href
+			)?.match(/\/work_packages\/([^/?#]+)/)?.[1],
 		});
 	} catch {
 		return;

@@ -13,14 +13,19 @@ Part of the [OpenProject API reference](/plugins/openproject/api), which lists e
 
 `customActions.execute`
 
-Execute custom action
+Execute custom action. Use the current work package lockVersion. The action can change its fields and notify watchers.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.openproject.api.customActions.execute({
 	id: 12,
-	body: { lockVersion: 'support' },
+	body: {
+		_links: {
+			workPackage: { href: '/api/v3/work_packages/42' },
+		},
+		lockVersion: '3',
+	},
 });
 ```
 
@@ -29,7 +34,18 @@ await corsair.openproject.api.customActions.execute({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| string` | Yes | — |
-| `body` | `Record<string, JsonValue>` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  lockVersion: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 

@@ -42,3 +42,27 @@ it('routes signed events by the original bytes', async () => {
 		id: 42,
 	});
 });
+
+it('keeps work package IDs from attachment containers', async () => {
+	const data = await contractEvent();
+	expect(data).toMatchObject({ workPackageId: '42' });
+});
+async function contractEvent() {
+	const { webhooks } = await import('./webhooks');
+	const result = await webhooks.attachment.created.handler(
+		{ key: secret } as never,
+		{
+			hubVerified: true,
+			headers: {},
+			query: {},
+			payload: {
+				action: 'attachment:created',
+				attachment: {
+					id: 3,
+					_links: { container: { href: '/api/v3/work_packages/42' } },
+				},
+			},
+		} as never,
+	);
+	return result.data;
+}

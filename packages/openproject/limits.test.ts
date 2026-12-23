@@ -27,7 +27,9 @@ it('limits retries to brief throttles on read operations', async () => {
 				: { maxRetries: 0 },
 		);
 	}
-	const url = Object.keys(routes)[0]!;
+	const url = Object.keys(routes).find(
+		(k) => routes[k as keyof typeof routes].riskLevel === 'read',
+	)!;
 	expect(
 		await errorHandlers.RATE_LIMIT.handler(
 			new ApiError(

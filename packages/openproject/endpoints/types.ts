@@ -43,9 +43,17 @@ export const openprojectEndpointInputSchemas = {
 	'projects.getCopyStatus': z.strictObject({ jobId: segment }),
 	'root.get': z.strictObject({}),
 	'actionsCapabilities.listActions': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
 		filters: z.string().optional(),
 	}),
-	'actionsCapabilities.getAction': z.strictObject({ id: segment }),
+	'actionsCapabilities.getAction': z.strictObject({
+		id: z
+			.string()
+			.refine((value) =>
+				value.split('/').every((part) => segment.safeParse(part).success),
+			),
+	}),
 	'activities.getActivity': z.strictObject({ id: segment }),
 	'activities.updateActivity': z.strictObject({ id: segment, body: map }),
 	'activities.listActivityAttachments': z.strictObject({ id: segment }),
@@ -66,15 +74,31 @@ export const openprojectEndpointInputSchemas = {
 	'attachments.completeUpload': z.strictObject({ id: segment }),
 	'budgets.get': z.strictObject({ id: segment }),
 	'actionsCapabilities.listCapabilities': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
 		filters: z.string().optional(),
 		sortBy: z.string().optional(),
 	}),
 	'actionsCapabilities.getGlobalContext': z.strictObject({}),
-	'actionsCapabilities.getCapabilities': z.strictObject({ id: segment }),
+	'actionsCapabilities.getCapabilities': z.strictObject({
+		id: z
+			.string()
+			.refine((value) =>
+				value.split('/').every((part) => segment.safeParse(part).success),
+			),
+	}),
 	'categories.getCategory': z.strictObject({ id: segment }),
 	'configuration.get': z.strictObject({}),
 	'customActions.get': z.strictObject({ id: segment }),
-	'customActions.execute': z.strictObject({ id: segment, body: map }),
+	'customActions.execute': z.strictObject({
+		id: segment,
+		body: z.looseObject({
+			lockVersion: z.union([
+				z.number().int().nonnegative(),
+				z.string().regex(/^\d+$/),
+			]),
+		}),
+	}),
 	'customFields.get': z.strictObject({ id: segment }),
 	'customFields.getItems': z.strictObject({
 		parent: z.number().optional(),
@@ -121,10 +145,17 @@ export const openprojectEndpointInputSchemas = {
 	'groups.update': z.strictObject({ id: segment, body: map }),
 	'helpTexts.list': z.strictObject({}),
 	'helpTexts.get': z.strictObject({ id: segment }),
-	'labels.listAll': z.strictObject({ filters: z.string().optional() }),
+	'labels.listAll': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
+		filters: z.string().optional(),
+	}),
 	'labels.create': z.strictObject({ body: map }),
 	'labels.get': z.strictObject({ id: segment }),
-	'meetings.list': z.strictObject({}),
+	'meetings.list': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
+	}),
 	'meetings.create': z.strictObject({ body: map }),
 	'meetings.get': z.strictObject({ id: segment }),
 	'meetings.update': z.strictObject({ id: segment, body: map }),
@@ -177,11 +208,16 @@ export const openprojectEndpointInputSchemas = {
 	'meetings.validateCreateForm': z.strictObject({ body: map }),
 	'meetings.getSchema': z.strictObject({}),
 	'memberships.list': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
 		filters: z.string().optional(),
 		sortBy: z.string().optional(),
 	}),
 	'memberships.create': z.strictObject({ body: map }),
-	'memberships.listAvailableProjectsFor': z.strictObject({}),
+	'memberships.listAvailableProjectsFor': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
+	}),
 	'memberships.validateCreateForm': z.strictObject({ body: map }),
 	'memberships.getSchema': z.strictObject({}),
 	'memberships.delete': z.strictObject({ id: segment }),
@@ -217,6 +253,8 @@ export const openprojectEndpointInputSchemas = {
 	'notifications.readNotification': z.strictObject({ id: segment }),
 	'notifications.unreadNotification': z.strictObject({ id: segment }),
 	'placeholderUsers.list': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
 		filters: z.string().optional(),
 		select: z.string().optional(),
 	}),
@@ -225,6 +263,8 @@ export const openprojectEndpointInputSchemas = {
 	'placeholderUsers.get': z.strictObject({ id: segment }),
 	'placeholderUsers.update': z.strictObject({ id: segment, body: map }),
 	'portfolios.list': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
 		filters: z.string().optional(),
 		sortBy: z.string().optional(),
 		select: z.string().optional(),
@@ -240,6 +280,8 @@ export const openprojectEndpointInputSchemas = {
 		body: z.strictObject({ file: FileInputSchema, metadata: map.optional() }),
 	}),
 	'principals.list': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
 		filters: z.string().optional(),
 		select: z.string().optional(),
 	}),
@@ -258,6 +300,8 @@ export const openprojectEndpointInputSchemas = {
 	'priorities.listAll': z.strictObject({}),
 	'priorities.getPriority': z.strictObject({ id: segment }),
 	'programs.list': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
 		filters: z.string().optional(),
 		sortBy: z.string().optional(),
 		select: z.string().optional(),
@@ -267,11 +311,16 @@ export const openprojectEndpointInputSchemas = {
 	'programs.delete': z.strictObject({ id: segment }),
 	'programs.validateUpdateForm': z.strictObject({ id: segment, body: map }),
 	'projectPhases.get': z.strictObject({ id: segment }),
-	'projectPhaseDefinitions.list': z.strictObject({}),
+	'projectPhaseDefinitions.list': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
+	}),
 	'projectPhaseDefinitions.get': z.strictObject({ id: segment }),
 	'storages.listProject': z.strictObject({ filters: z.string().optional() }),
 	'storages.getProject': z.strictObject({ id: segment }),
 	'projects.list': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
 		filters: z.string().optional(),
 		sortBy: z.string().optional(),
 		select: z.string().optional(),
@@ -300,7 +349,10 @@ export const openprojectEndpointInputSchemas = {
 	'configuration.getProject': z.strictObject({ id: segment }),
 	'queries.list': z.strictObject({ filters: z.string().optional() }),
 	'queries.createQuery': z.strictObject({ body: map }),
-	'queries.listAvailableProjectsForQuery': z.strictObject({}),
+	'queries.listAvailableProjectsForQuery': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
+	}),
 	'queryColumns.get': z.strictObject({ id: segment }),
 	'queries.getDefaultQuery': z.strictObject({
 		filters: z.string().optional(),
@@ -344,7 +396,10 @@ export const openprojectEndpointInputSchemas = {
 	'queries.validateQueryUpdateForm': z.strictObject({ id: segment, body: map }),
 	'queries.starQuery': z.strictObject({ id: segment }),
 	'queries.unstarQuery': z.strictObject({ id: segment }),
-	'recurringMeetings.list': z.strictObject({}),
+	'recurringMeetings.list': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
+	}),
 	'recurringMeetings.create': z.strictObject({ body: map }),
 	'recurringMeetings.get': z.strictObject({ id: segment }),
 	'recurringMeetings.update': z.strictObject({ id: segment, body: map }),
@@ -370,6 +425,8 @@ export const openprojectEndpointInputSchemas = {
 		start_time: segment,
 	}),
 	'relations.list': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
 		filters: z.string().optional(),
 		sortBy: z.string().optional(),
 	}),
@@ -387,7 +444,10 @@ export const openprojectEndpointInputSchemas = {
 	}),
 	'repositories.getRepositoryPipeline': z.strictObject({ id: segment }),
 	'revisions.get': z.strictObject({ id: segment }),
-	'reminders.list': z.strictObject({}),
+	'reminders.list': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
+	}),
 	'reminders.update': z.strictObject({ id: segment, body: map }),
 	'reminders.delete': z.strictObject({ id: segment }),
 	'roles.list': z.strictObject({ filters: z.string().optional() }),
@@ -423,7 +483,10 @@ export const openprojectEndpointInputSchemas = {
 		body: map,
 	}),
 	'timeEntryActivities.getTimeEntriesActivity': z.strictObject({ id: segment }),
-	'timeEntries.listAvailableProjectsFor': z.strictObject({}),
+	'timeEntries.listAvailableProjectsFor': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
+	}),
 	'timeEntries.validateTimeEntryCreateForm': z.strictObject({ body: map }),
 	'timeEntries.getTimeEntrySchema': z.strictObject({}),
 	'timeEntries.deleteTimeEntry': z.strictObject({ id: segment }),
@@ -491,7 +554,10 @@ export const openprojectEndpointInputSchemas = {
 		sortBy: z.string().optional(),
 	}),
 	'versions.create': z.strictObject({ body: map }),
-	'versions.listAvailableProjectsFor': z.strictObject({}),
+	'versions.listAvailableProjectsFor': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
+	}),
 	'versions.validateCreateForm': z.strictObject({ body: map }),
 	'versions.getSchema': z.strictObject({}),
 	'versions.get': z.strictObject({ id: segment }),
@@ -499,7 +565,11 @@ export const openprojectEndpointInputSchemas = {
 	'versions.update': z.strictObject({ id: segment, body: map }),
 	'versions.validateUpdateForm': z.strictObject({ id: segment, body: map }),
 	'versions.listWorkspacesWith': z.strictObject({ id: segment }),
-	'views.list': z.strictObject({ filters: z.string().optional() }),
+	'views.list': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
+		filters: z.string().optional(),
+	}),
 	'views.get': z.strictObject({ id: segment }),
 	'views.create': z.strictObject({ id: segment, body: map }),
 	'wikiPages.get': z.strictObject({ id: segment }),
@@ -519,7 +589,7 @@ export const openprojectEndpointInputSchemas = {
 		timestamps: z.string().optional(),
 	}),
 	'workPackages.create': z.strictObject({
-		notify: z.boolean().optional(),
+		notify: z.literal(false).default(false),
 		body: workPackage,
 	}),
 	'workPackages.delete': z.strictObject({ id: segment }),
@@ -528,9 +598,9 @@ export const openprojectEndpointInputSchemas = {
 		id: segment,
 	}),
 	'workPackages.update': z.strictObject({
-		notify: z.boolean().optional(),
+		notify: z.literal(false).default(false),
 		id: segment,
-		body: workPackage,
+		body: workPackage.extend({ lockVersion: z.number().int().nonnegative() }),
 	}),
 	'workPackages.listActivities': z.strictObject({ id: segment }),
 	'workPackages.createActivity': z.strictObject({
@@ -545,7 +615,11 @@ export const openprojectEndpointInputSchemas = {
 		body: z.strictObject({ file: FileInputSchema, metadata: map.optional() }),
 	}),
 	'workPackages.listAvailableAssigneesFor': z.strictObject({ id: segment }),
-	'workPackages.listAvailableProjectsFor': z.strictObject({ id: segment }),
+	'workPackages.listAvailableProjectsFor': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
+		id: segment,
+	}),
 	'workPackages.listAvailableRelationCandidates': z.strictObject({
 		offset: z.number().int().positive().optional(),
 		pageSize: z.number().optional(),
@@ -609,6 +683,8 @@ export const openprojectEndpointInputSchemas = {
 	'workPackages.listSchemas': z.strictObject({ filters: z.string() }),
 	'workPackages.getSchema': z.strictObject({ identifier: segment }),
 	'workspaces.list': z.strictObject({
+		pageSize: z.number().int().positive().optional(),
+		offset: z.number().int().positive().optional(),
 		filters: z.string().optional(),
 		sortBy: z.string().optional(),
 		select: z.string().optional(),
@@ -647,7 +723,7 @@ export const openprojectEndpointInputSchemas = {
 		id: segment,
 	}),
 	'workPackages.createWorkspace': z.strictObject({
-		notify: z.boolean().optional(),
+		notify: z.literal(false).default(false),
 		id: segment,
 		body: workPackage,
 	}),
@@ -661,6 +737,20 @@ export const openprojectEndpointInputSchemas = {
 		id: segment,
 	}),
 	'workspaces.getSchema': z.strictObject({}),
+	'workPackages.createAndNotify': z.strictObject({
+		notify: z.boolean().optional(),
+		body: workPackage,
+	}),
+	'workPackages.updateAndNotify': z.strictObject({
+		notify: z.boolean().optional(),
+		id: segment,
+		body: workPackage.extend({ lockVersion: z.number().int().nonnegative() }),
+	}),
+	'workPackages.createWorkspaceAndNotify': z.strictObject({
+		notify: z.boolean().optional(),
+		id: segment,
+		body: workPackage,
+	}),
 };
 export const openprojectEndpointOutputSchemas = {
 	'projects.copy': z.strictObject({
@@ -979,4 +1069,7 @@ export const openprojectEndpointOutputSchemas = {
 	'versions.listAvailableInAWorkspace': collection,
 	'labels.listByWorkspace': collection,
 	'workspaces.getSchema': map,
+	'workPackages.createAndNotify': hal,
+	'workPackages.updateAndNotify': hal,
+	'workPackages.createWorkspaceAndNotify': hal,
 };

@@ -2,51 +2,45 @@ displayName: OpenProject
 domain: openproject.org
 description: Plan projects, change work packages, upload attachments and log time on an OpenProject server.
 category: projects
-readmeAuthLine: "Use OpenProject Cloud or your own server with API v3. Copy your token from My account \u2192 Access tokens. Paste the site URL,\
-  \ including any installation prefix. For OAuth, register a confidential application with the api_v3 scope on the same server and pass its baseUrl\
-  \ to the plugin."
+readmeAuthLine: "Use OpenProject Cloud or your own server with API v3. Some operations require a newer server. The API reference targets 17.9.\
+  \ Copy your token from My account \u2192 Access tokens. Paste the site URL, including any installation prefix. For OAuth, register a confidential\
+  \ application with the api_v3 scope on the same server and pass its baseUrl to the plugin."
 recommendedAuth: api_key
 connect:
   fields:
     api_key:
       required: true
       label: Personal API token
-      placeholder: "Use OpenProject Cloud or your own server with API v3. Copy your token from My account \u2192 Access tokens. Paste the site\
-        \ URL, including any installation prefix. For OAuth, register a confidential application with the api_v3 scope on the same server and\
-        \ pass its baseUrl to the plugin."
     base_url:
       required: true
       label: OpenProject URL
-      placeholder: "Use OpenProject Cloud or your own server with API v3. Copy your token from My account \u2192 Access tokens. Paste the site\
-        \ URL, including any installation prefix. For OAuth, register a confidential application with the api_v3 scope on the same server and\
-        \ pass its baseUrl to the plugin."
+      example: https://community.openproject.org
   check:
     op: users.get
     args: &id001
       id: me
-overviewNote: "Use OpenProject Cloud or your own server with API v3. Copy your token from My account \u2192 Access tokens. Paste the site URL,\
-  \ including any installation prefix. For OAuth, register a confidential application with the api_v3 scope on the same server and pass its baseUrl\
-  \ to the plugin.\n\nThe connection reads users.get with id me. List projects with projects.list. Use offset (page number) and pageSize to paginate,\
-  \ and JSON strings for filters and sortBy. A work package needs a subject and links for its project and type. Read lockVersion before editing.\
-  \ Changes can email watchers. Configure webhooks with a signing secret in Administration \u2192 API and webhooks. The signature has no timestamp.\
-  \ Deduplicate updates by resource ID and version.\n\n[API reference](https://www.openproject.org/docs/api/)"
+overviewNote: "Use OpenProject Cloud or your own server with API v3. Some operations require a newer server. The API reference targets 17.9. Copy\
+  \ your token from My account \u2192 Access tokens. Paste the site URL, including any installation prefix. For OAuth, register a confidential\
+  \ application with the api_v3 scope on the same server and pass its baseUrl to the plugin.\n\nThe connection reads users.get with id me. List\
+  \ projects with projects.list. Use offset (page number) and pageSize to paginate, and JSON strings for filters and sortBy. A work package needs\
+  \ a subject and links for its project and type. Read lockVersion before editing. Changes can email watchers. Configure webhooks with a signing\
+  \ secret in Administration \u2192 API and webhooks. The signature has no timestamp. Deduplicate updates by resource ID and version.\n\n[API\
+  \ reference](https://www.openproject.org/docs/api/)"
 examples:
   read:
     path: users.get
     title: View user
     args: *id001
 apiExamples:
-  projects.copy:
-    args: {"id": 12, "body": {"name": "My copied project", "identifier": "support-copy"}}
-  projects.getCopyStatus:
-    args: {"jobId": "abc-3"}
   root.get:
     args: {}
   actionsCapabilities.listActions:
-    args: {}
+    args:
+      offset: 2
+      pageSize: 25
   actionsCapabilities.getAction:
     args:
-      id: 12
+      id: work_packages/create
   activities.getActivity:
     args:
       id: 12
@@ -97,12 +91,14 @@ apiExamples:
     args:
       id: 12
   actionsCapabilities.listCapabilities:
-    args: {}
+    args:
+      offset: 2
+      pageSize: 25
   actionsCapabilities.getGlobalContext:
     args: {}
   actionsCapabilities.getCapabilities:
     args:
-      id: 12
+      id: work_packages/create/p123-567
   categories.getCategory:
     args:
       id: 12
@@ -115,7 +111,10 @@ apiExamples:
     args:
       id: 12
       body:
-        lockVersion: support
+        _links:
+          workPackage:
+            href: /api/v3/work_packages/42
+        lockVersion: '3'
   customFields.get:
     args:
       id: 12
@@ -135,17 +134,17 @@ apiExamples:
     args: {}
   workSchedule.getNonWorkingDay:
     args:
-      date: 12
+      date: '2026-12-15'
   workSchedule.listWeekDays:
     args: {}
   workSchedule.getWeekDay:
     args:
-      day: 12
+      day: 2
   workSchedule.listDays:
     args: {}
   workSchedule.getDay:
     args:
-      date: 12
+      date: '2026-12-15'
   documents.list:
     args:
       offset: 25
@@ -172,7 +171,7 @@ apiExamples:
       pageSize: 25
   grids.create:
     args:
-      body: &id002
+      body:
         rowCount: 1
         columnCount: 2
         widgets:
@@ -206,7 +205,30 @@ apiExamples:
   grids.update:
     args:
       id: 12
-      body: *id002
+      body:
+        rowCount: 1
+        columnCount: 2
+        widgets:
+        - _type: GridWidget
+          identifier: tasks
+          startRow: 1
+          endRow: 2
+          startColumn: 1
+          endColumn: 2
+          options:
+            name: Tasks
+        - _type: GridWidget
+          identifier: news
+          startRow: 1
+          endRow: 2
+          startColumn: 2
+          endColumn: 3
+          options:
+            name: News
+        _links:
+          scope:
+            href: /my/page
+            type: text/html
   grids.validateUpdateForm:
     args:
       id: 12
@@ -235,7 +257,9 @@ apiExamples:
     args:
       id: 12
   labels.listAll:
-    args: {}
+    args:
+      offset: 2
+      pageSize: 25
   labels.create:
     args:
       body:
@@ -244,7 +268,9 @@ apiExamples:
     args:
       id: 12
   meetings.list:
-    args: {}
+    args:
+      offset: 2
+      pageSize: 25
   meetings.create:
     args:
       body:
@@ -381,20 +407,29 @@ apiExamples:
   meetings.getSchema:
     args: {}
   memberships.list:
-    args: {}
+    args:
+      offset: 2
+      pageSize: 25
   memberships.create:
     args:
-      body: &id003
+      body:
         _links:
           principal:
             href: /api/v3/users/14
           roles:
           - href: /api/v3/roles/4
   memberships.listAvailableProjectsFor:
-    args: {}
+    args:
+      offset: 2
+      pageSize: 25
   memberships.validateCreateForm:
     args:
-      body: *id003
+      body:
+        _links:
+          principal:
+            href: /api/v3/users/14
+          roles:
+          - href: /api/v3/roles/4
   memberships.getSchema:
     args: {}
   memberships.delete:
@@ -473,7 +508,9 @@ apiExamples:
     args:
       id: 12
   placeholderUsers.list:
-    args: {}
+    args:
+      offset: 2
+      pageSize: 25
   placeholderUsers.create:
     args:
       body:
@@ -490,14 +527,16 @@ apiExamples:
       body:
         name: Support
   portfolios.list:
-    args: {}
+    args:
+      offset: 2
+      pageSize: 25
   portfolios.get:
     args:
       id: 12
   portfolios.update:
     args:
       id: 12
-      body: &id004
+      body:
         name: Portfolio example
         statusExplanation:
           raw: Everything **fine**
@@ -516,7 +555,19 @@ apiExamples:
   portfolios.validateUpdateForm:
     args:
       id: 12
-      body: *id004
+      body:
+        name: Portfolio example
+        statusExplanation:
+          raw: Everything **fine**
+        description:
+          raw: Lorem **ipsum** dolor sit amet
+        customField123: 123
+        customComment123: Because it is 123!
+        _links:
+          parent:
+            href: /api/v3/portfolios/123
+          customField456:
+            href: /api/v3/portfolios/315
   posts.get:
     args:
       id: 12
@@ -533,7 +584,9 @@ apiExamples:
         metadata:
           fileName: note.txt
   principals.list:
-    args: {}
+    args:
+      offset: 2
+      pageSize: 25
   hourlyRates.listPrincipal:
     args:
       id: 12
@@ -566,14 +619,16 @@ apiExamples:
     args:
       id: 12
   programs.list:
-    args: {}
+    args:
+      offset: 2
+      pageSize: 25
   programs.get:
     args:
       id: 12
   programs.update:
     args:
       id: 12
-      body: &id005
+      body:
         name: Program example
         statusExplanation:
           raw: Everything **fine**
@@ -592,12 +647,26 @@ apiExamples:
   programs.validateUpdateForm:
     args:
       id: 12
-      body: *id005
+      body:
+        name: Program example
+        statusExplanation:
+          raw: Everything **fine**
+        description:
+          raw: Lorem **ipsum** dolor sit amet
+        customField123: 123
+        customComment123: Because it is 123!
+        _links:
+          parent:
+            href: /api/v3/programs/123
+          customField456:
+            href: /api/v3/programs/315
   projectPhases.get:
     args:
       id: 12
   projectPhaseDefinitions.list:
-    args: {}
+    args:
+      offset: 2
+      pageSize: 25
   projectPhaseDefinitions.get:
     args:
       id: 12
@@ -607,7 +676,9 @@ apiExamples:
     args:
       id: 12
   projects.list:
-    args: {}
+    args:
+      offset: 2
+      pageSize: 25
   projects.create:
     args:
       body:
@@ -615,7 +686,7 @@ apiExamples:
         identifier: support
   projects.validateCreateForm:
     args:
-      body: &id006
+      body:
         name: Project example
         statusExplanation:
           raw: Everything **fine**
@@ -637,11 +708,35 @@ apiExamples:
   projects.update:
     args:
       id: 12
-      body: *id006
+      body:
+        name: Project example
+        statusExplanation:
+          raw: Everything **fine**
+        description:
+          raw: Lorem **ipsum** dolor sit amet
+        customField123: 123
+        customComment123: Because it is 123!
+        _links:
+          parent:
+            href: /api/v3/projects/123
+          customField456:
+            href: /api/v3/users/315
   projects.validateUpdateForm:
     args:
       id: 12
-      body: *id006
+      body:
+        name: Project example
+        statusExplanation:
+          raw: Everything **fine**
+        description:
+          raw: Lorem **ipsum** dolor sit amet
+        customField123: 123
+        customComment123: Because it is 123!
+        _links:
+          parent:
+            href: /api/v3/projects/123
+          customField456:
+            href: /api/v3/users/315
   projects.validateCopyForm:
     args:
       id: 12
@@ -670,7 +765,9 @@ apiExamples:
       body:
         name: Support
   queries.listAvailableProjectsForQuery:
-    args: {}
+    args:
+      offset: 2
+      pageSize: 25
   queryColumns.get:
     args:
       id: 12
@@ -706,6 +803,12 @@ apiExamples:
       offset: 25
       pageSize: 25
       id: 12
+      columns:
+      - type
+      - priority
+      highlightedAttributes:
+      - type
+      - priority
   queries.updateQuery:
     args:
       id: 12
@@ -723,7 +826,9 @@ apiExamples:
     args:
       id: 12
   recurringMeetings.list:
-    args: {}
+    args:
+      offset: 2
+      pageSize: 25
   recurringMeetings.create:
     args:
       body:
@@ -768,7 +873,9 @@ apiExamples:
       id: 12
       start_time: 12
   relations.list:
-    args: {}
+    args:
+      offset: 2
+      pageSize: 25
   relations.get:
     args:
       id: 12
@@ -804,7 +911,9 @@ apiExamples:
     args:
       id: 12
   reminders.list:
-    args: {}
+    args:
+      offset: 2
+      pageSize: 25
   reminders.update:
     args:
       id: 12
@@ -883,7 +992,9 @@ apiExamples:
     args:
       id: 12
   timeEntries.listAvailableProjectsFor:
-    args: {}
+    args:
+      offset: 2
+      pageSize: 25
   timeEntries.validateTimeEntryCreateForm:
     args:
       body:
@@ -1025,7 +1136,9 @@ apiExamples:
             href: /api/v3/users/18
             title: Mara Jade
   versions.listAvailableProjectsFor:
-    args: {}
+    args:
+      offset: 2
+      pageSize: 25
   versions.validateCreateForm:
     args:
       body:
@@ -1052,7 +1165,9 @@ apiExamples:
     args:
       id: 12
   views.list:
-    args: {}
+    args:
+      offset: 2
+      pageSize: 25
   views.get:
     args:
       id: 12
@@ -1136,6 +1251,8 @@ apiExamples:
   workPackages.listAvailableProjectsFor:
     args:
       id: 12
+      offset: 2
+      pageSize: 25
   workPackages.listAvailableRelationCandidates:
     args:
       pageSize: 25
@@ -1251,9 +1368,11 @@ apiExamples:
       filters: '[]'
   workPackages.getSchema:
     args:
-      identifier: 12
+      identifier: 12-3
   workspaces.list:
-    args: {}
+    args:
+      offset: 2
+      pageSize: 25
   workspaces.get:
     args:
       id: 12
@@ -1320,3 +1439,40 @@ apiExamples:
       id: 12
   workspaces.getSchema:
     args: {}
+  projects.copy:
+    args:
+      id: 12
+      body:
+        name: My copied project
+        identifier: support-copy
+  projects.getCopyStatus:
+    args:
+      jobId: abc-3
+  workPackages.createAndNotify:
+    args:
+      notify: true
+      body:
+        subject: Investigate build delay
+        _links:
+          project:
+            href: /api/v3/projects/1
+          type:
+            href: /api/v3/types/1
+  workPackages.updateAndNotify:
+    args:
+      notify: true
+      id: 12
+      body:
+        subject: Investigate build delay
+        lockVersion: 2
+  workPackages.createWorkspaceAndNotify:
+    args:
+      notify: true
+      id: 12
+      body:
+        subject: Investigate build delay
+        _links:
+          project:
+            href: /api/v3/projects/1
+          type:
+            href: /api/v3/types/1

@@ -1,7 +1,7 @@
 ---
 title: "OpenProject API: Work Packages"
 sidebarTitle: "Work Packages"
-description: "OpenProject API reference for Work Packages: 31 `openproject.api.*` operations with input and output types."
+description: "OpenProject API reference for Work Packages: 34 `openproject.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -52,9 +52,9 @@ await corsair.openproject.api.workPackages.addWatcher({
 
 `workPackages.create`
 
-Create Work Package. May notify watchers.
+Create a work package. Suppresses email to watchers.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.openproject.api.workPackages.create({
@@ -73,7 +73,7 @@ await corsair.openproject.api.workPackages.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `notify` | `boolean` | No | — |
+| `notify` | `false` | No | Defaults to false. |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -134,6 +134,67 @@ await corsair.openproject.api.workPackages.createActivity({
 | `notify` | `boolean` | No | — |
 | `id` | `number \| string` | Yes | — |
 | `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_type` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `Record<string, JsonValue> \| null` | No | — |
+| `_embedded` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## createAndNotify
+
+`workPackages.createAndNotify`
+
+Create a work package. May email watchers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openproject.api.workPackages.createAndNotify({
+	notify: true,
+	body: {
+		subject: 'Investigate build delay',
+		_links: {
+			project: { href: '/api/v3/projects/1' },
+			type: { href: '/api/v3/types/1' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notify` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject?: string | null,
+  lockVersion?: number | null,
+  description?: {
+    raw?: string | null
+  } | null,
+  startDate?: string | null,
+  dueDate?: string | null,
+  _links?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -223,7 +284,7 @@ await corsair.openproject.api.workPackages.createFileLink({
 
 Create a work package reminder
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.openproject.api.workPackages.createReminder({
@@ -260,13 +321,76 @@ await corsair.openproject.api.workPackages.createReminder({
 
 `workPackages.createWorkspace`
 
-Create work package in workspace. May notify watchers.
+Create a work package. Suppresses email to watchers.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.openproject.api.workPackages.createWorkspace({
 	notify: false,
+	id: 12,
+	body: {
+		subject: 'Investigate build delay',
+		_links: {
+			project: { href: '/api/v3/projects/1' },
+			type: { href: '/api/v3/types/1' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notify` | `false` | No | Defaults to false. |
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject?: string | null,
+  lockVersion?: number | null,
+  description?: {
+    raw?: string | null
+  } | null,
+  startDate?: string | null,
+  dueDate?: string | null,
+  _links?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_type` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `Record<string, JsonValue> \| null` | No | — |
+| `_embedded` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## createWorkspaceAndNotify
+
+`workPackages.createWorkspaceAndNotify`
+
+Create a work package. May email watchers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openproject.api.workPackages.createWorkspaceAndNotify({
+	notify: true,
 	id: 12,
 	body: {
 		subject: 'Investigate build delay',
@@ -443,7 +567,7 @@ View Work Package Schema
 **Risk:** `read`
 
 ```ts
-await corsair.openproject.api.workPackages.getSchema({ identifier: 12 });
+await corsair.openproject.api.workPackages.getSchema({ identifier: '12-3' });
 ```
 
 **Input**
@@ -658,13 +782,15 @@ Available projects for work package
 **Risk:** `read`
 
 ```ts
-await corsair.openproject.api.workPackages.listAvailableProjectsFor({ id: 12 });
+await corsair.openproject.api.workPackages.listAvailableProjectsFor({ id: 12, offset: 2, pageSize: 25 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `offset` | `number` | No | — |
 | `id` | `number \| string` | Yes | — |
 
 
@@ -1230,13 +1356,70 @@ await corsair.openproject.api.workPackages.removeWatcher({ id: 12, user_id: 12 }
 
 `workPackages.update`
 
-Update a Work Package. May notify watchers.
+Edit the work package with its current lockVersion. Suppresses email to watchers.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.openproject.api.workPackages.update({
 	notify: false,
+	id: 12,
+	body: { subject: 'Investigate build delay', lockVersion: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notify` | `false` | No | Defaults to false. |
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject?: string | null,
+  lockVersion: number,
+  description?: {
+    raw?: string | null
+  } | null,
+  startDate?: string | null,
+  dueDate?: string | null,
+  _links?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_type` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `Record<string, JsonValue> \| null` | No | — |
+| `_embedded` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## updateAndNotify
+
+`workPackages.updateAndNotify`
+
+Edit the work package with its current lockVersion. May email watchers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openproject.api.workPackages.updateAndNotify({
+	notify: true,
 	id: 12,
 	body: { subject: 'Investigate build delay', lockVersion: 2 },
 });
@@ -1256,7 +1439,7 @@ await corsair.openproject.api.workPackages.update({
 ```text
 {
   subject?: string | null,
-  lockVersion?: number | null,
+  lockVersion: number,
   description?: {
     raw?: string | null
   } | null,

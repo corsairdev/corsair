@@ -22,7 +22,7 @@ export function server(raw: string) {
 		url.pathname
 			.replace(/\/+$/, '')
 			.replace(
-				/\/(?:api\/v3|projects|my\/account|my\/access_token|my\/page|work_packages|admin|login|activity|meetings|home)(?:\/.*)?$/,
+				/\/(?:api\/v3|projects(?=\/)|notifications|wp|my\/account|my\/access_tokens?|my\/page|work_packages|admin|login|activity|meetings|home)(?:\/.*)?$/,
 				'',
 			)
 	);

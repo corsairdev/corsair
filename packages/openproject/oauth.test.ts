@@ -28,6 +28,7 @@ it('exchanges an authorization code at the configured endpoint', async () => {
 				res.emit('end');
 			},
 		});
+		// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	}) as unknown as typeof import('node:https').request);
 	expect(
 		await exchangeCodeForTokens(
