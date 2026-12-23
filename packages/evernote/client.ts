@@ -142,6 +142,7 @@ function session(access: string) {
 	return rpc;
 }
 class RpcError extends Error {}
+// The RPC envelope permits arbitrary tool results. Narrow the untrusted payload here.
 // Match documented reasons only. MCP text can contain private note fragments.
 function toolError(result: unknown, hint: string) {
 	const parsed = z
@@ -283,6 +284,7 @@ export async function request(
 	// Core retries read-only operations. For a write, renew at most once and
 	// retry the rejected RPC only, never a completed upload or earlier tool.
 	let remaining = changing ? refresh : undefined;
+	// Fetch and stream readers may reject with any value. Narrow to an HTTP failure before refreshing.
 	async function reconnect(error: unknown) {
 		if (!remaining || !(error instanceof ApiError) || error.status !== 401)
 			throw error;
