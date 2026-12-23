@@ -110,12 +110,12 @@ it('preserves rate limits without exposing the response', async () => {
 		async () =>
 			new Response('private content', {
 				status: 429,
-				headers: { 'retry-after': '9' },
+				headers: { 'retry-after': '61' },
 			}),
 	);
 	const err = await invoke(check, cases[check]!.args).catch((e: Error) => e);
 	expect(err).toBeInstanceOf(ApiError);
-	expect(err).toMatchObject({ status: 429, retryAfter: 9000 });
+	expect(err).toMatchObject({ status: 429, retryAfter: 61000 });
 	expect(JSON.stringify(err)).not.toContain('private content');
 	expect(spy).toHaveBeenCalledTimes(1);
 });
@@ -134,4 +134,74 @@ it('rejects malformed replies', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockImplementation(async () => Response.json({}));
 	await expect(invoke(check, cases[check]!.args)).rejects.toThrow();
+});
+
+it('retries a short throttle on a read and never on a change', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '1' } }),
+		)
+		.mockResolvedValueOnce(Response.json(cases[check]!.reply));
+	await invoke(check, cases[check]!.args);
+	expect(spy).toHaveBeenCalledTimes(2);
+	const [name, item] = Object.entries(cases).find(
+		([, v]) => v.risk === 'destructive',
+	)!;
+	spy.mockResolvedValueOnce(new Response(null, { status: 429 }));
+	await expect(invoke(name, item.args)).rejects.toMatchObject({ status: 429 });
+	expect(spy).toHaveBeenCalledTimes(3);
+});
+
+it('accepts the documented string override after publishing and on reads', async () => {
+	const data = {
+		id: '1',
+		type: 'episode',
+		attributes: { email_notifications: 'enabled' },
+	};
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({ data }));
+	expect(
+		await api.episodes.publish({ id: '1', status: 'published' }),
+	).toMatchObject({ data });
+	expect(await api.episodes.get({ id: '1' })).toMatchObject({ data });
+	expect(spy).toHaveBeenCalledTimes(2);
+	expect(plugin.endpointMeta?.['episodes.publish']?.description).toMatch(
+		/email.*time zone/,
+	);
+	expect(plugin.endpointMeta?.['analytics.episode']?.description).toContain(
+		'dd-mm-yyyy',
+	);
+	expect(plugin.endpointMeta?.['subscribers.create']?.description).toContain(
+		'skip_welcome_email',
+	);
+});
+it('honors the Transistor ten-second window without Retry-After', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 429 }))
+		.mockResolvedValueOnce(Response.json(cases[check]!.reply));
+	const clock = jest.useFakeTimers();
+	try {
+		const pending = invoke(check, {}).catch(() => null);
+		await jest.advanceTimersByTimeAsync(9999);
+		expect(spy).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(1);
+		await pending;
+		expect(spy).toHaveBeenCalledTimes(2);
+	} finally {
+		clock.useRealTimers();
+	}
+});
+it('passes only the fixed code from a JSON API error', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(
+			Response.json(
+				{ errors: [{ code: 'forbidden', detail: 'private' }] },
+				{ status: 403 },
+			),
+		);
+	await expect(api.account.get({})).rejects.toThrow(/403 forbidden/);
 });

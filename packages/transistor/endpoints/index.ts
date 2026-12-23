@@ -35,7 +35,7 @@ const resource = z.looseObject({
 			season: num.nullish(),
 			private: flag.nullish(),
 			explicit: flag.nullish(),
-			email_notifications: flag.nullish(),
+			email_notifications: z.union([flag, z.string()]).nullish(),
 		})
 		.nullish(),
 });
@@ -70,7 +70,7 @@ export const operations = {
 			end_date: z.string().optional(),
 		}),
 		one,
-		'Get show analytics.',
+		'Get analytics for a show. Send start_date and end_date together as dd-mm-yyyy.',
 		'',
 	),
 	'analytics.episodes': operation(
@@ -84,7 +84,7 @@ export const operations = {
 			end_date: z.string().optional(),
 		}),
 		one,
-		'Get all episode analytics.',
+		'Get analytics for all episodes. Send start_date and end_date together as dd-mm-yyyy.',
 		'',
 	),
 	'analytics.episode': operation(
@@ -98,7 +98,7 @@ export const operations = {
 			end_date: z.string().optional(),
 		}),
 		one,
-		'Get single episode analytics.',
+		'Get analytics for one episode. Send start_date and end_date together as dd-mm-yyyy.',
 		'',
 	),
 	'episodes.list': operation(
@@ -208,7 +208,7 @@ export const operations = {
 			published_at: z.string().optional(),
 		}),
 		one,
-		'Publish, schedule, or unpublish an episode.',
+		'Publish, schedule or unpublish the episode. Private shows can email subscribers. Set published_at in the show time zone.',
 		'episode',
 	),
 	'shows.list': operation(
@@ -299,7 +299,7 @@ export const operations = {
 			skip_welcome_email: flag.optional(),
 		}),
 		one,
-		'Create a single subscriber and grant access. Sends a welcome email unless disabled.',
+		'Grant private access and send a welcome email. With skip_welcome_email enabled, arrange access separately. The plugin omits private feed links.',
 		'',
 	),
 	'subscribers.createBatch': operation(
@@ -313,7 +313,7 @@ export const operations = {
 			skip_welcome_email: flag.optional(),
 		}),
 		many,
-		'Create multiple subscribers and grant access. Sends a welcome email unless disabled.',
+		'Grant private access and send a welcome email. With skip_welcome_email enabled, arrange access separately. The plugin omits private feed links.',
 		'',
 	),
 	'subscribers.update': operation(
