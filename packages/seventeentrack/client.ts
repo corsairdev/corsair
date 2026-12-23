@@ -34,7 +34,21 @@ export async function send(
 	const data = value?.data;
 	const accepted = Array.isArray(data?.accepted) && data.accepted.length > 0;
 	if (accepted) return value;
+	// A processed batch is a result even when every parcel was rejected.
+	// Authentication and service failures still take the error path.
+	const authCodes = ['-18010001', '-18010002', '-18010004', '-18010005'];
 	const rejected = data?.rejected?.[0]?.error?.code;
+	if (
+		response.ok &&
+		Number(value?.code) === 0 &&
+		Array.isArray(data?.accepted) &&
+		Array.isArray(data?.rejected) &&
+		data.rejected.length &&
+		!data.errors?.length &&
+		!authCodes.includes(String(rejected)) &&
+		String(rejected) !== '-18010003'
+	)
+		return value;
 	const reason = data?.errors?.[0]?.code ?? rejected ?? value?.code;
 	if (
 		!response.ok ||
@@ -50,7 +64,7 @@ export async function send(
 			/^-?\d{1,10}$/.test(code) && code !== key && code !== '0' ? code : '';
 		const status = !response.ok
 			? response.status
-			: ['-18010001', '-18010002', '-18010004', '-18010005'].includes(safe)
+			: authCodes.includes(safe)
 				? 401
 				: safe === '-18010003'
 					? 500

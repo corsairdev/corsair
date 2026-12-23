@@ -69,7 +69,22 @@ it('keeps the successful items when another tracking number is rejected', async 
 	).resolves.toEqual({ code: 0, data });
 	expect(mock).toHaveBeenCalledTimes(1);
 });
-it('does not treat validation errors or a rejected batch as successful', async () => {
+it('preserves all parcel reasons in a processed batch with zero accepted', async () => {
+	const items = [{ number: 'RR123456789CN' }, { number: 'RR123456780CN' }];
+	const rejected = items.map((item, i) => ({
+		...item,
+		error: {
+			code: i === 0 ? -18019903 : -18010018,
+			message:
+				i === 0 ? 'Carrier cannot be detected.' : 'Postal code required.',
+		},
+	}));
+	const reply = { code: 0, data: { accepted: [], rejected } };
+	mock.mockResolvedValueOnce(Response.json(reply));
+	await expect(api.tracking.register({ items })).resolves.toEqual(reply);
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+it('does not treat validation or authentication errors as successful', async () => {
 	for (const data of [
 		{ errors: [{ code: -18010002, message: key }] },
 		{
