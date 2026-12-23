@@ -1,0 +1,396 @@
+---
+title: "Redmine API: Issues"
+sidebarTitle: "Issues"
+description: "Redmine API reference for Issues: 8 `redmine.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Redmine API reference](/plugins/redmine/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addWatcher
+
+`issues.addWatcher`
+
+Subscribe a watcher to notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redmine.api.issues.addWatcher({ id: 1, user_id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `user_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`issues.create`
+
+Create issue. May notify watchers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redmine.api.issues.create({
+	issue: { project_id: 1, subject: 'Unable to print recipes' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="issue full type">
+
+```text
+{
+  project_id: string | number,
+  subject: string,
+  description?: string | null,
+  tracker_id?: string | number,
+  status_id?: string | number,
+  priority_id?: string | number,
+  category_id?: string | number | null,
+  fixed_version_id?: string | number | null,
+  assigned_to_id?: string | number | null,
+  parent_issue_id?: string | number | null,
+  is_private?: boolean,
+  start_date?: string | null,
+  due_date?: string | null,
+  estimated_hours?: number | string | null,
+  done_ratio?: number | string,
+  watcher_user_ids?: (string | number)[],
+  custom_fields?: {
+    id: string | number,
+    name?: string,
+    value: string | number | boolean | string[] | null,
+    multiple?: boolean
+  }[],
+  uploads?: {
+    token: string,
+    filename: string,
+    description?: string,
+    content_type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="issue full type">
+
+```text
+{
+  id: string | number,
+  subject?: string | null,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`issues.delete`
+
+Delete the issue.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redmine.api.issues.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## editDetails
+
+`issues.editDetails`
+
+Edit descriptive fields without moving the record or changing access. May notify watchers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redmine.api.issues.editDetails({
+	id: 1,
+	issue: { subject: 'Updated title' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `issue` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="issue full type">
+
+```text
+{
+  subject?: string,
+  description?: string | null,
+  custom_fields?: {
+    id: string | number,
+    name?: string,
+    value: string | number | boolean | string[] | null,
+    multiple?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`issues.get`
+
+Get one issue.
+
+**Risk:** `read`
+
+```ts
+await corsair.redmine.api.issues.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `include` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="issue full type">
+
+```text
+{
+  id: string | number,
+  subject?: string | null,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`issues.list`
+
+List issues.
+
+**Risk:** `read`
+
+```ts
+await corsair.redmine.api.issues.list({ limit: 10, offset: 0, status_id: 'open' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number \| string` | No | — |
+| `limit` | `number \| string` | No | — |
+| `project_id` | `string \| number` | No | — |
+| `subproject_id` | `string \| number` | No | — |
+| `parent_id` | `string \| number` | No | — |
+| `tracker_id` | `string \| number` | No | — |
+| `status_id` | `string \| number` | No | — |
+| `assigned_to_id` | `string \| number` | No | — |
+| `author_id` | `string \| number` | No | — |
+| `issue_id` | `string \| number` | No | — |
+| `priority_id` | `string \| number` | No | — |
+| `category_id` | `string \| number` | No | — |
+| `fixed_version_id` | `string \| number` | No | — |
+| `subject` | `string` | No | — |
+| `created_on` | `string` | No | — |
+| `updated_on` | `string` | No | — |
+| `query_id` | `string \| number` | No | — |
+| `include` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `custom` | `Record<string, string \| number>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issues` | `object[]` | Yes | — |
+| `offset` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```text
+{
+  id: string | number,
+  subject?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeWatcher
+
+`issues.removeWatcher`
+
+Unsubscribe a watcher.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redmine.api.issues.removeWatcher({ id: 1, userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`issues.update`
+
+Edit issue. May move the issue, change visibility or notify watchers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redmine.api.issues.update({
+	id: 1,
+	issue: { project_id: 1, subject: 'Unable to print recipes' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `issue` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="issue full type">
+
+```text
+{
+  project_id?: string | number,
+  subject?: string,
+  description?: string | null,
+  tracker_id?: string | number,
+  status_id?: string | number,
+  priority_id?: string | number,
+  category_id?: string | number | null,
+  fixed_version_id?: string | number | null,
+  assigned_to_id?: string | number | null,
+  parent_issue_id?: string | number | null,
+  is_private?: boolean,
+  start_date?: string | null,
+  due_date?: string | null,
+  estimated_hours?: number | string | null,
+  done_ratio?: number | string,
+  watcher_user_ids?: (string | number)[],
+  custom_fields?: {
+    id: string | number,
+    name?: string,
+    value: string | number | boolean | string[] | null,
+    multiple?: boolean
+  }[],
+  uploads?: {
+    token: string,
+    filename: string,
+    description?: string,
+    content_type?: string
+  }[],
+  notes?: string,
+  private_notes?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

@@ -1,5 +1,6 @@
 // Redmine accepts user-defined custom fields and multiple resource envelopes.
-import { type FileInput, resolveFileInput } from 'corsair/http';
+import type { FileInput } from 'corsair/http';
+import { resolveFileInput } from 'corsair/http';
 import type { Call } from './endpoints/operation';
 import { failure, limit, read, send } from './transport';
 export function serverRoot(value: string) {
