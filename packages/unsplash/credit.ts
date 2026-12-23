@@ -1,6 +1,8 @@
 // The credit Unsplash asks for wherever a photo is shown.
 // https://help.unsplash.com/en/articles/2511315-guideline-attribution
 const site = 'https://unsplash.com/';
+// unknown: this walks the response before its schema has checked it, and
+// photos sit at different depths in each operation's response.
 type Fields = Record<string, unknown>;
 
 const isFields = (value: unknown): value is Fields =>
