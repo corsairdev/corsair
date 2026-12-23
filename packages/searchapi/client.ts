@@ -21,6 +21,12 @@ async function send<T>(
 	accept: string,
 ): Promise<T> {
 	const key = apiKey?.trim() ?? '';
+	// Headers refuses a line break or the like with an error that quotes the whole header, key included.
+	if (/[^\x20-\x7e]/.test(key)) {
+		throw new Error(
+			'searchapi: the API key has a line break or another character a key never has. Copy it again from https://www.searchapi.io/api_tokens.',
+		);
+	}
 	const config: OpenAPIConfig = {
 		BASE: SEARCHAPI_BASE,
 		VERSION: '1',

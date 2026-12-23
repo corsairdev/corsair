@@ -20,7 +20,7 @@ pnpm add @corsair-dev/searchapi
 | `locations.list` | `searchapi.api.locations.list` | `read` | Look up Google locations by name. |
 | `searches.get` | `searchapi.api.searches.get` | `read` | Read a cached search by id. Result rows are not stored. |
 | `searches.html` | `searchapi.api.searches.html` | `read` | Read cached search HTML by id. The HTML is not stored. |
-| `searches.run` | `searchapi.api.searches.run` | `read` | Run a search on any of 411 SearchAPI engines (google, google_maps, bing, youtube, amazon_search, tiktok_profile, ...). Uses one search. Results are not stored. |
+| `searches.run` | `searchapi.api.searches.run` | `read` | Run a search on any of 411 SearchAPI engines (google, google_maps, bing, youtube, amazon_search, tiktok_profile, ...). Uses one search. |
 
 ## Auth
 

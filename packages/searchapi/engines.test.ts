@@ -81,6 +81,17 @@ describe('engines.get', () => {
 		);
 	});
 
+	it.each([
+		['tiktok_comments', 'url', /Required unless video_id/],
+		['tiktok_comments', 'video_id', /Required unless url/],
+	])(
+		'keeps when %s needs %s, however long the description',
+		async (id, name, says) => {
+			const { engine } = await getEngine(ctx, { engine: id });
+			expect(engine.params.find((p) => p.name === name)?.about).toMatch(says);
+		},
+	);
+
 	it('points at engines.list for an unknown engine', async () => {
 		await expect(getEngine(ctx, { engine: 'nope' })).rejects.toThrow(
 			/engines\.list/,

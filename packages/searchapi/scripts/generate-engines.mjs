@@ -75,14 +75,26 @@ function firstSentence(text, max) {
 		: sentence;
 }
 
-const clip = (text, max) => {
+// The start of a description, plus any later sentence that says when the parameter is needed ("Required unless url is
+// provided"): without it an agent can't tell what the engine takes.
+const NEEDED =
+	/\brequired\b|\beither\b|\bat least one\b|\bmust be (used|set|provided) (with|together)\b|\bcannot be (used|combined)\b/i;
+
+function about(text, max) {
 	const line = String(text ?? '')
 		.replace(/\s+/g, ' ')
 		.trim();
-	return line.length > max
-		? `${line.slice(0, max).replace(/\s+\S*$/, '')}...`
-		: line;
-};
+	if (line.length <= max) return line;
+	const start = line.slice(0, max).replace(/\s+\S*$/, '');
+	let at = 0;
+	const rest = [];
+	for (const sentence of line.split(/(?<=[.!?])\s+/)) {
+		const end = at + sentence.length;
+		if (end > start.length && NEEDED.test(sentence)) rest.push(sentence);
+		at = end + 1;
+	}
+	return [`${start}...`, ...rest].join(' ');
+}
 
 function toEngine({ text }) {
 	const spec = parse(text);
@@ -119,7 +131,7 @@ function toEngine({ text }) {
 					name: p.name,
 					...(p.required ? { required: true } : {}),
 					type: p.schema?.type ?? 'string',
-					about: clip(p.description, 160),
+					about: about(p.description, 160),
 					...(p.schema?.default === undefined
 						? {}
 						: { default: p.schema.default }),

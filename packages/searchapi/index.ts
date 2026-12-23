@@ -117,7 +117,7 @@ const searchapiEndpointMeta = {
 	),
 	'locations.list': read('Look up Google locations by name.'),
 	'searches.run': read(
-		'Run a search on any of 411 SearchAPI engines: google, google_news, google_maps, google_flights, bing, youtube, amazon_search, tiktok_profile, instagram_profile, linkedin_jobs, chatgpt and more. Find the engine with engines.list and its parameters with engines.get. Returns organic results and every other section (answer box, AI overview, local results, profiles, prices). Uses one search. Results are not stored.',
+		'Run a search on any of 411 SearchAPI engines: google, google_news, google_maps, google_flights, bing, youtube, amazon_search, tiktok_profile, instagram_profile, linkedin_jobs, chatgpt and more. Find the engine with engines.list and its parameters with engines.get. Returns organic results and every other section (answer box, AI overview, local results, profiles, prices). Uses one search.',
 	),
 	'searches.get': read(
 		'Read a cached search by id. Result rows are not stored.',

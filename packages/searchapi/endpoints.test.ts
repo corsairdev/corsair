@@ -349,6 +349,15 @@ describe('searchapi', () => {
 		});
 	});
 
+	it('refuses a malformed key without repeating it', async () => {
+		const error = await getAccount(context('sek\nrit'), {}).catch(
+			(e: unknown) => e,
+		);
+		expect(String(error)).toMatch(/line break/);
+		expect(String(error)).not.toMatch(/sek|rit/);
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
+
 	it('says why a search came back empty', async () => {
 		mockRequest.mockResolvedValue({
 			search_metadata: { id: 'search_e', status: 'Success' },
