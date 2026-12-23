@@ -1,5 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import { FileOutputSchema } from 'corsair/http';
+import { ApiError, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type { Request } from '../client';
 import { request } from '../client';
@@ -24,7 +24,23 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 					(parsed.error.issues[0]?.path.join('.') || 'request'),
 			);
 		const changing = riskLevel !== 'read';
-		const value = await request(ctx.key, route(parsed.data), changing);
+		const wire = route(parsed.data);
+		const refresh = (
+			ctx as HomeAssistantContext & { _refreshAuth?: () => Promise<string> }
+		)._refreshAuth;
+		// Reads are renewed by core. A rejected write has exactly one HTTP request.
+		const value = await request(ctx.key, wire, changing).catch(
+			async (error) => {
+				if (
+					!changing ||
+					!refresh ||
+					!(error instanceof ApiError) ||
+					error.status !== 401
+				)
+					throw error;
+				return request(await refresh(), wire, changing);
+			},
+		);
 		const result = output.safeParse(value);
 		if (!result.success)
 			throw new Error(
@@ -94,13 +110,17 @@ const historyInput = z.strictObject({
 	skip_initial_state: z.boolean().optional(),
 	significant_changes_only: z.boolean().optional(),
 });
-const logbookInput = z.strictObject({
-	timestamp: iso.optional(),
-	end_time: iso.optional(),
-	period: z.int().positive().optional(),
-	entity: entity_id.array().min(1).optional(),
-	context_id: text.optional(),
-});
+const logbookInput = z
+	.strictObject({
+		timestamp: iso.optional(),
+		end_time: iso.optional(),
+		period: z.int().positive().optional(),
+		entity: entity_id.array().min(1).optional(),
+		context_id: text.optional(),
+	})
+	.refine((a) => a.entity === undefined || a.context_id === undefined, {
+		path: ['context_id'],
+	});
 const period = (start?: string) =>
 	start ? '/' + encodeURIComponent(start) : '';
 

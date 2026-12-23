@@ -158,7 +158,10 @@ it('never replays an ambiguous device action or exposes vendor errors', async ()
 		.spyOn(globalThis, 'fetch')
 		.mockRejectedValueOnce(new Error('private'))
 		.mockResolvedValueOnce(
-			new Response('private', { status: 429, headers: { 'retry-after': '4' } }),
+			new Response('private', {
+				status: 429,
+				headers: { 'retry-after': '61' },
+			}),
 		)
 		.mockResolvedValueOnce(Response.json({}))
 		.mockResolvedValueOnce(Response.json([]));
@@ -172,7 +175,7 @@ it('never replays an ambiguous device action or exposes vendor errors', async ()
 	expect(fetcher).toHaveBeenCalledTimes(1);
 	await expect(api.states.list({})).rejects.toMatchObject({
 		status: 429,
-		retryAfter: 4000,
+		retryAfter: 61000,
 		message: expect.not.stringContaining('private'),
 	});
 	await expect(api.states.list({})).rejects.toThrow('Invalid');
@@ -180,4 +183,37 @@ it('never replays an ambiguous device action or exposes vendor errors', async ()
 	await expect(
 		api.services.call({ domain: '..', service: 'start', data: {} }),
 	).rejects.toThrow('domain');
+});
+
+it('rejects a logbook context with an entity before sending', async () => {
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.history.logbook({ entity: ['light.kitchen'], context_id: 'abc' }),
+	).rejects.toThrow('context_id');
+	expect(fetcher).not.toHaveBeenCalled();
+});
+it('renews a rejected single action once and never replays a second 401', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => new Response(null, { status: 401 }));
+	const { pack } = await import('./auth');
+	const refresh = jest
+		.fn()
+		.mockResolvedValue(pack('https://ha.example.org', 'renewed'));
+	const ctx = {
+		key: pack('https://ha.example.org', 'initial'),
+		_refreshAuth: refresh,
+	};
+	await expect(
+		plugin.endpoints!.services.call(ctx as never, {
+			domain: 'light',
+			service: 'turn_on',
+			data: { entity_id: 'light.kitchen' },
+		}),
+	).rejects.toMatchObject({ status: 401 });
+	expect(refresh).toHaveBeenCalledTimes(1);
+	expect(fetcher).toHaveBeenCalledTimes(2);
+	expect(
+		new Headers(fetcher.mock.calls[1]?.[1]?.headers).get('authorization'),
+	).toBe('Bearer renewed');
 });

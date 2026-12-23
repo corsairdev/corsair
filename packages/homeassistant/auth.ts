@@ -22,7 +22,7 @@ export function instance(value?: string | null) {
 			throw new Error();
 		const path = url.pathname
 			.replace(
-				/\/(?:lovelace|dashboard-[\w-]+|profile|config|developer-tools|auth\/authorize)(?:\/.*)?$/,
+				/\/(?:home|energy|history|map|light|climate|security|logbook|todo|calendar|lovelace|dashboard-[\w-]+|profile|config|developer-tools|auth\/authorize)(?:\/.*)?$/,
 				'',
 			)
 			.replace(/\/api\/?$/, '')
@@ -120,8 +120,12 @@ export async function localGrant(
 			keys.get_expires_at(),
 			keys.get_base_url(),
 		]);
-	if (instance(host ?? defaultBase) !== base)
-		throw new AuthMissingError('homeassistant', 'base_url');
+	const checkHost = (value: string | null) => {
+		if (instance(value ?? defaultBase) !== base)
+			throw new AuthMissingError('homeassistant', 'base_url');
+	};
+	checkHost(host);
+
 	async function renew(access: string | null, refresh: string | null) {
 		if (!refresh || !keys.claimOAuthRefresh || !keys.saveManagedTokens)
 			throw new AuthMissingError('homeassistant', 'oauth_2');
@@ -130,7 +134,10 @@ export async function localGrant(
 			accessToken: access,
 			refreshToken: refresh,
 		});
-		if ('successor' in claim) return claim.successor;
+		if ('successor' in claim) {
+			checkHost(await keys.get_base_url());
+			return claim.successor;
+		}
 		const expected = { ...claim, accessToken: access, refreshToken: refresh };
 		try {
 			const next = await exchange(base, {
@@ -138,6 +145,8 @@ export async function localGrant(
 				refresh_token: refresh,
 				client_id: client,
 			});
+			// base_url is separate from the grant compared by the SDK.
+			checkHost(await keys.get_base_url());
 			await keys.saveManagedTokens(
 				next,
 				String(Math.floor(Date.now() / 1000) + next.expires_in),

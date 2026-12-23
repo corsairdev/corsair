@@ -96,7 +96,7 @@ it('checks the stored connection without a live device', async () => {
 		new Headers(fetcher.mock.calls[0]![1]?.headers).get('Authorization'),
 	).toBe('Bearer stored');
 });
-it('uses default options per field and isolates selected accounts, tenants and managed credentials', async () => {
+it('uses default options per field and isolates selected accounts and tenants', async () => {
 	const provider = homeassistant({ baseUrl, key: 'inline' });
 	const build = provider.keyBuilder!;
 	const context = {
@@ -113,18 +113,11 @@ it('uses default options per field and isolates selected accounts, tenants and m
 		{ tenantId: 'other' },
 		{ hasExplicitAccount: true },
 		{ hasExplicitAccount: undefined },
-		{ authType: 'managed' },
 	]) {
 		await expect(
 			build({ ...context, ...change } as never, 'endpoint'),
 		).rejects.toThrow('base_url');
 	}
-	await expect(
-		homeassistant({ authType: 'managed', baseUrl, key: 'inline' }).keyBuilder!(
-			context as never,
-			'endpoint',
-		),
-	).rejects.toThrow('base_url');
 });
 it('rejects malformed keys, userinfo and remote cleartext and preserves proxy prefixes', async () => {
 	expect(instance(baseUrl)).toBe(baseUrl);
@@ -221,4 +214,80 @@ it('does not send an OAuth grant if the instance changed during key selection', 
 		),
 	).rejects.toThrow('base_url');
 	expect(fetcher).not.toHaveBeenCalled();
+});
+
+it.each([
+	'/home/overview',
+	'/energy',
+	'/history',
+	'/map',
+	'/light',
+	'/climate',
+	'/security',
+	'/logbook',
+	'/todo',
+	'/calendar',
+])(
+	'connects from built-in page %s and preserves a proxy prefix',
+	async (page) => {
+		const fetcher = jest.spyOn(globalThis, 'fetch');
+		for (const prefix of ['', '/proxy/ha']) {
+			fetcher.mockResolvedValueOnce(Response.json(status));
+			const app = createCorsair({
+				plugins: [
+					homeassistant({
+						key: 'access',
+						baseUrl: baseUrl + prefix + page + '?tab=1',
+					}),
+				],
+			});
+			await app.homeassistant.api.system.status({});
+			expect(fetcher.mock.calls.at(-1)?.[0]).toBe(baseUrl + prefix + '/api/');
+		}
+	},
+);
+it('exposes only the self-hosted connection modes', () => {
+	expect(Object.keys(homeassistant().authConfig ?? {}).sort()).toEqual([
+		'api_key',
+		'oauth_2',
+	]);
+});
+it('accepts a Hub-stored own-app token with the instance and no local client ID', async () => {
+	const build = homeassistant({ authType: 'oauth_2' }).keyBuilder!;
+	const keys = {
+		get_base_url: async () => baseUrl,
+		get_access_token: async () => 'saved',
+		get_refresh_token: async () => null,
+		get_expires_at: async () => null,
+		get_integration_credentials: async () => ({}),
+	};
+	expect(
+		unpack(
+			await build(
+				{ tenantId: 'north', authType: 'oauth_2', keys, hub: {} } as never,
+				'endpoint',
+			),
+		),
+	).toEqual({ base: baseUrl, access: 'saved' });
+});
+it('refuses to commit a grant after a server change during the exchange', async () => {
+	let host = baseUrl;
+	const save = jest.fn();
+	const keys = {
+		get_access_token: async () => 'old',
+		get_refresh_token: async () => 'refresh',
+		get_expires_at: async () => '1',
+		get_base_url: async () => host,
+		claimOAuthRefresh: async () => ({ lease: 'claim', accountId: 'id' }),
+		saveManagedTokens: save,
+	};
+	jest.spyOn(globalThis, 'fetch').mockImplementationOnce(async () => {
+		host = 'https://another.example.org';
+		return Response.json({ access_token: 'new', expires_in: 1800 });
+	});
+	const { localGrant } = await import('./auth');
+	await expect(localGrant(keys, baseUrl, client, {})).rejects.toThrow(
+		'base_url',
+	);
+	expect(save).not.toHaveBeenCalled();
 });

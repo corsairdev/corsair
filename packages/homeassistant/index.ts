@@ -13,8 +13,7 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
-import { resolveManagedAccessToken } from 'corsair/hub';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 
 import {
 	homeassistantEndpointMeta,
@@ -27,10 +26,9 @@ import { HomeAssistantSchema } from './schema';
 export const homeassistantAuthConfig = {
 	api_key: { account: ['base_url'] as const },
 	oauth_2: { account: ['base_url'] as const },
-	managed: { account: ['base_url'] as const },
 } as const satisfies PluginAuthConfig;
 export type HomeAssistantPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	authType?: PickAuth<'api_key' | 'oauth_2'>;
 	key?: string;
 	baseUrl?: string;
 	hooks?: HomeAssistantPlugin<HomeAssistantPluginOptions>['hooks'];
@@ -126,41 +124,43 @@ export function homeassistant<const T extends HomeAssistantPluginOptions>(
 						throw error;
 				}
 			};
-			const managed =
-				options.authType === 'managed' || ctx.authType === 'managed';
 			// The SDK shares an account snapshot across concurrent getters.
 			const [address, apiKey] = await Promise.all([
 				stored(() => ctx.keys?.get_base_url?.()),
-				!managed && ctx.authType === 'api_key'
+				ctx.authType === 'api_key'
 					? stored(() => ctx.keys?.get_api_key?.())
 					: undefined,
 			]);
 			const base = instance(
-				address ?? (!managed && fallback ? options.baseUrl : undefined),
+				address ?? (fallback ? options.baseUrl : undefined),
 			);
-			if (managed) {
-				if (ctx.authType !== 'managed' || !ctx.keys)
-					throw new AuthMissingError('homeassistant', 'managed');
-				const keys = ctx.keys;
-				// A reconnect may replace the selected account while Hub is resolving.
-				const bound = async (access: string) => {
-					const [host, current] = await Promise.all([
-						keys.get_base_url(),
-						keys.get_access_token(),
-					]);
-					if (instance(host) !== base || current !== access)
-						throw new AuthMissingError('homeassistant', 'managed');
-					return pack(base, access);
-				};
-				const access = await resolveManagedAccessToken(ctx, 'homeassistant');
-				const retry = ctx as { _refreshAuth?: () => Promise<string> };
-				const refresh = retry._refreshAuth;
-				if (refresh) retry._refreshAuth = async () => bound(await refresh());
-				return bound(access);
-			}
 			if (ctx.authType === 'oauth_2') {
 				if (!ctx.keys) throw new AuthMissingError('homeassistant', 'oauth_2');
+				if (options.baseUrl && instance(options.baseUrl) !== base)
+					throw new AuthMissingError('homeassistant', 'base_url');
 				const { client_id } = await ctx.keys.get_integration_credentials();
+				if (!client_id && ctx.hub) {
+					const keys = ctx.keys;
+					// A reconnect may replace the selected account while Hub is resolving.
+					const bound = async (access: string) => {
+						const [host, current] = await Promise.all([
+							keys.get_base_url(),
+							keys.get_access_token(),
+						]);
+						if (instance(host) !== base || current !== access)
+							throw new AuthMissingError('homeassistant', 'oauth_2');
+						return pack(base, access);
+					};
+					const access = await getOAuthAccessToken(ctx, {
+						plugin: 'homeassistant',
+						tokenUrl: base + '/auth/token',
+					});
+					const retry = ctx as { _refreshAuth?: () => Promise<string> };
+					const refresh = retry._refreshAuth;
+					if (refresh) retry._refreshAuth = async () => bound(await refresh());
+					return bound(access);
+				}
+
 				if (!client_id)
 					throw new AuthMissingError('homeassistant', 'client_id');
 				return pack(
