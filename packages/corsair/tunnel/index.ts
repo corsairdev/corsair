@@ -12,6 +12,7 @@ import {
 	getWebhookSubscription,
 	WebhookSubscribeError,
 } from '../core/webhooks';
+import type { CorsairPermission } from '../db';
 import { processConnectLinkDelivery } from '../hub/connect-link-delivery';
 import {
 	isConnectionsSyncRetryableError,
@@ -680,7 +681,7 @@ async function handlePermissionDecisionTunnel(
 	}
 
 	if (record.status !== 'pending') {
-		return { status: 'ok' };
+		return decisionStands(record.status, decision);
 	}
 
 	if (record.expires_at < now) {
@@ -699,14 +700,49 @@ async function handlePermissionDecisionTunnel(
 
 	// Only while still pending: a second delivery that read the record earlier
 	// must not reopen an approval that has been used, or undo a denial.
-	await internal.database.db
+	const applied = await internal.database.db
 		.updateTable('corsair_permissions')
 		.set({ status: decision, updated_at: new Date() })
 		.where('id', '=', record.id)
 		.where('status', '=', 'pending')
-		.execute();
+		.returning('id')
+		.executeTakeFirst();
+	if (applied) return { status: 'ok' };
 
-	return { status: 'ok' };
+	const decided = await internal.database.db
+		.selectFrom('corsair_permissions')
+		.select('status')
+		.where('id', '=', record.id)
+		.executeTakeFirst();
+	return decisionStands(decided?.status, decision);
+}
+
+/**
+ * The answer for a decision on a request someone already decided. A repeat of
+ * the same decision is fine. The opposite one is refused, so nobody is told
+ * they denied an action that was approved.
+ */
+function decisionStands(
+	status: CorsairPermission['status'] | undefined,
+	decision: 'approved' | 'denied',
+): TunnelAck {
+	const refused = (error: string): TunnelAck => ({
+		status: 'failed',
+		retryable: false,
+		error,
+	});
+	if (!status) return refused('Permission not found');
+	if (status === 'expired') {
+		// Nothing will run, which is what a denial asked for.
+		return decision === 'denied'
+			? { status: 'ok' }
+			: refused('Permission has expired');
+	}
+	const wasDenied = status === 'denied';
+	if (wasDenied === (decision === 'denied')) return { status: 'ok' };
+	return refused(
+		`This request was already ${wasDenied ? 'denied' : 'approved'}.`,
+	);
 }
 
 async function handleAuthCredentialsTunnel(

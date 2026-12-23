@@ -13,7 +13,7 @@ import type { ApprovalClaim } from './claim';
 import {
 	CLAIM_ABANDONED_MS,
 	claimApproval,
-	isHeldCall,
+	retireApproval,
 	takeApproval,
 } from './claim';
 import { PermissionRequiredError } from './errors/permission-required';
@@ -414,6 +414,8 @@ export type EnforcePermissionOptions = {
 	timeoutMs?: number;
 	/** Tenant ID for multi-tenant instances. Stored on the record so executePermission can scope correctly. Defaults to 'default'. */
 	tenantId?: string;
+	/** executePermission has already taken the approval for this call. */
+	approvalHeld?: boolean;
 	/**
 	 * Controls whether the call blocks until the user approves or denies.
 	 * - `'synchronous'`  → polls the DB every 500 ms; returns 'allow' on approval, 'blocked' on denial/timeout.
@@ -523,6 +525,9 @@ export async function enforcePermission(
 ): Promise<EnforcePermissionResult> {
 	const policy = evaluatePermission(opts.riskLevel, opts.mode, opts.override);
 	if (policy === 'allow') return { result: 'allow' };
+	if (policy === 'require_approval' && opts.approvalHeld) {
+		return { result: 'allow' };
+	}
 
 	const irreversibleNote = opts.meta?.irreversible ? ' (irreversible)' : '';
 	const description = opts.meta?.description
@@ -542,19 +547,8 @@ export async function enforcePermission(
 	const now = new Date().toISOString();
 	const tenantId = opts.tenantId ?? 'default';
 
-	// executePermission took the approval for exactly this call.
-	if (
-		isHeldCall({
-			pluginId: opts.pluginId,
-			endpointPath: opts.endpointPath,
-			tenantId,
-			argsJson,
-		})
-	) {
-		return { result: 'allow' };
-	}
-
-	// Check for an existing, non-expired permission record for this plugin + endpoint + args + tenant
+	// Check for an existing, non-expired permission record for this plugin + endpoint + args + tenant.
+	// A running call counts past its expiry: expiry bounds the wait for a decision, not the call.
 	const existing = await opts.db.db
 		.selectFrom('corsair_permissions')
 		.selectAll()
@@ -562,17 +556,23 @@ export async function enforcePermission(
 		.where('endpoint', '=', opts.endpointPath)
 		.where('args', '=', argsJson)
 		.where('tenant_id', '=', tenantId)
-		.where('expires_at', '>', now)
+		.where((eb) =>
+			eb.or([eb('expires_at', '>', now), eb('status', '=', 'executing')]),
+		)
 		.where('status', 'in', ['pending', 'approved', 'executing'])
 		.orderBy('created_at', 'desc')
 		.limit(1)
 		.executeTakeFirst();
 
-	// A call that died holding its approval would block identical ones until the
-	// record expires. After a while they ask for a new approval instead.
+	// A call that died holding its approval would block identical ones for good.
+	// After a while they ask for a new approval, and the old one is closed first.
 	const abandoned =
 		existing?.status === 'executing' &&
 		Date.now() - new Date(existing.updated_at).getTime() >= CLAIM_ABANDONED_MS;
+	if (abandoned && !(await retireApproval(opts.db, existing.id))) {
+		// The call ended just now: decide again on what it left.
+		return enforcePermission(opts);
+	}
 
 	if (existing && !abandoned) {
 		if (existing.status === 'approved') {
@@ -681,6 +681,6 @@ export {
 	resolveAsyncApprovalMessage,
 	usesManualApprovalConfig,
 } from './approval-message';
-export type { ApprovalClaim } from './claim';
-export { runHeldCall } from './claim';
+export type { ApprovalClaim, HeldCall } from './claim';
+export { runHeldCall, takeHeldCall } from './claim';
 export { PermissionRequiredError } from './errors/permission-required';

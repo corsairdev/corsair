@@ -9913,17 +9913,17 @@ Overrides take precedence over the mode matrix. An override of `deny` always win
 
 Each approval request moves through these states:
 
-| Status      | Meaning                                                                |
-| ----------- | ---------------------------------------------------------------------- |
-| `pending`   | Waiting for human approval                                             |
-| `approved`  | Human signed off, ready to execute (single-use)                        |
-| `executing` | A call has taken the approval and is running. No other call can use it |
-| `completed` | Action ran successfully, approval consumed                             |
-| `denied`    | Human declined the request                                             |
-| `expired`   | `expires_at` passed before a decision                                  |
-| `failed`    | Endpoint threw during execution, see `error` column                    |
+| Status      | Meaning                                                                                      |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| `pending`   | Waiting for human approval                                                                   |
+| `approved`  | Human signed off, ready to execute (single-use)                                              |
+| `executing` | A call has taken the approval and is running. No other call can use it                       |
+| `completed` | Action ran successfully, approval consumed                                                   |
+| `denied`    | Human declined the request                                                                   |
+| `expired`   | `expires_at` passed before a decision                                                        |
+| `failed`    | The endpoint threw under `executePermission`, or the call never finished, see `error` column |
 
-One approval runs one call. When identical calls arrive together, the first one takes the approval and the others get a `PermissionRequiredError` that says it is already in use. If the agent's call fails, the record goes back to `approved` so the agent can try again before it expires. If the process dies mid-call, the record stays `executing`, and an identical call five minutes later asks for a new approval.
+One approval runs one call. When identical calls arrive together, the first one takes the approval and the others get a `PermissionRequiredError` that says it is already in use. If the agent's call fails, the record goes back to `approved` so the agent can try again before it expires. If the process dies mid-call, the record stays `executing`. An identical call five minutes later closes it as `failed` and asks for a new approval.
 
 Corsair deduplicates pending requests. If the same plugin, endpoint, args, and tenant already have a non-expired `pending` record, a second call returns the existing token instead of creating a duplicate.
 

@@ -30,7 +30,7 @@ import type { EndpointManualConfig } from '../config/manual-connect';
 import { recordConnectRequestBestEffort } from '../connect-request/store';
 import type { CorsairErrorHandler } from '../errors';
 import { handleCorsairError } from '../errors/handler';
-import type { AccountNames, ApprovalClaim } from '../permissions';
+import type { AccountNames } from '../permissions';
 import {
 	accountMode,
 	activeMode,
@@ -43,6 +43,7 @@ import {
 	stricterMode,
 	stricterPolicy,
 	strictestMode,
+	takeHeldCall,
 } from '../permissions';
 import { PermissionRequiredError } from '../permissions/errors/permission-required';
 import type {
@@ -194,10 +195,7 @@ export function bindEndpointsRecursively({
 
 			const operationPath = [...currentPath, key].join('.');
 
-			const runCall = async (
-				args: unknown,
-				approval: { claim?: ApprovalClaim },
-			) => {
+			const runCall = async (args: unknown = {}) => {
 				const endpointMetaEntry = endpointMeta?.[operationPath];
 
 				// Who the call is for, looked up only when some mode is set per account.
@@ -227,6 +225,15 @@ export function bindEndpointsRecursively({
 				}
 
 				// ── Permission guard ────────────────────────────────────────────────────────────────
+				// The approval this call runs on, if any. Every way the call can end
+				// below completes or settles it. One left out would not reopen the
+				// approval: the record stays taken, and a later call asks again.
+				let approval = takeHeldCall({
+					pluginId,
+					endpointPath: operationPath,
+					tenantId: tenantId ?? 'default',
+					args,
+				});
 				// A mode only tightens, so a caller naming one cannot relax what the
 				// server configured.
 				const callerMode = activeMode(pluginId, names);
@@ -277,6 +284,7 @@ export function bindEndpointsRecursively({
 							: undefined,
 						tenantId,
 						approvalMode: permissionsOptions?.mode,
+						approvalHeld: approval !== undefined,
 					});
 					if (permResult === 'blocked') {
 						let msg: string;
@@ -324,7 +332,7 @@ export function bindEndpointsRecursively({
 								: 'pending';
 						throw new PermissionRequiredError(msg, errReason);
 					}
-					approval.claim = claim;
+					approval ??= claim;
 				}
 
 				const call = async (
@@ -680,6 +688,7 @@ export function bindEndpointsRecursively({
 						key = await keyBuilder(endpointCtx, 'endpoint');
 					}
 				} catch (err) {
+					await approval?.settle();
 					await raiseAuthError(err);
 				}
 
@@ -738,11 +747,12 @@ export function bindEndpointsRecursively({
 					// caller gets an error, so the call is refunded like any other.
 					try {
 						res = await callWithAuthRetry({ ...endpointCtx, key }, args);
-						approval.claim?.spend();
+						approval?.spend();
 						readAnswer(res);
 						await reportJob(args, res);
-						await approval.claim?.complete();
+						await approval?.complete();
 					} catch (error) {
+						await approval?.settle();
 						await reportIfCharged(error);
 						// The endpoint found the stored credentials missing or revoked after
 						// the call: mint a connect link and mark the connection unverified,
@@ -787,6 +797,7 @@ export function bindEndpointsRecursively({
 								passToAfter: undefined,
 							};
 					if (beforeResult.continue === false) {
+						await approval?.settle();
 						// Charged for a call the hook then stopped: nothing ran.
 						await reportIfCharged(new Error('Stopped by a before hook'));
 						return;
@@ -809,7 +820,7 @@ export function bindEndpointsRecursively({
 					}
 					sentArgs = beforeResult.args;
 					res = await callWithAuthRetry(beforeResult.ctx, beforeResult.args);
-					approval.claim?.spend();
+					approval?.spend();
 					readAnswer(res);
 					await reportJob(beforeResult.args, res);
 					await endpointHooks.after?.(
@@ -817,8 +828,9 @@ export function bindEndpointsRecursively({
 						res,
 						beforeResult.passToAfter,
 					);
-					await approval.claim?.complete();
+					await approval?.complete();
 				} catch (error) {
+					await approval?.settle();
 					await reportIfCharged(error);
 					// The endpoint found the stored credentials missing or revoked after
 					// the call: mint a connect link and mark the connection unverified,
@@ -854,17 +866,7 @@ export function bindEndpointsRecursively({
 			const useDefault =
 				(endpointMeta?.[operationPath]?.riskLevel ?? 'write') !== 'read';
 			const boundFn = (args: unknown = {}) =>
-				withCallAccounts(
-					async () => {
-						const approval: { claim?: ApprovalClaim } = {};
-						try {
-							return await runCall(args, approval);
-						} finally {
-							await approval.claim?.settle();
-						}
-					},
-					{ useDefault },
-				);
+				withCallAccounts(() => runCall(args), { useDefault });
 
 			tree[key] = boundFn;
 		} else if (value && typeof value === 'object') {

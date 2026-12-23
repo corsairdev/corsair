@@ -81,42 +81,86 @@ export async function claimApproval(
 	};
 }
 
+/**
+ * Closes an approval whose call never finished, so that call failing late can't
+ * hand it back after a new request has replaced it. False when the call has
+ * just ended on its own.
+ */
+export async function retireApproval(
+	db: CorsairDatabase,
+	id: string,
+): Promise<boolean> {
+	const retired = await db.db
+		.updateTable('corsair_permissions')
+		.set({
+			status: 'failed',
+			error: 'The call using this approval did not finish in time.',
+			updated_at: new Date(),
+		})
+		.where('id', '=', id)
+		.where('status', '=', 'executing')
+		.returning('id')
+		.executeTakeFirst();
+	return retired !== undefined;
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // executePermission's own call
 // ─────────────────────────────────────────────────────────────────────────────
 
-type HeldCall = {
+/** The one call executePermission has taken an approval for, and how far it got. */
+export type HeldCall = {
 	pluginId: string;
 	endpointPath: string;
 	tenantId: string;
 	/** The args as the guard compares them: JSON. */
 	argsJson: string;
+	/**
+	 * `taken` once the binding layer picks the call up, `returned` once its
+	 * endpoint has. A call that ends on `taken` without an error was stopped by
+	 * a before hook.
+	 */
+	state: 'waiting' | 'taken' | 'returned';
 };
 
-const heldCall = new AsyncLocalStorage<HeldCall & { used: boolean }>();
+const heldCall = new AsyncLocalStorage<HeldCall>();
 
 /**
- * Runs `fn`, letting the one call described by `held` through the permission
- * guard. executePermission has already taken the approval; this is how the
- * guard tells its call from any other identical one.
+ * Runs `fn`, letting the one call `held` describes through the permission
+ * guard. This is how the guard tells executePermission's call from any other
+ * identical one.
  */
 export function runHeldCall<T>(held: HeldCall, fn: () => T): T {
-	return heldCall.run({ ...held, used: false }, fn);
+	return heldCall.run(held, fn);
 }
 
-/** True once, for the call {@link runHeldCall} was opened for. */
-export function isHeldCall(call: HeldCall): boolean {
+/**
+ * The claim for the call {@link runHeldCall} was opened for, once. It only
+ * notes that the endpoint returned: executePermission records the outcome.
+ */
+export function takeHeldCall(call: {
+	pluginId: string;
+	endpointPath: string;
+	tenantId: string;
+	/** unknown: each endpoint has its own args, compared here as JSON. */
+	args: unknown;
+}): ApprovalClaim | undefined {
 	const held = heldCall.getStore();
 	if (
-		!held ||
-		held.used ||
+		held?.state !== 'waiting' ||
 		held.pluginId !== call.pluginId ||
 		held.endpointPath !== call.endpointPath ||
 		held.tenantId !== call.tenantId ||
-		held.argsJson !== call.argsJson
+		held.argsJson !== JSON.stringify(call.args)
 	) {
-		return false;
+		return undefined;
 	}
-	held.used = true;
-	return true;
+	held.state = 'taken';
+	return {
+		spend() {
+			held.state = 'returned';
+		},
+		async complete() {},
+		async settle() {},
+	};
 }
