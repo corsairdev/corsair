@@ -25,7 +25,18 @@ if (!key)
 
 			await account.keys.set_api_key(key);
 			const result = await account.api.catalogs.list({});
-			expect(result).toBeDefined();
+			expect(result.data.length).toBeGreaterThan(0);
+			const { productAttributes } = await account.api.catalogs.get({
+				uid: 'posters',
+			});
+			expect(productAttributes.length).toBeGreaterThan(0);
+			for (const { values } of productAttributes)
+				expect(Array.isArray(values)).toBe(true);
+			const { products } = await account.api.products.search({
+				uid: 'wallpaper',
+				body: { limit: 20 },
+			});
+			expect(products.length).toBeGreaterThan(0);
 		} finally {
 			cleanup();
 		}
