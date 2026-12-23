@@ -36,15 +36,14 @@ import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
 // Surface only the provider's short machine code. Error messages can echo credentials.
+// Error bodies are untrusted. Only a checked string or numeric code can reach the caller.
+// The route selects the JSON shape. Its schema validates this value before use.
+type ErrorField = unknown;
 function errorCode(text: string, credential: string) {
 	try {
 		const data: {
-			code?: unknown;
-			id?: unknown;
-			status?: unknown;
-			type?: unknown;
-			name?: unknown;
-			error?: { code?: unknown };
+			code?: ErrorField;
+			error?: { code?: ErrorField };
 		} = JSON.parse(text);
 		const code = data.error?.code ?? data.code;
 		if (typeof code !== 'string' && typeof code !== 'number') return '';
@@ -91,41 +90,14 @@ async function bytes(response: Response) {
 	}
 }
 
-// Only these response paths contain provider credentials. Array entries follow the
-// same contract. Do not search customer-defined maps, headers or text for secrets.
-const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
-	{};
-function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
-	function omit(
-		node: unknown,
-		parts: string[],
-		index: number,
-		depth: number,
-	): void {
-		if (depth > 48) throw new Error('Response too deep');
-		if (Array.isArray(node)) {
-			for (const item of node) omit(item, parts, index, depth + 1);
-			return;
-		}
-		const key = parts[index];
-		if (!node || typeof node !== 'object' || !key || !Object.hasOwn(node, key))
-			return;
-		if (index === parts.length - 1) {
-			Reflect.deleteProperty(node, key);
-			return;
-		}
-		omit(Reflect.get(node, key), parts, index + 1, depth + 1);
-	}
-	for (const path of credentialPaths[id] ?? [])
-		omit(value, path.split('.'), 0, 0);
-	return value;
-}
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
 	credential: string,
 	id: keyof typeof routes,
 	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
+	// The serializer handles the distinct input object of each operation.
 	args: Record<string, unknown>,
+	// The caller selects the response schema after the transport returns.
 ): Promise<unknown> {
 	const { key, baseUrl } = JSON.parse(credential) as {
 		key: string;
@@ -219,8 +191,9 @@ export async function send(
 		}
 		const text = await read(response);
 		if (!text && route.empty) return null;
+		// The server can send any JSON shape, including an invalid response.
 		const decoded: unknown = JSON.parse(text);
-		return omitCredentials(id, decoded);
+		return decoded;
 	} catch (error) {
 		if (error instanceof RangeError) {
 			if (route.riskLevel === 'read') throw error;

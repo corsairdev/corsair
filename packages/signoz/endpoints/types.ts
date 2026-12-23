@@ -3306,14 +3306,15 @@ export const signozEndpointInputSchemas = {
 	'dashboards.edit': z.lazy(() =>
 		z.strictObject({
 			id: pathId,
-			body: z.array(
-				z.strictObject({
-					from: z.string().optional(),
-					op: z.enum(['add', 'replace', 'copy', 'test']),
-					path: z.string(),
-					value: z.json().optional(),
-				}),
-			),
+			body: z
+				.array(
+					z.strictObject({
+						op: z.enum(['replace', 'add']),
+						path: z.enum(['/spec/display/name', '/spec/display/description']),
+						value: z.string(),
+					}),
+				)
+				.min(1),
 		}),
 	),
 	'users.list': z.lazy(() =>
@@ -3397,8 +3398,37 @@ export const signozEndpointOutputSchemas = {
 		z.looseObject({
 			data: z
 				.looseObject({
-					data: z.looseObject({}).nullish(),
-					meta: z.looseObject({}).nullish(),
+					data: z
+						.looseObject({
+							results: z
+								.array(
+									z.looseObject({
+										queryName: z.string().nullish(),
+										nextCursor: z.string().nullish(),
+										rows: z
+											.array(
+												z.looseObject({
+													timestamp: z.string().nullish(),
+													data: z.record(z.string(), z.json()).nullish(),
+												}),
+											)
+											.nullish(),
+										columns: z.array(z.json()).nullish(),
+										data: z.array(z.json()).nullish(),
+										aggregations: z.array(z.json()).nullish(),
+									}),
+								)
+								.nullish(),
+						})
+						.nullish(),
+					meta: z
+						.looseObject({
+							rowsScanned: numeric.nullish(),
+							bytesScanned: numeric.nullish(),
+							durationMs: numeric.nullish(),
+							stepIntervals: z.record(z.string(), numeric).nullish(),
+						})
+						.nullish(),
 					type: z.string().nullish(),
 					warning: z.looseObject({ url: z.string().nullish() }).nullish(),
 				})
@@ -4065,7 +4095,33 @@ export const signozEndpointOutputSchemas = {
 	'dashboards.list': z.lazy(() =>
 		z.looseObject({
 			data: z.looseObject({
-				dashboards: z.array(z.json()),
+				dashboards: z.array(
+					z.looseObject({
+						id: identifier,
+						name: z.string().nullish(),
+						orgId: identifier.nullish(),
+						createdAt: z.string().nullish(),
+						updatedAt: z.string().nullish(),
+						schemaVersion: z.string().nullish(),
+						source: z.string().nullish(),
+						locked: z.boolean().nullish(),
+						tags: z
+							.array(
+								z.looseObject({ key: z.string(), value: z.string().nullish() }),
+							)
+							.nullish(),
+						spec: z
+							.looseObject({
+								display: z
+									.looseObject({
+										name: z.string().nullish(),
+										description: z.string().nullish(),
+									})
+									.nullish(),
+							})
+							.nullish(),
+					}),
+				),
 				reservedKeywords: z.array(z.string()).nullish(),
 				tags: z.array(z.json()).nullish(),
 				total: numeric.nullish(),

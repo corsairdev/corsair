@@ -1161,7 +1161,8 @@ export const routes = {
 	'dashboards.edit': {
 		path: '/api/v2/dashboards/{id}',
 		method: 'PATCH',
-		description: 'Edit a dashboard without remove or move operations.',
+		description:
+			'Change only the dashboard display name or description. Use dashboards.patch for changes to panels, layouts or variables.',
 		riskLevel: 'write',
 		empty: false,
 	},

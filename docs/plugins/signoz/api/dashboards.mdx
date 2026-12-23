@@ -368,7 +368,7 @@ await corsair.signoz.api.dashboards.deleteDashboardView({ id: '123' });
 
 `dashboards.edit`
 
-Edit a dashboard without remove or move operations.
+Change only the dashboard display name or description. Use dashboards.patch for changes to panels, layouts or variables.
 
 **Risk:** `write`
 
@@ -391,10 +391,9 @@ await corsair.signoz.api.dashboards.edit({
 
 ```text
 {
-  from?: string,
-  op: add | replace | copy | test,
-  path: string,
-  value?: JsonValue
+  op: replace | add,
+  path: /spec/display/name | /spec/display/description,
+  value: string
 }[]
 ```
 </Accordion>
@@ -582,7 +581,26 @@ await corsair.signoz.api.dashboards.list({ limit: 1, offset: 1 });
 
 ```text
 {
-  dashboards: JsonValue[],
+  dashboards: {
+    id: string | number,
+    name?: string | null,
+    orgId?: string | number | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    schemaVersion?: string | null,
+    source?: string | null,
+    locked?: boolean | null,
+    tags?: {
+      key: string,
+      value?: string | null
+    }[] | null,
+    spec?: {
+      display?: {
+        name?: string | null,
+        description?: string | null
+      } | null
+    } | null
+  }[],
   reservedKeywords?: string[] | null,
   tags?: JsonValue[] | null,
   total?: number | string | null

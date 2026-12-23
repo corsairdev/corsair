@@ -3,15 +3,35 @@
     "id": "queries.range",
     "output": {
       "data": {
-        "data": { "results": ["sample"], "aggregations": [{}] },
+        "data": {
+          "results": [
+            {
+              "queryName": "A",
+              "nextCursor": "next-page",
+              "rows": [
+                {
+                  "timestamp": "2026-12-12T15:00:00Z",
+                  "data": {
+                    "trace_id": "abc",
+                    "service.name": "ai-agent"
+                  }
+                }
+              ]
+            }
+          ]
+        },
         "meta": {
           "bytesScanned": 1,
           "durationMs": 1,
           "rowsScanned": 1,
           "stepIntervals": {}
         },
-        "type": "scalar",
-        "warning": { "message": "sample", "url": "sample", "warnings": [{}] }
+        "type": "raw",
+        "warning": {
+          "message": "sample",
+          "url": "sample",
+          "warnings": [{}]
+        }
       },
       "status": "sample"
     }
@@ -32,7 +52,10 @@
                 "order": [
                   {
                     "direction": "desc",
-                    "key": { "fieldContext": "span", "name": "timestamp" }
+                    "key": {
+                      "fieldContext": "span",
+                      "name": "timestamp"
+                    }
                   }
                 ],
                 "signal": "traces"
@@ -64,16 +87,25 @@
                 "order": [
                   {
                     "direction": "desc",
-                    "key": { "fieldContext": "span", "name": "timestamp" }
+                    "key": {
+                      "fieldContext": "span",
+                      "name": "timestamp"
+                    }
                   }
                 ],
                 "selectFields": [
-                  { "fieldContext": "span", "name": "name" },
+                  {
+                    "fieldContext": "span",
+                    "name": "name"
+                  },
                   {
                     "fieldContext": "attribute",
                     "name": "gen_ai.request.model"
                   },
-                  { "fieldContext": "attribute", "name": "gen_ai.tool.name" },
+                  {
+                    "fieldContext": "attribute",
+                    "name": "gen_ai.tool.name"
+                  },
                   {
                     "fieldContext": "attribute",
                     "name": "gen_ai.usage.input_tokens"
@@ -105,7 +137,9 @@
             {
               "spec": {
                 "aggregations": [
-                  { "expression": "avg(trace.estimated_total_cost)" }
+                  {
+                    "expression": "avg(trace.estimated_total_cost)"
+                  }
                 ],
                 "groupBy": [
                   {
@@ -118,7 +152,9 @@
                 "order": [
                   {
                     "direction": "desc",
-                    "key": { "name": "avg(trace.estimated_total_cost)" }
+                    "key": {
+                      "name": "avg(trace.estimated_total_cost)"
+                    }
                   }
                 ],
                 "signal": "traces"
@@ -143,7 +179,9 @@
             {
               "spec": {
                 "aggregations": [
-                  { "expression": "sum(trace.estimated_total_cost)" }
+                  {
+                    "expression": "sum(trace.estimated_total_cost)"
+                  }
                 ],
                 "groupBy": [
                   {
@@ -156,7 +194,9 @@
                 "order": [
                   {
                     "direction": "desc",
-                    "key": { "name": "sum(trace.estimated_total_cost)" }
+                    "key": {
+                      "name": "sum(trace.estimated_total_cost)"
+                    }
                   }
                 ],
                 "signal": "traces",
@@ -189,7 +229,9 @@
                 "order": [
                   {
                     "direction": "desc",
-                    "key": { "name": "trace.estimated_total_cost" }
+                    "key": {
+                      "name": "trace.estimated_total_cost"
+                    }
                   }
                 ],
                 "signal": "traces"
@@ -279,9 +321,16 @@
           "queries": [
             {
               "spec": {
-                "aggregations": [{ "expression": "countIf(has_error = true)" }],
+                "aggregations": [
+                  {
+                    "expression": "countIf(has_error = true)"
+                  }
+                ],
                 "groupBy": [
-                  { "fieldContext": "resource", "name": "service.name" }
+                  {
+                    "fieldContext": "resource",
+                    "name": "service.name"
+                  }
                 ],
                 "name": "A",
                 "signal": "traces",
@@ -291,9 +340,16 @@
             },
             {
               "spec": {
-                "aggregations": [{ "expression": "count()" }],
+                "aggregations": [
+                  {
+                    "expression": "count()"
+                  }
+                ],
                 "groupBy": [
-                  { "fieldContext": "resource", "name": "service.name" }
+                  {
+                    "fieldContext": "resource",
+                    "name": "service.name"
+                  }
                 ],
                 "name": "B",
                 "signal": "traces",
@@ -302,7 +358,10 @@
               "type": "builder_query"
             },
             {
-              "spec": { "expression": "A / B * 100", "name": "error_rate" },
+              "spec": {
+                "expression": "A / B * 100",
+                "name": "error_rate"
+              },
               "type": "builder_formula"
             }
           ]
@@ -332,14 +391,23 @@
                 "functions": [
                   {
                     "args": [
-                      { "name": "seasonality", "value": "daily" },
-                      { "name": "z_score_threshold", "value": 3 }
+                      {
+                        "name": "seasonality",
+                        "value": "daily"
+                      },
+                      {
+                        "name": "z_score_threshold",
+                        "value": 3
+                      }
                     ],
                     "name": "anomaly"
                   }
                 ],
                 "groupBy": [
-                  { "fieldContext": "resource", "name": "service.name" }
+                  {
+                    "fieldContext": "resource",
+                    "name": "service.name"
+                  }
                 ],
                 "name": "A",
                 "signal": "metrics",
@@ -365,14 +433,24 @@
             {
               "spec": {
                 "aggregations": [
-                  { "alias": "server_errors", "expression": "count()" }
+                  {
+                    "alias": "server_errors",
+                    "expression": "count()"
+                  }
                 ],
                 "filter": {
                   "expression": "http.response.status_code >= 500 AND (isEntryPoint = true OR isRoot = true)"
                 },
-                "functions": [{ "name": "cumulativesum" }],
+                "functions": [
+                  {
+                    "name": "cumulativesum"
+                  }
+                ],
                 "groupBy": [
-                  { "fieldContext": "resource", "name": "service.name" }
+                  {
+                    "fieldContext": "resource",
+                    "name": "service.name"
+                  }
                 ],
                 "name": "A",
                 "signal": "traces",
@@ -405,10 +483,20 @@
                   }
                 ],
                 "functions": [
-                  { "args": [{ "value": 0.05 }], "name": "cutoffmin" }
+                  {
+                    "args": [
+                      {
+                        "value": 0.05
+                      }
+                    ],
+                    "name": "cutoffmin"
+                  }
                 ],
                 "groupBy": [
-                  { "fieldContext": "resource", "name": "host.name" }
+                  {
+                    "fieldContext": "resource",
+                    "name": "host.name"
+                  }
                 ],
                 "name": "A",
                 "signal": "metrics",
@@ -439,9 +527,21 @@
                     "spaceAggregation": "p95"
                   }
                 ],
-                "functions": [{ "args": [{ "value": 0.3 }], "name": "ewma5" }],
+                "functions": [
+                  {
+                    "args": [
+                      {
+                        "value": 0.3
+                      }
+                    ],
+                    "name": "ewma5"
+                  }
+                ],
                 "groupBy": [
-                  { "fieldContext": "resource", "name": "service.name" }
+                  {
+                    "fieldContext": "resource",
+                    "name": "service.name"
+                  }
                 ],
                 "name": "A",
                 "signal": "metrics",
@@ -467,12 +567,24 @@
             {
               "spec": {
                 "aggregations": [
-                  { "alias": "failed_spans", "expression": "count()" }
+                  {
+                    "alias": "failed_spans",
+                    "expression": "count()"
+                  }
                 ],
-                "filter": { "expression": "has_error = true" },
-                "functions": [{ "name": "fillzero" }],
+                "filter": {
+                  "expression": "has_error = true"
+                },
+                "functions": [
+                  {
+                    "name": "fillzero"
+                  }
+                ],
                 "groupBy": [
-                  { "fieldContext": "resource", "name": "service.name" }
+                  {
+                    "fieldContext": "resource",
+                    "name": "service.name"
+                  }
                 ],
                 "name": "A",
                 "signal": "traces",
@@ -504,9 +616,20 @@
                     "timeAggregation": "rate"
                   }
                 ],
-                "filter": { "expression": "direction = 'transmit'" },
-                "functions": [{ "name": "log10" }],
-                "groupBy": [{ "fieldContext": "attribute", "name": "device" }],
+                "filter": {
+                  "expression": "direction = 'transmit'"
+                },
+                "functions": [
+                  {
+                    "name": "log10"
+                  }
+                ],
+                "groupBy": [
+                  {
+                    "fieldContext": "attribute",
+                    "name": "device"
+                  }
+                ],
                 "name": "A",
                 "signal": "metrics",
                 "stepInterval": "60s"
@@ -537,9 +660,16 @@
                     "timeAggregation": "rate"
                   }
                 ],
-                "functions": [{ "name": "median5" }],
+                "functions": [
+                  {
+                    "name": "median5"
+                  }
+                ],
                 "groupBy": [
-                  { "fieldContext": "resource", "name": "service.name" }
+                  {
+                    "fieldContext": "resource",
+                    "name": "service.name"
+                  }
                 ],
                 "name": "A",
                 "signal": "metrics",
@@ -571,13 +701,27 @@
                     "timeAggregation": "latest"
                   }
                 ],
-                "filter": { "expression": "state = 'used'" },
+                "filter": {
+                  "expression": "state = 'used'"
+                },
                 "functions": [
-                  { "name": "runningdiff" },
-                  { "args": [{ "value": 0 }], "name": "clampmin" }
+                  {
+                    "name": "runningdiff"
+                  },
+                  {
+                    "args": [
+                      {
+                        "value": 0
+                      }
+                    ],
+                    "name": "clampmin"
+                  }
                 ],
                 "groupBy": [
-                  { "fieldContext": "resource", "name": "host.name" }
+                  {
+                    "fieldContext": "resource",
+                    "name": "host.name"
+                  }
                 ],
                 "name": "A",
                 "signal": "metrics",
@@ -603,9 +747,14 @@
             {
               "spec": {
                 "aggregations": [
-                  { "alias": "errors", "expression": "count()" }
+                  {
+                    "alias": "errors",
+                    "expression": "count()"
+                  }
                 ],
-                "filter": { "expression": "severity_text = 'ERROR'" },
+                "filter": {
+                  "expression": "severity_text = 'ERROR'"
+                },
                 "name": "A",
                 "signal": "logs",
                 "stepInterval": "60s"
@@ -615,11 +764,23 @@
             {
               "spec": {
                 "aggregations": [
-                  { "alias": "errors", "expression": "count()" }
+                  {
+                    "alias": "errors",
+                    "expression": "count()"
+                  }
                 ],
-                "filter": { "expression": "severity_text = 'ERROR'" },
+                "filter": {
+                  "expression": "severity_text = 'ERROR'"
+                },
                 "functions": [
-                  { "args": [{ "value": 604800 }], "name": "timeshift" }
+                  {
+                    "args": [
+                      {
+                        "value": 604800
+                      }
+                    ],
+                    "name": "timeshift"
+                  }
                 ],
                 "name": "B",
                 "signal": "logs",
@@ -628,7 +789,10 @@
               "type": "builder_query"
             },
             {
-              "spec": { "expression": "A - B", "name": "F1" },
+              "spec": {
+                "expression": "A - B",
+                "name": "F1"
+              },
               "type": "builder_formula"
             }
           ]
@@ -648,20 +812,36 @@
           "queries": [
             {
               "spec": {
-                "filter": { "expression": "severity_text = 'ERROR'" },
+                "filter": {
+                  "expression": "severity_text = 'ERROR'"
+                },
                 "limit": 50,
                 "name": "A",
                 "offset": 0,
                 "order": [
                   {
                     "direction": "desc",
-                    "key": { "fieldContext": "log", "name": "timestamp" }
+                    "key": {
+                      "fieldContext": "log",
+                      "name": "timestamp"
+                    }
                   },
-                  { "direction": "desc", "key": { "name": "id" } }
+                  {
+                    "direction": "desc",
+                    "key": {
+                      "name": "id"
+                    }
+                  }
                 ],
                 "selectFields": [
-                  { "fieldContext": "log", "name": "body" },
-                  { "fieldContext": "resource", "name": "service.name" }
+                  {
+                    "fieldContext": "log",
+                    "name": "body"
+                  },
+                  {
+                    "fieldContext": "resource",
+                    "name": "service.name"
+                  }
                 ],
                 "signal": "logs"
               },
@@ -685,9 +865,14 @@
             {
               "spec": {
                 "aggregations": [
-                  { "alias": "error_count", "expression": "count()" }
+                  {
+                    "alias": "error_count",
+                    "expression": "count()"
+                  }
                 ],
-                "filter": { "expression": "severity_text = 'ERROR'" },
+                "filter": {
+                  "expression": "severity_text = 'ERROR'"
+                },
                 "name": "A",
                 "signal": "logs"
               },
@@ -711,16 +896,29 @@
             {
               "spec": {
                 "aggregations": [
-                  { "alias": "log_count", "expression": "count()" }
+                  {
+                    "alias": "log_count",
+                    "expression": "count()"
+                  }
                 ],
-                "filter": { "expression": "severity_text = 'ERROR'" },
+                "filter": {
+                  "expression": "severity_text = 'ERROR'"
+                },
                 "groupBy": [
-                  { "fieldContext": "resource", "name": "service.name" }
+                  {
+                    "fieldContext": "resource",
+                    "name": "service.name"
+                  }
                 ],
                 "limit": 10,
                 "name": "A",
                 "order": [
-                  { "direction": "desc", "key": { "name": "log_count" } }
+                  {
+                    "direction": "desc",
+                    "key": {
+                      "name": "log_count"
+                    }
+                  }
                 ],
                 "signal": "logs",
                 "stepInterval": "60s"
@@ -752,7 +950,10 @@
                   }
                 ],
                 "groupBy": [
-                  { "fieldContext": "resource", "name": "host.name" }
+                  {
+                    "fieldContext": "resource",
+                    "name": "host.name"
+                  }
                 ],
                 "name": "A",
                 "signal": "metrics",
@@ -784,7 +985,10 @@
                   }
                 ],
                 "groupBy": [
-                  { "fieldContext": "resource", "name": "service.name" }
+                  {
+                    "fieldContext": "resource",
+                    "name": "service.name"
+                  }
                 ],
                 "name": "A",
                 "signal": "metrics",
@@ -817,7 +1021,10 @@
                   }
                 ],
                 "groupBy": [
-                  { "fieldContext": "resource", "name": "service.name" }
+                  {
+                    "fieldContext": "resource",
+                    "name": "service.name"
+                  }
                 ],
                 "name": "A",
                 "signal": "metrics",
@@ -904,12 +1111,21 @@
                 "order": [
                   {
                     "direction": "desc",
-                    "key": { "fieldContext": "span", "name": "timestamp" }
+                    "key": {
+                      "fieldContext": "span",
+                      "name": "timestamp"
+                    }
                   }
                 ],
                 "selectFields": [
-                  { "fieldContext": "span", "name": "name" },
-                  { "fieldContext": "span", "name": "duration_nano" }
+                  {
+                    "fieldContext": "span",
+                    "name": "name"
+                  },
+                  {
+                    "fieldContext": "span",
+                    "name": "duration_nano"
+                  }
                 ],
                 "signal": "traces"
               },
@@ -933,9 +1149,14 @@
             {
               "spec": {
                 "aggregations": [
-                  { "alias": "span_count", "expression": "count()" }
+                  {
+                    "alias": "span_count",
+                    "expression": "count()"
+                  }
                 ],
-                "filter": { "expression": "service.name = 'frontend'" },
+                "filter": {
+                  "expression": "service.name = 'frontend'"
+                },
                 "name": "A",
                 "signal": "traces"
               },
@@ -959,16 +1180,29 @@
             {
               "spec": {
                 "aggregations": [
-                  { "alias": "span_count", "expression": "count()" }
+                  {
+                    "alias": "span_count",
+                    "expression": "count()"
+                  }
                 ],
-                "filter": { "expression": "service.name = 'frontend'" },
+                "filter": {
+                  "expression": "service.name = 'frontend'"
+                },
                 "groupBy": [
-                  { "fieldContext": "resource", "name": "service.name" }
+                  {
+                    "fieldContext": "resource",
+                    "name": "service.name"
+                  }
                 ],
                 "limit": 10,
                 "name": "A",
                 "order": [
-                  { "direction": "desc", "key": { "name": "span_count" } }
+                  {
+                    "direction": "desc",
+                    "key": {
+                      "name": "span_count"
+                    }
+                  }
                 ],
                 "signal": "traces",
                 "stepInterval": "60s"
@@ -986,15 +1220,29 @@
   },
   {
     "id": "queries.preview",
-    "output": { "data": { "compositeQuery": {} }, "status": "sample" }
+    "output": {
+      "data": {
+        "compositeQuery": {}
+      },
+      "status": "sample"
+    }
   },
   {
     "id": "queries.replaceVariables",
     "output": {
       "data": {
-        "compositeQuery": { "queries": [{ "type": "builder_query" }] },
+        "compositeQuery": {
+          "queries": [
+            {
+              "type": "builder_query"
+            }
+          ]
+        },
         "end": 1,
-        "formatOptions": { "fillGaps": false, "formatTableResultForUI": false },
+        "formatOptions": {
+          "fillGaps": false,
+          "formatTableResultForUI": false
+        },
         "noCache": false,
         "requestType": "scalar",
         "schemaVersion": "sample",
@@ -1006,7 +1254,13 @@
   },
   {
     "id": "aiObservability.getAiObservabilityFieldsKeys",
-    "output": { "data": { "complete": false, "keys": {} }, "status": "sample" }
+    "output": {
+      "data": {
+        "complete": false,
+        "keys": {}
+      },
+      "status": "sample"
+    }
   },
   {
     "id": "aiObservability.getAiObservabilityFieldsValues",
@@ -1035,7 +1289,10 @@
           "labels": {},
           "receivers": ["sample"],
           "startsAt": "2026-01-01T00:00:00Z",
-          "status": { "inhibitedBy": ["sample"], "silencedBy": ["sample"] }
+          "status": {
+            "inhibitedBy": ["sample"],
+            "silencedBy": ["sample"]
+          }
         }
       ],
       "status": "sample"
@@ -1079,7 +1336,10 @@
         "name": "sample",
         "schedule": {
           "endTime": "2026-01-01T00:00:00Z",
-          "recurrence": { "duration": "sample", "repeatType": "daily" },
+          "recurrence": {
+            "duration": "sample",
+            "repeatType": "daily"
+          },
           "startTime": "2026-01-01T00:00:00Z",
           "timezone": "sample"
         },
@@ -1104,7 +1364,10 @@
         "name": "sample",
         "schedule": {
           "endTime": "2026-01-01T00:00:00Z",
-          "recurrence": { "duration": "sample", "repeatType": "daily" },
+          "recurrence": {
+            "duration": "sample",
+            "repeatType": "daily"
+          },
           "startTime": "2026-01-01T00:00:00Z",
           "timezone": "sample"
         },
@@ -1118,7 +1381,13 @@
   },
   {
     "id": "fields.listKeys",
-    "output": { "data": { "complete": false, "keys": {} }, "status": "sample" }
+    "output": {
+      "data": {
+        "complete": false,
+        "keys": {}
+      },
+      "status": "sample"
+    }
   },
   {
     "id": "fields.getFieldsValues",
@@ -1147,7 +1416,10 @@
             "modelName": "sample",
             "modelPattern": ["sample"],
             "orgId": "123",
-            "pricing": { "input": 1, "output": 1 },
+            "pricing": {
+              "input": 1,
+              "output": 1
+            },
             "provider": "sample",
             "unit": "per_million_tokens"
           }
@@ -1171,7 +1443,13 @@
         "modelName": "sample",
         "modelPattern": ["sample"],
         "orgId": "123",
-        "pricing": { "cache": { "mode": "subtract" }, "input": 1, "output": 1 },
+        "pricing": {
+          "cache": {
+            "mode": "subtract"
+          },
+          "input": 1,
+          "output": 1
+        },
         "provider": "sample",
         "sourceId": "123",
         "syncedAt": "2026-01-01T00:00:00Z",
@@ -1185,7 +1463,14 @@
   {
     "id": "pricing.listUnmappedLlmModels",
     "output": {
-      "data": { "items": [{ "modelName": "sample", "spanCount": 1 }] },
+      "data": {
+        "items": [
+          {
+            "modelName": "sample",
+            "spanCount": 1
+          }
+        ]
+      },
       "status": "sample"
     }
   },
@@ -1274,10 +1559,18 @@
     "output": {
       "data": {
         "indexed": [
-          { "context": "sample", "path": "sample", "signal": "sample" }
+          {
+            "context": "sample",
+            "path": "sample",
+            "signal": "sample"
+          }
         ],
         "skipped": [
-          { "context": "sample", "path": "sample", "signal": "sample" }
+          {
+            "context": "sample",
+            "path": "sample",
+            "signal": "sample"
+          }
         ]
       },
       "status": "sample"
@@ -1302,7 +1595,12 @@
   },
   {
     "id": "roles.create",
-    "output": { "data": { "id": "123" }, "status": "sample" }
+    "output": {
+      "data": {
+        "id": "123"
+      },
+      "status": "sample"
+    }
   },
   {
     "id": "roles.get",
@@ -1316,7 +1614,10 @@
         "transactionGroups": [
           {
             "objectGroup": {
-              "resource": { "kind": "anonymous", "type": "user" },
+              "resource": {
+                "kind": "anonymous",
+                "type": "user"
+              },
               "selectors": ["sample"]
             },
             "relation": "create"
@@ -1408,7 +1709,12 @@
   },
   {
     "id": "serviceAccounts.createServiceAccountRole",
-    "output": { "data": { "id": "123" }, "status": "sample" }
+    "output": {
+      "data": {
+        "id": "123"
+      },
+      "status": "sample"
+    }
   },
   {
     "id": "serviceAccounts.getServiceAccountRole",
@@ -1425,7 +1731,10 @@
           "transactionGroups": [
             {
               "objectGroup": {
-                "resource": { "kind": {}, "type": {} },
+                "resource": {
+                  "kind": {},
+                  "type": {}
+                },
                 "selectors": [{}]
               },
               "relation": "create"
@@ -1464,7 +1773,12 @@
   },
   {
     "id": "serviceAccounts.create",
-    "output": { "data": { "id": "123" }, "status": "sample" }
+    "output": {
+      "data": {
+        "id": "123"
+      },
+      "status": "sample"
+    }
   },
   {
     "id": "serviceAccounts.get",
@@ -1483,7 +1797,12 @@
               "id": "123",
               "name": "sample",
               "orgId": "123",
-              "transactionGroups": [{ "objectGroup": {}, "relation": {} }],
+              "transactionGroups": [
+                {
+                  "objectGroup": {},
+                  "relation": {}
+                }
+              ],
               "type": "sample"
             },
             "roleId": "123",
@@ -1509,7 +1828,10 @@
           "transactionGroups": [
             {
               "objectGroup": {
-                "resource": { "kind": {}, "type": {} },
+                "resource": {
+                  "kind": {},
+                  "type": {}
+                },
                 "selectors": [{}]
               },
               "relation": "create"
@@ -1529,8 +1851,18 @@
         "items": [
           {
             "condition": {
-              "attributes": [{ "enabled": {}, "value": {} }],
-              "resource": [{ "enabled": {}, "value": {} }]
+              "attributes": [
+                {
+                  "enabled": {},
+                  "value": {}
+                }
+              ],
+              "resource": [
+                {
+                  "enabled": {},
+                  "value": {}
+                }
+              ]
             },
             "enabled": false,
             "id": "123",
@@ -1549,8 +1881,18 @@
     "output": {
       "data": {
         "condition": {
-          "attributes": [{ "enabled": false, "value": "sample" }],
-          "resource": [{ "enabled": false, "value": "sample" }]
+          "attributes": [
+            {
+              "enabled": false,
+              "value": "sample"
+            }
+          ],
+          "resource": [
+            {
+              "enabled": false,
+              "value": "sample"
+            }
+          ]
         },
         "createdAt": "2026-01-01T00:00:00Z",
         "createdBy": "sample",
@@ -1629,12 +1971,23 @@
     "output": {
       "data": {
         "collectorLogs": ["sample"],
-        "spans": [{ "attributes": {}, "resource": {} }]
+        "spans": [
+          {
+            "attributes": {},
+            "resource": {}
+          }
+        ]
       },
       "status": "sample"
     }
   },
-  { "id": "stats.get", "output": { "data": {}, "status": "sample" } },
+  {
+    "id": "stats.get",
+    "output": {
+      "data": {},
+      "status": "sample"
+    }
+  },
   {
     "id": "subscriptions.get",
     "output": {
@@ -1655,11 +2008,21 @@
   },
   {
     "id": "subscriptions.create",
-    "output": { "data": { "redirectURL": "sample" }, "status": "sample" }
+    "output": {
+      "data": {
+        "redirectURL": "sample"
+      },
+      "status": "sample"
+    }
   },
   {
     "id": "subscriptions.update",
-    "output": { "data": { "redirectURL": "sample" }, "status": "sample" }
+    "output": {
+      "data": {
+        "redirectURL": "sample"
+      },
+      "status": "sample"
+    }
   },
   {
     "id": "traces.getTraceAggregations",
@@ -1668,7 +2031,9 @@
         "aggregations": [
           {
             "aggregation": "span_count",
-            "field": { "name": "sample" },
+            "field": {
+              "name": "sample"
+            },
             "value": {}
           }
         ]
@@ -1899,7 +2264,12 @@
         "db_name": "sample",
         "db_operation": "sample",
         "duration_nano": 1,
-        "events": [{ "attributeMap": {}, "isError": false }],
+        "events": [
+          {
+            "attributeMap": {},
+            "isError": false
+          }
+        ],
         "external_http_method": "sample",
         "external_http_url": "sample",
         "has_error": false,
@@ -1909,10 +2279,19 @@
         "kind_string": "sample",
         "name": "sample",
         "parent_span_id": "123",
-        "references": [{ "refType": "sample", "spanId": "123" }],
+        "references": [
+          {
+            "refType": "sample",
+            "spanId": "123"
+          }
+        ],
         "resource": {},
         "response_status_code": "sample",
-        "scope": { "attributes": {}, "name": "sample", "version": "sample" },
+        "scope": {
+          "attributes": {},
+          "name": "sample",
+          "version": "sample"
+        },
         "span_id": "123",
         "status_code_string": "sample",
         "status_message": "sample",
@@ -2076,8 +2455,18 @@
             "attributes": {},
             "duration_nano": 1,
             "events": [{}],
-            "formattedInput": [{ "parts": [{}], "role": "sample" }],
-            "formattedOutput": [{ "parts": [{}], "role": "sample" }],
+            "formattedInput": [
+              {
+                "parts": [{}],
+                "role": "sample"
+              }
+            ],
+            "formattedOutput": [
+              {
+                "parts": [{}],
+                "role": "sample"
+              }
+            ],
             "formatterWarnings": ["sample"],
             "has_error": false,
             "kind_string": "sample",
@@ -2135,7 +2524,9 @@
       "data": {
         "views": [
           {
-            "data": { "version": "sample" },
+            "data": {
+              "version": "sample"
+            },
             "id": "123",
             "name": "sample",
             "orgId": "123"
@@ -2197,11 +2588,21 @@
             "schemaVersion": "sample",
             "source": "user",
             "spec": {},
-            "tags": [{ "key": "sample", "value": "sample" }]
+            "tags": [
+              {
+                "key": "sample",
+                "value": "sample"
+              }
+            ]
           }
         ],
         "reservedKeywords": ["sample"],
-        "tags": [{ "key": "sample", "value": "sample" }],
+        "tags": [
+          {
+            "key": "sample",
+            "value": "sample"
+          }
+        ],
         "total": 1
       },
       "status": "sample"
@@ -2221,17 +2622,35 @@
         "schemaVersion": "sample",
         "source": "user",
         "spec": {
-          "display": { "name": "sample" },
+          "display": {
+            "name": "sample"
+          },
           "duration": "sample",
-          "layouts": [{ "kind": "Grid", "spec": {} }],
+          "layouts": [
+            {
+              "kind": "Grid",
+              "spec": {}
+            }
+          ],
           "links": [{}],
           "panels": {},
           "refreshInterval": "sample",
           "variables": [
-            { "kind": "ListVariable", "spec": { "display": {}, "name": {} } }
+            {
+              "kind": "ListVariable",
+              "spec": {
+                "display": {},
+                "name": {}
+              }
+            }
           ]
         },
-        "tags": [{ "key": "sample", "value": "sample" }],
+        "tags": [
+          {
+            "key": "sample",
+            "value": "sample"
+          }
+        ],
         "updatedAt": "2026-01-01T00:00:00Z",
         "updatedBy": "sample"
       },
@@ -2245,21 +2664,28 @@
         "name": "error-logs-by-service",
         "schemaVersion": "v6",
         "spec": {
-          "display": { "description": "", "name": "Error Logs by Service" },
+          "display": {
+            "description": "",
+            "name": "Error Logs by Service"
+          },
           "layouts": [
             {
               "kind": "Grid",
               "spec": {
                 "items": [
                   {
-                    "content": { "$ref": "#/spec/panels/runbook" },
+                    "content": {
+                      "$ref": "#/spec/panels/runbook"
+                    },
                     "height": 6,
                     "width": 4,
                     "x": 0,
                     "y": 0
                   },
                   {
-                    "content": { "$ref": "#/spec/panels/errors-by-service" },
+                    "content": {
+                      "$ref": "#/spec/panels/errors-by-service"
+                    },
                     "height": 6,
                     "width": 8,
                     "x": 4,
@@ -2282,7 +2708,9 @@
                 "plugin": {
                   "kind": "signoz/TablePanel",
                   "spec": {
-                    "formatting": { "decimalPrecision": "0" },
+                    "formatting": {
+                      "decimalPrecision": "0"
+                    },
                     "thresholds": [
                       {
                         "color": "#F1575F",
@@ -2303,9 +2731,14 @@
                         "kind": "signoz/BuilderQuery",
                         "spec": {
                           "aggregations": [
-                            { "alias": "errors", "expression": "count()" }
+                            {
+                              "alias": "errors",
+                              "expression": "count()"
+                            }
                           ],
-                          "filter": { "expression": "severity_text = 'ERROR'" },
+                          "filter": {
+                            "expression": "severity_text = 'ERROR'"
+                          },
                           "groupBy": [
                             {
                               "fieldContext": "resource",
@@ -2316,7 +2749,12 @@
                           "limit": 20,
                           "name": "A",
                           "order": [
-                            { "direction": "desc", "key": { "name": "errors" } }
+                            {
+                              "direction": "desc",
+                              "key": {
+                                "name": "errors"
+                              }
+                            }
                           ],
                           "signal": "logs"
                         }
@@ -2337,7 +2775,9 @@
                 "plugin": {
                   "kind": "signoz/TextPanel",
                   "spec": {
-                    "headerOptions": { "hide": false },
+                    "headerOptions": {
+                      "hide": false
+                    },
                     "mode": "markdown",
                     "presentation": {
                       "textAlign": "left",
@@ -2374,14 +2814,18 @@
               "spec": {
                 "items": [
                   {
-                    "content": { "$ref": "#/spec/panels/request-rate" },
+                    "content": {
+                      "$ref": "#/spec/panels/request-rate"
+                    },
                     "height": 6,
                     "width": 8,
                     "x": 0,
                     "y": 0
                   },
                   {
-                    "content": { "$ref": "#/spec/panels/error-count" },
+                    "content": {
+                      "$ref": "#/spec/panels/error-count"
+                    },
                     "height": 6,
                     "width": 4,
                     "x": 8,
@@ -2423,7 +2867,10 @@
                         "kind": "signoz/BuilderQuery",
                         "spec": {
                           "aggregations": [
-                            { "alias": "errors", "expression": "count()" }
+                            {
+                              "alias": "errors",
+                              "expression": "count()"
+                            }
                           ],
                           "filter": {
                             "expression": "has_error = true AND service.name IN $service"
@@ -2448,8 +2895,12 @@
                 "plugin": {
                   "kind": "signoz/TimeSeriesPanel",
                   "spec": {
-                    "formatting": { "decimalPrecision": "0" },
-                    "legend": { "position": "bottom" }
+                    "formatting": {
+                      "decimalPrecision": "0"
+                    },
+                    "legend": {
+                      "position": "bottom"
+                    }
                   }
                 },
                 "queries": [
@@ -2461,7 +2912,10 @@
                         "kind": "signoz/BuilderQuery",
                         "spec": {
                           "aggregations": [
-                            { "alias": "requests", "expression": "count()" }
+                            {
+                              "alias": "requests",
+                              "expression": "count()"
+                            }
                           ],
                           "filter": {
                             "expression": "service.name IN $service"
@@ -2490,18 +2944,28 @@
               "spec": {
                 "allowAllValue": true,
                 "allowMultiple": true,
-                "display": { "name": "Service" },
+                "display": {
+                  "name": "Service"
+                },
                 "name": "service",
                 "plugin": {
                   "kind": "signoz/DynamicVariable",
-                  "spec": { "name": "service.name", "signal": "traces" }
+                  "spec": {
+                    "name": "service.name",
+                    "signal": "traces"
+                  }
                 },
                 "sort": "alphabetical-asc"
               }
             }
           ]
         },
-        "tags": [{ "key": "team", "value": "platform" }]
+        "tags": [
+          {
+            "key": "team",
+            "value": "platform"
+          }
+        ]
       }
     }
   },
@@ -2519,17 +2983,35 @@
         "schemaVersion": "sample",
         "source": "user",
         "spec": {
-          "display": { "name": "sample" },
+          "display": {
+            "name": "sample"
+          },
           "duration": "sample",
-          "layouts": [{ "kind": "Grid", "spec": {} }],
+          "layouts": [
+            {
+              "kind": "Grid",
+              "spec": {}
+            }
+          ],
           "links": [{}],
           "panels": {},
           "refreshInterval": "sample",
           "variables": [
-            { "kind": "ListVariable", "spec": { "display": {}, "name": {} } }
+            {
+              "kind": "ListVariable",
+              "spec": {
+                "display": {},
+                "name": {}
+              }
+            }
           ]
         },
-        "tags": [{ "key": "sample", "value": "sample" }],
+        "tags": [
+          {
+            "key": "sample",
+            "value": "sample"
+          }
+        ],
         "updatedAt": "2026-01-01T00:00:00Z",
         "updatedBy": "sample"
       },
@@ -2550,17 +3032,35 @@
         "schemaVersion": "sample",
         "source": "user",
         "spec": {
-          "display": { "name": "sample" },
+          "display": {
+            "name": "sample"
+          },
           "duration": "sample",
-          "layouts": [{ "kind": "Grid", "spec": {} }],
+          "layouts": [
+            {
+              "kind": "Grid",
+              "spec": {}
+            }
+          ],
           "links": [{}],
           "panels": {},
           "refreshInterval": "sample",
           "variables": [
-            { "kind": "ListVariable", "spec": { "display": {}, "name": {} } }
+            {
+              "kind": "ListVariable",
+              "spec": {
+                "display": {},
+                "name": {}
+              }
+            }
           ]
         },
-        "tags": [{ "key": "sample", "value": "sample" }],
+        "tags": [
+          {
+            "key": "sample",
+            "value": "sample"
+          }
+        ],
         "updatedAt": "2026-01-01T00:00:00Z",
         "updatedBy": "sample"
       },
@@ -2583,7 +3083,10 @@
                 "name": "Error count"
               },
               "links": [],
-              "plugin": { "kind": "signoz/TimeSeriesPanel", "spec": {} },
+              "plugin": {
+                "kind": "signoz/TimeSeriesPanel",
+                "spec": {}
+              },
               "queries": [
                 {
                   "kind": "time_series",
@@ -2592,8 +3095,14 @@
                     "plugin": {
                       "kind": "signoz/BuilderQuery",
                       "spec": {
-                        "aggregations": [{ "expression": "count()" }],
-                        "filter": { "expression": "has_error = true" },
+                        "aggregations": [
+                          {
+                            "expression": "count()"
+                          }
+                        ],
+                        "filter": {
+                          "expression": "has_error = true"
+                        },
                         "name": "A",
                         "signal": "traces"
                       }
@@ -2608,7 +3117,9 @@
           "op": "add",
           "path": "/spec/layouts/0/spec/items/-",
           "value": {
-            "content": { "$ref": "#/spec/panels/error-rate" },
+            "content": {
+              "$ref": "#/spec/panels/error-rate"
+            },
             "height": 6,
             "width": 12,
             "x": 0,
@@ -2645,17 +3156,35 @@
         "schemaVersion": "sample",
         "source": "user",
         "spec": {
-          "display": { "name": "sample" },
+          "display": {
+            "name": "sample"
+          },
           "duration": "sample",
-          "layouts": [{ "kind": "Grid", "spec": {} }],
+          "layouts": [
+            {
+              "kind": "Grid",
+              "spec": {}
+            }
+          ],
           "links": [{}],
           "panels": {},
           "refreshInterval": "sample",
           "variables": [
-            { "kind": "ListVariable", "spec": { "display": {}, "name": {} } }
+            {
+              "kind": "ListVariable",
+              "spec": {
+                "display": {},
+                "name": {}
+              }
+            }
           ]
         },
-        "tags": [{ "key": "sample", "value": "sample" }],
+        "tags": [
+          {
+            "key": "sample",
+            "value": "sample"
+          }
+        ],
         "updatedAt": "2026-01-01T00:00:00Z",
         "updatedBy": "sample"
       },
@@ -2670,7 +3199,10 @@
         "name": "host-cpu",
         "schemaVersion": "v6",
         "spec": {
-          "display": { "description": "CPU time by state", "name": "Host CPU" },
+          "display": {
+            "description": "CPU time by state",
+            "name": "Host CPU"
+          },
           "duration": "3h",
           "layouts": [
             {
@@ -2678,7 +3210,9 @@
               "spec": {
                 "items": [
                   {
-                    "content": { "$ref": "#/spec/panels/cpu-time" },
+                    "content": {
+                      "$ref": "#/spec/panels/cpu-time"
+                    },
                     "height": 7,
                     "width": 12,
                     "x": 0,
@@ -2701,8 +3235,12 @@
                 "plugin": {
                   "kind": "signoz/TimeSeriesPanel",
                   "spec": {
-                    "chartAppearance": { "fillMode": "gradient" },
-                    "legend": { "position": "right" }
+                    "chartAppearance": {
+                      "fillMode": "gradient"
+                    },
+                    "legend": {
+                      "position": "right"
+                    }
                   }
                 },
                 "queries": [
@@ -2741,7 +3279,12 @@
           "refreshInterval": "30s",
           "variables": []
         },
-        "tags": [{ "key": "team", "value": "infra" }]
+        "tags": [
+          {
+            "key": "team",
+            "value": "infra"
+          }
+        ]
       }
     }
   },
@@ -2759,17 +3302,35 @@
         "schemaVersion": "sample",
         "source": "user",
         "spec": {
-          "display": { "name": "sample" },
+          "display": {
+            "name": "sample"
+          },
           "duration": "sample",
-          "layouts": [{ "kind": "Grid", "spec": {} }],
+          "layouts": [
+            {
+              "kind": "Grid",
+              "spec": {}
+            }
+          ],
           "links": [{}],
           "panels": {},
           "refreshInterval": "sample",
           "variables": [
-            { "kind": "ListVariable", "spec": { "display": {}, "name": {} } }
+            {
+              "kind": "ListVariable",
+              "spec": {
+                "display": {},
+                "name": {}
+              }
+            }
           ]
         },
-        "tags": [{ "key": "sample", "value": "sample" }],
+        "tags": [
+          {
+            "key": "sample",
+            "value": "sample"
+          }
+        ],
         "updatedAt": "2026-01-01T00:00:00Z",
         "updatedBy": "sample"
       },
@@ -2789,17 +3350,35 @@
         "schemaVersion": "sample",
         "source": "user",
         "spec": {
-          "display": { "name": "sample" },
+          "display": {
+            "name": "sample"
+          },
           "duration": "sample",
-          "layouts": [{ "kind": "Grid", "spec": {} }],
+          "layouts": [
+            {
+              "kind": "Grid",
+              "spec": {}
+            }
+          ],
           "links": [{}],
           "panels": {},
           "refreshInterval": "sample",
           "variables": [
-            { "kind": "ListVariable", "spec": { "display": {}, "name": {} } }
+            {
+              "kind": "ListVariable",
+              "spec": {
+                "display": {},
+                "name": {}
+              }
+            }
           ]
         },
-        "tags": [{ "key": "sample", "value": "sample" }],
+        "tags": [
+          {
+            "key": "sample",
+            "value": "sample"
+          }
+        ],
         "updatedAt": "2026-01-01T00:00:00Z",
         "updatedBy": "sample"
       },
@@ -2829,7 +3408,10 @@
       "data": {
         "missingDefaultEnabledMetrics": [
           {
-            "associatedComponent": { "name": "sample", "type": "receiver" },
+            "associatedComponent": {
+              "name": "sample",
+              "type": "receiver"
+            },
             "documentationLink": "sample",
             "message": "sample",
             "metrics": ["sample"]
@@ -2837,7 +3419,10 @@
         ],
         "missingOptionalMetrics": [
           {
-            "associatedComponent": { "name": "sample", "type": "receiver" },
+            "associatedComponent": {
+              "name": "sample",
+              "type": "receiver"
+            },
             "documentationLink": "sample",
             "message": "sample",
             "metrics": ["sample"]
@@ -2845,7 +3430,10 @@
         ],
         "missingRequiredAttributes": [
           {
-            "associatedComponent": { "name": "sample", "type": "receiver" },
+            "associatedComponent": {
+              "name": "sample",
+              "type": "receiver"
+            },
             "attributes": ["sample"],
             "documentationLink": "sample",
             "message": "sample"
@@ -2853,19 +3441,28 @@
         ],
         "presentDefaultEnabledMetrics": [
           {
-            "associatedComponent": { "name": "sample", "type": "receiver" },
+            "associatedComponent": {
+              "name": "sample",
+              "type": "receiver"
+            },
             "metrics": ["sample"]
           }
         ],
         "presentOptionalMetrics": [
           {
-            "associatedComponent": { "name": "sample", "type": "receiver" },
+            "associatedComponent": {
+              "name": "sample",
+              "type": "receiver"
+            },
             "metrics": ["sample"]
           }
         ],
         "presentRequiredAttributes": [
           {
-            "associatedComponent": { "name": "sample", "type": "receiver" },
+            "associatedComponent": {
+              "name": "sample",
+              "type": "receiver"
+            },
             "attributes": ["sample"]
           }
         ],
@@ -2896,7 +3493,10 @@
               "statefulSets": 1
             },
             "meta": {},
-            "nodeCountsByReadiness": { "notReady": 1, "ready": 1 },
+            "nodeCountsByReadiness": {
+              "notReady": 1,
+              "ready": 1
+            },
             "podCountsByStatus": {
               "completed": 1,
               "containerCannotRun": 1,
@@ -2921,7 +3521,11 @@
         ],
         "total": 1,
         "type": "list",
-        "warning": { "message": "sample", "url": "sample", "warnings": [{}] }
+        "warning": {
+          "message": "sample",
+          "url": "sample",
+          "warnings": [{}]
+        }
       },
       "status": "sample"
     }
@@ -2969,7 +3573,11 @@
         ],
         "total": 1,
         "type": "list",
-        "warning": { "message": "sample", "url": "sample", "warnings": [{}] }
+        "warning": {
+          "message": "sample",
+          "url": "sample",
+          "warnings": [{}]
+        }
       },
       "status": "sample"
     }
@@ -3015,7 +3623,11 @@
         ],
         "total": 1,
         "type": "list",
-        "warning": { "message": "sample", "url": "sample", "warnings": [{}] }
+        "warning": {
+          "message": "sample",
+          "url": "sample",
+          "warnings": [{}]
+        }
       },
       "status": "sample"
     }
@@ -3041,7 +3653,11 @@
         ],
         "total": 1,
         "type": "list",
-        "warning": { "message": "sample", "url": "sample", "warnings": [{}] }
+        "warning": {
+          "message": "sample",
+          "url": "sample",
+          "warnings": [{}]
+        }
       },
       "status": "sample"
     }
@@ -3089,7 +3705,11 @@
         ],
         "total": 1,
         "type": "list",
-        "warning": { "message": "sample", "url": "sample", "warnings": [{}] }
+        "warning": {
+          "message": "sample",
+          "url": "sample",
+          "warnings": [{}]
+        }
       },
       "status": "sample"
     }
@@ -3101,7 +3721,10 @@
         "endTimeBeforeRetention": false,
         "records": [
           {
-            "containerCountsByReady": { "notReady": 1, "ready": 1 },
+            "containerCountsByReady": {
+              "notReady": 1,
+              "ready": 1
+            },
             "containerCountsByStatus": {
               "completed": 1,
               "containerCannotRun": 1,
@@ -3133,7 +3756,11 @@
         ],
         "total": 1,
         "type": "list",
-        "warning": { "message": "sample", "url": "sample", "warnings": [{}] }
+        "warning": {
+          "message": "sample",
+          "url": "sample",
+          "warnings": [{}]
+        }
       },
       "status": "sample"
     }
@@ -3179,7 +3806,11 @@
         ],
         "total": 1,
         "type": "list",
-        "warning": { "message": "sample", "url": "sample", "warnings": [{}] }
+        "warning": {
+          "message": "sample",
+          "url": "sample",
+          "warnings": [{}]
+        }
       },
       "status": "sample"
     }
@@ -3195,7 +3826,10 @@
             "meta": {},
             "nodeCPU": 1,
             "nodeCPUAllocatable": 1,
-            "nodeCountsByReadiness": { "notReady": 1, "ready": 1 },
+            "nodeCountsByReadiness": {
+              "notReady": 1,
+              "ready": 1
+            },
             "nodeMemory": 1,
             "nodeMemoryAllocatable": 1,
             "nodeName": "sample",
@@ -3223,7 +3857,11 @@
         ],
         "total": 1,
         "type": "list",
-        "warning": { "message": "sample", "url": "sample", "warnings": [{}] }
+        "warning": {
+          "message": "sample",
+          "url": "sample",
+          "warnings": [{}]
+        }
       },
       "status": "sample"
     }
@@ -3270,7 +3908,11 @@
         ],
         "total": 1,
         "type": "list",
-        "warning": { "message": "sample", "url": "sample", "warnings": [{}] }
+        "warning": {
+          "message": "sample",
+          "url": "sample",
+          "warnings": [{}]
+        }
       },
       "status": "sample"
     }
@@ -3294,7 +3936,11 @@
         ],
         "total": 1,
         "type": "list",
-        "warning": { "message": "sample", "url": "sample", "warnings": [{}] }
+        "warning": {
+          "message": "sample",
+          "url": "sample",
+          "warnings": [{}]
+        }
       },
       "status": "sample"
     }
@@ -3340,7 +3986,11 @@
         ],
         "total": 1,
         "type": "list",
-        "warning": { "message": "sample", "url": "sample", "warnings": [{}] }
+        "warning": {
+          "message": "sample",
+          "url": "sample",
+          "warnings": [{}]
+        }
       },
       "status": "sample"
     }
@@ -3358,11 +4008,21 @@
             "name": "sample",
             "spec": {
               "operators": [
-                { "enabled": {}, "name": {}, "spec": {}, "type": {} }
+                {
+                  "enabled": {},
+                  "name": {},
+                  "spec": {},
+                  "type": {}
+                }
               ]
             },
             "state": "enabled",
-            "warnings": [{ "field": "sample", "message": "sample" }]
+            "warnings": [
+              {
+                "field": "sample",
+                "message": "sample"
+              }
+            ]
           }
         ],
         "reservedKeywords": ["created_at"],
@@ -3384,13 +4044,23 @@
         "name": "sample",
         "spec": {
           "operators": [
-            { "enabled": false, "name": "sample", "spec": {}, "type": "sample" }
+            {
+              "enabled": false,
+              "name": "sample",
+              "spec": {},
+              "type": "sample"
+            }
           ]
         },
         "state": "enabled",
         "updatedAt": "2026-01-01T00:00:00Z",
         "updatedBy": "sample",
-        "warnings": [{ "field": "sample", "message": "sample" }]
+        "warnings": [
+          {
+            "field": "sample",
+            "message": "sample"
+          }
+        ]
       },
       "status": "sample"
     }
@@ -3408,7 +4078,10 @@
             {
               "enabled": true,
               "name": "parse-body",
-              "spec": { "parse_from": "body", "parse_to": "attributes" },
+              "spec": {
+                "parse_from": "body",
+                "parse_to": "attributes"
+              },
               "type": "json_parser"
             }
           ]
@@ -3429,13 +4102,23 @@
         "name": "sample",
         "spec": {
           "operators": [
-            { "enabled": false, "name": "sample", "spec": {}, "type": "sample" }
+            {
+              "enabled": false,
+              "name": "sample",
+              "spec": {},
+              "type": "sample"
+            }
           ]
         },
         "state": "enabled",
         "updatedAt": "2026-01-01T00:00:00Z",
         "updatedBy": "sample",
-        "warnings": [{ "field": "sample", "message": "sample" }]
+        "warnings": [
+          {
+            "field": "sample",
+            "message": "sample"
+          }
+        ]
       },
       "status": "sample"
     }
@@ -3453,13 +4136,23 @@
         "name": "sample",
         "spec": {
           "operators": [
-            { "enabled": false, "name": "sample", "spec": {}, "type": "sample" }
+            {
+              "enabled": false,
+              "name": "sample",
+              "spec": {},
+              "type": "sample"
+            }
           ]
         },
         "state": "enabled",
         "updatedAt": "2026-01-01T00:00:00Z",
         "updatedBy": "sample",
-        "warnings": [{ "field": "sample", "message": "sample" }]
+        "warnings": [
+          {
+            "field": "sample",
+            "message": "sample"
+          }
+        ]
       },
       "status": "sample"
     }
@@ -3477,7 +4170,10 @@
             {
               "enabled": true,
               "name": "parse-body",
-              "spec": { "parse_from": "body", "parse_to": "attributes" },
+              "spec": {
+                "parse_from": "body",
+                "parse_to": "attributes"
+              },
               "type": "json_parser"
             }
           ]
@@ -3615,7 +4311,10 @@
     "id": "metrics.getMetricReductionRuleTimeseries",
     "output": {
       "data": {
-        "data": { "results": ["sample"], "aggregations": [{}] },
+        "data": {
+          "results": ["sample"],
+          "aggregations": [{}]
+        },
         "meta": {
           "bytesScanned": 1,
           "durationMs": 1,
@@ -3623,7 +4322,11 @@
           "stepIntervals": {}
         },
         "type": "scalar",
-        "warning": { "message": "sample", "url": "sample", "warnings": [{}] }
+        "warning": {
+          "message": "sample",
+          "url": "sample",
+          "warnings": [{}]
+        }
       },
       "status": "sample"
     }
@@ -3649,7 +4352,14 @@
   {
     "id": "metrics.getMetricAlerts",
     "output": {
-      "data": { "alerts": [{ "alertId": "123", "alertName": "sample" }] },
+      "data": {
+        "alerts": [
+          {
+            "alertId": "123",
+            "alertName": "sample"
+          }
+        ]
+      },
       "status": "sample"
     }
   },
@@ -3658,7 +4368,11 @@
     "output": {
       "data": {
         "attributes": [
-          { "key": "sample", "valueCount": 1, "values": ["sample"] }
+          {
+            "key": "sample",
+            "valueCount": 1,
+            "values": ["sample"]
+          }
         ],
         "totalKeys": 1
       },
@@ -3680,7 +4394,14 @@
   {
     "id": "metrics.inspect",
     "output": {
-      "data": { "series": [{ "labels": [{}], "values": [{}] }] },
+      "data": {
+        "series": [
+          {
+            "labels": [{}],
+            "values": [{}]
+          }
+        ]
+      },
       "status": "sample"
     }
   },
@@ -3699,7 +4420,12 @@
   },
   {
     "id": "metrics.getMetricsOnboardingStatus",
-    "output": { "data": { "hasMetrics": false }, "status": "sample" }
+    "output": {
+      "data": {
+        "hasMetrics": false
+      },
+      "status": "sample"
+    }
   },
   {
     "id": "metrics.getMetricsStats",
@@ -3725,10 +4451,18 @@
     "output": {
       "data": {
         "samples": [
-          { "metricName": "sample", "percentage": 1, "totalValue": 1 }
+          {
+            "metricName": "sample",
+            "percentage": 1,
+            "totalValue": 1
+          }
         ],
         "timeseries": [
-          { "metricName": "sample", "percentage": 1, "totalValue": 1 }
+          {
+            "metricName": "sample",
+            "percentage": 1,
+            "totalValue": 1
+          }
         ]
       },
       "status": "sample"
@@ -3739,7 +4473,9 @@
     "input": {
       "body": {
         "end": 1640998800000,
-        "filter": { "expression": "host.name = 'web-1'" },
+        "filter": {
+          "expression": "host.name = 'web-1'"
+        },
         "limit": 20,
         "mode": "samples",
         "start": 1640995200000
@@ -3778,7 +4514,11 @@
       "data": [
         {
           "createdAt": "2026-01-01T00:00:00Z",
-          "filters": [{ "name": "sample" }],
+          "filters": [
+            {
+              "name": "sample"
+            }
+          ],
           "id": "123",
           "orgId": "123",
           "source": "traces",
@@ -3793,7 +4533,11 @@
     "output": {
       "data": {
         "createdAt": "2026-01-01T00:00:00Z",
-        "filters": [{ "name": "sample" }],
+        "filters": [
+          {
+            "name": "sample"
+          }
+        ],
         "id": "123",
         "orgId": "123",
         "source": "traces",
@@ -3826,7 +4570,9 @@
       "data": {
         "views": [
           {
-            "data": { "version": "sample" },
+            "data": {
+              "version": "sample"
+            },
             "id": "123",
             "name": "sample",
             "orgId": "123"
@@ -3888,7 +4634,11 @@
           "alertOnAbsent": false,
           "compositeQuery": {
             "panelType": "value",
-            "queries": [{ "type": {} }],
+            "queries": [
+              {
+                "type": {}
+              }
+            ],
             "queryType": "builder"
           },
           "requireMinPoints": false,
@@ -3897,7 +4647,14 @@
           "selectedQueryName": "sample",
           "thresholds": {
             "kind": "basic",
-            "spec": [{ "matchType": {}, "name": {}, "op": {}, "target": {} }]
+            "spec": [
+              {
+                "matchType": {},
+                "name": {},
+                "op": {},
+                "target": {}
+              }
+            ]
           }
         },
         "createdAt": "2026-01-01T00:00:00Z",
@@ -3906,14 +4663,20 @@
         "disabled": false,
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "sample", "frequency": "sample" }
+          "spec": {
+            "evalWindow": "sample",
+            "frequency": "sample"
+          }
         },
         "id": "123",
         "labels": {},
         "notificationSettings": {
           "groupBy": ["sample"],
           "newGroupEvalDelay": "sample",
-          "renotify": { "alertStates": ["inactive"], "enabled": false },
+          "renotify": {
+            "alertStates": ["inactive"],
+            "enabled": false
+          },
           "usePolicy": false
         },
         "ruleType": "threshold_rule",
@@ -3941,7 +4704,11 @@
             "queries": [
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
                   "filter": {
                     "expression": "service.name = 'payments-api' AND severity_text IN ['ERROR', 'FATAL']"
@@ -3961,9 +4728,15 @@
               },
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
-                  "filter": { "expression": "service.name = 'payments-api'" },
+                  "filter": {
+                    "expression": "service.name = 'payments-api'"
+                  },
                   "groupBy": [
                     {
                       "fieldContext": "resource",
@@ -4006,9 +4779,15 @@
         "description": "Error log ratio as a percentage of total logs for payments-api",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "critical", "team": "payments" },
+        "labels": {
+          "severity": "critical",
+          "team": "payments"
+        },
         "notificationSettings": {
           "groupBy": ["deployment.environment"],
           "renotify": {
@@ -4038,7 +4817,11 @@
             "queries": [
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "filter": {
                     "expression": "service.name = 'payments-api' AND severity_text = 'ERROR' AND body CONTAINS 'panic'"
                   },
@@ -4081,9 +4864,15 @@
         "description": "Any panic log line emitted by the payments service",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "critical", "team": "payments" },
+        "labels": {
+          "severity": "critical",
+          "team": "payments"
+        },
         "notificationSettings": {
           "groupBy": ["k8s.pod.name", "deployment.environment"],
           "renotify": {
@@ -4120,10 +4909,17 @@
                       "timeAggregation": "rate"
                     }
                   ],
-                  "filter": { "expression": "tenant_tier = 'premium'" },
+                  "filter": {
+                    "expression": "tenant_tier = 'premium'"
+                  },
                   "functions": [
                     {
-                      "args": [{ "name": "z_score_threshold", "value": 2 }],
+                      "args": [
+                        {
+                          "name": "z_score_threshold",
+                          "value": 2
+                        }
+                      ],
                       "name": "anomaly"
                     }
                   ],
@@ -4164,9 +4960,14 @@
         "description": "Detect an abrupt drop in span ingestion using a z-score anomaly function",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "24h", "frequency": "3h" }
+          "spec": {
+            "evalWindow": "24h",
+            "frequency": "3h"
+          }
         },
-        "labels": { "severity": "warning" },
+        "labels": {
+          "severity": "warning"
+        },
         "notificationSettings": {
           "renotify": {
             "alertStates": ["firing"],
@@ -4221,9 +5022,14 @@
         "description": "Consumer group lag computed via PromQL",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "10m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "10m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "critical" },
+        "labels": {
+          "severity": "critical"
+        },
         "notificationSettings": {
           "groupBy": ["group", "topic"],
           "renotify": {
@@ -4342,9 +5148,14 @@
         "description": "Disk utilization for a persistent volume is above 80%",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "30m", "frequency": "5m" }
+          "spec": {
+            "evalWindow": "30m",
+            "frequency": "5m"
+          }
         },
-        "labels": { "severity": "critical" },
+        "labels": {
+          "severity": "critical"
+        },
         "notificationSettings": {
           "groupBy": ["k8s.namespace.name", "k8s.persistentvolumeclaim.name"],
           "renotify": {
@@ -4424,9 +5235,15 @@
         "description": "CPU usage for api-service pods exceeds 80% of the requested CPU",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "15m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "15m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "critical", "team": "platform" },
+        "labels": {
+          "severity": "critical",
+          "team": "platform"
+        },
         "notificationSettings": {
           "groupBy": ["k8s.pod.name", "deployment.environment"],
           "renotify": {
@@ -4456,7 +5273,11 @@
             "queries": [
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
                   "filter": {
                     "expression": "service.name CONTAINS 'api' AND (isEntryPoint = true OR isRoot = true) AND http.status_code >= 500"
@@ -4481,7 +5302,11 @@
               },
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
                   "filter": {
                     "expression": "service.name CONTAINS 'api' AND (isEntryPoint = true OR isRoot = true)"
@@ -4533,9 +5358,14 @@
         "description": "Noise-controlled 5xx error rate alert with renotify on gaps",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "team": "platform" },
+        "labels": {
+          "team": "platform"
+        },
         "notificationSettings": {
           "groupBy": ["service.name", "deployment.environment"],
           "newGroupEvalDelay": "2m",
@@ -4577,7 +5407,9 @@
                     }
                   ],
                   "disabled": true,
-                  "filter": { "expression": "topic != '__consumer_offsets'" },
+                  "filter": {
+                    "expression": "topic != '__consumer_offsets'"
+                  },
                   "groupBy": [
                     {
                       "fieldContext": "attribute",
@@ -4606,7 +5438,9 @@
                     }
                   ],
                   "disabled": true,
-                  "filter": { "expression": "topic != '__consumer_offsets'" },
+                  "filter": {
+                    "expression": "topic != '__consumer_offsets'"
+                  },
                   "groupBy": [
                     {
                       "fieldContext": "attribute",
@@ -4660,9 +5494,14 @@
         "description": "Warn at lag ≥ 50 and page at ≥ 200, tiered via thresholds.spec.",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "team": "data-platform" },
+        "labels": {
+          "team": "data-platform"
+        },
         "notificationSettings": {
           "groupBy": ["topic"],
           "renotify": {
@@ -4692,7 +5531,11 @@
             "queries": [
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
                   "filter": {
                     "expression": "service.name = 'search-api' AND (isEntryPoint = true OR isRoot = true) AND has_error = true"
@@ -4717,7 +5560,11 @@
               },
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
                   "filter": {
                     "expression": "service.name = 'search-api' AND (isEntryPoint = true OR isRoot = true)"
@@ -4769,9 +5616,15 @@
         "description": "Request error rate for search-api, grouped by route",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "critical", "team": "search" },
+        "labels": {
+          "severity": "critical",
+          "team": "search"
+        },
         "notificationSettings": {
           "groupBy": ["service.name", "http.route"],
           "renotify": {
@@ -4801,7 +5654,11 @@
             "queries": [
               {
                 "spec": {
-                  "aggregations": [{ "expression": "p99(duration_nano)" }],
+                  "aggregations": [
+                    {
+                      "expression": "p99(duration_nano)"
+                    }
+                  ],
                   "filter": {
                     "expression": "service.name = 'search-api' AND name = 'GET /api/v1/search'"
                   },
@@ -4846,9 +5703,15 @@
         "description": "p99 duration of the search endpoint exceeds 5s",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "warning", "team": "search" },
+        "labels": {
+          "severity": "warning",
+          "team": "search"
+        },
         "notificationSettings": {
           "groupBy": ["service.name", "http.route"],
           "renotify": {
@@ -4874,7 +5737,11 @@
           "alertOnAbsent": false,
           "compositeQuery": {
             "panelType": "value",
-            "queries": [{ "type": {} }],
+            "queries": [
+              {
+                "type": {}
+              }
+            ],
             "queryType": "builder"
           },
           "requireMinPoints": false,
@@ -4883,7 +5750,14 @@
           "selectedQueryName": "sample",
           "thresholds": {
             "kind": "basic",
-            "spec": [{ "matchType": {}, "name": {}, "op": {}, "target": {} }]
+            "spec": [
+              {
+                "matchType": {},
+                "name": {},
+                "op": {},
+                "target": {}
+              }
+            ]
           }
         },
         "createdAt": "2026-01-01T00:00:00Z",
@@ -4892,14 +5766,20 @@
         "disabled": false,
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "sample", "frequency": "sample" }
+          "spec": {
+            "evalWindow": "sample",
+            "frequency": "sample"
+          }
         },
         "id": "123",
         "labels": {},
         "notificationSettings": {
           "groupBy": ["sample"],
           "newGroupEvalDelay": "sample",
-          "renotify": { "alertStates": ["inactive"], "enabled": false },
+          "renotify": {
+            "alertStates": ["inactive"],
+            "enabled": false
+          },
           "usePolicy": false
         },
         "ruleType": "threshold_rule",
@@ -4923,7 +5803,11 @@
           "alertOnAbsent": false,
           "compositeQuery": {
             "panelType": "value",
-            "queries": [{ "type": {} }],
+            "queries": [
+              {
+                "type": {}
+              }
+            ],
             "queryType": "builder"
           },
           "requireMinPoints": false,
@@ -4932,7 +5816,14 @@
           "selectedQueryName": "sample",
           "thresholds": {
             "kind": "basic",
-            "spec": [{ "matchType": {}, "name": {}, "op": {}, "target": {} }]
+            "spec": [
+              {
+                "matchType": {},
+                "name": {},
+                "op": {},
+                "target": {}
+              }
+            ]
           }
         },
         "createdAt": "2026-01-01T00:00:00Z",
@@ -4941,14 +5832,20 @@
         "disabled": false,
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "sample", "frequency": "sample" }
+          "spec": {
+            "evalWindow": "sample",
+            "frequency": "sample"
+          }
         },
         "id": "123",
         "labels": {},
         "notificationSettings": {
           "groupBy": ["sample"],
           "newGroupEvalDelay": "sample",
-          "renotify": { "alertStates": ["inactive"], "enabled": false },
+          "renotify": {
+            "alertStates": ["inactive"],
+            "enabled": false
+          },
           "usePolicy": false
         },
         "ruleType": "threshold_rule",
@@ -4977,7 +5874,11 @@
             "queries": [
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
                   "filter": {
                     "expression": "service.name = 'payments-api' AND severity_text IN ['ERROR', 'FATAL']"
@@ -4997,9 +5898,15 @@
               },
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
-                  "filter": { "expression": "service.name = 'payments-api'" },
+                  "filter": {
+                    "expression": "service.name = 'payments-api'"
+                  },
                   "groupBy": [
                     {
                       "fieldContext": "resource",
@@ -5042,9 +5949,15 @@
         "description": "Error log ratio as a percentage of total logs for payments-api",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "critical", "team": "payments" },
+        "labels": {
+          "severity": "critical",
+          "team": "payments"
+        },
         "notificationSettings": {
           "groupBy": ["deployment.environment"],
           "renotify": {
@@ -5075,7 +5988,11 @@
             "queries": [
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "filter": {
                     "expression": "service.name = 'payments-api' AND severity_text = 'ERROR' AND body CONTAINS 'panic'"
                   },
@@ -5118,9 +6035,15 @@
         "description": "Any panic log line emitted by the payments service",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "critical", "team": "payments" },
+        "labels": {
+          "severity": "critical",
+          "team": "payments"
+        },
         "notificationSettings": {
           "groupBy": ["k8s.pod.name", "deployment.environment"],
           "renotify": {
@@ -5158,10 +6081,17 @@
                       "timeAggregation": "rate"
                     }
                   ],
-                  "filter": { "expression": "tenant_tier = 'premium'" },
+                  "filter": {
+                    "expression": "tenant_tier = 'premium'"
+                  },
                   "functions": [
                     {
-                      "args": [{ "name": "z_score_threshold", "value": 2 }],
+                      "args": [
+                        {
+                          "name": "z_score_threshold",
+                          "value": 2
+                        }
+                      ],
                       "name": "anomaly"
                     }
                   ],
@@ -5202,9 +6132,14 @@
         "description": "Detect an abrupt drop in span ingestion using a z-score anomaly function",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "24h", "frequency": "3h" }
+          "spec": {
+            "evalWindow": "24h",
+            "frequency": "3h"
+          }
         },
-        "labels": { "severity": "warning" },
+        "labels": {
+          "severity": "warning"
+        },
         "notificationSettings": {
           "renotify": {
             "alertStates": ["firing"],
@@ -5260,9 +6195,14 @@
         "description": "Consumer group lag computed via PromQL",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "10m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "10m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "critical" },
+        "labels": {
+          "severity": "critical"
+        },
         "notificationSettings": {
           "groupBy": ["group", "topic"],
           "renotify": {
@@ -5382,9 +6322,14 @@
         "description": "Disk utilization for a persistent volume is above 80%",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "30m", "frequency": "5m" }
+          "spec": {
+            "evalWindow": "30m",
+            "frequency": "5m"
+          }
         },
-        "labels": { "severity": "critical" },
+        "labels": {
+          "severity": "critical"
+        },
         "notificationSettings": {
           "groupBy": ["k8s.namespace.name", "k8s.persistentvolumeclaim.name"],
           "renotify": {
@@ -5465,9 +6410,15 @@
         "description": "CPU usage for api-service pods exceeds 80% of the requested CPU",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "15m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "15m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "critical", "team": "platform" },
+        "labels": {
+          "severity": "critical",
+          "team": "platform"
+        },
         "notificationSettings": {
           "groupBy": ["k8s.pod.name", "deployment.environment"],
           "renotify": {
@@ -5498,7 +6449,11 @@
             "queries": [
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
                   "filter": {
                     "expression": "service.name CONTAINS 'api' AND (isEntryPoint = true OR isRoot = true) AND http.status_code >= 500"
@@ -5523,7 +6478,11 @@
               },
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
                   "filter": {
                     "expression": "service.name CONTAINS 'api' AND (isEntryPoint = true OR isRoot = true)"
@@ -5575,9 +6534,14 @@
         "description": "Noise-controlled 5xx error rate alert with renotify on gaps",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "team": "platform" },
+        "labels": {
+          "team": "platform"
+        },
         "notificationSettings": {
           "groupBy": ["service.name", "deployment.environment"],
           "newGroupEvalDelay": "2m",
@@ -5620,7 +6584,9 @@
                     }
                   ],
                   "disabled": true,
-                  "filter": { "expression": "topic != '__consumer_offsets'" },
+                  "filter": {
+                    "expression": "topic != '__consumer_offsets'"
+                  },
                   "groupBy": [
                     {
                       "fieldContext": "attribute",
@@ -5649,7 +6615,9 @@
                     }
                   ],
                   "disabled": true,
-                  "filter": { "expression": "topic != '__consumer_offsets'" },
+                  "filter": {
+                    "expression": "topic != '__consumer_offsets'"
+                  },
                   "groupBy": [
                     {
                       "fieldContext": "attribute",
@@ -5703,9 +6671,14 @@
         "description": "Warn at lag ≥ 50 and page at ≥ 200, tiered via thresholds.spec.",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "team": "data-platform" },
+        "labels": {
+          "team": "data-platform"
+        },
         "notificationSettings": {
           "groupBy": ["topic"],
           "renotify": {
@@ -5736,7 +6709,11 @@
             "queries": [
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
                   "filter": {
                     "expression": "service.name = 'search-api' AND (isEntryPoint = true OR isRoot = true) AND has_error = true"
@@ -5761,7 +6738,11 @@
               },
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
                   "filter": {
                     "expression": "service.name = 'search-api' AND (isEntryPoint = true OR isRoot = true)"
@@ -5813,9 +6794,15 @@
         "description": "Request error rate for search-api, grouped by route",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "critical", "team": "search" },
+        "labels": {
+          "severity": "critical",
+          "team": "search"
+        },
         "notificationSettings": {
           "groupBy": ["service.name", "http.route"],
           "renotify": {
@@ -5846,7 +6833,11 @@
             "queries": [
               {
                 "spec": {
-                  "aggregations": [{ "expression": "p99(duration_nano)" }],
+                  "aggregations": [
+                    {
+                      "expression": "p99(duration_nano)"
+                    }
+                  ],
                   "filter": {
                     "expression": "service.name = 'search-api' AND name = 'GET /api/v1/search'"
                   },
@@ -5891,9 +6882,15 @@
         "description": "p99 duration of the search endpoint exceeds 5s",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "warning", "team": "search" },
+        "labels": {
+          "severity": "warning",
+          "team": "search"
+        },
         "notificationSettings": {
           "groupBy": ["service.name", "http.route"],
           "renotify": {
@@ -5924,7 +6921,11 @@
             "queries": [
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
                   "filter": {
                     "expression": "service.name = 'payments-api' AND severity_text IN ['ERROR', 'FATAL']"
@@ -5944,9 +6945,15 @@
               },
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
-                  "filter": { "expression": "service.name = 'payments-api'" },
+                  "filter": {
+                    "expression": "service.name = 'payments-api'"
+                  },
                   "groupBy": [
                     {
                       "fieldContext": "resource",
@@ -5989,9 +6996,15 @@
         "description": "Error log ratio as a percentage of total logs for payments-api",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "critical", "team": "payments" },
+        "labels": {
+          "severity": "critical",
+          "team": "payments"
+        },
         "notificationSettings": {
           "groupBy": ["deployment.environment"],
           "renotify": {
@@ -6022,7 +7035,11 @@
             "queries": [
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "filter": {
                     "expression": "service.name = 'payments-api' AND severity_text = 'ERROR' AND body CONTAINS 'panic'"
                   },
@@ -6065,9 +7082,15 @@
         "description": "Any panic log line emitted by the payments service",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "critical", "team": "payments" },
+        "labels": {
+          "severity": "critical",
+          "team": "payments"
+        },
         "notificationSettings": {
           "groupBy": ["k8s.pod.name", "deployment.environment"],
           "renotify": {
@@ -6105,10 +7128,17 @@
                       "timeAggregation": "rate"
                     }
                   ],
-                  "filter": { "expression": "tenant_tier = 'premium'" },
+                  "filter": {
+                    "expression": "tenant_tier = 'premium'"
+                  },
                   "functions": [
                     {
-                      "args": [{ "name": "z_score_threshold", "value": 2 }],
+                      "args": [
+                        {
+                          "name": "z_score_threshold",
+                          "value": 2
+                        }
+                      ],
                       "name": "anomaly"
                     }
                   ],
@@ -6149,9 +7179,14 @@
         "description": "Detect an abrupt drop in span ingestion using a z-score anomaly function",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "24h", "frequency": "3h" }
+          "spec": {
+            "evalWindow": "24h",
+            "frequency": "3h"
+          }
         },
-        "labels": { "severity": "warning" },
+        "labels": {
+          "severity": "warning"
+        },
         "notificationSettings": {
           "renotify": {
             "alertStates": ["firing"],
@@ -6207,9 +7242,14 @@
         "description": "Consumer group lag computed via PromQL",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "10m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "10m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "critical" },
+        "labels": {
+          "severity": "critical"
+        },
         "notificationSettings": {
           "groupBy": ["group", "topic"],
           "renotify": {
@@ -6329,9 +7369,14 @@
         "description": "Disk utilization for a persistent volume is above 80%",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "30m", "frequency": "5m" }
+          "spec": {
+            "evalWindow": "30m",
+            "frequency": "5m"
+          }
         },
-        "labels": { "severity": "critical" },
+        "labels": {
+          "severity": "critical"
+        },
         "notificationSettings": {
           "groupBy": ["k8s.namespace.name", "k8s.persistentvolumeclaim.name"],
           "renotify": {
@@ -6412,9 +7457,15 @@
         "description": "CPU usage for api-service pods exceeds 80% of the requested CPU",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "15m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "15m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "critical", "team": "platform" },
+        "labels": {
+          "severity": "critical",
+          "team": "platform"
+        },
         "notificationSettings": {
           "groupBy": ["k8s.pod.name", "deployment.environment"],
           "renotify": {
@@ -6445,7 +7496,11 @@
             "queries": [
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
                   "filter": {
                     "expression": "service.name CONTAINS 'api' AND (isEntryPoint = true OR isRoot = true) AND http.status_code >= 500"
@@ -6470,7 +7525,11 @@
               },
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
                   "filter": {
                     "expression": "service.name CONTAINS 'api' AND (isEntryPoint = true OR isRoot = true)"
@@ -6522,9 +7581,14 @@
         "description": "Noise-controlled 5xx error rate alert with renotify on gaps",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "team": "platform" },
+        "labels": {
+          "team": "platform"
+        },
         "notificationSettings": {
           "groupBy": ["service.name", "deployment.environment"],
           "newGroupEvalDelay": "2m",
@@ -6567,7 +7631,9 @@
                     }
                   ],
                   "disabled": true,
-                  "filter": { "expression": "topic != '__consumer_offsets'" },
+                  "filter": {
+                    "expression": "topic != '__consumer_offsets'"
+                  },
                   "groupBy": [
                     {
                       "fieldContext": "attribute",
@@ -6596,7 +7662,9 @@
                     }
                   ],
                   "disabled": true,
-                  "filter": { "expression": "topic != '__consumer_offsets'" },
+                  "filter": {
+                    "expression": "topic != '__consumer_offsets'"
+                  },
                   "groupBy": [
                     {
                       "fieldContext": "attribute",
@@ -6650,9 +7718,14 @@
         "description": "Warn at lag ≥ 50 and page at ≥ 200, tiered via thresholds.spec.",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "team": "data-platform" },
+        "labels": {
+          "team": "data-platform"
+        },
         "notificationSettings": {
           "groupBy": ["topic"],
           "renotify": {
@@ -6683,7 +7756,11 @@
             "queries": [
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
                   "filter": {
                     "expression": "service.name = 'search-api' AND (isEntryPoint = true OR isRoot = true) AND has_error = true"
@@ -6708,7 +7785,11 @@
               },
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
                   "filter": {
                     "expression": "service.name = 'search-api' AND (isEntryPoint = true OR isRoot = true)"
@@ -6760,9 +7841,15 @@
         "description": "Request error rate for search-api, grouped by route",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "critical", "team": "search" },
+        "labels": {
+          "severity": "critical",
+          "team": "search"
+        },
         "notificationSettings": {
           "groupBy": ["service.name", "http.route"],
           "renotify": {
@@ -6793,7 +7880,11 @@
             "queries": [
               {
                 "spec": {
-                  "aggregations": [{ "expression": "p99(duration_nano)" }],
+                  "aggregations": [
+                    {
+                      "expression": "p99(duration_nano)"
+                    }
+                  ],
                   "filter": {
                     "expression": "service.name = 'search-api' AND name = 'GET /api/v1/search'"
                   },
@@ -6838,9 +7929,15 @@
         "description": "p99 duration of the search endpoint exceeds 5s",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "warning", "team": "search" },
+        "labels": {
+          "severity": "warning",
+          "team": "search"
+        },
         "notificationSettings": {
           "groupBy": ["service.name", "http.route"],
           "renotify": {
@@ -6866,7 +7963,11 @@
           "alertOnAbsent": false,
           "compositeQuery": {
             "panelType": "value",
-            "queries": [{ "type": {} }],
+            "queries": [
+              {
+                "type": {}
+              }
+            ],
             "queryType": "builder"
           },
           "requireMinPoints": false,
@@ -6875,7 +7976,14 @@
           "selectedQueryName": "sample",
           "thresholds": {
             "kind": "basic",
-            "spec": [{ "matchType": {}, "name": {}, "op": {}, "target": {} }]
+            "spec": [
+              {
+                "matchType": {},
+                "name": {},
+                "op": {},
+                "target": {}
+              }
+            ]
           }
         },
         "createdAt": "2026-01-01T00:00:00Z",
@@ -6884,14 +7992,20 @@
         "disabled": false,
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "sample", "frequency": "sample" }
+          "spec": {
+            "evalWindow": "sample",
+            "frequency": "sample"
+          }
         },
         "id": "123",
         "labels": {},
         "notificationSettings": {
           "groupBy": ["sample"],
           "newGroupEvalDelay": "sample",
-          "renotify": { "alertStates": ["inactive"], "enabled": false },
+          "renotify": {
+            "alertStates": ["inactive"],
+            "enabled": false
+          },
           "usePolicy": false
         },
         "ruleType": "threshold_rule",
@@ -6905,7 +8019,13 @@
   },
   {
     "id": "rules.getRuleHistoryFilterKeys",
-    "output": { "data": { "complete": false, "keys": {} }, "status": "sample" }
+    "output": {
+      "data": {
+        "complete": false,
+        "keys": {}
+      },
+      "status": "sample"
+    }
   },
   {
     "id": "rules.getRuleHistoryFilterValues",
@@ -6925,7 +8045,13 @@
   {
     "id": "rules.getRuleHistoryOverallStatus",
     "output": {
-      "data": [{ "end": 1, "start": 1, "state": "inactive" }],
+      "data": [
+        {
+          "end": 1,
+          "start": 1,
+          "state": "inactive"
+        }
+      ],
       "status": "sample"
     }
   },
@@ -6934,11 +8060,23 @@
     "output": {
       "data": {
         "currentAvgResolutionTime": 1,
-        "currentAvgResolutionTimeSeries": { "labels": [{}], "values": [{}] },
-        "currentTriggersSeries": { "labels": [{}], "values": [{}] },
+        "currentAvgResolutionTimeSeries": {
+          "labels": [{}],
+          "values": [{}]
+        },
+        "currentTriggersSeries": {
+          "labels": [{}],
+          "values": [{}]
+        },
         "pastAvgResolutionTime": 1,
-        "pastAvgResolutionTimeSeries": { "labels": [{}], "values": [{}] },
-        "pastTriggersSeries": { "labels": [{}], "values": [{}] },
+        "pastAvgResolutionTimeSeries": {
+          "labels": [{}],
+          "values": [{}]
+        },
+        "pastTriggersSeries": {
+          "labels": [{}],
+          "values": [{}]
+        },
         "totalCurrentTriggers": 1,
         "totalPastTriggers": 1
       },
@@ -6989,7 +8127,10 @@
   {
     "id": "rules.test",
     "output": {
-      "data": { "alertCount": 1, "message": "sample" },
+      "data": {
+        "alertCount": 1,
+        "message": "sample"
+      },
       "status": "sample"
     }
   },
@@ -7009,7 +8150,11 @@
             "queries": [
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
                   "filter": {
                     "expression": "service.name = 'payments-api' AND severity_text IN ['ERROR', 'FATAL']"
@@ -7029,9 +8174,15 @@
               },
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
-                  "filter": { "expression": "service.name = 'payments-api'" },
+                  "filter": {
+                    "expression": "service.name = 'payments-api'"
+                  },
                   "groupBy": [
                     {
                       "fieldContext": "resource",
@@ -7074,9 +8225,15 @@
         "description": "Error log ratio as a percentage of total logs for payments-api",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "critical", "team": "payments" },
+        "labels": {
+          "severity": "critical",
+          "team": "payments"
+        },
         "notificationSettings": {
           "groupBy": ["deployment.environment"],
           "renotify": {
@@ -7106,7 +8263,11 @@
             "queries": [
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "filter": {
                     "expression": "service.name = 'payments-api' AND severity_text = 'ERROR' AND body CONTAINS 'panic'"
                   },
@@ -7149,9 +8310,15 @@
         "description": "Any panic log line emitted by the payments service",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "critical", "team": "payments" },
+        "labels": {
+          "severity": "critical",
+          "team": "payments"
+        },
         "notificationSettings": {
           "groupBy": ["k8s.pod.name", "deployment.environment"],
           "renotify": {
@@ -7188,10 +8355,17 @@
                       "timeAggregation": "rate"
                     }
                   ],
-                  "filter": { "expression": "tenant_tier = 'premium'" },
+                  "filter": {
+                    "expression": "tenant_tier = 'premium'"
+                  },
                   "functions": [
                     {
-                      "args": [{ "name": "z_score_threshold", "value": 2 }],
+                      "args": [
+                        {
+                          "name": "z_score_threshold",
+                          "value": 2
+                        }
+                      ],
                       "name": "anomaly"
                     }
                   ],
@@ -7232,9 +8406,14 @@
         "description": "Detect an abrupt drop in span ingestion using a z-score anomaly function",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "24h", "frequency": "3h" }
+          "spec": {
+            "evalWindow": "24h",
+            "frequency": "3h"
+          }
         },
-        "labels": { "severity": "warning" },
+        "labels": {
+          "severity": "warning"
+        },
         "notificationSettings": {
           "renotify": {
             "alertStates": ["firing"],
@@ -7289,9 +8468,14 @@
         "description": "Consumer group lag computed via PromQL",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "10m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "10m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "critical" },
+        "labels": {
+          "severity": "critical"
+        },
         "notificationSettings": {
           "groupBy": ["group", "topic"],
           "renotify": {
@@ -7410,9 +8594,14 @@
         "description": "Disk utilization for a persistent volume is above 80%",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "30m", "frequency": "5m" }
+          "spec": {
+            "evalWindow": "30m",
+            "frequency": "5m"
+          }
         },
-        "labels": { "severity": "critical" },
+        "labels": {
+          "severity": "critical"
+        },
         "notificationSettings": {
           "groupBy": ["k8s.namespace.name", "k8s.persistentvolumeclaim.name"],
           "renotify": {
@@ -7492,9 +8681,15 @@
         "description": "CPU usage for api-service pods exceeds 80% of the requested CPU",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "15m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "15m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "critical", "team": "platform" },
+        "labels": {
+          "severity": "critical",
+          "team": "platform"
+        },
         "notificationSettings": {
           "groupBy": ["k8s.pod.name", "deployment.environment"],
           "renotify": {
@@ -7524,7 +8719,11 @@
             "queries": [
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
                   "filter": {
                     "expression": "service.name CONTAINS 'api' AND (isEntryPoint = true OR isRoot = true) AND http.status_code >= 500"
@@ -7549,7 +8748,11 @@
               },
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
                   "filter": {
                     "expression": "service.name CONTAINS 'api' AND (isEntryPoint = true OR isRoot = true)"
@@ -7601,9 +8804,14 @@
         "description": "Noise-controlled 5xx error rate alert with renotify on gaps",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "team": "platform" },
+        "labels": {
+          "team": "platform"
+        },
         "notificationSettings": {
           "groupBy": ["service.name", "deployment.environment"],
           "newGroupEvalDelay": "2m",
@@ -7645,7 +8853,9 @@
                     }
                   ],
                   "disabled": true,
-                  "filter": { "expression": "topic != '__consumer_offsets'" },
+                  "filter": {
+                    "expression": "topic != '__consumer_offsets'"
+                  },
                   "groupBy": [
                     {
                       "fieldContext": "attribute",
@@ -7674,7 +8884,9 @@
                     }
                   ],
                   "disabled": true,
-                  "filter": { "expression": "topic != '__consumer_offsets'" },
+                  "filter": {
+                    "expression": "topic != '__consumer_offsets'"
+                  },
                   "groupBy": [
                     {
                       "fieldContext": "attribute",
@@ -7728,9 +8940,14 @@
         "description": "Warn at lag ≥ 50 and page at ≥ 200, tiered via thresholds.spec.",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "team": "data-platform" },
+        "labels": {
+          "team": "data-platform"
+        },
         "notificationSettings": {
           "groupBy": ["topic"],
           "renotify": {
@@ -7760,7 +8977,11 @@
             "queries": [
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
                   "filter": {
                     "expression": "service.name = 'search-api' AND (isEntryPoint = true OR isRoot = true) AND has_error = true"
@@ -7785,7 +9006,11 @@
               },
               {
                 "spec": {
-                  "aggregations": [{ "expression": "count()" }],
+                  "aggregations": [
+                    {
+                      "expression": "count()"
+                    }
+                  ],
                   "disabled": true,
                   "filter": {
                     "expression": "service.name = 'search-api' AND (isEntryPoint = true OR isRoot = true)"
@@ -7837,9 +9062,15 @@
         "description": "Request error rate for search-api, grouped by route",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "critical", "team": "search" },
+        "labels": {
+          "severity": "critical",
+          "team": "search"
+        },
         "notificationSettings": {
           "groupBy": ["service.name", "http.route"],
           "renotify": {
@@ -7869,7 +9100,11 @@
             "queries": [
               {
                 "spec": {
-                  "aggregations": [{ "expression": "p99(duration_nano)" }],
+                  "aggregations": [
+                    {
+                      "expression": "p99(duration_nano)"
+                    }
+                  ],
                   "filter": {
                     "expression": "service.name = 'search-api' AND name = 'GET /api/v1/search'"
                   },
@@ -7914,9 +9149,15 @@
         "description": "p99 duration of the search endpoint exceeds 5s",
         "evaluation": {
           "kind": "rolling",
-          "spec": { "evalWindow": "5m", "frequency": "1m" }
+          "spec": {
+            "evalWindow": "5m",
+            "frequency": "1m"
+          }
         },
-        "labels": { "severity": "warning", "team": "search" },
+        "labels": {
+          "severity": "warning",
+          "team": "search"
+        },
         "notificationSettings": {
           "groupBy": ["service.name", "http.route"],
           "renotify": {
@@ -7944,7 +9185,11 @@
           "spec": {
             "displayName": "sample",
             "panelType": "value",
-            "queries": [{ "type": {} }],
+            "queries": [
+              {
+                "type": {}
+              }
+            ],
             "requestType": "scalar"
           },
           "updatedAt": "2026-01-01T00:00:00Z",
@@ -7956,7 +9201,12 @@
   },
   {
     "id": "savedViews.create",
-    "output": { "data": { "id": "123" }, "status": "sample" }
+    "output": {
+      "data": {
+        "id": "123"
+      },
+      "status": "sample"
+    }
   },
   {
     "id": "savedViews.create",
@@ -7977,8 +9227,18 @@
                 "limit": 100,
                 "name": "A",
                 "order": [
-                  { "direction": "desc", "key": { "name": "timestamp" } },
-                  { "direction": "desc", "key": { "name": "id" } }
+                  {
+                    "direction": "desc",
+                    "key": {
+                      "name": "timestamp"
+                    }
+                  },
+                  {
+                    "direction": "desc",
+                    "key": {
+                      "name": "id"
+                    }
+                  }
                 ],
                 "signal": "logs",
                 "source": "audit"
@@ -8013,7 +9273,11 @@
         "schemaVersion": "v2",
         "source": "logs",
         "spec": {
-          "display": { "fontSize": "small", "format": "list", "maxLines": 2 },
+          "display": {
+            "fontSize": "small",
+            "format": "list",
+            "maxLines": 2
+          },
           "displayName": "Payment errors",
           "panelType": "list",
           "queries": [
@@ -8025,8 +9289,18 @@
                 "limit": 100,
                 "name": "A",
                 "order": [
-                  { "direction": "desc", "key": { "name": "timestamp" } },
-                  { "direction": "desc", "key": { "name": "id" } }
+                  {
+                    "direction": "desc",
+                    "key": {
+                      "name": "timestamp"
+                    }
+                  },
+                  {
+                    "direction": "desc",
+                    "key": {
+                      "name": "id"
+                    }
+                  }
                 ],
                 "signal": "logs"
               },
@@ -8145,7 +9419,12 @@
                 "limit": 100,
                 "name": "A",
                 "order": [
-                  { "direction": "desc", "key": { "name": "timestamp" } }
+                  {
+                    "direction": "desc",
+                    "key": {
+                      "name": "timestamp"
+                    }
+                  }
                 ],
                 "signal": "traces"
               },
@@ -8188,12 +9467,23 @@
         "schemaVersion": "v2",
         "source": "traces",
         "spec": {
-          "display": { "color": "sample", "fontSize": "sample" },
+          "display": {
+            "color": "sample",
+            "fontSize": "sample"
+          },
           "displayName": "sample",
           "panelType": "value",
-          "queries": [{ "type": "builder_query" }],
+          "queries": [
+            {
+              "type": "builder_query"
+            }
+          ],
           "requestType": "scalar",
-          "selectedFields": [{ "name": "sample" }]
+          "selectedFields": [
+            {
+              "name": "sample"
+            }
+          ]
         },
         "updatedAt": "2026-01-01T00:00:00Z",
         "updatedBy": "sample"
@@ -8220,7 +9510,12 @@
                 "limit": 100,
                 "name": "A",
                 "order": [
-                  { "direction": "desc", "key": { "name": "timestamp" } }
+                  {
+                    "direction": "desc",
+                    "key": {
+                      "name": "timestamp"
+                    }
+                  }
                 ],
                 "signal": "traces"
               },
@@ -8260,7 +9555,12 @@
   },
   {
     "id": "users.createUserRole",
-    "output": { "data": { "id": "123" }, "status": "sample" }
+    "output": {
+      "data": {
+        "id": "123"
+      },
+      "status": "sample"
+    }
   },
   {
     "id": "users.getUserRole",
@@ -8277,7 +9577,10 @@
           "transactionGroups": [
             {
               "objectGroup": {
-                "resource": { "kind": {}, "type": {} },
+                "resource": {
+                  "kind": {},
+                  "type": {}
+                },
                 "selectors": [{}]
               },
               "relation": "create"
@@ -8295,7 +9598,12 @@
   },
   {
     "id": "users.create",
-    "output": { "data": { "id": "123" }, "status": "sample" }
+    "output": {
+      "data": {
+        "id": "123"
+      },
+      "status": "sample"
+    }
   },
   {
     "id": "users.get",
@@ -8318,7 +9626,12 @@
               "id": "123",
               "name": "sample",
               "orgId": "123",
-              "transactionGroups": [{ "objectGroup": {}, "relation": {} }],
+              "transactionGroups": [
+                {
+                  "objectGroup": {},
+                  "relation": {}
+                }
+              ],
               "type": "sample"
             },
             "roleId": "123",
@@ -8343,7 +9656,10 @@
           "transactionGroups": [
             {
               "objectGroup": {
-                "resource": { "kind": {}, "type": {} },
+                "resource": {
+                  "kind": {},
+                  "type": {}
+                },
                 "selectors": [{}]
               },
               "relation": "create"
@@ -8371,11 +9687,21 @@
             "schemaVersion": "sample",
             "source": "user",
             "spec": {},
-            "tags": [{ "key": "sample", "value": "sample" }]
+            "tags": [
+              {
+                "key": "sample",
+                "value": "sample"
+              }
+            ]
           }
         ],
         "reservedKeywords": ["sample"],
-        "tags": [{ "key": "sample", "value": "sample" }],
+        "tags": [
+          {
+            "key": "sample",
+            "value": "sample"
+          }
+        ],
         "total": 1
       },
       "status": "sample"
@@ -8383,7 +9709,12 @@
   },
   {
     "id": "queries.queryVariableValues",
-    "output": { "data": { "variableValues": ["sample"] }, "status": "sample" }
+    "output": {
+      "data": {
+        "variableValues": ["sample"]
+      },
+      "status": "sample"
+    }
   },
   {
     "id": "queries.queryVariableValues",
@@ -8417,7 +9748,12 @@
     "id": "rules.list",
     "output": {
       "data": {
-        "labels": [{ "key": "sample", "value": "sample" }],
+        "labels": [
+          {
+            "key": "sample",
+            "value": "sample"
+          }
+        ],
         "reservedKeywords": ["sample"],
         "rules": [
           {
@@ -8529,7 +9865,12 @@
     "id": "prometheus.query",
     "output": {
       "data": {
-        "result": [{ "metric": {}, "values": [[{}]] }],
+        "result": [
+          {
+            "metric": {},
+            "values": [[{}]]
+          }
+        ],
         "resultType": "matrix"
       },
       "infos": ["sample"],
@@ -8541,7 +9882,12 @@
     "id": "prometheus.queryRange",
     "output": {
       "data": {
-        "result": [{ "metric": {}, "values": [[{}]] }],
+        "result": [
+          {
+            "metric": {},
+            "values": [[{}]]
+          }
+        ],
         "resultType": "matrix"
       },
       "infos": ["sample"],
