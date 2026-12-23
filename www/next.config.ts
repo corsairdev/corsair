@@ -26,6 +26,17 @@ const nextConfig: NextConfig = {
 			'../scripts/plugin-categories.json',
 			'../explorer/data/catalog.json',
 		],
+		// The listing's later pages and the full list its search fetches read the same files.
+		'/integrations/page/[page]': [
+			'../explorer/data/categories.json',
+			'../scripts/plugin-categories.json',
+			'../explorer/data/catalog.json',
+		],
+		'/api/integrations': [
+			'../explorer/data/categories.json',
+			'../scripts/plugin-categories.json',
+			'../explorer/data/catalog.json',
+		],
 		// /start's app list when there's no database (previews, local runs).
 		'/start': ['../explorer/data/catalog.json'],
 	},
@@ -65,6 +76,13 @@ const nextConfig: NextConfig = {
 	},
 	async redirects() {
 		return [
+			// Page 1 of the listing is /integrations itself. A config redirect keeps
+			// the query (?category=), which a redirect from the page would drop.
+			{
+				source: '/integrations/page/1',
+				destination: '/integrations',
+				permanent: true,
+			},
 			// Deprecated plugins whose page now points at the replacement
 			// (src/lib/redirected-integrations.ts).
 			...Object.entries(REDIRECTED_INTEGRATIONS).flatMap(([from, to]) => [
