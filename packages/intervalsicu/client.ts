@@ -15,6 +15,7 @@ export async function request(
 	key: string,
 	{ path, method, body, query, download, file, empty }: Request,
 	changing: boolean,
+	authType: 'oauth_2' | 'managed' = 'oauth_2',
 ): Promise<unknown> {
 	if (!key || !/^[!-~]+$/.test(key))
 		throw new AuthMissingError('intervalsicu', 'oauth_2');
@@ -45,6 +46,13 @@ export async function request(
 		});
 		if (!res.ok) {
 			void res.body?.cancel().catch(() => {});
+			if (res.status === 401 && authType === 'oauth_2')
+				throw new AuthMissingError(
+					'intervalsicu',
+					'oauth_2',
+					'Intervals.icu authorization expired. Reconnect the athlete account.',
+					{ connectUrl: null, tenantId: null, reason: 'revoked' },
+				);
 			const retry = res.headers.get('retry-after');
 			const retryAfter = retry
 				? /^\d+$/.test(retry)
@@ -83,16 +91,46 @@ export async function request(
 			chunks.push(value);
 		}
 		const bytes = Buffer.concat(chunks);
-		if (download)
+		if (download) {
+			const fallback = path.endsWith('/download-fit-files')
+				? 'activities.zip'
+				: path.endsWith('/fit-file')
+					? 'activity.fit'
+					: path.endsWith('/gpx-file')
+						? 'activity.gpx'
+						: path.split('/').pop();
+			const supplied = res.headers
+				.get('content-disposition')
+				?.match(/\bfilename="?([^";/\\\r\n]+)"?/i)?.[1];
+			const filename =
+				supplied ?? (fallback?.includes('.') ? fallback : undefined);
+			const ext = filename?.split('.').pop()?.toLowerCase();
+			const mime: Record<string, string> = {
+				csv: 'text/csv',
+				zip: 'application/zip',
+				zwo: 'application/xml',
+				erg: 'text/plain',
+				mrc: 'text/plain',
+				gpx: 'application/gpx+xml',
+			};
+			const type = res.headers.get('content-type')?.split(';')[0];
 			return toFileOutput(
 				bytes,
-				res.headers.get('content-type') ?? 'application/octet-stream',
-				{ maxBytes: 128 * 1024 * 1024 },
+				type && type !== 'application/octet-stream'
+					? type
+					: (mime[ext ?? ''] ?? 'application/octet-stream'),
+				{ filename, maxBytes: 128 * 1024 * 1024 },
 			);
+		}
 		if (empty && !bytes.length) return null;
 		return JSON.parse(bytes.toString('utf8'));
 	} catch (error) {
-		if (error instanceof ApiError || error instanceof RangeError) throw error;
+		if (
+			error instanceof AuthMissingError ||
+			error instanceof ApiError ||
+			error instanceof RangeError
+		)
+			throw error;
 		throw new Error('No valid response from Intervals.icu.' + hint);
 	}
 }

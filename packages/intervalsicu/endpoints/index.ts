@@ -24,7 +24,12 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 					(parsed.error.issues[0]?.path.join('.') || 'request'),
 			);
 		const changing = riskLevel !== 'read';
-		const value = await request(ctx.key, route(parsed.data), changing);
+		const value = await request(
+			ctx.key,
+			route(parsed.data),
+			changing,
+			ctx.options?.authType,
+		);
 		const result = output.safeParse(value);
 		if (!result.success)
 			throw new Error(

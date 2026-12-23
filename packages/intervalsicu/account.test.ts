@@ -87,8 +87,10 @@ it('never falls back to personal credentials or retries revoked grants', async (
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(new Response('private', { status: 401 }));
 	await expect(smoke('stored')).rejects.toMatchObject({
-		status: 401,
-		message: expect.not.stringContaining('private'),
+		name: 'AuthMissingError',
+		reason: 'revoked',
+		authType: 'oauth_2',
+		message: expect.stringContaining('Reconnect'),
 	});
 	expect(fetcher).toHaveBeenCalledTimes(1);
 	await expect(
@@ -144,3 +146,61 @@ it('honors Retry-After and warns about a lost response to a change', async () =>
 	).rejects.toThrow('Check the outcome before retrying');
 	expect(fetcher).toHaveBeenCalledTimes(2);
 });
+
+it('can read an existing grant without local app credentials and retry a short throttle', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '0' } }),
+		)
+		.mockResolvedValueOnce(Response.json({ id: 'i42' }));
+	expect(await smoke('stored')).toEqual({ id: 'i42' });
+	expect(fetcher).toHaveBeenCalledTimes(2);
+});
+it('uses export names and returns text for CSV', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response('time,watts', {
+			headers: {
+				'content-type': 'application/octet-stream',
+				'content-disposition': 'attachment; filename="ride.csv"',
+			},
+		}),
+	);
+	expect(
+		await request(
+			'stored',
+			{
+				method: 'GET',
+				path: '/api/v1/activity/i42/streams.csv',
+				download: true,
+			},
+			false,
+		),
+	).toMatchObject({
+		text: 'time,watts',
+		filename: 'ride.csv',
+		contentType: 'text/csv',
+	});
+});
+it.each(['managed', 'oauth_2'] as const)(
+	'reads a saved %s token with no local application credentials',
+	async (authType) => {
+		const fetcher = jest.spyOn(globalThis, 'fetch');
+		const ctx = {
+			tenantId: 'north',
+			authType,
+			hasExplicitAccount: true,
+			hub: {},
+			keys: {
+				get_access_token: async () => 'saved-access',
+				get_refresh_token: async () => null,
+				get_expires_at: async () => null,
+				get_integration_credentials: async () => ({}),
+			},
+		};
+		expect(
+			await intervalsicu({ authType }).keyBuilder!(ctx as never, 'endpoint'),
+		).toBe('saved-access');
+		expect(fetcher).not.toHaveBeenCalled();
+	},
+);
