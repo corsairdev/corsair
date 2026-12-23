@@ -1,9 +1,11 @@
 import type {
 	ApiRequestOptions,
+	BinaryResponse,
 	OpenAPIConfig,
 	RateLimitConfig,
 } from 'corsair/http';
 import {
+	ApiError,
 	BaseWebhookHandler,
 	request,
 	verifySlackSignature,
@@ -79,6 +81,58 @@ export async function makeSlackRequest<T>(
 		throw new SlackAPIError(error, error);
 	}
 
+	return response;
+}
+
+/**
+ * A Web API call with form-encoded arguments, the encoding every Slack method
+ * takes (JSON bodies only work for write methods). Arrays and objects go as
+ * JSON strings, as Slack's own SDK sends them.
+ */
+export async function makeSlackFormRequest<T>(
+	method: string,
+	token: string,
+	fields: Record<string, unknown>,
+): Promise<T> {
+	const form = new URLSearchParams();
+	for (const [name, value] of Object.entries(fields)) {
+		if (value === undefined || value === null) continue;
+		form.append(
+			name,
+			typeof value === 'object' ? JSON.stringify(value) : String(value),
+		);
+	}
+	const config: OpenAPIConfig = {
+		BASE: SLACK_API_BASE,
+		VERSION: '1.0.0',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		TOKEN: token,
+	};
+	const response = await request<T>(
+		config,
+		{
+			method: 'POST',
+			url: method,
+			// A string body passes through as-is with the form media type.
+			body: form.toString(),
+			mediaType: 'application/x-www-form-urlencoded',
+		},
+		{ rateLimitConfig: SLACK_RATE_LIMIT_CONFIG },
+	);
+	if (
+		response &&
+		typeof response === 'object' &&
+		'ok' in response &&
+		!response.ok
+	) {
+		const error = (response as { error?: string }).error || 'Unknown error';
+		const needed = (response as { needed?: string }).needed;
+		throw new SlackAPIError(
+			needed ? `${error} (needs ${needed})` : error,
+			error,
+		);
+	}
 	return response;
 }
 
@@ -229,4 +283,101 @@ export function createWebhookHandler(
 	options?: SlackWebhookHandlerOptions,
 ): SlackWebhookHandler {
 	return new SlackWebhookHandler(options);
+}
+
+// A private file URL answers only to a token that can see the file; for any
+// other it serves a sign-in HTML page with a 200, which is refused here.
+export async function downloadSlackFile(
+	fileUrl: string,
+	token: string,
+	file: { id: string; mimetype?: string },
+): Promise<BinaryResponse> {
+	const { origin, pathname, search } = new URL(fileUrl);
+	const config: OpenAPIConfig = {
+		BASE: origin,
+		VERSION: '1.0.0',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		TOKEN: token,
+	};
+	const response = await request<BinaryResponse>(
+		config,
+		{ method: 'GET', url: pathname + search, responseType: 'binary' },
+		{ rateLimitConfig: SLACK_RATE_LIMIT_CONFIG },
+	);
+	if (
+		response.contentType?.toLowerCase().startsWith('text/html') &&
+		!file.mimetype?.toLowerCase().startsWith('text/html')
+	) {
+		throw new SlackAPIError(
+			`Slack served a sign-in page instead of file ${file.id}: this token cannot see it. Files in private channels and DMs need the user token with files:read.`,
+			'file_not_accessible',
+		);
+	}
+	return response;
+}
+
+/**
+ * Sends a file's bytes to the upload_url that files.getUploadURLExternal
+ * returned. The URL is pre-signed, so no token goes with it.
+ * https://docs.slack.dev/messaging/working-with-files#uploading_files
+ */
+export async function sendSlackUploadBytes(
+	uploadUrl: string,
+	bytes: Uint8Array,
+	contentType: string,
+): Promise<void> {
+	const url = new URL(uploadUrl);
+	if (url.protocol !== 'https:' || !/(^|\.)slack\.com$/.test(url.hostname)) {
+		throw new SlackAPIError(
+			`Slack returned an upload URL outside slack.com (${url.hostname}), so the file was not sent.`,
+			'unexpected_upload_url',
+		);
+	}
+	const config: OpenAPIConfig = {
+		BASE: url.origin,
+		VERSION: '1.0.0',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		// Core's 20 s default is too short for a 25 MB file on a slow link.
+		TIMEOUT: 120_000,
+	};
+	try {
+		// Slack answers the byte upload with plain text ("OK - <length>").
+		await request<string>(
+			config,
+			{
+				method: 'POST',
+				url: url.pathname + url.search,
+				// A copy on a plain ArrayBuffer: Blob's types refuse a Uint8Array
+				// that may sit on a SharedArrayBuffer.
+				body: new Blob([new Uint8Array(bytes)], { type: contentType }),
+			},
+			{ rateLimitConfig: SLACK_RATE_LIMIT_CONFIG },
+		);
+	} catch (error) {
+		// Core's ApiError keeps the request, file bytes included. Rebuild it
+		// without the body, keeping the status and rate-limit fields that the
+		// plugin's error handlers read (a 429's Retry-After).
+		if (error instanceof ApiError) {
+			throw new ApiError(
+				{ method: 'POST', url: url.origin + url.pathname },
+				{
+					url: error.url,
+					ok: false,
+					status: error.status,
+					statusText: error.statusText,
+					body: error.body,
+				},
+				`Slack refused the file bytes (HTTP ${error.status} ${error.statusText}).`,
+				{
+					retryAfter: error.retryAfter,
+					rateLimitReset: error.rateLimitReset,
+					rateLimitRemaining: error.rateLimitRemaining,
+					rateLimitLimit: error.rateLimitLimit,
+				},
+			);
+		}
+		throw error;
+	}
 }

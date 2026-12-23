@@ -1,0 +1,49 @@
+displayName: Mitti
+description: "Manage Mitti assets and inspect fields, types and status groups."
+category: projects
+domain: mitti.com
+recommendedAuth: api_key
+connect:
+  check:
+    op: statusGroups.list
+overviewNote: |
+  Asset changes require a full seat on Premium or Enterprise with the Assets: Manage permission and access to the asset's site. Use [assets.create](https://developer.mitti.com/reference/assetsservice_createasset) with a unique code and a type ID. [assets.updateFields](https://developer.mitti.com/reference/assetsservice_setassetfieldvalues) changes only the supplied field values. Look up valid field IDs on the asset type first. [Archive](https://developer.mitti.com/reference/assetsservice_archiveasset) preserves data and allows [restore](https://developer.mitti.com/reference/assetsservice_restorearchivedasset). [Deletion](https://developer.mitti.com/reference/assetsservice_deleteasset) is permanent.
+  An administrator or service user with Manage all data override can [register a webhook](https://developer.mitti.com/reference/webhooks) for TRIGGER_EVENT_INSPECTION_ITEM_ASSET, TRIGGER_EVENT_ACTION_ASSET_UPDATED, TRIGGER_EVENT_INSPECTION_HAS_STARTED and TRIGGER_EVENT_INSPECTION_COMPLETED_STATUS. These are organization-wide inspection and action events. Mitti does not document native asset creation, update or deletion notifications. Save the [organization signature secret](https://developer.mitti.com/reference/webhooksservice_gettoken) as webhook_signature. Preserve the raw body for HMAC-SHA256 verification. Deduplicate retries with the webhook-id header for at least 24 hours. The payload's webhook_id identifies the subscription, not the delivery.
+  To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
+  Use a [Mitti API token](https://developer.mitti.com/reference/introduction) for a full seat on a Premium or Enterprise plan. Asset, field and status reads require Assets: Access. Asset type reads require Assets: Settings. Site permissions restrict which records you can see. Pass next_page_token back as page_token with the same filters until it is empty. List operations use POST to read data without modifying it.
+  Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+examples:
+  read:
+    path: assets.list
+    title: Search the assets accessible to this account
+    args: {"page_size": 5}
+  write:
+    path: assets.create
+    args: {"code": "PUMP-42", "type_id": "type_pump", "site": "site_main", "status_option_ids": ["status_ready"], "fields": [{"field_id": "field_1", "string_value": "Line 1"}]}
+apiExamples:
+  assets.create:
+    args: {"code": "PUMP-42", "type_id": "type_pump", "site": "site_main", "status_option_ids": ["status_ready"], "fields": [{"field_id": "field_1", "string_value": "Line 1"}]}
+  assets.updateFields:
+    args: {"asset_id": "asset_42", "fields": [{"field_id": "field_1", "string_value": "Line 2"}, {"field_id": "field_2", "timestamp_value": "2026-01-08T12:00:00Z"}, {"field_id": "field_3", "money_value": {"currency_code": "USD", "units": "42", "nanos": 500000000}}]}
+  assets.archive:
+    args: {"id": "asset_42"}
+  assets.restore:
+    args: {"id": "asset_42"}
+  assets.delete:
+    args: {"id": "asset_42"}
+  assets.list:
+    args: {"page_size": 5}
+  assets.get:
+    args: {"id": "asset_123"}
+  assets.byCode:
+    args: {"code": "DEMO-123"}
+  types.list:
+    args: {"page_size": 5, "search": "Pump"}
+  types.get:
+    args: {"id": "type_123"}
+  fields.list:
+    args: {"search": "Serial"}
+  statusGroups.list:
+    args: {}
+  statusGroups.get:
+    args: {"id": "group_123"}

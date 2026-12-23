@@ -3,12 +3,16 @@ import type {
 	OpenAPIConfig,
 	RateLimitConfig,
 } from 'corsair/http';
-import { request } from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
 
 export class BoxAPIError extends Error {
 	constructor(
 		message: string,
 		public readonly code?: string,
+		// HTTP status and Retry-After of the failed call. Core reads `status` to
+		// refresh a managed token after a 401.
+		public readonly status?: number,
+		public readonly retryAfter?: number,
 	) {
 		super(message);
 		this.name = 'BoxAPIError';
@@ -37,9 +41,11 @@ export async function makeBoxRequest<T>(
 		body?: Record<string, unknown>;
 		query?: Record<string, string | number | boolean | undefined>;
 		headers?: Record<string, string>;
+		/** Return the body as bytes (`BinaryResponse`) instead of decoding it as text. */
+		responseType?: 'binary';
 	} = {},
 ): Promise<T> {
-	const { method = 'GET', body, query, headers } = options;
+	const { method = 'GET', body, query, headers, responseType } = options;
 
 	const config: OpenAPIConfig = {
 		BASE: BOX_API_BASE,
@@ -63,6 +69,7 @@ export async function makeBoxRequest<T>(
 				: undefined,
 		mediaType: 'application/json; charset=utf-8',
 		query,
+		responseType,
 	};
 
 	try {
@@ -71,6 +78,16 @@ export async function makeBoxRequest<T>(
 		});
 		return response;
 	} catch (error) {
+		// Keep the status and Retry-After but not the request: ApiError holds the
+		// request body, and files/folders.share bodies can carry a link password.
+		if (error instanceof ApiError) {
+			throw new BoxAPIError(
+				error.message,
+				undefined,
+				error.status,
+				error.retryAfter,
+			);
+		}
 		if (error instanceof Error) {
 			throw new BoxAPIError(error.message);
 		}

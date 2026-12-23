@@ -1,0 +1,225 @@
+---
+title: "Social Fetch API: Xing"
+sidebarTitle: "Xing"
+description: "Social Fetch API reference for Xing: 2 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getJob
+
+`xing.getJob`
+
+Get a XING job listing by slug. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.xing.getJob({ jobId: 'berlin-senior-solution-engineer-159150774' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | The job's slug from its URL, e.g. `berlin-senior-solution-engineer-159150774` (search results return it as `slug`), or the full job URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  job?: {
+    id?: string | null,
+    slug?: string | null,
+    url?: string | null,
+    title?: string | null,
+    company?: {
+      name?: string | null,
+      url?: string | null,
+      logoUrl?: string | null,
+      size?: string | null,
+      industry?: string | null,
+      city?: string | null,
+      country?: string | null
+    } | null,
+    location?: {
+      city?: string | null,
+      region?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null
+    } | null,
+    locations?: {
+      city?: string | null,
+      region?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null
+    }[] | null,
+    employmentType?: string | null,
+    salary?: {
+      minimum?: number | null,
+      maximum?: number | null,
+      median?: number | null,
+      currency?: string | null,
+      estimated?: boolean | null
+    } | null,
+    highlights?: string[] | null,
+    applyUrl?: string | null,
+    externalListing?: boolean | null,
+    topJob?: boolean | null,
+    postedAt?: string | null,
+    activeUntil?: string | null,
+    description?: string | null,
+    sections?: {
+      title?: string | null,
+      text?: string | null
+    }[] | null,
+    careerLevel?: string | null,
+    discipline?: string | null,
+    industry?: string | null,
+    remoteOptions?: string[] | null,
+    keywords?: string[] | null,
+    language?: string | null,
+    jobCode?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchJobs
+
+`xing.searchJobs`
+
+Search XING job listings by keyword and location. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.xing.searchJobs({ query: 'software engineer', location: 'Berlin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Search text, e.g. `software engineer`. Up to 200 characters. The search is semantic: it ranks by meaning and rarely returns nothing. |
+| `location` | `string` | No | City or region as text, e.g. `Berlin` or `München`. German place names match best. |
+| `employmentType` | `full_time \| part_time \| self_employed \| student \| seasonal \| temporary \| volunteer` | No | Employment type, one of `full_time`, `part_time`, `self_employed`, `student`, `seasonal`, `temporary`, `volunteer`. XING filters on one value at a time. |
+| `careerLevel` | `student_intern \| entry_level \| professional \| manager \| executive \| senior_executive` | No | Career level, one of `student_intern`, `entry_level`, `professional`, `manager`, `executive`, `senior_executive`. XING filters on one value at a time. |
+| `remote` | `remote \| hybrid \| on_site` | No | Work arrangement, one of `remote`, `hybrid`, `on_site`. XING filters on one value at a time. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. Start without one; it only works with the same search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobs?: {
+    id?: string | null,
+    slug?: string | null,
+    url?: string | null,
+    title?: string | null,
+    company?: {
+      name?: string | null,
+      url?: string | null,
+      logoUrl?: string | null,
+      size?: string | null,
+      industry?: string | null,
+      city?: string | null,
+      country?: string | null
+    } | null,
+    location?: {
+      city?: string | null,
+      region?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null
+    } | null,
+    locations?: {
+      city?: string | null,
+      region?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null
+    }[] | null,
+    employmentType?: string | null,
+    salary?: {
+      minimum?: number | null,
+      maximum?: number | null,
+      median?: number | null,
+      currency?: string | null,
+      estimated?: boolean | null
+    } | null,
+    highlights?: string[] | null,
+    applyUrl?: string | null,
+    externalListing?: boolean | null,
+    topJob?: boolean | null,
+    postedAt?: string | null,
+    activeUntil?: string | null
+  }[] | null,
+  total?: number | null,
+  totalIsLowerBound?: boolean | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

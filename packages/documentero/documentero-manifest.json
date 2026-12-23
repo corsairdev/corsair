@@ -1,0 +1,239 @@
+{
+  "source": "https://raw.githubusercontent.com/documentero/documentero-mcp/4062b1274096fde46cf59fe425e40f654db047cc/src/client/documentero.ts",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "account.get",
+      "method": "POST",
+      "path": "/api/me",
+      "tag": "Other",
+      "summary": "Get account",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "id": "documents.generate",
+      "method": "POST",
+      "path": "/api/generate",
+      "tag": "Other",
+      "summary": "Generate document",
+      "request": "json",
+      "response": "json",
+      "timeoutMs": 120000,
+      "input": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "string",
+            "minLength": 1
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "format": {
+            "type": "string",
+            "enum": ["docx", "pdf", "xlsx"]
+          },
+          "email": {
+            "type": "string"
+          },
+          "emailCC": {
+            "type": "string"
+          },
+          "emailBCC": {
+            "type": "string"
+          },
+          "emailSubject": {
+            "type": "string"
+          },
+          "emailMessage": {
+            "type": "string"
+          },
+          "emailFooter": {
+            "type": "string"
+          },
+          "emailSender": {
+            "type": "string"
+          }
+        },
+        "required": ["document", "data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "fileName": {
+                    "type": "string"
+                  },
+                  "fileContent": {
+                    "type": "string"
+                  },
+                  "fileExtension": {
+                    "type": "string"
+                  },
+                  "contentType": {
+                    "type": "string"
+                  }
+                },
+                "required": []
+              }
+            ]
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "id": "templates.getMetadata",
+      "method": "POST",
+      "path": "/api/meta",
+      "tag": "Other",
+      "summary": "Get template fields",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "format": {
+            "type": "string",
+            "enum": ["jsonschema"]
+          }
+        },
+        "required": ["documentId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "outputFormat": {
+            "type": "string"
+          },
+          "outputFormats": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "type": {
+            "type": ["string", "array"],
+            "items": {
+              "type": "string"
+            }
+          },
+          "properties": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "required": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "id": "templates.list",
+      "method": "GET",
+      "path": "/api/templates",
+      "tag": "Other",
+      "summary": "List templates",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": []
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer"
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": []
+                }
+              }
+            },
+            "required": []
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": {}
+}

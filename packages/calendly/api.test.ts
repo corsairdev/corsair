@@ -269,13 +269,12 @@ describe('users', () => {
 		CalendlyEndpointOutputSchemas.usersListBusyTimes.parse(response);
 	});
 
-	// user_meeting_locations endpoint is not available on standard/free Calendly plans
+	// locations endpoint is not available on standard/free Calendly plans
 	it.skip('usersListMeetingLocations returns correct type', async () => {
-		const response = await makeCalendlyRequest(
-			'user_meeting_locations',
-			TEST_TOKEN,
-			{ method: 'GET', query: { user: userUri } },
-		);
+		const response = await makeCalendlyRequest('locations', TEST_TOKEN, {
+			method: 'GET',
+			query: { user: userUri },
+		});
 		CalendlyEndpointOutputSchemas.usersListMeetingLocations.parse(response);
 	});
 
@@ -863,7 +862,7 @@ describe('webhookSubscriptions', () => {
 						events: ['invitee.created', 'invitee.cancelled'],
 						organization: orgUri,
 						scope: 'organization',
-						signature_secret: 'test-secret',
+						signing_key: 'test-secret',
 					},
 				},
 			);
@@ -928,7 +927,7 @@ describe('activityLog', () => {
 	// outgoing communications endpoint not available on standard plans
 	it.skip('activityLogListOutgoingCommunications returns correct type', async () => {
 		const response = await makeCalendlyRequest(
-			'scheduled_event_notifications',
+			'outgoing_communications',
 			TEST_TOKEN,
 			{ method: 'GET', query: { organization: orgUri, count: 10 } },
 		);
@@ -944,17 +943,13 @@ describe('dataCompliance', () => {
 	// data_compliance/deletion endpoint requires Enterprise plan
 	it.skip('scheduledEventsDeleteData returns correct type', async () => {
 		// Use a far-past date range with no events to avoid deleting real data
-		await makeCalendlyRequest(
-			'data_compliance/deletion/scheduled_events',
-			TEST_TOKEN,
-			{
-				method: 'POST',
-				body: {
-					start_time: '2020-01-01T00:00:00Z',
-					end_time: '2020-01-02T00:00:00Z',
-				},
+		await makeCalendlyRequest('data_compliance/deletion/events', TEST_TOKEN, {
+			method: 'POST',
+			body: {
+				start_time: '2020-01-01T00:00:00Z',
+				end_time: '2020-01-02T00:00:00Z',
 			},
-		);
+		});
 		// 204 No Content — no body to parse
 	});
 });

@@ -1,0 +1,989 @@
+{
+  "id": "shipbob",
+  "displayName": "ShipBob",
+  "description": "Inspect ShipBob orders, shipments, inventory, returns and invoices and cancel eligible fulfillment requests.",
+  "npmPackageName": "@corsair-dev/shipbob",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 24,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "orders.list"
+    }
+  },
+  "api": [
+    {
+      "path": "shipbob.api.billing.invoices",
+      "shortPath": "billing.invoices",
+      "description": "List invoice totals and currencies for a date range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "Cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "FromDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ToDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "SortOrder",
+            "optional": true,
+            "type": "Ascending | Descending"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prev",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ invoice_id: number, invoice_date: string, amount: number, currency_code?: string | null, invoice_type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipbob.api.channels.list",
+      "shortPath": "channels.list",
+      "description": "List sales channels accessible to the merchant.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "RecordsPerPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "Cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prev",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, application_name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipbob.api.inventory.get",
+      "shortPath": "inventory.get",
+      "description": "Get one inventory record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inventory_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sku",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "barcode",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipbob.api.inventory.list",
+      "shortPath": "inventory.list",
+      "description": "Search inventory by keyword. Use Cursor from the next page link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "Cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "SearchBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prev",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ inventory_id: number, name?: string | null, sku?: string | null, barcode?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipbob.api.levels.get",
+      "shortPath": "levels.get",
+      "description": "Get available and on-hand quantities by inventory ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inventory_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sku",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "barcode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_on_hand_quantity",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total_fulfillable_quantity",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total_backordered_quantity",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total_committed_quantity",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipbob.api.levels.list",
+      "shortPath": "levels.list",
+      "description": "Search stock levels by keyword. Use Cursor from the next page link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "Cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "SearchBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prev",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ inventory_id: number, name?: string | null, sku?: string | null, barcode?: string | null, total_on_hand_quantity: number, total_fulfillable_quantity: number, total_backordered_quantity?: number, total_committed_quantity?: number }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipbob.api.locations.centers",
+      "shortPath": "locations.centers",
+      "description": "Find fulfillment centers and time zones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null, city?: string | null, country?: string | null, timezone?: string | null }[]"
+      }
+    },
+    {
+      "path": "shipbob.api.locations.list",
+      "shortPath": "locations.list",
+      "description": "List available fulfillment locations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "IncludeInactive",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "ReceivingEnabled",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "AccessGranted",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null, is_active?: boolean, is_receiving_enabled?: boolean, access_granted?: boolean }[]"
+      }
+    },
+    {
+      "path": "shipbob.api.orders.cancel",
+      "shortPath": "orders.cancel",
+      "description": "Cancel eligible shipments for the order. Inspect partial success before retrying.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "channel",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "Success | Failure | PartialSuccess"
+          },
+          {
+            "key": "canceled_shipment_results",
+            "optional": true,
+            "type": "{ shipment_id: number, is_success: boolean }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipbob.api.orders.cancelled",
+      "shortPath": "orders.cancelled",
+      "description": "Find cancelled orders for reconciliation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "Limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "IsTrackingUploaded",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, order_number?: string | null, reference_id?: string | null, shipment_ids?: number[] | null }[]"
+      }
+    },
+    {
+      "path": "shipbob.api.orders.get",
+      "shortPath": "orders.get",
+      "description": "Get an order and its fulfillment status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "reference_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "shipments",
+            "optional": true,
+            "type": "{ id: number, order_id?: number, status: string, delivery_date?: string | null, tracking?: { carrier?: string | null, tracking_number?: string | null, shipping_date?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipbob.api.orders.list",
+      "shortPath": "orders.list",
+      "description": "Page through orders by creation date, last update or tracking availability.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "Limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "StartDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "EndDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "HasTracking",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "SortOrder",
+            "optional": true,
+            "type": "Newest | Oldest"
+          },
+          {
+            "key": "LastUpdateStartDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "LastUpdateEndDate",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, status: string, reference_id?: string | null, order_number?: string | null, created_date?: string, shipments?: { id: number, order_id?: number, status: string, delivery_date?: string | null, tracking?: { carrier?: string | null, tracking_number?: string | null, shipping_date?: string | null } | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "shipbob.api.products.get",
+      "shortPath": "products.get",
+      "description": "Get one product record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_on",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipbob.api.products.list",
+      "shortPath": "products.list",
+      "description": "Search products by keyword. Use Cursor from the next page link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "Cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "Search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prev",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, type?: string | null, created_on?: string | null, updated_on?: string | null }[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipbob.api.receiving.get",
+      "shortPath": "receiving.get",
+      "description": "Get a warehouse receiving order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expected_arrival_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "purchase_order_number",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipbob.api.receiving.list",
+      "shortPath": "receiving.list",
+      "description": "List warehouse receiving orders.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "Limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "InsertStartDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "InsertEndDate",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, status: string, expected_arrival_date?: string | null, purchase_order_number?: string | null }[]"
+      }
+    },
+    {
+      "path": "shipbob.api.returns.get",
+      "shortPath": "returns.get",
+      "description": "Check a return status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reference_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "original_shipment_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "tracking_number",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipbob.api.returns.list",
+      "shortPath": "returns.list",
+      "description": "List returns using a numeric page cursor.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Cursor",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "Limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "SortOrder",
+            "optional": true,
+            "type": "Asc | Desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prev",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number, status?: string | null, reference_id?: string | null, original_shipment_id?: number | null, tracking_number?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipbob.api.shipments.cancel",
+      "shortPath": "shipments.cancel",
+      "description": "Cancel a shipment on an order.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "delivery_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracking",
+            "optional": true,
+            "type": "{ carrier?: string | null, tracking_number?: string | null, shipping_date?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipbob.api.shipments.forOrder",
+      "shortPath": "shipments.forOrder",
+      "description": "List shipments for an order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, order_id?: number, status: string, delivery_date?: string | null, tracking?: { carrier?: string | null, tracking_number?: string | null, shipping_date?: string | null } | null }[]"
+      }
+    },
+    {
+      "path": "shipbob.api.shipments.get",
+      "shortPath": "shipments.get",
+      "description": "Get a shipment and its carrier tracking number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "delivery_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracking",
+            "optional": true,
+            "type": "{ carrier?: string | null, tracking_number?: string | null, shipping_date?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shipbob.api.shipments.logs",
+      "shortPath": "shipments.logs",
+      "description": "Get shipment logs with timestamps and event types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ log_type_id: number, log_type_name?: string | null, timestamp: string }[]"
+      }
+    },
+    {
+      "path": "shipbob.api.shipments.timeline",
+      "shortPath": "shipments.timeline",
+      "description": "Get shipment timeline with timestamps and event types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ log_type_id: number, log_type_name?: string | null, timestamp: string }[]"
+      }
+    },
+    {
+      "path": "shipbob.api.shipping.methods",
+      "shortPath": "shipping.methods",
+      "description": "List merchant shipping methods.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "Limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null, active: boolean, service_level?: { id: number, name?: string | null } | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

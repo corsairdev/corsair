@@ -1,0 +1,530 @@
+---
+title: "Recharge API: Credit Accounts"
+sidebarTitle: "Credit Accounts"
+description: "Recharge API reference for Credit Accounts: 9 `recharge.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Recharge API reference](/plugins/recharge/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`creditAccounts.create`
+
+Create a credit account
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.creditAccounts.create({
+	body: { customer_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id?: number,
+  expires_at?: string,
+  initial_value?: string,
+  name?: string,
+  type?: manual | reward
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_account` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credit_account full type">
+
+```text
+{
+  id: number,
+  customer_id?: number | null,
+  available_balance?: string | null,
+  created_at?: string | null,
+  currency_code?: string | null,
+  expires_at?: JsonValue | null,
+  initial_value?: string | null,
+  name?: string | null,
+  type?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## creditAdjustmentCreate
+
+`creditAccounts.creditAdjustmentCreate`
+
+Create a credit adjustment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.creditAccounts.creditAdjustmentCreate({
+	id: 'sample 42',
+	body: { amount: 'sample', type: 'debit' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount: string,
+  note?: string,
+  type: debit | credit,
+  reference_type?: charge | credit_adjustment | reward_program | external | internal | manual_adjustment
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_adjustment` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credit_adjustment full type">
+
+```text
+{
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## creditAdjustmentUpdate
+
+`creditAccounts.creditAdjustmentUpdate`
+
+Update a credit adjustment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.creditAccounts.creditAdjustmentUpdate({
+	id: 'sample 42',
+	credit_adjustment_id: 'sample 42',
+	body: { note: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `credit_adjustment_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  note?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_adjustment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credit_adjustment full type">
+
+```text
+{
+  id: number,
+  credit_account_id?: number | null,
+  amount?: string | null,
+  created_at?: string | null,
+  currency_code?: string | null,
+  ending_balance?: string | null,
+  note?: string | null,
+  type?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`creditAccounts.get`
+
+Retrieve a credit account
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.creditAccounts.get({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `include` | `customer` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_account` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credit_account full type">
+
+```text
+{
+  id: number,
+  customer_id?: number | null,
+  available_balance?: string | null,
+  created_at?: string | null,
+  currency_code?: string | null,
+  expires_at?: JsonValue | null,
+  initial_value?: string | null,
+  name?: string | null,
+  type?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAdjustment
+
+`creditAccounts.getAdjustment`
+
+Retrieve a credit adjustment for a credit account
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.creditAccounts.getAdjustment({ id: 'sample 42', credit_adjustment_id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `credit_adjustment_id` | `string` | Yes | — |
+| `include` | `customer` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_adjustment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credit_adjustment full type">
+
+```text
+{
+  id: number,
+  credit_account_id?: number | null,
+  amount?: string | null,
+  created_at?: string | null,
+  currency_code?: string | null,
+  ending_balance?: string | null,
+  note?: string | null,
+  type?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`creditAccounts.list`
+
+List credit accounts
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.creditAccounts.list({ limit: 'sample', page: 'sample', cursor: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | No | — |
+| `customer_ids` | `string` | No | — |
+| `expires_at_min` | `string` | No | — |
+| `expires_at_max` | `string` | No | — |
+| `limit` | `string` | No | — |
+| `ids` | `string` | No | — |
+| `include` | `customer` | No | — |
+| `sort_by` | `id-asc \| id-desc \| expires_at-asc \| expires_at-desc` | No | — |
+| `page` | `string` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_cursor` | `string \| null` | No | — |
+| `previous_cursor` | `string \| null` | No | — |
+| `credit_accounts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credit_accounts full type">
+
+```text
+{
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAdjustments
+
+`creditAccounts.listAdjustments`
+
+List Credit Adjustments for a Credit Account
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.creditAccounts.listAdjustments({
+	id: 'sample 42',
+	limit: 'sample',
+	page: 'sample',
+	cursor: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `limit` | `string` | No | — |
+| `ids` | `string` | No | — |
+| `created_at_min` | `string` | No | — |
+| `created_at_max` | `string` | No | — |
+| `updated_at_min` | `string` | No | — |
+| `updated_at_max` | `string` | No | — |
+| `sort_by` | `id-asc \| id-desc \| updated_at-asc \| updated_at-desc` | No | — |
+| `page` | `string` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_cursor` | `string \| null` | No | — |
+| `previous_cursor` | `string \| null` | No | — |
+| `credit_adjustments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credit_adjustments full type">
+
+```text
+{
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## summary
+
+`creditAccounts.summary`
+
+Retrieve a credit account summary
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.creditAccounts.summary({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_account` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credit_account full type">
+
+```text
+{
+  id: number,
+  customer_id?: number | null,
+  available_balance?: string | null,
+  created_at?: string | null,
+  currency_code?: string | null,
+  expires_at?: JsonValue | null,
+  initial_value?: string | null,
+  name?: string | null,
+  type?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`creditAccounts.update`
+
+Update a credit account
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.creditAccounts.update({
+	id: 'sample 42',
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  customer_id?: number,
+  expires_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_account` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credit_account full type">
+
+```text
+{
+  id: number,
+  customer_id?: number | null,
+  available_balance?: string | null,
+  created_at?: string | null,
+  currency_code?: string | null,
+  expires_at?: JsonValue | null,
+  initial_value?: string | null,
+  name?: string | null,
+  type?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

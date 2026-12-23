@@ -1,0 +1,581 @@
+---
+title: "Xendit API: Payout"
+sidebarTitle: "Payout"
+description: "Xendit API reference for Payout: 3 `xendit.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Xendit API reference](/plugins/xendit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## payoutsCancel
+
+`payout.payoutsCancel`
+
+Cancel Payout
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xendit.api.payout.payoutsCancel({ 'api-version': 'sample', payout_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api-version` | `string` | Yes | — |
+| `payout_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_id` | `string` | Yes | — |
+| `status` | `ACCEPTED \| PENDING_COMPLIANCE_ASSESSMENT \| REJECTED \| ROUTING \| REQUESTED \| READY \| LOCKED \| EXPIRED \| FAILED \| SUCCEEDED \| CANCELLED \| REVERSED` | Yes | — |
+| `reference_id` | `string` | Yes | — |
+| `type` | `B2B \| B2C \| C2C \| C2B` | Yes | — |
+| `processor_reference` | `string \| null` | No | — |
+| `source_currency` | `USD \| SGD \| IDR \| PHP \| MYR \| THB \| VND \| HKD \| MXN \| CNY \| KRW \| AUD \| EUR \| null` | No | — |
+| `source_amount` | `number \| null` | No | — |
+| `destination_currency` | `USD \| SGD \| IDR \| PHP \| MYR \| THB \| VND \| HKD \| MXN \| CNY \| KRW \| AUD \| EUR` | Yes | — |
+| `destination_amount` | `number` | Yes | — |
+| `sender` | `object` | Yes | — |
+| `recipient` | `object` | Yes | — |
+| `source_of_fund` | `INVESTMENT \| PERSONAL_SAVINGS \| BUSINESS_REVENUE \| LEGACY \| BUSINESS_ARRANGEMENT \| LOAN \| SALARY \| OTHER \| null` | No | — |
+| `purpose_code` | `SELF \| FAMILY \| EDUCATION \| MEDICAL \| HOTEL \| TRAVEL \| UTILITIES \| LOAN_REPAYMENT \| TAX_PAYMENT \| RESIDENCE_PURCHASE \| RESIDENCE_RENT \| INSURANCE \| MUTUAL_FUND \| SHARES_INVESTMENT \| DONATION \| ADVERTISING \| ROYALTY_FEES \| BROKER_FEES \| ADVISORS \| OFFICE \| CONSTRUCTION \| SHIPMENT \| EXPORT \| DELIVERY \| TRADES \| SALARY \| REFUND \| OTHER \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `receipt_notification` | `object \| null` | No | — |
+| `underlying_documents` | `object[] \| null` | No | — |
+| `created` | `string` | Yes | — |
+| `updated` | `string` | Yes | — |
+| `estimated_arrival_time` | `string \| null` | No | — |
+| `failure_code` | `INSUFFICIENT_BALANCE \| INVALID_DESTINATION \| DESTINATION_MAXIMUM_LIMIT \| ACCOUNT_NAME_MISMATCH \| REJECTED_BY_CHANNEL \| TEMPORARY_TRANSFER_ERROR \| TRANSFER_ERROR \| SLS_SENDER \| SLS_RECIPIENT \| null` | No | — |
+| `business_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  type: INDIVIDUAL | BUSINESS,
+  business_name?: string | null,
+  given_name?: string | null,
+  given_name_non_roman?: string | null,
+  surname_non_roman?: string | null,
+  details?: {
+    date_of_birth?: string | null,
+    country_of_birth?: string | null,
+    nationality?: string | null,
+    personal_id_type?: BIRTH_CERTIFICATE | BANK_STATEMENT | DRIVING_LICENSE | IDENTITY_CARD | PASSPORT | VISA | BUSINESS_REGISTRATION | BUSINESS_LICENSE | null,
+    personal_id_value?: string | null,
+    personal_id_expiration_date?: string | null,
+    personal_id_country?: string | null,
+    personal_email?: string | null,
+    personal_mobile_number?: string | null,
+    gender?: MALE | FEMALE | OTHER | null,
+    occupation?: string | null,
+    date_of_incorporation?: string | null,
+    registration_number?: string | null,
+    business_phone_number?: string | null,
+    nature_of_business?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="recipient full type">
+
+```text
+{
+  type: INDIVIDUAL | BUSINESS,
+  business_name?: string | null,
+  given_name?: string | null,
+  given_name_non_roman?: string | null,
+  surname_non_roman?: string | null,
+  relationship: BRANCH_REPRESENTATIVE_OFFICE | BUSINESS_PARTNER | CHILDREN | CREDITOR | CUSTOMER | DEBTOR | EMPLOYEE | EX_SPOUSE | FRANCHISEE_FRANCHISOR | GRANDPARENTS | HOLDING_COMPANY | MAID | OWNSELF | PARENTS | RELATIVE | SIBLING | SPOUSE | SUBSIDIARY_COMPANY | SUPPLIER | FRIEND | GOVERNMENT_BODY | EDUCATION_INSTITUTION | NON_GOVERNMENT_BODY | OTHER,
+  details?: {
+    date_of_birth?: string | null,
+    country_of_birth?: string | null,
+    nationality?: string | null,
+    personal_id_type?: BIRTH_CERTIFICATE | BANK_STATEMENT | DRIVING_LICENSE | IDENTITY_CARD | PASSPORT | VISA | BUSINESS_REGISTRATION | BUSINESS_LICENSE | null,
+    personal_id_value?: string | null,
+    personal_id_expiration_date?: string | null,
+    personal_id_country?: string | null,
+    personal_email?: string | null,
+    personal_mobile_number?: string | null,
+    gender?: MALE | FEMALE | OTHER | null,
+    occupation?: string | null,
+    date_of_incorporation?: string | null,
+    registration_number?: string | null,
+    business_phone_number?: string | null,
+    nature_of_business?: string | null
+  } | null,
+  account_details: {
+    currency: string,
+    account_country: string,
+    account_holder_name: string,
+    routing_type_1: SWIFT | IBAN | SORT_CODE | ABA | BSB | WALLET | CLABE | MOBILE_NO | BUSINESS_REG_NO | NATIONAL_ID,
+    routing_value_1: string,
+    routing_type_2?: string | null,
+    routing_value_2?: string | null,
+    account_type?: CHECKING | SAVINGS | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="receipt_notification full type">
+
+```text
+{
+  email_to: string[],
+  email_cc?: string[] | null,
+  email_bcc?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="underlying_documents full type">
+
+```text
+{
+  type?: INVOICE | PURCHASE_ORDER | CONTRACT | DELIVERY_SLIP | CUSTOMS_DECLARATION | BILL_OF_LADING | OTHERS | null,
+  reference_no?: string | null,
+  file_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## payoutsCreate
+
+`payout.payoutsCreate`
+
+Create Payout
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xendit.api.payout.payoutsCreate({
+	'api-version': 'sample',
+	body: {
+		reference_id: 'sample',
+		recipient: {
+			type: 'INDIVIDUAL',
+			relationship: 'BRANCH_REPRESENTATIVE_OFFICE',
+			account_details: {
+				currency: 'sample',
+				account_country: 'sample',
+				account_holder_name: 'sample',
+				account_number: 'sample',
+				routing_type_1: 'SWIFT',
+				routing_value_1: 'sample',
+			},
+			address: { country: 'sample' },
+		},
+		payout_details: { quote_id: 'sample' },
+		source_of_fund: 'INVESTMENT',
+		purpose_code: 'SELF',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api-version` | `string` | Yes | — |
+| `idempotency-key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reference_id: string,
+  sender?: {
+    type: INDIVIDUAL | BUSINESS,
+    business_name?: string,
+    given_name?: string,
+    surname?: string,
+    given_name_non_roman?: string,
+    surname_non_roman?: string,
+    details?: {
+      date_of_birth?: string,
+      country_of_birth?: string,
+      nationality?: string,
+      personal_id_type?: BIRTH_CERTIFICATE | BANK_STATEMENT | DRIVING_LICENSE | IDENTITY_CARD | PASSPORT | VISA | BUSINESS_REGISTRATION | BUSINESS_LICENSE,
+      personal_id_value?: string,
+      personal_id_expiration_date?: string,
+      personal_id_country?: string,
+      personal_email?: string,
+      personal_mobile_number?: string,
+      gender?: MALE | FEMALE | OTHER,
+      occupation?: string,
+      date_of_incorporation?: string,
+      registration_number?: string,
+      business_phone_number?: string,
+      nature_of_business?: string
+    },
+    address?: {
+      country?: string,
+      province_state?: string,
+      city?: string,
+      street_line_1?: string,
+      street_line_2?: string,
+      postal_code?: string
+    }
+  },
+  recipient: {
+    type: INDIVIDUAL | BUSINESS,
+    business_name?: string,
+    given_name?: string,
+    surname?: string,
+    given_name_non_roman?: string,
+    surname_non_roman?: string,
+    relationship: BRANCH_REPRESENTATIVE_OFFICE | BUSINESS_PARTNER | CHILDREN | CREDITOR | CUSTOMER | DEBTOR | EMPLOYEE | EX_SPOUSE | FRANCHISEE_FRANCHISOR | GRANDPARENTS | HOLDING_COMPANY | MAID | OWNSELF | PARENTS | RELATIVE | SIBLING | SPOUSE | SUBSIDIARY_COMPANY | SUPPLIER | FRIEND | GOVERNMENT_BODY | EDUCATION_INSTITUTION | NON_GOVERNMENT_BODY | OTHER,
+    details?: {
+      date_of_birth?: string,
+      country_of_birth?: string,
+      nationality?: string,
+      personal_id_type?: BIRTH_CERTIFICATE | BANK_STATEMENT | DRIVING_LICENSE | IDENTITY_CARD | PASSPORT | VISA | BUSINESS_REGISTRATION | BUSINESS_LICENSE,
+      personal_id_value?: string,
+      personal_id_expiration_date?: string,
+      personal_id_country?: string,
+      personal_email?: string,
+      personal_mobile_number?: string,
+      gender?: MALE | FEMALE | OTHER,
+      occupation?: string,
+      date_of_incorporation?: string,
+      registration_number?: string,
+      business_phone_number?: string,
+      nature_of_business?: string
+    },
+    account_details: {
+      currency: string,
+      account_country: string,
+      account_holder_name: string,
+      account_number: string,
+      routing_type_1: SWIFT | IBAN | SORT_CODE | ABA | BSB | WALLET | CLABE | MOBILE_NO | BUSINESS_REG_NO | NATIONAL_ID,
+      routing_value_1: string,
+      routing_type_2?: string,
+      routing_value_2?: string,
+      account_type?: CHECKING | SAVINGS
+    },
+    address: {
+      country?: string,
+      province_state?: string,
+      city?: string,
+      street_line_1?: string,
+      street_line_2?: string,
+      postal_code?: string
+    }
+  },
+  payout_details: {
+    quote_id?: string,
+    source_currency?: USD | SGD | IDR | PHP | MYR | THB | VND | HKD | MXN | CNY | KRW | AUD | EUR,
+    source_amount?: number,
+    destination_currency?: USD | SGD | IDR | PHP | MYR | THB | VND | HKD | MXN | CNY | KRW | AUD | EUR,
+    destination_amount?: number
+  },
+  source_of_fund: INVESTMENT | PERSONAL_SAVINGS | BUSINESS_REVENUE | LEGACY | BUSINESS_ARRANGEMENT | LOAN | SALARY | OTHER,
+  purpose_code: SELF | FAMILY | EDUCATION | MEDICAL | HOTEL | TRAVEL | UTILITIES | LOAN_REPAYMENT | TAX_PAYMENT | RESIDENCE_PURCHASE | RESIDENCE_RENT | INSURANCE | MUTUAL_FUND | SHARES_INVESTMENT | DONATION | ADVERTISING | ROYALTY_FEES | BROKER_FEES | ADVISORS | OFFICE | CONSTRUCTION | SHIPMENT | EXPORT | DELIVERY | TRADES | SALARY | REFUND | OTHER,
+  description?: string,
+  receipt_notification?: {
+    email_to: string[],
+    email_cc?: string[],
+    email_bcc?: string[]
+  },
+  underlying_documents?: {
+    type?: INVOICE | PURCHASE_ORDER | CONTRACT | DELIVERY_SLIP | CUSTOMS_DECLARATION | BILL_OF_LADING | OTHERS,
+    reference_no?: string,
+    file_id?: string
+  }[],
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_id` | `string` | Yes | — |
+| `status` | `ACCEPTED \| PENDING_COMPLIANCE_ASSESSMENT \| REJECTED \| ROUTING \| REQUESTED \| READY \| LOCKED \| EXPIRED \| FAILED \| SUCCEEDED \| CANCELLED \| REVERSED` | Yes | — |
+| `reference_id` | `string` | Yes | — |
+| `type` | `B2B \| B2C \| C2C \| C2B` | Yes | — |
+| `processor_reference` | `string \| null` | No | — |
+| `source_currency` | `USD \| SGD \| IDR \| PHP \| MYR \| THB \| VND \| HKD \| MXN \| CNY \| KRW \| AUD \| EUR \| null` | No | — |
+| `source_amount` | `number \| null` | No | — |
+| `destination_currency` | `USD \| SGD \| IDR \| PHP \| MYR \| THB \| VND \| HKD \| MXN \| CNY \| KRW \| AUD \| EUR` | Yes | — |
+| `destination_amount` | `number` | Yes | — |
+| `sender` | `object` | Yes | — |
+| `recipient` | `object` | Yes | — |
+| `source_of_fund` | `INVESTMENT \| PERSONAL_SAVINGS \| BUSINESS_REVENUE \| LEGACY \| BUSINESS_ARRANGEMENT \| LOAN \| SALARY \| OTHER \| null` | No | — |
+| `purpose_code` | `SELF \| FAMILY \| EDUCATION \| MEDICAL \| HOTEL \| TRAVEL \| UTILITIES \| LOAN_REPAYMENT \| TAX_PAYMENT \| RESIDENCE_PURCHASE \| RESIDENCE_RENT \| INSURANCE \| MUTUAL_FUND \| SHARES_INVESTMENT \| DONATION \| ADVERTISING \| ROYALTY_FEES \| BROKER_FEES \| ADVISORS \| OFFICE \| CONSTRUCTION \| SHIPMENT \| EXPORT \| DELIVERY \| TRADES \| SALARY \| REFUND \| OTHER \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `receipt_notification` | `object \| null` | No | — |
+| `underlying_documents` | `object[] \| null` | No | — |
+| `created` | `string` | Yes | — |
+| `updated` | `string` | Yes | — |
+| `estimated_arrival_time` | `string \| null` | No | — |
+| `failure_code` | `INSUFFICIENT_BALANCE \| INVALID_DESTINATION \| DESTINATION_MAXIMUM_LIMIT \| ACCOUNT_NAME_MISMATCH \| REJECTED_BY_CHANNEL \| TEMPORARY_TRANSFER_ERROR \| TRANSFER_ERROR \| SLS_SENDER \| SLS_RECIPIENT \| null` | No | — |
+| `business_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  type: INDIVIDUAL | BUSINESS,
+  business_name?: string | null,
+  given_name?: string | null,
+  given_name_non_roman?: string | null,
+  surname_non_roman?: string | null,
+  details?: {
+    date_of_birth?: string | null,
+    country_of_birth?: string | null,
+    nationality?: string | null,
+    personal_id_type?: BIRTH_CERTIFICATE | BANK_STATEMENT | DRIVING_LICENSE | IDENTITY_CARD | PASSPORT | VISA | BUSINESS_REGISTRATION | BUSINESS_LICENSE | null,
+    personal_id_value?: string | null,
+    personal_id_expiration_date?: string | null,
+    personal_id_country?: string | null,
+    personal_email?: string | null,
+    personal_mobile_number?: string | null,
+    gender?: MALE | FEMALE | OTHER | null,
+    occupation?: string | null,
+    date_of_incorporation?: string | null,
+    registration_number?: string | null,
+    business_phone_number?: string | null,
+    nature_of_business?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="recipient full type">
+
+```text
+{
+  type: INDIVIDUAL | BUSINESS,
+  business_name?: string | null,
+  given_name?: string | null,
+  given_name_non_roman?: string | null,
+  surname_non_roman?: string | null,
+  relationship: BRANCH_REPRESENTATIVE_OFFICE | BUSINESS_PARTNER | CHILDREN | CREDITOR | CUSTOMER | DEBTOR | EMPLOYEE | EX_SPOUSE | FRANCHISEE_FRANCHISOR | GRANDPARENTS | HOLDING_COMPANY | MAID | OWNSELF | PARENTS | RELATIVE | SIBLING | SPOUSE | SUBSIDIARY_COMPANY | SUPPLIER | FRIEND | GOVERNMENT_BODY | EDUCATION_INSTITUTION | NON_GOVERNMENT_BODY | OTHER,
+  details?: {
+    date_of_birth?: string | null,
+    country_of_birth?: string | null,
+    nationality?: string | null,
+    personal_id_type?: BIRTH_CERTIFICATE | BANK_STATEMENT | DRIVING_LICENSE | IDENTITY_CARD | PASSPORT | VISA | BUSINESS_REGISTRATION | BUSINESS_LICENSE | null,
+    personal_id_value?: string | null,
+    personal_id_expiration_date?: string | null,
+    personal_id_country?: string | null,
+    personal_email?: string | null,
+    personal_mobile_number?: string | null,
+    gender?: MALE | FEMALE | OTHER | null,
+    occupation?: string | null,
+    date_of_incorporation?: string | null,
+    registration_number?: string | null,
+    business_phone_number?: string | null,
+    nature_of_business?: string | null
+  } | null,
+  account_details: {
+    currency: string,
+    account_country: string,
+    account_holder_name: string,
+    routing_type_1: SWIFT | IBAN | SORT_CODE | ABA | BSB | WALLET | CLABE | MOBILE_NO | BUSINESS_REG_NO | NATIONAL_ID,
+    routing_value_1: string,
+    routing_type_2?: string | null,
+    routing_value_2?: string | null,
+    account_type?: CHECKING | SAVINGS | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="receipt_notification full type">
+
+```text
+{
+  email_to: string[],
+  email_cc?: string[] | null,
+  email_bcc?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="underlying_documents full type">
+
+```text
+{
+  type?: INVOICE | PURCHASE_ORDER | CONTRACT | DELIVERY_SLIP | CUSTOMS_DECLARATION | BILL_OF_LADING | OTHERS | null,
+  reference_no?: string | null,
+  file_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## payoutsRead
+
+`payout.payoutsRead`
+
+Get Payout by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.xendit.api.payout.payoutsRead({ 'api-version': 'sample', payout_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api-version` | `string` | Yes | — |
+| `payout_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_id` | `string` | Yes | — |
+| `status` | `ACCEPTED \| PENDING_COMPLIANCE_ASSESSMENT \| REJECTED \| ROUTING \| REQUESTED \| READY \| LOCKED \| EXPIRED \| FAILED \| SUCCEEDED \| CANCELLED \| REVERSED` | Yes | — |
+| `reference_id` | `string` | Yes | — |
+| `type` | `B2B \| B2C \| C2C \| C2B` | Yes | — |
+| `processor_reference` | `string \| null` | No | — |
+| `source_currency` | `USD \| SGD \| IDR \| PHP \| MYR \| THB \| VND \| HKD \| MXN \| CNY \| KRW \| AUD \| EUR \| null` | No | — |
+| `source_amount` | `number \| null` | No | — |
+| `destination_currency` | `USD \| SGD \| IDR \| PHP \| MYR \| THB \| VND \| HKD \| MXN \| CNY \| KRW \| AUD \| EUR` | Yes | — |
+| `destination_amount` | `number` | Yes | — |
+| `sender` | `object` | Yes | — |
+| `recipient` | `object` | Yes | — |
+| `source_of_fund` | `INVESTMENT \| PERSONAL_SAVINGS \| BUSINESS_REVENUE \| LEGACY \| BUSINESS_ARRANGEMENT \| LOAN \| SALARY \| OTHER \| null` | No | — |
+| `purpose_code` | `SELF \| FAMILY \| EDUCATION \| MEDICAL \| HOTEL \| TRAVEL \| UTILITIES \| LOAN_REPAYMENT \| TAX_PAYMENT \| RESIDENCE_PURCHASE \| RESIDENCE_RENT \| INSURANCE \| MUTUAL_FUND \| SHARES_INVESTMENT \| DONATION \| ADVERTISING \| ROYALTY_FEES \| BROKER_FEES \| ADVISORS \| OFFICE \| CONSTRUCTION \| SHIPMENT \| EXPORT \| DELIVERY \| TRADES \| SALARY \| REFUND \| OTHER \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `receipt_notification` | `object \| null` | No | — |
+| `underlying_documents` | `object[] \| null` | No | — |
+| `created` | `string` | Yes | — |
+| `updated` | `string` | Yes | — |
+| `estimated_arrival_time` | `string \| null` | No | — |
+| `failure_code` | `INSUFFICIENT_BALANCE \| INVALID_DESTINATION \| DESTINATION_MAXIMUM_LIMIT \| ACCOUNT_NAME_MISMATCH \| REJECTED_BY_CHANNEL \| TEMPORARY_TRANSFER_ERROR \| TRANSFER_ERROR \| SLS_SENDER \| SLS_RECIPIENT \| null` | No | — |
+| `business_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  type: INDIVIDUAL | BUSINESS,
+  business_name?: string | null,
+  given_name?: string | null,
+  given_name_non_roman?: string | null,
+  surname_non_roman?: string | null,
+  details?: {
+    date_of_birth?: string | null,
+    country_of_birth?: string | null,
+    nationality?: string | null,
+    personal_id_type?: BIRTH_CERTIFICATE | BANK_STATEMENT | DRIVING_LICENSE | IDENTITY_CARD | PASSPORT | VISA | BUSINESS_REGISTRATION | BUSINESS_LICENSE | null,
+    personal_id_value?: string | null,
+    personal_id_expiration_date?: string | null,
+    personal_id_country?: string | null,
+    personal_email?: string | null,
+    personal_mobile_number?: string | null,
+    gender?: MALE | FEMALE | OTHER | null,
+    occupation?: string | null,
+    date_of_incorporation?: string | null,
+    registration_number?: string | null,
+    business_phone_number?: string | null,
+    nature_of_business?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="recipient full type">
+
+```text
+{
+  type: INDIVIDUAL | BUSINESS,
+  business_name?: string | null,
+  given_name?: string | null,
+  given_name_non_roman?: string | null,
+  surname_non_roman?: string | null,
+  relationship: BRANCH_REPRESENTATIVE_OFFICE | BUSINESS_PARTNER | CHILDREN | CREDITOR | CUSTOMER | DEBTOR | EMPLOYEE | EX_SPOUSE | FRANCHISEE_FRANCHISOR | GRANDPARENTS | HOLDING_COMPANY | MAID | OWNSELF | PARENTS | RELATIVE | SIBLING | SPOUSE | SUBSIDIARY_COMPANY | SUPPLIER | FRIEND | GOVERNMENT_BODY | EDUCATION_INSTITUTION | NON_GOVERNMENT_BODY | OTHER,
+  details?: {
+    date_of_birth?: string | null,
+    country_of_birth?: string | null,
+    nationality?: string | null,
+    personal_id_type?: BIRTH_CERTIFICATE | BANK_STATEMENT | DRIVING_LICENSE | IDENTITY_CARD | PASSPORT | VISA | BUSINESS_REGISTRATION | BUSINESS_LICENSE | null,
+    personal_id_value?: string | null,
+    personal_id_expiration_date?: string | null,
+    personal_id_country?: string | null,
+    personal_email?: string | null,
+    personal_mobile_number?: string | null,
+    gender?: MALE | FEMALE | OTHER | null,
+    occupation?: string | null,
+    date_of_incorporation?: string | null,
+    registration_number?: string | null,
+    business_phone_number?: string | null,
+    nature_of_business?: string | null
+  } | null,
+  account_details: {
+    currency: string,
+    account_country: string,
+    account_holder_name: string,
+    routing_type_1: SWIFT | IBAN | SORT_CODE | ABA | BSB | WALLET | CLABE | MOBILE_NO | BUSINESS_REG_NO | NATIONAL_ID,
+    routing_value_1: string,
+    routing_type_2?: string | null,
+    routing_value_2?: string | null,
+    account_type?: CHECKING | SAVINGS | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="receipt_notification full type">
+
+```text
+{
+  email_to: string[],
+  email_cc?: string[] | null,
+  email_bcc?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="underlying_documents full type">
+
+```text
+{
+  type?: INVOICE | PURCHASE_ORDER | CONTRACT | DELIVERY_SLIP | CUSTOMS_DECLARATION | BILL_OF_LADING | OTHERS | null,
+  reference_no?: string | null,
+  file_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

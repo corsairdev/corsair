@@ -1,0 +1,1032 @@
+---
+title: "AppVeyor API reference"
+sidebarTitle: "API"
+description: "API reference for the AppVeyor plugin in Corsair: every `appveyor.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Builds
+
+### cancel
+
+`builds.cancel`
+
+Cancel a queued or running build by project and build version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appveyor.api.builds.cancel({ accountName: 'appvyr', projectSlug: 'simple-web', buildVersion: '1.0.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountName` | `string` | Yes | — |
+| `projectSlug` | `string` | Yes | — |
+| `buildVersion` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+### delete
+
+`builds.delete`
+
+Delete one build by numeric ID and remove its record from build history.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appveyor.api.builds.delete({ buildId: 642688 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buildId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+### getByVersion
+
+`builds.getByVersion`
+
+Read one build and its project by the build version.
+
+**Risk:** `read`
+
+```ts
+await corsair.appveyor.api.builds.getByVersion({ accountName: 'appvyr', projectSlug: 'simple-web', buildVersion: '1.0.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountName` | `string` | Yes | — |
+| `projectSlug` | `string` | Yes | — |
+| `buildVersion` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  project?: {
+    projectId?: number | null,
+    accountId?: number | null,
+    accountName?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    repositoryType?: string | null,
+    repositoryScm?: string | null,
+    repositoryName?: string | null,
+    repositoryBranch?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    isPrivate?: boolean | null,
+    builds?: {
+      version?: string | null,
+      branch?: string | null,
+      commitId?: string | null,
+      committed?: string | null,
+      status?: string | null,
+      started?: string | null,
+      finished?: string | null,
+      created?: string | null,
+      updated?: string | null,
+      buildId?: number | null,
+      buildNumber?: number | null,
+      isTag?: boolean | null
+    }[] | null
+  } | null,
+  build?: {
+    version?: string | null,
+    branch?: string | null,
+    commitId?: string | null,
+    committed?: string | null,
+    status?: string | null,
+    started?: string | null,
+    finished?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    buildId?: number | null,
+    buildNumber?: number | null,
+    isTag?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### latestForBranch
+
+`builds.latestForBranch`
+
+Read the most recent build for one project branch.
+
+**Risk:** `read`
+
+```ts
+await corsair.appveyor.api.builds.latestForBranch({ accountName: 'appvyr', projectSlug: 'simple-web', buildBranch: 'master' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountName` | `string` | Yes | — |
+| `projectSlug` | `string` | Yes | — |
+| `buildBranch` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  project?: {
+    projectId?: number | null,
+    accountId?: number | null,
+    accountName?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    repositoryType?: string | null,
+    repositoryScm?: string | null,
+    repositoryName?: string | null,
+    repositoryBranch?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    isPrivate?: boolean | null,
+    builds?: {
+      version?: string | null,
+      branch?: string | null,
+      commitId?: string | null,
+      committed?: string | null,
+      status?: string | null,
+      started?: string | null,
+      finished?: string | null,
+      created?: string | null,
+      updated?: string | null,
+      buildId?: number | null,
+      buildNumber?: number | null,
+      isTag?: boolean | null
+    }[] | null
+  } | null,
+  build?: {
+    version?: string | null,
+    branch?: string | null,
+    commitId?: string | null,
+    committed?: string | null,
+    status?: string | null,
+    started?: string | null,
+    finished?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    buildId?: number | null,
+    buildNumber?: number | null,
+    isTag?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`builds.list`
+
+List recent project builds. Provide startBuildId to continue before the last build in the previous page.
+
+**Risk:** `read`
+
+```ts
+await corsair.appveyor.api.builds.list({ accountName: 'appvyr', projectSlug: 'simple-web', recordsNumber: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountName` | `string` | Yes | — |
+| `projectSlug` | `string` | Yes | — |
+| `recordsNumber` | `number` | Yes | — |
+| `startBuildId` | `number` | No | — |
+| `branch` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  project?: {
+    projectId?: number | null,
+    accountId?: number | null,
+    accountName?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    repositoryType?: string | null,
+    repositoryScm?: string | null,
+    repositoryName?: string | null,
+    repositoryBranch?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    isPrivate?: boolean | null,
+    builds?: {
+      version?: string | null,
+      branch?: string | null,
+      commitId?: string | null,
+      committed?: string | null,
+      status?: string | null,
+      started?: string | null,
+      finished?: string | null,
+      created?: string | null,
+      updated?: string | null,
+      buildId?: number | null,
+      buildNumber?: number | null,
+      isTag?: boolean | null
+    }[] | null
+  } | null,
+  builds?: {
+    version?: string | null,
+    branch?: string | null,
+    commitId?: string | null,
+    committed?: string | null,
+    status?: string | null,
+    started?: string | null,
+    finished?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    buildId?: number | null,
+    buildNumber?: number | null,
+    isTag?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### rerun
+
+`builds.rerun`
+
+Re-run an existing build. Set reRunIncomplete to true to retry only failed and cancelled jobs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appveyor.api.builds.rerun({ buildId: 642688, reRunIncomplete: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buildId` | `number` | Yes | — |
+| `reRunIncomplete` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+### start
+
+`builds.start`
+
+Queue a build of the latest commit of an existing project branch. The project uses its configured build and deployment steps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appveyor.api.builds.start({ accountName: 'your-account-name', projectSlug: 'project-slug-from-url', branch: 'develop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountName` | `string` | Yes | — |
+| `projectSlug` | `string` | Yes | — |
+| `branch` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  version?: string | null,
+  branch?: string | null,
+  commitId?: string | null,
+  committed?: string | null,
+  status?: string | null,
+  started?: string | null,
+  finished?: string | null,
+  created?: string | null,
+  updated?: string | null,
+  buildId?: number | null,
+  buildNumber?: number | null,
+  isTag?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Deployments
+
+### cancel
+
+`deployments.cancel`
+
+Cancel an in-progress deployment by its deployment ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appveyor.api.deployments.cancel({ deploymentId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+### get
+
+`deployments.get`
+
+Read one deployment and its project by deployment ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.appveyor.api.deployments.get({ deploymentId: 396 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  project?: {
+    projectId?: number | null,
+    accountId?: number | null,
+    accountName?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    repositoryType?: string | null,
+    repositoryScm?: string | null,
+    repositoryName?: string | null,
+    repositoryBranch?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    isPrivate?: boolean | null,
+    builds?: {
+      version?: string | null,
+      branch?: string | null,
+      commitId?: string | null,
+      committed?: string | null,
+      status?: string | null,
+      started?: string | null,
+      finished?: string | null,
+      created?: string | null,
+      updated?: string | null,
+      buildId?: number | null,
+      buildNumber?: number | null,
+      isTag?: boolean | null
+    }[] | null
+  } | null,
+  deployment?: {
+    status?: string | null,
+    started?: string | null,
+    finished?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    deploymentId?: number | null,
+    build?: {
+      version?: string | null,
+      branch?: string | null,
+      commitId?: string | null,
+      committed?: string | null,
+      status?: string | null,
+      started?: string | null,
+      finished?: string | null,
+      created?: string | null,
+      updated?: string | null,
+      buildId?: number | null,
+      buildNumber?: number | null,
+      isTag?: boolean | null
+    } | null,
+    environment?: {
+      name?: string | null,
+      provider?: string | null,
+      created?: string | null,
+      updated?: string | null,
+      deploymentEnvironmentId?: number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listForEnvironment
+
+`deployments.listForEnvironment`
+
+Read deployments for one environment together with metadata for their projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.appveyor.api.deployments.listForEnvironment({ deploymentEnvironmentId: 27 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentEnvironmentId` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  environment?: {
+    name?: string | null,
+    provider?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    deploymentEnvironmentId?: number | null
+  } | null,
+  deployments?: {
+    project?: {
+      projectId?: number | null,
+      accountId?: number | null,
+      accountName?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      repositoryType?: string | null,
+      repositoryScm?: string | null,
+      repositoryName?: string | null,
+      repositoryBranch?: string | null,
+      created?: string | null,
+      updated?: string | null,
+      isPrivate?: boolean | null,
+      builds?: {
+        version?: string | null,
+        branch?: string | null,
+        commitId?: string | null,
+        committed?: string | null,
+        status?: string | null,
+        started?: string | null,
+        finished?: string | null,
+        created?: string | null,
+        updated?: string | null,
+        buildId?: number | null,
+        buildNumber?: number | null,
+        isTag?: boolean | null
+      }[] | null
+    } | null,
+    deployment?: {
+      status?: string | null,
+      started?: string | null,
+      finished?: string | null,
+      created?: string | null,
+      updated?: string | null,
+      deploymentId?: number | null,
+      build?: {
+        version?: string | null,
+        branch?: string | null,
+        commitId?: string | null,
+        committed?: string | null,
+        status?: string | null,
+        started?: string | null,
+        finished?: string | null,
+        created?: string | null,
+        updated?: string | null,
+        buildId?: number | null,
+        buildNumber?: number | null,
+        isTag?: boolean | null
+      } | null,
+      environment?: {
+        name?: string | null,
+        provider?: string | null,
+        created?: string | null,
+        updated?: string | null,
+        deploymentEnvironmentId?: number | null
+      } | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listForProject
+
+`deployments.listForProject`
+
+List recent deployments for a project. Pass the last deployment ID to read earlier entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.appveyor.api.deployments.listForProject({ accountName: 'appvyr', projectSlug: 'simple-web', recordsNumber: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountName` | `string` | Yes | — |
+| `projectSlug` | `string` | Yes | — |
+| `recordsNumber` | `number` | No | — |
+| `startDeploymentId` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  project?: {
+    projectId?: number | null,
+    accountId?: number | null,
+    accountName?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    repositoryType?: string | null,
+    repositoryScm?: string | null,
+    repositoryName?: string | null,
+    repositoryBranch?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    isPrivate?: boolean | null,
+    builds?: {
+      version?: string | null,
+      branch?: string | null,
+      commitId?: string | null,
+      committed?: string | null,
+      status?: string | null,
+      started?: string | null,
+      finished?: string | null,
+      created?: string | null,
+      updated?: string | null,
+      buildId?: number | null,
+      buildNumber?: number | null,
+      isTag?: boolean | null
+    }[] | null
+  } | null,
+  deployments?: {
+    environment?: {
+      name?: string | null,
+      provider?: string | null,
+      created?: string | null,
+      updated?: string | null,
+      deploymentEnvironmentId?: number | null
+    } | null,
+    deployment?: {
+      status?: string | null,
+      started?: string | null,
+      finished?: string | null,
+      created?: string | null,
+      updated?: string | null,
+      deploymentId?: number | null,
+      build?: {
+        version?: string | null,
+        branch?: string | null,
+        commitId?: string | null,
+        committed?: string | null,
+        status?: string | null,
+        started?: string | null,
+        finished?: string | null,
+        created?: string | null,
+        updated?: string | null,
+        buildId?: number | null,
+        buildNumber?: number | null,
+        isTag?: boolean | null
+      } | null,
+      environment?: {
+        name?: string | null,
+        provider?: string | null,
+        created?: string | null,
+        updated?: string | null,
+        deploymentEnvironmentId?: number | null
+      } | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Environments
+
+### list
+
+`environments.list`
+
+List deployment environments with their names, providers and timestamps.
+
+**Risk:** `read`
+
+```ts
+await corsair.appveyor.api.environments.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  name?: string | null,
+  provider?: string | null,
+  created?: string | null,
+  updated?: string | null,
+  deploymentEnvironmentId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Projects
+
+### clearBuildCache
+
+`projects.clearBuildCache`
+
+Delete cached build dependencies for one project. Future jobs must fetch or rebuild them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appveyor.api.projects.clearBuildCache({ accountName: 'appvyr', projectSlug: 'simple-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountName` | `string` | Yes | — |
+| `projectSlug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+### get
+
+`projects.get`
+
+Read one CI project and its most recent build.
+
+**Risk:** `read`
+
+```ts
+await corsair.appveyor.api.projects.get({ accountName: 'appvyr', projectSlug: 'simple-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountName` | `string` | Yes | — |
+| `projectSlug` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  project?: {
+    projectId?: number | null,
+    accountId?: number | null,
+    accountName?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    repositoryType?: string | null,
+    repositoryScm?: string | null,
+    repositoryName?: string | null,
+    repositoryBranch?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    isPrivate?: boolean | null,
+    builds?: {
+      version?: string | null,
+      branch?: string | null,
+      commitId?: string | null,
+      committed?: string | null,
+      status?: string | null,
+      started?: string | null,
+      finished?: string | null,
+      created?: string | null,
+      updated?: string | null,
+      buildId?: number | null,
+      buildNumber?: number | null,
+      isTag?: boolean | null
+    }[] | null
+  } | null,
+  build?: {
+    version?: string | null,
+    branch?: string | null,
+    commitId?: string | null,
+    committed?: string | null,
+    status?: string | null,
+    started?: string | null,
+    finished?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    buildId?: number | null,
+    buildNumber?: number | null,
+    isTag?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`projects.list`
+
+List CI projects in the account with their repository and build metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.appveyor.api.projects.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  projectId?: number | null,
+  accountId?: number | null,
+  accountName?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  repositoryType?: string | null,
+  repositoryScm?: string | null,
+  repositoryName?: string | null,
+  repositoryBranch?: string | null,
+  created?: string | null,
+  updated?: string | null,
+  isPrivate?: boolean | null,
+  builds?: {
+    version?: string | null,
+    branch?: string | null,
+    commitId?: string | null,
+    committed?: string | null,
+    status?: string | null,
+    started?: string | null,
+    finished?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    buildId?: number | null,
+    buildNumber?: number | null,
+    isTag?: boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### setNextBuildNumber
+
+`projects.setNextBuildNumber`
+
+Set the number AppVeyor will assign to the next build of an existing project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appveyor.api.projects.setNextBuildNumber({ accountName: 'appvyr', projectSlug: 'simple-web', nextBuildNumber: 35 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountName` | `string` | Yes | — |
+| `projectSlug` | `string` | Yes | — |
+| `nextBuildNumber` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+## Roles
+
+### list
+
+`roles.list`
+
+Read account role names and their system-role flags.
+
+**Risk:** `read`
+
+```ts
+await corsair.appveyor.api.roles.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  name?: string | null,
+  created?: string | null,
+  roleId?: number | null,
+  isSystem?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

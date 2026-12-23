@@ -1,0 +1,1188 @@
+---
+title: "Fuse AI API: Companies"
+sidebarTitle: "Companies"
+description: "Fuse AI API reference for Companies: 8 `fuseai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fuse AI API reference](/plugins/fuseai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## autocompleteCompanySearchField
+
+`companies.autocompleteCompanySearchField`
+
+Suggest values for company, location and state filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.companies.autocompleteCompanySearchField({
+	field: 'company',
+	q: 'example',
+	orgType: 'investor',
+	countries: 'example',
+	excludedCountries: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `company \| location \| state` | Yes | — |
+| `q` | `string` | Yes | — |
+| `orgType` | `investor` | No | — |
+| `countries` | `string` | No | — |
+| `excludedCountries` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string \| null` | No | — |
+| `suggestions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="suggestions full type">
+
+```text
+{
+  name?: string | null,
+  domain?: string | null,
+  country?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## countCompanies
+
+`companies.countCompanies`
+
+Count companies matching a search (free). Count how many companies match a plain-English sentence, a saved search or company-search filters (industry, headquarters location, headcount, revenue, funding stage, technologies, keywords). Free: no credits are charged, and no companies are listed.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.companies.countCompanies({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filters?: {
+    nameLike?: string[],
+    domains?: string[],
+    keywords?: string[],
+    status?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    tags?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    industriesV2?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    linkedinIndustries?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    crunchbaseCategories?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    crunchbaseCategoryGroups?: string[],
+    naicsCodes?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    headquartersCountryCode?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    headquartersStateName?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    headquartersCity?: string[],
+    employeeCountV2?: {
+      min?: number,
+      max?: number
+    },
+    revenueUSD?: {
+      min?: number,
+      max?: number
+    },
+    totalFundingUSD?: {
+      min?: number,
+      max?: number
+    },
+    lastFundingUSD?: {
+      min?: number,
+      max?: number
+    },
+    stage?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    technologies?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    investors?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    foundedOn?: {
+      start?: string,
+      end?: string
+    },
+    lastFundedOn?: {
+      start?: string,
+      end?: string
+    },
+    acceleratorsV2?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    fortuneRankings?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    officeLocationsV2?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    linkedinSlugs?: string[]
+  },
+  savedSearchId?: string,
+  savedSearchName?: string,
+  query?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `total` | `number \| null \| null` | No | — |
+| `filters` | `Record<string, JsonValue> \| null` | No | — |
+| `unresolvedCriteria` | `string[] \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
+
+
+
+---
+
+## getCompanyFilterOptions
+
+`companies.getCompanyFilterOptions`
+
+Get the accepted company-search filter values.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.companies.getCompanyFilterOptions({ field: 'nameLike' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `nameLike \| domains \| keywords \| status \| tags \| industriesV2 \| linkedinIndustries \| crunchbaseCategories \| crunchbaseCategoryGroups \| naicsCodes \| headquartersCountryCode \| headquartersStateName \| headquartersCity \| employeeCountV2 \| revenueUSD \| totalFundingUSD \| lastFundingUSD \| stage \| technologies \| investors \| foundedOn \| lastFundedOn \| acceleratorsV2 \| fortuneRankings \| officeLocationsV2 \| linkedinSlugs` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterOptions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filterOptions full type">
+
+```text
+{
+  fields?: Record<string, {
+    valueShape?: string | null,
+    values?: any[] | null,
+    autocomplete?: string | null
+  }> | null,
+  fiberIndustries?: string[] | null,
+  fundingStages?: string[] | null,
+  statuses?: string[] | null,
+  fortuneRankings?: string[] | null,
+  technologies?: string[] | null,
+  crunchbaseIndustries?: string[] | null,
+  crunchbaseCategoryGroups?: string[] | null,
+  linkedinIndustries?: string[] | null,
+  companyTags?: string[] | null,
+  naicsCodes?: {
+    code?: string | null,
+    title?: string | null
+  }[] | null,
+  countries?: {
+    name?: string | null,
+    apiCode?: string | null,
+    isoCodeAlpha2?: string | null,
+    flag?: string | null
+  }[] | null,
+  accelerators?: {
+    acceleratorSlug?: string | null,
+    acceleratorName?: string | null,
+    numCompanies?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompanyPeople
+
+`companies.listCompanyPeople`
+
+List the people at a company. List the people who work at one company, narrowed by people search filters such as seniority (`job_title_levels`) or department (`job_title_role`): an account's decision makers in one call. Charged per person returned, at the key's usage plan price; nothing is saved to your Fuse workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.companies.listCompanyPeople({
+	body: {
+		company: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company: {
+    name?: string,
+    domain?: string,
+    linkedinUrl?: string
+  },
+  filters?: {
+    industry?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_title_levels?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_title_role?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_company_size?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_company_inferred_revenue?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_company_industry?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_company_location_country?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_company_location_region?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    experience.title.levels?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    experience.title.role?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    languages.name?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    location_country?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    location_region?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    education.degrees?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    linkedin_url?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    full_name?: string | number | boolean | string[],
+    first_name?: string | number | boolean | string[],
+    last_name?: string | number | boolean | string[],
+    work_email?: string | string[],
+    personal_emails?: string | string[],
+    mobile_phone?: string | string[],
+    job_title?: string | number | boolean | string[],
+    job_company_location_name?: string | number | boolean | string[],
+    location_name?: string | number | boolean | string[],
+    education.school.name?: string | number | boolean | string[],
+    experience.title.name?: string | number | boolean | string[],
+    job_start_date?: string | number | boolean | string[],
+    skills?: string | number | boolean | string[],
+    certifications.name?: string | number | boolean | string[],
+    keywords?: string[],
+    excludedKeywords?: string[],
+    is_open_to_work?: true,
+    is_unemployed?: true,
+    rangeInputs?: {
+      job_company_employee_count?: {
+        min?: number,
+        max?: number
+      },
+      inferred_years_experience?: {
+        min?: number,
+        max?: number
+      },
+      job_company_total_funding_raised?: {
+        min?: number,
+        max?: number
+      }
+    },
+    company_filters?: {
+      status?: {
+        label: string,
+        status: include | exclude,
+        value: active | acquired | closed
+      }[],
+      tags?: {
+        label: string,
+        status: include | exclude,
+        value: venture-backed-startup | is-school | is-government | raised-from-top-vc
+      }[],
+      acceleratorsV2?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      stage?: {
+        label: string,
+        status: include | exclude,
+        value: no_funding_yet | pre_seed | seed | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | series_i | series_j | private_equity | venture_other | public | acquired | closed | unknown
+      }[],
+      investors?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      technologies?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      industriesV2?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      linkedinIndustries?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      crunchbaseCategories?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      naicsCodes?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      officeLocationsV2?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      fortuneRankings?: {
+        label: string,
+        value: fortune-500 | forbes-global-2000,
+        status: include
+      }[],
+      keywords?: string[],
+      crunchbaseCategoryGroups?: string[],
+      linkedinSlugs?: string[],
+      lastFundingUSD?: {
+        min?: number,
+        max?: number
+      },
+      foundedOn?: {
+        start?: string,
+        end?: string
+      },
+      lastFundedOn?: {
+        start?: string,
+        end?: string
+      }
+    }
+  },
+  size?: number,
+  scrollToken?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  company?: {
+    name?: string | null,
+    domain?: any | null,
+    linkedinUrl?: any | null,
+    logoUrl?: any | null
+  } | null | null,
+  people?: {
+    linkedinMemberId?: string | null,
+    linkedin_url?: string | null,
+    full_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_picture_url?: string | null,
+    job_title?: string | null,
+    job_title_levels?: string[] | null,
+    job_title_role?: string | null,
+    job_title_sub_role?: string | null,
+    job_company_name?: string | null,
+    job_company_website?: string | null,
+    job_company_linkedin_url?: string | null,
+    job_company_industry?: string | null,
+    job_company_employee_count?: number | null,
+    job_end_date?: string | null,
+    industry?: string | null,
+    location_name?: string | null,
+    summary?: string | null,
+    experience?: {
+      company?: any | null,
+      title?: any | null,
+      start_date?: any | null,
+      end_date?: any | null,
+      summary?: any | null
+    }[] | null
+  }[] | null,
+  scrollToken?: string | null | null,
+  total?: number | null | null,
+  creditsCharged?: number | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resolveCompany
+
+`companies.resolveCompany`
+
+Find a company's domain, LinkedIn page and logo (free). Find a company's website domain, LinkedIn company page and logo from its name, website domain or LinkedIn URL. Free: no credits are charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.companies.resolveCompany({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  domain?: string,
+  linkedinUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  name?: string | null,
+  domain?: any | null,
+  linkedinUrl?: any | null,
+  logoUrl?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveCompanySearchToList
+
+`companies.saveCompanySearchToList`
+
+Save company-search results into a list. Run the search server-side and save up to `limit` matches into a company list. Same filter-source contract as POST /companies/search — exactly one of `filters`, `savedSearchId`, `savedSearchName` or `query`. The destination is exactly one of `listId` or `listName`; `listName` is create-or-reuse by exact name (case-insensitive), a name shared by two lists is a 409, and system list names are refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.companies.saveCompanySearchToList({
+	body: { limit: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filters?: {
+    nameLike?: string[],
+    domains?: string[],
+    keywords?: string[],
+    status?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    tags?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    industriesV2?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    linkedinIndustries?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    crunchbaseCategories?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    crunchbaseCategoryGroups?: string[],
+    naicsCodes?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    headquartersCountryCode?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    headquartersStateName?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    headquartersCity?: string[],
+    employeeCountV2?: {
+      min?: number,
+      max?: number
+    },
+    revenueUSD?: {
+      min?: number,
+      max?: number
+    },
+    totalFundingUSD?: {
+      min?: number,
+      max?: number
+    },
+    lastFundingUSD?: {
+      min?: number,
+      max?: number
+    },
+    stage?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    technologies?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    investors?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    foundedOn?: {
+      start?: string,
+      end?: string
+    },
+    lastFundedOn?: {
+      start?: string,
+      end?: string
+    },
+    acceleratorsV2?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    fortuneRankings?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    officeLocationsV2?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    linkedinSlugs?: string[]
+  },
+  savedSearchId?: string,
+  savedSearchName?: string,
+  query?: string,
+  limit: number,
+  listId?: string,
+  listName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  listIds?: string[] | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## saveSelectedCompaniesToList
+
+`companies.saveSelectedCompaniesToList`
+
+Save hand-picked companies to a company list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.companies.saveSelectedCompaniesToList({
+	body: {
+		companies: [{
+			preferred_name: 'Example',
+			domains: ['example.test'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  companies: {
+    preferred_name?: string | null,
+    names?: string[] | null,
+    domains?: string[] | null,
+    websites?: string[] | null,
+    short_description?: string | null,
+    long_description?: string | null,
+    standard_industries?: string[] | null,
+    employee_count_consensus?: number | {
+      gte?: number | null,
+      lte?: number | null
+    } | null,
+    revenue_estimate?: {
+      sources?: string[],
+      fiscal_year?: number,
+      value_usd?: {
+        gte?: number | null,
+        lte?: number | null
+      }
+    } | null,
+    total_funding_consensus?: number | null,
+    latest_funding_consensus?: number | null,
+    funding_stage?: string | null,
+    founded_on_consensus?: string | null,
+    location_consensus?: Record<string, JsonValue> | null,
+    linkedin_primary_slug?: string | null,
+    logo_url?: string | null,
+    tags?: string[] | null,
+    naics_codes?: string[] | null,
+    status_consensus?: string | null,
+    twitter_handles?: string[] | null,
+    facebook_urls?: string[] | null,
+    instagram_handles?: string[] | null,
+    youtube_urls?: string[] | null,
+    github_usernames?: string[] | null,
+    linkedin_id?: string | number,
+    linkedin_slugs?: string[] | null
+  }[],
+  listId?: string,
+  listName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  listId?: string | null,
+  companyIds?: string[] | null,
+  notFound?: {
+    index?: number | null,
+    reason?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchCompanies
+
+`companies.searchCompanies`
+
+Run a company search. Find companies by a plain-English sentence or by filters (industry, headquarters location, headcount, revenue, funding stage, technologies): name, domains, LinkedIn page, firmographics and logo for each match, 1 credit per company returned. The company twin of the people search. The filter source is exactly one of: literal `filters`, a stored COMPANY saved search (`savedSearchId` / `savedSearchName`), or a natural-language `query` (converted into filters server-side; criteria it could not map come back as `unresolvedCriteria`). A people saved search answers 422 SAVED_SEARCH_TYPE_MISMATCH.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.companies.searchCompanies({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filters?: {
+    nameLike?: string[],
+    domains?: string[],
+    keywords?: string[],
+    status?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    tags?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    industriesV2?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    linkedinIndustries?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    crunchbaseCategories?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    crunchbaseCategoryGroups?: string[],
+    naicsCodes?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    headquartersCountryCode?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    headquartersStateName?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    headquartersCity?: string[],
+    employeeCountV2?: {
+      min?: number,
+      max?: number
+    },
+    revenueUSD?: {
+      min?: number,
+      max?: number
+    },
+    totalFundingUSD?: {
+      min?: number,
+      max?: number
+    },
+    lastFundingUSD?: {
+      min?: number,
+      max?: number
+    },
+    stage?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    technologies?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    investors?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    foundedOn?: {
+      start?: string,
+      end?: string
+    },
+    lastFundedOn?: {
+      start?: string,
+      end?: string
+    },
+    acceleratorsV2?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    fortuneRankings?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    officeLocationsV2?: (
+      {
+        value: string,
+        label: string,
+        status: include | exclude
+      } | string
+    )[],
+    linkedinSlugs?: string[]
+  },
+  savedSearchId?: string,
+  savedSearchName?: string,
+  query?: string,
+  size?: number,
+  cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  companies?: {
+    isSaved?: boolean | null,
+    preferred_name?: string | null,
+    names?: string[] | null,
+    domains?: string[] | null,
+    linkedin_primary_slug?: string | null,
+    standard_industries?: string[] | null,
+    naics_codes?: string[] | null,
+    tags?: string[] | null,
+    status_consensus?: string | null,
+    funding_stage?: string | null,
+    employee_count_consensus?: {
+      gte?: number,
+      lte?: number
+    } | null,
+    location_consensus?: Record<string, JsonValue> | null
+  }[] | null,
+  total?: number | null | null,
+  nextCursor?: string | null | null,
+  filters?: Record<string, JsonValue> | null,
+  unresolvedCriteria?: string[] | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

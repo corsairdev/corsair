@@ -1,0 +1,211 @@
+---
+title: "Drata API: Risk Documents"
+sidebarTitle: "Risk Documents"
+description: "Drata API reference for Risk Documents: 4 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`riskDocuments.delete`
+
+Delete a specific Risk Document using the provided Document ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.riskDocuments.delete({ riskRegisterId: 1, riskId: 1, documentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `riskRegisterId` | `number \| string` | Yes | — |
+| `riskId` | `number \| string` | Yes | — |
+| `documentId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`riskDocuments.get`
+
+Retrieve a specific Risk Document by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.riskDocuments.get({ riskRegisterId: 1, riskId: 1, documentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `riskRegisterId` | `number \| string` | Yes | — |
+| `riskId` | `number \| string` | Yes | — |
+| `documentId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `downloadUrl` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`riskDocuments.list`
+
+Retrieve all Documents associated with a specific Risk.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.riskDocuments.list({ riskRegisterId: 1, riskId: 1, size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `riskRegisterId` | `number \| string` | Yes | — |
+| `riskId` | `number \| string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  downloadUrl: string | null,
+  createdAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`riskDocuments.upload`
+
+Upload one or more Documents for a given Risk.
+
+**Risk:** `write`
+
+```ts
+await corsair.drata.api.riskDocuments.upload({
+	riskRegisterId: 1,
+	riskId: 1,
+	body: {
+		files: [{ fileName: 'report.txt', contentBase64: 'dGVzdA==', contentType: 'text/plain' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `riskRegisterId` | `number \| string` | Yes | — |
+| `riskId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  files: (
+    {
+      fileName: string,
+      contentType: string,
+      contentBase64: string
+    } | string | {
+      url: string,
+      filename?: string,
+      contentType?: string
+    } | {
+      base64: string,
+      filename?: string,
+      contentType?: string
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  downloadUrl: string | null,
+  createdAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

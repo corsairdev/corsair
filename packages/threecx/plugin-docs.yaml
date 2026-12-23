@@ -1,0 +1,106 @@
+displayName: "3CX"
+description: "Manage 3CX extensions, departments, and PBX calls."
+category: chat
+docsUrl: https://www.3cx.com/docs/configuration-rest-api/
+recommendedAuth: api_key
+domain: 3cx.com
+connect:
+  fields:
+    client_id: { required: true }
+    base_url: { required: true }
+  check:
+    op: users.list
+overviewNote: |
+  Create a service principal in Admin > Integrations > API and give it the Configuration or Call Control scope that it needs. Set the PBX HTTPS origin as `baseUrl`, the service principal ID as `clientId`, and its API key as `key`.
+
+  For named tenants, store the three values as `base_url`, `client_id`, and `api_key`. The PBX must be reachable from the Corsair process. 3CX requires AI Edition with at least eight simultaneous calls for these APIs.
+
+  The plugin uses REST calls. 3CX call events and audio streaming use a separate WebSocket or media connection.
+examples:
+  read:
+    path: users.list
+    title: List PBX users
+    args: {"top": 20, "EmailAddress": "user@example.com"}
+  write:
+    path: calls.create
+    title: Start a call from a device
+    args: {"dnnumber": "211", "deviceid": "sip:211@pbx.example.com", "body": {"destination": "211", "timeout": 30}}
+apiExamples:
+  system.getVersion:
+    args: {}
+  groups.list:
+    args: {"top": 20, "Name": "3CX Test"}
+  groups.create:
+    args: {"body": {"Name": "3CX Test", "Language": "EN", "AllowCallService": true}}
+  groups.get:
+    args: {"Id": 123}
+  groups.update:
+    args: {"Id": 123, "body": {"Name": "3CX Test"}}
+  groups.delete:
+    args: {"Id": 123}
+  groups.listMembers:
+    args: {"Id": 123, "top": 20}
+  groups.deleteCompany:
+    args: {"body": {"id": 123}}
+  users.list:
+    args: {"top": 20, "EmailAddress": "user@example.com"}
+  users.create:
+    args: {"body": {"FirstName": "TestFirstName", "LastName": "TestLastName", "Number": "211", "Require2FA": true}}
+  users.get:
+    args: {"Id": 38}
+  users.update:
+    args: {"Id": 38, "body": {"FirstName": "TestFirstName", "LastName": "TestLastName"}}
+  users.delete:
+    args: {"Id": 38}
+  users.deleteMany:
+    args: {"body": {"Ids": [37, 38]}}
+  websiteLinks.list:
+    args: {"top": 20, "Link": "LiveChat123456"}
+  websiteLinks.create:
+    args: {"body": {"Link": "3cxtest", "Group": "GRP0000", "ChatEnabled": true, "CallsEnabled": true}}
+  websiteLinks.validate:
+    args: {"body": {"model": {"FriendlyName": "test", "Pair": "100"}}}
+  parkings.list:
+    args: {"top": 20}
+  parkings.create:
+    args: {"body": {"Id": 0, "Groups": [{"GroupId": 122}, {"GroupId": 95}]}}
+  parkings.get:
+    args: {"Id": 123}
+  parkings.delete:
+    args: {"Id": 123}
+  hotelRooms.assign:
+    args: {"Id": 123, "body": {"guest": {"FirstName": "TestFirstName", "LastName": "TestLastName", "Mobile": "306900000001"}}}
+  hotelRooms.clear:
+    args: {"Id": 123, "body": {}}
+  queues.list:
+    args: {"top": 20}
+  ringGroups.list:
+    args: {"top": 20}
+  extensions.list:
+    args: {}
+  extensions.get:
+    args: {"dnnumber": "211"}
+  devices.list:
+    args: {"dnnumber": "211"}
+  devices.get:
+    args: {"dnnumber": "211", "deviceid": "sip:211@pbx.example.com"}
+  participants.list:
+    args: {"dnnumber": "211"}
+  participants.get:
+    args: {"dnnumber": "211", "id": 42}
+  calls.create:
+    args: {"dnnumber": "211", "deviceid": "sip:211@pbx.example.com", "body": {"destination": "211", "timeout": 30}}
+  participants.answer:
+    args: {"dnnumber": "211", "id": 42}
+  participants.drop:
+    args: {"dnnumber": "211", "id": 42}
+  participants.divert:
+    args: {"dnnumber": "211", "id": 42, "body": {"destination": "211", "timeout": 30, "reason": "NoAnswer"}}
+  participants.route:
+    args: {"dnnumber": "211", "id": 42, "body": {"destination": "211", "timeout": 30, "reason": "NoAnswer"}}
+  participants.transfer:
+    args: {"dnnumber": "211", "id": 42, "body": {"destination": "211", "timeout": 30, "reason": "NoAnswer"}}
+  participants.attachData:
+    args: {"dnnumber": "211", "id": 42, "body": {"attacheddata": {"public_call_source": "Help desk"}}}
+  participants.attachPartyData:
+    args: {"dnnumber": "211", "id": 42, "body": {"attacheddata": {"public_call_source": "Help desk"}}}

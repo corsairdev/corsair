@@ -1,0 +1,84 @@
+displayName: Printify
+description: "Browse Printify blueprints, prepare products, quote shipping and manage production orders."
+category: commerce
+domain: printify.com
+recommendedAuth: api_key
+connect:
+  check:
+    op: shops.list
+overviewNote: |
+  Use a personal access token from My Profile → Connections for one merchant. Grant shops read access for the smoke test and only the resource scopes needed. Order submission and production can charge the merchant. Factory credentials apply only to the default tenant when the SDK confirms no account was selected. Store credentials on each selected account.
+
+  Create a Printify account and register a webhook for each shop with a unique secret. Store the numeric shop ID using `set_webhook_shop_id` even for Hub deliveries. Direct callbacks require `set_webhook_signing_secret` and the original body for `X-Pfy-Signature` verification. Deduplicate by `id`.
+
+  `events.receive` accepts `product:created`, `product:updated`, `product:deleted`, `product:publish:started`, `order:created`, `order:updated`, `order:line-item:canceled`, `order:sent-to-production`, `order:shipment:created` and `order:shipment:delivered` with a matching shop ID.
+
+  Reject duplicate signature headers before SDK normalization. Only the verified Hub adapter may set `hubVerified` with a trusted plugin ID, tenant and selected account. It skips local HMAC verification. Use `webhookHooks.events.receive.after` for the validated event.
+examples:
+  read:
+    path: shops.list
+    title: "List shops and their sales channels"
+    args: {}
+  write:
+    path: products.update
+    title: "Change the product title and optionally replace its description and tags"
+    args: {"shopId": 5432, "id": "5d39b159e7c48c000728c89f", "body": {"title": "Mug 11oz"}}
+apiExamples:
+  shops.list:
+    args: {}
+  catalog.blueprints:
+    args: {}
+  catalog.blueprint:
+    args: {"blueprintId": 3}
+  catalog.sizeGuide:
+    args: {"blueprintId": 3}
+  catalog.providers:
+    args: {}
+  catalog.provider:
+    args: {"providerId": 410}
+  catalog.providersForBlueprint:
+    args: {"blueprintId": 3}
+  catalog.productionTime:
+    args: {"blueprintId": 3, "providerId": 410}
+  catalog.variants:
+    args: {"blueprintId": 3, "providerId": 410, "show-out-of-stock": 1}
+  catalog.shipping:
+    args: {"blueprintId": 3, "providerId": 410}
+  products.list:
+    args: {"shopId": 5432, "page": 1, "limit": 10}
+  products.get:
+    args: {"shopId": 5432, "id": "5d39b159e7c48c000728c89f"}
+  products.mockups:
+    args: {"shopId": 5432, "id": "5d39b159e7c48c000728c89f"}
+  products.update:
+    args: {"shopId": 5432, "id": "5d39b159e7c48c000728c89f", "body": {"title": "Mug 11oz"}}
+  products.delete:
+    args: {"shopId": 5432, "id": "5d39b159e7c48c000728c89f"}
+  products.publish:
+    args: {"shopId": 5432, "id": "5d39b159e7c48c000728c89f", "body": {"title": true, "description": true, "images": true, "variants": true, "tags": true, "keyFeatures": true, "shipping_template": true}}
+  products.unpublish:
+    args: {"shopId": 5432, "id": "5d39b159e7c48c000728c89f"}
+  products.published:
+    args: {"shopId": 5432, "id": "5d39b159e7c48c000728c89f", "body": {"external": {"id": "5941187eb8e7e37b3f0e62e5", "handle": "https://example.com/mug"}}}
+  products.publishFailed:
+    args: {"shopId": 5432, "id": "5d39b159e7c48c000728c89f", "body": {"reason": "Request timed out"}}
+  orders.list:
+    args: {"shopId": 5432, "page": 1, "limit": 10}
+  orders.get:
+    args: {"shopId": 5432, "id": "5a96f649b2439217d070f507"}
+  orders.quote:
+    args: {"shopId": 5432, "body": {"line_items": [{"product_id": "5d39b159e7c48c000728c89f", "variant_id": 17887, "quantity": 1}], "address_to": {"first_name": "Alex", "last_name": "Example", "email": "buyer@example.com", "phone": "+12025550123", "country": "US", "region": "NY", "address1": "101 Example St", "city": "New York", "zip": "10001"}}}
+  orders.create:
+    args: {"shopId": 5432, "body": {"line_items": [{"product_id": "5d39b159e7c48c000728c89f", "variant_id": 17887, "quantity": 1}], "address_to": {"first_name": "Alex", "last_name": "Example", "email": "buyer@example.com", "phone": "+12025550123", "country": "US", "region": "NY", "address1": "101 Example St", "city": "New York", "zip": "10001"}, "external_id": "2750e210-39bb-11e9-a503-452618153e4a", "shipping_method": 1, "send_shipping_notification": false}}
+  orders.produce:
+    args: {"shopId": 5432, "id": "5a96f649b2439217d070f507"}
+  orders.cancel:
+    args: {"shopId": 5432, "id": "5a96f649b2439217d070f507"}
+  uploads.list:
+    args: {"page": 1, "limit": 10}
+  uploads.get:
+    args: {"id": "5e16d66791287a0006e522b2"}
+  uploads.archive:
+    args: {"id": "5e16d66791287a0006e522b2"}
+  uploads.create:
+    args: {"body": {"file_name": "image.png", "contents": "aW1hZ2U="}}

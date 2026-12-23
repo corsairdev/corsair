@@ -1,0 +1,171 @@
+---
+title: "Drata API: Users Policies"
+sidebarTitle: "Users Policies"
+description: "Drata API reference for Users Policies: 2 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acceptUserPolicyVersion
+
+`usersPolicies.acceptUserPolicyVersion`
+
+Acknowledge User's Assigned Policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.usersPolicies.acceptUserPolicyVersion({
+	policyId: 1,
+	userId: 1,
+	body: { acceptedAt: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `number \| string` | Yes | — |
+| `userId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  acceptedAt: string,
+  details?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `acceptedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string \| null` | Yes | — |
+| `updatedAt` | `string \| null` | Yes | — |
+| `sourceType` | `string` | Yes | — |
+| `details` | `string \| null` | Yes | — |
+| `policyId` | `number \| string` | Yes | — |
+| `policyVersionId` | `number \| string` | Yes | — |
+| `policy` | `object \| null` | No | — |
+| `policyVersion` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  description: string,
+  createdAt: string,
+  updatedAt: string,
+  policyStatus: string,
+  renewalDate: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="policyVersion full type">
+
+```text
+{
+  id: number | string,
+  version: number | string,
+  current: boolean,
+  type: string,
+  createdAt: string,
+  updatedAt: string,
+  renewalDate: string,
+  subVersion: number | string,
+  description: string | null,
+  approvedAt: string | null,
+  changesExplanation: string | null,
+  publishedAt: string | null,
+  requiresAcknowledgment: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPolicyVersionsForUser
+
+`usersPolicies.getPolicyVersionsForUser`
+
+Get User's Assigned Policy details.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.usersPolicies.getPolicyVersionsForUser({ size: 1, userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `expand[]` | `(policy \| policyVersion)[]` | No | — |
+| `userId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  acceptedAt: string | null,
+  createdAt: string | null,
+  updatedAt: string | null,
+  sourceType: string,
+  details: string | null,
+  policyId: number | string,
+  policyVersionId: number | string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

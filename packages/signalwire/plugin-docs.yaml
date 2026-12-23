@@ -1,0 +1,430 @@
+displayName: SignalWire
+domain: signalwire.com
+category: chat
+description: "Send SignalWire messages, manage phone numbers, Fabric resources, queues and video rooms, and inspect project logs."
+recommendedAuth: api_key
+readmeAuthLine: "Open API Credentials for the intended project."
+connect:
+  fields:
+    api_key: {"required": true, "label": "API token from your Space, API Credentials"}
+    project_id: {"required": true, "label": "Project ID from API Credentials", "example": "12345678-abcd-4321-8abc-123456789abc"}
+    space: {"required": true, "label": "SignalWire Space URL from the dashboard", "example": "https://demo.signalwire.com/dashboard"}
+  check:
+    op: phoneNumbers.list
+    args: {"page_size": 1}
+overviewNote: |
+  Open API Credentials for the intended project. Supply the projectId and token as key. For space, paste the Space dashboard URL or the subdomain. Grant Numbers read access for the connection check. Set page_size and page_number on paginated resources when available. Number purchases, releases and routing changes require approval. For paginated lists, use the page_number and page_token from links.next. Never forward the API token to a returned link. File downloads return a Corsair file object. The read limit is 128 MiB. Larger recordings must be retrieved from the provider. A download never starts a recording. Use the public Hub URL for status_url and status_callback only. Inbound phone number URLs must respond with SWML. Save the project signing key as webhook_signature. Verification uses the exact URL and raw body with SHA-256 or the legacy SHA-1 signature. Deduplicate status updates by resource ID plus status or state. A message can move from queued to sent to delivered using the same ID. See the [API reference](https://signalwire.com/docs/apis/rest/phone-numbers/list-phone-numbers).
+examples:
+  read:
+    path: phoneNumbers.list
+    title: "List phone numbers."
+    args: {"page_size": 1}
+apiExamples:
+  phoneNumbers.list:
+    args: {"page_size": 1}
+  phoneNumbers.purchase:
+    args: {"body": {"number": "sample"}}
+  calling.executeCommand:
+    args: {"body": {"command": "dial", "params": {"from": "+12025550101", "to": "+12025550102", "url": "https://example.org/swml"}}}
+  datasphere.listDocuments:
+    args: {"page_size": 1}
+  datasphere.createDocument:
+    args: {"body": {"url": "https://example.org/events"}}
+  datasphere.searchDocuments:
+    args: {"body": {"query_string": "sample"}}
+  datasphere.listDocumentChunks:
+    args: {"documentId": "123456789", "page_size": 1}
+  datasphere.getDocumentChunk:
+    args: {"documentId": "123456789", "chunkId": "123456789"}
+  datasphere.deleteDocumentChunk:
+    args: {"documentId": "123456789", "chunkId": "123456789"}
+  datasphere.getDocument:
+    args: {"id": "123456789"}
+  datasphere.updateDocument:
+    args: {"id": "123456789", "body": {"tags": ["sample"]}}
+  datasphere.deleteDocument:
+    args: {"id": "123456789"}
+  fabric.listAliasAddresses:
+    args: {"page_size": 1}
+  fabric.createAliasAddress:
+    args: {"body": {"name": "sample", "resource_id": "123456789"}}
+  fabric.getAliasAddress:
+    args: {"id": "123456789"}
+  fabric.updateAliasAddress:
+    args: {"id": "123456789", "body": {}}
+  fabric.deleteAliasAddress:
+    args: {"id": "123456789"}
+  fabric.listPhoneNumberAddresses:
+    args: {"page_size": 1}
+  fabric.createPhoneNumberAddress:
+    args: {"body": {"resource_id": "123456789", "handler_type": "calling", "number": "+12025550101"}}
+  fabric.getPhoneNumberAddress:
+    args: {"id": "123456789"}
+  fabric.updatePhoneNumberAddress:
+    args: {"id": "123456789", "body": {}}
+  fabric.deletePhoneNumberAddress:
+    args: {"id": "123456789"}
+  fabric.listResources:
+    args: {}
+  fabric.listAiAgents:
+    args: {}
+  fabric.createAiAgent:
+    args: {"body": {"prompt": {}, "name": "sample"}}
+  fabric.listAiAgentAddresses:
+    args: {"ai_agent_id": "123456789"}
+  fabric.getAiAgent:
+    args: {"id": "123456789"}
+  fabric.updateAiAgent:
+    args: {"id": "123456789", "body": {}}
+  fabric.deleteAiAgent:
+    args: {"id": "123456789"}
+  fabric.listCallFlows:
+    args: {}
+  fabric.createCallFlow:
+    args: {"body": {"title": "sample"}}
+  fabric.getCallFlow:
+    args: {"id": "123456789"}
+  fabric.updateCallFlow:
+    args: {"id": "123456789", "body": {"title": "sample", "document_version": 1}}
+  fabric.deleteCallFlow:
+    args: {"id": "123456789"}
+  fabric.listCallFlowAddresses:
+    args: {"id": "123456789"}
+  fabric.listCallFlowVersions:
+    args: {"id": "123456789"}
+  fabric.deployCallFlowVersion:
+    args: {"id": "123456789", "body": {"document_version": 1}}
+  fabric.listConferenceRooms:
+    args: {}
+  fabric.createConferenceRoom:
+    args: {"body": {}}
+  fabric.getConferenceRoom:
+    args: {"id": "123456789"}
+  fabric.updateConferenceRoom:
+    args: {"id": "123456789", "body": {"sync_audio_video": true}}
+  fabric.deleteConferenceRoom:
+    args: {"id": "123456789"}
+  fabric.listConferenceRoomAddresses:
+    args: {"id": "123456789"}
+  fabric.listCxmlApplications:
+    args: {}
+  fabric.getCxmlApplication:
+    args: {"id": "123456789"}
+  fabric.updateCxmlApplication:
+    args: {"id": "123456789", "body": {}}
+  fabric.deleteCxmlApplication:
+    args: {"id": "123456789"}
+  fabric.listCxmlApplicationAddresses:
+    args: {"id": "123456789"}
+  fabric.listCxmlWebhooks:
+    args: {}
+  fabric.createCxmlWebhook:
+    args: {"body": {"primary_request_url": "https://example.org/events"}}
+  fabric.listCxmlWebhookAddresses:
+    args: {"cxml_webhook_id": "123456789"}
+  fabric.getCxmlWebhook:
+    args: {"id": "123456789"}
+  fabric.updateCxmlWebhook:
+    args: {"id": "123456789", "body": {}}
+  fabric.deleteCxmlWebhook:
+    args: {"id": "123456789"}
+  fabric.listDialogflowAgents:
+    args: {}
+  fabric.getDialogflowAgent:
+    args: {"id": "123456789"}
+  fabric.updateDialogflowAgent:
+    args: {"id": "123456789", "body": {}}
+  fabric.deleteDialogflowAgent:
+    args: {"id": "123456789"}
+  fabric.listDialogflowAgentAddresses:
+    args: {"id": "123456789"}
+  fabric.listFreeswitchConnectors:
+    args: {}
+  fabric.createFreeswitchConnector:
+    args: {"body": {"name": "sample", "token": "sample"}}
+  fabric.getFreeswitchConnector:
+    args: {"id": "123456789"}
+  fabric.updateFreeswitchConnector:
+    args: {"id": "123456789", "body": {}}
+  fabric.deleteFreeswitchConnector:
+    args: {"id": "123456789"}
+  fabric.listFreeswitchConnectorAddresses:
+    args: {"id": "123456789"}
+  fabric.listRelayApplications:
+    args: {}
+  fabric.createRelayApplication:
+    args: {"body": {"name": "sample", "topic": "sample"}}
+  fabric.getRelayApplication:
+    args: {"id": "123456789"}
+  fabric.updateRelayApplication:
+    args: {"id": "123456789", "body": {}}
+  fabric.deleteRelayApplication:
+    args: {"id": "123456789"}
+  fabric.listRelayApplicationAddresses:
+    args: {"id": "123456789"}
+  fabric.listSipCredentials:
+    args: {}
+  fabric.createSipCredential:
+    args: {"body": {"username": "sample", "password": "sample"}}
+  fabric.getSipCredential:
+    args: {"id": "123456789"}
+  fabric.updateSipCredential:
+    args: {"id": "123456789", "body": {}}
+  fabric.deleteSipCredential:
+    args: {"id": "123456789"}
+  fabric.listSipCredentialAddresses:
+    args: {"id": "123456789"}
+  fabric.listSipGateways:
+    args: {}
+  fabric.createSipGateway:
+    args: {"body": {"name": "sample", "uri": "sample", "encryption": "required", "ciphers": ["AEAD_AES_256_GCM_8"], "codecs": ["PCMU"]}}
+  fabric.getSipGateway:
+    args: {"id": "123456789"}
+  fabric.updateSipGateway:
+    args: {"id": "123456789", "body": {"name": "sample", "uri": "sample", "encryption": "required", "ciphers": ["AEAD_AES_256_GCM_8"], "codecs": ["PCMU"]}}
+  fabric.deleteSipGateway:
+    args: {"id": "123456789"}
+  fabric.listSipGatewayAddresses:
+    args: {"id": "123456789"}
+  fabric.listSwmlScripts:
+    args: {}
+  fabric.createSwmlScript:
+    args: {"body": {"name": "sample", "contents": {}}}
+  fabric.getSwmlScript:
+    args: {"id": "123456789"}
+  fabric.updateSwmlScript:
+    args: {"id": "123456789", "body": {}}
+  fabric.deleteSwmlScript:
+    args: {"id": "123456789"}
+  fabric.listSwmlScriptAddresses:
+    args: {"id": "123456789"}
+  fabric.listSwmlWebhooks:
+    args: {}
+  fabric.createSwmlWebhook:
+    args: {"body": {"primary_request_url": "https://example.org/events"}}
+  fabric.getSwmlWebhook:
+    args: {"id": "123456789"}
+  fabric.updateSwmlWebhook:
+    args: {"id": "123456789", "body": {}}
+  fabric.deleteSwmlWebhook:
+    args: {"id": "123456789"}
+  fabric.listSwmlWebhookAddresses:
+    args: {"swml_webhook_id": "123456789"}
+  fabric.getResource:
+    args: {"id": "123456789"}
+  fabric.deleteResource:
+    args: {"id": "123456789"}
+  fabric.listResourceAddresses:
+    args: {"id": "123456789"}
+  fabric.assignResourceDomainApplication:
+    args: {"id": "123456789", "body": {"domain_application_id": "123456789"}}
+  fabric.assignResourcePhoneRoute:
+    args: {"id": "123456789", "body": {"phone_route_id": "123456789", "handler": "calling"}}
+  fabric.assignResourceToSipCredential:
+    args: {"id": "123456789", "body": {"sip_endpoint_id": "123456789"}}
+  fabric.assignResourceWhatsappNumber:
+    args: {"id": "123456789", "body": {"whatsapp_number_id": "123456789", "handler": "calling"}}
+  fabric.listSipAddresses:
+    args: {"page_size": 1}
+  fabric.createSipAddress:
+    args: {"body": {"name": "sample", "calling_handler_resource_id": "123456789"}}
+  fabric.getSipAddress:
+    args: {"id": "123456789"}
+  fabric.updateSipAddress:
+    args: {"id": "123456789", "body": {}}
+  fabric.deleteSipAddress:
+    args: {"id": "123456789"}
+  fax.listFaxLogs:
+    args: {"page_size": 1}
+  fax.getFaxLog:
+    args: {"id": "123456789"}
+  logs.listConferences:
+    args: {"page_size": 1}
+  messaging.listMessageLogs:
+    args: {"page_size": 1}
+  messaging.getMessageLog:
+    args: {"id": "123456789"}
+  messaging.createMessage:
+    args: {"body": {"from": "+12025550101", "to": "+12025550102", "body": "Your order is ready."}}
+  messaging.redact:
+    args: {"message_id": "123456789", "body": {"body": ""}}
+  messaging.listWhatsappBusinesses:
+    args: {}
+  messaging.listWhatsappNumbers:
+    args: {}
+  messaging.retrieveWhatsappNumber:
+    args: {"id": "123456789"}
+  messaging.listWhatsappTemplates:
+    args: {}
+  messaging.createWhatsappTemplate:
+    args: {"body": {"whatsapp_business_id": "123456789", "name": "order_shipped", "language": "en_US", "category": "utility", "parameter_format": "named", "components": [{"type": "BODY", "text": "Your order has shipped."}]}}
+  messaging.retrieveWhatsappTemplate:
+    args: {"id": "123456789"}
+  messaging.updateWhatsappTemplate:
+    args: {"id": "123456789", "body": {"components": [{"type": "BODY", "text": "Your order has shipped."}]}}
+  messaging.deleteWhatsappTemplate:
+    args: {"id": "123456789"}
+  addresses.list:
+    args: {"page_size": 1}
+  addresses.create:
+    args: {"body": {"label": "sample", "country": "sample", "first_name": "sample", "last_name": "sample", "street_number": "sample", "street_name": "sample", "city": "sample", "state": "sample", "postal_code": "sample"}}
+  addresses.get:
+    args: {"id": "123456789"}
+  addresses.update:
+    args: {"id": "123456789", "body": {"label": "sample", "country": "sample", "first_name": "sample", "last_name": "sample", "street_number": "sample", "street_name": "sample", "city": "sample", "state": "sample", "postal_code": "sample"}}
+  addresses.delete:
+    args: {"id": "123456789"}
+  domainApplications.list:
+    args: {"page_size": 1}
+  domainApplications.create:
+    args: {"body": {"name": "sample", "identifier": "123456789"}}
+  domainApplications.retrieve:
+    args: {"id": "123456789"}
+  domainApplications.update:
+    args: {"id": "123456789", "body": {}}
+  domainApplications.delete:
+    args: {"id": "123456789"}
+  importedPhoneNumbers.create:
+    args: {"body": {"number": "sample", "number_type": "longcode"}}
+  numbers.lookup:
+    args: {"e164_number": "sample"}
+  numberGroupMemberships.retrieve:
+    args: {"id": "123456789"}
+  numberGroupMemberships.delete:
+    args: {"id": "123456789"}
+  numberGroups.list:
+    args: {"page_size": 1}
+  numberGroups.create:
+    args: {"body": {"name": "sample"}}
+  numberGroups.listMemberships:
+    args: {"NumberGroupId": "123456789", "page_size": 1}
+  numberGroups.createMembership:
+    args: {"NumberGroupId": "123456789", "body": {"phone_number_id": "123456789"}}
+  numberGroups.retrieve:
+    args: {"id": "123456789"}
+  numberGroups.update:
+    args: {"id": "123456789", "body": {"name": "sample"}}
+  numberGroups.delete:
+    args: {"id": "123456789"}
+  phoneNumbers.searchAvailable:
+    args: {}
+  phoneNumbers.retrieve:
+    args: {"id": "123456789"}
+  phoneNumbers.update:
+    args: {"id": "123456789", "body": {}}
+  phoneNumbers.release:
+    args: {"id": "123456789"}
+  phoneNumbers.retrieveCallerIdName:
+    args: {"id": "123456789"}
+  phoneNumbers.requestCallerIdName:
+    args: {"id": "123456789", "body": {"name": "sample"}}
+  phoneNumbers.clearCallerIdName:
+    args: {"id": "123456789"}
+  queues.list:
+    args: {}
+  queues.create:
+    args: {"body": {"name": "sample"}}
+  queues.get:
+    args: {"id": "123456789"}
+  queues.update:
+    args: {"id": "123456789", "body": {}}
+  queues.delete:
+    args: {"id": "123456789"}
+  queues.listMembers:
+    args: {"queue_id": "123456789"}
+  queues.retrieveMember:
+    args: {"queue_id": "123456789", "id": "123456789"}
+  recordings.list:
+    args: {}
+  recordings.get:
+    args: {"id": "123456789"}
+  recordings.deleteCall:
+    args: {"id": "123456789"}
+  shortCodes.list:
+    args: {"page_size": 1}
+  shortCodes.retrieve:
+    args: {"id": "123456789"}
+  shortCodes.update:
+    args: {"id": "123456789", "body": {"name": "sample", "message_handler": "relay_context"}}
+  verifiedCallerIds.list:
+    args: {}
+  verifiedCallerIds.create:
+    args: {"body": {"number": "sample"}}
+  verifiedCallerIds.retrieve:
+    args: {"id": "123456789"}
+  verifiedCallerIds.update:
+    args: {"id": "123456789", "body": {"name": "sample"}}
+  verifiedCallerIds.delete:
+    args: {"id": "123456789"}
+  verifiedCallerIds.redialVerificationCall:
+    args: {"id": "123456789"}
+  verifiedCallerIds.validateVerificationCode:
+    args: {"id": "123456789", "body": {"verification_code": "sample"}}
+  video.createVideoConference:
+    args: {"body": {"display_name": "sample"}}
+  video.listVideoConferences:
+    args: {"page_size": 1}
+  video.getVideoConference:
+    args: {"id": "123456789"}
+  video.updateVideoConference:
+    args: {"id": "123456789", "body": {"display_name": "sample"}}
+  video.deleteVideoConference:
+    args: {"id": "123456789"}
+  video.listLogs:
+    args: {"page_size": 1}
+  video.getLog:
+    args: {"id": "123456789"}
+  video.listRoomRecordings:
+    args: {"page_size": 1}
+  video.getRoomRecording:
+    args: {"id": "123456789"}
+  video.deleteRoomRecording:
+    args: {"id": "123456789"}
+  video.listRoomRecordingEvents:
+    args: {"id": "123456789", "page_size": 1}
+  video.listRoomSessions:
+    args: {"page_size": 1}
+  video.getRoomSession:
+    args: {"id": "123456789"}
+  video.listRoomSessionEvents:
+    args: {"id": "123456789", "page_size": 1}
+  video.listRoomSessionMembers:
+    args: {"id": "123456789", "page_size": 1}
+  video.listRoomSessionRecordings:
+    args: {"id": "123456789", "page_size": 1}
+  video.createRoom:
+    args: {"body": {}}
+  video.listRooms:
+    args: {"page_size": 1}
+  video.getRoom:
+    args: {"id": "123456789"}
+  video.updateRoom:
+    args: {"id": "123456789", "body": {}}
+  video.deleteRoom:
+    args: {"id": "123456789"}
+  video.getRoomByName:
+    args: {"name": "sample"}
+  voice.listVoiceLogs:
+    args: {"page_size": 1}
+  voice.getVoiceLog:
+    args: {"id": "123456789"}
+  voice.listVoiceLogEvents:
+    args: {"id": "123456789", "page_size": 1}
+  fabric.createConferenceRoomWithLiveSettings:
+    args: {"body": {}}
+  fabric.updateConferenceRoomWithLiveSettings:
+    args: {"id": "123456789", "body": {"sync_audio_video": true}}
+  video.createVideoConferenceWithLiveSettings:
+    args: {"body": {"display_name": "sample"}}
+  video.updateVideoConferenceWithLiveSettings:
+    args: {"id": "123456789", "body": {"display_name": "sample"}}
+  video.createRoomWithLiveSettings:
+    args: {"body": {}}
+  video.updateRoomWithLiveSettings:
+    args: {"id": "123456789", "body": {}}
+  addresses.createWithLiveSettings:
+    args: {"body": {"label": "sample", "country": "sample", "first_name": "sample", "last_name": "sample", "street_number": "sample", "street_name": "sample", "city": "sample", "state": "sample", "postal_code": "sample"}}
+  recordings.download:
+    args: {"id": "recording-123", "format": "mp3"}
+  video.downloadRoomRecording:
+    args: {"id": "123456789"}

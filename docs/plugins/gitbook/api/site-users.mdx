@@ -1,0 +1,271 @@
+---
+title: "GitBook API: Site Users"
+sidebarTitle: "Site Users"
+description: "GitBook API reference for Site Users: 4 `gitbook.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GitBook API reference](/plugins/gitbook/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listPermissionsAggregateInSite
+
+`siteUsers.listPermissionsAggregateInSite`
+
+List all sites users permissions
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.siteUsers.listPermissionsAggregateInSite({
+	organizationId: 'sample',
+	siteId: 'sample',
+	query: {
+		page: 'sample',
+		limit: 1,
+		order: 'asc',
+		role: 'sample',
+		search: 'sample',
+		sort: 'joinedAt',
+		team: 'sample',
+		includeContentOverrides: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+| `siteId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: string,
+  limit?: number,
+  order?: asc | desc,
+  role?: JsonValue,
+  search?: string,
+  sort?: joinedAt | lastSeenAt | name,
+  team?: string,
+  includeContentOverrides?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `membersCount` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  permission?: JsonValue | null,
+  user?: {
+    object?: string | null,
+    id?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    photoURL?: string | null,
+    urls?: {
+      location?: string | null
+    } | null
+  } | null,
+  origin?: JsonValue | null,
+  hasContentOverrides?: boolean | null,
+  disabled?: JsonValue | null,
+  lastSeenAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserPermissionsInSite
+
+`siteUsers.listUserPermissionsInSite`
+
+List site user permissions
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.siteUsers.listUserPermissionsInSite({
+	organizationId: 'sample',
+	siteId: 'sample',
+	query: { page: 'sample', limit: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+| `siteId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  permission?: JsonValue | null,
+  user?: {
+    object?: string | null,
+    id?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    photoURL?: string | null,
+    urls?: {
+      location?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeUserFromSite
+
+`siteUsers.removeUserFromSite`
+
+Remove a site user
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitbook.api.siteUsers.removeUserFromSite({ organizationId: 'sample', siteId: 'sample', userId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+| `siteId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204 \| 205` | Yes | — |
+
+
+
+---
+
+## updateUserPermissionInSite
+
+`siteUsers.updateUserPermissionInSite`
+
+Update site user permissions
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitbook.api.siteUsers.updateUserPermissionInSite({
+	organizationId: 'sample',
+	siteId: 'sample',
+	userId: 'sample',
+	body: { role: 'admin' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+| `siteId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role?: admin | create | edit | review | comment | read
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---

@@ -1,0 +1,1874 @@
+displayName: Keycloak
+domain: keycloak.org
+description: Manage Keycloak realms, clients, roles, groups, organizations, users and sessions with a service account.
+category: security
+readmeAuthLine: Use Keycloak 26.8.3 or later. Create a confidential client with service accounts enabled. Assign the
+  minimum realm-management roles needed for each read. Enter the server URL, authentication realm, client ID and client
+  secret. Hub can connect to other servers and realms with client credentials only. Interactive login uses the server
+  and realm set by the plugin owner.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: Client secret (Clients, your client, Credentials)
+      required: true
+    client_id:
+      label: Client ID (Clients, Settings)
+      required: true
+      example: reports
+    realm:
+      label: Realm that issued the client credentials
+      required: true
+      example: master
+    base_url:
+      label: Server URL (copy the instance root, including any context path)
+      required: true
+      example: https://login.example/auth/admin/master/console/
+  check:
+    op: realms.list
+    args:
+      briefRepresentation: true
+overviewNote: Use Keycloak 26.8.3 or later. Create a confidential client with service accounts enabled. Assign the minimum
+  realm-management roles needed for each read. Enter the server URL, authentication realm, client ID and client secret.
+  Hub can connect to other servers and realms with client credentials only. Interactive login uses the server and realm
+  set by the plugin owner. Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. The realm
+  in an operation selects the resource. Pass the realm name and the internal client or user ID where the route calls
+  for it. Use first and max on paginated lists. Logout operations require manage-users and terminate active access.  File
+  inputs accept public URLs or base64 content with an optional filename up to 256 MiB. The JSON response limit is 32
+  MiB. For interactive sign-in use authType oauth_2 with the baseUrl and realm options for the registered confidential
+  client. Enable Standard Flow and PKCE S256. Register the redirect URI and grant the signed-in user the required realm-management
+  roles. Use one plugin configuration per issuer. See [client registration](https://www.keycloak.org/securing-apps/client-registration).
+  See the [Keycloak API reference](https://www.keycloak.org/docs-api/latest/rest-api/index.html).
+examples:
+  read:
+    path: realms.list
+    title: Get accessible realms Returns a list of accessible realms.
+    args:
+      briefRepresentation: true
+apiExamples:
+  realms.list:
+    args:
+      briefRepresentation: true
+  realms.get:
+    args:
+      realm: acme
+  authentication.listFlows:
+    args:
+      realm: acme
+  authentication.listFlowsExecutions:
+    args:
+      realm: acme
+      flowAlias: sample
+  authentication.getFlows:
+    args:
+      realm: acme
+      id: sample
+  clientScopes.list:
+    args:
+      realm: acme
+  clientScopes.get:
+    args:
+      realm: acme
+      client-scope-id: sample
+  clientScopes.getScopeMappingsClients:
+    args:
+      realm: acme
+      client-scope-id: sample
+      client: sample
+  clientScopes.listScopeMappingsClientsAvailable:
+    args:
+      realm: acme
+      client-scope-id: sample
+      client: sample
+  clientScopes.listScopeMappingsClientsComposite:
+    args:
+      realm: acme
+      client-scope-id: sample
+      client: sample
+  clientScopes.listScopeMappingsRealm:
+    args:
+      realm: acme
+      client-scope-id: sample
+  clientScopes.listScopeMappingsRealmAvailable:
+    args:
+      realm: acme
+      client-scope-id: sample
+  clientScopes.listScopeMappingsRealmComposite:
+    args:
+      realm: acme
+      client-scope-id: sample
+  clients.list:
+    args:
+      realm: acme
+      first: 0
+      max: 1
+  clients.get:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.listDefaultClientScopes:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.listEvaluateScopesGenerateExampleSamlResponse:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.listEvaluateScopesScopeMappingsGranted:
+    args:
+      realm: acme
+      client-uuid: sample
+      roleContainerId: sample
+  clients.listEvaluateScopesScopeMappingsNotGranted:
+    args:
+      realm: acme
+      client-uuid: sample
+      roleContainerId: sample
+  clients.listOptionalClientScopes:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.listRoles:
+    args:
+      realm: acme
+      client-uuid: sample
+      first: 0
+      max: 1
+  clients.getRoles:
+    args:
+      realm: acme
+      client-uuid: sample
+      role-name: reader
+  clients.listRolesComposites:
+    args:
+      realm: acme
+      client-uuid: sample
+      role-name: reader
+  clients.getRolesCompositesClients:
+    args:
+      realm: acme
+      client-uuid: sample
+      role-name: reader
+      targetClientUuid: sample
+  clients.listRolesCompositesRealm:
+    args:
+      realm: acme
+      client-uuid: sample
+      role-name: reader
+  clients.listRolesGroups:
+    args:
+      realm: acme
+      client-uuid: sample
+      role-name: reader
+      first: 0
+      max: 1
+  clients.listRolesUsers:
+    args:
+      realm: acme
+      client-uuid: sample
+      role-name: reader
+      first: 0
+      max: 1
+  clients.getScopeMappingsClients:
+    args:
+      realm: acme
+      client-uuid: sample
+      client: sample
+  clients.listScopeMappingsClientsAvailable:
+    args:
+      realm: acme
+      client-uuid: sample
+      client: sample
+  clients.listScopeMappingsClientsComposite:
+    args:
+      realm: acme
+      client-uuid: sample
+      client: sample
+  clients.listScopeMappingsRealm:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.listScopeMappingsRealmAvailable:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.listScopeMappingsRealmComposite:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.listServiceAccountUser:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.listTestNodesAvailable:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.listUserSessions:
+    args:
+      realm: acme
+      client-uuid: sample
+      first: 0
+      max: 1
+  defaultGroups.list:
+    args:
+      realm: acme
+  groups.list:
+    args:
+      realm: acme
+      first: 0
+      max: 1
+  groups.get:
+    args:
+      realm: acme
+      group-id: sample
+  groups.listChildren:
+    args:
+      realm: acme
+      group-id: sample
+      first: 0
+      max: 1
+  groups.listMembers:
+    args:
+      realm: acme
+      group-id: sample
+      first: 0
+      max: 1
+  groups.listRoleMappings:
+    args:
+      realm: acme
+      group-id: sample
+  groups.getRoleMappingsClients:
+    args:
+      realm: acme
+      group-id: sample
+      client-id: sample
+  groups.listRoleMappingsClientsAvailable:
+    args:
+      realm: acme
+      group-id: sample
+      client-id: sample
+  groups.listRoleMappingsClientsComposite:
+    args:
+      realm: acme
+      group-id: sample
+      client-id: sample
+  groups.listRoleMappingsRealm:
+    args:
+      realm: acme
+      group-id: sample
+  groups.listRoleMappingsRealmAvailable:
+    args:
+      realm: acme
+      group-id: sample
+  groups.listRoleMappingsRealmComposite:
+    args:
+      realm: acme
+      group-id: sample
+  organizations.list:
+    args:
+      realm: acme
+      first: 0
+      max: 1
+  organizations.listCount:
+    args:
+      realm: acme
+  organizations.listMembersOrganizations:
+    args:
+      realm: acme
+      member-id: sample
+  organizations.get:
+    args:
+      realm: acme
+      org-id: sample
+  organizations.listGroups:
+    args:
+      realm: acme
+      org-id: sample
+      first: 0
+      max: 1
+  organizations.getGroupByPath:
+    args:
+      realm: acme
+      org-id: sample
+      path: sample
+  organizations.getGroups:
+    args:
+      realm: acme
+      org-id: sample
+      group-id: sample
+  organizations.listGroupsChildren:
+    args:
+      realm: acme
+      org-id: sample
+      group-id: sample
+      first: 0
+      max: 1
+  organizations.listGroupsMembers:
+    args:
+      realm: acme
+      org-id: sample
+      group-id: sample
+      first: 0
+      max: 1
+  organizations.listGroupsRoleMappings:
+    args:
+      realm: acme
+      org-id: sample
+      group-id: sample
+  organizations.getGroupsRoleMappingsClients:
+    args:
+      realm: acme
+      org-id: sample
+      group-id: sample
+      client-id: sample
+  organizations.listGroupsRoleMappingsClientsAvailable:
+    args:
+      realm: acme
+      org-id: sample
+      group-id: sample
+      client-id: sample
+  organizations.listGroupsRoleMappingsClientsComposite:
+    args:
+      realm: acme
+      org-id: sample
+      group-id: sample
+      client-id: sample
+  organizations.listGroupsRoleMappingsRealm:
+    args:
+      realm: acme
+      org-id: sample
+      group-id: sample
+  organizations.listGroupsRoleMappingsRealmAvailable:
+    args:
+      realm: acme
+      org-id: sample
+      group-id: sample
+  organizations.listGroupsRoleMappingsRealmComposite:
+    args:
+      realm: acme
+      org-id: sample
+      group-id: sample
+  organizations.listInvitations:
+    args:
+      realm: acme
+      org-id: sample
+      first: 0
+      max: 1
+  organizations.getInvitations:
+    args:
+      realm: acme
+      org-id: sample
+      id: sample
+  organizations.listMembers:
+    args:
+      realm: acme
+      org-id: sample
+      first: 0
+      max: 1
+  organizations.listMembersCount:
+    args:
+      realm: acme
+      org-id: sample
+  organizations.getMembers:
+    args:
+      realm: acme
+      org-id: sample
+      member-id: sample
+  organizations.listMembersGroups:
+    args:
+      realm: acme
+      org-id: sample
+      member-id: sample
+      first: 0
+      max: 1
+  roles.list:
+    args:
+      realm: acme
+      first: 0
+      max: 1
+  rolesById.get:
+    args:
+      realm: acme
+      role-id: sample
+  rolesById.listComposites:
+    args:
+      realm: acme
+      role-id: sample
+      first: 0
+      max: 1
+  rolesById.getCompositesClients:
+    args:
+      realm: acme
+      clientUuid: sample
+      role-id: sample
+  rolesById.listCompositesRealm:
+    args:
+      realm: acme
+      role-id: sample
+  roles.get:
+    args:
+      realm: acme
+      role-name: reader
+  roles.listComposites:
+    args:
+      realm: acme
+      role-name: reader
+  roles.getCompositesClients:
+    args:
+      realm: acme
+      role-name: reader
+      targetClientUuid: sample
+  roles.listCompositesRealm:
+    args:
+      realm: acme
+      role-name: reader
+  roles.listGroups:
+    args:
+      realm: acme
+      role-name: reader
+      first: 0
+      max: 1
+  roles.listUsers:
+    args:
+      realm: acme
+      role-name: reader
+      first: 0
+      max: 1
+  users.list:
+    args:
+      realm: acme
+      first: 0
+      max: 1
+  users.listCount:
+    args:
+      realm: acme
+  users.get:
+    args:
+      realm: acme
+      user-id: sample
+  users.listGroups:
+    args:
+      realm: acme
+      user-id: sample
+      first: 0
+      max: 1
+  users.listRoleMappings:
+    args:
+      realm: acme
+      user-id: sample
+  users.getRoleMappingsClients:
+    args:
+      realm: acme
+      user-id: sample
+      client-id: sample
+  users.listRoleMappingsClientsAvailable:
+    args:
+      realm: acme
+      user-id: sample
+      client-id: sample
+  users.listRoleMappingsClientsComposite:
+    args:
+      realm: acme
+      user-id: sample
+      client-id: sample
+  users.listRoleMappingsRealm:
+    args:
+      realm: acme
+      user-id: sample
+  users.listRoleMappingsRealmAvailable:
+    args:
+      realm: acme
+      user-id: sample
+  users.listRoleMappingsRealmComposite:
+    args:
+      realm: acme
+      user-id: sample
+  users.listSessions:
+    args:
+      realm: acme
+      user-id: sample
+  users.logout:
+    args:
+      realm: acme
+      user-id: user-id
+  sessions.remove:
+    args:
+      realm: acme
+      session: session-id
+      isOffline: true
+  realms.create:
+    args:
+      body:
+        realm: example
+        enabled: true
+  realms.update:
+    args:
+      realm: acme
+      body:
+        displayName: sample
+  realms.remove:
+    args:
+      realm: acme
+  adminEvents.list:
+    args:
+      realm: acme
+      first: 0
+      max: 1
+  adminEvents.remove:
+    args:
+      realm: acme
+  attackDetection.clearAllFailures:
+    args:
+      realm: acme
+  attackDetection.getFailures:
+    args:
+      realm: acme
+      userId: sample
+  attackDetection.clearFailures:
+    args:
+      realm: acme
+      userId: sample
+  authentication.listAuthenticatorProviders:
+    args:
+      realm: acme
+  authentication.listClientAuthenticatorProviders:
+    args:
+      realm: acme
+  authentication.getConfigDescription:
+    args:
+      realm: acme
+      providerId: sample
+  authentication.getConfig:
+    args:
+      realm: acme
+      id: sample
+  authentication.updateConfig:
+    args:
+      realm: acme
+      id: sample
+      body:
+        id: sample
+  authentication.removeConfig:
+    args:
+      realm: acme
+      id: sample
+  authentication.createExecutions:
+    args:
+      realm: acme
+      body:
+        authenticatorConfig: sample
+  authentication.getExecutions:
+    args:
+      realm: acme
+      executionId: sample
+  authentication.removeExecutions:
+    args:
+      realm: acme
+      executionId: sample
+  authentication.createExecutionsConfig:
+    args:
+      realm: acme
+      executionId: sample
+      body:
+        id: sample
+  authentication.createExecutionsLowerPriority:
+    args:
+      realm: acme
+      executionId: sample
+  authentication.createExecutionsRaisePriority:
+    args:
+      realm: acme
+      executionId: sample
+  authentication.createFlows:
+    args:
+      realm: acme
+      body:
+        description: sample
+  authentication.createFlowsCopy:
+    args:
+      realm: acme
+      flowAlias: sample
+      body:
+        newName: Custom browser
+  authentication.updateFlowsExecutions:
+    args:
+      realm: acme
+      flowAlias: sample
+      body:
+        displayName: sample
+        description: sample
+  authentication.createFlowsExecutionsExecution:
+    args:
+      realm: acme
+      flowAlias: sample
+      body:
+        provider: auth-cookie
+  authentication.createFlowsExecutionsFlow:
+    args:
+      realm: acme
+      flowAlias: sample
+      body:
+        alias: Review
+        type: basic-flow
+        provider: registration-page-form
+        description: Review access
+  authentication.updateFlows:
+    args:
+      realm: acme
+      id: sample
+      body:
+        description: sample
+  authentication.removeFlows:
+    args:
+      realm: acme
+      id: sample
+  authentication.listFormActionProviders:
+    args:
+      realm: acme
+  authentication.listFormProviders:
+    args:
+      realm: acme
+  authentication.getPerClientConfigDescription:
+    args:
+      realm: acme
+  authentication.createRegisterRequiredAction:
+    args:
+      realm: acme
+      body: {}
+  authentication.listRequiredActions:
+    args:
+      realm: acme
+  authentication.getRequiredActions:
+    args:
+      realm: acme
+      alias: sample
+  authentication.updateRequiredActions:
+    args:
+      realm: acme
+      alias: sample
+      body:
+        name: sample
+  authentication.removeRequiredActions:
+    args:
+      realm: acme
+      alias: sample
+  authentication.getRequiredActionsConfig:
+    args:
+      realm: acme
+      alias: sample
+  authentication.updateRequiredActionsConfig:
+    args:
+      realm: acme
+      alias: sample
+      body:
+        config: {}
+  authentication.removeRequiredActionsConfig:
+    args:
+      realm: acme
+      alias: sample
+  authentication.getRequiredActionsConfigDescription:
+    args:
+      realm: acme
+      alias: sample
+  authentication.createRequiredActionsLowerPriority:
+    args:
+      realm: acme
+      alias: sample
+  authentication.createRequiredActionsRaisePriority:
+    args:
+      realm: acme
+      alias: sample
+  authentication.listUnregisteredRequiredActions:
+    args:
+      realm: acme
+  clients.convertDescription:
+    args:
+      realm: acme
+      body: <EntityDescriptor xmlns="urn:oasis:names:tc:SAML:2.0:metadata" entityID="client"/>
+  clientPolicies.getPolicies:
+    args:
+      realm: acme
+  clientPolicies.updatePolicies:
+    args:
+      realm: acme
+      body:
+        policies:
+        - {}
+  clientPolicies.getProfiles:
+    args:
+      realm: acme
+  clientPolicies.updateProfiles:
+    args:
+      realm: acme
+      body:
+        profiles:
+        - {}
+  clientRegistrationPolicy.listProviders:
+    args:
+      realm: acme
+  clientScopes.create:
+    args:
+      realm: acme
+      body:
+        name: sample
+        description: sample
+  clientScopes.update:
+    args:
+      realm: acme
+      client-scope-id: sample
+      body:
+        name: sample
+        description: sample
+  clientScopes.remove:
+    args:
+      realm: acme
+      client-scope-id: sample
+  clientScopes.createProtocolMappersAddModels:
+    args:
+      realm: acme
+      client-scope-id: sample
+      body:
+      - {}
+  clientScopes.listProtocolMappersModels:
+    args:
+      realm: acme
+      client-scope-id: sample
+  clientScopes.createProtocolMappersModels:
+    args:
+      realm: acme
+      client-scope-id: sample
+      body:
+        name: sample
+  clientScopes.getProtocolMappersModels:
+    args:
+      realm: acme
+      client-scope-id: sample
+      id: sample
+  clientScopes.updateProtocolMappersModels:
+    args:
+      realm: acme
+      client-scope-id: sample
+      id: sample
+      body:
+        name: sample
+  clientScopes.removeProtocolMappersModels:
+    args:
+      realm: acme
+      client-scope-id: sample
+      id: sample
+  clientScopes.getProtocolMappersProtocol:
+    args:
+      realm: acme
+      client-scope-id: sample
+      protocol: sample
+  clientScopes.createScopeMappingsClients:
+    args:
+      realm: acme
+      client-scope-id: sample
+      client: sample
+      body:
+      - {}
+  clientScopes.removeScopeMappingsClients:
+    args:
+      realm: acme
+      client-scope-id: sample
+      client: sample
+      body:
+      - {}
+  clientScopes.createScopeMappingsRealm:
+    args:
+      realm: acme
+      client-scope-id: sample
+      body:
+      - {}
+  clientScopes.removeScopeMappingsRealm:
+    args:
+      realm: acme
+      client-scope-id: sample
+      body:
+      - {}
+  clientSessionStats.list:
+    args:
+      realm: acme
+  clientTypes.get:
+    args:
+      realm: acme
+  clientTypes.update:
+    args:
+      realm: acme
+      body:
+        client-types:
+        - {}
+  clients.create:
+    args:
+      realm: acme
+      body:
+        name: sample
+        description: sample
+  clients.update:
+    args:
+      realm: acme
+      client-uuid: sample
+      body:
+        name: sample
+        description: sample
+  clients.remove:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.updateDefaultClientScopes:
+    args:
+      realm: acme
+      client-uuid: sample
+      clientScopeId: sample
+  clients.removeDefaultClientScopes:
+    args:
+      realm: acme
+      client-uuid: sample
+      clientScopeId: sample
+  clients.getEvaluateScopesGenerateExampleUserinfo:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.listEvaluateScopesProtocolMappers:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.getManagementPermissions:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.updateManagementPermissions:
+    args:
+      realm: acme
+      client-uuid: sample
+      body:
+        enabled: true
+  clients.createNodes:
+    args:
+      realm: acme
+      client-uuid: sample
+      body: {}
+  clients.removeNodes:
+    args:
+      realm: acme
+      client-uuid: sample
+      node: sample
+  clients.getOfflineSessionCount:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.getOfflineSessions:
+    args:
+      realm: acme
+      client-uuid: sample
+      first: 0
+      max: 1
+  clients.updateOptionalClientScopes:
+    args:
+      realm: acme
+      client-uuid: sample
+      clientScopeId: sample
+  clients.removeOptionalClientScopes:
+    args:
+      realm: acme
+      client-uuid: sample
+      clientScopeId: sample
+  clients.createProtocolMappersAddModels:
+    args:
+      realm: acme
+      client-uuid: sample
+      body:
+      - {}
+  clients.listProtocolMappersModels:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.createProtocolMappersModels:
+    args:
+      realm: acme
+      client-uuid: sample
+      body:
+        name: sample
+  clients.getProtocolMappersModels:
+    args:
+      realm: acme
+      client-uuid: sample
+      id: sample
+  clients.updateProtocolMappersModels:
+    args:
+      realm: acme
+      client-uuid: sample
+      id: sample
+      body:
+        name: sample
+  clients.removeProtocolMappersModels:
+    args:
+      realm: acme
+      client-uuid: sample
+      id: sample
+  clients.getProtocolMappersProtocol:
+    args:
+      realm: acme
+      client-uuid: sample
+      protocol: sample
+  clients.createPushRevocation:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.createRoles:
+    args:
+      realm: acme
+      client-uuid: sample
+      body:
+        name: sample
+        description: sample
+  clients.updateRoles:
+    args:
+      realm: acme
+      client-uuid: sample
+      role-name: reader
+      body:
+        name: sample
+        description: sample
+  clients.removeRoles:
+    args:
+      realm: acme
+      client-uuid: sample
+      role-name: reader
+  clients.createRolesComposites:
+    args:
+      realm: acme
+      client-uuid: sample
+      role-name: reader
+      body:
+      - {}
+  clients.removeRolesComposites:
+    args:
+      realm: acme
+      client-uuid: sample
+      role-name: reader
+      body:
+      - {}
+  clients.getRolesManagementPermissions:
+    args:
+      realm: acme
+      client-uuid: sample
+      role-name: reader
+  clients.updateRolesManagementPermissions:
+    args:
+      realm: acme
+      client-uuid: sample
+      role-name: reader
+      body:
+        enabled: true
+  clients.createScopeMappingsClients:
+    args:
+      realm: acme
+      client-uuid: sample
+      client: sample
+      body:
+      - {}
+  clients.removeScopeMappingsClients:
+    args:
+      realm: acme
+      client-uuid: sample
+      client: sample
+      body:
+      - {}
+  clients.createScopeMappingsRealm:
+    args:
+      realm: acme
+      client-uuid: sample
+      body:
+      - {}
+  clients.removeScopeMappingsRealm:
+    args:
+      realm: acme
+      client-uuid: sample
+      body:
+      - {}
+  clients.getSessionCount:
+    args:
+      realm: acme
+      client-uuid: sample
+  components.list:
+    args:
+      realm: acme
+  components.create:
+    args:
+      realm: acme
+      body:
+        name: sample
+  components.get:
+    args:
+      realm: acme
+      id: sample
+  components.update:
+    args:
+      realm: acme
+      id: sample
+      body:
+        name: sample
+  components.remove:
+    args:
+      realm: acme
+      id: sample
+  components.getSubComponentTypes:
+    args:
+      realm: acme
+      id: sample
+  credentialRegistrators.list:
+    args:
+      realm: acme
+  defaultDefaultClientScopes.list:
+    args:
+      realm: acme
+  defaultDefaultClientScopes.update:
+    args:
+      realm: acme
+      clientScopeId: sample
+  defaultDefaultClientScopes.remove:
+    args:
+      realm: acme
+      clientScopeId: sample
+  defaultGroups.update:
+    args:
+      realm: acme
+      groupId: sample
+  defaultGroups.remove:
+    args:
+      realm: acme
+      groupId: sample
+  defaultOptionalClientScopes.list:
+    args:
+      realm: acme
+  defaultOptionalClientScopes.update:
+    args:
+      realm: acme
+      clientScopeId: sample
+  defaultOptionalClientScopes.remove:
+    args:
+      realm: acme
+      clientScopeId: sample
+  events.list:
+    args:
+      realm: acme
+      first: 0
+      max: 1
+  events.remove:
+    args:
+      realm: acme
+  events.getConfig:
+    args:
+      realm: acme
+  events.updateConfig:
+    args:
+      realm: acme
+      body:
+        eventsEnabled: true
+  groupByPath.get:
+    args:
+      realm: acme
+      path: sample
+  groups.create:
+    args:
+      realm: acme
+      body:
+        name: sample
+        description: sample
+  groups.getCount:
+    args:
+      realm: acme
+  groups.update:
+    args:
+      realm: acme
+      group-id: sample
+      body:
+        name: sample
+        description: sample
+  groups.remove:
+    args:
+      realm: acme
+      group-id: sample
+  groups.createChildren:
+    args:
+      realm: acme
+      group-id: sample
+      body:
+        name: sample
+        description: sample
+  groups.getManagementPermissions:
+    args:
+      realm: acme
+      group-id: sample
+  groups.updateManagementPermissions:
+    args:
+      realm: acme
+      group-id: sample
+      body:
+        enabled: true
+  groups.createRoleMappingsClients:
+    args:
+      realm: acme
+      group-id: sample
+      client-id: sample
+      body:
+      - {}
+  groups.removeRoleMappingsClients:
+    args:
+      realm: acme
+      group-id: sample
+      client-id: sample
+      body:
+      - {}
+  groups.createRoleMappingsRealm:
+    args:
+      realm: acme
+      group-id: sample
+      body:
+      - {}
+  groups.removeRoleMappingsRealm:
+    args:
+      realm: acme
+      group-id: sample
+      body:
+      - {}
+  identityProviders.listInstances:
+    args:
+      realm: acme
+      first: 0
+      max: 1
+  identityProviders.createInstances:
+    args:
+      realm: acme
+      body:
+        displayName: sample
+  identityProviders.getInstances:
+    args:
+      realm: acme
+      alias: sample
+  identityProviders.updateInstances:
+    args:
+      realm: acme
+      alias: sample
+      body:
+        displayName: sample
+  identityProviders.removeInstances:
+    args:
+      realm: acme
+      alias: sample
+  identityProviders.getInstancesExport:
+    args:
+      realm: acme
+      alias: sample
+  identityProviders.getInstancesManagementPermissions:
+    args:
+      realm: acme
+      alias: sample
+  identityProviders.updateInstancesManagementPermissions:
+    args:
+      realm: acme
+      alias: sample
+      body:
+        enabled: true
+  identityProviders.getInstancesMapperTypes:
+    args:
+      realm: acme
+      alias: sample
+  identityProviders.listInstancesMappers:
+    args:
+      realm: acme
+      alias: sample
+  identityProviders.createInstancesMappers:
+    args:
+      realm: acme
+      alias: sample
+      body:
+        name: sample
+  identityProviders.getInstancesMappers:
+    args:
+      realm: acme
+      alias: sample
+      id: sample
+  identityProviders.updateInstancesMappers:
+    args:
+      realm: acme
+      alias: sample
+      id: sample
+      body:
+        name: sample
+  identityProviders.removeInstancesMappers:
+    args:
+      realm: acme
+      alias: sample
+      id: sample
+  identityProviders.getInstancesReloadKeys:
+    args:
+      realm: acme
+      alias: sample
+  identityProviders.getProviders:
+    args:
+      realm: acme
+      provider_id: sample
+  identityProviders.createUploadCertificate:
+    args:
+      realm: acme
+      body:
+        file:
+          filename: public.pem
+          base64: ZmlsZQ==
+        keystoreFormat: Certificate PEM
+  localization.listLocales:
+    args:
+      realm: acme
+  localization.getLocale:
+    args:
+      realm: acme
+      locale: sample
+  localization.create:
+    args:
+      realm: acme
+      locale: sample
+      body: {}
+  localization.deleteLocale:
+    args:
+      realm: acme
+      locale: sample
+  localization.getTranslation:
+    args:
+      realm: acme
+      key: sample
+      locale: sample
+  localization.update:
+    args:
+      realm: acme
+      key: sample
+      locale: sample
+      body: sample
+  localization.deleteTranslation:
+    args:
+      realm: acme
+      key: sample
+      locale: sample
+  sessions.logoutAll:
+    args:
+      realm: acme
+  organizations.create:
+    args:
+      realm: acme
+      body:
+        name: sample
+        description: sample
+  organizations.update:
+    args:
+      realm: acme
+      org-id: sample
+      body:
+        name: sample
+        description: sample
+  organizations.remove:
+    args:
+      realm: acme
+      org-id: sample
+  organizations.createGroups:
+    args:
+      realm: acme
+      org-id: sample
+      body:
+        name: sample
+        description: sample
+  organizations.updateGroups:
+    args:
+      realm: acme
+      org-id: sample
+      group-id: sample
+      body:
+        name: sample
+        description: sample
+  organizations.removeGroups:
+    args:
+      realm: acme
+      org-id: sample
+      group-id: sample
+  organizations.createGroupsChildren:
+    args:
+      realm: acme
+      org-id: sample
+      group-id: sample
+      body:
+        name: sample
+        description: sample
+  organizations.updateGroupsMembers:
+    args:
+      realm: acme
+      org-id: sample
+      group-id: sample
+      userId: sample
+  organizations.removeGroupsMembers:
+    args:
+      realm: acme
+      org-id: sample
+      group-id: sample
+      userId: sample
+  organizations.createGroupsRoleMappingsClients:
+    args:
+      realm: acme
+      org-id: sample
+      group-id: sample
+      client-id: sample
+      body:
+      - {}
+  organizations.removeGroupsRoleMappingsClients:
+    args:
+      realm: acme
+      org-id: sample
+      group-id: sample
+      client-id: sample
+      body:
+      - {}
+  organizations.createGroupsRoleMappingsRealm:
+    args:
+      realm: acme
+      org-id: sample
+      group-id: sample
+      body:
+      - {}
+  organizations.removeGroupsRoleMappingsRealm:
+    args:
+      realm: acme
+      org-id: sample
+      group-id: sample
+      body:
+      - {}
+  organizations.listIdentityProviders:
+    args:
+      realm: acme
+      org-id: sample
+  organizations.createIdentityProviders:
+    args:
+      realm: acme
+      org-id: sample
+      body: aab00894-80e8-40b1-b6da-919fcb16e8db
+  organizations.getIdentityProviders:
+    args:
+      realm: acme
+      org-id: sample
+      alias: sample
+  organizations.updateIdentityProviders:
+    args:
+      realm: acme
+      org-id: sample
+      alias: sample
+      body:
+        organizationId: sample
+  organizations.removeIdentityProviders:
+    args:
+      realm: acme
+      org-id: sample
+      alias: sample
+  organizations.getIdentityProvidersGroups:
+    args:
+      realm: acme
+      org-id: sample
+      alias: sample
+      first: 0
+      max: 1
+  organizations.removeInvitations:
+    args:
+      realm: acme
+      org-id: sample
+      id: sample
+  organizations.createInvitationsResend:
+    args:
+      realm: acme
+      org-id: sample
+      id: sample
+  organizations.createMembers:
+    args:
+      realm: acme
+      org-id: sample
+      body: aab00894-80e8-40b1-b6da-919fcb16e8db
+  organizations.createMembersInviteExistingUser:
+    args:
+      realm: acme
+      org-id: sample
+      body:
+        id: sample
+  organizations.createMembersInviteUser:
+    args:
+      realm: acme
+      org-id: sample
+      body:
+        email: sample
+  organizations.removeMembers:
+    args:
+      realm: acme
+      org-id: sample
+      member-id: sample
+  organizations.updateMembersMembershipType:
+    args:
+      realm: acme
+      org-id: sample
+      member-id: sample
+      body: UNMANAGED
+  organizations.getMembersOrganizations:
+    args:
+      realm: acme
+      org-id: sample
+      member-id: sample
+  partialImport.create:
+    args:
+      realm: acme
+      body:
+        name: example
+  pushRevocation.create:
+    args:
+      realm: acme
+  roles.create:
+    args:
+      realm: acme
+      body:
+        name: sample
+        description: sample
+  rolesById.updateRoles:
+    args:
+      realm: acme
+      role-id: sample
+      body:
+        name: sample
+        description: sample
+  rolesById.removeRoles:
+    args:
+      realm: acme
+      role-id: sample
+  rolesById.createComposites:
+    args:
+      realm: acme
+      role-id: sample
+      body:
+      - {}
+  rolesById.removeComposites:
+    args:
+      realm: acme
+      role-id: sample
+      body:
+      - {}
+  rolesById.getManagementPermissions:
+    args:
+      realm: acme
+      role-id: sample
+  rolesById.updateManagementPermissions:
+    args:
+      realm: acme
+      role-id: sample
+      body:
+        enabled: true
+  roles.update:
+    args:
+      realm: acme
+      role-name: reader
+      body:
+        name: sample
+        description: sample
+  roles.remove:
+    args:
+      realm: acme
+      role-name: reader
+  roles.createComposites:
+    args:
+      realm: acme
+      role-name: reader
+      body:
+      - {}
+  roles.removeComposites:
+    args:
+      realm: acme
+      role-name: reader
+      body:
+      - {}
+  roles.getManagementPermissions:
+    args:
+      realm: acme
+      role-name: reader
+  roles.updateManagementPermissions:
+    args:
+      realm: acme
+      role-name: reader
+      body:
+        enabled: true
+  users.create:
+    args:
+      realm: acme
+      body:
+        id: sample
+  usersManagementPermissions.get:
+    args:
+      realm: acme
+  usersManagementPermissions.update:
+    args:
+      realm: acme
+      body:
+        enabled: true
+  users.getProfile:
+    args:
+      realm: acme
+  users.updateProfile:
+    args:
+      realm: acme
+      body:
+        attributes:
+        - {}
+  users.getProfileMetadata:
+    args:
+      realm: acme
+  users.update:
+    args:
+      realm: acme
+      user-id: sample
+      body:
+        id: sample
+  users.remove:
+    args:
+      realm: acme
+      user-id: sample
+  users.getConfiguredUserStorageCredentialTypes:
+    args:
+      realm: acme
+      user-id: sample
+  users.getConsents:
+    args:
+      realm: acme
+      user-id: sample
+  users.removeConsents:
+    args:
+      realm: acme
+      user-id: sample
+      client: sample
+  users.updateDisableCredentialTypes:
+    args:
+      realm: acme
+      user-id: sample
+      body:
+      - sample
+  users.updateExecuteActionsEmail:
+    args:
+      realm: acme
+      user-id: sample
+      body:
+      - sample
+  users.getFederatedIdentity:
+    args:
+      realm: acme
+      user-id: sample
+  users.createFederatedIdentity:
+    args:
+      realm: acme
+      user-id: sample
+      provider: sample
+      body:
+        identityProvider: sample
+  users.removeFederatedIdentity:
+    args:
+      realm: acme
+      user-id: sample
+      provider: sample
+  users.getGroupsCount:
+    args:
+      realm: acme
+      user-id: sample
+  users.updateGroups:
+    args:
+      realm: acme
+      user-id: sample
+      groupId: sample
+  users.removeGroups:
+    args:
+      realm: acme
+      user-id: sample
+      groupId: sample
+  users.getOfflineSessions:
+    args:
+      realm: acme
+      user-id: sample
+      clientUuid: sample
+  users.createRoleMappingsClients:
+    args:
+      realm: acme
+      user-id: sample
+      client-id: sample
+      body:
+      - {}
+  users.removeRoleMappingsClients:
+    args:
+      realm: acme
+      user-id: sample
+      client-id: sample
+      body:
+      - {}
+  users.createRoleMappingsRealm:
+    args:
+      realm: acme
+      user-id: sample
+      body:
+      - {}
+  users.removeRoleMappingsRealm:
+    args:
+      realm: acme
+      user-id: sample
+      body:
+      - {}
+  users.updateSendVerifyEmail:
+    args:
+      realm: acme
+      user-id: sample
+  users.getUnmanagedAttributes:
+    args:
+      realm: acme
+      user-id: sample
+  workflows.list:
+    args:
+      realm: acme
+      first: 0
+      max: 1
+  workflows.create:
+    args:
+      realm: acme
+      body:
+        name: sample
+  workflows.migrate:
+    args:
+      realm: acme
+      from: review
+      to: approve
+  workflows.getScheduled:
+    args:
+      realm: acme
+      resource-id: sample
+  workflows.get:
+    args:
+      realm: acme
+      id: sample
+  workflows.update:
+    args:
+      realm: acme
+      id: sample
+      body:
+        name: sample
+  workflows.remove:
+    args:
+      realm: acme
+      id: sample
+  workflows.createActivate:
+    args:
+      realm: acme
+      id: sample
+      resourceId: sample
+      type: '{}'
+  workflows.createDeactivate:
+    args:
+      realm: acme
+      id: sample
+      resourceId: sample
+      type: '{}'
+  clients.getAuthzResourceServer:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.updateAuthzResourceServer:
+    args:
+      realm: acme
+      client-uuid: sample
+      body:
+        name: sample
+  clients.createAuthzResourceServerImport:
+    args:
+      realm: acme
+      client-uuid: sample
+      body:
+        name: sample
+  clients.getAuthzResourceServerPermission:
+    args:
+      realm: acme
+      client-uuid: sample
+      first: 0
+      max: 1
+  clients.createAuthzResourceServerPermission:
+    args:
+      realm: acme
+      client-uuid: sample
+      body:
+        name: example
+  clients.createAuthzResourceServerPermissionEvaluate:
+    args:
+      realm: acme
+      client-uuid: sample
+      body:
+        context: {}
+  clients.listAuthzResourceServerPermissionProviders:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.getAuthzResourceServerPermissionSearch:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.getAuthzResourceServerPolicy:
+    args:
+      realm: acme
+      client-uuid: sample
+      first: 0
+      max: 1
+  clients.createAuthzResourceServerPolicy:
+    args:
+      realm: acme
+      client-uuid: sample
+      body:
+        name: example
+  clients.createAuthzResourceServerPolicyEvaluate:
+    args:
+      realm: acme
+      client-uuid: sample
+      body:
+        context: {}
+  clients.listAuthzResourceServerPolicyProviders:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.getAuthzResourceServerPolicySearch:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.listAuthzResourceServerResource:
+    args:
+      realm: acme
+      client-uuid: sample
+      first: 0
+      max: 1
+  clients.createAuthzResourceServerResource:
+    args:
+      realm: acme
+      client-uuid: sample
+      first: 0
+      max: 1
+      body:
+        name: sample
+        displayName: sample
+  clients.getAuthzResourceServerResourceSearch:
+    args:
+      realm: acme
+      client-uuid: sample
+      first: 0
+      max: 1
+  clients.getAuthzResourceServerResource:
+    args:
+      realm: acme
+      client-uuid: sample
+      first: 0
+      max: 1
+      resource-id: sample
+  clients.updateAuthzResourceServerResource:
+    args:
+      realm: acme
+      client-uuid: sample
+      first: 0
+      max: 1
+      resource-id: sample
+      body:
+        name: sample
+        displayName: sample
+  clients.removeAuthzResourceServerResource:
+    args:
+      realm: acme
+      client-uuid: sample
+      first: 0
+      max: 1
+      resource-id: sample
+  clients.getAuthzResourceServerResourceAttributes:
+    args:
+      realm: acme
+      client-uuid: sample
+      first: 0
+      max: 1
+      resource-id: sample
+  clients.getAuthzResourceServerResourcePermissions:
+    args:
+      realm: acme
+      client-uuid: sample
+      first: 0
+      max: 1
+      resource-id: sample
+  clients.listAuthzResourceServerResourceScopes:
+    args:
+      realm: acme
+      client-uuid: sample
+      first: 0
+      max: 1
+      resource-id: sample
+  clients.listAuthzResourceServerScope:
+    args:
+      realm: acme
+      client-uuid: sample
+      first: 0
+      max: 1
+  clients.createAuthzResourceServerScope:
+    args:
+      realm: acme
+      client-uuid: sample
+      body:
+        name: sample
+        displayName: sample
+  clients.getAuthzResourceServerScopeSearch:
+    args:
+      realm: acme
+      client-uuid: sample
+  clients.getAuthzResourceServerScope:
+    args:
+      realm: acme
+      client-uuid: sample
+      scope-id: sample
+  clients.updateAuthzResourceServerScope:
+    args:
+      realm: acme
+      client-uuid: sample
+      scope-id: sample
+      body:
+        name: sample
+        displayName: sample
+  clients.removeAuthzResourceServerScope:
+    args:
+      realm: acme
+      client-uuid: sample
+      scope-id: sample
+  clients.getAuthzResourceServerScopePermissions:
+    args:
+      realm: acme
+      client-uuid: sample
+      scope-id: sample
+  clients.listAuthzResourceServerScopeResources:
+    args:
+      realm: acme
+      client-uuid: sample
+      scope-id: sample
+  clients.getAuthzResourceServerSettings:
+    args:
+      realm: acme
+      client-uuid: sample
+  users.resetPassword:
+    args:
+      realm: acme
+      user-id: sample
+      body:
+        type: password
+        value: replace-with-a-new-password
+        temporary: true
+  users.listCredentials:
+    args:
+      realm: acme
+      user-id: sample
+  users.deleteCredential:
+    args:
+      realm: acme
+      user-id: sample
+      credentialId: sample

@@ -1,0 +1,2302 @@
+{
+  "id": "msg91",
+  "displayName": "MSG91",
+  "description": "Send MSG91 SMS, email, WhatsApp and OTP messages, start calls, manage templates and work with Hello tickets.",
+  "npmPackageName": "@corsair-dev/msg91",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 62,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "chat",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "voice.voiceLogs"
+    }
+  },
+  "api": [
+    {
+      "path": "msg91.api.campaign.runCampaign",
+      "shortPath": "campaign.runCampaign",
+      "description": "Launch Campaign",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "schedule_for",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timezone_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data?: { sendTo?: { to?: { name?: string, email?: string, mobiles?: string, variables?: { name?: { type?: string, value?: string } } }[], cc?: { name?: string, email?: string }[], bcc?: { name?: string, email?: string }[], variables?: { name?: { type?: string, value?: string } } }[], attachments?: { fileType?: string, fileName?: string, file?: string }[], reply_to?: { name?: string, email?: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ request_id?: string, message?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.email.createNewTemplate",
+      "shortPath": "email.createNewTemplate",
+      "description": "Create HTML Template",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, slug: string, subject: string, body: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string, slug?: string, user_id?: number, updated_at?: string, created_at?: string, id?: number, versions?: { id?: number, template_id?: number, name?: string, slug?: string, subject?: string, text_plain?: string | null, body?: string | null, amp_html?: string | null, preview_link?: string | null, variables?: string[] | null, files?: string | null, meta?: Record<string, JsonValue> | null, mail_type_id?: number | null, status_id?: number | null, is_active?: boolean | null, is_draft?: number | null, editor_id?: number | null, template_syntax?: string | null, description?: string | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null, reason_id?: string | null }[] } | null"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.email.emailValidation",
+      "shortPath": "email.emailValidation",
+      "description": "Email Validation",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ _id?: string, user_id?: number, count?: number, is_bulk?: boolean, route?: number, email?: string, created_at?: string, updated_at?: string, charged?: number, result?: { valid?: boolean, result?: string, reason?: string, is_disposable?: boolean, is_free?: boolean, is_role?: boolean }, summary?: { total?: number, deliverable?: number, undeliverable?: number, risky?: number, unknown?: number } } | null"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.email.sendEmail",
+      "shortPath": "email.sendEmail",
+      "description": "Send Email",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ recipients: { to: { name?: string, email: string }[], variables?: Record<string, JsonValue> }[], from: { name?: string, email: string }, domain: string, reply_to?: { email?: string }[], attachments?: { filePath?: string, fileName?: string }[], template_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ unique_id?: string } | null"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.email.sendEmailWithHandlebars",
+      "shortPath": "email.sendEmailWithHandlebars",
+      "description": "Sending Emails Using Handlebars",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ recipients: { to?: { name?: string, email?: string }[], cc?: { name?: string, email?: string }[], bcc?: { name?: string, email?: string }[], variables?: Record<string, JsonValue> }[], from: { name?: string, email?: string }, domain: string, reply_to?: { email?: string }[], attachments?: { filePath?: string, fileName?: string }[], template_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ unique_id?: string } | null"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.hello.assignTicket",
+      "shortPath": "hello.assignTicket",
+      "description": "Assign Ticket",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ channel?: number, filter_id?: number, assignee_id?: number, assignee_type?: string, type?: string, state?: string, start_from?: number, page_size?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.hello.createDraftEmail",
+      "shortPath": "hello.createDraftEmail",
+      "description": "Create Draft/Email",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chat_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ message_type: string, agent_id?: number, content: { formValue?: { text?: string, cc?: JsonValue[], bcc?: JsonValue[], to?: string[] }, attachment?: string[], subject?: string, message_id?: number, mentioned_agent_id?: JsonValue[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ _id?: string, content?: { formValue?: { text?: string, cc?: JsonValue[], bcc?: JsonValue[], to?: JsonValue[] }, attachment?: JsonValue[], subject?: string, message_id?: number, mentioned_agent_id?: JsonValue[] }, company_id?: number, agent_id?: number, chat_id?: number, type?: string, message_type?: string, timetoken?: number } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.hello.createUpdate",
+      "shortPath": "hello.createUpdate",
+      "description": "Create Draft/Whatsapp",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chat_Id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ message_type: string, agent_id?: number, content: { text?: string, attachment?: { path?: string, name?: string, mime_type?: string, extension?: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ agent_id?: number, message_type?: string, content?: { text?: string, attachment?: { path?: string, name?: string, mime_type?: string, extension?: string }[] }, timetoken?: number, _id?: string, company_id?: number, chat_id?: number, type?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.hello.deleteDraft",
+      "shortPath": "hello.deleteDraft",
+      "description": "Delete Draft /Whatsapp",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chat_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.hello.deleteDraftEmail",
+      "shortPath": "hello.deleteDraftEmail",
+      "description": "Delete Draft/Email",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chat_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.hello.emailInboxList",
+      "shortPath": "hello.emailInboxList",
+      "description": "Email Inbox List",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "inbox_list",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "show_disabled",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ inboxes_list?: { id?: number, name?: string, type?: string, email?: string, is_subscribed?: boolean, is_deleted?: boolean }[], total_count?: number } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.hello.getAgentTeamBot",
+      "shortPath": "hello.getAgentTeamBot",
+      "description": "Agent Bot List API",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inbox_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pageNumber",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "itemsPerPage",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ success?: boolean, message?: string, data?: { agent?: { id?: number, name?: string, priority?: string | null, assigned_ticket_only?: boolean | null, is_permitted?: boolean }[], team?: { id?: number, name?: string, priority?: string | null, assigned_ticket_only?: boolean | null, is_permitted?: boolean }[], bot?: string, total_agents?: number, total_teams?: number, pagination?: { pageNumber?: number, itemsPerPage?: number } } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.hello.getDraft",
+      "shortPath": "hello.getDraft",
+      "description": "Get Draft",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "origin",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "chat_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agent_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ chat?: { _id?: string, company_id?: number, agent_id?: string | null, triggered_by?: string, chat_id?: number, type?: string, message_type?: string, content?: { text?: string, attachment?: { path?: string, name?: string, mime_type?: string, extension?: string }[] } }[] } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.hello.getSaveFilterListByFilterId",
+      "shortPath": "hello.getSaveFilterListByFilterId",
+      "description": "Get Save Filter list by Filter ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filterId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string, name?: string, color?: string, active?: boolean, origin?: string, channel?: string, inboxes?: JsonValue[], visible?: boolean, assignees?: { all?: boolean, bot?: boolean, teams?: JsonValue[], agents?: JsonValue[], unassigned?: boolean }, last_reply_by?: string[], last_modified_between?: { to_date?: string | number, from_date?: string | number, date_range_type?: string } }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.hello.getTickets",
+      "shortPath": "hello.getTickets",
+      "description": "Get Tickets",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chat_channels",
+            "optional": false,
+            "type": "{ id?: number, channel?: string, client_id?: string, origin?: string, chat_enabled?: boolean, customer_name?: string, customer_number?: string | null, customer_mail?: string, cobrowse_url?: string | null, last_message?: { message?: { _id?: string, type?: string, message_type?: string, content?: { text?: string }, channel?: string, sender_id?: string | null, chat_id?: number, company_id?: number, timetoken?: number }, timetoken?: number }, ticket_id?: number, widget_unread_count?: number, cc_unread_count?: number, is_deleted?: boolean, created_at?: string, last_message_by?: string, draft_exist?: boolean, total_message_count?: number, assignee_id?: string | null, assignee_type?: string | null, subject?: string, mark_unread?: number, all_tickets_id?: number, feedback?: string | null, tags?: JsonValue[], uuid?: string, failed_mails?: boolean, inbox_id?: number }[]"
+          },
+          {
+            "key": "total_ticket_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.hello.helloMailSend",
+      "shortPath": "hello.helloMailSend",
+      "description": "Hello Mail Send API",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ type?: string, message_type: string, compose?: boolean, to: string, inbox_id: number, content: { text?: string, cc?: JsonValue[], bcc?: JsonValue[], subject?: string, attachment?: { path?: string, name?: string, mime_type?: string, extension?: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ ticket_id?: number, chat_id?: number, message_id?: number } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.hello.mailTicketList",
+      "shortPath": "hello.mailTicketList",
+      "description": "Mail Ticket List",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "inbox_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chat_channels",
+            "optional": false,
+            "type": "{ id?: number, channel?: string, client_id?: string, origin?: string, chat_enabled?: boolean, customer_name?: string, customer_number?: string | null, customer_mail?: string, cobrowse_url?: string | null, last_message?: { message?: { _id?: string, type?: string, message_type?: string, content?: { text?: string }, channel?: string, sender_id?: string | null, chat_id?: number, company_id?: number, timetoken?: number }, timetoken?: number }, ticket_id?: number, widget_unread_count?: number, cc_unread_count?: number, is_deleted?: boolean, created_at?: string, last_message_by?: string, draft_exist?: boolean, total_message_count?: number, assignee_id?: string | null, assignee_type?: string | null, subject?: string, mark_unread?: number, all_tickets_id?: number, feedback?: string | null, tags?: JsonValue[], uuid?: string, failed_mails?: boolean, inbox_id?: number }[]"
+          },
+          {
+            "key": "total_ticket_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.hello.savedFilterList",
+      "shortPath": "hello.savedFilterList",
+      "description": "Get Saved Filter List by Agent ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string, color?: string, visible?: boolean, active?: boolean, inboxes?: JsonValue[], origin?: string, last_reply_by?: string[], assignees?: { all?: boolean, agents?: JsonValue[], bot?: boolean, teams?: JsonValue[], unassigned?: boolean }, last_modified_between?: { date_range_type?: string, from_date?: string | number, to_date?: string | number }, channel?: string, id?: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.hello.statechangeapi",
+      "shortPath": "hello.statechangeapi",
+      "description": "State Change API",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ ticket_id: number[], new_state: string, snoozed_till?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ origin?: string, type?: string, chat_ids?: number[], channels?: string[], ticket_ids?: number[], inbox_id?: number, new_state?: string, old_state?: string, triggered_by_id?: string | null, triggered_by_type?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.hello.updateDraftEmail",
+      "shortPath": "hello.updateDraftEmail",
+      "description": "Update Draft/Email",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chat_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ message_type: string, agent_id?: number, content: { message_id?: number, formValue?: { text?: string, cc?: JsonValue[], bcc?: JsonValue[], to?: JsonValue[] }, attachment?: JsonValue[], subject?: string, mentioned_agent_id?: JsonValue[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ _id?: string, content?: { formValue?: { text?: string, cc?: JsonValue[], bcc?: JsonValue[], to?: JsonValue[] }, attachment?: JsonValue[], subject?: string, mentioned_agent_id?: JsonValue[] }, agent_id?: number, company_id?: number, type?: string, chat_id?: number, message_type?: string, timetoken?: number } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.hello.updateDraftWhatsapp",
+      "shortPath": "hello.updateDraftWhatsapp",
+      "description": "Update Draft/Whatsapp",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chat_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ message_type: string, agent_id?: number, content: { text?: string, attachment?: { path?: string, name?: string, mime_type?: string, extension?: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ _id?: string, company_id?: number, chat_id?: number, type?: string, agent_id?: number, content?: { text?: string, attachment?: { path?: string, name?: string, mime_type?: string, extension?: string }[] }, message_type?: string, timetoken?: number } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.otp.editOtpTemplate",
+      "shortPath": "otp.editOtpTemplate",
+      "description": "Edit OTP Template",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ templateId: string, template: string, dltTemplateId?: string, senderId?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.otp.otpAnalytics",
+      "shortPath": "otp.otpAnalytics",
+      "description": "OTP Analytics",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ date?: string, sent?: number, balanceDeducted?: number, deliveredCredit?: number, failedCredit?: number, rejectedCredit?: number, deliveredLength?: number, failedLength?: number, ndncLength?: number, missingLength?: number, delivered?: number, failed?: number, ndnc?: number, avgDeliveryTime?: number, rejected?: number, sentLength?: number, rejectedLength?: number }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "{ message?: number, delivered?: number, failed?: number, messageLength?: number, deliveredLength?: number, failedLength?: number, totalCredits?: number, failedCredits?: number, rejectedCredits?: number, deliveredCredits?: number, filtered?: number, filteredLength?: number, avgDeliveryTime?: number } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.otp.sendOtp",
+      "shortPath": "otp.sendOtp",
+      "description": "SendOTP",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mobile",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ Param1?: string, Param2?: string, Param3?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.otp.verifyOtp",
+      "shortPath": "otp.verifyOtp",
+      "description": "Verify OTP",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "otp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mobile",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.otpWidget.retryOtp",
+      "shortPath": "otpWidget.retryOtp",
+      "description": "Retry OTP",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ widgetId: string, reqId: string, retryChannel?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.otpWidget.sendOtp",
+      "shortPath": "otpWidget.sendOtp",
+      "description": "Send OTP",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ widgetId: string, identifier: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.otpWidget.verifyOtp",
+      "shortPath": "otpWidget.verifyOtp",
+      "description": "Verify OTP",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ widgetId: string, reqId: string, otp: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.rcs.checkRcsPrepaidBalance",
+      "shortPath": "rcs.checkRcsPrepaidBalance",
+      "description": "Check RCS Prepaid Balance",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ service: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "plan_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prepaid_balance",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.segmento.filtersearchContact",
+      "shortPath": "segmento.filtersearchContact",
+      "description": "Filter/search Contact",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phonebook_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ pageNo?: number, itemsPerPage?: number, search?: string, columns?: string[], query?: { condition?: string, rules?: { condition?: string, rules?: { field?: string, operator?: string, type?: string, value?: string }[] }[] }, sortBy?: string, sortOrder?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ data?: Record<string, JsonValue>[], total?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.sms.getTemplateVersions",
+      "shortPath": "sms.getTemplateVersions",
+      "description": "Get Template Details",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ template_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.sms.listSmsTemplates",
+      "shortPath": "sms.listSmsTemplates",
+      "description": "List SMS Templates",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ flow_id?: string, flow_name?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.sms.markDefault",
+      "shortPath": "sms.markDefault",
+      "description": "Mark Default",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.sms.sendSms",
+      "shortPath": "sms.sendSms",
+      "description": "Send SMS",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ template_id: string, short_url?: string, short_url_expiry?: string, realTimeResponse?: string, schtime?: string, recipients: { mobiles: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.voice.clickToCall",
+      "shortPath": "voice.clickToCall",
+      "description": "Click To Call Or 2-way Call",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ caller_id: string, destination: string, destinationB: string[], expire_time?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.voice.getCallRecording",
+      "shortPath": "voice.getCallRecording",
+      "description": "Get Call Recording",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expiry",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ call_uuid?: string, company_id?: string, url?: string } | null"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.voice.getCompanyAgents",
+      "shortPath": "voice.getCompanyAgents",
+      "description": "Get company Agents",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, username?: string }[]"
+      }
+    },
+    {
+      "path": "msg91.api.voice.sendVoiceSms",
+      "shortPath": "voice.sendVoiceSms",
+      "description": "Send Voice SMS",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ template?: string, caller_id: string, client_number: string, callback_url?: string, variables?: { var1?: { type?: string, as_digits?: boolean, value?: string }, var2?: { type?: string, currency_code?: string, value?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { status: 200 }"
+      }
+    },
+    {
+      "path": "msg91.api.voice.voiceLogs",
+      "shortPath": "voice.voiceLogs",
+      "description": "Voice Logs",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ data?: { id?: number, uuid?: string, start_time?: string, end_time?: string, source?: string, caller_id?: string, destination?: string, destinationB?: string, did_number_id?: number, did_number?: string, agent_id?: string | null, connect_type?: string, connected_to?: string | null, duration?: number, bridge_duration?: number, billing_duration?: number, status?: string, failureReason?: string | null, disconnected_by?: string, charged?: string, type?: string, direction?: string, recording?: boolean, ivr_inputs?: string | null, rate?: string, billing?: string, country?: string, network?: string }[], page_size?: number, page_num?: number, count?: number } | null"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.approveJoinRequests",
+      "shortPath": "whatsapp.approveJoinRequests",
+      "description": "Approve Join Requests",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ integrated_number: string, join_requests?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "{ messaging_product?: string, approved_join_requests?: string[] }"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.checkWhatsappPrepaidBalance",
+      "shortPath": "whatsapp.checkWhatsappPrepaidBalance",
+      "description": "Check WhatsApp Prepaid Balance",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ integrated_number: string, service: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "plan_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prepaid_balance",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.createGroup",
+      "shortPath": "whatsapp.createGroup",
+      "description": "Create Group",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ integrated_number: string, subject: string, description?: string, join_approval_mode?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ message?: string, group_request_id?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.createWhatsappTemplate",
+      "shortPath": "whatsapp.createWhatsappTemplate",
+      "description": "Create Template (Positional Variable)",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ integrated_number: string, template_name: string, language?: string, category?: string, button_url?: boolean, components?: { type?: string, format?: string, text?: string, example?: { header_text?: string[] } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ message?: string, template_id?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.deleteGroup",
+      "shortPath": "whatsapp.deleteGroup",
+      "description": "Delete Group",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ integrated_number: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.directSend",
+      "shortPath": "whatsapp.directSend",
+      "description": "Direct Send (Utility Text)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ttl_seconds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ integrated_number: string, recipient_number: string, content_type: string, direct_send?: boolean, category?: string, hello_msg_id?: string, text?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ message_uuid?: string, message?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.directSendUtilityUrlButton",
+      "shortPath": "whatsapp.directSendUtilityUrlButton",
+      "description": "Direct Send (Utility URL Button)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ integrated_number: string, recipient_number: string, content_type: string, direct_send?: boolean, category?: string, interactive: { type?: string, body?: { text?: string }, action?: { name?: string, parameters?: { display_text?: string, url?: string } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ message_uuid?: string, message?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.editTemplate",
+      "shortPath": "whatsapp.editTemplate",
+      "description": "Edit Template",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ integrated_number: string, components?: { type?: string, text?: string }[], button_url?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ message?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.getGroupById",
+      "shortPath": "whatsapp.getGroupById",
+      "description": "Get Group by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "integrated_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ subject?: { subject?: string, updated_at?: string }, description?: { description?: string, updated_at?: string }, join_approval_mode?: string, group_id?: string, invite_link?: string, status?: string, participants?: JsonValue[], profile_picture?: { updated_at?: string }, pinned_messages?: JsonValue[] }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.getGroupByNumber",
+      "shortPath": "whatsapp.getGroupByNumber",
+      "description": "Get Group by Number",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "integrated_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ subject?: { subject?: string, updated_at?: string }, description?: { description?: string, updated_at?: string }, join_approval_mode?: string, group_id?: string, invite_link?: string, status?: string, participants?: JsonValue[], profile_picture?: { updated_at?: string }, pinned_messages?: JsonValue[] }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.interactiveWaSendLocation",
+      "shortPath": "whatsapp.interactiveWaSendLocation",
+      "description": "Interactive Wa Send Location",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ recipient_number: string, integrated_number: string, content_type: string, interactive: { type?: string, body?: { text?: string }, action?: { name?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ message_uuid?: string, message?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.interactiveWhatsappButtons",
+      "shortPath": "whatsapp.interactiveWhatsappButtons",
+      "description": "Interactive Wa With Buttons",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ recipient_number: string, integrated_number: string, content_type: string, interactive: { type?: string, header?: { type?: string, image?: { link?: string } }, body?: { text?: string }, footer?: { text?: string }, action?: { buttons?: { type?: string, reply?: { id?: string, title?: string } }[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { status: string, data?: Record<string, JsonValue> | null, hasError?: boolean | null, request_id?: string | null }"
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.interactiveWhatsappList",
+      "shortPath": "whatsapp.interactiveWhatsappList",
+      "description": "Interactive Wa With List",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ recipient_number: string, integrated_number: string, content_type: string, interactive: { type?: string, header?: { type?: string, text?: string }, body?: { text?: string }, footer?: { text?: string }, action?: { button?: string, sections?: { title?: string, rows?: { id?: string, title?: string, description?: string }[] }[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { status: string, data?: Record<string, JsonValue> | null, hasError?: boolean | null, request_id?: string | null }"
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.multipleProductCatalog",
+      "shortPath": "whatsapp.multipleProductCatalog",
+      "description": "Multiple Product Catalog",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ recipient_number: string, integrated_number: string, content_type: string, interactive: { type?: string, header?: { type?: string, text?: string }, body?: { text?: string }, footer?: { text?: string }, action?: { catalog_id?: string, sections?: { title?: string, product_items?: { product_retailer_id?: string }[] }[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { status: string, data?: Record<string, JsonValue> | null, hasError?: boolean | null, request_id?: string | null }"
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.removeParticipants",
+      "shortPath": "whatsapp.removeParticipants",
+      "description": "Remove participants",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ integrated_number: string, remove_participants: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.resetGroupInviteLink",
+      "shortPath": "whatsapp.resetGroupInviteLink",
+      "description": "Reset Group Invite Link",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reset_group_link",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "integrated_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ message?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.sendMessageInText",
+      "shortPath": "whatsapp.sendMessageInText",
+      "description": "Send Message (once Session Started)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "integrated_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "recipient_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "content_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { status: string, data?: Record<string, JsonValue> | null, hasError?: boolean | null, request_id?: string | null }"
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.sendMessageOnGroup",
+      "shortPath": "whatsapp.sendMessageOnGroup",
+      "description": "Send Message on Group",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ integrated_number: string, recipient_number: string, content_type: string, text?: string, recipient_type?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ message_uuid?: string, message?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.sendPaymentLinkViaWhatsappPayments",
+      "shortPath": "whatsapp.sendPaymentLinkViaWhatsappPayments",
+      "description": "Send Payment link via Whatsapp Payments",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ recipient_number: string, integrated_number: string, content_type: string, interactive: { type?: string, header?: { type?: string, image?: { link?: string } }, body?: { text?: string }, footer?: { text?: string }, items?: { name?: string, amount?: string, quantity?: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.singleProductCatalog",
+      "shortPath": "whatsapp.singleProductCatalog",
+      "description": "Single Product Catalog",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ recipient_number: string, integrated_number: string, content_type: string, interactive: { body?: { text?: string }, footer?: { text?: string }, action?: { catalog_id?: string, product_retailer_id?: string }, type?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { status: string, data?: Record<string, JsonValue> | null, hasError?: boolean | null, request_id?: string | null }"
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.templateBulk",
+      "shortPath": "whatsapp.templateBulk",
+      "description": "Send WhatsApp Template",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ integrated_number: string, content_type: string, payload: { type?: string, template?: { name?: string, language?: { code?: string, policy?: string }, to_and_components?: { to?: string[], components?: { header_1?: { type?: string, value?: string }, body_1?: { type?: string, value?: string }, body_2?: { type?: string, value?: string } } }[] }, messaging_product?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.whatsappTypingIndicator",
+      "shortPath": "whatsapp.whatsappTypingIndicator",
+      "description": "WhatsApp Typing Indicator",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ message_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ tracking_id?: string, message?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "msg91.api.whatsapp.whatsappVoiceCall",
+      "shortPath": "whatsapp.whatsappVoiceCall",
+      "description": "WhatsApp Voice Call",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ status?: string, call_hours?: { status?: string, timezone_id?: string, weekly_operating_hours?: { day_of_week?: string, open_time?: string, close_time?: string }[], holiday_schedule?: { date?: string, start_time?: string, end_time?: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

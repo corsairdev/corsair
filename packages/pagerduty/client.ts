@@ -33,11 +33,16 @@ export async function makePagerdutyRequest<T>(
 	options: {
 		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 		body?: Record<string, unknown>;
-		query?: Record<string, string | number | boolean | undefined>;
+		query?: Record<string, string | number | boolean | string[] | undefined>;
 		from?: string;
+		authType?: 'api_key' | 'oauth_2' | 'managed';
 	} = {},
 ): Promise<T> {
-	const { method = 'GET', body, query, from } = options;
+	const { method = 'GET', body, query, from, authType = 'api_key' } = options;
+
+	// api_key uses PagerDuty's non-standard `Token token=` scheme.
+	const authorization =
+		authType === 'api_key' ? `Token token=${apiKey}` : `Bearer ${apiKey}`;
 
 	const config: OpenAPIConfig = {
 		BASE: PAGERDUTY_API_BASE,
@@ -48,7 +53,7 @@ export async function makePagerdutyRequest<T>(
 		HEADERS: {
 			'Content-Type': 'application/json',
 			Accept: 'application/vnd.pagerduty+json;version=2',
-			Authorization: `Token token=${apiKey}`,
+			Authorization: authorization,
 			...(from && { From: from }),
 		},
 	};

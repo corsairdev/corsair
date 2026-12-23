@@ -1,0 +1,623 @@
+{
+  "source": "https://developer.millionverifier.com/",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "account.getCredits",
+      "method": "GET",
+      "path": "/api/v3/credits",
+      "tag": "API credits",
+      "summary": "Read the credits left on the account (credits, bulk_credits, renewing_credits) and the plan number",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "credits": {
+            "description": "Remaining credits",
+            "type": "integer"
+          },
+          "bulk_credits": {
+            "description": "Remaining credits, same as \"credits\"",
+            "type": "integer"
+          },
+          "renewing_credits": {
+            "type": "integer"
+          },
+          "plan": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "emails.verify",
+      "method": "GET",
+      "path": "/api/v3",
+      "tag": "Single API",
+      "summary": "Verify one email address in real time",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "description": "Email address that needs to be verified",
+            "x-corsair-in": "query"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 60,
+            "description": "Time in seconds to terminate the connection in case no response recevied from the recipient server. You can set between 2 and 60 seconds. Default timeout is 20 seconds.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["email"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "description": "The verified email address.",
+            "type": "string"
+          },
+          "quality": {
+            "description": "The quality of the email address.",
+            "type": "string"
+          },
+          "result": {
+            "description": "The result of email verification.",
+            "type": "string"
+          },
+          "resultcode": {
+            "description": "The result of email verification as an integer. 1 (ok), 2 (catch_all), 3 (unknown), 4 (error), 5 (disposable), 6 (invalid)",
+            "type": "integer"
+          },
+          "subresult": {
+            "description": "Subresult of email verification.",
+            "type": "string"
+          },
+          "free": {
+            "description": "True if the email address is provided by a free email service such as Gmail or Yahoo.",
+            "type": "boolean"
+          },
+          "role": {
+            "description": "True if the email address if linked to a role as opposed to a person. For example: admin@, sales@",
+            "type": "boolean"
+          },
+          "didyoumean": {
+            "description": "Autocorrection suggestion for common typos.",
+            "type": "string"
+          },
+          "credits": {
+            "description": "Remaining credits in your account.",
+            "type": "integer"
+          },
+          "executiontime": {
+            "description": "The time in milliseconds for the email verification.",
+            "type": "integer"
+          },
+          "error": {
+            "description": "Error message displayed here if result is \"error\".",
+            "type": "string"
+          },
+          "livemode": {
+            "description": "Whether the request was made with a real or demo API key",
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "files.delete",
+      "method": "GET",
+      "path": "/bulkapi/v2/delete",
+      "tag": "Bulk API",
+      "summary": "Delete an uploaded file and its report",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z-]{1,64}$",
+            "description": "The file id that files.upload or files.list returned (a UUID; older files have a number).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["file_id"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "description": "Result of the request"
+          },
+          "error": {
+            "description": "Error message if the request resulted in an error"
+          }
+        }
+      }
+    },
+    {
+      "id": "files.download",
+      "method": "GET",
+      "path": "/bulkapi/v2/download",
+      "tag": "Bulk API",
+      "summary": "Download a finished file's report as CSV text",
+      "request": "none",
+      "response": "text",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z-]{1,64}$",
+            "description": "The file id that files.upload or files.list returned (a UUID; older files have a number).",
+            "x-corsair-in": "query"
+          },
+          "filter": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "ok_and_catch_all",
+              "unknown",
+              "invalid",
+              "all",
+              "custom"
+            ],
+            "description": "Download only filtered results",
+            "x-corsair-in": "query"
+          },
+          "statuses": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": ["ok", "catch_all", "unknown", "invalid", "disposable"]
+            },
+            "description": "With filter 'custom': only these results. Left out, all of them.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "free": {
+            "type": "string",
+            "enum": ["1", "0"],
+            "description": "When the 'custom' filter is used, this option decides whether to filter for free domains or not. If omitted, both type of domains will be in the results",
+            "x-corsair-in": "query"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["1", "0"],
+            "description": "When the 'custom' filter is used, this option decides whether to filter for role emails or not. If omitted, both type of emails will be in the results",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["file_id", "filter"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "files.get",
+      "method": "GET",
+      "path": "/bulkapi/v2/fileinfo",
+      "tag": "Bulk API",
+      "summary": "Read one uploaded file's progress and counts",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z-]{1,64}$",
+            "description": "The file id that files.upload or files.list returned (a UUID; older files have a number).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["file_id"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "description": "The ID of the uploaded file"
+          },
+          "file_name": {
+            "description": "The name of the uploaded file"
+          },
+          "status": {
+            "description": "The status of the verification"
+          },
+          "unique_emails": {
+            "description": "The number of unique emails found in the file"
+          },
+          "updated_at": {
+            "description": "The last update of the file"
+          },
+          "createdate": {
+            "description": "The date of creation"
+          },
+          "percent": {
+            "description": "Progress percentage"
+          },
+          "total_rows": {
+            "description": "Total rows in the file"
+          },
+          "verified": {
+            "description": "Amount of verified"
+          },
+          "unverified": {
+            "description": "Amount of unverified"
+          },
+          "ok": {
+            "description": "Amount of ok emails"
+          },
+          "catch_all": {
+            "description": "Amount of catch all emails"
+          },
+          "disposable": {
+            "description": "Amount of disposable emails"
+          },
+          "invalid": {
+            "description": "Amount of invalid emails"
+          },
+          "unknown": {
+            "description": "Amount of unknown emails"
+          },
+          "reverify": {
+            "description": "Amount of emails that needs to be reverified"
+          },
+          "credit": {
+            "description": "Amount of credits needed for the verification of the file"
+          },
+          "estimated_time_sec": {
+            "description": "Amount of estimated seconds it will take to verify the file"
+          },
+          "error": {
+            "description": "Any errors that happened with the file"
+          }
+        }
+      }
+    },
+    {
+      "id": "files.list",
+      "method": "GET",
+      "path": "/bulkapi/v2/filelist",
+      "tag": "Bulk API",
+      "summary": "List uploaded files, newest first, up to 50 per page, filtered by id, name, state, dates, progress or errors",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Offset for pagination",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "The amount of files to show on one page. Defaults to 50, which is also the maximum amount that can be used for limit",
+            "x-corsair-in": "query"
+          },
+          "id": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-Za-z-]{1,64}$"
+            },
+            "description": "Only these file ids.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "name": {
+            "type": "string",
+            "description": "Only files whose name contains this text.",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": [
+                "in_progress",
+                "error",
+                "finished",
+                "canceled",
+                "paused",
+                "in_queue_to_start"
+              ]
+            },
+            "description": "Only files in these states.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "updated_at_from": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
+            "description": "Filter for files that were updated after the given date time (yyyy-MM-dd HH:mm:ss).",
+            "x-corsair-in": "query"
+          },
+          "updated_at_to": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
+            "description": "Filter for files that were updated before the given date time (yyyy-MM-dd HH:mm:ss).",
+            "x-corsair-in": "query"
+          },
+          "createdate_from": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
+            "description": "Filter for files that were created after the given date time (yyyy-MM-dd HH:mm:ss).",
+            "x-corsair-in": "query"
+          },
+          "createdate_to": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
+            "description": "Filter for files that were created before the given date time (yyyy-MM-dd HH:mm:ss).",
+            "x-corsair-in": "query"
+          },
+          "percent_from": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Filter for files that has a progress over the given percentage",
+            "x-corsair-in": "query"
+          },
+          "percent_to": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Filter for files that has a progress below the given percentage",
+            "x-corsair-in": "query"
+          },
+          "has_error": {
+            "type": "string",
+            "enum": ["1", "0"],
+            "description": "\"1\": only files that had an error; \"0\": only files without.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "description": "An array of files",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file_id": {
+                  "description": "The ID of the uploaded file"
+                },
+                "file_name": {
+                  "description": "The name of the uploaded file"
+                },
+                "status": {
+                  "description": "The status of the verification"
+                },
+                "unique_emails": {
+                  "description": "The number of unique emails found in the file"
+                },
+                "updated_at": {
+                  "description": "The last update of the file"
+                },
+                "createdate": {
+                  "description": "The date of creation"
+                },
+                "percent": {
+                  "description": "Progress percentage"
+                },
+                "total_rows": {
+                  "description": "Total rows in the file"
+                },
+                "verified": {
+                  "description": "Amount of verified"
+                },
+                "unverified": {
+                  "description": "Amount of unverified"
+                },
+                "ok": {
+                  "description": "Amount of ok emails"
+                },
+                "catch_all": {
+                  "description": "Amount of catch all emails"
+                },
+                "disposable": {
+                  "description": "Amount of disposable emails"
+                },
+                "invalid": {
+                  "description": "Amount of invalid emails"
+                },
+                "unknown": {
+                  "description": "Amount of unknown emails"
+                },
+                "reverify": {
+                  "description": "Amount of emails that needs to be reverified"
+                },
+                "credit": {
+                  "description": "Amount of credits needed for the verification of the file"
+                },
+                "estimated_time_sec": {
+                  "description": "Amount of estimated seconds it will take to verify the file"
+                },
+                "error": {
+                  "description": "Any errors that happened with the file"
+                }
+              }
+            }
+          },
+          "total": {
+            "description": "The amount of total files matching the given filters"
+          }
+        }
+      }
+    },
+    {
+      "id": "files.stop",
+      "method": "GET",
+      "path": "/bulkapi/stop",
+      "tag": "Bulk API",
+      "summary": "Stop a file that is being verified",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z-]{1,64}$",
+            "description": "The file id that files.upload or files.list returned (a UUID; older files have a number).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["file_id"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "description": "Result of the request"
+          },
+          "error": {
+            "description": "Error message if the request resulted in an error"
+          }
+        }
+      }
+    },
+    {
+      "id": "files.upload",
+      "method": "POST",
+      "path": "/bulkapi/v2/upload",
+      "tag": "Bulk API",
+      "summary": "Upload a list of emails for bulk verification, as a list or as the text of a",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[^/\\\\]+\\.(txt|csv)$",
+            "description": "The name the file gets in MillionVerifier, ending in .txt or .csv."
+          },
+          "emails": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10000,
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "pattern": "^[^\\r\\n]+$"
+            },
+            "description": "The emails to verify (at most 10,000), sent as a .txt file with one email per line. Give exactly one of emails or content."
+          },
+          "content": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 5000000,
+            "description": "The text of a .txt or .csv file holding the emails: at most 10,000 rows with an email and 5,000,000 characters. Other CSV columns are kept in the report. Give exactly one of emails or content."
+          }
+        },
+        "required": ["file_name"],
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": ["emails"]
+          },
+          {
+            "required": ["content"]
+          }
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "description": "The ID of the uploaded file"
+          },
+          "file_name": {
+            "description": "The name of the uploaded file"
+          },
+          "status": {
+            "description": "The status of the verification"
+          },
+          "unique_emails": {
+            "description": "Number of unique emails in file"
+          },
+          "updated_at": {
+            "description": "The last update of the file"
+          },
+          "createdate": {
+            "description": "The date of creation"
+          },
+          "percent": {
+            "description": "Progress percentage"
+          },
+          "total_rows": {
+            "description": "Total rows in the file"
+          },
+          "verified": {
+            "description": "Amount of verified"
+          },
+          "unverified": {
+            "description": "Amount of unverified"
+          },
+          "ok": {
+            "description": "Amount of ok emails"
+          },
+          "catch_all": {
+            "description": "Amount of catch all emails"
+          },
+          "disposable": {
+            "description": "Amount of disposable emails"
+          },
+          "invalid": {
+            "description": "Amount of invalid emails"
+          },
+          "unknown": {
+            "description": "Amount of unknown emails"
+          },
+          "reverify": {
+            "description": "Amount of emails that needs to be reverified"
+          },
+          "credit": {
+            "description": "Amount of credits needed for the verification of the file"
+          },
+          "estimated_time_sec": {
+            "description": "Amount of estimated seconds it will take to verify the file"
+          },
+          "error": {
+            "description": "Error message"
+          },
+          "credits": {
+            "description": "Available credits"
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {}
+}

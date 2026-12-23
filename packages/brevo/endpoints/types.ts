@@ -1,4 +1,13 @@
 import { z } from 'zod';
+import type {
+	BrevoCampaignSetupInputs,
+	BrevoCampaignSetupOutputs,
+} from './campaign-setup-types';
+import {
+	BrevoCampaignSetupInputSchemas,
+	BrevoCampaignSetupOutputSchemas,
+} from './campaign-setup-types';
+import { ContactSchema } from './contact-schema';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Account Schemas
@@ -10,40 +19,40 @@ export type AccountGetInput = z.infer<typeof AccountGetInputSchema>;
 export const AccountGetResponseSchema = z
 	.object({
 		email: z.string(),
-		firstName: z.string().optional(),
-		lastName: z.string().optional(),
-		companyName: z.string().optional(),
+		firstName: z.string().nullish(),
+		lastName: z.string().nullish(),
+		companyName: z.string().nullish(),
 		address: z
 			.object({
-				street: z.string().optional(),
-				city: z.string().optional(),
-				zipCode: z.string().optional(),
-				country: z.string().optional(),
+				street: z.string().nullish(),
+				city: z.string().nullish(),
+				zipCode: z.string().nullish(),
+				country: z.string().nullish(),
 			})
-			.optional(),
+			.nullish(),
 		plan: z
 			.array(
 				z.object({
 					type: z.string(),
-					credits: z.number(),
-					creditsType: z.string().optional(),
-					startDate: z.string().optional(),
-					endDate: z.string().optional(),
+					credits: z.number().nullish(),
+					creditsType: z.string().nullish(),
+					startDate: z.string().nullish(),
+					endDate: z.string().nullish(),
 				}),
 			)
-			.optional(),
+			.nullish(),
 		relay: z
 			.object({
 				enabled: z.boolean(),
 				data: z
 					.object({
-						userName: z.string().optional(),
-						relay: z.string().optional(),
-						port: z.number().optional(),
+						userName: z.string().nullish(),
+						relay: z.string().nullish(),
+						port: z.number().nullish(),
 					})
-					.optional(),
+					.nullish(),
 			})
-			.optional(),
+			.nullish(),
 	})
 	.catchall(z.unknown());
 export type AccountGetResponse = z.infer<typeof AccountGetResponseSchema>;
@@ -52,29 +61,25 @@ export type AccountGetResponse = z.infer<typeof AccountGetResponseSchema>;
 // Contact Schemas
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const ContactSchema = z
-	.object({
-		id: z.number(),
-		email: z.string().nullish(),
-		emailBlacklisted: z.boolean().optional(),
-		smsBlacklisted: z.boolean().optional(),
-		createdAt: z.string().optional(),
-		modifiedAt: z.string().optional(),
-		listIds: z.array(z.number()).optional(),
-		listUnsubscribed: z.array(z.number()).optional(),
-		attributes: z.record(z.string(), z.unknown()).optional(),
-	})
-	.catchall(z.unknown());
-export type Contact = z.infer<typeof ContactSchema>;
+export type { Contact } from './contact-schema';
+export { ContactSchema } from './contact-schema';
 
 export const ContactsListInputSchema = z
 	.object({
 		limit: z.number().min(1).max(1000).optional(),
 		offset: z.number().min(0).optional(),
 		modifiedSince: z.string().optional(),
+		createdSince: z.string().optional(),
 		sort: z.enum(['asc', 'desc']).optional(),
-		segmentId: z.number().optional(),
-		listId: z.number().optional(),
+		segmentId: z
+			.number()
+			.optional()
+			.describe('Only contacts in this segment. Not together with listIds.'),
+		listIds: z
+			.array(z.number())
+			.optional()
+			.describe('Only contacts in these lists. Not together with segmentId.'),
+		listId: z.number().optional().describe('One list; same as listIds: [id].'),
 	})
 	.optional();
 export type ContactsListInput = z.infer<typeof ContactsListInputSchema>;
@@ -117,7 +122,16 @@ export type ContactsCreateInput = z.infer<typeof ContactsCreateInputSchema>;
 
 export const ContactsCreateResponseSchema = z
 	.object({
-		id: z.number(),
+		id: z
+			.number()
+			.optional()
+			.describe(
+				'The new contact. Absent when updateEnabled changed an existing contact: Brevo returns no body then.',
+			),
+		updated: z
+			.boolean()
+			.optional()
+			.describe('true when an existing contact was updated instead.'),
 	})
 	.catchall(z.unknown());
 export type ContactsCreateResponse = z.infer<
@@ -168,23 +182,67 @@ export const CampaignSenderSchema = z.object({
 	id: z.number().optional(),
 });
 
-export const CampaignRecipientsSchema = z.object({
-	lists: z.array(z.number()).optional(),
-	exclusionLists: z.array(z.number()).optional(),
+/** Who a campaign goes to, as Brevo takes it when one is created or updated. */
+export const CampaignRecipientsInputSchema = z.object({
+	listIds: z
+		.array(z.number())
+		.optional()
+		.describe('Contact lists to send to. Needed when scheduledAt is set.'),
+	exclusionListIds: z
+		.array(z.number())
+		.optional()
+		.describe('Contact lists to leave out.'),
+	segmentIds: z
+		.array(z.number())
+		.optional()
+		.describe('Segments to send to. Needed when listIds is not used.'),
+	exclusionSegmentIds: z
+		.array(z.number())
+		.optional()
+		.describe('Segments to leave out.'),
+	lists: z
+		.array(z.number())
+		.optional()
+		.describe('Older name for listIds; sent to Brevo as listIds.'),
+	exclusionLists: z
+		.array(z.number())
+		.optional()
+		.describe('Older name for exclusionListIds.'),
 });
+export type CampaignRecipientsInput = z.infer<
+	typeof CampaignRecipientsInputSchema
+>;
+
+/** Who a campaign goes to, as Brevo returns it. */
+export const CampaignRecipientsSchema = z
+	.object({
+		lists: z.array(z.number()).nullish(),
+		exclusionLists: z.array(z.number()).nullish(),
+		segments: z.array(z.number()).nullish(),
+		excludedSegments: z.array(z.number()).nullish(),
+	})
+	.catchall(z.unknown());
+
+const CampaignResponseSenderSchema = z
+	.object({
+		name: z.string().nullish(),
+		email: z.string().nullish(),
+		id: z.union([z.number(), z.string()]).nullish(),
+	})
+	.catchall(z.unknown());
 
 export const CampaignItemSchema = z
 	.object({
 		id: z.number(),
 		name: z.string(),
-		subject: z.string().optional(),
-		type: z.string().optional(),
-		status: z.string().optional(),
-		scheduledAt: z.string().optional(),
-		sentDate: z.string().optional(),
-		createdAt: z.string().optional(),
-		modifiedAt: z.string().optional(),
-		recipients: CampaignRecipientsSchema.optional(),
+		subject: z.string().nullish(),
+		type: z.string().nullish(),
+		status: z.string().nullish(),
+		scheduledAt: z.string().nullish(),
+		sentDate: z.string().nullish(),
+		createdAt: z.string().nullish(),
+		modifiedAt: z.string().nullish(),
+		recipients: CampaignRecipientsSchema.nullish(),
 	})
 	.catchall(z.unknown());
 export type CampaignItem = z.infer<typeof CampaignItemSchema>;
@@ -193,9 +251,21 @@ export const EmailCampaignsListInputSchema = z
 	.object({
 		type: z.enum(['classic', 'trigger']).optional(),
 		status: z
-			.enum(['suspended', 'archive', 'sent', 'queued', 'draft', 'in_process'])
-			.optional(),
-		limit: z.number().min(1).max(1000).optional(),
+			.enum([
+				'suspended',
+				'archive',
+				'sent',
+				'queued',
+				'draft',
+				'inProcess',
+				'inReview',
+				'cancelling',
+				'cancelled',
+				'in_process',
+			])
+			.optional()
+			.describe('in_process is sent as inProcess, the name Brevo filters on.'),
+		limit: z.number().min(1).max(100).optional(),
 		offset: z.number().min(0).optional(),
 		sort: z.enum(['asc', 'desc']).optional(),
 	})
@@ -225,21 +295,21 @@ export const EmailCampaignsGetResponseSchema = z
 	.object({
 		id: z.number(),
 		name: z.string(),
-		subject: z.string().optional(),
-		type: z.string().optional(),
-		status: z.string().optional(),
-		htmlContent: z.string().optional(),
-		scheduledAt: z.string().optional(),
-		sentDate: z.string().optional(),
-		createdAt: z.string().optional(),
-		modifiedAt: z.string().optional(),
-		sender: CampaignSenderSchema.optional(),
-		replyTo: z.string().optional(),
-		toField: z.string().optional(),
-		htmlUrl: z.string().optional(),
-		tag: z.string().optional(),
-		recipients: CampaignRecipientsSchema.optional(),
-		statistics: z.record(z.string(), z.unknown()).optional(),
+		subject: z.string().nullish(),
+		type: z.string().nullish(),
+		status: z.string().nullish(),
+		htmlContent: z.string().nullish(),
+		scheduledAt: z.string().nullish(),
+		sentDate: z.string().nullish(),
+		createdAt: z.string().nullish(),
+		modifiedAt: z.string().nullish(),
+		sender: CampaignResponseSenderSchema.nullish(),
+		replyTo: z.string().nullish(),
+		toField: z.string().nullish(),
+		htmlUrl: z.string().nullish(),
+		tag: z.string().nullish(),
+		recipients: CampaignRecipientsSchema.nullish(),
+		statistics: z.record(z.string(), z.unknown()).nullish(),
 	})
 	.catchall(z.unknown());
 export type EmailCampaignsGetResponse = z.infer<
@@ -265,12 +335,20 @@ export const EmailCampaignsCreateInputSchema = z
 		htmlUrl: z.string().optional(),
 		templateId: z.number().optional(),
 		scheduledAt: z.string().optional(),
-		recipients: CampaignRecipientsSchema.optional(),
+		recipients: CampaignRecipientsInputSchema.optional(),
 		replyTo: z.string().optional(),
 		toField: z.string().optional(),
 		tag: z.string().optional(),
 		header: z.string().optional(),
 		footer: z.string().optional(),
+		previewText: z.string().optional(),
+		unsubscriptionPageId: z.string().optional(),
+		updateFormId: z
+			.string()
+			.optional()
+			.describe(
+				"Needed when the template contains {{ update_profile }}: the id in the form's URL in Brevo.",
+			),
 		utmCampaign: z.string().optional(),
 		params: z.record(z.string(), z.unknown()).optional(),
 	})
@@ -302,12 +380,15 @@ export const EmailCampaignsUpdateInputSchema = z.object({
 	htmlUrl: z.string().optional(),
 	templateId: z.number().optional(),
 	scheduledAt: z.string().optional(),
-	recipients: CampaignRecipientsSchema.optional(),
+	recipients: CampaignRecipientsInputSchema.optional(),
 	replyTo: z.string().optional(),
 	toField: z.string().optional(),
 	tag: z.string().optional(),
 	header: z.string().optional(),
 	footer: z.string().optional(),
+	previewText: z.string().optional(),
+	unsubscriptionPageId: z.string().optional(),
+	updateFormId: z.string().optional(),
 	utmCampaign: z.string().optional(),
 	params: z.record(z.string(), z.unknown()).optional(),
 });
@@ -391,6 +472,7 @@ export const BrevoEndpointInputSchemas = {
 	emailCampaignsDelete: EmailCampaignsDeleteInputSchema,
 	emailCampaignsSendNow: EmailCampaignsSendNowInputSchema,
 	emailCampaignsSendTest: EmailCampaignsSendTestInputSchema,
+	...BrevoCampaignSetupInputSchemas,
 } as const;
 
 export const BrevoEndpointOutputSchemas = {
@@ -407,9 +489,10 @@ export const BrevoEndpointOutputSchemas = {
 	emailCampaignsDelete: EmailCampaignsDeleteResponseSchema,
 	emailCampaignsSendNow: EmailCampaignsSendNowResponseSchema,
 	emailCampaignsSendTest: EmailCampaignsSendTestResponseSchema,
+	...BrevoCampaignSetupOutputSchemas,
 } as const;
 
-export type BrevoEndpointInputs = {
+export type BrevoEndpointInputs = BrevoCampaignSetupInputs & {
 	accountGet: AccountGetInput;
 	contactsList: ContactsListInput;
 	contactsGet: ContactsGetInput;
@@ -425,7 +508,7 @@ export type BrevoEndpointInputs = {
 	emailCampaignsSendTest: EmailCampaignsSendTestInput;
 };
 
-export type BrevoEndpointOutputs = {
+export type BrevoEndpointOutputs = BrevoCampaignSetupOutputs & {
 	accountGet: AccountGetResponse;
 	contactsList: ContactsListResponse;
 	contactsGet: ContactsGetResponse;

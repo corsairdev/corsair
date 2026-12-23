@@ -1,0 +1,3135 @@
+---
+title: "Social Fetch API: Stack Overflow"
+sidebarTitle: "Stack Overflow"
+description: "Social Fetch API reference for Stack Overflow: 23 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPostCitation
+
+`stackOverflow.getPostCitation`
+
+Get a BibTeX, AMS and text citation for a Stack Overflow question or answer. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.getPostCitation({ postId: 11227809 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `number \| string` | Yes | Post id (a question or an answer) on the chosen site, e.g. `11227902`. |
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  site?: string | null,
+  postId?: number | null,
+  bibtex?: string | null,
+  amsref?: string | null,
+  exampleHtml?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPostsComments
+
+`stackOverflow.getPostsComments`
+
+Get the comments on up to 100 Stack Overflow questions and answers in one call. Cost: 1 credit per post id; up to 100 ids per request; max 100 credits; an id that is not a post is still charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.getPostsComments({
+	ids: [11227809, 11227902],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(number \| string)[] \| string` | Yes | Post (question or answer) ids, comma-separated, 1 to 100, e.g. `11227809,11227902`. Duplicates are dropped. |
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  site?: string | null,
+  posts?: {
+    postId?: number | null,
+    lookupStatus?: string | null,
+    postType?: string | string | null | null,
+    commentCount?: number | null,
+    commentsComplete?: boolean | null,
+    comments?: {
+      id?: number | null,
+      postId?: number | null,
+      postType?: string | string | null | null,
+      url?: string | null,
+      score?: number | null,
+      edited?: boolean | null,
+      createdAt?: string | null,
+      author?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      replyTo?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      isByPostAuthor?: boolean | null,
+      license?: string | null,
+      bodyHtml?: string | null,
+      bodyMarkdown?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQuestion
+
+`stackOverflow.getQuestion`
+
+Get a Stack Overflow question by id, optionally with its answers and comments. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.getQuestion({
+	questionId: 11227809,
+	include: ['answers'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `questionId` | `number \| string` | Yes | Question id on the chosen site, e.g. `11227809`. |
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+| `include` | `string[] \| string` | No | Extra parts to return with the question: `answers`, `comments` (the question's comments, and each answer's when `answers` is also asked for), or both, comma-separated. Default: neither. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  site?: string | null,
+  question?: {
+    id?: number | null,
+    url?: string | null,
+    title?: string | null,
+    tags?: string[] | null,
+    score?: number | null,
+    votes?: {
+      up?: number | null,
+      down?: number | null
+    } | null,
+    viewCount?: number | null,
+    answerCount?: number | null,
+    commentCount?: number | null,
+    favoriteCount?: number | null,
+    isAnswered?: boolean | null,
+    acceptedAnswerId?: number | null,
+    createdAt?: string | null,
+    lastActivityAt?: string | null,
+    lastEditedAt?: string | null,
+    communityWikiAt?: string | null,
+    protectedAt?: string | null,
+    lockedAt?: string | null,
+    closed?: {
+      at?: string | null,
+      reason?: string | null,
+      descriptionHtml?: string | null,
+      byUsers?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      }[] | null,
+      originalQuestions?: {
+        id?: number | null,
+        title?: string | null,
+        answerCount?: number | null,
+        accepted?: boolean | null
+      }[] | null
+    } | null,
+    bounty?: {
+      amount?: number | null,
+      closesAt?: string | null,
+      sponsor?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null
+    } | null,
+    notice?: {
+      bodyHtml?: string | null,
+      createdAt?: string | null,
+      ownerUserId?: number | null
+    } | null,
+    author?: {
+      id?: number | null,
+      accountId?: number | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      reputation?: number | null,
+      type?: string | string | string | string | string | null | null,
+      acceptRate?: number | null
+    } | null,
+    lastEditor?: {
+      id?: number | null,
+      accountId?: number | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      reputation?: number | null,
+      type?: string | string | string | string | string | null | null,
+      acceptRate?: number | null
+    } | null,
+    license?: string | null,
+    migratedFrom?: string | null,
+    migratedTo?: string | null,
+    bodyHtml?: string | null,
+    bodyMarkdown?: string | null,
+    answers?: {
+      id?: number | null,
+      questionId?: number | null,
+      questionTitle?: string | null,
+      tags?: string[] | null,
+      url?: string | null,
+      score?: number | null,
+      votes?: {
+        up?: number | null,
+        down?: number | null
+      } | null,
+      isAccepted?: boolean | null,
+      createdAt?: string | null,
+      lastActivityAt?: string | null,
+      lastEditedAt?: string | null,
+      communityWikiAt?: string | null,
+      lockedAt?: string | null,
+      author?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      lastEditor?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      license?: string | null,
+      commentCount?: number | null,
+      bountyAwarded?: {
+        amount?: number | null,
+        users?: {
+          id?: number | null,
+          accountId?: number | null,
+          name?: string | null,
+          url?: string | null,
+          imageUrl?: string | null,
+          reputation?: number | null,
+          type?: string | string | string | string | string | null | null,
+          acceptRate?: number | null
+        }[] | null
+      } | null,
+      bodyHtml?: string | null,
+      bodyMarkdown?: string | null,
+      comments?: {
+        id?: number | null,
+        postId?: number | null,
+        postType?: string | string | null | null,
+        url?: string | null,
+        score?: number | null,
+        edited?: boolean | null,
+        createdAt?: string | null,
+        author?: {
+          id?: number | null,
+          accountId?: number | null,
+          name?: string | null,
+          url?: string | null,
+          imageUrl?: string | null,
+          reputation?: number | null,
+          type?: string | string | string | string | string | null | null,
+          acceptRate?: number | null
+        } | null,
+        replyTo?: {
+          id?: number | null,
+          accountId?: number | null,
+          name?: string | null,
+          url?: string | null,
+          imageUrl?: string | null,
+          reputation?: number | null,
+          type?: string | string | string | string | string | null | null,
+          acceptRate?: number | null
+        } | null,
+        isByPostAuthor?: boolean | null,
+        license?: string | null,
+        bodyHtml?: string | null,
+        bodyMarkdown?: string | null
+      }[] | null
+    }[] | null,
+    answersComplete?: boolean | null,
+    comments?: {
+      id?: number | null,
+      postId?: number | null,
+      postType?: string | string | null | null,
+      url?: string | null,
+      score?: number | null,
+      edited?: boolean | null,
+      createdAt?: string | null,
+      author?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      replyTo?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      isByPostAuthor?: boolean | null,
+      license?: string | null,
+      bodyHtml?: string | null,
+      bodyMarkdown?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQuestionsBatch
+
+`stackOverflow.getQuestionsBatch`
+
+Get up to 100 Stack Overflow questions in one call, by id. Cost: 1 credit per question id; up to 100 ids per request; max 100 credits; an id that is not a question is still charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.getQuestionsBatch({
+	ids: [11227809, 927358],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(number \| string)[] \| string` | Yes | Question ids, comma-separated, 1 to 100, e.g. `11227809,927358`. Duplicates are dropped. |
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+| `include` | `string[] \| string` | No | Extra parts to return with each question: `answers`, `comments`, or both, comma-separated. Default: neither. With either, a request takes at most 10 ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  site?: string | null,
+  questions?: {
+    id?: number | null,
+    lookupStatus?: string | null,
+    question?: {
+      id?: number | null,
+      url?: string | null,
+      title?: string | null,
+      tags?: string[] | null,
+      score?: number | null,
+      votes?: {
+        up?: number | null,
+        down?: number | null
+      } | null,
+      viewCount?: number | null,
+      answerCount?: number | null,
+      commentCount?: number | null,
+      favoriteCount?: number | null,
+      isAnswered?: boolean | null,
+      acceptedAnswerId?: number | null,
+      createdAt?: string | null,
+      lastActivityAt?: string | null,
+      lastEditedAt?: string | null,
+      communityWikiAt?: string | null,
+      protectedAt?: string | null,
+      lockedAt?: string | null,
+      closed?: {
+        at?: string | null,
+        reason?: string | null,
+        descriptionHtml?: string | null,
+        byUsers?: {
+          id?: number | null,
+          accountId?: number | null,
+          name?: string | null,
+          url?: string | null,
+          imageUrl?: string | null,
+          reputation?: number | null,
+          type?: string | string | string | string | string | null | null,
+          acceptRate?: number | null
+        }[] | null,
+        originalQuestions?: {
+          id?: number | null,
+          title?: string | null,
+          answerCount?: number | null,
+          accepted?: boolean | null
+        }[] | null
+      } | null,
+      bounty?: {
+        amount?: number | null,
+        closesAt?: string | null,
+        sponsor?: {
+          id?: number | null,
+          accountId?: number | null,
+          name?: string | null,
+          url?: string | null,
+          imageUrl?: string | null,
+          reputation?: number | null,
+          type?: string | string | string | string | string | null | null,
+          acceptRate?: number | null
+        } | null
+      } | null,
+      notice?: {
+        bodyHtml?: string | null,
+        createdAt?: string | null,
+        ownerUserId?: number | null
+      } | null,
+      author?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      lastEditor?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      license?: string | null,
+      migratedFrom?: string | null,
+      migratedTo?: string | null,
+      bodyHtml?: string | null,
+      bodyMarkdown?: string | null,
+      answers?: {
+        id?: number | null,
+        questionId?: number | null,
+        questionTitle?: string | null,
+        tags?: string[] | null,
+        url?: string | null,
+        score?: number | null,
+        votes?: {
+          up?: number | null,
+          down?: number | null
+        } | null,
+        isAccepted?: boolean | null,
+        createdAt?: string | null,
+        lastActivityAt?: string | null,
+        lastEditedAt?: string | null,
+        communityWikiAt?: string | null,
+        lockedAt?: string | null,
+        author?: {
+          id?: number | null,
+          accountId?: number | null,
+          name?: string | null,
+          url?: string | null,
+          imageUrl?: string | null,
+          reputation?: number | null,
+          type?: string | string | string | string | string | null | null,
+          acceptRate?: number | null
+        } | null,
+        lastEditor?: {
+          id?: number | null,
+          accountId?: number | null,
+          name?: string | null,
+          url?: string | null,
+          imageUrl?: string | null,
+          reputation?: number | null,
+          type?: string | string | string | string | string | null | null,
+          acceptRate?: number | null
+        } | null,
+        license?: string | null,
+        commentCount?: number | null,
+        bountyAwarded?: {
+          amount?: number | null,
+          users?: {
+            id?: number | null,
+            accountId?: number | null,
+            name?: string | null,
+            url?: string | null,
+            imageUrl?: string | null,
+            reputation?: number | null,
+            type?: string | string | string | string | string | null | null,
+            acceptRate?: number | null
+          }[] | null
+        } | null,
+        bodyHtml?: string | null,
+        bodyMarkdown?: string | null,
+        comments?: {
+          id?: number | null,
+          postId?: number | null,
+          postType?: string | string | null | null,
+          url?: string | null,
+          score?: number | null,
+          edited?: boolean | null,
+          createdAt?: string | null,
+          author?: {
+            id?: number | null,
+            accountId?: number | null,
+            name?: string | null,
+            url?: string | null,
+            imageUrl?: string | null,
+            reputation?: number | null,
+            type?: string | string | string | string | string | null | null,
+            acceptRate?: number | null
+          } | null,
+          replyTo?: {
+            id?: number | null,
+            accountId?: number | null,
+            name?: string | null,
+            url?: string | null,
+            imageUrl?: string | null,
+            reputation?: number | null,
+            type?: string | string | string | string | string | null | null,
+            acceptRate?: number | null
+          } | null,
+          isByPostAuthor?: boolean | null,
+          license?: string | null,
+          bodyHtml?: string | null,
+          bodyMarkdown?: string | null
+        }[] | null
+      }[] | null,
+      answersComplete?: boolean | null,
+      comments?: {
+        id?: number | null,
+        postId?: number | null,
+        postType?: string | string | null | null,
+        url?: string | null,
+        score?: number | null,
+        edited?: boolean | null,
+        createdAt?: string | null,
+        author?: {
+          id?: number | null,
+          accountId?: number | null,
+          name?: string | null,
+          url?: string | null,
+          imageUrl?: string | null,
+          reputation?: number | null,
+          type?: string | string | string | string | string | null | null,
+          acceptRate?: number | null
+        } | null,
+        replyTo?: {
+          id?: number | null,
+          accountId?: number | null,
+          name?: string | null,
+          url?: string | null,
+          imageUrl?: string | null,
+          reputation?: number | null,
+          type?: string | string | string | string | string | null | null,
+          acceptRate?: number | null
+        } | null,
+        isByPostAuthor?: boolean | null,
+        license?: string | null,
+        bodyHtml?: string | null,
+        bodyMarkdown?: string | null
+      }[] | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTag
+
+`stackOverflow.getTag`
+
+Get a Stack Overflow tag by name. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.getTag({ tag: 'python' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | Yes | Tag name, e.g. `python`. For example `c#` or `c++`. |
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+| `include` | `string[] \| string` | No | Which parts to return, comma-separated: `wiki` (the tag's description), `synonyms`, `related` (tags used together) and `topAnswerers` (best answerers of all time). Default: all four. Each adds to the response time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  site?: string | null,
+  tag?: {
+    name?: string | null,
+    questionCount?: number | null,
+    hasSynonyms?: boolean | null,
+    isModeratorOnly?: boolean | null,
+    isRequired?: boolean | null,
+    lastActivityAt?: string | null,
+    synonyms?: string[] | null
+  } | null,
+  wiki?: {
+    excerpt?: string | null,
+    bodyHtml?: string | null,
+    excerptEditedAt?: string | null,
+    bodyEditedAt?: string | null
+  } | null,
+  synonyms?: {
+    fromTag?: string | null,
+    toTag?: string | null,
+    appliedCount?: number | null,
+    createdAt?: string | null,
+    lastAppliedAt?: string | null
+  }[] | null,
+  synonymsComplete?: boolean | null,
+  related?: {
+    name?: string | null,
+    questionCount?: number | null,
+    hasSynonyms?: boolean | null,
+    isModeratorOnly?: boolean | null,
+    isRequired?: boolean | null,
+    lastActivityAt?: string | null,
+    synonyms?: string[] | null
+  }[] | null,
+  topAnswerers?: {
+    user?: {
+      id?: number | null,
+      accountId?: number | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      reputation?: number | null,
+      type?: string | string | string | string | string | null | null,
+      acceptRate?: number | null
+    } | null,
+    postCount?: number | null,
+    score?: number | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUser
+
+`stackOverflow.getUser`
+
+Get a Stack Overflow user's profile. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.getUser({ memberId: 22656 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `number \| string` | Yes | User id on the chosen site, e.g. `22656`. `-1` is the Community user. |
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  site?: string | null,
+  user?: {
+    id?: number | null,
+    accountId?: number | null,
+    name?: string | null,
+    url?: string | null,
+    imageUrl?: string | null,
+    type?: string | string | string | string | string | null | null,
+    reputation?: number | null,
+    reputationChange?: {
+      day?: number | null,
+      week?: number | null,
+      month?: number | null,
+      quarter?: number | null,
+      year?: number | null
+    } | null,
+    badges?: {
+      gold?: number | null,
+      silver?: number | null,
+      bronze?: number | null
+    } | null,
+    acceptRate?: number | null,
+    location?: string | null,
+    websiteUrl?: string | null,
+    aboutHtml?: string | null,
+    joinedAt?: string | null,
+    lastSeenAt?: string | null,
+    lastModifiedAt?: string | null,
+    questionCount?: number | null,
+    answerCount?: number | null,
+    profileViews?: number | null,
+    votesCast?: {
+      up?: number | null,
+      down?: number | null
+    } | null,
+    isEmployee?: boolean | null,
+    collectives?: {
+      slug?: string | null,
+      name?: string | null,
+      url?: string | null,
+      description?: string | null,
+      tags?: string[] | null,
+      role?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsersBatch
+
+`stackOverflow.getUsersBatch`
+
+Get up to 100 Stack Overflow users in one call, by id. Cost: 1 credit per user id; up to 100 ids per request; max 100 credits; an id that is not a user is still charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.getUsersBatch({
+	ids: [22656, 6309],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(number \| string)[] \| string` | Yes | User ids, comma-separated, 1 to 100, e.g. `22656,1144035`. Duplicates are dropped. `-1` is the Community user. |
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  site?: string | null,
+  users?: {
+    id?: number | null,
+    lookupStatus?: string | null,
+    user?: {
+      id?: number | null,
+      accountId?: number | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      type?: string | string | string | string | string | null | null,
+      reputation?: number | null,
+      reputationChange?: {
+        day?: number | null,
+        week?: number | null,
+        month?: number | null,
+        quarter?: number | null,
+        year?: number | null
+      } | null,
+      badges?: {
+        gold?: number | null,
+        silver?: number | null,
+        bronze?: number | null
+      } | null,
+      acceptRate?: number | null,
+      location?: string | null,
+      websiteUrl?: string | null,
+      aboutHtml?: string | null,
+      joinedAt?: string | null,
+      lastSeenAt?: string | null,
+      lastModifiedAt?: string | null,
+      questionCount?: number | null,
+      answerCount?: number | null,
+      profileViews?: number | null,
+      votesCast?: {
+        up?: number | null,
+        down?: number | null
+      } | null,
+      isEmployee?: boolean | null,
+      collectives?: {
+        slug?: string | null,
+        name?: string | null,
+        url?: string | null,
+        description?: string | null,
+        tags?: string[] | null,
+        role?: string | null
+      }[] | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPostComments
+
+`stackOverflow.listPostComments`
+
+List every comment on a Stack Overflow question or answer. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.listPostComments({ postId: 11227809 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `number \| string` | Yes | Post id (a question or an answer) on the chosen site, e.g. `11227902`. |
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  site?: string | null,
+  postId?: number | null,
+  comments?: {
+    id?: number | null,
+    postId?: number | null,
+    postType?: string | string | null | null,
+    url?: string | null,
+    score?: number | null,
+    edited?: boolean | null,
+    createdAt?: string | null,
+    author?: {
+      id?: number | null,
+      accountId?: number | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      reputation?: number | null,
+      type?: string | string | string | string | string | null | null,
+      acceptRate?: number | null
+    } | null,
+    replyTo?: {
+      id?: number | null,
+      accountId?: number | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      reputation?: number | null,
+      type?: string | string | string | string | string | null | null,
+      acceptRate?: number | null
+    } | null,
+    isByPostAuthor?: boolean | null,
+    license?: string | null,
+    bodyHtml?: string | null,
+    bodyMarkdown?: string | null
+  }[] | null,
+  complete?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPostRevisions
+
+`stackOverflow.listPostRevisions`
+
+List the versions of a Stack Overflow post, with the text before and after each edit. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.listPostRevisions({ postId: 11227902 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `number \| string` | Yes | Post id (a question or an answer) on the chosen site, e.g. `11227902`. |
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+| `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  site?: string | null,
+  postId?: number | null,
+  revisions?: {
+    guid?: string | null,
+    number?: number | null,
+    type?: string | null,
+    postId?: number | null,
+    postType?: string | null,
+    createdAt?: string | null,
+    author?: {
+      id?: number | null,
+      accountId?: number | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      reputation?: number | null,
+      type?: string | string | string | string | string | null | null,
+      acceptRate?: number | null
+    } | null,
+    comment?: string | null,
+    isRollback?: boolean | null,
+    setCommunityWiki?: boolean | null,
+    title?: string | null,
+    tags?: string[] | null,
+    bodyHtml?: string | null,
+    previousTitle?: string | null,
+    previousTags?: string[] | null,
+    previousBodyHtml?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null,
+  limitReached?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPostTimeline
+
+`stackOverflow.listPostTimeline`
+
+List the activity timeline of a Stack Overflow post. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.listPostTimeline({
+	postId: 11227902,
+	types: ['history'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `number \| string` | Yes | Post id (a question or an answer) on the chosen site, e.g. `11227902`. |
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+| `types` | `(answer \| comment \| history \| review \| vote \| other)[] \| string` | No | Only these kinds of event, comma-separated: `answer`, `comment`, `history`, `review`, `vote`, `other`. Default: all. |
+| `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  site?: string | null,
+  postId?: number | null,
+  title?: string | null,
+  license?: string | null,
+  events?: {
+    id?: string | null,
+    type?: string | null,
+    at?: string | null,
+    action?: string | null,
+    actor?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    license?: string | null,
+    detail?: string | null,
+    linkedPostId?: number | null,
+    isDeleted?: boolean | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQuestionAnswers
+
+`stackOverflow.listQuestionAnswers`
+
+List the answers to a Stack Overflow question by votes, activity or time. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.listQuestionAnswers({ questionId: 11227809, sort: 'votes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `questionId` | `number \| string` | Yes | Question id on the chosen site, e.g. `11227809`. |
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+| `sort` | `votes \| activity \| creation` | No | Order of the answers: `votes` (default), `activity` or `creation`. Only `creation` pages without a ceiling. |
+| `order` | `desc \| asc` | No | Direction of the sort: `desc` (default) or `asc`. |
+| `include` | `string[] \| string` | No | `comments` adds each answer's comments. Default: none. |
+| `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  site?: string | null,
+  questionId?: number | null,
+  answers?: {
+    id?: number | null,
+    questionId?: number | null,
+    questionTitle?: string | null,
+    tags?: string[] | null,
+    url?: string | null,
+    score?: number | null,
+    votes?: {
+      up?: number | null,
+      down?: number | null
+    } | null,
+    isAccepted?: boolean | null,
+    createdAt?: string | null,
+    lastActivityAt?: string | null,
+    lastEditedAt?: string | null,
+    communityWikiAt?: string | null,
+    lockedAt?: string | null,
+    author?: {
+      id?: number | null,
+      accountId?: number | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      reputation?: number | null,
+      type?: string | string | string | string | string | null | null,
+      acceptRate?: number | null
+    } | null,
+    lastEditor?: {
+      id?: number | null,
+      accountId?: number | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      reputation?: number | null,
+      type?: string | string | string | string | string | null | null,
+      acceptRate?: number | null
+    } | null,
+    license?: string | null,
+    commentCount?: number | null,
+    bountyAwarded?: {
+      amount?: number | null,
+      users?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      }[] | null
+    } | null,
+    bodyHtml?: string | null,
+    bodyMarkdown?: string | null,
+    comments?: {
+      id?: number | null,
+      postId?: number | null,
+      postType?: string | string | null | null,
+      url?: string | null,
+      score?: number | null,
+      edited?: boolean | null,
+      createdAt?: string | null,
+      author?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      replyTo?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      isByPostAuthor?: boolean | null,
+      license?: string | null,
+      bodyHtml?: string | null,
+      bodyMarkdown?: string | null
+    }[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null,
+  limitReached?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQuestions
+
+`stackOverflow.listQuestions`
+
+List Stack Overflow questions by tag, time range, votes or activity, or the questions related to or linking to one. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.listQuestions({
+	sort: 'creation',
+	tagged: ['python'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+| `sort` | `creation \| activity \| votes \| hot \| week \| month` | No | Order: `creation` (default, no ceiling), `activity`, `votes`, `hot`, `week` or `month`. Ties can repeat or skip rows. `hot`, `week` and `month` take no date range, `unanswered`, `relatedTo` or `linkedTo`. |
+| `order` | `desc \| asc` | No | Direction of the sort: `desc` (default) or `asc`. |
+| `tagged` | `string[] \| string` | No | Only questions that carry all of these tags, comma-separated, up to 5, e.g. `python,pandas`. |
+| `unanswered` | `boolean` | No | `true` for questions with no answers. Cannot be combined with `relatedTo` or `linkedTo`. |
+| `relatedTo` | `number` | No | Questions shown as related to this question id. |
+| `linkedTo` | `number` | No | Questions that link to this question id. |
+| `createdAfter` | `string` | No | Only questions asked at or after this time, as an ISO 8601 date or time (such as `2026-01-31`) or epoch seconds. A time with no zone is UTC. |
+| `createdBefore` | `string` | No | Only questions asked before this time, as an ISO 8601 date or time (such as `2026-01-31`) or epoch seconds. A time with no zone is UTC. |
+| `include` | `string[] \| string` | No | `body` adds the question text (HTML and Markdown) to each row. Default: none. |
+| `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  site?: string | null,
+  questions?: {
+    id?: number | null,
+    url?: string | null,
+    title?: string | null,
+    tags?: string[] | null,
+    score?: number | null,
+    votes?: {
+      up?: number | null,
+      down?: number | null
+    } | null,
+    viewCount?: number | null,
+    answerCount?: number | null,
+    commentCount?: number | null,
+    favoriteCount?: number | null,
+    isAnswered?: boolean | null,
+    acceptedAnswerId?: number | null,
+    createdAt?: string | null,
+    lastActivityAt?: string | null,
+    lastEditedAt?: string | null,
+    communityWikiAt?: string | null,
+    protectedAt?: string | null,
+    lockedAt?: string | null,
+    closed?: {
+      at?: string | null,
+      reason?: string | null,
+      descriptionHtml?: string | null,
+      byUsers?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      }[] | null,
+      originalQuestions?: {
+        id?: number | null,
+        title?: string | null,
+        answerCount?: number | null,
+        accepted?: boolean | null
+      }[] | null
+    } | null,
+    bounty?: {
+      amount?: number | null,
+      closesAt?: string | null,
+      sponsor?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null
+    } | null,
+    notice?: {
+      bodyHtml?: string | null,
+      createdAt?: string | null,
+      ownerUserId?: number | null
+    } | null,
+    author?: {
+      id?: number | null,
+      accountId?: number | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      reputation?: number | null,
+      type?: string | string | string | string | string | null | null,
+      acceptRate?: number | null
+    } | null,
+    lastEditor?: {
+      id?: number | null,
+      accountId?: number | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      reputation?: number | null,
+      type?: string | string | string | string | string | null | null,
+      acceptRate?: number | null
+    } | null,
+    license?: string | null,
+    migratedFrom?: string | null,
+    migratedTo?: string | null,
+    bodyHtml?: string | null,
+    bodyMarkdown?: string | null,
+    answers?: {
+      id?: number | null,
+      questionId?: number | null,
+      questionTitle?: string | null,
+      tags?: string[] | null,
+      url?: string | null,
+      score?: number | null,
+      votes?: {
+        up?: number | null,
+        down?: number | null
+      } | null,
+      isAccepted?: boolean | null,
+      createdAt?: string | null,
+      lastActivityAt?: string | null,
+      lastEditedAt?: string | null,
+      communityWikiAt?: string | null,
+      lockedAt?: string | null,
+      author?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      lastEditor?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      license?: string | null,
+      commentCount?: number | null,
+      bountyAwarded?: {
+        amount?: number | null,
+        users?: {
+          id?: number | null,
+          accountId?: number | null,
+          name?: string | null,
+          url?: string | null,
+          imageUrl?: string | null,
+          reputation?: number | null,
+          type?: string | string | string | string | string | null | null,
+          acceptRate?: number | null
+        }[] | null
+      } | null,
+      bodyHtml?: string | null,
+      bodyMarkdown?: string | null,
+      comments?: {
+        id?: number | null,
+        postId?: number | null,
+        postType?: string | string | null | null,
+        url?: string | null,
+        score?: number | null,
+        edited?: boolean | null,
+        createdAt?: string | null,
+        author?: {
+          id?: number | null,
+          accountId?: number | null,
+          name?: string | null,
+          url?: string | null,
+          imageUrl?: string | null,
+          reputation?: number | null,
+          type?: string | string | string | string | string | null | null,
+          acceptRate?: number | null
+        } | null,
+        replyTo?: {
+          id?: number | null,
+          accountId?: number | null,
+          name?: string | null,
+          url?: string | null,
+          imageUrl?: string | null,
+          reputation?: number | null,
+          type?: string | string | string | string | string | null | null,
+          acceptRate?: number | null
+        } | null,
+        isByPostAuthor?: boolean | null,
+        license?: string | null,
+        bodyHtml?: string | null,
+        bodyMarkdown?: string | null
+      }[] | null
+    }[] | null,
+    answersComplete?: boolean | null,
+    comments?: {
+      id?: number | null,
+      postId?: number | null,
+      postType?: string | string | null | null,
+      url?: string | null,
+      score?: number | null,
+      edited?: boolean | null,
+      createdAt?: string | null,
+      author?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      replyTo?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      isByPostAuthor?: boolean | null,
+      license?: string | null,
+      bodyHtml?: string | null,
+      bodyMarkdown?: string | null
+    }[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null,
+  limitReached?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSites
+
+`stackOverflow.listSites`
+
+List the sites of the Stack Exchange network and the name each takes in the `site` parameter. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.listSites({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sites?: {
+    apiName?: string | null,
+    name?: string | null,
+    url?: string | null,
+    kind?: string | string | null | null,
+    state?: string | null,
+    audience?: string | null,
+    aliases?: string[] | null,
+    relatedSites?: {
+      relation?: string | null,
+      name?: string | null,
+      apiName?: string | null,
+      url?: string | null
+    }[] | null,
+    launchedAt?: string | null,
+    openBetaAt?: string | null,
+    closedBetaAt?: string | null,
+    markdownExtensions?: string[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null,
+  limitReached?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`stackOverflow.listTags`
+
+List Stack Overflow tags by popularity, activity or name, with question counts. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.listTags({ sort: 'name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+| `query` | `string` | No | Part of the tag name to look for. |
+| `sort` | `popular \| activity \| name` | No | Order: `popular` (default; most questions first), `activity` or `name`. |
+| `order` | `desc \| asc` | No | Direction of the sort: `desc` (default) or `asc`. |
+| `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  site?: string | null,
+  tags?: {
+    name?: string | null,
+    questionCount?: number | null,
+    hasSynonyms?: boolean | null,
+    isModeratorOnly?: boolean | null,
+    isRequired?: boolean | null,
+    lastActivityAt?: string | null,
+    synonyms?: string[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null,
+  limitReached?: boolean | null,
+  approximate?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserAnswers
+
+`stackOverflow.listUserAnswers`
+
+List the answers a Stack Overflow user has given, by activity, votes or time. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.listUserAnswers({ memberId: 22656 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `number \| string` | Yes | User id on the chosen site, e.g. `22656`. `-1` is the Community user. |
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+| `sort` | `activity \| creation \| votes` | No | Order: `activity` (default), `creation` or `votes`. Only `creation` pages without a ceiling; `activity` and `votes` stop at the list ceiling. Rows with equal scores can repeat or skip. |
+| `order` | `desc \| asc` | No | Direction of the sort: `desc` (default) or `asc`. |
+| `include` | `string[] \| string` | No | `body` adds the answer text (HTML and Markdown) to each row. Default: none. |
+| `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  site?: string | null,
+  memberId?: number | null,
+  answers?: {
+    id?: number | null,
+    questionId?: number | null,
+    questionTitle?: string | null,
+    tags?: string[] | null,
+    url?: string | null,
+    score?: number | null,
+    votes?: {
+      up?: number | null,
+      down?: number | null
+    } | null,
+    isAccepted?: boolean | null,
+    createdAt?: string | null,
+    lastActivityAt?: string | null,
+    lastEditedAt?: string | null,
+    communityWikiAt?: string | null,
+    lockedAt?: string | null,
+    author?: {
+      id?: number | null,
+      accountId?: number | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      reputation?: number | null,
+      type?: string | string | string | string | string | null | null,
+      acceptRate?: number | null
+    } | null,
+    lastEditor?: {
+      id?: number | null,
+      accountId?: number | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      reputation?: number | null,
+      type?: string | string | string | string | string | null | null,
+      acceptRate?: number | null
+    } | null,
+    license?: string | null,
+    commentCount?: number | null,
+    bountyAwarded?: {
+      amount?: number | null,
+      users?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      }[] | null
+    } | null,
+    bodyHtml?: string | null,
+    bodyMarkdown?: string | null,
+    comments?: {
+      id?: number | null,
+      postId?: number | null,
+      postType?: string | string | null | null,
+      url?: string | null,
+      score?: number | null,
+      edited?: boolean | null,
+      createdAt?: string | null,
+      author?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      replyTo?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      isByPostAuthor?: boolean | null,
+      license?: string | null,
+      bodyHtml?: string | null,
+      bodyMarkdown?: string | null
+    }[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null,
+  limitReached?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserBadges
+
+`stackOverflow.listUserBadges`
+
+List the badges a Stack Overflow user has earned. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.listUserBadges({ memberId: 22656 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `number \| string` | Yes | User id on the chosen site, e.g. `22656`. `-1` is the Community user. |
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+| `sort` | `rank \| name \| type \| awarded` | No | Order: `rank` (default), `name`, `type` or `awarded` (when it was earned). `type` has many ties; pages can repeat or skip a badge. Use `rank`, `name` or `awarded` for a complete walk. |
+| `order` | `desc \| asc` | No | Direction of the sort: `desc` (default) or `asc`. |
+| `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  site?: string | null,
+  memberId?: number | null,
+  badges?: {
+    id?: number | null,
+    name?: string | null,
+    rank?: string | string | string | null | null,
+    type?: string | string | null | null,
+    awardCount?: number | null,
+    url?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null,
+  limitReached?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserComments
+
+`stackOverflow.listUserComments`
+
+List the comments a Stack Overflow user has written, by time or votes. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.listUserComments({ memberId: 22656 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `number \| string` | Yes | User id on the chosen site, e.g. `22656`. `-1` is the Community user. |
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+| `sort` | `creation \| votes` | No | Order: `creation` (default) or `votes`. `creation` pages without a ceiling; `votes` stops at the list ceiling. Rows with equal scores can repeat or skip. |
+| `order` | `desc \| asc` | No | Direction of the sort: `desc` (default) or `asc`. |
+| `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  site?: string | null,
+  memberId?: number | null,
+  comments?: {
+    id?: number | null,
+    postId?: number | null,
+    postType?: string | string | null | null,
+    url?: string | null,
+    score?: number | null,
+    edited?: boolean | null,
+    createdAt?: string | null,
+    author?: {
+      id?: number | null,
+      accountId?: number | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      reputation?: number | null,
+      type?: string | string | string | string | string | null | null,
+      acceptRate?: number | null
+    } | null,
+    replyTo?: {
+      id?: number | null,
+      accountId?: number | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      reputation?: number | null,
+      type?: string | string | string | string | string | null | null,
+      acceptRate?: number | null
+    } | null,
+    isByPostAuthor?: boolean | null,
+    license?: string | null,
+    bodyHtml?: string | null,
+    bodyMarkdown?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null,
+  limitReached?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserQuestions
+
+`stackOverflow.listUserQuestions`
+
+List the questions a Stack Overflow user has asked, by activity, votes or time. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.listUserQuestions({ memberId: 22656 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `number \| string` | Yes | User id on the chosen site, e.g. `22656`. `-1` is the Community user. |
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+| `sort` | `activity \| creation \| votes` | No | Order: `activity` (default), `creation` (the only one that pages without a ceiling), `votes`. Ties can repeat or skip rows. |
+| `order` | `desc \| asc` | No | Direction of the sort: `desc` (default) or `asc`. |
+| `include` | `string[] \| string` | No | `body` adds the question text (HTML and Markdown) to each row. Default: none. |
+| `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  site?: string | null,
+  memberId?: number | null,
+  questions?: {
+    id?: number | null,
+    url?: string | null,
+    title?: string | null,
+    tags?: string[] | null,
+    score?: number | null,
+    votes?: {
+      up?: number | null,
+      down?: number | null
+    } | null,
+    viewCount?: number | null,
+    answerCount?: number | null,
+    commentCount?: number | null,
+    favoriteCount?: number | null,
+    isAnswered?: boolean | null,
+    acceptedAnswerId?: number | null,
+    createdAt?: string | null,
+    lastActivityAt?: string | null,
+    lastEditedAt?: string | null,
+    communityWikiAt?: string | null,
+    protectedAt?: string | null,
+    lockedAt?: string | null,
+    closed?: {
+      at?: string | null,
+      reason?: string | null,
+      descriptionHtml?: string | null,
+      byUsers?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      }[] | null,
+      originalQuestions?: {
+        id?: number | null,
+        title?: string | null,
+        answerCount?: number | null,
+        accepted?: boolean | null
+      }[] | null
+    } | null,
+    bounty?: {
+      amount?: number | null,
+      closesAt?: string | null,
+      sponsor?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null
+    } | null,
+    notice?: {
+      bodyHtml?: string | null,
+      createdAt?: string | null,
+      ownerUserId?: number | null
+    } | null,
+    author?: {
+      id?: number | null,
+      accountId?: number | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      reputation?: number | null,
+      type?: string | string | string | string | string | null | null,
+      acceptRate?: number | null
+    } | null,
+    lastEditor?: {
+      id?: number | null,
+      accountId?: number | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      reputation?: number | null,
+      type?: string | string | string | string | string | null | null,
+      acceptRate?: number | null
+    } | null,
+    license?: string | null,
+    migratedFrom?: string | null,
+    migratedTo?: string | null,
+    bodyHtml?: string | null,
+    bodyMarkdown?: string | null,
+    answers?: {
+      id?: number | null,
+      questionId?: number | null,
+      questionTitle?: string | null,
+      tags?: string[] | null,
+      url?: string | null,
+      score?: number | null,
+      votes?: {
+        up?: number | null,
+        down?: number | null
+      } | null,
+      isAccepted?: boolean | null,
+      createdAt?: string | null,
+      lastActivityAt?: string | null,
+      lastEditedAt?: string | null,
+      communityWikiAt?: string | null,
+      lockedAt?: string | null,
+      author?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      lastEditor?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      license?: string | null,
+      commentCount?: number | null,
+      bountyAwarded?: {
+        amount?: number | null,
+        users?: {
+          id?: number | null,
+          accountId?: number | null,
+          name?: string | null,
+          url?: string | null,
+          imageUrl?: string | null,
+          reputation?: number | null,
+          type?: string | string | string | string | string | null | null,
+          acceptRate?: number | null
+        }[] | null
+      } | null,
+      bodyHtml?: string | null,
+      bodyMarkdown?: string | null,
+      comments?: {
+        id?: number | null,
+        postId?: number | null,
+        postType?: string | string | null | null,
+        url?: string | null,
+        score?: number | null,
+        edited?: boolean | null,
+        createdAt?: string | null,
+        author?: {
+          id?: number | null,
+          accountId?: number | null,
+          name?: string | null,
+          url?: string | null,
+          imageUrl?: string | null,
+          reputation?: number | null,
+          type?: string | string | string | string | string | null | null,
+          acceptRate?: number | null
+        } | null,
+        replyTo?: {
+          id?: number | null,
+          accountId?: number | null,
+          name?: string | null,
+          url?: string | null,
+          imageUrl?: string | null,
+          reputation?: number | null,
+          type?: string | string | string | string | string | null | null,
+          acceptRate?: number | null
+        } | null,
+        isByPostAuthor?: boolean | null,
+        license?: string | null,
+        bodyHtml?: string | null,
+        bodyMarkdown?: string | null
+      }[] | null
+    }[] | null,
+    answersComplete?: boolean | null,
+    comments?: {
+      id?: number | null,
+      postId?: number | null,
+      postType?: string | string | null | null,
+      url?: string | null,
+      score?: number | null,
+      edited?: boolean | null,
+      createdAt?: string | null,
+      author?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      replyTo?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      isByPostAuthor?: boolean | null,
+      license?: string | null,
+      bodyHtml?: string | null,
+      bodyMarkdown?: string | null
+    }[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null,
+  limitReached?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserReputation
+
+`stackOverflow.listUserReputation`
+
+List the changes to a Stack Overflow user's reputation, newest first. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.listUserReputation({ memberId: 22656 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `number \| string` | Yes | User id on the chosen site, e.g. `22656`. `-1` is the Community user. |
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+| `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  site?: string | null,
+  memberId?: number | null,
+  events?: {
+    at?: string | null,
+    change?: number | null,
+    voteType?: string | null,
+    postId?: number | null,
+    postType?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null,
+  limitReached?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserTags
+
+`stackOverflow.listUserTags`
+
+List the tags a Stack Overflow user posts under, with question and answer counts and scores. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.listUserTags({ memberId: 22656 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `number \| string` | Yes | User id on the chosen site, e.g. `22656`. `-1` is the Community user. |
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+| `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  site?: string | null,
+  memberId?: number | null,
+  tags?: {
+    tag?: string | null,
+    questionCount?: number | null,
+    questionScore?: number | null,
+    answerCount?: number | null,
+    answerScore?: number | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null,
+  limitReached?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchQuestions
+
+`stackOverflow.searchQuestions`
+
+Search Stack Overflow questions and answers by words, title, body, tag, author or answer count, with snippets. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.searchQuestions({ q: 'segfault' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+| `q` | `string` | No | Free text to find in titles, bodies and tags. |
+| `title` | `string` | No | Text that must be in the title. |
+| `body` | `string` | No | Text that must be in the question body. |
+| `tagged` | `string[] \| string` | No | Only questions that carry all of these tags, comma-separated, up to 5. |
+| `notTagged` | `string[] \| string` | No | Leave out questions that carry any of these tags, comma-separated, up to 5. |
+| `user` | `number` | No | Only questions asked by this user id. |
+| `accepted` | `boolean` | No | `true` for questions with an accepted answer, `false` for those without. |
+| `closed` | `boolean` | No | `true` for closed questions, `false` for open ones. |
+| `answersMin` | `number` | No | Only questions with at least this many answers. |
+| `viewsMin` | `number` | No | Only questions with at least this many views. |
+| `createdAfter` | `string` | No | Only questions asked at or after this time, as an ISO 8601 date or time (such as `2026-01-31`) or epoch seconds. A time with no zone is UTC. |
+| `createdBefore` | `string` | No | Only questions asked before this time, as an ISO 8601 date or time (such as `2026-01-31`) or epoch seconds. A time with no zone is UTC. |
+| `sort` | `relevance \| creation \| activity \| votes` | No | Order: `relevance` (default), `creation` (the only one that pages without a ceiling), `activity` or `votes`. Ties can repeat or skip rows. |
+| `order` | `desc \| asc` | No | Direction of the sort: `desc` (default) or `asc`. |
+| `mode` | `full \| excerpt` | No | `full` (default) returns questions. `excerpt` returns the questions and answers that match, each with a highlighted snippet. |
+| `include` | `string[] \| string` | No | `body` adds the question text (HTML and Markdown) to each row in `full` mode. Default: none. |
+| `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  site?: string | null,
+  mode?: string | null,
+  questions?: {
+    id?: number | null,
+    url?: string | null,
+    title?: string | null,
+    tags?: string[] | null,
+    score?: number | null,
+    votes?: {
+      up?: number | null,
+      down?: number | null
+    } | null,
+    viewCount?: number | null,
+    answerCount?: number | null,
+    commentCount?: number | null,
+    favoriteCount?: number | null,
+    isAnswered?: boolean | null,
+    acceptedAnswerId?: number | null,
+    createdAt?: string | null,
+    lastActivityAt?: string | null,
+    lastEditedAt?: string | null,
+    communityWikiAt?: string | null,
+    protectedAt?: string | null,
+    lockedAt?: string | null,
+    closed?: {
+      at?: string | null,
+      reason?: string | null,
+      descriptionHtml?: string | null,
+      byUsers?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      }[] | null,
+      originalQuestions?: {
+        id?: number | null,
+        title?: string | null,
+        answerCount?: number | null,
+        accepted?: boolean | null
+      }[] | null
+    } | null,
+    bounty?: {
+      amount?: number | null,
+      closesAt?: string | null,
+      sponsor?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null
+    } | null,
+    notice?: {
+      bodyHtml?: string | null,
+      createdAt?: string | null,
+      ownerUserId?: number | null
+    } | null,
+    author?: {
+      id?: number | null,
+      accountId?: number | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      reputation?: number | null,
+      type?: string | string | string | string | string | null | null,
+      acceptRate?: number | null
+    } | null,
+    lastEditor?: {
+      id?: number | null,
+      accountId?: number | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      reputation?: number | null,
+      type?: string | string | string | string | string | null | null,
+      acceptRate?: number | null
+    } | null,
+    license?: string | null,
+    migratedFrom?: string | null,
+    migratedTo?: string | null,
+    bodyHtml?: string | null,
+    bodyMarkdown?: string | null,
+    answers?: {
+      id?: number | null,
+      questionId?: number | null,
+      questionTitle?: string | null,
+      tags?: string[] | null,
+      url?: string | null,
+      score?: number | null,
+      votes?: {
+        up?: number | null,
+        down?: number | null
+      } | null,
+      isAccepted?: boolean | null,
+      createdAt?: string | null,
+      lastActivityAt?: string | null,
+      lastEditedAt?: string | null,
+      communityWikiAt?: string | null,
+      lockedAt?: string | null,
+      author?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      lastEditor?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      license?: string | null,
+      commentCount?: number | null,
+      bountyAwarded?: {
+        amount?: number | null,
+        users?: {
+          id?: number | null,
+          accountId?: number | null,
+          name?: string | null,
+          url?: string | null,
+          imageUrl?: string | null,
+          reputation?: number | null,
+          type?: string | string | string | string | string | null | null,
+          acceptRate?: number | null
+        }[] | null
+      } | null,
+      bodyHtml?: string | null,
+      bodyMarkdown?: string | null,
+      comments?: {
+        id?: number | null,
+        postId?: number | null,
+        postType?: string | string | null | null,
+        url?: string | null,
+        score?: number | null,
+        edited?: boolean | null,
+        createdAt?: string | null,
+        author?: {
+          id?: number | null,
+          accountId?: number | null,
+          name?: string | null,
+          url?: string | null,
+          imageUrl?: string | null,
+          reputation?: number | null,
+          type?: string | string | string | string | string | null | null,
+          acceptRate?: number | null
+        } | null,
+        replyTo?: {
+          id?: number | null,
+          accountId?: number | null,
+          name?: string | null,
+          url?: string | null,
+          imageUrl?: string | null,
+          reputation?: number | null,
+          type?: string | string | string | string | string | null | null,
+          acceptRate?: number | null
+        } | null,
+        isByPostAuthor?: boolean | null,
+        license?: string | null,
+        bodyHtml?: string | null,
+        bodyMarkdown?: string | null
+      }[] | null
+    }[] | null,
+    answersComplete?: boolean | null,
+    comments?: {
+      id?: number | null,
+      postId?: number | null,
+      postType?: string | string | null | null,
+      url?: string | null,
+      score?: number | null,
+      edited?: boolean | null,
+      createdAt?: string | null,
+      author?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      replyTo?: {
+        id?: number | null,
+        accountId?: number | null,
+        name?: string | null,
+        url?: string | null,
+        imageUrl?: string | null,
+        reputation?: number | null,
+        type?: string | string | string | string | string | null | null,
+        acceptRate?: number | null
+      } | null,
+      isByPostAuthor?: boolean | null,
+      license?: string | null,
+      bodyHtml?: string | null,
+      bodyMarkdown?: string | null
+    }[] | null
+  }[] | null,
+  excerpts?: {
+    itemType?: string | null,
+    questionId?: number | null,
+    answerId?: number | null,
+    title?: string | null,
+    url?: string | null,
+    excerptHtml?: string | null,
+    bodyHtml?: string | null,
+    tags?: string[] | null,
+    score?: number | null,
+    questionScore?: number | null,
+    isAnswered?: boolean | null,
+    hasAcceptedAnswer?: boolean | null,
+    isAccepted?: boolean | null,
+    answerCount?: number | null,
+    createdAt?: string | null,
+    lastActivityAt?: string | null,
+    equivalentTagSearch?: boolean | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null,
+  limitReached?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchTitles
+
+`stackOverflow.searchTitles`
+
+Search Stack Overflow questions whose title is closest to a title. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.searchTitles({ title: 'how to parse json in python' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | A question title or the words of one, at least two words. The site matches it against the titles of similar questions, as it does while a title is being typed. |
+| `tagged` | `string` | No | Only questions with this tag. |
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  site?: string | null,
+  matches?: {
+    id?: number | null,
+    url?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    excerpt?: string | null,
+    answerCount?: number | null,
+    hasAcceptedAnswer?: boolean | null,
+    askedAt?: string | null,
+    author?: {
+      id?: number | null,
+      name?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchUsers
+
+`stackOverflow.searchUsers`
+
+Search Stack Overflow users by name, reputation or when they joined. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stackOverflow.searchUsers({ name: 'skeet' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
+| `name` | `string` | No | Part of the display name to look for (not case sensitive). |
+| `sort` | `reputation \| creation \| name \| modified` | No | Order: `reputation` (default), `creation` (the only one that pages without a ceiling), `name` or `modified`. Ties can repeat or skip rows. |
+| `order` | `desc \| asc` | No | Direction of the sort: `desc` (default) or `asc`. |
+| `joinedAfter` | `string` | No | Only users who joined at or after this time, as an ISO 8601 date or time (such as `2026-01-31`) or epoch seconds. A time with no zone is UTC. |
+| `joinedBefore` | `string` | No | Only users who joined before this time, as an ISO 8601 date or time (such as `2026-01-31`) or epoch seconds. A time with no zone is UTC. |
+| `reputationMin` | `number` | No | Only users with at least this reputation. Needs `sort` of `reputation`. |
+| `reputationMax` | `number` | No | Only users with at most this reputation. Needs `sort` of `reputation`. |
+| `include` | `string[] \| string` | No | `about` adds each user's profile text. Default: none. |
+| `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  site?: string | null,
+  users?: {
+    id?: number | null,
+    accountId?: number | null,
+    name?: string | null,
+    url?: string | null,
+    imageUrl?: string | null,
+    type?: string | string | string | string | string | null | null,
+    reputation?: number | null,
+    reputationChange?: {
+      day?: number | null,
+      week?: number | null,
+      month?: number | null,
+      quarter?: number | null,
+      year?: number | null
+    } | null,
+    badges?: {
+      gold?: number | null,
+      silver?: number | null,
+      bronze?: number | null
+    } | null,
+    acceptRate?: number | null,
+    location?: string | null,
+    websiteUrl?: string | null,
+    aboutHtml?: string | null,
+    joinedAt?: string | null,
+    lastSeenAt?: string | null,
+    lastModifiedAt?: string | null,
+    questionCount?: number | null,
+    answerCount?: number | null,
+    profileViews?: number | null,
+    votesCast?: {
+      up?: number | null,
+      down?: number | null
+    } | null,
+    isEmployee?: boolean | null,
+    collectives?: {
+      slug?: string | null,
+      name?: string | null,
+      url?: string | null,
+      description?: string | null,
+      tags?: string[] | null,
+      role?: string | null
+    }[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null,
+  limitReached?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

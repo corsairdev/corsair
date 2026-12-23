@@ -1,0 +1,296 @@
+---
+title: "Airwallex API: Billing Customers"
+sidebarTitle: "Billing Customers"
+description: "Airwallex API reference for Billing Customers: 5 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createBillingCustomer
+
+`billingCustomers.createBillingCustomer`
+
+Create a Billing Customer
+
+**Risk:** `write`
+
+```ts
+await corsair.airwallex.api.billingCustomers.createBillingCustomer({
+	body: { request_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address?: {
+    city?: string,
+    country_code: string,
+    postcode?: string,
+    state?: string,
+    street?: string
+  },
+  default_billing_currency?: string,
+  default_legal_entity_id?: string,
+  description?: string,
+  email?: string,
+  metadata?: Record<string, string>,
+  name?: string,
+  nickname?: string,
+  phone_number?: string,
+  request_id: string,
+  tax_identification_number?: string,
+  type?: BUSINESS | INDIVIDUAL
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automatic_tax_eligibility` | `ELIGIBLE \| LOCATION_NOT_SUPPORTED \| ADDRESS_INCOMPLETE` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `default_billing_currency` | `string \| null` | No | — |
+| `default_legal_entity_id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `nickname` | `string \| null` | No | — |
+| `type` | `BUSINESS \| INDIVIDUAL \| null` | No | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## listBillingCustomerBankTransferInstructions
+
+`billingCustomers.listBillingCustomerBankTransferInstructions`
+
+Retrieve Bank Transfer Instructions of a Billing Customer
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.billingCustomers.listBillingCustomerBankTransferInstructions({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  currency: string,
+  account_name: string,
+  account_category?: CHECKING | SAVINGS | BUSINESS | null,
+  bank_name?: string | null,
+  swift_code?: string | null,
+  transit_number?: string | null,
+  institution_number?: string | null,
+  charge_type?: OUR | null,
+  merchant_address?: {
+    country_code: string,
+    state?: string | null,
+    suburb?: string | null,
+    postcode?: string | null,
+    street_address?: string[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBillingCustomers
+
+`billingCustomers.listBillingCustomers`
+
+List all Billing Customers
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.billingCustomers.listBillingCustomers({ page: 'sample', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_created_at` | `string` | No | — |
+| `to_created_at` | `string` | No | — |
+| `email` | `string` | No | — |
+| `page` | `string` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_after` | `string \| null` | No | — |
+| `page_before` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  automatic_tax_eligibility: ELIGIBLE | LOCATION_NOT_SUPPORTED | ADDRESS_INCOMPLETE,
+  created_at: string,
+  default_billing_currency?: string | null,
+  default_legal_entity_id?: string | null,
+  description?: string | null,
+  id: string,
+  name?: string | null,
+  nickname?: string | null,
+  type?: BUSINESS | INDIVIDUAL | null,
+  updated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveBillingCustomer
+
+`billingCustomers.retrieveBillingCustomer`
+
+Retrieve a Billing Customer
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.billingCustomers.retrieveBillingCustomer({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automatic_tax_eligibility` | `ELIGIBLE \| LOCATION_NOT_SUPPORTED \| ADDRESS_INCOMPLETE` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `default_billing_currency` | `string \| null` | No | — |
+| `default_legal_entity_id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `nickname` | `string \| null` | No | — |
+| `type` | `BUSINESS \| INDIVIDUAL \| null` | No | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## updateBillingCustomer
+
+`billingCustomers.updateBillingCustomer`
+
+Update a Billing Customer
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.billingCustomers.updateBillingCustomer({
+	id: 'sample',
+	body: {
+		address: { country_code: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address?: {
+    city?: string,
+    country_code: string,
+    postcode?: string,
+    state?: string,
+    street?: string
+  },
+  default_billing_currency?: string,
+  default_legal_entity_id?: string,
+  description?: string,
+  email?: string,
+  metadata?: Record<string, string>,
+  name?: string,
+  nickname?: string,
+  phone_number?: string,
+  tax_identification_number?: string,
+  type?: BUSINESS | INDIVIDUAL
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automatic_tax_eligibility` | `ELIGIBLE \| LOCATION_NOT_SUPPORTED \| ADDRESS_INCOMPLETE` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `default_billing_currency` | `string \| null` | No | — |
+| `default_legal_entity_id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `nickname` | `string \| null` | No | — |
+| `type` | `BUSINESS \| INDIVIDUAL \| null` | No | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---

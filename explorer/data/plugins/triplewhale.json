@@ -1,0 +1,570 @@
+{
+  "id": "triplewhale",
+  "displayName": "Triple Whale",
+  "description": "Read Triple Whale metrics and customer journeys, run analytics queries and import sales, subscription and advertising data.",
+  "npmPackageName": "@corsair-dev/triplewhale",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 17,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "account.validate"
+    }
+  },
+  "api": [
+    {
+      "path": "triplewhale.api.account.validate",
+      "shortPath": "account.validate",
+      "description": "Validate Your Triple Whale API Key",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "triplewhale.api.compliance.requestDeletion",
+      "shortPath": "compliance.requestDeletion",
+      "description": "Create Compliance Data Deletion Request",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ shop: string, emails?: string[], phones?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "triplewhale.api.imports.bulkCreateOrderRecords",
+      "shortPath": "imports.bulkCreateOrderRecords",
+      "description": "Bulk Create Order Records",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ shop: string, orders: { shop?: string, order_id: string, platform?: string, platform_account_id?: string, created_at: string, currency: string, customer: { id: string, email?: string, phone?: string, first_name?: string, last_name?: string }, custom_expenses?: number, is_new_customer?: boolean, discount_codes?: { code?: string, amount?: number, type?: percentage | fixed_amount }[], line_items?: { id: string, name?: string, price: number, quantity: number, product_id: string, product_name?: string, variant_id: string, variant_name?: string, sku?: string }[], name?: string, payment_gateway_names?: string[], refunds?: { refund_id: string, refunded_at: string, line_items?: JsonValue[], total_refund: number, total_tax_refund?: number, total_shipping_refund?: number, tags?: JsonValue[], void?: boolean }[], shipping_address?: { address_1?: string, address_2?: string, zip?: string, city?: string, country?: string, country_code?: string, province_code?: string }, shipping_lines?: { shipping_discounted_price?: number, shipping_price?: number, source?: string, title?: string }[], shipping_price?: number, shipping_costs?: number, source_name?: string, subscription_id?: string, tags?: string[], taxes_included?: boolean, order_revenue: number, total_discounts?: number, taxes?: number, status?: string, updated_at?: string, void?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "triplewhale.api.imports.createAdRecord",
+      "shortPath": "imports.createAdRecord",
+      "description": "Create Ad Record",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ shop: string, channel: string, channel_account_id?: string, event_date: string, currency: string, campaign?: { id: string, name: string, status: PAUSED | ACTIVE }, adset?: { id: string, name: string, status: PAUSED | ACTIVE }, ad?: { id: string, name: string, status: PAUSED | ACTIVE, ad_image_url?: string }, metrics?: { clicks?: number, conversions?: number, conversion_value?: number, impressions?: number, spend?: number, visits?: number }, updated_at?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "triplewhale.api.imports.createCustomerRecord",
+      "shortPath": "imports.createCustomerRecord",
+      "description": "Create Customer Record",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ shop: string, customer_id: string, platform?: string, platform_account_id?: string, address1?: string, address2?: string, amount_spent?: number, city?: string, country?: string, country_code?: string, created_at?: string, customer_tags?: string[], display_name?: string, email_address?: string, email_marketing_consent_collected_from?: string, email_marketing_consent_opt_in_level?: string, email_marketing_consent_status?: string, email_marketing_consent_updated_at?: string, first_name?: string, last_name?: string, last_order_id?: string, latitude?: number, locale?: string, longitude?: number, note?: string, orders?: number, phone?: string, product_subscriber_status?: string, sms_marketing_consent_collected_from?: string, sms_marketing_consent_opt_in_level?: string, sms_marketing_consent_updated_at?: string, state?: string, state_code?: string, status?: string, tax_exempt?: boolean, zip?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "triplewhale.api.imports.createEmailSmsRecord",
+      "shortPath": "imports.createEmailSmsRecord",
+      "description": "Create Email/SMS Record",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ shop: string, currency: string, event_date: string, channel?: string, account_id?: string, campaign_type?: campaign | flow, campaign?: { id: string, name?: string, status?: string, created_at?: string, updated_at?: string, archived?: boolean, send_time?: string, scheduled_at?: string, trigger_type?: string }, flow_action?: { id: string, name?: string, status?: string, created_at?: string, updated_at?: string }, message?: { id: string, name?: string, variation?: string, subject?: string, preview_text?: string, content?: string, template_html_url?: string, created_at?: string, updated_at?: string }, metrics?: { sent?: number, delivered?: number, opened?: number, clicks?: number, received?: number, purchases?: number, conversion_value?: number, spend?: number, unsubscribed?: number, marked_as_spam?: number }, updated_at?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "triplewhale.api.imports.createOrderRecord",
+      "shortPath": "imports.createOrderRecord",
+      "description": "Create Order Record",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ shop: string, order_id: string, platform?: string, platform_account_id?: string, created_at: string, currency: string, customer: { id: string, email?: string, phone?: string, first_name?: string, last_name?: string }, custom_expenses?: number, is_new_customer?: boolean, discount_codes?: { code?: string, amount?: number, type?: percentage | fixed_amount }[], line_items?: { id: string, name?: string, price: number, quantity: number, product_id: string, product_name?: string, variant_id: string, variant_name?: string, sku?: string }[], name?: string, payment_gateway_names?: string[], refunds?: { refund_id: string, refunded_at: string, line_items?: { id: string, line_item_id?: string, quantity: number, product_id?: string, variant_id: string, price: number, currency?: string, total_discount?: number }[], total_refund: number, total_tax_refund?: number, total_shipping_refund?: number, tags?: string[], void?: boolean }[], shipping_address?: { address_1?: string, address_2?: string, zip?: string, city?: string, country?: string, country_code?: string, province_code?: string }, shipping_lines?: { shipping_discounted_price?: number, shipping_price?: number, source?: string, title?: string }[], shipping_price?: number, shipping_costs?: number, source_name?: string, subscription_id?: string, tags?: string[], taxes_included?: boolean, order_revenue: number, total_discounts?: number, taxes?: number, status?: string, updated_at?: string, void?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "triplewhale.api.imports.createPpsRecord",
+      "shortPath": "imports.createPpsRecord",
+      "description": "Create Post-Purchase Survey (PPS) Record",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ shop: string, platform?: string, platform_account_id?: string, order_id: string, created_at?: string, total_price?: number, question_id?: string, question_text?: string, response_id?: string, response?: string, include_in_attribution?: boolean, source?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "triplewhale.api.imports.createProductRecord",
+      "shortPath": "imports.createProductRecord",
+      "description": "Create Product Record",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ shop: string, platform?: string, platform_account_id?: string, product_id: string, product_title: string, vendor?: string, product_status?: string, product_tags?: string[], product_type?: string, collections?: string[], images?: { image_id: string, image_src: string }[], variants: { variant_id: string, variant_title: string, variant_price?: number, sku?: string, variant_cost?: number, handling_fee?: number, inventory_quantity?: number, image_src?: string, compare_at_price?: number }[], created_at?: string, updated_at?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "triplewhale.api.imports.createShippingRecord",
+      "shortPath": "imports.createShippingRecord",
+      "description": "Create Shipping Record",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ shop: string, platform?: string, platform_account_id?: string, order_id: string, shipping_costs: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "triplewhale.api.imports.createSubscriptionRecord",
+      "shortPath": "imports.createSubscriptionRecord",
+      "description": "Create Subscription Record",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ shop: string, subscription_id: string, platform?: string, platform_account_id?: string, created_at: string, canceled_at?: string, ended_at?: string, cancellation_reason?: string, cancellation_comments?: string, currency: string, customer: { id: string, email?: string, phone?: string, first_name?: string, last_name?: string }, subscription_items: { subscription_item_id: string, created_at: string, canceled_at?: string, ended_at?: string, status: active | canceled | expired | deleted, interval: day | week | month | year, interval_count: number, product_id?: string, price: number, quantity: number, variant_id?: string, discount?: { amount_off?: number, percent_off?: number } }[], status: string, metadata?: string, updated_at?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "triplewhale.api.imports.enrichOrdersData",
+      "shortPath": "imports.enrichOrdersData",
+      "description": "Enrich Orders Data",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ custom_expenses?: number, custom_gross_profit?: number, custom_gross_sales?: number, custom_net_revenue?: number, custom_number?: number, custom_status?: string, custom_string?: string, ignore_order?: boolean, order_id: string, orders_quantity?: number, platform?: string, shipping_costs?: number, shop: string, total_items_quantity?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "triplewhale.api.imports.enrichPixelWithOfflineEvents",
+      "shortPath": "imports.enrichPixelWithOfflineEvents",
+      "description": "Enrich Pixel With Offline Events",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ shop: string, type: lead | mql | sql | opportunity | book_demo | custom, profileIdentifiers: { email?: string, phone?: string, externalId?: string }, eventId?: string, timestamp?: number, event_name?: string, source?: string, campaign?: string, ad?: string, adset?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "triplewhale.api.imports.enrichProductsData",
+      "shortPath": "imports.enrichProductsData",
+      "description": "Enrich Products Data",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ product_id: string, shop: string, variant_cost?: number, variant_id?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "triplewhale.api.reports.customerJourneys",
+      "shortPath": "reports.customerJourneys",
+      "description": "Get Customer Journey Attribution Data",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ shop: string, startDate: string, endDate: string, page?: number, pageSize?: number, excludeJourneyData?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalForRange",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "ordersWithJourneys",
+            "optional": false,
+            "type": "{ order_id: number, created_at?: string | null, order_name?: string | null, customer_id?: number | null, total_price?: string | null, currency?: string | null }[]"
+          },
+          {
+            "key": "earliestDate",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "triplewhale.api.reports.query",
+      "shortPath": "reports.query",
+      "description": "Execute Custom SQL Query",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ shopId: string, query: string, currency?: string, period: { startDate: string, endDate: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "triplewhale.api.reports.summary",
+      "shortPath": "reports.summary",
+      "description": "Get Summary Page Data",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ shopDomain: string, period: { start: string, end: string }, todayHour: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metrics",
+            "optional": false,
+            "type": "{ metricName: string, value?: number | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

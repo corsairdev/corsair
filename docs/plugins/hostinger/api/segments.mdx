@@ -1,0 +1,387 @@
+---
+title: "Hostinger API: Segments"
+sidebarTitle: "Segments"
+description: "Hostinger API reference for Segments: 8 `hostinger.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hostinger API reference](/plugins/hostinger/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`segments.count`
+
+Count the contacts matching this audience before sending.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.segments.count({ profileUuid: '01234567-89ab-4cde-8123-456789abcdef', segmentUuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+| `segmentUuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`segments.create`
+
+Save a new segment using conditions from segments.listAttributes.
+
+**Risk:** `write`
+
+```ts
+await corsair.hostinger.api.segments.create({
+	profileUuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		name: 'VIP Customers',
+		conditions: [{ attribute: 'email', operator: 'equals', value: 'example@example.com' }],
+		logic: 'AND',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  conditions: {
+    attribute: string,
+    operator: equals | not_equals | contains | not_contains | gte | lte | exists | within_last_days | not_within_last_days | older_than_days | processed | not_processed | delivered | not_delivered | dropped | not_dropped | bounced | not_bounced | soft_bounced | not_soft_bounced | opened | not_opened | clicked | not_clicked | unsubscribed | not_unsubscribed,
+    value: string
+  }[],
+  logic: AND | OR
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `query` | `JsonValue[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`segments.delete`
+
+Delete this segment from the profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.segments.delete({ profileUuid: '01234567-89ab-4cde-8123-456789abcdef', segmentUuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+| `segmentUuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`segments.get`
+
+Read a segment and its conditions.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.segments.get({ profileUuid: '01234567-89ab-4cde-8123-456789abcdef', segmentUuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+| `segmentUuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `query` | `JsonValue[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`segments.list`
+
+List saved campaign audiences.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.segments.list({ profileUuid: '01234567-89ab-4cde-8123-456789abcdef', page: 1, per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+| `count_type` | `all \| subscribed` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | null,
+  contacts_count?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  per_page?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttributes
+
+`segments.listAttributes`
+
+List available segment attributes and supported comparisons.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.segments.listAttributes({ profileUuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `Record<string, JsonValue>` | Yes | — |
+| `logic_operators` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## listContacts
+
+`segments.listContacts`
+
+List contacts matching the saved segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.segments.listContacts({
+	profileUuid: '01234567-89ab-4cde-8123-456789abcdef',
+	segmentUuid: '01234567-89ab-4cde-8123-456789abcdef',
+	page: 1,
+	per_page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+| `segmentUuid` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | null,
+  surname?: string | null,
+  email?: string | null,
+  subscription_status?: string | null,
+  subscribed_at?: string | null,
+  source?: string | null,
+  note?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  per_page?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`segments.update`
+
+Replace the segment definition. Changes affect the audience of campaigns using it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.segments.update({
+	profileUuid: '01234567-89ab-4cde-8123-456789abcdef',
+	segmentUuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		name: 'Newsletter',
+		conditions: [{ attribute: 'email', operator: 'contains', value: 'example.org' }],
+		logic: 'AND',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+| `segmentUuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  conditions?: {
+    attribute: string,
+    operator: equals | not_equals | contains | not_contains | gte | lte | exists | within_last_days | not_within_last_days | older_than_days | processed | not_processed | delivered | not_delivered | dropped | not_dropped | bounced | not_bounced | soft_bounced | not_soft_bounced | opened | not_opened | clicked | not_clicked | unsubscribed | not_unsubscribed,
+    value: string
+  }[],
+  logic?: AND | OR
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `query` | `JsonValue[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

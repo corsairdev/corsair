@@ -1,0 +1,1620 @@
+{
+  "source": "https://api.kick.com/swagger/doc.json",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "ads.enroll",
+      "method": "POST",
+      "path": "/public/v1/ads/enroll",
+      "tag": "Other",
+      "summary": "Enroll in Ads",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "httpx.Response"
+      }
+    },
+    {
+      "id": "ads.getBreakStatus",
+      "method": "GET",
+      "path": "/public/v1/ads/ad-break-status",
+      "tag": "Other",
+      "summary": "Get Ad Break Status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "httpx.Response"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "endpoints.AdBreakStatus"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ads.startBreak",
+      "method": "POST",
+      "path": "/public/v1/ads/ad-break",
+      "tag": "Other",
+      "summary": "Create Ad Break",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "break_duration_seconds": {
+            "type": "integer",
+            "maximum": 90,
+            "minimum": 7
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": ["break_duration_seconds", "id"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "httpx.Response"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "endpoints.AdBreak"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "bans.create",
+      "method": "POST",
+      "path": "/public/v1/moderation/bans",
+      "tag": "Other",
+      "summary": "Post Moderation Bans",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "broadcaster_user_id": {
+            "type": "integer"
+          },
+          "duration": {
+            "description": "To ban a user, don't include this field. To put a user in a timeout, include the timeout period in minutes.",
+            "type": "integer",
+            "maximum": 10080,
+            "minimum": 1
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "user_id": {
+            "type": "integer"
+          }
+        },
+        "required": ["broadcaster_user_id", "user_id"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "httpx.Response"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "endpoints.PostModerationBansResp"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "bans.delete",
+      "method": "DELETE",
+      "path": "/public/v1/moderation/bans",
+      "tag": "Other",
+      "summary": "Delete Moderation Bans",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "broadcaster_user_id": {
+            "type": "integer"
+          },
+          "user_id": {
+            "type": "integer"
+          }
+        },
+        "required": ["broadcaster_user_id", "user_id"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "httpx.Response"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "endpoints.DeleteModerationBansResp"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "categories.list",
+      "method": "GET",
+      "path": "/public/v2/categories",
+      "tag": "Other",
+      "summary": "Get Categories",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "maxLength": 28,
+            "minLength": 4,
+            "type": "string",
+            "description": "Pagination cursor",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer",
+            "default": 25,
+            "description": "Limit",
+            "x-corsair-in": "query"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 3,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Category names",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "tag": {
+            "maxLength": 100,
+            "minLength": 3,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Category tags",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "id": {
+            "minimum": 1,
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Category IDs",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          }
+        }
+      },
+      "output": {
+        "$ref": "endpoints.PaginatedResponse-endpoints_CategoryWithTags"
+      }
+    },
+    {
+      "id": "channels.list",
+      "method": "GET",
+      "path": "/public/v1/channels",
+      "tag": "Other",
+      "summary": "Get Channels",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "broadcaster_user_id": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Broadcaster User IDs (cannot be used with slug)",
+            "x-corsair-in": "query",
+            "minItems": 1
+          },
+          "slug": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Channel slugs (cannot be used with broadcaster_user_id)",
+            "x-corsair-in": "query",
+            "minItems": 1
+          }
+        }
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "httpx.Response"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "endpoints.GetChannel"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "channels.update",
+      "method": "PATCH",
+      "path": "/public/v1/channels",
+      "tag": "Other",
+      "summary": "Patch Channels",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "category_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "custom_tags": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string"
+            }
+          },
+          "stream_title": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "chat.delete",
+      "method": "DELETE",
+      "path": "/public/v1/chat/{message_id}",
+      "tag": "Other",
+      "summary": "Delete Chat Message",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "description": "Message ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["message_id"]
+      }
+    },
+    {
+      "id": "chat.send",
+      "method": "POST",
+      "path": "/public/v1/chat",
+      "tag": "Other",
+      "summary": "Post Chat Message",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "broadcaster_user_id": {
+            "type": "integer"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "reply_to_message_id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["user", "bot"]
+          }
+        },
+        "required": ["content", "type"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "httpx.Response"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "endpoints.ChatResp"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "kicks.listLeaderboard",
+      "method": "GET",
+      "path": "/public/v1/kicks/leaderboard",
+      "tag": "Other",
+      "summary": "Get KICKs Leaderboard",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "top": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "default": 10,
+            "description": "The number of entries from the top of the leaderboard to return. For example, 10 will fetch the top 10 entries.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "httpx.Response"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "endpoints.KicksLeaderboard"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "livestreams.getStats",
+      "method": "GET",
+      "path": "/public/v1/livestreams/stats",
+      "tag": "Other",
+      "summary": "Get Livestreams Stats",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "httpx.Response"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "endpoints.LivestreamStats"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "livestreams.list",
+      "method": "GET",
+      "path": "/public/v2/livestreams",
+      "tag": "Other",
+      "summary": "Get Livestreams",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "category_id": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Filter for livestreams in a specific category. A maximum of 25 category IDs can be provided.",
+            "x-corsair-in": "query",
+            "maxItems": 25
+          },
+          "language_code": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Filter for livestreams in a specific language. Language code must be a valid BCP 47 language tag. A maximum of 25 languages can be provided.",
+            "x-corsair-in": "query",
+            "maxItems": 25
+          },
+          "limit": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer",
+            "default": 100,
+            "description": "Limit the number of results per page",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "endpoints.PaginatedResponse-endpoints_LivestreamV2"
+      }
+    },
+    {
+      "id": "rewards.create",
+      "method": "POST",
+      "path": "/public/v1/channels/rewards",
+      "tag": "Other",
+      "summary": "Create Channel Reward",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "background_color": {
+            "type": "string",
+            "default": "#00e701"
+          },
+          "cost": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "is_enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "is_user_input_required": {
+            "type": "boolean",
+            "default": false
+          },
+          "should_redemptions_skip_request_queue": {
+            "type": "boolean",
+            "default": false
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 50
+          }
+        },
+        "required": ["cost", "title"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "httpx.Response"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "endpoints.ChannelReward"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "rewards.delete",
+      "method": "DELETE",
+      "path": "/public/v1/channels/rewards/{id}",
+      "tag": "Other",
+      "summary": "Delete Channel Reward",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Reward ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "rewards.list",
+      "method": "GET",
+      "path": "/public/v1/channels/rewards",
+      "tag": "Other",
+      "summary": "Get Channel Rewards",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "httpx.Response"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "endpoints.ChannelReward"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "rewards.redemptions.acceptMany",
+      "method": "POST",
+      "path": "/public/v1/channels/rewards/redemptions/accept",
+      "tag": "Other",
+      "summary": "Accept Channel Reward Redemptions",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "description": "List of redemption IDs to accept. A maximum of 25 redemptions can be accepted per request. IDs must be unique.",
+            "type": "array",
+            "maxItems": 25,
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": ["ids"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "httpx.Response"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "endpoints.FailedRedemption"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "rewards.redemptions.list",
+      "method": "GET",
+      "path": "/public/v1/channels/rewards/redemptions",
+      "tag": "Other",
+      "summary": "Get Channel Reward Redemptions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "reward_id": {
+            "type": "string",
+            "description": "Optionally provide a reward ID to list redemptions for that specific reward.",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "enum": ["pending", "accepted", "rejected"],
+            "type": "string",
+            "description": "Optionally provide a specific status to filter by. Defaults to pending.",
+            "x-corsair-in": "query"
+          },
+          "id": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optionally provide a list of redemption IDs to filter by. You cannot provide any other filters if you filter by redemption IDs.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Optionally provide a cursor to paginate through the results.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "endpoints.PaginatedResponse-endpoints_RedemptionsByReward"
+      }
+    },
+    {
+      "id": "rewards.redemptions.rejectMany",
+      "method": "POST",
+      "path": "/public/v1/channels/rewards/redemptions/reject",
+      "tag": "Other",
+      "summary": "Reject Channel Reward Redemptions",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "description": "List of redemption IDs to reject. A maximum of 25 redemptions can be rejected per request. IDs must be unique.",
+            "type": "array",
+            "maxItems": 25,
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": ["ids"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "httpx.Response"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "endpoints.FailedRedemption"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "rewards.update",
+      "method": "PATCH",
+      "path": "/public/v1/channels/rewards/{id}",
+      "tag": "Other",
+      "summary": "Update Channel Reward",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Reward ID",
+            "x-corsair-in": "path"
+          },
+          "background_color": {
+            "type": "string"
+          },
+          "cost": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "is_enabled": {
+            "type": "boolean"
+          },
+          "is_paused": {
+            "type": "boolean"
+          },
+          "is_user_input_required": {
+            "type": "boolean"
+          },
+          "should_redemptions_skip_request_queue": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 50
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "httpx.Response"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "endpoints.ChannelReward"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "subscriptions.createMany",
+      "method": "POST",
+      "path": "/public/v1/events/subscriptions",
+      "tag": "Other",
+      "summary": "Post Events Subscriptions",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "broadcaster_user_id": {
+            "description": "When using a user access token, this field will be ignored and the broadcaster user ID will be inferred from the user access token. When using an app access token, this field is required.",
+            "type": "integer"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "endpoints.Event"
+            }
+          },
+          "method": {
+            "type": "string",
+            "enum": ["webhook"]
+          }
+        },
+        "required": ["events"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "httpx.Response"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "endpoints.PostEventSubscription"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "subscriptions.deleteMany",
+      "method": "DELETE",
+      "path": "/public/v1/events/subscriptions",
+      "tag": "Other",
+      "summary": "Delete Events Subscriptions",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Event subscription IDs",
+            "x-corsair-in": "query",
+            "minItems": 1
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "subscriptions.list",
+      "method": "GET",
+      "path": "/public/v1/events/subscriptions",
+      "tag": "Other",
+      "summary": "Get Events Subscriptions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "broadcaster_user_id": {
+            "type": "integer",
+            "description": "Broadcaster User ID to filter by",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "httpx.Response"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "endpoints.GetEventSubscription"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "users.list",
+      "method": "GET",
+      "path": "/public/v1/users",
+      "tag": "Other",
+      "summary": "Get Users",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "User IDs",
+            "x-corsair-in": "query",
+            "minItems": 1
+          }
+        }
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "httpx.Response"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "endpoints.GetUser"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "users.livestreams.list",
+      "method": "GET",
+      "path": "/public/v1/users/livestreams",
+      "tag": "Other",
+      "summary": "Get Livestreams for Users",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Broadcaster User IDs. A maximum of 100 user IDs can be provided.",
+            "x-corsair-in": "query",
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": ["user_id"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "httpx.Response"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "endpoints.LivestreamV2"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "webhookKeys.get",
+      "method": "GET",
+      "path": "/public/v1/public-key",
+      "tag": "Other",
+      "summary": "Get Public Key",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "endpoints.GetPublicKeyResponse"
+      }
+    }
+  ],
+  "definitions": {
+    "endpoints.AdBreak": {
+      "type": "object",
+      "properties": {
+        "ad_break_id": {
+          "description": "Identifies this ad break in ad server requests.",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "remaining_ad_breaks": {
+          "type": "integer"
+        }
+      }
+    },
+    "endpoints.AdBreakLimits": {
+      "type": "object",
+      "properties": {
+        "max": {
+          "type": "integer"
+        },
+        "period_seconds": {
+          "type": "integer"
+        }
+      }
+    },
+    "endpoints.AdBreakStatus": {
+      "type": "object",
+      "properties": {
+        "ad_breaks": {
+          "type": "array",
+          "items": {
+            "$ref": "endpoints.AdBreakStatusItem"
+          }
+        },
+        "ads_blocked": {
+          "type": "boolean"
+        },
+        "auto_ads_active": {
+          "type": "boolean"
+        },
+        "limits": {
+          "$ref": "endpoints.AdBreakLimits"
+        },
+        "opted_in": {
+          "type": "boolean"
+        },
+        "remaining_ad_breaks": {
+          "type": "integer"
+        }
+      }
+    },
+    "endpoints.AdBreakStatusItem": {
+      "type": "object",
+      "properties": {
+        "ad_break_id": {
+          "description": "Identifies this ad break in ad server requests. Missing until the ad break is accepted.",
+          "type": "string"
+        },
+        "break_duration_seconds": {
+          "type": "integer"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "endpoints.CategoryResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "thumbnail": {
+          "type": "string"
+        }
+      }
+    },
+    "endpoints.CategoryWithTags": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "thumbnail": {
+          "type": "string"
+        }
+      }
+    },
+    "endpoints.ChannelReward": {
+      "type": "object",
+      "properties": {
+        "background_color": {
+          "type": "string"
+        },
+        "cost": {
+          "type": "integer"
+        },
+        "description": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "is_enabled": {
+          "type": "boolean"
+        },
+        "is_paused": {
+          "type": "boolean"
+        },
+        "is_user_input_required": {
+          "type": "boolean"
+        },
+        "should_redemptions_skip_request_queue": {
+          "type": "boolean"
+        },
+        "title": {
+          "type": "string"
+        }
+      }
+    },
+    "endpoints.ChannelRewardRedemption": {
+      "type": "object",
+      "required": ["id", "redeemed_at", "redeemer", "status", "user_input"],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "redeemed_at": {
+          "type": "string"
+        },
+        "redeemer": {
+          "$ref": "endpoints.UserInfo"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "accepted", "rejected"]
+        },
+        "user_input": {
+          "type": "string"
+        }
+      }
+    },
+    "endpoints.ChatResp": {
+      "type": "object",
+      "properties": {
+        "is_sent": {
+          "type": "boolean"
+        },
+        "message_id": {
+          "type": "string"
+        }
+      }
+    },
+    "endpoints.DeleteModerationBansResp": {
+      "type": "object"
+    },
+    "endpoints.Event": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      }
+    },
+    "endpoints.FailedRedemption": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string",
+          "enum": ["UNKNOWN", "NOT_PENDING", "NOT_FOUND", "NOT_OWNED"]
+        }
+      }
+    },
+    "endpoints.GetChannel": {
+      "type": "object",
+      "properties": {
+        "active_gifted_subscribers_count": {
+          "type": "integer"
+        },
+        "active_subscribers_count": {
+          "type": "integer"
+        },
+        "banner_picture": {
+          "type": "string"
+        },
+        "broadcaster_user_id": {
+          "type": "integer"
+        },
+        "canceled_subscribers_count": {
+          "type": "integer"
+        },
+        "category": {
+          "$ref": "endpoints.CategoryResponse"
+        },
+        "channel_description": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "stream": {
+          "$ref": "endpoints.Stream"
+        },
+        "stream_title": {
+          "type": "string"
+        }
+      }
+    },
+    "endpoints.GetEventSubscription": {
+      "type": "object",
+      "properties": {
+        "app_id": {
+          "type": "string"
+        },
+        "broadcaster_user_id": {
+          "type": "integer"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "event": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      }
+    },
+    "endpoints.GetPublicKeyResponse": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "endpoints.PublicKey"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "endpoints.GetUser": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "profile_picture": {
+          "type": "string"
+        },
+        "user_id": {
+          "type": "integer"
+        }
+      }
+    },
+    "endpoints.KicksLeaderboard": {
+      "type": "object",
+      "properties": {
+        "lifetime": {
+          "type": "array",
+          "items": {
+            "$ref": "endpoints.KicksLeaderboardEntry"
+          }
+        },
+        "month": {
+          "type": "array",
+          "items": {
+            "$ref": "endpoints.KicksLeaderboardEntry"
+          }
+        },
+        "week": {
+          "type": "array",
+          "items": {
+            "$ref": "endpoints.KicksLeaderboardEntry"
+          }
+        }
+      }
+    },
+    "endpoints.KicksLeaderboardEntry": {
+      "type": "object",
+      "properties": {
+        "gifted_amount": {
+          "type": "integer"
+        },
+        "rank": {
+          "type": "integer"
+        },
+        "user_id": {
+          "type": "integer"
+        },
+        "username": {
+          "type": "string"
+        }
+      }
+    },
+    "endpoints.LivestreamCategory": {
+      "type": "object",
+      "required": ["id", "name", "thumbnail"],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "thumbnail": {
+          "type": "string"
+        }
+      }
+    },
+    "endpoints.LivestreamChannel": {
+      "type": "object",
+      "required": ["slug"],
+      "properties": {
+        "slug": {
+          "type": "string"
+        }
+      }
+    },
+    "endpoints.LivestreamStats": {
+      "type": "object",
+      "properties": {
+        "total_count": {
+          "type": "integer"
+        }
+      }
+    },
+    "endpoints.LivestreamUser": {
+      "type": "object",
+      "required": ["id", "profile_picture", "username"],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "profile_picture": {
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
+        }
+      }
+    },
+    "endpoints.LivestreamV2": {
+      "type": "object",
+      "required": [
+        "broadcaster_user",
+        "category",
+        "channel",
+        "has_mature_content",
+        "id",
+        "language_code",
+        "started_at",
+        "tags",
+        "thumbnail",
+        "title",
+        "viewer_count"
+      ],
+      "properties": {
+        "broadcaster_user": {
+          "$ref": "endpoints.LivestreamUser"
+        },
+        "category": {
+          "$ref": "endpoints.LivestreamCategory"
+        },
+        "channel": {
+          "$ref": "endpoints.LivestreamChannel"
+        },
+        "has_mature_content": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "language_code": {
+          "type": "string"
+        },
+        "started_at": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "thumbnail": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "viewer_count": {
+          "type": "integer"
+        }
+      }
+    },
+    "endpoints.MinimalChannelReward": {
+      "type": "object",
+      "required": ["id", "title"],
+      "properties": {
+        "can_manage": {
+          "description": "Is true if your app can manage the reward and associated redemptions.",
+          "type": "boolean"
+        },
+        "cost": {
+          "type": "integer"
+        },
+        "description": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "is_deleted": {
+          "description": "Only present if the reward has been deleted.",
+          "type": "boolean"
+        },
+        "title": {
+          "type": "string"
+        }
+      }
+    },
+    "endpoints.PaginatedResponse-endpoints_CategoryWithTags": {
+      "type": "object",
+      "required": ["data", "message", "pagination"],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "endpoints.CategoryWithTags"
+          }
+        },
+        "message": {
+          "type": "string"
+        },
+        "pagination": {
+          "$ref": "endpoints.Pagination"
+        }
+      }
+    },
+    "endpoints.PaginatedResponse-endpoints_LivestreamV2": {
+      "type": "object",
+      "required": ["data", "message", "pagination"],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "endpoints.LivestreamV2"
+          }
+        },
+        "message": {
+          "type": "string"
+        },
+        "pagination": {
+          "$ref": "endpoints.Pagination"
+        }
+      }
+    },
+    "endpoints.PaginatedResponse-endpoints_RedemptionsByReward": {
+      "type": "object",
+      "required": ["data", "message", "pagination"],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "endpoints.RedemptionsByReward"
+          }
+        },
+        "message": {
+          "type": "string"
+        },
+        "pagination": {
+          "$ref": "endpoints.Pagination"
+        }
+      }
+    },
+    "endpoints.Pagination": {
+      "type": "object",
+      "required": ["next_cursor"],
+      "properties": {
+        "next_cursor": {
+          "type": "string"
+        }
+      }
+    },
+    "endpoints.PostEventSubscription": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "subscription_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      }
+    },
+    "endpoints.PostModerationBansResp": {
+      "type": "object"
+    },
+    "endpoints.PublicKey": {
+      "type": "object",
+      "properties": {
+        "public_key": {
+          "type": "string"
+        }
+      }
+    },
+    "endpoints.RedemptionsByReward": {
+      "type": "object",
+      "required": ["redemptions", "reward"],
+      "properties": {
+        "redemptions": {
+          "type": "array",
+          "items": {
+            "$ref": "endpoints.ChannelRewardRedemption"
+          }
+        },
+        "reward": {
+          "$ref": "endpoints.MinimalChannelReward"
+        }
+      }
+    },
+    "endpoints.Stream": {
+      "type": "object",
+      "properties": {
+        "custom_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "is_live": {
+          "type": "boolean"
+        },
+        "is_mature": {
+          "type": "boolean"
+        },
+        "key": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "start_time": {
+          "type": "string"
+        },
+        "thumbnail": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "viewer_count": {
+          "type": "integer"
+        }
+      }
+    },
+    "endpoints.UserInfo": {
+      "type": "object",
+      "required": ["user_id"],
+      "properties": {
+        "user_id": {
+          "type": "integer"
+        }
+      }
+    },
+    "httpx.Response": {
+      "type": "object",
+      "properties": {
+        "data": {},
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

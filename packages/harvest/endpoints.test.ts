@@ -708,7 +708,7 @@ describe('keyBuilder', () => {
 	/** Account key manager stub. keyBuilder only reads get_access_token. */
 	function stubKeys(
 		accessToken: string | null,
-	): HarvestKeyBuilderContext['keys'] {
+	): Extract<HarvestKeyBuilderContext, { authType: 'oauth_2' }>['keys'] {
 		const ignore = async (): Promise<void> => undefined;
 		return {
 			get_dek: async () => 'dek',

@@ -1,0 +1,139 @@
+---
+title: "QuickNode plugin"
+sidebarTitle: "Overview"
+description: "Manage QuickNode: endpoints and their security, rate limits, tags, teams, usage, metrics, logs and billing (Admin API), Streams, Webhooks, the Key-Value Store, SQL Explorer queries and IPFS pinning and gateways."
+---
+
+Use **QuickNode** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create an API key in the QuickNode dashboard (API Keys) and store it as the API key; give it the applications you use. The Admin API (account, endpoints, teams, usage, metrics, logs, billing) needs a paid plan, and so do SQL Explorer queries (sql.query); Streams, Webhooks, the Key-Value Store, IPFS and the SQL Explorer schema work on the free trial. All of these share one rate limit per account (3 requests per second on the free plan, more on paid plans). Reads whose answers hold a credential (endpoint URLs carry the endpoint's token; stream and webhook answers carry their signing token) are rated destructive. The plugin receives Streams and Webhooks deliveries: each is signed (X-QN-Signature, the hex HMAC-SHA256 of X-QN-Nonce, X-QN-Timestamp and the body, keyed with the destination's security token). Store a random secret of at least 32 characters as the webhook secret: streams.create, streams.update and the webhooks writes send it as the security token themselves, and deliveries are checked against it.
+
+**What you get:**
+
+- 138 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/quicknode better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/quicknode better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/quicknode better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/quicknode better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { quicknode } from '@corsair-dev/quicknode';
+
+export const corsair = createCorsair({
+	plugins: [
+		quicknode(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the QuickNode API key before the first call: `pnpm corsair setup --plugin=quicknode --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+quicknode()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'quicknode',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Count the active Streams**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.quicknode.api.streams.getEnabledCount({});
+```
+
+
+**Add a wallet to a watched list**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.quicknode.api.kv.lists.addItem({ key: 'watched-wallets', item: '0xd8da6bf26964af9d7eed9e03e53415d37aa96045' });
+```
+
+
+See the full list on the [API](/plugins/quicknode/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/quicknode/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/quicknode/api">
+    Every `quicknode.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/quicknode/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

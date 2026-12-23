@@ -1,0 +1,71 @@
+---
+title: "Lark API: Moments Posts"
+sidebarTitle: "Moments Posts"
+description: "Lark API reference for Moments Posts: 1 `lark.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`momentsPosts.get`
+
+Query post information. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `moments:moments:readonly`, `moments:moments:access_all`. Rate limit: 20 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.momentsPosts.get({ post_id: '6934510454161014804' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `post_id` | `string` | Yes | Post ID, which can be got from the data returned by the "Publish moment" interface or the "Moment posted" event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post` | `object \| null` | No | Post entity |
+
+<AccordionGroup>
+<Accordion title="post full type">
+
+```text
+{
+  user_id?: string | null,
+  content?: string | null,
+  image_key_list?: string[] | null,
+  media_file_token?: string | null,
+  comment_count?: number | null,
+  reaction_set?: {
+    reactions?: {
+      type?: string | null,
+      count?: number | null
+    }[] | null,
+    total_count?: number | null
+  } | null,
+  id?: string | null,
+  create_time?: string | null,
+  media_cover_image_key?: string | null,
+  category_ids?: string[] | null,
+  link?: string | null,
+  user_type?: number | null,
+  dislike_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

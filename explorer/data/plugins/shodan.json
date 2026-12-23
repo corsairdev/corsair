@@ -1,0 +1,205 @@
+{
+  "id": "shodan",
+  "displayName": "Shodan",
+  "description": "Review Shodan Monitor alerts, check account capacity, and look up network ownership for one observed IP address.",
+  "npmPackageName": "@corsair-dev/shodan",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 5,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "account.info"
+    }
+  },
+  "api": [
+    {
+      "path": "shodan.api.account.info",
+      "shortPath": "account.info",
+      "description": "Check plan and remaining query credits",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "plan",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "query_credits",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "monitored_ips",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "usage_limits",
+            "optional": true,
+            "type": "{ query_credits?: number | null, monitored_ips?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shodan.api.alerts.get",
+      "shortPath": "alerts.get",
+      "description": "Read one network alert",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_triggers",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "expiration",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ ip?: string[] | null } | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "shodan.api.alerts.list",
+      "shortPath": "alerts.list",
+      "description": "List active network alerts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, created?: string | null, has_triggers?: boolean | null, expires?: number | null, expiration?: string | null, filters?: { ip?: string[] | null } | null, size?: number | null }[]"
+      }
+    },
+    {
+      "path": "shodan.api.alerts.triggers",
+      "shortPath": "alerts.triggers",
+      "description": "List available network alert triggers",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, description: string }[]"
+      }
+    },
+    {
+      "path": "shodan.api.hosts.attribution",
+      "shortPath": "hosts.attribution",
+      "description": "Read network ownership for an observed IP",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip_str",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "org",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "asn",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_update",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

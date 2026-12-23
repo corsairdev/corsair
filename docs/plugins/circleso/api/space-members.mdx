@@ -1,0 +1,230 @@
+---
+title: "Circle API: Space Members"
+sidebarTitle: "Space Members"
+description: "Circle API reference for Space Members: 4 `circleso.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Circle API reference](/plugins/circleso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`spaceMembers.add`
+
+Adds a person to a space by email. The email must belong to an existing Circle user; if that user is not yet a member of the community, they are also added to the community and emailed about it. If the space group adds members on space join, the person is added to the space group too. Adding an existing space member also returns success.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.spaceMembers.add({ email: 'ada@example.com', space_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email of the user to add to the space |
+| `space_id` | `number` | Yes | ID of the space to add the user to |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`spaceMembers.get`
+
+Returns the space membership of a user, identified by email, in a space.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.spaceMembers.get({ email: 'ada@example.com', space_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email |
+| `space_id` | `number` | Yes | Space ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `space_id` | `number \| null` | No | — |
+| `notification_type` | `string \| null` | No | — |
+| `posts_read_count` | `number \| null` | No | — |
+| `in_app_notification_setting` | `string \| null` | No | — |
+| `community_member_id` | `number \| null` | No | — |
+| `moderator` | `boolean \| null` | No | — |
+| `mobile_notification_setting` | `string \| null` | No | — |
+| `access_type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `community_member` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="community_member full type">
+
+```text
+{
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  avatar_url?: string | null | null,
+  headline?: string | null | null,
+  community_id?: number | null,
+  profile_url?: string | null,
+  public_uid?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`spaceMembers.list`
+
+Lists the members of a space, optionally filtered by status. Results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.spaceMembers.list({ space_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Number of records per page. Defaults to 60, max 100 |
+| `space_id` | `number` | Yes | Space ID |
+| `status` | `active \| inactive \| all` | No | Space member status. By default, it returns all members. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  user_id?: number | null,
+  space_id?: number | null,
+  notification_type?: string | null,
+  posts_read_count?: number | null,
+  in_app_notification_setting?: string | null,
+  community_member_id?: number | null,
+  moderator?: boolean | null,
+  mobile_notification_setting?: string | null,
+  access_type?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  community_member?: {
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    avatar_url?: string | null | null,
+    headline?: string | null | null,
+    community_id?: number | null,
+    profile_url?: string | null,
+    public_uid?: string | null,
+    email?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`spaceMembers.remove`
+
+Removes a community member, identified by email, from a space. They stay a member of the community.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.spaceMembers.remove({ email: 'ada@example.com', space_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email |
+| `space_id` | `number` | Yes | Space ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

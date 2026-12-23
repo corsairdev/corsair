@@ -1,0 +1,969 @@
+{
+  "id": "fundmomentum",
+  "displayName": "Fund Momentum",
+  "description": "Find venture funds and limited partners, track new closes, and manage signed callbacks.",
+  "npmPackageName": "@corsair-dev/fundmomentum",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 15,
+    "webhooks": 2,
+    "db": 0
+  },
+  "category": "finance",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_secrets",
+        "api_origin",
+        "webhook_account"
+      ]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "account.getAgent"
+    }
+  },
+  "api": [
+    {
+      "path": "fundmomentum.api.account.getAgent",
+      "shortPath": "account.getAgent",
+      "description": "Balance, spend, limits and link status for the calling key. Free and never billed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ principal?: string | null, agent_id?: string | null, agent_name?: string | null, tier?: string | null, credits_remaining?: number | null, credits_value_eur?: string | null, cost_per_call?: string | null, credits_never_expire?: boolean | null, billing?: string | null, spend_today_eur?: string | null, daily_spend_limit_eur?: string | null, daily_spend_remaining_eur?: string | null, calls_today?: number | null, calls_per_day_limit?: number | null, calls_per_minute_limit?: number | null, calls_remaining_today?: number | null, resets_at?: string | null, trusted?: boolean | null, trust_note?: string | null, linked_account?: boolean | null, link_pending?: boolean | null, link_pending_email?: string | null, link_email_endpoint?: string | null, tools_on_credits?: string[] | null, tools_paid_per_call?: Record<string, string> | null, topup_endpoint?: string | null, buy_credits?: string | null, mcp_endpoint?: string | null, docs?: string | null } | { principal?: string | null, tier?: string | null, calls_used?: number | null, calls_limit?: number | null, calls_remaining?: number | null, billing?: string | null, docs?: string | null }"
+      }
+    },
+    {
+      "path": "fundmomentum.api.account.getUsage",
+      "shortPath": "account.getUsage",
+      "description": "Tier, calls or credits left, profile pulls (pulls_used, pulls_limit, pulls_remaining, pulls_resets_at) and reset time (get_usage). Free, keyless allowed, never charges.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_label",
+            "optional": true,
+            "type": "string",
+            "description": "Optional label recorded in provider usage statistics."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "window",
+            "optional": true,
+            "type": "string | null",
+            "description": "The period calls_used and calls_limit are counted over. credits means pay-per-call with no call window."
+          },
+          {
+            "key": "calls_used",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "calls_limit",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "null means unlimited or not applicable."
+          },
+          {
+            "key": "calls_remaining",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Agent keys only."
+          },
+          {
+            "key": "resets_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "pulls_used",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Profile pulls: one get_fund call or one search_lps row. null = no pull cap (Pro, Enterprise, agent keys)."
+          },
+          {
+            "key": "pulls_limit",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "pulls_remaining",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "pulls_window",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Keyless pulls come out of the same daily pool as calls."
+          },
+          {
+            "key": "pulls_resets_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "pulls_note",
+            "optional": true,
+            "type": "string | null",
+            "description": "Agent keys only."
+          },
+          {
+            "key": "pace_limit_per_minute",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "search_funds_rows_limit_per_day",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Agent keys only."
+          },
+          {
+            "key": "keyless_tools",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Keyless callers only: the tools that work without a key."
+          },
+          {
+            "key": "lp_rows_today",
+            "optional": true,
+            "type": "number | null",
+            "description": "Pro keys only: LP rows served today against the fair-use limit."
+          },
+          {
+            "key": "lp_rows_daily_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "lp_rows_resets_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "upgrade_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Keyless and Free callers only."
+          },
+          {
+            "key": "counts_against_quota",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "_meta",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Usage and billing for this call (calls_remaining, credits, resets_at, payment_receipt when paid)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fundmomentum.api.funds.get",
+      "shortPath": "funds.get",
+      "description": "Fund profile (get_fund). Keyless allowed. The slug is a query parameter because the platform has no path parameters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string",
+            "description": "Fund slug exactly as returned by GET /_api/v1/funds. Do not construct it from a name."
+          },
+          {
+            "key": "client_label",
+            "optional": true,
+            "type": "string",
+            "description": "Optional label recorded in provider usage statistics."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_meta",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Usage and billing for this call (calls_remaining, credits, resets_at, payment_receipt when paid)."
+          },
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "{ credits_charged?: number | null, balance_after?: number | null | null, next_page_cost?: number | null | null, next_offset?: number | null | null, payment_mode?: string | null, credits_unreturned?: number | null, truncated_reason?: string | null | null } | null",
+            "description": "Metered results report how many credits the page consumed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fundmomentum.api.funds.getSignals",
+      "shortPath": "funds.getSignals",
+      "description": "Investor signals (get_fund_signals). Pro, or EUR 0.10 per call: without a key the response is a real 402 with a payment challenge.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string",
+            "description": "Fund slug exactly as returned by GET /_api/v1/funds. Do not construct it from a name."
+          },
+          {
+            "key": "client_label",
+            "optional": true,
+            "type": "string",
+            "description": "Optional label recorded in provider usage statistics."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_meta",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Usage and billing for this call (calls_remaining, credits, resets_at, payment_receipt when paid)."
+          },
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "{ credits_charged?: number | null, balance_after?: number | null | null, next_page_cost?: number | null | null, next_offset?: number | null | null, payment_mode?: string | null, credits_unreturned?: number | null, truncated_reason?: string | null | null } | null",
+            "description": "Metered results report how many credits the page consumed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fundmomentum.api.funds.listChanges",
+      "shortPath": "funds.listChanges",
+      "description": "List changes since a timestamp. Poll with the returned etag and cursor. If nothing changes, the response reports unchanged and spends no quota or credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 timestamp or unix epoch in ms. Omit for the last 7 days."
+          },
+          {
+            "key": "change_type",
+            "optional": true,
+            "type": "(created | signal_updated | close_updated)[]",
+            "description": "Optional filter: one or more of created, signal_updated, close_updated, comma-separated or repeated. For what closed, use close_updated. A fund is listed when that kind of change happened after since, even if something else changed later. etag and next_since belong to the filter. Omit for all changes."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "1 to 200."
+          },
+          {
+            "key": "if_none_match",
+            "optional": true,
+            "type": "string",
+            "description": "ETag from the previous response (quoted or bare). Preferred over the header, because some proxies drop If-None-Match."
+          },
+          {
+            "key": "if_none_match_header",
+            "optional": true,
+            "type": "string",
+            "description": "ETag from the previous response."
+          },
+          {
+            "key": "client_label",
+            "optional": true,
+            "type": "string",
+            "description": "Optional label recorded in provider usage statistics."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next_since",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "unchanged",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "_meta",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Usage and billing for this call (calls_remaining, credits, resets_at, payment_receipt when paid)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fundmomentum.api.funds.listPartners",
+      "shortPath": "funds.listPartners",
+      "description": "General Partner profiles (get_gp_profile). Pro, or EUR 0.10 per call: without a key the response is a real 402 with a payment challenge.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string",
+            "description": "Fund slug exactly as returned by GET /_api/v1/funds. Do not construct it from a name."
+          },
+          {
+            "key": "gp_name",
+            "optional": true,
+            "type": "string",
+            "description": "Optional GP name to filter by."
+          },
+          {
+            "key": "client_label",
+            "optional": true,
+            "type": "string",
+            "description": "Optional label recorded in provider usage statistics."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_meta",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Usage and billing for this call (calls_remaining, credits, resets_at, payment_receipt when paid)."
+          },
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "{ credits_charged?: number | null, balance_after?: number | null | null, next_page_cost?: number | null | null, next_offset?: number | null | null, payment_mode?: string | null, credits_unreturned?: number | null, truncated_reason?: string | null | null } | null",
+            "description": "Metered results report how many credits the page consumed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fundmomentum.api.funds.matchStartup",
+      "shortPath": "funds.matchStartup",
+      "description": "Send a startup description for AI matching. A Pro key or prepaid agent credits can cover this request. Fund Momentum lists a per-call price of EUR 0.25.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_label",
+            "optional": true,
+            "type": "string",
+            "description": "Optional label recorded in provider usage statistics."
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string",
+            "description": "Startup description."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "stage",
+            "optional": true,
+            "type": "string",
+            "description": "Accepted values: GET /_api/v1/enums."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "DACH | EU | Nordics | UK | US",
+            "description": "Soft boost, never excludes a fund."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_meta",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Usage and billing for this call (calls_remaining, credits, resets_at, payment_receipt when paid)."
+          },
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "{ credits_charged?: number | null, balance_after?: number | null | null, next_page_cost?: number | null | null, next_offset?: number | null | null, payment_mode?: string | null, credits_unreturned?: number | null, truncated_reason?: string | null | null } | null",
+            "description": "Metered results report how many credits the page consumed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fundmomentum.api.funds.search",
+      "shortPath": "funds.search",
+      "description": "Search funds by stage, geography and industry. An agent key can spend one credit per returned fund, up to 50 per request or less with max_credits. Plans have their own row caps.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stage",
+            "optional": true,
+            "type": "growth | late_stage | pre_seed | seed | series_a | series_b | series_c",
+            "description": "Funding stage. Accepted values: GET /_api/v1/enums."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Country spelled out in full (not an ISO code for funds)."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "DACH | EU | Nordics | UK | US",
+            "description": "Hard filter on the country of the manager's headquarters (not domicile or investment focus). DACH = Germany, Austria, Switzerland; EU = the 27 member states; Nordics = Sweden, Norway, Denmark, Finland, Iceland. A region name sent as country is treated as region."
+          },
+          {
+            "key": "industry",
+            "optional": true,
+            "type": "string",
+            "description": "Industry focus. Accepted values: GET /_api/v1/enums."
+          },
+          {
+            "key": "closed_since",
+            "optional": true,
+            "type": "string",
+            "description": "Only funds whose latest covered close is on or after this date (YYYY-MM-DD)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results to return. Default 10; the maximum depends on the plan and an over-cap value is rejected, not clamped."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Paging offset. Pro and paying agents only."
+          },
+          {
+            "key": "max_credits",
+            "optional": true,
+            "type": "number",
+            "description": "Optional. Caps the page at this many rows (1 credit per fund). Only lowers limit, never raises it. Above 25 is clamped to 25; zero, negative and non-integer values are rejected before any charge. Not applied to Starter/Pro subscribers."
+          },
+          {
+            "key": "client_label",
+            "optional": true,
+            "type": "string",
+            "description": "Optional label recorded in provider usage statistics."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_meta",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Usage and billing for this call (calls_remaining, credits, resets_at, payment_receipt when paid)."
+          },
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "{ credits_charged?: number | null, balance_after?: number | null | null, next_page_cost?: number | null | null, next_offset?: number | null | null, payment_mode?: string | null, credits_unreturned?: number | null, truncated_reason?: string | null | null } | null",
+            "description": "Metered results report how many credits the page consumed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fundmomentum.api.limitedPartners.getCoverage",
+      "shortPath": "limitedPartners.getCoverage",
+      "description": "LP coverage counts (check_lp_coverage). Free, keyless allowed, counts only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Country spelled out in full (not an ISO code for funds)."
+          },
+          {
+            "key": "lp_type",
+            "optional": true,
+            "type": "string",
+            "description": "LP type. Accepted values: GET /_api/v1/enums."
+          },
+          {
+            "key": "client_label",
+            "optional": true,
+            "type": "string",
+            "description": "Optional label recorded in provider usage statistics."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "matched",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "A count. Counts below 5 are returned as the string \"<5\" and zero as \"none\", so a narrow filter cannot identify a single LP."
+          },
+          {
+            "key": "of_total_disclosed",
+            "optional": true,
+            "type": "number | null",
+            "description": "All disclosed LPs in the dataset, regardless of filters."
+          },
+          {
+            "key": "backs_emerging_managers",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "A count. Counts below 5 are returned as the string \"<5\" and zero as \"none\", so a narrow filter cannot identify a single LP."
+          },
+          {
+            "key": "known_warm_path",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "A count. Counts below 5 are returned as the string \"<5\" and zero as \"none\", so a narrow filter cannot identify a single LP."
+          },
+          {
+            "key": "filters_applied",
+            "optional": true,
+            "type": "{ country?: string | null | null, lp_type?: string | null | null } | null"
+          },
+          {
+            "key": "undisclosed_hq_count",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "A count. Counts below 5 are returned as the string \"<5\" and zero as \"none\", so a narrow filter cannot identify a single LP."
+          },
+          {
+            "key": "coverage_note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next_step",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "_meta",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Usage and billing for this call (calls_remaining, credits, resets_at, payment_receipt when paid)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fundmomentum.api.limitedPartners.search",
+      "shortPath": "limitedPartners.search",
+      "description": "Search LP records. An agent key can spend up to 25 credits per request at one credit per row. Subscription profile pulls and daily fair-use limits apply.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Country spelled out in full (not an ISO code for funds)."
+          },
+          {
+            "key": "lp_type",
+            "optional": true,
+            "type": "string",
+            "description": "LP type. Accepted values: GET /_api/v1/enums."
+          },
+          {
+            "key": "backs_emerging_managers",
+            "optional": true,
+            "type": "boolean",
+            "description": "true: only LPs that have backed an emerging manager."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "1 to 25. Above 25 is rejected, not clamped."
+          },
+          {
+            "key": "client_label",
+            "optional": true,
+            "type": "string",
+            "description": "Optional label recorded in provider usage statistics."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_meta",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Usage and billing for this call (calls_remaining, credits, resets_at, payment_receipt when paid)."
+          },
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "{ credits_charged?: number | null, balance_after?: number | null | null, next_page_cost?: number | null | null, next_offset?: number | null | null, payment_mode?: string | null, credits_unreturned?: number | null, truncated_reason?: string | null | null } | null",
+            "description": "Metered results report how many credits the page consumed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fundmomentum.api.options.list",
+      "shortPath": "options.list",
+      "description": "Accepted values for stage, industry and lp_type, for dropdowns. Keyless, unmetered.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_label",
+            "optional": true,
+            "type": "string",
+            "description": "Optional label recorded in provider usage statistics."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stage",
+            "optional": true,
+            "type": "{ values?: string[] | null, options?: { value?: string | null, label?: string | null }[] | null } | null"
+          },
+          {
+            "key": "industry",
+            "optional": true,
+            "type": "{ values?: string[] | null, options?: { value?: string | null, label?: string | null }[] | null } | null"
+          },
+          {
+            "key": "lp_type",
+            "optional": true,
+            "type": "{ values?: string[] | null, options?: { value?: string | null, label?: string | null }[] | null } | null"
+          },
+          {
+            "key": "limits",
+            "optional": true,
+            "type": "{ search_funds_default_limit?: number | null, search_lps_max_limit?: number | null } | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fundmomentum.api.subscriptions.create",
+      "shortPath": "subscriptions.create",
+      "description": "Subscribe an HTTPS callback to fund closes. Repeating a URL updates its filters and re-enables it. A new signing secret is stored on the connection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ stage?: string, country?: string, industry?: string }"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ subscription_id?: string | null, subscription?: {} | null, allowance?: { max_subscriptions?: number | null | null, events_limit?: number | null | null, events_this_month?: number | null } | null, secret_note?: string | null, next?: string | null, docs?: string | null } | { subscription_id?: string | null, subscription?: {} | null, allowance?: { max_subscriptions?: number | null | null, events_limit?: number | null | null, events_this_month?: number | null } | null, secret_note?: string | null, next?: string | null, docs?: string | null }"
+      }
+    },
+    {
+      "path": "fundmomentum.api.subscriptions.delete",
+      "shortPath": "subscriptions.delete",
+      "description": "Delete a subscription by subscription_id (preferred, for Make detach) or by url.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "string | null",
+            "description": "The subscription_id, or the url when deleted by url."
+          },
+          {
+            "key": "deleted_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fundmomentum.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "Subscriptions (subscription_id, url, filters, created_at, events_this_month), the plan allowance, delivery_paused_until and next_step when the monthly allowance is used up, and the last 20 deliveries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next_step",
+            "optional": true,
+            "type": "string | {} | null",
+            "description": "Present when a Free or Starter key has used its monthly allowance."
+          },
+          {
+            "key": "subscriptions",
+            "optional": true,
+            "type": "{ subscription_id?: string | null, active?: boolean | null, disabled_reason?: string | null | null, consecutive_failures?: number | null, last_error?: string | null | null }[] | null"
+          },
+          {
+            "key": "recent_deliveries",
+            "optional": true,
+            "type": "{ id?: string | null, subscription_id?: string | null, event_id?: string | null, event_type?: string | null, status?: string | null, attempts?: number | null, last_status_code?: number | null | null, last_error?: string | null | null, created_at?: string | null, delivered_at?: string | null | null, next_attempt_at?: string | null | null }[] | null",
+            "description": "The last 20 deliveries."
+          },
+          {
+            "key": "docs",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fundmomentum.api.subscriptions.sendTest",
+      "shortPath": "subscriptions.sendTest",
+      "description": "Send a signed ping to a subscription. A successful test can re-enable a disabled subscription.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "delivered",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status_code",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "What the receiver answered."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "For a failing receiver: HTTP <status>: <excerpt of its answer>."
+          },
+          {
+            "key": "receiver_response",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "First 300 characters of the receiver's answer body (control characters removed) when it did not answer 2xx; null for a healthy receiver. Never contains request headers or the secret."
+          },
+          {
+            "key": "duration_ms",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "event_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reactivated",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "True when a subscription that had been switched off after repeated failures was switched back on."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "fundmomentum.webhooks.events.closeUpdated",
+      "shortPath": "events.closeUpdated",
+      "description": "Fund Momentum published a new close for a fund.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "close_updated"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ fund: { slug: string, name?: string }, last_close: { type: string, date?: string | null }, previous_close?: { type?: string } | null }"
+          }
+        ]
+      },
+      "usageExample": "fundmomentum({\n    webhookHooks: {\n        events: {\n            closeUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "fundmomentum.webhooks.events.ping",
+      "shortPath": "events.ping",
+      "description": "Fund Momentum sent a signed subscription test.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "ping"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      },
+      "usageExample": "fundmomentum({\n    webhookHooks: {\n        events: {\n            ping: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

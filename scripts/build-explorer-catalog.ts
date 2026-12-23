@@ -17,15 +17,19 @@
  * independently. Display copy (`displayName`, `description`) is read from
  * `packages/<plugin>/plugin-docs.yaml` when present, with package.json fallbacks.
  */
+
+import { spawnSync } from 'node:child_process';
 import {
 	existsSync,
 	mkdirSync,
+	mkdtempSync,
 	readdirSync,
 	readFileSync,
 	rmSync,
 	unlinkSync,
 	writeFileSync,
 } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parse as parseYaml } from 'yaml';
@@ -36,6 +40,7 @@ import type {
 	PluginAuthFields,
 	PluginAuthType,
 	PluginCatalogIndex,
+	PluginCategory,
 	PluginEntry,
 } from '../explorer/src/types.ts';
 import { BASE_AUTH_FIELDS } from '../packages/corsair/core/auth/types.ts';
@@ -45,6 +50,14 @@ import type {
 } from '../packages/corsair/core/inspect/index.ts';
 import { introspectPluginForDocs } from '../packages/corsair/core/inspect/index.ts';
 import type { CorsairPlugin } from '../packages/corsair/core/plugins/index.ts';
+import { catalogCategory, declaredDefaultAuthType } from './plugin-category.ts';
+import type { PluginConnect } from './plugin-connect.ts';
+import {
+	connectProblems,
+	offeredAuthTypes,
+	readRecommendedAuth,
+} from './plugin-connect.ts';
+import { resolvePluginDocsUrl } from './plugin-docs-urls.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -65,11 +78,50 @@ const KNOWN_AUTH_TYPES: readonly PluginAuthType[] = [
 
 const PLUGIN_DOCS_FILE = 'plugin-docs.yaml';
 
+type PluginCategoriesFile = {
+	categories: PluginCategory[];
+	plugins: Record<string, string>;
+};
+
+/** scripts/plugin-categories.json: the category list and each plugin's category. */
+function readPluginCategories(): PluginCategoriesFile {
+	const file = readJson<PluginCategoriesFile>(
+		join(repoRoot(), 'scripts', 'plugin-categories.json'),
+	);
+	if (!file || !Array.isArray(file.categories) || !file.plugins) {
+		throw new Error('scripts/plugin-categories.json is missing or malformed');
+	}
+	const known = new Set(file.categories.map((c) => c.id));
+	for (const [pluginId, category] of Object.entries(file.plugins)) {
+		if (!known.has(category)) {
+			throw new Error(
+				`scripts/plugin-categories.json: ${pluginId} has unknown category "${category}"`,
+			);
+		}
+	}
+	return file;
+}
+
+/** A plugin with no entry in the map shows under "other" until someone files it. */
+const FALLBACK_CATEGORY = 'other';
+
 type PluginDocsFile = {
+	credentialFree?: boolean;
 	displayName?: string;
 	description?: string;
 	/** Brand website hostname for plugin icons (see scripts/plugin-icon-domains.ts). */
 	domain?: string;
+	/** The vendor's developer docs (see scripts/plugin-docs-urls.ts). */
+	docsUrl?: string;
+	/** The plugin is kept for existing connections; offer `replacedBy` instead. */
+	deprecated?: boolean;
+	replacedBy?: string;
+	/** Where the catalog lists it; wins over scripts/plugin-categories.json. */
+	category?: string;
+	/** The way in the docs recommend: one of the plugin's auth types, or `managed`. */
+	recommendedAuth?: string;
+	/** What the connect form asks for and how a key is tried (scripts/plugin-connect.ts). */
+	connect?: PluginConnect;
 };
 
 type PackageJson = { name?: string; description?: string; version?: string };
@@ -147,46 +199,29 @@ function titleFromPackageDescription(desc: string | undefined): string | null {
 	return raw;
 }
 
+/** Throws on YAML that is not a mapping, or does not parse: read as empty, it would drop what the file says about connecting the app. */
 function readPluginDocsConfig(packageDir: string): PluginDocsFile {
 	const p = join(packageDir, PLUGIN_DOCS_FILE);
 	if (!existsSync(p)) return {};
-	try {
-		const doc = parseYaml(readFileSync(p, 'utf8')) as unknown;
-		if (doc && typeof doc === 'object' && !Array.isArray(doc)) {
-			return doc as PluginDocsFile;
-		}
-	} catch {
-		// ignore invalid yaml
-	}
-	return {};
+	const doc = parseYaml(readFileSync(p, 'utf8')) as unknown;
+	// An empty file, or one with only comments.
+	if (doc === null) return {};
+	if (typeof doc !== 'object' || Array.isArray(doc))
+		throw new Error('it must be a mapping');
+	return doc as PluginDocsFile;
 }
 
 function inferAuthTypesFromSource(source: string): PluginAuthType[] {
-	const re = /PickAuth<\s*([^>]+)\s*>/g;
 	let best: PluginAuthType[] = [];
-	let m: RegExpExecArray | null;
-	while ((m = re.exec(source)) !== null) {
-		const inner = m[1]!.replace(/\s+/g, ' ').trim();
-		const types = inner
-			.split('|')
-			.map((s) => s.trim().replace(/['"]/g, ''))
-			.filter((s): s is PluginAuthType =>
-				(KNOWN_AUTH_TYPES as readonly string[]).includes(s),
-			);
+	for (const offered of offeredAuthTypes(source)) {
+		const types = offered.filter((s): s is PluginAuthType =>
+			(KNOWN_AUTH_TYPES as readonly string[]).includes(s),
+		);
 		if (types.length > best.length) {
 			best = types;
 		}
 	}
 	return best;
-}
-
-function inferDefaultAuthTypeFromSource(
-	source: string,
-): PluginAuthType | undefined {
-	const match = source.match(
-		/const\s+defaultAuthType\b\s*[^=]*=\s*['"](oauth_2|api_key|bot_token)['"]\s*(?:as\s+const)?/,
-	);
-	return match?.[1] as PluginAuthType | undefined;
 }
 
 function shortPathFromFullPath(fullPath: string, prefix: string): string {
@@ -200,6 +235,8 @@ function toApiEndpoint(ep: CoreApiEndpoint, pluginId: string): DocsApiEndpoint {
 		...(ep.description !== undefined ? { description: ep.description } : {}),
 		...(ep.riskLevel !== undefined ? { riskLevel: ep.riskLevel } : {}),
 		...(ep.irreversible !== undefined ? { irreversible: ep.irreversible } : {}),
+		// Read by Hub's routine author, so a routine can follow a plugin's job.
+		...(ep.job !== undefined ? { job: ep.job } : {}),
 		input: ep.input,
 		output: ep.output,
 	};
@@ -235,6 +272,7 @@ function hidesPlaceholderWebhooks(
 async function buildPluginEntry(
 	packagesDir: string,
 	dirName: string,
+	registry: PluginCategoriesFile,
 ): Promise<PluginEntry | { error: string }> {
 	const packageDir = join(packagesDir, dirName);
 	const entryPath = join(packageDir, 'index.ts');
@@ -275,8 +313,25 @@ async function buildPluginEntry(
 	const { data } = introspection;
 	const entrySource = readFileSync(entryPath, 'utf8');
 	const authTypes = inferAuthTypesFromSource(entrySource);
-	const defaultAuthType = inferDefaultAuthTypeFromSource(entrySource);
-	const docsConfig = readPluginDocsConfig(packageDir);
+	// A literal authType has no PickAuth union to inspect. Only use the
+	// factory's selected method when there is no declared list to preserve.
+	if (authTypes.length === 0) {
+		const selected = plugin.options?.authType;
+		const method = KNOWN_AUTH_TYPES.find((type) => type === selected);
+		if (method) authTypes.push(method);
+	}
+	const declaredDefault = declaredDefaultAuthType(entrySource);
+	const defaultAuthType = KNOWN_AUTH_TYPES.find(
+		(method) => method === declaredDefault,
+	);
+	let docsConfig: PluginDocsFile;
+	try {
+		docsConfig = readPluginDocsConfig(packageDir);
+	} catch (e) {
+		return {
+			error: `${PLUGIN_DOCS_FILE} can't be read: ${(e as Error).message.split('\n')[0]}`,
+		};
+	}
 
 	const displayName =
 		docsConfig.displayName?.trim() ??
@@ -284,6 +339,35 @@ async function buildPluginEntry(
 		humanizePluginId(pluginId);
 	const description =
 		docsConfig.description?.trim() ?? pkg.description?.trim() ?? undefined;
+	const docsUrl = resolvePluginDocsUrl(
+		pluginId,
+		typeof docsConfig.docsUrl === 'string' ? docsConfig.docsUrl : undefined,
+	);
+
+	let category: string | undefined;
+	try {
+		category = catalogCategory(
+			docsConfig,
+			{
+				source: entrySource,
+				selected: plugin.options?.authType,
+				config: plugin.authConfig,
+			},
+			registry,
+			pluginId,
+		);
+	} catch (error) {
+		return {
+			error:
+				'plugin-docs.yaml: ' +
+				(error instanceof Error ? error.message : String(error)),
+		};
+	}
+	const deprecated = docsConfig.deprecated === true;
+	const replacedBy =
+		deprecated && typeof docsConfig.replacedBy === 'string'
+			? docsConfig.replacedBy.trim() || undefined
+			: undefined;
 
 	const webhooks = hidesPlaceholderWebhooks(data.webhooks, pluginId)
 		? []
@@ -311,6 +395,18 @@ async function buildPluginEntry(
 		};
 	});
 
+	// A block that names a field or an operation the plugin doesn't have fails the build, not the person connecting.
+	const problems = connectProblems(docsConfig.connect, { auth, api });
+	const recommended = readRecommendedAuth(
+		docsConfig.recommendedAuth,
+		entrySource,
+		authTypes,
+	);
+	const recommendedAuth = recommended.auth;
+	if (recommended.problem) problems.push(recommended.problem);
+	if (problems.length > 0)
+		return { error: `plugin-docs.yaml: ${problems.join('; ')}` };
+
 	return {
 		id: pluginId,
 		displayName,
@@ -318,8 +414,14 @@ async function buildPluginEntry(
 		npmPackageName,
 		authTypes,
 		...(defaultAuthType ? { defaultAuthType } : {}),
+		...(recommendedAuth ? { recommendedAuth } : {}),
 		counts: { api: api.length, webhooks: webhooks.length, db: db.length },
+		...(docsUrl ? { docsUrl } : {}),
+		...(deprecated ? { deprecated: true as const } : {}),
+		...(replacedBy ? { replacedBy } : {}),
+		...(category ? { category } : {}),
 		auth,
+		...(docsConfig.connect ? { connect: docsConfig.connect } : {}),
 		api,
 		webhooks,
 		db,
@@ -334,7 +436,12 @@ function toSummary(entry: PluginEntry) {
 		npmPackageName,
 		authTypes,
 		defaultAuthType,
+		recommendedAuth,
 		counts,
+		docsUrl,
+		deprecated,
+		replacedBy,
+		category,
 	} = entry;
 	return {
 		id,
@@ -343,8 +450,79 @@ function toSummary(entry: PluginEntry) {
 		npmPackageName,
 		authTypes,
 		defaultAuthType,
+		...(recommendedAuth ? { recommendedAuth } : {}),
 		counts,
+		...(docsUrl ? { docsUrl } : {}),
+		...(deprecated ? { deprecated } : {}),
+		...(replacedBy ? { replacedBy } : {}),
+		...(category ? { category } : {}),
 	};
+}
+
+type Chunk = {
+	plugins: PluginEntry[];
+	failures: { dir: string; error: string }[];
+};
+
+/**
+ * An imported plugin stays in memory until its process ends, and all of them
+ * together need more than 12 GB. So each child process builds this many.
+ */
+const CHUNK_SIZE = 100;
+const CHUNK_FLAG = '--chunk';
+
+/** Child process: builds the given plugins and writes them to `outFile`. */
+async function buildChunk(outFile: string, dirs: string[]): Promise<void> {
+	const packagesDir = join(repoRoot(), 'packages');
+	const registry = readPluginCategories();
+	const chunk: Chunk = { plugins: [], failures: [] };
+	for (const dirName of dirs) {
+		process.stdout.write(`  - ${dirName} ... `);
+		const result = await buildPluginEntry(packagesDir, dirName, registry);
+		if ('error' in result) {
+			chunk.failures.push({ dir: dirName, error: result.error });
+			console.log(`FAILED (${result.error})`);
+			continue;
+		}
+		chunk.plugins.push(result);
+		console.log(
+			`ok (${result.counts.api} api, ${result.counts.webhooks} wh, ${result.counts.db} db)`,
+		);
+	}
+	writeFileSync(outFile, JSON.stringify(chunk), 'utf8');
+}
+
+function buildInChunks(dirs: string[]): Chunk {
+	const all: Chunk = { plugins: [], failures: [] };
+	const workDir = mkdtempSync(join(tmpdir(), 'explorer-catalog-'));
+	try {
+		for (let start = 0; start < dirs.length; start += CHUNK_SIZE) {
+			const outFile = join(workDir, `${start}.json`);
+			const child = spawnSync(
+				process.execPath,
+				[
+					...process.execArgv,
+					fileURLToPath(import.meta.url),
+					CHUNK_FLAG,
+					outFile,
+					...dirs.slice(start, start + CHUNK_SIZE),
+				],
+				{ stdio: 'inherit' },
+			);
+			if (child.error) throw child.error;
+			if (child.status !== 0) {
+				throw new Error(
+					`building plugins ${start + 1} to ${Math.min(start + CHUNK_SIZE, dirs.length)} ended with ${child.signal ?? `exit code ${child.status}`}`,
+				);
+			}
+			const chunk = JSON.parse(readFileSync(outFile, 'utf8')) as Chunk;
+			all.plugins.push(...chunk.plugins);
+			all.failures.push(...chunk.failures);
+		}
+	} finally {
+		rmSync(workDir, { recursive: true, force: true });
+	}
+	return all;
 }
 
 async function main(): Promise<void> {
@@ -358,24 +536,30 @@ async function main(): Promise<void> {
 
 	console.log(`[explorer:catalog] Found ${dirs.length} plugin packages.`);
 
-	const plugins: PluginEntry[] = [];
-	const failures: { dir: string; error: string }[] = [];
-
-	for (const dirName of dirs) {
-		process.stdout.write(`  - ${dirName} ... `);
-		const result = await buildPluginEntry(packagesDir, dirName);
-		if ('error' in result) {
-			failures.push({ dir: dirName, error: result.error });
-			console.log(`FAILED (${result.error})`);
-			continue;
-		}
-		plugins.push(result);
-		console.log(
-			`ok (${result.counts.api} api, ${result.counts.webhooks} wh, ${result.counts.db} db)`,
-		);
+	const { plugins, failures } = buildInChunks(dirs);
+	// Before anything is written: the files on disk are a whole catalog, and this one would lack these plugins.
+	if (failures.length > 0) {
+		console.error(`[explorer:catalog] ${failures.length} plugin(s) failed:`);
+		for (const f of failures) console.error(`  - ${f.dir}: ${f.error}`);
+		process.exit(1);
 	}
 
 	plugins.sort((a, b) => a.id.localeCompare(b.id));
+
+	// Each chunk validates the resolved category while it still has the auth settings.
+	const pluginCategories = readPluginCategories();
+	const uncategorized: string[] = [];
+	for (const plugin of plugins) {
+		if (!plugin.category) {
+			uncategorized.push(plugin.id);
+			plugin.category = FALLBACK_CATEGORY;
+		}
+	}
+	if (uncategorized.length > 0) {
+		console.warn(
+			`[explorer:catalog] ${uncategorized.length} plugin(s) have no category in scripts/plugin-categories.json and show under "other": ${uncategorized.join(', ')}`,
+		);
+	}
 
 	const corsairPkg =
 		readJson<PackageJson>(join(packagesDir, 'corsair', 'package.json')) ?? {};
@@ -402,12 +586,30 @@ async function main(): Promise<void> {
 		generatedAt: new Date().toISOString(),
 		corsairVersion: corsairPkg.version ?? '0.0.0',
 		catalogVersion: 2,
+		categories: pluginCategories.categories,
 		plugins: plugins.map(toSummary),
 		search: buildSearchIndex(plugins),
 	};
 
 	const catalogPath = join(outDir, 'catalog.json');
 	writeFileSync(catalogPath, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8');
+
+	// Each plugin's resolved category (plugin-docs.yaml over the map), small enough
+	// for corsair.dev to read without parsing the whole catalog.
+	writeFileSync(
+		join(outDir, 'categories.json'),
+		`${JSON.stringify(
+			{
+				categories: pluginCategories.categories,
+				plugins: Object.fromEntries(
+					plugins.map((p) => [p.id, p.category ?? FALLBACK_CATEGORY]),
+				),
+			},
+			null,
+			2,
+		)}\n`,
+		'utf8',
+	);
 
 	const legacyCatalogPath = join(outDir, 'plugins.json');
 	if (existsSync(legacyCatalogPath)) {
@@ -417,16 +619,13 @@ async function main(): Promise<void> {
 	console.log(
 		`\n[explorer:catalog] Wrote ${catalogPath} and ${plugins.length} files under ${pluginsDir}/`,
 	);
-	if (failures.length > 0) {
-		console.error(`[explorer:catalog] ${failures.length} plugin(s) failed:`);
-		for (const f of failures) {
-			console.error(`  - ${f.dir}: ${f.error}`);
-		}
-		process.exit(1);
-	}
 }
 
-main().catch((err) => {
+const [flag, outFile, ...chunkDirs] = process.argv.slice(2);
+const run =
+	flag === CHUNK_FLAG && outFile ? buildChunk(outFile, chunkDirs) : main();
+
+run.catch((err) => {
 	console.error('[explorer:catalog] fatal:', err);
 	process.exit(1);
 });

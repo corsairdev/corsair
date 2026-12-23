@@ -1,0 +1,35 @@
+displayName: DarkEye
+description: Ransomware-leak and breach exposure checks with DarkEye - look a domain up in HaveIBeenRansom breach metadata and search Breach House ransomware, breach, lead and stealer records.
+category: security
+domain: darkeye.io
+recommendedAuth: api_key
+connect:
+  check:
+    op: haveibeenransom.domainLookup
+    args: { domain: example.com }
+    paid: true
+overviewNote: |
+  DarkEye is one vendor with two products that have a public API, and each product issues its own bearer token. `haveibeenransom.domainLookup` spends the HaveIBeenRansom token (the base `api_key` credential, or the plugin's `key` option); `breachhouse.search` spends the Breach House token (the `breachhouse_api_key` account field, or the `breachhouseKey` option). Either key may be left out — an operation whose product has no key fails with the usual missing-auth error, and the other product keeps working.
+
+  - **Constructor keys apply to the default tenant.** The `key` and `breachhouseKey` options apply when you omit the tenant or call `withTenant('default')`. Stored credentials take precedence. Other tenants and explicitly selected accounts must have their own stored keys.
+  - **Two hosts, one header.** Both calls send `Authorization: Bearer <key>`, but to different bases: `https://haveibeenransom.com` for metadata lookups and `https://breach.house/api/v1` for search. A HaveIBeenRansom token will not authenticate Breach House, or the other way round.
+  - **Product and category are in the path and the shape, not invented fields.** `haveibeenransom.domainLookup` results are HaveIBeenRansom breach-metadata rows (with the provider's `dataset` echo when you filtered by one); `breachhouse.search` answers keyed by source — `ransomware`, `breaches`, `leads`, `stealers` — each with a `total` and its `results`, so a leak-site victim can be told apart from an infostealer log by where the record sits.
+  - **A 429 is a spent daily quota, and it is not retried.** Both tokens are metered per day, so the plugin makes one attempt and surfaces the error; retrying inside the same call would only wait for tomorrow's reset. Raise the plan or wait for the reset at 00:00 UTC.
+  - **Plan-gated fields come back locked, not missing.** Below the plans that may see them, a Telegram `post_url` is `null` with `post_url_locked: true` next to it. Treat a locked link as "exists, upgrade to see it", not as absent.
+  - **Paging differs by product.** HaveIBeenRansom metadata pages by number — 20 sources per page, `page` in the path, `pagination.has_next` says when to stop. Breach House search caps `limit` at 200 per source and answers every section at once.
+  - **Both operations are metered reads.** A lookup spends quota but changes nothing remotely, so both are risk level `read`. Neither API offers webhooks.
+examples:
+  read:
+    path: haveibeenransom.domainLookup
+    title: Check a domain in HaveIBeenRansom breach metadata
+    args:
+      domain: example.com
+apiExamples:
+  haveibeenransom.domainLookup:
+    args:
+      domain: example.com
+      dataset: ransomware
+  breachhouse.search:
+    args:
+      query: example.com
+      limit: 10

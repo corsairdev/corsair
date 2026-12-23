@@ -1,0 +1,154 @@
+---
+title: "outbound.dev API: Requests"
+sidebarTitle: "Requests"
+description: "outbound.dev API reference for Requests: 2 `outbounddev.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [outbound.dev API reference](/plugins/outbounddev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`requests.get`
+
+Get a request. One request of the last 30 days: its status, time and cost, the address it came from and, for a charged call, the balance after its charge. Request and response bodies are never kept. A key without full access reads only its own requests; another key's request answers 404. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.requests.get({ requestId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `method` | `string \| null` | No | — |
+| `endpoint` | `string \| null` | No | — |
+| `product` | `string \| null` | No | — |
+| `statusCode` | `number \| null` | No | — |
+| `latencyMs` | `number \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `costUsd` | `string \| null` | No | — |
+| `apiKey` | `object \| null` | No | — |
+| `isReplay` | `boolean \| null` | No | — |
+| `isMiss` | `boolean \| null` | No | — |
+| `isHeld` | `boolean \| null` | No | — |
+| `ip` | `string \| null` | No | — |
+| `idempotencyKey` | `string \| null` | No | — |
+| `balanceAfterUsd` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apiKey full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  prefix?: string | null,
+  lastFour?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`requests.list`
+
+List requests. Every request of the last 30 days, newest first, with its status, time and cost. Filter by status class, route, key or time, or find one request by its id. A key without full access sees only its own requests. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.requests.list({
+	statusClass: '2xx',
+	endpoint: 'example',
+	apiKeyId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	from: '2026-12-01T12:00:00Z',
+	to: '2026-12-01T12:00:00Z',
+	q: 'example',
+	cursor: 'example',
+	pageSize: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusClass` | `2xx \| 4xx \| 5xx` | No | — |
+| `endpoint` | `string` | No | — |
+| `apiKeyId` | `string` | No | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `q` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  createdAt?: string | null,
+  method?: string | null,
+  endpoint?: string | null,
+  product?: string | null,
+  statusCode?: number | null,
+  latencyMs?: number | null,
+  units?: number | null,
+  costUsd?: string | null,
+  apiKey?: {
+    id?: string | null,
+    name?: string | null,
+    prefix?: string | null,
+    lastFour?: string | null
+  } | null,
+  isReplay?: boolean | null,
+  isMiss?: boolean | null,
+  isHeld?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageSize?: number | null,
+  nextCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,564 @@
+---
+title: "Urlscan.io API reference"
+sidebarTitle: "API"
+description: "API reference for the Urlscan.io plugin in Corsair: every `urlscan.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### quotas
+
+`account.quotas`
+
+Review usage and remaining quota
+
+**Risk:** `read`
+
+```ts
+await corsair.urlscan.api.account.quotas({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `string` | Yes | — |
+| `limits` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="limits full type">
+
+```text
+Record<string, number | string[] | {
+  minute?: {
+    limit: number,
+    remaining: number,
+    used: number,
+    percent?: number | null
+  } | number | null,
+  hour?: {
+    limit: number,
+    remaining: number,
+    used: number,
+    percent?: number | null
+  } | number | null,
+  day?: {
+    limit: number,
+    remaining: number,
+    used: number,
+    percent?: number | null
+  } | number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Incidents
+
+### get
+
+`incidents.get`
+
+Read incident dates
+
+**Risk:** `read`
+
+```ts
+await corsair.urlscan.api.incidents.get({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="incident full type">
+
+```text
+{
+  _id: string,
+  createdAt?: string | null,
+  scannedAt?: string | null,
+  expireAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### history
+
+`incidents.history`
+
+List incident state intervals
+
+**Risk:** `read`
+
+```ts
+await corsair.urlscan.api.incidents.history({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incidentstates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="incidentstates full type">
+
+```text
+{
+  _id: string,
+  incident: string,
+  timeStart?: string | null,
+  timeEnd?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Malicious
+
+### domain
+
+`malicious.domain`
+
+Check malicious scan counts for a domain
+
+**Risk:** `read`
+
+```ts
+await corsair.urlscan.api.malicious.domain({ value: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `observable` | `string` | Yes | — |
+| `type` | `hostname \| domain \| ip \| url` | Yes | — |
+| `count` | `number` | Yes | — |
+| `firstSeen` | `string \| null` | No | — |
+| `lastSeen` | `string \| null` | No | — |
+
+
+
+---
+
+### hostname
+
+`malicious.hostname`
+
+Check malicious scan counts for a hostname
+
+**Risk:** `read`
+
+```ts
+await corsair.urlscan.api.malicious.hostname({ value: 'www.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `observable` | `string` | Yes | — |
+| `type` | `hostname \| domain \| ip \| url` | Yes | — |
+| `count` | `number` | Yes | — |
+| `firstSeen` | `string \| null` | No | — |
+| `lastSeen` | `string \| null` | No | — |
+
+
+
+---
+
+### ip
+
+`malicious.ip`
+
+Check malicious scan counts for a ip
+
+**Risk:** `read`
+
+```ts
+await corsair.urlscan.api.malicious.ip({ value: '192.0.2.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `string \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `observable` | `string` | Yes | — |
+| `type` | `hostname \| domain \| ip \| url` | Yes | — |
+| `count` | `number` | Yes | — |
+| `firstSeen` | `string \| null` | No | — |
+| `lastSeen` | `string \| null` | No | — |
+
+
+
+---
+
+### url
+
+`malicious.url`
+
+Check malicious scan counts for a url
+
+**Risk:** `read`
+
+```ts
+await corsair.urlscan.api.malicious.url({ value: 'https://example.com/path' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `observable` | `string` | Yes | — |
+| `type` | `hostname \| domain \| ip \| url` | Yes | — |
+| `count` | `number` | Yes | — |
+| `firstSeen` | `string \| null` | No | — |
+| `lastSeen` | `string \| null` | No | — |
+
+
+
+---
+
+## Results
+
+### byDomain
+
+`results.byDomain`
+
+Review completed scans for a page domain
+
+**Risk:** `read`
+
+```ts
+await corsair.urlscan.api.results.byDomain({ domain: 'example.com', size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `size` | `number` | No | — |
+| `search_after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `has_more` | `boolean` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  _id: string,
+  verdicts?: {
+    malicious?: boolean | null,
+    score?: number | null,
+    categories?: string[] | null,
+    hasVerdicts?: boolean | null
+  } | null,
+  sort?: (number | string)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`results.get`
+
+Read verdicts for an existing scan
+
+**Risk:** `read`
+
+```ts
+await corsair.urlscan.api.results.get({ scanId: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scanId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object` | Yes | — |
+| `page` | `object \| null` | No | — |
+| `verdicts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  uuid: string,
+  time?: string | null,
+  visibility?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  domain?: string | null,
+  status?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="verdicts full type">
+
+```text
+{
+  overall?: {
+    malicious?: boolean | null,
+    score?: number | null,
+    categories?: string[] | null
+  } | null,
+  urlscan?: {
+    malicious?: boolean | null,
+    score?: number | null,
+    categories?: string[] | null
+  } | null,
+  engines?: {
+    malicious?: boolean | null,
+    score?: number | null,
+    categories?: string[] | null
+  } | null,
+  community?: {
+    malicious?: boolean | null,
+    score?: number | null,
+    categories?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### similar
+
+`results.similar`
+
+Review similar existing scans with Pro
+
+**Risk:** `read`
+
+```ts
+await corsair.urlscan.api.results.similar({ scanId: '12345678-1234-4123-8123-123456789012', size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scanId` | `string` | Yes | — |
+| `size` | `number` | No | — |
+| `search_after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `has_more` | `boolean` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  _id: string,
+  verdicts?: {
+    malicious?: boolean | null,
+    score?: number | null,
+    categories?: string[] | null,
+    hasVerdicts?: boolean | null
+  } | null,
+  sort?: (number | string)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Searches
+
+### list
+
+`searches.list`
+
+Review saved search names
+
+**Risk:** `read`
+
+```ts
+await corsair.urlscan.api.searches.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searches` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="searches full type">
+
+```text
+{
+  _id: string,
+  name: string,
+  datasource?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Subscriptions
+
+### list
+
+`subscriptions.list`
+
+Review subscription status
+
+**Risk:** `read`
+
+```ts
+await corsair.urlscan.api.subscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  name: string,
+  isActive: boolean,
+  frequency?: string | null,
+  searchIds?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

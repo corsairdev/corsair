@@ -1,0 +1,362 @@
+{
+  "id": "apollo",
+  "name": "Apollo",
+  "signin": {
+    "label": "Apollo key",
+    "text": "Paste an Apollo API key. Searching people returns redacted profiles and uses no credits. Enriching a person or a company, and revealing personal emails or phones, can use your Apollo credits.",
+    "warn": "Every approval mode allows these calls, because they only read. Corsair's modes do not cap how many Apollo credits a run can spend."
+  },
+  "compare": {
+    "h2": "Apollo's own MCP server or Corsair",
+    "cols": ["Apollo's own server"],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Add the Apollo connector in your client, install Apollo's Codex plug-in, or connect https://mcp.apollo.io/mcp with OAuth. It needs an Apollo account.",
+          "Add Corsair to your client, then paste an Apollo API key."
+        ]
+      },
+      {
+        "k": "What it covers",
+        "cells": [
+          "Prospecting, research and outreach, in Apollo's words.",
+          "8 tools, all reads: search and enrich people and companies, company news and job postings. No outreach."
+        ]
+      },
+      {
+        "k": "Your terms",
+        "cells": [
+          "Apollo prohibits AI model training with its MCP. Turn training off in your AI client first.",
+          "Apollo's page speaks only about its own server. Check your Apollo terms on AI model training before you connect."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Apollo only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Apollo MCP docs",
+        "url": "https://docs.apollo.io/docs/apollo-mcp"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {},
+  "stats": {
+    "total": 8,
+    "read": 8,
+    "write": 0,
+    "destructive": 0
+  },
+  "tools": {
+    "organizations.search": {
+      "label": "Search companies",
+      "desc": "Filter by name, place, size, industry, funding or technology.",
+      "risk": "read"
+    },
+    "people.search": {
+      "label": "Search people",
+      "desc": "Net-new people by title, seniority and employer. Redacted, no credits.",
+      "risk": "read"
+    },
+    "organizations.jobPostings": {
+      "label": "List job postings",
+      "desc": "A company's current job postings.",
+      "risk": "read"
+    },
+    "organizations.enrich": {
+      "label": "Enrich a company",
+      "desc": "Fill in a company from its domain or LinkedIn page. Can use credits.",
+      "risk": "read"
+    },
+    "people.enrich": {
+      "label": "Enrich a person",
+      "desc": "Fill in a person from a name, email or profile. Can use credits.",
+      "risk": "read"
+    },
+    "news.search": {
+      "label": "Search company news",
+      "desc": "News articles about a company by Apollo id.",
+      "risk": "read"
+    },
+    "organizations.get": {
+      "label": "Get a company",
+      "desc": "Full Apollo record for one company id.",
+      "risk": "read"
+    },
+    "people.get": {
+      "label": "Get a person",
+      "desc": "Full Apollo record for one person id.",
+      "risk": "read"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Apollo MCP in Claude: prospect research in chat",
+      "desc": "Use Apollo from Claude through Corsair: find companies, search people and read hiring signals. Apollo has its own MCP server with a Claude connector, and this page says when to use it.",
+      "hero": "Add Corsair to Claude and paste an Apollo API key. Claude can then find companies, search for the right people and check who is hiring. Apollo's own Claude connector also covers outreach.",
+      "approvalNote": "All Apollo tools read, so every mode runs them, and Read mode keeps them working. Enrichment can still use Apollo credits.",
+      "prompts": [
+        {
+          "q": "Find logistics companies in Ohio with 50 to 200 staff that use Snowflake and put them in a table.",
+          "p": "Claude calls Search companies with those filters and lays out the results in a table.",
+          "uses": ["organizations.search"]
+        },
+        {
+          "q": "Search for heads of finance at the companies from that table and tell me how many people came back.",
+          "p": "Claude calls Search people for each company. The profiles come back redacted and use no credits.",
+          "uses": ["people.search"]
+        },
+        {
+          "q": "Which of those companies are hiring data engineers right now? Show the postings.",
+          "p": "Claude calls List job postings for each company and filters for data engineering roles.",
+          "uses": ["organizations.jobPostings"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Apollo lists a built-in Claude connector.",
+          "Yes. Add Corsair to Claude, then connect Apollo with your key."
+        ],
+        "picks": [
+          {
+            "t": "<b>You have an Apollo account and want outreach as well as search?</b> Use Apollo's own connector. Corsair only reads."
+          },
+          {
+            "t": "<b>Apollo lookups next to your CRM, mail and sheets, with no outreach from the AI?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does Claude send emails through Apollo?",
+          "a": "Corsair's eight Apollo tools only read, so no. Apollo's own server describes outreach."
+        },
+        {
+          "q": "Do searches use credits?",
+          "a": "Searching people uses none. Enrichment can use credits, so ask Claude to search first and enrich only the people you pick."
+        },
+        {
+          "q": "Can Claude find a person's phone number?",
+          "a": "Enrich a person can reveal personal emails and phones when you ask for it. That can use credits."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Apollo MCP in Claude Code: enrich lead files in your repo",
+      "desc": "Add Apollo to Claude Code through Corsair: enrich a lead CSV, write prospect lists to files and summarize hiring signals. Apollo has its own MCP server and standalone setup for Claude Code.",
+      "hero": "Claude Code can enrich a lead file in your repo with Apollo data, write prospect lists to disk and summarize who is hiring. Add Corsair with two commands and paste an Apollo key once.",
+      "approvalNote": "Nothing here asks for approval, because every Apollo tool reads. A loop over a long CSV can still use many Apollo credits, so test on five rows.",
+      "prompts": [
+        {
+          "q": "Enrich the domains in data/leads.csv and add industry and headcount columns.",
+          "p": "Claude Code calls Enrich a company for each domain, then rewrites the CSV in your repo. Each enrichment may spend a credit.",
+          "uses": ["organizations.enrich"]
+        },
+        {
+          "q": "Search VP Engineering at the company domains in accounts.json and write the results to out/prospects.json.",
+          "p": "Claude Code calls Search people for each domain and saves the redacted results as a file.",
+          "uses": ["people.search"]
+        },
+        {
+          "q": "For each company in our target list, fetch the job postings and write a hiring summary into reports/.",
+          "p": "Claude Code calls List job postings per company, then writes a markdown report in your repo.",
+          "uses": ["organizations.jobPostings"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Apollo's docs show a Claude Code command for the standalone server.",
+          "Yes. Run the two Claude Code commands, then add your Apollo key."
+        ],
+        "picks": [
+          {
+            "t": "<b>You have an Apollo account and want its own tools, including outreach?</b> Choose Apollo's server."
+          },
+          {
+            "t": "<b>Read-only Apollo data inside a repo that also reaches GitHub and Slack?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code write results straight to my CRM?",
+          "a": "Only through another app on the same link, for example HubSpot, and that app has its own approval rules."
+        },
+        {
+          "q": "How do I keep credit use low?",
+          "a": "Ask it to run Search people first, then enrich only the rows you keep. Searches use no credits."
+        },
+        {
+          "q": "Are the results in my git history?",
+          "a": "Only if Claude Code writes them to a file you commit. Add the output folder to your ignore file if the data is private."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Apollo MCP in ChatGPT: account briefings and people lookups",
+      "desc": "Use Apollo from ChatGPT through Corsair: enrich one person, brief yourself on a company's news and compare accounts in a table. Apollo also has its own ChatGPT plugin.",
+      "hero": "Add Corsair to ChatGPT and paste an Apollo API key. ChatGPT can then look up a person, summarize a company's recent news and compare accounts in a table. Apollo's own ChatGPT plugin adds outreach.",
+      "approvalNote": "All of these calls read, so they run in every mode. Enriching a person can use Apollo credits.",
+      "prompts": [
+        {
+          "q": "Enrich Priya Natarajan at Marlow Trading and tell me her title. Do not reveal personal contact details.",
+          "p": "ChatGPT calls Enrich a person with her name and company. That call may spend credits.",
+          "uses": ["people.enrich"]
+        },
+        {
+          "q": "What news came out in the last month about Aurora Foods? Give me a one-paragraph briefing.",
+          "p": "ChatGPT calls Search companies to get the Apollo id, then Search company news, and writes the briefing.",
+          "uses": ["organizations.search", "news.search"]
+        },
+        {
+          "q": "Compare Willow Mill and Linden Print in a table: size, industry and funding.",
+          "p": "ChatGPT calls Get a company for each one and builds the table.",
+          "uses": ["organizations.get"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Apollo lists a ChatGPT plugin.",
+          "Yes. Corsair is in ChatGPT's plugin directory, and Apollo connects with your key."
+        ],
+        "picks": [
+          {
+            "t": "<b>You have an Apollo account and want outreach from ChatGPT?</b> Pick Apollo's plugin."
+          },
+          {
+            "t": "<b>Account briefings that mix Apollo with your mail and CRM?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can ChatGPT draft the outreach email?",
+          "a": "It can write the text. Sending needs a mail app on the same link, such as Gmail, and that has its own approval rules."
+        },
+        {
+          "q": "Does it need an Apollo plan with credits?",
+          "a": "Apollo's docs ask for available credits for enrichment and other credit-consuming actions."
+        },
+        {
+          "q": "Where does the news come from?",
+          "a": "From Apollo. The tool searches news articles about a company by its Apollo id."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Apollo MCP in Cursor / Grok Build: seed data from real companies",
+      "desc": "Add Apollo to Cursor / Grok Build through Corsair: fill seed files with company data and build test fixtures from prospect searches. Apollo also has a Cursor marketplace entry.",
+      "hero": "Add Corsair to Cursor / Grok Build and paste an Apollo API key. The agent can then fill seed files with real company data and build test fixtures from people searches while it edits your project.",
+      "approvalNote": "Every Apollo tool reads, so approval modes do not hold anything back. Enrichment can use Apollo credits.",
+      "prompts": [
+        {
+          "q": "Look up the five customer domains in seeds/customers.json and update the seed file with industry and size.",
+          "p": "The agent calls Enrich a company for each domain, then edits the seed file. Credits may be spent per domain.",
+          "uses": ["organizations.enrich"]
+        },
+        {
+          "q": "Build a fixture of ten sample prospects with the title Head of Operations in Texas for the test data folder.",
+          "p": "The agent calls Search people, then writes the redacted results as a JSON fixture in your project.",
+          "uses": ["people.search"]
+        },
+        {
+          "q": "Read the Apollo person id in tests/fixtures/contact.json and list the fields Apollo returns for it.",
+          "p": "The agent calls Get a person with that id and compares the fields with your type definitions.",
+          "uses": ["people.get"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Apollo lists a Cursor marketplace entry.",
+          "Yes. Connect Apollo in Corsair with your key."
+        ],
+        "picks": [
+          {
+            "t": "<b>You have an Apollo account and want the full Apollo tool set in Cursor?</b> Go with Apollo's own entry."
+          },
+          {
+            "t": "<b>Apollo data in your project beside GitHub, Linear and mail on one link?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Should I commit real prospect data as fixtures?",
+          "a": "Think twice. Search results are redacted, but enriched records hold personal data. Keep them out of a public repo."
+        },
+        {
+          "q": "Can the agent create Apollo sequences?",
+          "a": "Corsair has no Apollo write tools, so it cannot."
+        },
+        {
+          "q": "Will it fill my seed file in one go?",
+          "a": "It makes one call per domain. Ask for a small file first to check the credit use."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Apollo MCP in Codex: scripts that find and enrich accounts",
+      "desc": "Add Apollo to Codex through Corsair: search companies, write enrichment scripts and save prospect lists. Apollo also ships a first-party plug-in for Codex.",
+      "hero": "Add Corsair to Codex with one command and paste an Apollo API key. Codex can then search companies, write enrichment scripts in your repo and save prospect lists, all read only.",
+      "approvalNote": "No Apollo tool writes, so every mode lets Codex run them. Watch your Apollo credits when it enriches in a loop.",
+      "prompts": [
+        {
+          "q": "Search for fintech companies in Texas with 20 to 100 staff and write their names and domains to data/targets.csv.",
+          "p": "Codex calls Search companies and writes the CSV in your repo.",
+          "uses": ["organizations.search"]
+        },
+        {
+          "q": "Write a script in scripts/ that takes names from people.txt and looks up each person, then run it on three names.",
+          "p": "Codex calls Enrich a person for each of the three names and runs the script in your terminal. Expect three small credit charges.",
+          "uses": ["people.enrich"]
+        },
+        {
+          "q": "Pull the news for the company id in config/account.json and add three bullet points to docs/briefing.md.",
+          "p": "Codex calls Search company news, then edits the markdown file in your repo.",
+          "uses": ["news.search"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Apollo ships a first-party Codex plug-in.",
+          "Yes. Add Corsair with one command, then your Apollo key."
+        ],
+        "picks": [
+          {
+            "t": "<b>You have an Apollo account and want Apollo's own plug-in in Codex?</b> Take the plug-in."
+          },
+          {
+            "t": "<b>Read-only Apollo calls in scripts, next to the rest of your apps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does Codex need Apollo's plug-in too?",
+          "a": "No. You can use Corsair alone. Apollo's plug-in is a separate way in."
+        },
+        {
+          "q": "Can Codex run these calls unattended?",
+          "a": "Yes in any mode, since they only read. Cap the loop yourself, because credits are not capped."
+        },
+        {
+          "q": "Why are some people redacted?",
+          "a": "Search people returns redacted profiles. Enrich a person fills in more and can use credits."
+        }
+      ]
+    }
+  }
+}

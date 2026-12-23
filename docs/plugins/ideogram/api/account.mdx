@@ -1,0 +1,129 @@
+---
+title: "Ideogram API: Account"
+sidebarTitle: "Account"
+description: "Ideogram API reference for Account: 2 `ideogram.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ideogram API reference](/plugins/ideogram/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## invoices
+
+`account.invoices`
+
+List invoices
+
+**Risk:** `read`
+
+```ts
+await corsair.ideogram.api.account.invoices({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  start_time: string,
+  end_time: string,
+  issued_time?: string | null | null,
+  paid_time?: string | null | null,
+  status: draft | pending_payment | paid | voided,
+  total: string,
+  currency_code: string,
+  line_items: {
+    description: string,
+    quantity: string,
+    unit_price: string,
+    cost_total: string,
+    currency_code: string,
+    api_key?: {
+      id: string,
+      redacted_key?: string | null | null,
+      label?: string | null | null
+    } | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## usage
+
+`account.usage`
+
+Get usage and spend
+
+**Risk:** `read`
+
+```ts
+await corsair.ideogram.api.account.usage({ start_time: '2026-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string` | Yes | — |
+| `end_time` | `string` | No | — |
+| `bucket_width` | `1d \| 1h` | No | — |
+| `sources` | `(api \| app)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buckets` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="buckets full type">
+
+```text
+{
+  start_time: string,
+  end_time: string,
+  line_items: {
+    product: string,
+    endpoint: string,
+    description: string,
+    dimensions?: Record<string, string> | null,
+    cost_total: string,
+    currency_code: string,
+    source: api | app,
+    api_key?: {
+      id: string,
+      redacted_key?: string | null | null,
+      label?: string | null | null
+    } | null,
+    user_email?: string | null | null,
+    billed_units?: {
+      unit: string,
+      quantity: string,
+      unit_price: string
+    } | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

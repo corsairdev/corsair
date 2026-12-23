@@ -1,0 +1,42 @@
+displayName: Runway
+domain: runwayml.com
+category: ai
+description: "Check Runway credits and submit video, image and audio generation tasks."
+recommendedAuth: api_key
+connect:
+  check:
+    op: organization.balance
+overviewNote: |
+  Store the API key on each account. The key option applies only when the SDK confirms default scope without an explicit account. All generation tasks spend credits. Use HTTPS media inputs. Poll tasks.get at most once every five seconds per ID. Stop on FAILED or CANCELLED. On SUCCEEDED use tasks.outputLinks to obtain private temporary URLs and save the files promptly. Links expire within 24 to 48 hours. Follow Runway attribution requirements when publishing an app.
+examples:
+  read:
+    path: organization.balance
+    title: "Check available generation credits."
+    args: {}
+  write:
+    path: videos.fromText
+    title: "Generate a 2 to 10 second clip with Gen-4.5. Spends credits."
+    args: {"model": "gen4.5", "promptText": "Clouds drift overhead", "duration": 5, "ratio": "1280:720"}
+apiExamples:
+  organization.balance:
+    args: {}
+  tasks.get:
+    args: {"id": "d2e3d1f4-1b3c-4b5c-8d46-1c1d7ee86892"}
+  tasks.outputLinks:
+    args: {"id": "d2e3d1f4-1b3c-4b5c-8d46-1c1d7ee86892"}
+  audio.isolateVoice:
+    args: {"model": "eleven_voice_isolation", "audioUri": "https://example.org/voice.wav"}
+  audio.soundEffect:
+    args: {"model": "eleven_text_to_sound_v2", "promptText": "Rain on glass", "duration": 4}
+  audio.fromVideo:
+    args: {"model": "mirelo_sfx_2_0", "duration": 5, "videoUri": "https://example.org/sky.mp4"}
+  images.upscale:
+    args: {"model": "magnific_precision_upscaler_v2", "imageUri": "https://example.org/sky.png", "scaleFactor": 2}
+  images.generate:
+    args: {"model": "gen4_image", "promptText": "Evening clouds", "ratio": "1024:1024"}
+  videos.upscale:
+    args: {"model": "magnific_video_upscaler_creative", "videoUri": "https://example.org/sky.mp4"}
+  videos.fromImage:
+    args: {"model": "gen4.5", "promptText": "Clouds drift overhead", "duration": 5, "ratio": "1280:720", "promptImage": "https://example.org/sky.png"}
+  videos.fromText:
+    args: {"model": "gen4.5", "promptText": "Clouds drift overhead", "duration": 5, "ratio": "1280:720"}

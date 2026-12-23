@@ -1,0 +1,1154 @@
+---
+title: "Airwallex API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Airwallex API reference for Subscriptions: 7 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSubscription
+
+`subscriptions.createSubscription`
+
+Create a Subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.subscriptions.createSubscription({
+	body: {
+		billing_customer_id: 'sample',
+		collection_method: 'AUTO_CHARGE',
+		items: [{
+			discounts: [{
+				coupon: { id: 'sample' },
+				type: 'sample',
+			}],
+		}],
+		request_id: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  billing_customer_id: string,
+  billing_cycle_anchor_at?: string,
+  collection_method: AUTO_CHARGE | CHARGE_ON_CHECKOUT | OUT_OF_BAND,
+  currency?: string,
+  days_until_due?: number,
+  default_invoice_template?: {
+    invoice_memo?: string
+  },
+  default_tax_percent?: number,
+  discounts?: {
+    coupon: {
+      id: string
+    },
+    type: string
+  }[],
+  duration?: {
+    period: number,
+    period_unit: string
+  },
+  enable_automatic_tax?: boolean,
+  ends_at?: string,
+  items: {
+    discounts?: {
+      coupon: {
+        id: string
+      },
+      type: string
+    }[],
+    metadata?: Record<string, string>,
+    price?: {
+      currency: string,
+      description?: string,
+      flat_amount?: number,
+      metadata?: Record<string, string>,
+      pricing_model?: string,
+      product?: {
+        description?: string,
+        metadata?: Record<string, string>,
+        name: string,
+        tax_code?: string,
+        unit?: string
+      },
+      product_id?: string,
+      tax_included?: boolean,
+      unit_amount?: number
+    },
+    price_id?: string,
+    quantity?: number,
+    rate_card_id?: string,
+    rate_card_version?: number,
+    tax_percent?: number,
+    type?: CHARGE | CREDIT_CONSUMPTION,
+    entitlement_ids?: string[]
+  }[],
+  legal_entity_id?: string,
+  linked_payment_account_id?: string,
+  metadata?: Record<string, string>,
+  payment_options?: {
+    payment_method_types?: string[],
+    payment_method_save?: {
+      mode?: string,
+      next_triggered_by?: string
+    }
+  },
+  payment_source_id?: string,
+  request_id: string,
+  starts_at?: string,
+  trial_ends_at?: string,
+  trial_entitlement_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applied_discounts` | `object[]` | Yes | — |
+| `automatic_tax_status` | `APPLIED \| LOCATION_NOT_SUPPORTED \| LOCATION_NOT_REGISTERED_BY_MERCHANT \| ADDRESS_INCOMPLETE \| DISABLED` | Yes | — |
+| `billing_customer_id` | `string` | Yes | — |
+| `billing_cycle_anchor_at` | `string \| null` | No | — |
+| `cancel_at_period_end` | `boolean` | Yes | — |
+| `cancel_requested_at` | `string \| null` | No | — |
+| `collection_method` | `AUTO_CHARGE \| CHARGE_ON_CHECKOUT \| OUT_OF_BAND` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `current_period_ends_at` | `string \| null` | No | — |
+| `current_period_starts_at` | `string \| null` | No | — |
+| `days_until_due` | `number` | Yes | — |
+| `default_invoice_template` | `object \| null` | No | — |
+| `default_tax_percent` | `number \| null` | No | — |
+| `duration` | `object \| null` | No | — |
+| `enable_automatic_tax` | `boolean` | Yes | — |
+| `ends_at` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `latest_invoice_id` | `string \| null` | No | — |
+| `legal_entity_id` | `string \| null` | No | — |
+| `linked_payment_account_id` | `string \| null` | No | — |
+| `next_billing_at` | `string \| null` | No | — |
+| `payment_options` | `object \| null` | No | — |
+| `payment_source_id` | `string \| null` | No | — |
+| `recurring` | `object` | Yes | — |
+| `starts_at` | `string` | Yes | — |
+| `status` | `PENDING \| IN_TRIAL \| ACTIVE \| UNPAID \| CANCELLED` | Yes | — |
+| `trial_ends_at` | `string \| null` | No | — |
+| `trial_starts_at` | `string \| null` | No | — |
+| `updated_at` | `string` | Yes | — |
+| `trial_entitlement_ids` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applied_discounts full type">
+
+```text
+{
+  amount_off?: number | null,
+  applied_to: string,
+  applied_to_id: string,
+  billing_customer_id: string,
+  checkout_id?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  discount_model: string,
+  duration?: {
+    period: number,
+    period_unit: string
+  } | null,
+  duration_type: string,
+  ends_at?: string | null,
+  id: string,
+  name: string,
+  percentage_off?: number | null,
+  source: string,
+  source_id?: string | null,
+  starts_at: string,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="default_invoice_template full type">
+
+```text
+{
+  invoice_memo?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="duration full type">
+
+```text
+{
+  period: number,
+  period_unit: string
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_options full type">
+
+```text
+{
+  payment_method_types?: string[] | null,
+  payment_method_save?: {
+    mode?: string | null,
+    next_triggered_by?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recurring full type">
+
+```text
+{
+  period: number,
+  period_unit: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscriptions
+
+`subscriptions.listSubscriptions`
+
+List all Subscriptions
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.subscriptions.listSubscriptions({ page: 'sample', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_customer_id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `from_created_at` | `string` | No | — |
+| `to_created_at` | `string` | No | — |
+| `recurring_period` | `number` | No | — |
+| `recurring_period_unit` | `string` | No | — |
+| `page` | `string` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_after` | `string \| null` | No | — |
+| `page_before` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  applied_discounts: {
+    amount_off?: number | null,
+    applied_to: string,
+    applied_to_id: string,
+    billing_customer_id: string,
+    checkout_id?: string | null,
+    created_at?: string | null,
+    currency?: string | null,
+    discount_model: string,
+    duration?: {
+      period: number,
+      period_unit: string
+    } | null,
+    duration_type: string,
+    ends_at?: string | null,
+    id: string,
+    name: string,
+    percentage_off?: number | null,
+    source: string,
+    source_id?: string | null,
+    starts_at: string,
+    updated_at?: string | null
+  }[],
+  automatic_tax_status: APPLIED | LOCATION_NOT_SUPPORTED | LOCATION_NOT_REGISTERED_BY_MERCHANT | ADDRESS_INCOMPLETE | DISABLED,
+  billing_customer_id: string,
+  billing_cycle_anchor_at?: string | null,
+  cancel_at_period_end: boolean,
+  cancel_requested_at?: string | null,
+  collection_method: AUTO_CHARGE | CHARGE_ON_CHECKOUT | OUT_OF_BAND,
+  created_at: string,
+  currency: string,
+  current_period_ends_at?: string | null,
+  current_period_starts_at?: string | null,
+  days_until_due: number,
+  default_invoice_template?: {
+    invoice_memo?: string | null
+  } | null,
+  default_tax_percent?: number | null,
+  duration?: {
+    period: number,
+    period_unit: string
+  } | null,
+  enable_automatic_tax: boolean,
+  ends_at?: string | null,
+  id: string,
+  latest_invoice_id?: string | null,
+  legal_entity_id?: string | null,
+  linked_payment_account_id?: string | null,
+  next_billing_at?: string | null,
+  payment_options?: {
+    payment_method_types?: string[] | null,
+    payment_method_save?: {
+      mode?: string | null,
+      next_triggered_by?: string | null
+    } | null
+  } | null,
+  payment_source_id?: string | null,
+  recurring: {
+    period: number,
+    period_unit: string
+  },
+  starts_at: string,
+  status: PENDING | IN_TRIAL | ACTIVE | UNPAID | CANCELLED,
+  trial_ends_at?: string | null,
+  trial_starts_at?: string | null,
+  updated_at: string,
+  trial_entitlement_ids?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveItem
+
+`subscriptions.retrieveItem`
+
+Retrieve a Subscription Item
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.subscriptions.retrieveItem({ id: 'sample', item_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `item_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applied_discounts` | `object[]` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `current_period_ends_at` | `string \| null` | No | — |
+| `current_period_starts_at` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `price` | `object \| null` | No | — |
+| `quantity` | `number \| null` | No | — |
+| `rate_card_version` | `object \| null` | No | — |
+| `subscription_id` | `string` | Yes | — |
+| `tax_percent` | `number \| null` | No | — |
+| `updated_at` | `string` | Yes | — |
+| `type` | `CHARGE \| CREDIT_CONSUMPTION \| null` | No | — |
+| `entitlement_ids` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applied_discounts full type">
+
+```text
+{
+  amount_off?: number | null,
+  applied_to: string,
+  applied_to_id: string,
+  billing_customer_id: string,
+  checkout_id?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  discount_model: string,
+  duration?: {
+    period: number,
+    period_unit: string
+  } | null,
+  duration_type: string,
+  ends_at?: string | null,
+  id: string,
+  name: string,
+  percentage_off?: number | null,
+  source: string,
+  source_id?: string | null,
+  starts_at: string,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  active: boolean,
+  billing_type?: string | null,
+  created_at: string,
+  currency: string,
+  description?: string | null,
+  flat_amount?: number | null,
+  id: string,
+  lot?: {
+    rounding_mode: string,
+    size: number
+  } | null,
+  meter_id?: string | null,
+  metered: boolean,
+  pricing_model: string,
+  product: {
+    active: boolean,
+    created_at: string,
+    description?: string | null,
+    id: string,
+    name: string,
+    tax_code?: string | null,
+    unit: string,
+    updated_at: string
+  },
+  product_id: string,
+  recurring?: {
+    period: number,
+    period_unit: string
+  } | null,
+  tax_included: boolean,
+  tiers?: {
+    flat_amount?: number | null,
+    level?: number | null,
+    lot?: {
+      rounding_mode: string,
+      size: number
+    } | null,
+    unit_amount?: number | null,
+    unit_description?: string | null,
+    upper_bound?: number | null
+  }[] | null,
+  type: string,
+  unit_amount?: number | null,
+  unit_description?: string | null,
+  updated_at: string,
+  purpose?: CHARGE | CREDIT_CONSUMPTION | null,
+  credit_unit_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rate_card_version full type">
+
+```text
+{
+  created_at: string,
+  dimension_keys: string[],
+  rate_card: {
+    active: boolean,
+    created_at: string,
+    currency: string,
+    description?: string | null,
+    id: string,
+    meter_id: string,
+    name: string,
+    product_id: string,
+    recurring: {
+      period: number,
+      period_unit: string
+    },
+    tax_included: boolean,
+    updated_at: string,
+    purpose?: CHARGE | CREDIT_CONSUMPTION | null,
+    credit_unit_id?: string | null
+  },
+  rate_card_id: string,
+  version: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveSubscription
+
+`subscriptions.retrieveSubscription`
+
+Retrieve a Subscription
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.subscriptions.retrieveSubscription({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applied_discounts` | `object[]` | Yes | — |
+| `automatic_tax_status` | `APPLIED \| LOCATION_NOT_SUPPORTED \| LOCATION_NOT_REGISTERED_BY_MERCHANT \| ADDRESS_INCOMPLETE \| DISABLED` | Yes | — |
+| `billing_customer_id` | `string` | Yes | — |
+| `billing_cycle_anchor_at` | `string \| null` | No | — |
+| `cancel_at_period_end` | `boolean` | Yes | — |
+| `cancel_requested_at` | `string \| null` | No | — |
+| `collection_method` | `AUTO_CHARGE \| CHARGE_ON_CHECKOUT \| OUT_OF_BAND` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `current_period_ends_at` | `string \| null` | No | — |
+| `current_period_starts_at` | `string \| null` | No | — |
+| `days_until_due` | `number` | Yes | — |
+| `default_invoice_template` | `object \| null` | No | — |
+| `default_tax_percent` | `number \| null` | No | — |
+| `duration` | `object \| null` | No | — |
+| `enable_automatic_tax` | `boolean` | Yes | — |
+| `ends_at` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `latest_invoice_id` | `string \| null` | No | — |
+| `legal_entity_id` | `string \| null` | No | — |
+| `linked_payment_account_id` | `string \| null` | No | — |
+| `next_billing_at` | `string \| null` | No | — |
+| `payment_options` | `object \| null` | No | — |
+| `payment_source_id` | `string \| null` | No | — |
+| `recurring` | `object` | Yes | — |
+| `starts_at` | `string` | Yes | — |
+| `status` | `PENDING \| IN_TRIAL \| ACTIVE \| UNPAID \| CANCELLED` | Yes | — |
+| `trial_ends_at` | `string \| null` | No | — |
+| `trial_starts_at` | `string \| null` | No | — |
+| `updated_at` | `string` | Yes | — |
+| `trial_entitlement_ids` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applied_discounts full type">
+
+```text
+{
+  amount_off?: number | null,
+  applied_to: string,
+  applied_to_id: string,
+  billing_customer_id: string,
+  checkout_id?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  discount_model: string,
+  duration?: {
+    period: number,
+    period_unit: string
+  } | null,
+  duration_type: string,
+  ends_at?: string | null,
+  id: string,
+  name: string,
+  percentage_off?: number | null,
+  source: string,
+  source_id?: string | null,
+  starts_at: string,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="default_invoice_template full type">
+
+```text
+{
+  invoice_memo?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="duration full type">
+
+```text
+{
+  period: number,
+  period_unit: string
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_options full type">
+
+```text
+{
+  payment_method_types?: string[] | null,
+  payment_method_save?: {
+    mode?: string | null,
+    next_triggered_by?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recurring full type">
+
+```text
+{
+  period: number,
+  period_unit: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptionsCancel
+
+`subscriptions.subscriptionsCancel`
+
+Cancel a Subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.subscriptions.subscriptionsCancel({
+	id: 'sample',
+	body: { proration_behavior: 'sample', request_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  proration_behavior: string,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applied_discounts` | `object[]` | Yes | — |
+| `automatic_tax_status` | `APPLIED \| LOCATION_NOT_SUPPORTED \| LOCATION_NOT_REGISTERED_BY_MERCHANT \| ADDRESS_INCOMPLETE \| DISABLED` | Yes | — |
+| `billing_customer_id` | `string` | Yes | — |
+| `billing_cycle_anchor_at` | `string \| null` | No | — |
+| `cancel_at_period_end` | `boolean` | Yes | — |
+| `cancel_requested_at` | `string \| null` | No | — |
+| `collection_method` | `AUTO_CHARGE \| CHARGE_ON_CHECKOUT \| OUT_OF_BAND` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `current_period_ends_at` | `string \| null` | No | — |
+| `current_period_starts_at` | `string \| null` | No | — |
+| `days_until_due` | `number` | Yes | — |
+| `default_invoice_template` | `object \| null` | No | — |
+| `default_tax_percent` | `number \| null` | No | — |
+| `duration` | `object \| null` | No | — |
+| `enable_automatic_tax` | `boolean` | Yes | — |
+| `ends_at` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `latest_invoice_id` | `string \| null` | No | — |
+| `legal_entity_id` | `string \| null` | No | — |
+| `linked_payment_account_id` | `string \| null` | No | — |
+| `next_billing_at` | `string \| null` | No | — |
+| `payment_options` | `object \| null` | No | — |
+| `payment_source_id` | `string \| null` | No | — |
+| `recurring` | `object` | Yes | — |
+| `starts_at` | `string` | Yes | — |
+| `status` | `PENDING \| IN_TRIAL \| ACTIVE \| UNPAID \| CANCELLED` | Yes | — |
+| `trial_ends_at` | `string \| null` | No | — |
+| `trial_starts_at` | `string \| null` | No | — |
+| `updated_at` | `string` | Yes | — |
+| `trial_entitlement_ids` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applied_discounts full type">
+
+```text
+{
+  amount_off?: number | null,
+  applied_to: string,
+  applied_to_id: string,
+  billing_customer_id: string,
+  checkout_id?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  discount_model: string,
+  duration?: {
+    period: number,
+    period_unit: string
+  } | null,
+  duration_type: string,
+  ends_at?: string | null,
+  id: string,
+  name: string,
+  percentage_off?: number | null,
+  source: string,
+  source_id?: string | null,
+  starts_at: string,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="default_invoice_template full type">
+
+```text
+{
+  invoice_memo?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="duration full type">
+
+```text
+{
+  period: number,
+  period_unit: string
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_options full type">
+
+```text
+{
+  payment_method_types?: string[] | null,
+  payment_method_save?: {
+    mode?: string | null,
+    next_triggered_by?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recurring full type">
+
+```text
+{
+  period: number,
+  period_unit: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptionsListItems
+
+`subscriptions.subscriptionsListItems`
+
+List all Subscription Items
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.subscriptions.subscriptionsListItems({ id: 'sample', page: 'sample', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `page` | `string` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_after` | `string \| null` | No | — |
+| `page_before` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  applied_discounts: {
+    amount_off?: number | null,
+    applied_to: string,
+    applied_to_id: string,
+    billing_customer_id: string,
+    checkout_id?: string | null,
+    created_at?: string | null,
+    currency?: string | null,
+    discount_model: string,
+    duration?: {
+      period: number,
+      period_unit: string
+    } | null,
+    duration_type: string,
+    ends_at?: string | null,
+    id: string,
+    name: string,
+    percentage_off?: number | null,
+    source: string,
+    source_id?: string | null,
+    starts_at: string,
+    updated_at?: string | null
+  }[],
+  created_at: string,
+  current_period_ends_at?: string | null,
+  current_period_starts_at?: string | null,
+  id: string,
+  price?: {
+    active: boolean,
+    billing_type?: string | null,
+    created_at: string,
+    currency: string,
+    description?: string | null,
+    flat_amount?: number | null,
+    id: string,
+    lot?: {
+      rounding_mode: string,
+      size: number
+    } | null,
+    meter_id?: string | null,
+    metered: boolean,
+    pricing_model: string,
+    product: {
+      active: boolean,
+      created_at: string,
+      description?: string | null,
+      id: string,
+      name: string,
+      tax_code?: string | null,
+      unit: string,
+      updated_at: string
+    },
+    product_id: string,
+    recurring?: {
+      period: number,
+      period_unit: string
+    } | null,
+    tax_included: boolean,
+    tiers?: {
+      flat_amount?: number | null,
+      level?: number | null,
+      lot?: {
+        rounding_mode: string,
+        size: number
+      } | null,
+      unit_amount?: number | null,
+      unit_description?: string | null,
+      upper_bound?: number | null
+    }[] | null,
+    type: string,
+    unit_amount?: number | null,
+    unit_description?: string | null,
+    updated_at: string,
+    purpose?: CHARGE | CREDIT_CONSUMPTION | null,
+    credit_unit_id?: string | null
+  } | null,
+  quantity?: number | null,
+  rate_card_version?: {
+    created_at: string,
+    dimension_keys: string[],
+    rate_card: {
+      active: boolean,
+      created_at: string,
+      currency: string,
+      description?: string | null,
+      id: string,
+      meter_id: string,
+      name: string,
+      product_id: string,
+      recurring: {
+        period: number,
+        period_unit: string
+      },
+      tax_included: boolean,
+      updated_at: string,
+      purpose?: CHARGE | CREDIT_CONSUMPTION | null,
+      credit_unit_id?: string | null
+    },
+    rate_card_id: string,
+    version: number
+  } | null,
+  subscription_id: string,
+  tax_percent?: number | null,
+  updated_at: string,
+  type?: CHARGE | CREDIT_CONSUMPTION | null,
+  entitlement_ids?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSubscription
+
+`subscriptions.updateSubscription`
+
+Update a Subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.subscriptions.updateSubscription({
+	id: 'sample',
+	body: { request_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  billing_action?: DEFER_CHARGE_AND_KEEP_CYCLE | IMMEDIATE_CHARGE_AND_KEEP_CYCLE | IMMEDIATE_CHARGE_AND_RESET_CYCLE,
+  cancel_at_period_end?: boolean,
+  collection_method?: AUTO_CHARGE | CHARGE_ON_CHECKOUT | OUT_OF_BAND,
+  days_until_due?: number,
+  default_invoice_template?: {
+    invoice_memo?: string
+  },
+  default_proration_mode?: NONE | PRORATED | ALL,
+  default_tax_percent?: number,
+  discounts?: {
+    coupon: {
+      id: string
+    },
+    type?: string
+  }[],
+  duration?: {
+    period: number,
+    period_unit: string
+  },
+  enable_automatic_tax?: boolean,
+  ends_at?: string,
+  immediate_charge_options?: {
+    payment_behavior?: ALLOW_UNPAID | ERROR_IF_UNPAID,
+    collection_method?: AUTO_CHARGE | CHARGE_ON_CHECKOUT | OUT_OF_BAND,
+    payment_source_id?: string
+  },
+  items?: {
+    deleted?: boolean,
+    discounts?: {
+      coupon: {
+        id: string
+      },
+      type: string
+    }[],
+    id?: string,
+    metadata?: Record<string, string>,
+    price_id?: string,
+    proration_mode?: NONE | PRORATED | ALL | CUSTOM,
+    quantity?: number,
+    rate_card_id?: string,
+    rate_card_version?: number,
+    tax_percent?: number,
+    proration_value?: JsonValue,
+    type?: CHARGE | CREDIT_CONSUMPTION,
+    entitlement_ids?: string[]
+  }[],
+  legal_entity_id?: string,
+  linked_payment_account_id?: string,
+  metadata?: Record<string, string>,
+  payment_options?: {
+    payment_method_types?: string[],
+    payment_method_save?: {
+      mode?: string,
+      next_triggered_by?: string
+    }
+  },
+  payment_source_id?: string,
+  remaining_duration?: {
+    period: number,
+    period_unit: string
+  },
+  request_id: string,
+  starts_at?: string,
+  trial_ends_at?: string,
+  proration_date?: string,
+  trial_entitlement_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applied_discounts` | `object[]` | Yes | — |
+| `automatic_tax_status` | `APPLIED \| LOCATION_NOT_SUPPORTED \| LOCATION_NOT_REGISTERED_BY_MERCHANT \| ADDRESS_INCOMPLETE \| DISABLED` | Yes | — |
+| `billing_customer_id` | `string` | Yes | — |
+| `billing_cycle_anchor_at` | `string \| null` | No | — |
+| `cancel_at_period_end` | `boolean` | Yes | — |
+| `cancel_requested_at` | `string \| null` | No | — |
+| `collection_method` | `AUTO_CHARGE \| CHARGE_ON_CHECKOUT \| OUT_OF_BAND` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `current_period_ends_at` | `string \| null` | No | — |
+| `current_period_starts_at` | `string \| null` | No | — |
+| `days_until_due` | `number` | Yes | — |
+| `default_invoice_template` | `object \| null` | No | — |
+| `default_tax_percent` | `number \| null` | No | — |
+| `duration` | `object \| null` | No | — |
+| `enable_automatic_tax` | `boolean` | Yes | — |
+| `ends_at` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `latest_invoice_id` | `string \| null` | No | — |
+| `legal_entity_id` | `string \| null` | No | — |
+| `linked_payment_account_id` | `string \| null` | No | — |
+| `next_billing_at` | `string \| null` | No | — |
+| `payment_options` | `object \| null` | No | — |
+| `payment_source_id` | `string \| null` | No | — |
+| `recurring` | `object` | Yes | — |
+| `starts_at` | `string` | Yes | — |
+| `status` | `PENDING \| IN_TRIAL \| ACTIVE \| UNPAID \| CANCELLED` | Yes | — |
+| `trial_ends_at` | `string \| null` | No | — |
+| `trial_starts_at` | `string \| null` | No | — |
+| `updated_at` | `string` | Yes | — |
+| `trial_entitlement_ids` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applied_discounts full type">
+
+```text
+{
+  amount_off?: number | null,
+  applied_to: string,
+  applied_to_id: string,
+  billing_customer_id: string,
+  checkout_id?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  discount_model: string,
+  duration?: {
+    period: number,
+    period_unit: string
+  } | null,
+  duration_type: string,
+  ends_at?: string | null,
+  id: string,
+  name: string,
+  percentage_off?: number | null,
+  source: string,
+  source_id?: string | null,
+  starts_at: string,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="default_invoice_template full type">
+
+```text
+{
+  invoice_memo?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="duration full type">
+
+```text
+{
+  period: number,
+  period_unit: string
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_options full type">
+
+```text
+{
+  payment_method_types?: string[] | null,
+  payment_method_save?: {
+    mode?: string | null,
+    next_triggered_by?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recurring full type">
+
+```text
+{
+  period: number,
+  period_unit: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

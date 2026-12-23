@@ -1,0 +1,1416 @@
+{
+  "id": "lichess",
+  "displayName": "Lichess",
+  "description": "Read player profiles, ratings, teams, FIDE records, event calendars and standings. Manage follows, blocks and team membership.",
+  "npmPackageName": "@corsair-dev/lichess",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 48,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "entertainment",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "Lichess personal access token",
+        "needed_for": "private account data and changes"
+      }
+    },
+    "check": {
+      "op": "account.me"
+    }
+  },
+  "api": [
+    {
+      "path": "lichess.api.account.kidMode",
+      "shortPath": "account.kidMode",
+      "description": "Check whether child protection is enabled on your account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ kid: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.account.me",
+      "shortPath": "account.me",
+      "description": "Read the account connected to this token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, username: string, title?: string | null, perfs?: Record<string, { rating: number, games?: number, prog?: number, progress?: number, rd?: number } | { runs: number, score: number }>, createdAt?: string | number, seenAt?: string | number, url?: string, followable?: boolean, following?: boolean, disabled?: boolean, count?: { all?: number, rated?: number, win?: number, loss?: number, draw?: number }, profile?: { flag?: string | null, bio?: string | null, fideRating?: number | null } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.account.preferences",
+      "shortPath": "account.preferences",
+      "description": "Read your display and interface preferences.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ prefs: { theme?: string, pieceSet?: string, is3d?: boolean }, language?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.arenas.byPlayer",
+      "shortPath": "arenas.byPlayer",
+      "description": "Read arenas a player organized, most recent first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "nb",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "10 | 20 | 30"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, createdBy?: string, nbPlayers: number, startsAt: string | number, status?: string | number, fullName: string, minutes?: number, isFinished?: boolean, standing?: { page: number, players: { name: string, rank: number, rating: number, score: number }[] } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.arenas.get",
+      "shortPath": "arenas.get",
+      "description": "Read event details and a page of arena standings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, createdBy?: string, nbPlayers: number, startsAt: string | number, status?: string | number, fullName: string, minutes?: number, isFinished?: boolean, standing?: { page: number, players: { name: string, rank: number, rating: number, score: number }[] } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.arenas.played",
+      "shortPath": "arenas.played",
+      "description": "Read arena participation and player rank.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "nb",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "performance",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ tournament: { id: string, createdBy?: string, nbPlayers: number, startsAt: string | number, status?: string | number, fullName: string, minutes?: number, isFinished?: boolean, standing?: { page: number, players: { name: string, rank: number, rating: number, score: number }[] } }, player: { games: number, score: number, rank: number, performance?: number | null } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.arenas.results",
+      "shortPath": "arenas.results",
+      "description": "Read the arena ranking, scores and performance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "nb",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ rank: number, username: string, rating: number, performance?: number | null, score?: number, points?: number, tieBreak?: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.arenas.schedule",
+      "shortPath": "arenas.schedule",
+      "description": "Read upcoming, active and recently finished arenas.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ created: { id: string, createdBy?: string, nbPlayers: number, startsAt: string | number, status?: string | number, fullName: string, minutes?: number, isFinished?: boolean, standing?: { page: number, players: { name: string, rank: number, rating: number, score: number }[] } }[], started: { id: string, createdBy?: string, nbPlayers: number, startsAt: string | number, status?: string | number, fullName: string, minutes?: number, isFinished?: boolean, standing?: { page: number, players: { name: string, rank: number, rating: number, score: number }[] } }[], finished: { id: string, createdBy?: string, nbPlayers: number, startsAt: string | number, status?: string | number, fullName: string, minutes?: number, isFinished?: boolean, standing?: { page: number, players: { name: string, rank: number, rating: number, score: number }[] } }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.arenas.teamStandings",
+      "shortPath": "arenas.teamStandings",
+      "description": "Read team battle standings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, teams: { id: string, rank: number, score: number }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.broadcasts.byPlayer",
+      "shortPath": "broadcasts.byPlayer",
+      "description": "Browse broadcasts organized by a player.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ currentPage: number, maxPerPage: number, currentPageResults: { tour: { id: string, name: string, slug?: string, startsAt?: string | number, endsAt?: string | number, dates?: number[] }, round?: { id: string, name: string, slug?: string, ongoing?: boolean, startsAt?: number, startsAfterPrevious?: boolean, finishedAt?: number } | null }[], previousPage?: number | null, nextPage?: number | null, nbResults?: number, nbPages?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.broadcasts.search",
+      "shortPath": "broadcasts.search",
+      "description": "Search the broadcast directory for events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ currentPage: number, maxPerPage: number, currentPageResults: { tour: { id: string, name: string, slug?: string, startsAt?: string | number, endsAt?: string | number, dates?: number[] }, round?: { id: string, name: string, slug?: string, ongoing?: boolean, startsAt?: number, startsAfterPrevious?: boolean, finishedAt?: number } | null }[], previousPage?: number | null, nextPage?: number | null, nbResults?: number, nbPages?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.broadcasts.top",
+      "shortPath": "broadcasts.top",
+      "description": "Read the broadcast calendar and older tournament pages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ active: { tour: { id: string, name: string, slug?: string, startsAt?: string | number, endsAt?: string | number, dates?: number[] }, round?: { id: string, name: string, slug?: string, ongoing?: boolean, startsAt?: number, startsAfterPrevious?: boolean, finishedAt?: number } | null }[], upcoming: { tour: { id: string, name: string, slug?: string, startsAt?: string | number, endsAt?: string | number, dates?: number[] }, round?: { id: string, name: string, slug?: string, ongoing?: boolean, startsAt?: number, startsAfterPrevious?: boolean, finishedAt?: number } | null }[], past: { currentPage: number, maxPerPage: number, currentPageResults: { tour: { id: string, name: string, slug?: string, startsAt?: string | number, endsAt?: string | number, dates?: number[] }, round?: { id: string, name: string, slug?: string, ongoing?: boolean, startsAt?: number, startsAfterPrevious?: boolean, finishedAt?: number } | null }[], previousPage?: number | null, nextPage?: number | null, nbResults?: number, nbPages?: number } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.events.simuls",
+      "shortPath": "events.simuls",
+      "description": "Read the calendar of simultaneous exhibitions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ pending?: { id: string, name: string, host: { id: string, name: string, title?: string | null, flair?: string | null, patron?: boolean, rating?: number }, estimatedStartAt?: number, startedAt?: number, finishedAt?: number }[], created: { id: string, name: string, host: { id: string, name: string, title?: string | null, flair?: string | null, patron?: boolean, rating?: number }, estimatedStartAt?: number, startedAt?: number, finishedAt?: number }[], started: { id: string, name: string, host: { id: string, name: string, title?: string | null, flair?: string | null, patron?: boolean, rating?: number }, estimatedStartAt?: number, startedAt?: number, finishedAt?: number }[], finished: { id: string, name: string, host: { id: string, name: string, title?: string | null, flair?: string | null, patron?: boolean, rating?: number }, estimatedStartAt?: number, startedAt?: number, finishedAt?: number }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.fide.get",
+      "shortPath": "fide.get",
+      "description": "Look up a FIDE record by federation ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playerId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: number, name: string, title?: string | null, year?: number | null, standard?: number | null, rapid?: number | null, blitz?: number | null, federation?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.fide.ratings",
+      "shortPath": "fide.ratings",
+      "description": "Read monthly FIDE rating history encoded as year, month and rating.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playerId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ standard: number[], rapid: number[], blitz: number[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.fide.search",
+      "shortPath": "fide.search",
+      "description": "Find FIDE records by a player name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: number, name: string, title?: string | null, year?: number | null, standard?: number | null, rapid?: number | null, blitz?: number | null, federation?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.players.activity",
+      "shortPath": "players.activity",
+      "description": "Read the recent public activity timeline of a player.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ interval: { start: string | number, end: string | number } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.players.autocomplete",
+      "shortPath": "players.autocomplete",
+      "description": "Suggest usernames, optionally with profile summaries or restricted to a team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "term",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "names",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "team",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string[] | { result: { id: string, name: string, title?: string | null, flair?: string | null, patron?: boolean }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.players.get",
+      "shortPath": "players.get",
+      "description": "Read a public profile, ratings, counts and optional trophies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "trophies",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rank",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fideId",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, username: string, title?: string | null, perfs?: Record<string, { rating: number, games?: number, prog?: number, progress?: number, rd?: number } | { runs: number, score: number }>, createdAt?: string | number, seenAt?: string | number, url?: string, followable?: boolean, following?: boolean, disabled?: boolean, count?: { all?: number, rated?: number, win?: number, loss?: number, draw?: number }, profile?: { flag?: string | null, bio?: string | null, fideRating?: number | null } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.players.headToHead",
+      "shortPath": "players.headToHead",
+      "description": "Read the two players’ cumulative scores and number of completed games.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user1",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user2",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ users: Record<string, number>, nbGames: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.players.leaderboards",
+      "shortPath": "players.leaderboards",
+      "description": "Read the top ten players by category.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ blitz: { id: string, username: string, title?: string | null, perfs?: Record<string, { rating: number, games?: number, prog?: number, progress?: number, rd?: number } | { runs: number, score: number }>, createdAt?: string | number, seenAt?: string | number, url?: string, followable?: boolean, following?: boolean, disabled?: boolean, count?: { all?: number, rated?: number, win?: number, loss?: number, draw?: number }, profile?: { flag?: string | null, bio?: string | null, fideRating?: number | null } }[], rapid: { id: string, username: string, title?: string | null, perfs?: Record<string, { rating: number, games?: number, prog?: number, progress?: number, rd?: number } | { runs: number, score: number }>, createdAt?: string | number, seenAt?: string | number, url?: string, followable?: boolean, following?: boolean, disabled?: boolean, count?: { all?: number, rated?: number, win?: number, loss?: number, draw?: number }, profile?: { flag?: string | null, bio?: string | null, fideRating?: number | null } }[], bullet: { id: string, username: string, title?: string | null, perfs?: Record<string, { rating: number, games?: number, prog?: number, progress?: number, rd?: number } | { runs: number, score: number }>, createdAt?: string | number, seenAt?: string | number, url?: string, followable?: boolean, following?: boolean, disabled?: boolean, count?: { all?: number, rated?: number, win?: number, loss?: number, draw?: number }, profile?: { flag?: string | null, bio?: string | null, fideRating?: number | null } }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.players.performance",
+      "shortPath": "players.performance",
+      "description": "Read rating, percentile and aggregate statistics for one category.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "perf",
+            "optional": false,
+            "type": "ultraBullet | bullet | blitz | rapid | classical | chess960 | crazyhouse | antichess | atomic | horde | kingOfTheHill | racingKings | threeCheck | correspondence"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ user: { name: string }, perf: { glicko: { rating: number, deviation: number }, nb: number, progress?: number }, percentile?: number | null, rank?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.players.ratings",
+      "shortPath": "players.ratings",
+      "description": "Read daily ratings by category. Months in the returned tuples are zero-based.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ name: string, points: [number, number, number, number][] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.players.status",
+      "shortPath": "players.status",
+      "description": "Check availability for up to 100 usernames.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "withSignal",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, name: string, title?: string | null, flair?: string | null, patron?: boolean, online?: boolean, playing?: boolean, signal?: number, streaming?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.players.streamers",
+      "shortPath": "players.streamers",
+      "description": "List currently active streamers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, name: string, title?: string | null, flair?: string | null, patron?: boolean, stream: { service: string, status?: string | null } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.players.top",
+      "shortPath": "players.top",
+      "description": "Read the top players for one category.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nb",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "perfType",
+            "optional": false,
+            "type": "ultraBullet | bullet | blitz | rapid | classical | chess960 | crazyhouse | antichess | atomic | horde | kingOfTheHill | racingKings | threeCheck"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ users: { id: string, username: string, title?: string | null, perfs?: Record<string, { rating: number, games?: number, prog?: number, progress?: number, rd?: number } | { runs: number, score: number }>, createdAt?: string | number, seenAt?: string | number, url?: string, followable?: boolean, following?: boolean, disabled?: boolean, count?: { all?: number, rated?: number, win?: number, loss?: number, draw?: number }, profile?: { flag?: string | null, bio?: string | null, fideRating?: number | null } }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.relationships.block",
+      "shortPath": "relationships.block",
+      "description": "Block a player on your account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ ok: true }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.relationships.follow",
+      "shortPath": "relationships.follow",
+      "description": "Follow a player on your account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ ok: true }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.relationships.following",
+      "shortPath": "relationships.following",
+      "description": "Read the stream of players you follow.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, username: string, title?: string | null, perfs?: Record<string, { rating: number, games?: number, prog?: number, progress?: number, rd?: number } | { runs: number, score: number }>, createdAt?: string | number, seenAt?: string | number, url?: string, followable?: boolean, following?: boolean, disabled?: boolean, count?: { all?: number, rated?: number, win?: number, loss?: number, draw?: number }, profile?: { flag?: string | null, bio?: string | null, fideRating?: number | null } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.relationships.unblock",
+      "shortPath": "relationships.unblock",
+      "description": "Unblock a player on your account.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ ok: true }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.relationships.unfollow",
+      "shortPath": "relationships.unfollow",
+      "description": "Unfollow a player on your account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ ok: true }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.swiss.get",
+      "shortPath": "swiss.get",
+      "description": "Read a Swiss tournament’s schedule, rounds and player count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, createdBy?: string, nbPlayers: number, startsAt: string | number, status?: string | number, name: string, round: number, nbRounds: number, nbOngoing?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.swiss.results",
+      "shortPath": "swiss.results",
+      "description": "Read the swiss ranking, scores and performance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "nb",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ rank: number, username: string, rating: number, performance?: number | null, score?: number, points?: number, tieBreak?: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.teams.accept",
+      "shortPath": "teams.accept",
+      "description": "Accept a membership request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ ok: true }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.teams.arenas",
+      "shortPath": "teams.arenas",
+      "description": "Read arena tournaments hosted by a team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "created | started | finished"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, createdBy?: string, nbPlayers: number, startsAt: string | number, status?: string | number, fullName: string, minutes?: number, isFinished?: boolean, standing?: { page: number, players: { name: string, rank: number, rating: number, score: number }[] } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.teams.decline",
+      "shortPath": "teams.decline",
+      "description": "Decline a membership request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ ok: true }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.teams.forPlayer",
+      "shortPath": "teams.forPlayer",
+      "description": "Read the teams a player belongs to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, name: string, nbMembers: number, open: boolean, description?: string, leaders?: { id: string, name: string, title?: string | null, flair?: string | null, patron?: boolean }[], joined?: boolean, requested?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.teams.get",
+      "shortPath": "teams.get",
+      "description": "Read a team description, leaders and membership count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, name: string, nbMembers: number, open: boolean, description?: string, leaders?: { id: string, name: string, title?: string | null, flair?: string | null, patron?: boolean }[], joined?: boolean, requested?: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.teams.join",
+      "shortPath": "teams.join",
+      "description": "Join an open team or submit a membership request. Password-protected teams must be joined on Lichess.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ message: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ ok: true }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.teams.kick",
+      "shortPath": "teams.kick",
+      "description": "Remove one player from a team you lead.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ ok: true }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.teams.leave",
+      "shortPath": "teams.leave",
+      "description": "Leave a team you belong to.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ ok: true }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.teams.members",
+      "shortPath": "teams.members",
+      "description": "Read members in reverse join order. Large teams may exceed the response limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "full",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "({ id: string, name: string, title?: string | null, flair?: string | null, patron?: boolean, joinedTeamAt?: string | number } | { id: string, username: string, title?: string | null, perfs?: Record<string, { rating: number, games?: number, prog?: number, progress?: number, rd?: number } | { runs: number, score: number }>, createdAt?: string | number, seenAt?: string | number, url?: string, followable?: boolean, following?: boolean, disabled?: boolean, count?: { all?: number, rated?: number, win?: number, loss?: number, draw?: number }, profile?: { flag?: string | null, bio?: string | null, fideRating?: number | null } })[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.teams.news",
+      "shortPath": "teams.news",
+      "description": "Read the updates of one team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ updates: { currentPage: number, maxPerPage: number, currentPageResults: { msg: { id: string, team: { id: string, name: string } } }[], previousPage?: number | null, nextPage?: number | null, nbResults?: number, nbPages?: number }, subscribed?: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.teams.popular",
+      "shortPath": "teams.popular",
+      "description": "Page through popular teams.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ currentPage: number, maxPerPage: number, currentPageResults: { id: string, name: string, nbMembers: number, open: boolean, description?: string, leaders?: { id: string, name: string, title?: string | null, flair?: string | null, patron?: boolean }[], joined?: boolean, requested?: boolean }[], previousPage?: number | null, nextPage?: number | null, nbResults?: number, nbPages?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.teams.requests",
+      "shortPath": "teams.requests",
+      "description": "Review pending or declined membership requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "declined",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ request: { userId: string, teamId: string, message?: string | null, date: string | number }, user: { id: string, username: string, title?: string | null, perfs?: Record<string, { rating: number, games?: number, prog?: number, progress?: number, rd?: number } | { runs: number, score: number }>, createdAt?: string | number, seenAt?: string | number, url?: string, followable?: boolean, following?: boolean, disabled?: boolean, count?: { all?: number, rated?: number, win?: number, loss?: number, draw?: number }, profile?: { flag?: string | null, bio?: string | null, fideRating?: number | null } } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.teams.search",
+      "shortPath": "teams.search",
+      "description": "Find teams by keyword.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ currentPage: number, maxPerPage: number, currentPageResults: { id: string, name: string, nbMembers: number, open: boolean, description?: string, leaders?: { id: string, name: string, title?: string | null, flair?: string | null, patron?: boolean }[], joined?: boolean, requested?: boolean }[], previousPage?: number | null, nextPage?: number | null, nbResults?: number, nbPages?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.teams.swiss",
+      "shortPath": "teams.swiss",
+      "description": "Read swiss tournaments hosted by a team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "created | started | finished"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, createdBy?: string, nbPlayers: number, startsAt: string | number, status?: string | number, name: string, round: number, nbRounds: number, nbOngoing?: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lichess.api.teams.updates",
+      "shortPath": "teams.updates",
+      "description": "Read updates from your teams.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ updates: { currentPage: number, maxPerPage: number, currentPageResults: { msg: { id: string, team: { id: string, name: string } } }[], previousPage?: number | null, nextPage?: number | null, nbResults?: number, nbPages?: number }, subscribed?: boolean }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

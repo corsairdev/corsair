@@ -1,0 +1,468 @@
+---
+title: "Social Fetch API: Douyin"
+sidebarTitle: "Douyin"
+description: "Social Fetch API reference for Douyin: 5 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getProfile
+
+`douyin.getProfile`
+
+Get a Douyin profile by user id or link. Cost: 1 credit; a not-found answer is still charged, except a v.douyin.com short link that leads nowhere, which is free.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.douyin.getProfile({ secUid: 'MS4wLjABAAAA5LE5fb8MvFq4oU8t-ZA4ENG2fLsaSUvkWu16F9MeGkw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secUid` | `string` | Yes | Douyin's public user id from the profile link, as in douyin.com/user/&#123;secUid&#125;, for example `MS4wLjABAAAA5LE5fb8MvFq4oU8t-ZA4ENG2fLsaSUvkWu16F9MeGkw`. A full profile link or a v.douyin.com short link also works. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  profile?: {
+    id?: string | null,
+    secUid?: string | null,
+    handle?: string | null,
+    url?: string | null,
+    displayName?: string | null,
+    bio?: string | null,
+    avatarUrl?: string | null,
+    coverUrl?: string | null,
+    isVerified?: boolean | null,
+    verifiedLabel?: string | null,
+    isPrivate?: boolean | null,
+    isBanned?: boolean | null,
+    ipLocation?: string | null,
+    age?: number | null,
+    isLive?: boolean | null,
+    stats?: {
+      followers?: number | null,
+      following?: number | null,
+      videos?: number | null,
+      likes?: number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrending
+
+`douyin.getTrending`
+
+Get Douyin's hot search board: about 50 trending phrases with heat scores, plus the rising list. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.douyin.getTrending({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  updatedAt?: string | null,
+  items?: {
+    rank?: number | null,
+    isPinned?: boolean | null,
+    word?: string | null,
+    hotValue?: number | null,
+    views?: number | null,
+    videoCount?: number | null,
+    labelCode?: number | null,
+    labelImageUrl?: string | null,
+    coverUrl?: string | null,
+    eventTime?: string | null,
+    url?: string | null
+  }[] | null,
+  rising?: {
+    rank?: number | null,
+    isPinned?: boolean | null,
+    word?: string | null,
+    hotValue?: number | null,
+    views?: number | null,
+    videoCount?: number | null,
+    labelCode?: number | null,
+    labelImageUrl?: string | null,
+    coverUrl?: string | null,
+    eventTime?: string | null,
+    url?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVideo
+
+`douyin.getVideo`
+
+Get a Douyin video or photo post by URL. Cost: 1 credit; a not-found answer is still charged, except a v.douyin.com short link that leads nowhere, which is free.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.douyin.getVideo({ url: 'https://www.douyin.com/video/7687419490820295970' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Link to the Douyin video or photo post, as in https://www.douyin.com/video/7687419490820295970. A share link, a v.douyin.com short link or the numeric id also works. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  video?: {
+    id?: string | null,
+    url?: string | null,
+    mediaType?: string | null,
+    caption?: string | null,
+    title?: string | null,
+    hashtags?: string[] | null,
+    createdAt?: string | null,
+    durationSeconds?: number | null,
+    width?: number | null,
+    height?: number | null,
+    coverUrl?: string | null,
+    videoUrl?: string | null,
+    images?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    stats?: {
+      views?: number | null,
+      likes?: number | null,
+      comments?: number | null,
+      shares?: number | null,
+      saves?: number | null
+    } | null,
+    sound?: {
+      id?: string | null,
+      title?: string | null,
+      author?: string | null
+    } | null,
+    isPinned?: boolean | null,
+    isAd?: boolean | null,
+    author?: {
+      id?: string | null,
+      secUid?: string | null,
+      handle?: string | null,
+      displayName?: string | null,
+      avatarUrl?: string | null,
+      isVerified?: boolean | null,
+      url?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProfileVideos
+
+`douyin.listProfileVideos`
+
+List the videos Douyin shows signed-out visitors on a creator's page. The list can lag the creator's newest posts by days. Cost: 2 credits; a not-found answer is still charged, except a v.douyin.com short link that leads nowhere, which is free.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.douyin.listProfileVideos({ secUid: 'MS4wLjABAAAAOKOrxi0zKURbDe3QznD7mm9AMIrHjbZ1w0tzAupzVFs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secUid` | `string` | Yes | Douyin's public user id from the profile link, as in douyin.com/user/&#123;secUid&#125;, for example `MS4wLjABAAAA5LE5fb8MvFq4oU8t-ZA4ENG2fLsaSUvkWu16F9MeGkw`. A full profile link or a v.douyin.com short link also works. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  profile?: {
+    id?: string | null,
+    secUid?: string | null,
+    handle?: string | null,
+    displayName?: string | null,
+    avatarUrl?: string | null,
+    isVerified?: boolean | null,
+    url?: string | null,
+    isBanned?: boolean | null
+  } | null,
+  videos?: {
+    id?: string | null,
+    url?: string | null,
+    mediaType?: string | null,
+    caption?: string | null,
+    title?: string | null,
+    hashtags?: string[] | null,
+    createdAt?: string | null,
+    durationSeconds?: number | null,
+    width?: number | null,
+    height?: number | null,
+    coverUrl?: string | null,
+    videoUrl?: string | null,
+    images?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    stats?: {
+      views?: number | null,
+      likes?: number | null,
+      comments?: number | null,
+      shares?: number | null,
+      saves?: number | null
+    } | null,
+    sound?: {
+      id?: string | null,
+      title?: string | null,
+      author?: string | null
+    } | null,
+    isPinned?: boolean | null,
+    isAd?: boolean | null,
+    author?: {
+      id?: string | null,
+      secUid?: string | null,
+      handle?: string | null,
+      displayName?: string | null,
+      avatarUrl?: string | null,
+      isVerified?: boolean | null,
+      url?: string | null
+    } | null
+  }[] | null,
+  truncated?: boolean | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVideoComments
+
+`douyin.listVideoComments`
+
+List a Douyin video's comments, paged with a cursor. Cost: 1 credit; a not-found answer is still charged, except a v.douyin.com short link that leads nowhere, which is free.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.douyin.listVideoComments({ url: 'https://www.douyin.com/video/7687419490820295970' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Link to the Douyin video or photo post, as in https://www.douyin.com/video/7687419490820295970. A share link, a v.douyin.com short link or the numeric id also works. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. It only works with the same video. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  videoId?: string | null,
+  totalComments?: number | null,
+  comments?: {
+    id?: string | null,
+    text?: string | null,
+    createdAt?: string | null,
+    likes?: number | null,
+    replyCount?: number | null,
+    ipLocation?: string | null,
+    likedByCreator?: boolean | null,
+    isPinned?: boolean | null,
+    images?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    author?: {
+      id?: string | null,
+      secUid?: string | null,
+      handle?: string | null,
+      displayName?: string | null,
+      avatarUrl?: string | null,
+      isVerified?: boolean | null,
+      url?: string | null
+    } | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

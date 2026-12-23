@@ -1,0 +1,133 @@
+---
+title: "Zyte plugin"
+sidebarTitle: "Overview"
+description: "Fetch web pages over HTTP or a real browser, take screenshots, and extract products, articles, job postings, forum threads and search results through Zyte API."
+---
+
+Use **Zyte** through Corsair: one client, typed API calls.
+
+Zyte API has one route, POST /extract. extract.run sends any request; the other operations are presets that each switch on one output (browser HTML, screenshot, Markdown, product, article, SERP, ...), except pages.getHttpResponse, which switches on two: the HTTP body and the HTTP response headers. Every call spends Zyte API credit. extract.run can send request bodies to the target site and run browser actions, so it is destructive: unless a permission override for extract.run says otherwise, cautious mode asks for approval, open mode allows it, and strict and readonly modes refuse it.
+
+**What you get:**
+
+- 16 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/zyte better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/zyte better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/zyte better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/zyte better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { zyte } from '@corsair-dev/zyte';
+
+export const corsair = createCorsair({
+	plugins: [
+		zyte(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Zyte API key before the first call: `pnpm corsair setup --plugin=zyte --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+zyte()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'zyte',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Fetch a page over HTTP**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zyte.api.pages.getHttpResponse({ url: 'https://toscrape.com/' });
+```
+
+
+**Extract a product from its page**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zyte.api.extract.run({
+	url: 'https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html',
+	product: true,
+	productOptions: { extractFrom: 'httpResponseBody' },
+});
+```
+
+
+See the full list on the [API](/plugins/zyte/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/zyte/api">
+    Every `zyte.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

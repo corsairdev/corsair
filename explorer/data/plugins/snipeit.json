@@ -1,0 +1,672 @@
+{
+  "id": "snipeit",
+  "displayName": "Snipe-IT",
+  "description": "Look up Snipe-IT assets by tag or serial number, then review models, locations and deployment status.",
+  "npmPackageName": "@corsair-dev/snipeit",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 12,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "subdomain"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "subdomain": {
+        "host_of": [".snipe-it.io"],
+        "required": true
+      }
+    },
+    "check": {
+      "op": "assets.list"
+    }
+  },
+  "api": [
+    {
+      "path": "snipeit.api.assets.bySerial",
+      "shortPath": "assets.bySerial",
+      "description": "Page through assets matching a serial number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serial",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "{ id: number, asset_tag: string, name?: string | null, serial?: string | null, model?: { id: number, name: string } | null, model_number?: string | null, category?: { id: number, name: string } | null, manufacturer?: { id: number, name: string } | null, status_label?: { id: number, name: string, status_type?: string | null, status_meta?: string | null } | null, status?: { id: number, name: string, status_type?: string | null, status_meta?: string | null } | null, location?: { id: number, name: string } | null, requestable?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snipeit.api.assets.byTag",
+      "shortPath": "assets.byTag",
+      "description": "Find an asset by tag and handle duplicate matches.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, asset_tag: string, name?: string | null, serial?: string | null, model?: { id: number, name: string } | null, model_number?: string | null, category?: { id: number, name: string } | null, manufacturer?: { id: number, name: string } | null, status_label?: { id: number, name: string, status_type?: string | null, status_meta?: string | null } | null, status?: { id: number, name: string, status_type?: string | null, status_meta?: string | null } | null, location?: { id: number, name: string } | null, requestable?: boolean | null } | { total: number, current_page?: number | null, per_page?: number | null, total_pages?: number | null, rows: { id: number, asset_tag: string, name?: string | null, serial?: string | null, model?: { id: number, name: string } | null, model_number?: string | null, category?: { id: number, name: string } | null, manufacturer?: { id: number, name: string } | null, status_label?: { id: number, name: string, status_type?: string | null, status_meta?: string | null } | null, status?: { id: number, name: string, status_type?: string | null, status_meta?: string | null } | null, location?: { id: number, name: string } | null, requestable?: boolean | null }[] }"
+      }
+    },
+    {
+      "path": "snipeit.api.assets.get",
+      "shortPath": "assets.get",
+      "description": "Read an asset by numeric ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "asset_tag",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serial",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "{ id: number, name: string } | null"
+          },
+          {
+            "key": "model_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "{ id: number, name: string } | null"
+          },
+          {
+            "key": "manufacturer",
+            "optional": true,
+            "type": "{ id: number, name: string } | null"
+          },
+          {
+            "key": "status_label",
+            "optional": true,
+            "type": "{ id: number, name: string, status_type?: string | null, status_meta?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "{ id: number, name: string, status_type?: string | null, status_meta?: string | null } | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ id: number, name: string } | null"
+          },
+          {
+            "key": "requestable",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snipeit.api.assets.list",
+      "shortPath": "assets.list",
+      "description": "Search assets by offset and limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "category_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "model_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "{ id: number, asset_tag: string, name?: string | null, serial?: string | null, model?: { id: number, name: string } | null, model_number?: string | null, category?: { id: number, name: string } | null, manufacturer?: { id: number, name: string } | null, status_label?: { id: number, name: string, status_type?: string | null, status_meta?: string | null } | null, status?: { id: number, name: string, status_type?: string | null, status_meta?: string | null } | null, location?: { id: number, name: string } | null, requestable?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snipeit.api.categories.get",
+      "shortPath": "categories.get",
+      "description": "Read a category by numeric ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "category_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "require_acceptance",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snipeit.api.categories.list",
+      "shortPath": "categories.list",
+      "description": "Search categories by offset and limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "{ id: number, name: string, category_type?: string | null, require_acceptance?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snipeit.api.locations.get",
+      "shortPath": "locations.get",
+      "description": "Read a location by numeric ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "assets_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "assigned_assets_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snipeit.api.locations.list",
+      "shortPath": "locations.list",
+      "description": "Search locations by offset and limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "{ id: number, name: string, assets_count?: number | null, assigned_assets_count?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snipeit.api.models.get",
+      "shortPath": "models.get",
+      "description": "Read a model by numeric ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "model_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "manufacturer",
+            "optional": true,
+            "type": "{ id: number, name: string } | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "{ id: number, name: string } | null"
+          },
+          {
+            "key": "assets_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snipeit.api.models.list",
+      "shortPath": "models.list",
+      "description": "Search models by offset and limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "{ id: number, name: string, model_number?: string | null, manufacturer?: { id: number, name: string } | null, category?: { id: number, name: string } | null, assets_count?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snipeit.api.statuses.get",
+      "shortPath": "statuses.get",
+      "description": "Read a status label by numeric ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assets_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snipeit.api.statuses.list",
+      "shortPath": "statuses.list",
+      "description": "Search status labels by offset and limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "{ id: number, name: string, type?: string | null, color?: string | null, assets_count?: number | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

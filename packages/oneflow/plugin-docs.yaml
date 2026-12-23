@@ -1,0 +1,234 @@
+displayName: Oneflow
+domain: oneflow.com
+description: "Manage contracts, participants, workspaces, contacts, templates and contract data."
+category: files
+readmeAuthLine: "Store the Oneflow API token and user email for each connected account."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: "Oneflow API token" }
+    user_email: { required: true, label: "Oneflow member email" }
+  check:
+    op: contracts.getContracts
+    args: {"limit":1}
+overviewNote: |
+  Store both the Oneflow API token and the registered user's email (`user_email`). Use `userEmail` with a factory key for the default tenant. Calls requiring a member context include X-Oneflow-User-Email. Contract lists use offset and limit. Publishing, changing participants and marking a contract signed can affect other parties. Three multipart uploads are excluded. With `download: true`, the contract and template file endpoints return the temporary HTTPS `downloadUrl` when Oneflow redirects. Keep this link private. The SDK does not follow it or send your token to the file host.
+
+  Oneflow [notifies the participants listed in a comment](https://developer.oneflow.com/reference/create-a-comment). In cautious mode, `contracts.createComment` requires approval even when you omit the participant list.
+
+  When changing a connection, pause writes until you have saved both fields. Run `contracts.getContracts({ limit: 1 })` on the selected account before resuming. A connected status alone does not confirm that the token and email work together. If a save is interrupted, replace both fields and repeat the check.
+
+  Configure callbacks in Oneflow. Store the sign key as `webhook_signature` or supply `webhookSecret` for the default tenant without an explicit account selection. Oneflow requires [SHA-1 over the callback ID and sign key](https://developer.oneflow.com/docs/webhooks-and-integration-responsibilities). Only the callback ID is authenticated. Deduplicate it before acting. Never rely on unsigned contract fields. Fetch authoritative state through an authenticated operation.
+
+  See the [Oneflow API reference](https://developer.oneflow.com/reference/api-overview).
+
+examples:
+  read:
+    path: contracts.getContracts
+    args: {"limit":1}
+  write:
+    path: contacts.createContact
+    args: {"body":{"email":"person@example.com","name":"example","workspace_id":1}}
+apiExamples:
+  accounts.getIntegrationExtensions:
+    args: {}
+  accounts.getAccountRelatedInformation:
+    args: {}
+  contacts.createContact:
+    args: {"body":{"email":"person@example.com","name":"example","workspace_id":1}}
+  contacts.getContactsInWorkspace:
+    args: {"offset":1,"workspace_id":1}
+  contacts.deleteContact:
+    args: {"contact_id":1}
+  contacts.getContact:
+    args: {"contact_id":1}
+  contacts.updateContact:
+    args: {"contact_id":1,"body":{"company_name":"example"}}
+  contracts.getContracts:
+    args: {"offset":1}
+  contracts.createContract:
+    args: {"body":{"workspace_id":1,"template_id":1}}
+  contracts.importContract:
+    args: {"body":{"workspace_id":1}}
+  contracts.deleteContract:
+    args: {"contract_id":1}
+  contracts.getContract:
+    args: {"contract_id":1}
+  contracts.updateContract:
+    args: {"contract_id":1,"body":{"_private":{}}}
+  contracts.aiExtractInImportedContract:
+    args: {"contract_id":1}
+  contracts.createComment:
+    args: {"contract_id":1,"body":{"body":"example"}}
+  contracts.listContractComments:
+    args: {"contract_id":1}
+  contracts.getContractComment:
+    args: {"contract_id":1,"comment_id":1}
+  contracts.copyContract:
+    args: {"contract_id":1,"body":{"workspace_id":1}}
+  contracts.createTemplateFromContract:
+    args: {"contract_id":1,"body":{"name":"example"}}
+  contracts.getContractDataFields:
+    args: {"contract_id":1,"offset":1}
+  contracts.updateContractDataFieldValues:
+    args: {"contract_id":1,"body":{"data_fields":[{}]}}
+  contracts.getContractDataField:
+    args: {"contract_id":1,"data_field_id":1}
+  contracts.updateContractDataFieldValue:
+    args: {"contract_id":1,"data_field_id":"123","body":{"_private_ownerside":{"custom_id":"123"}}}
+  contracts.declineContract:
+    args: {"contract_id":1,"body":{}}
+  contracts.startDraftApprovalWorkflowOfContract:
+    args: {"contract_id":1,"body":{"auto_publish":false}}
+  contracts.getContractEvent:
+    args: {"contract_id":1,"event_id":1}
+  contracts.getContractFiles:
+    args: {"contract_id":1,"offset":1}
+  contracts.getContractFile:
+    args: {"contract_id":1,"file_id":1}
+  contracts.getContractImageGroupsWithImages:
+    args: {"contract_id":1,"offset":1}
+  contracts.getContractImageGroup:
+    args: {"contract_id":1,"image_group_id":1}
+  contracts.updateImageGroup:
+    args: {"contract_id":1,"image_group_id":1,"body":{"_private_ownerside":{"custom_id":"123"}}}
+  contracts.createLink:
+    args: {"contract_id":1,"body":{"linked_contract":1,"type":"amends"}}
+  contracts.deleteContractLinkByLinkId:
+    args: {"contract_id":1,"link_id":1}
+  contracts.markContractAsSigned:
+    args: {"contract_id":1,"body":{"mark_as_signed_date":"2026-04-01T12:00:00Z"}}
+  contracts.moveContract:
+    args: {"contract_id":1,"body":{"workspace_id":1}}
+  contracts.createAccessLink:
+    args: {"contract_id":1,"participant_id":1}
+  contracts.createParty:
+    args: {"contract_id":1,"body":{"name":"example","participants":[{"delivery_channel":"email","name":"example","email":"participant@example.org"}],"type":"company"}}
+  contracts.getParties:
+    args: {"contract_id":1,"offset":1}
+  contracts.deleteParty:
+    args: {"contract_id":1,"party_id":1}
+  contracts.getParty:
+    args: {"contract_id":1,"party_id":1}
+  contracts.updateParty:
+    args: {"contract_id":1,"party_id":1,"body":{"_private_ownerside":{}}}
+  contracts.createParticipant:
+    args: {"contract_id":1,"party_id":1,"body":{"delivery_channel":"email","name":"example","email":"participant@example.org"}}
+  contracts.deleteParticipant:
+    args: {"contract_id":1,"party_id":1,"participant_id":1}
+  contracts.getParticipant:
+    args: {"contract_id":1,"party_id":1,"participant_id":1}
+  contracts.updateParticipant:
+    args: {"contract_id":1,"party_id":1,"participant_id":1,"body":{"_permissions":{"contract:update":false}}}
+  contracts.getProductGroupsInContract:
+    args: {"contract_id":1}
+  contracts.updateListOfProductGroups:
+    args: {"contract_id":1,"body":{"product_groups":[{}]}}
+  contracts.getProductGroup:
+    args: {"contract_id":1,"product_group_id":1}
+  contracts.updateProductGroup:
+    args: {"contract_id":1,"product_group_id":1,"body":{"_private_ownerside":{}}}
+  contracts.addProductToProductGroup:
+    args: {"contract_id":1,"product_group_id":1,"body":{"_private_ownerside":{}}}
+  contracts.deleteProductInProductGroup:
+    args: {"contract_id":1,"product_group_id":1,"product_id":1}
+  contracts.getProductInProductGroup:
+    args: {"contract_id":1,"product_group_id":1,"product_id":1}
+  contracts.updateProductInProductGroup:
+    args: {"contract_id":1,"product_group_id":1,"product_id":1,"body":{"_private_ownerside":{}}}
+  contracts.getProductsInContract:
+    args: {"contract_id":1}
+  contracts.getProduct:
+    args: {"contract_id":1,"product_id":1}
+  contracts.updateProduct:
+    args: {"contract_id":1,"product_id":1,"body":{"_private_ownerside":{}}}
+  contracts.publishContract:
+    args: {"contract_id":1,"body":{"subject":"example","message":"example"}}
+  contracts.createReminder:
+    args: {"contract_id":1,"body":{"date_time":"example","message":"example","subject":"example","reminder_recipients":[{"id":1}]}}
+  contracts.getReminders:
+    args: {"contract_id":1,"offset":1}
+  contracts.deleteReminder:
+    args: {"contract_id":1,"reminder_id":1}
+  contracts.getReminder:
+    args: {"contract_id":1,"reminder_id":1}
+  contracts.updateReminder:
+    args: {"contract_id":1,"reminder_id":1,"body":{"date_time":"example"}}
+  folders.createFolder:
+    args: {"body":{"workspace_id":1,"name":"example"}}
+  folders.getFolders:
+    args: {"offset":1}
+  folders.deleteFolder:
+    args: {"folder_id":1}
+  folders.updateFolder:
+    args: {"folder_id":1,"body":{"name":"example"}}
+  integrationBlueprints.createIntegrationBlueprint:
+    args: {"body":{"enabled":false,"integration_id":1,"name":"example"}}
+  integrationBlueprints.getIntegrationBlueprints:
+    args: {"offset":1}
+  integrationBlueprints.deleteIntegrationBlueprint:
+    args: {"integration_blueprint_id":1}
+  integrationBlueprints.getIntegrationBlueprint:
+    args: {"integration_blueprint_id":1}
+  integrationBlueprints.updateIntegrationBlueprint:
+    args: {"integration_blueprint_id":1,"body":{"description":"example"}}
+  integrationBlueprints.createIntegrationBlueprintField:
+    args: {"integration_blueprint_id":1,"body":{"custom_id":"123","name":"example"}}
+  integrationBlueprints.getIntegrationBlueprintFields:
+    args: {"integration_blueprint_id":1,"offset":1}
+  integrationBlueprints.updateIntegrationBlueprintFields:
+    args: {"integration_blueprint_id":1,"body":{"integration_blueprint_fields":[{"custom_id":"123","name":"example"}]}}
+  integrationBlueprints.deleteIntegrationBlueprintField:
+    args: {"integration_blueprint_id":1,"integration_blueprint_field_id":1}
+  integrationBlueprints.updateIntegrationBlueprintField:
+    args: {"integration_blueprint_id":1,"integration_blueprint_field_id":1,"body":{"custom_id":"123"}}
+  logs.getLogs:
+    args: {"offset":1}
+  ping.checkApiAvailability:
+    args: {}
+  playbooks.getPlaybooks:
+    args: {"offset":1}
+  playbooks.getPlaybook:
+    args: {"playbook_id":1}
+  tags.createTag:
+    args: {"body":{"name":"example"}}
+  tags.getTags:
+    args: {"offset":1}
+  tags.deleteTag:
+    args: {"tag_id":1}
+  tags.getTag:
+    args: {"tag_id":1}
+  tags.updateTag:
+    args: {"tag_id":1,"body":{"name":"example"}}
+  templateTypes.createTemplateType:
+    args: {"body":{"name":"example"}}
+  templateTypes.getTemplateTypes:
+    args: {"offset":1}
+  templateTypes.getTemplateType:
+    args: {"template_type_id":1}
+  templateTypes.updateTemplateTypeDataFields:
+    args: {"template_type_id":1,"body":{"data_fields":[{"custom_id":"123","name":"example"}]}}
+  templateTypes.deleteTemplateTypeDataField:
+    args: {"template_type_id":1,"data_field_id":1}
+  templates.getTemplates:
+    args: {"offset":1}
+  templates.getTemplate:
+    args: {"template_id":1}
+  templates.getTemplateFile:
+    args: {"template_id":1,"file_id":1}
+  users.getUsersInAccount:
+    args: {"offset":1}
+  webhooks.createWebhook:
+    args: {"body":{"callback_url":"https://example.org/callback"}}
+  webhooks.getWebhooks:
+    args: {}
+  webhooks.deleteWebhook:
+    args: {"webhook_id":1}
+  webhooks.getWebhook:
+    args: {"webhook_id":1}
+  webhooks.updateWebhook:
+    args: {"webhook_id":1,"body":{"callback_url":"https://example.org/callback"}}
+  workspaces.getWorkspaces:
+    args: {"offset":1}
+  workspaces.getWorkspace:
+    args: {"workspace_id":1}

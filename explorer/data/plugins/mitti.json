@@ -1,0 +1,561 @@
+{
+  "id": "mitti",
+  "displayName": "Mitti",
+  "description": "Manage Mitti assets and inspect fields, types and status groups.",
+  "npmPackageName": "@corsair-dev/mitti",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 13,
+    "webhooks": 4,
+    "db": 0
+  },
+  "category": "projects",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "statusGroups.list"
+    }
+  },
+  "api": [
+    {
+      "path": "mitti.api.assets.archive",
+      "shortPath": "assets.archive",
+      "description": "Archive an asset while preserving its data. A hierarchy change can return an asynchronous operation ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "operation_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mitti.api.assets.byCode",
+      "shortPath": "assets.byCode",
+      "description": "Look up a single asset by its user-defined code.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asset",
+            "optional": false,
+            "type": "{ id: string, code?: string | null, state?: string | null, created_at?: string | null, modified_at?: string | null, inspected_at?: string | null, site?: { id: string, name?: string | null } | null, type?: { name?: string | null, type_id?: string | null, type?: string | null } | null, statuses?: { status_option_id?: string | null, status_group_id?: string | null, status_group_name?: string | null, name?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mitti.api.assets.create",
+      "shortPath": "assets.create",
+      "description": "Create an asset with a unique code and assign at most one initial status.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "site",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "({ field_id: string, string_value: string } | { field_id: string, timestamp_value: string } | { field_id: string, money_value: { currency_code: string, units: string, nanos: number } })[]"
+          },
+          {
+            "key": "status_option_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "parent_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mitti.api.assets.delete",
+      "shortPath": "assets.delete",
+      "description": "Permanently delete an asset and its associated data.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mitti.api.assets.get",
+      "shortPath": "assets.get",
+      "description": "Check asset details, status and inspection date by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asset",
+            "optional": false,
+            "type": "{ id: string, code?: string | null, state?: string | null, created_at?: string | null, modified_at?: string | null, inspected_at?: string | null, site?: { id: string, name?: string | null } | null, type?: { name?: string | null, type_id?: string | null, type?: string | null } | null, statuses?: { status_option_id?: string | null, status_group_id?: string | null, status_group_name?: string | null, name?: string | null }[] | null }"
+          },
+          {
+            "key": "sourced_from_external_system",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mitti.api.assets.list",
+      "shortPath": "assets.list",
+      "description": "Search the assets accessible to this account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assets",
+            "optional": false,
+            "type": "{ id: string, code?: string | null, state?: string | null, created_at?: string | null, modified_at?: string | null, inspected_at?: string | null, site?: { id: string, name?: string | null } | null, type?: { name?: string | null, type_id?: string | null, type?: string | null } | null, statuses?: { status_option_id?: string | null, status_group_id?: string | null, status_group_name?: string | null, name?: string | null }[] | null }[]"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mitti.api.assets.restore",
+      "shortPath": "assets.restore",
+      "description": "Restore an archived asset for use in inspections.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mitti.api.assets.updateFields",
+      "shortPath": "assets.updateFields",
+      "description": "Change selected text, timestamp or monetary fields without clearing unrelated fields.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asset_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "({ field_id: string, string_value: string } | { field_id: string, timestamp_value: string } | { field_id: string, money_value: { currency_code: string, units: string, nanos: number } })[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asset",
+            "optional": false,
+            "type": "{ id: string, code?: string | null, state?: string | null, created_at?: string | null, modified_at?: string | null, inspected_at?: string | null, site?: { id: string, name?: string | null } | null, type?: { name?: string | null, type_id?: string | null, type?: string | null } | null, statuses?: { status_option_id?: string | null, status_group_id?: string | null, status_group_name?: string | null, name?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mitti.api.fields.list",
+      "shortPath": "fields.list",
+      "description": "Find the asset field definitions available to this organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, field_type?: string | null, value_type?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mitti.api.statusGroups.get",
+      "shortPath": "statusGroups.get",
+      "description": "Read the allowed options for a status group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status_group",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, types?: { id: string, name?: string | null, type?: string | null }[] | null, options?: { id: string, name?: string | null, position?: number | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mitti.api.statusGroups.list",
+      "shortPath": "statusGroups.list",
+      "description": "List status options and associated asset types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status_groups",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, types?: { id: string, name?: string | null, type?: string | null }[] | null, options?: { id: string, name?: string | null, position?: number | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mitti.api.types.get",
+      "shortPath": "types.get",
+      "description": "Read an asset type by its system ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, type?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mitti.api.types.list",
+      "shortPath": "types.list",
+      "description": "List asset types matching a search term.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type_list",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, type?: string | null }[]"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "mitti.webhooks.action.assetUpdated",
+      "shortPath": "action.assetUpdated",
+      "description": "The asset linked to an action changed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ date_triggered: string, event_types: string[] }"
+          },
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ id: string, type: ACTION }"
+          }
+        ]
+      },
+      "responseType": "{ webhook_id: string, version?: string, event: { date_triggered: string, event_types: string[] }, resource: { id: string, type: ACTION } }",
+      "usageExample": "mitti({\n    webhookHooks: {\n        action: {\n            assetUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "mitti.webhooks.inspection.assetUpdated",
+      "shortPath": "inspection.assetUpdated",
+      "description": "An inspection answer referencing an asset changed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ date_triggered: string, event_types: string[] }"
+          },
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ id: string, type: INSPECTION }"
+          }
+        ]
+      },
+      "responseType": "{ webhook_id: string, version?: string, event: { date_triggered: string, event_types: string[] }, resource: { id: string, type: INSPECTION } }",
+      "usageExample": "mitti({\n    webhookHooks: {\n        inspection: {\n            assetUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "mitti.webhooks.inspection.completionChanged",
+      "shortPath": "inspection.completionChanged",
+      "description": "An inspection was marked complete or incomplete.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ date_triggered: string, event_types: string[] }"
+          },
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ id: string, type: INSPECTION }"
+          }
+        ]
+      },
+      "responseType": "{ webhook_id: string, version?: string, event: { date_triggered: string, event_types: string[] }, resource: { id: string, type: INSPECTION } }",
+      "usageExample": "mitti({\n    webhookHooks: {\n        inspection: {\n            completionChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "mitti.webhooks.inspection.started",
+      "shortPath": "inspection.started",
+      "description": "An inspection started.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ date_triggered: string, event_types: string[] }"
+          },
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "{ id: string, type: INSPECTION }"
+          }
+        ]
+      },
+      "responseType": "{ webhook_id: string, version?: string, event: { date_triggered: string, event_types: string[] }, resource: { id: string, type: INSPECTION } }",
+      "usageExample": "mitti({\n    webhookHooks: {\n        inspection: {\n            started: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

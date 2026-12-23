@@ -1,9 +1,8 @@
 ---
-title: API
-description: "API reference for DeepSeek: every `deepseek.api.*` operation with input and output types."
+title: "DeepSeek API reference"
+sidebarTitle: "API"
+description: "API reference for the DeepSeek plugin in Corsair: every `deepseek.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `deepseek.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -30,7 +29,7 @@ await corsair.deepseek.api.anthropic.createMessage({});
 | `model` | `deepseek-chat \| deepseek-reasoner` | Yes | — |
 | `maxTokens` | `number` | Yes | — |
 | `messages` | `object[]` | Yes | — |
-| `system` | `object[]` | No | — |
+| `system` | `string \| object[]` | No | — |
 | `stopSequences` | `string[]` | No | — |
 | `temperature` | `number` | No | — |
 | `topP` | `number` | No | — |
@@ -43,7 +42,7 @@ await corsair.deepseek.api.anthropic.createMessage({});
 <AccordionGroup>
 <Accordion title="messages full type">
 
-```ts
+```text
 {
   role: user | assistant,
   content: string | (
@@ -54,8 +53,7 @@ await corsair.deepseek.api.anthropic.createMessage({});
       type: tool_use,
       id: string,
       name: string,
-      input: {
-      }
+      input: Record<string, any>
     } | {
       type: tool_result,
       tool_use_id: string,
@@ -79,7 +77,7 @@ await corsair.deepseek.api.anthropic.createMessage({});
 
 <Accordion title="system full type">
 
-```ts
+```text
 string | {
   type: text,
   text: string
@@ -89,19 +87,18 @@ string | {
 
 <Accordion title="tools full type">
 
-```ts
+```text
 {
   name: string,
   description?: string,
-  input_schema: {
-  }
+  input_schema: Record<string, any>
 }[]
 ```
 </Accordion>
 
 <Accordion title="toolChoice full type">
 
-```ts
+```text
 {
   type: auto,
   disable_parallel_tool_use?: boolean
@@ -118,7 +115,7 @@ string | {
 
 <Accordion title="thinking full type">
 
-```ts
+```text
 {
   type: enabled,
   budget_tokens: number
@@ -130,7 +127,7 @@ string | {
 
 <Accordion title="metadata full type">
 
-```ts
+```text
 {
   user_id?: string
 }
@@ -149,14 +146,14 @@ string | {
 | `role` | `assistant` | Yes | — |
 | `model` | `string` | Yes | — |
 | `content` | `object[]` | Yes | — |
-| `stop_reason` | `end_turn \| max_tokens \| stop_sequence \| tool_use` | No | — |
-| `stop_sequence` | `string` | No | — |
+| `stop_reason` | `end_turn \| max_tokens \| stop_sequence \| tool_use \| null` | Yes | — |
+| `stop_sequence` | `string \| null` | No | — |
 | `usage` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="content full type">
 
-```ts
+```text
 (
   {
     type: text,
@@ -165,8 +162,7 @@ string | {
     type: tool_use,
     id: string,
     name: string,
-    input: {
-    }
+    input: Record<string, any>
   } | {
     type: tool_result,
     tool_use_id: string,
@@ -189,7 +185,7 @@ string | {
 
 <Accordion title="usage full type">
 
-```ts
+```text
 {
   input_tokens: number,
   output_tokens: number,
@@ -228,18 +224,18 @@ await corsair.deepseek.api.chat.createCompletion({});
 | `maxTokens` | `number` | No | — |
 | `presencePenalty` | `number` | No | — |
 | `responseFormat` | `object` | No | — |
-| `stop` | `string \| string[]` | No | — |
-| `temperature` | `number` | No | — |
-| `topP` | `number` | No | — |
+| `stop` | `string \| string[] \| null` | No | — |
+| `temperature` | `number \| null` | No | — |
+| `topP` | `number \| null` | No | — |
 | `tools` | `object[]` | No | — |
-| `toolChoice` | `object` | No | — |
-| `logprobs` | `boolean` | No | — |
-| `topLogprobs` | `number` | No | — |
+| `toolChoice` | `none \| auto \| required \| object` | No | — |
+| `logprobs` | `boolean \| null` | No | — |
+| `topLogprobs` | `number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="messages full type">
 
-```ts
+```text
 {
   role: system | user | assistant | tool,
   content?: string | null,
@@ -260,7 +256,7 @@ await corsair.deepseek.api.chat.createCompletion({});
 
 <Accordion title="responseFormat full type">
 
-```ts
+```text
 {
   type: text
 } | {
@@ -271,14 +267,13 @@ await corsair.deepseek.api.chat.createCompletion({});
 
 <Accordion title="tools full type">
 
-```ts
+```text
 {
   type: function,
   function: {
     name: string,
     description?: string,
-    parameters?: {
-    }
+    parameters?: Record<string, any>
   }
 }[]
 ```
@@ -286,7 +281,7 @@ await corsair.deepseek.api.chat.createCompletion({});
 
 <Accordion title="toolChoice full type">
 
-```ts
+```text
 none | auto | required | {
   type: function,
   function: {
@@ -314,12 +309,12 @@ none | auto | required | {
 <AccordionGroup>
 <Accordion title="choices full type">
 
-```ts
+```text
 {
   index: number,
   message: {
     role: assistant,
-    content?: string | null,
+    content: string | null,
     reasoning_content?: string | null,
     tool_calls?: {
       id: string,
@@ -331,7 +326,7 @@ none | auto | required | {
     }[]
   },
   logprobs?: {
-    content?: any[] | null
+    content: any[] | null
   } | null,
   finish_reason: stop | length | content_filter | tool_calls | insufficient_system_resource
 }[]
@@ -340,7 +335,7 @@ none | auto | required | {
 
 <Accordion title="usage full type">
 
-```ts
+```text
 {
   prompt_tokens: number,
   completion_tokens: number,
@@ -386,7 +381,7 @@ await corsair.deepseek.api.models.list({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   object: model,
@@ -427,7 +422,7 @@ await corsair.deepseek.api.user.getBalance({});
 <AccordionGroup>
 <Accordion title="balance_infos full type">
 
-```ts
+```text
 {
   currency: CNY | USD,
   total_balance: string,

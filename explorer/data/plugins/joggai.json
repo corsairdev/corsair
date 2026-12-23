@@ -1,0 +1,429 @@
+{
+  "id": "joggai",
+  "displayName": "JoggAI",
+  "description": "Browse JoggAI avatars and voices, render scripted videos and translate existing videos.",
+  "npmPackageName": "@corsair-dev/joggai",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 8,
+    "webhooks": 2,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "webhook_secret"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "account.quota"
+    }
+  },
+  "api": [
+    {
+      "path": "joggai.api.account.quota",
+      "shortPath": "account.quota",
+      "description": "Read the current API quota.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ remaining_quota: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "joggai.api.avatars.list",
+      "shortPath": "avatars.list",
+      "description": "Find public avatars by aspect ratio, style or scene.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "aspect_ratio",
+            "optional": true,
+            "type": "portrait | landscape | square"
+          },
+          {
+            "key": "style",
+            "optional": true,
+            "type": "professional | social"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "male | female"
+          },
+          {
+            "key": "age",
+            "optional": true,
+            "type": "adult | senior | young_adult"
+          },
+          {
+            "key": "scene",
+            "optional": true,
+            "type": "lifestyle | outdoors | business | studio | health_fitness | education | news"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ avatars: { id: number, name: string, aspect_ratio?: number | null, style?: string | null, video_url?: string | null, cover_url?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "joggai.api.translations.create",
+      "shortPath": "translations.create",
+      "description": "Spend credits to translate an authorized video into a target language.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "video_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "output_language",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "translate_audio_only",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "output_voice",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "add_subtitles",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enable_dynamic_duration",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ video_translate_id: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "joggai.api.translations.get",
+      "shortPath": "translations.get",
+      "description": "Poll translation status and obtain video and subtitle URLs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "video_translate_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ video_translate_id: string, status: pending | processing | completed | failed, title?: string | null, url?: string | \"\" | null, subtitle_url?: string | \"\" | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "joggai.api.translations.languages",
+      "shortPath": "translations.languages",
+      "description": "List target languages for video translation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ languages: string[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "joggai.api.videos.create",
+      "shortPath": "videos.create",
+      "description": "Spend credits to create a video from a public avatar and a script.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "avatar",
+            "optional": false,
+            "type": "{ avatar_type: 0, avatar_id: number }"
+          },
+          {
+            "key": "voice",
+            "optional": false,
+            "type": "{ type: script, voice_id: string, script: string }"
+          },
+          {
+            "key": "aspect_ratio",
+            "optional": false,
+            "type": "portrait | landscape | square"
+          },
+          {
+            "key": "screen_style",
+            "optional": false,
+            "type": "1 | 2 | 3"
+          },
+          {
+            "key": "caption",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "video_name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ video_id: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "joggai.api.videos.get",
+      "shortPath": "videos.get",
+      "description": "Check an avatar video and retrieve its output URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ video_id: string, status: pending | processing | completed | failed, video_url?: string | \"\" | null, cover_url?: string | null, created_at?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "joggai.api.voices.list",
+      "shortPath": "voices.list",
+      "description": "Find a voice ID by language and use case.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "male | female"
+          },
+          {
+            "key": "age",
+            "optional": true,
+            "type": "young | middle_aged | old"
+          },
+          {
+            "key": "use_case",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ voices: { voice_id: string, name: string, language?: string | null, accent?: string | null, audio_url?: string | null, use_case?: string | null }[], has_more?: boolean }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "joggai.webhooks.video.completed",
+      "shortPath": "video.completed",
+      "description": "A video finished rendering.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "generated_avatar_video_success"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ video_id: string, status: completed }"
+          }
+        ]
+      },
+      "usageExample": "joggai({\n    webhookHooks: {\n        video: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "joggai.webhooks.video.failed",
+      "shortPath": "video.failed",
+      "description": "A video failed to render.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "generated_avatar_video_failed"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ video_id: string, status: failed }"
+          }
+        ]
+      },
+      "usageExample": "joggai({\n    webhookHooks: {\n        video: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

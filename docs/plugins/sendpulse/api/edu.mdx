@@ -1,0 +1,5064 @@
+---
+title: "SendPulse API: Edu"
+sidebarTitle: "Edu"
+description: "SendPulse API reference for Edu: 73 `sendpulse.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SendPulse API reference](/plugins/sendpulse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchCopyCourseContent
+
+`edu.batchCopyCourseContent`
+
+Copy course content to another course
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.batchCopyCourseContent({
+	courseId: 1,
+	body: { newCourseId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  newCourseId: number,
+  newSectionId?: number | null,
+  sections?: {
+    id: number,
+    lessonsIds?: number[] | null,
+    testsIds?: number[] | null,
+    certificateSectionsIds?: number[] | null,
+    formsIds?: number[] | null
+  }[] | null,
+  lessonsIds?: number[] | null,
+  testsIds?: number[] | null,
+  certificateSectionsIds?: number[] | null,
+  formsIds?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## batchDeleteCourseContent
+
+`edu.batchDeleteCourseContent`
+
+Delete course content in bulk
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.batchDeleteCourseContent({
+	courseId: 1,
+	body: {
+		sectionsIds: [1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sectionsIds?: number[] | null,
+  lessonsIds?: number[] | null,
+  testsIds?: number[] | null,
+  certificateSectionIds?: number[] | null,
+  formsIds?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## batchUpdateCourseContentAccess
+
+`edu.batchUpdateCourseContentAccess`
+
+Change status of course content in bulk
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.batchUpdateCourseContentAccess({
+	courseId: 1,
+	body: {
+		sections: { status: 'closed' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sections?: {
+    ids?: number[],
+    status?: closed | opened | planned | hidden
+  } | null,
+  lessons?: {
+    ids?: number[],
+    status?: closed | opened | deleted | planned | hidden
+  } | null,
+  tests?: {
+    ids?: number[],
+    status?: blocked | active | inactive | planned | hidden
+  } | null,
+  certificateSections?: {
+    ids?: number[],
+    status?: inactive | active | planned | hidden
+  } | null,
+  forms?: {
+    ids?: number[],
+    status?: inactive | active | planned | hidden
+  } | null,
+  startDate?: string | null,
+  timezone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## changeStudentCourseProgress
+
+`edu.changeStudentCourseProgress`
+
+Change student progress on lessons and tests
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.changeStudentCourseProgress({
+	courseId: 1,
+	body: { studentId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  studentId: number,
+  passed?: {
+    lessons?: number[],
+    tests?: number[]
+  } | null,
+  notPassed?: {
+    lessons?: number[],
+    tests?: number[]
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## changeStudentCourseStatus
+
+`edu.changeStudentCourseStatus`
+
+Change student course completion status
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.changeStudentCourseStatus({
+	courseId: 1,
+	body: { studentId: 1, status: 'registered' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  studentId: number,
+  status: registered | inProgress | success | certificated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## checkSubdomainName
+
+`edu.checkSubdomainName`
+
+Check that a subdomain is free
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.edu.checkSubdomainName({ name: 'Example', systemDomainId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `systemDomainId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isSubdomainFree` | `boolean` | Yes | — |
+
+
+
+---
+
+## createCertificateSection
+
+`edu.createCertificateSection`
+
+Create certificate section
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.createCertificateSection({
+	schoolId: 1,
+	courseId: 1,
+	body: {
+		courseId: 1,
+		sectionId: 1,
+		order: 1,
+		name: 'Example',
+		content: [{}],
+		status: 'inactive',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  courseId: number,
+  sectionId: number,
+  certificateId?: number | null,
+  certificatePath?: string | null,
+  order: number,
+  name: string,
+  content: Record<string, JsonValue>[],
+  status: inactive | active | planned | hidden,
+  startDate?: string | null,
+  timezone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  userId: number,
+  courseId: number,
+  sectionId: number,
+  certificateId: number | null,
+  certificatePath: string | null,
+  order: number,
+  status: inactive | active | planned | hidden,
+  name: string,
+  content: Record<string, JsonValue>[],
+  startDate: string | null,
+  timezone: string | null,
+  uuid: string | null,
+  isAchieved: boolean,
+  isFavorite: boolean | null,
+  availableOnTariffs: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCourse
+
+`edu.createCourse`
+
+Create course
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.createCourse({
+	body: { name: 'Example', schoolId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  schoolId: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `schoolId` | `number` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `status` | `inProgress \| inactive \| planned` | Yes | — |
+| `domainId` | `number \| null` | Yes | — |
+| `landingId` | `number \| null` | Yes | — |
+| `pageId` | `number \| null` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string \| null` | Yes | — |
+| `landingImage` | `string \| null` | Yes | — |
+| `coverImage` | `string \| null` | Yes | — |
+| `startDate` | `string \| null` | Yes | — |
+| `endDate` | `string \| null` | Yes | — |
+| `timezone` | `string \| null` | Yes | — |
+| `passingScore` | `number \| null` | Yes | — |
+| `isLinear` | `boolean` | Yes | — |
+| `completionCriterion` | `none \| lessonsCompleted \| testPassed \| lessonsCompletedTestPassed \| withoutEnding` | Yes | — |
+| `createdAt` | `string \| null` | Yes | — |
+| `wasStarted` | `boolean` | Yes | — |
+| `needRegeneration` | `boolean` | Yes | — |
+| `redirectUrl` | `string \| null` | Yes | — |
+| `failedRedirectUrl` | `string \| null` | Yes | — |
+| `studentCount` | `number \| null` | Yes | — |
+| `isCourseHasCertifiedStudents` | `boolean` | Yes | — |
+| `categoriesIds` | `number[]` | Yes | — |
+| `isCertificate` | `boolean` | Yes | — |
+| `hasPaidTariffs` | `boolean` | Yes | — |
+| `groupId` | `number \| null` | Yes | — |
+| `sectionsWithLessons` | `object[]` | No | — |
+| `userTariffStatus` | `string \| null` | No | — |
+| `promoCodeExists` | `boolean` | No | — |
+| `courseSettings` | `object \| JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sectionsWithLessons full type">
+
+```text
+{
+  id: number,
+  name: string,
+  userId: number,
+  order: number,
+  courseId: number,
+  description: string | null,
+  duration: number,
+  status: closed | opened | planned | hidden,
+  startDate: string | null,
+  timezone: string | null,
+  preview: string | null,
+  createdAt: string | null,
+  availableOnTariffs: JsonValue[] | null,
+  lessons: {
+    id: number,
+    name: string,
+    userId: number,
+    order: number,
+    courseId: number,
+    sectionId: number,
+    startDate: string | null,
+    timezone: string | null,
+    intervalDate: number | null,
+    createdAt: string | null,
+    status: closed | opened | planned | hidden,
+    countStudentsCompletedLesson: number,
+    haveHomeworks: boolean,
+    preview: string | null,
+    isStopLesson: boolean,
+    minCompletionTime: number | null,
+    isFavorite: boolean,
+    availableOnTariffs: JsonValue[]
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="courseSettings full type">
+
+```text
+{
+  id: number | null,
+  courseId: number | null,
+  theme: string,
+  language: string | null,
+  showFeedbacksInCourse: none | showAll | showNotLessThanThree | showNotLessThanFour | showNotLessThanFive,
+  showFeedbacksOnLanding: none | showAll | showNotLessThanThree | showNotLessThanFour | showNotLessThanFive,
+  recommendedCourses: number[] | null,
+  isRecommend: boolean,
+  recommendInAllCoursePage: boolean,
+  isLms: boolean,
+  hideOrder: boolean,
+  pathToCertificateDirectory: string | null,
+  collectFeedbacks: boolean,
+  unfolded: boolean
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCourseTariff
+
+`edu.createCourseTariff`
+
+Create course tariff
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.createCourseTariff({
+	schoolId: 1,
+	courseId: 1,
+	body: {
+		name: 'Example',
+		isMain: false,
+		pricingType: 1,
+		status: 'active',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  isMain: boolean,
+  pricingType: number,
+  status: active | inactive,
+  succeedRedirectUrl?: string | null,
+  failedRedirectUrl?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `status` | `active \| inactive` | Yes | — |
+| `name` | `string` | Yes | — |
+| `isPaid` | `boolean` | Yes | — |
+| `isMain` | `boolean` | Yes | — |
+| `pricingType` | `number \| null` | Yes | — |
+| `wasStarted` | `boolean` | Yes | — |
+| `succeedRedirectUrl` | `string \| null` | Yes | — |
+| `failedRedirectUrl` | `string \| null` | Yes | — |
+| `order` | `number \| null` | Yes | — |
+
+
+
+---
+
+## createForm
+
+`edu.createForm`
+
+Create form
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.createForm({
+	schoolId: 1,
+	courseId: 1,
+	body: {
+		sectionId: 1,
+		order: 1,
+		status: 'inactive',
+		isStopForm: false,
+		showAllQuestions: false,
+		name: 'Example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sectionId: number,
+  order: number,
+  status: inactive | active | planned | hidden,
+  isStopForm: boolean,
+  showAllQuestions: boolean,
+  startDate?: string | null,
+  timezone?: string | null,
+  name: string,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  userId: number,
+  courseId: number,
+  sectionId: number,
+  order: number,
+  status: inactive | active | planned | hidden,
+  isStopForm: boolean,
+  showAllQuestions: boolean,
+  startDate: string | null,
+  timezone: string | null,
+  name: string | null,
+  description: string | null,
+  questions: {
+    id: number,
+    formId: number,
+    content: Record<string, JsonValue>[],
+    variants: {
+      text: string,
+      explanation?: string | null,
+      explanationFiles?: JsonValue[] | null
+    }[],
+    isMultiple: boolean,
+    required: boolean,
+    order: number,
+    answerType: variant | text | date | file | rate,
+    saveToCrm: boolean,
+    crmField: Record<string, JsonValue> | null,
+    hasAnswer: boolean
+  }[],
+  answer?: null,
+  availableOnTariffs?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createHomework
+
+`edu.createHomework`
+
+Create homework task
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.createHomework({
+	schoolId: 1,
+	body: {
+		name: 'Example',
+		autoAccept: false,
+		courseId: 1,
+		lessonId: 1,
+		content: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  autoAccept: boolean,
+  autoAcceptTime?: number,
+  courseId: number,
+  lessonId: number,
+  content: Record<string, JsonValue>[],
+  filesPaths?: string[],
+  attachmentsRequired?: boolean | null,
+  disablePaste?: boolean | null,
+  isOptional?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `autoAccept` | `boolean` | Yes | — |
+| `autoAcceptTime` | `number \| null` | Yes | — |
+| `lessonId` | `number \| null` | Yes | — |
+| `courseId` | `number \| null` | Yes | — |
+| `schoolId` | `number \| null` | Yes | — |
+| `content` | `Record<string, JsonValue>[]` | Yes | — |
+| `filesPaths` | `string[] \| null` | Yes | — |
+| `homeworkStudent` | `null` | Yes | — |
+| `lessonName` | `string \| null` | Yes | — |
+| `attachmentsRequired` | `boolean` | Yes | — |
+| `disablePaste` | `boolean` | Yes | — |
+| `isOptional` | `boolean` | Yes | — |
+
+
+
+---
+
+## createLesson
+
+`edu.createLesson`
+
+Create lesson
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.createLesson({
+	schoolId: 1,
+	courseId: 1,
+	body: {
+		name: 'Example',
+		sectionId: 1,
+		order: 1,
+		content: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  sectionId: number,
+  order: number,
+  content: Record<string, JsonValue>[],
+  status?: string | null,
+  startDate?: string | null,
+  timezone?: string | null,
+  preview?: string | null,
+  isStopLesson?: boolean | null,
+  minCompletionTime?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `order` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `sectionId` | `number` | Yes | — |
+| `content` | `Record<string, JsonValue>[]` | Yes | — |
+| `startDate` | `string \| null` | Yes | — |
+| `timezone` | `string \| null` | Yes | — |
+| `status` | `closed \| opened \| deleted \| planned \| hidden` | Yes | — |
+| `preview` | `string \| null` | Yes | — |
+| `isStopLesson` | `boolean` | Yes | — |
+| `minCompletionTime` | `number \| null` | Yes | — |
+
+
+
+---
+
+## createPaymentMethod
+
+`edu.createPaymentMethod`
+
+Add payment method to a tariff
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.createPaymentMethod({
+	schoolId: 1,
+	courseId: 1,
+	courseTariffId: 1,
+	body: { paymentId: 'paymentid_1', price: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `courseTariffId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  paymentId: string,
+  price: number,
+  recurringMode?: daily | weekly | monthly | quarterly | halfyearly | yearly,
+  rro?: string | null,
+  paymentDescription?: string | null,
+  productCategoryId?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `price` | `number` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `paymentId` | `string` | Yes | — |
+| `paymentType` | `string` | Yes | — |
+| `recurringMode` | `string \| null` | Yes | — |
+| `rro` | `string \| null` | Yes | — |
+| `paymentDescription` | `string \| null` | Yes | — |
+| `products` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  id: number,
+  courseTariffId: number,
+  productId: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSchool
+
+`edu.createSchool`
+
+Create school
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.createSchool({
+	body: {
+		name: 'Example',
+		systemDomainId: 1,
+		domainName: 'domainname_1',
+		isLms: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  studentsName?: string | null,
+  systemDomainId: number,
+  domainName: string,
+  isLms: boolean,
+  templateId?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `domainId` | `number` | Yes | — |
+| `landingId` | `number \| null` | Yes | — |
+| `pageId` | `number \| null` | Yes | — |
+| `name` | `string` | Yes | — |
+| `studentsName` | `string \| null` | Yes | — |
+| `isLms` | `boolean` | Yes | — |
+| `status` | `inactive \| active \| deleted` | Yes | — |
+| `order` | `number \| null` | Yes | — |
+| `iconUrl` | `string \| null` | Yes | — |
+| `coursesCount` | `number \| null` | Yes | — |
+| `gamificationEnabled` | `boolean` | Yes | — |
+| `groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id: number,
+  name: string,
+  schoolId: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSection
+
+`edu.createSection`
+
+Create section
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.createSection({
+	schoolId: 1,
+	courseId: 1,
+	body: { name: 'Example', order: 1, duration: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  order: number,
+  description?: string | null,
+  duration: number,
+  status?: string | null,
+  startDate?: string | null,
+  timezone?: string | null,
+  preview?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `order` | `number` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `duration` | `number` | Yes | — |
+| `status` | `closed \| opened \| deleted \| planned \| hidden` | Yes | — |
+| `startDate` | `string \| null` | Yes | — |
+| `timezone` | `string \| null` | Yes | — |
+| `intervalDate` | `number \| null` | Yes | — |
+| `preview` | `string \| null` | Yes | — |
+
+
+
+---
+
+## createStudent
+
+`edu.createStudent`
+
+Create student
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.createStudent({
+	body: { courseId: 1, email: 'member@example.com', language: 'uk_UA' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  courseId: number,
+  email: string,
+  firstName?: string | null,
+  lastName?: string | null,
+  language: string,
+  courseTariffId?: number | null,
+  markPaid?: boolean,
+  productId?: number | null,
+  tagIds?: number[] | null,
+  marketingOptIn?: boolean | null,
+  messenger?: {
+    typeId: number,
+    botId: string,
+    contactId: string,
+    internalId?: number,
+    botCredentials?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `firstName` | `string` | Yes | — |
+| `lastName` | `string` | Yes | — |
+| `status` | `active` | Yes | — |
+| `responsibleId` | `number` | Yes | — |
+| `email` | `string` | Yes | — |
+| `domainId` | `number` | Yes | — |
+| `language` | `string` | Yes | — |
+| `avatar` | `string \| null` | Yes | — |
+| `schoolId` | `number` | Yes | — |
+
+
+
+---
+
+## createTariffRenewal
+
+`edu.createTariffRenewal`
+
+Create tariff renewal
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.createTariffRenewal({
+	schoolId: 1,
+	courseId: 1,
+	courseTariffId: 1,
+	body: { name: 'Example', status: 'active', days: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `courseTariffId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  status: active | inactive,
+  days: number,
+  amount?: number | null,
+  succeedRedirectUrl?: string | null,
+  failedRedirectUrl?: string | null,
+  dealCreation?: {
+    pipelineId: number,
+    stepId: number,
+    dealName: string,
+    createDealOnPayment: boolean
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `status` | `active \| inactive` | Yes | — |
+| `days` | `number` | Yes | — |
+| `amount` | `number \| null` | Yes | — |
+| `succeedRedirectUrl` | `string \| null` | Yes | — |
+| `failedRedirectUrl` | `string \| null` | Yes | — |
+| `dealCreation` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dealCreation full type">
+
+```text
+{
+  pipelineId: number,
+  stepId: number,
+  dealName: string,
+  createDealOnPayment: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTest
+
+`edu.createTest`
+
+Create test
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.createTest({
+	schoolId: 1,
+	courseId: 1,
+	body: {
+		name: 'Example',
+		relatedEntityType: 'course',
+		relatedEntityId: 1,
+		scorePerQuestion: 1,
+		tries: 1,
+		minimumScoreToSuccess: 1,
+		showAnswers: false,
+		status: 'blocked',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  relatedEntityType: course | section | lesson,
+  relatedEntityId: number,
+  order?: number | null,
+  scorePerQuestion: number,
+  tries: number,
+  minimumScoreToSuccess: number,
+  showAnswers: boolean,
+  showExplanations?: boolean | null,
+  showAnswersAfterCompletion?: boolean | null,
+  randomDirection?: boolean | null,
+  randomAnswersDirection?: boolean | null,
+  status: blocked | active | inactive | planned | hidden,
+  startDate?: string | null,
+  timezone?: string | null,
+  description?: string | null,
+  questionsLimit?: number | null,
+  preview?: string | null,
+  isStopTest?: boolean | null,
+  saveBestResult?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `status` | `blocked \| active \| inactive \| planned \| hidden` | Yes | — |
+| `name` | `string` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `relatedEntityType` | `course \| section \| lesson` | Yes | — |
+| `relatedEntityId` | `number` | Yes | — |
+| `order` | `number \| null` | Yes | — |
+| `minimumScoreToSuccess` | `number \| null` | Yes | — |
+| `scorePerQuestion` | `number` | Yes | — |
+| `tries` | `number` | Yes | — |
+| `showAnswers` | `boolean` | Yes | — |
+| `showExplanations` | `boolean` | Yes | — |
+| `showAnswersAfterCompletion` | `boolean` | Yes | — |
+| `startDate` | `string \| null` | Yes | — |
+| `timezone` | `string \| null` | Yes | — |
+| `questions` | `object[]` | Yes | — |
+| `createdAt` | `string \| null` | Yes | — |
+| `studentTest` | `null` | No | — |
+| `questionCount` | `number` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `intervalDate` | `number \| null` | Yes | — |
+| `randomDirection` | `boolean` | Yes | — |
+| `randomAnswersDirection` | `boolean` | Yes | — |
+| `questionsLimit` | `number \| null` | Yes | — |
+| `preview` | `string \| null` | Yes | — |
+| `isStopTest` | `boolean` | Yes | — |
+| `saveBestResult` | `boolean` | Yes | — |
+| `availableOnTariffs` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  id: number,
+  tempId: number | null,
+  tmpId: string | null,
+  userId: number,
+  testId: number,
+  status: blocked | active,
+  content: Record<string, JsonValue>[],
+  isMultiple: boolean,
+  variants: {
+    number: number,
+    contentType: text | image | video | audio,
+    mediaPath: string | null,
+    mediaRound: JsonValue,
+    mediaWidth: JsonValue,
+    mediaPosition: JsonValue,
+    text: string | null,
+    isCorrect: boolean,
+    explanation: string | null,
+    explanationFiles: JsonValue[] | null
+  }[],
+  order: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCertificateSection
+
+`edu.deleteCertificateSection`
+
+Delete certificate section
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.deleteCertificateSection({ schoolId: 1, courseId: 1, certificateSectionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `certificateSectionId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deleteCourse
+
+`edu.deleteCourse`
+
+Delete course
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.deleteCourse({ schoolId: 1, courseId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deleteCourseTariff
+
+`edu.deleteCourseTariff`
+
+Delete course tariff
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.deleteCourseTariff({
+	schoolId: 1,
+	courseId: 1,
+	courseTariffId: 1,
+	body: { courseTariffIdTo: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `courseTariffId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  courseTariffIdTo?: number | null,
+  markPaid?: boolean | null,
+  applyCourseTariffSettings?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deleteForm
+
+`edu.deleteForm`
+
+Delete form
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.deleteForm({ schoolId: 1, courseId: 1, formId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `formId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deleteHomework
+
+`edu.deleteHomework`
+
+Delete homework task
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.deleteHomework({ schoolId: 1, courseId: 1, homeworkId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `homeworkId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deleteLesson
+
+`edu.deleteLesson`
+
+Delete lesson
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.deleteLesson({ schoolId: 1, courseId: 1, lessonId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `lessonId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deletePaymentMethod
+
+`edu.deletePaymentMethod`
+
+Delete payment method
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.deletePaymentMethod({
+	schoolId: 1,
+	courseId: 1,
+	courseTariffId: 1,
+	paymentId: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `courseTariffId` | `number` | Yes | — |
+| `paymentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deleteSchool
+
+`edu.deleteSchool`
+
+Delete school
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.deleteSchool({ schoolId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deleteSection
+
+`edu.deleteSection`
+
+Delete section
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.deleteSection({ schoolId: 1, courseId: 1, sectionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `sectionId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deleteStudent
+
+`edu.deleteStudent`
+
+Delete student from school
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.deleteStudent({ studentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `studentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deleteTariffAdvertisingText
+
+`edu.deleteTariffAdvertisingText`
+
+Delete tariff advertising text
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.deleteTariffAdvertisingText({ schoolId: 1, courseId: 1, courseTariffId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `courseTariffId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deleteTariffRenewal
+
+`edu.deleteTariffRenewal`
+
+Delete tariff renewal
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.deleteTariffRenewal({
+	schoolId: 1,
+	courseId: 1,
+	courseTariffId: 1,
+	id: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `courseTariffId` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deleteTest
+
+`edu.deleteTest`
+
+Delete test
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.deleteTest({ schoolId: 1, courseId: 1, testId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `testId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## duplicateCourse
+
+`edu.duplicateCourse`
+
+Duplicate course
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.duplicateCourse({
+	schoolId: 1,
+	courseId: 1,
+	body: { name: 'Example', copyPage: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  copyPage: boolean,
+  slug?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `schoolId` | `number` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `status` | `inProgress \| inactive \| planned` | Yes | — |
+| `domainId` | `number \| null` | Yes | — |
+| `landingId` | `number \| null` | Yes | — |
+| `pageId` | `number \| null` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string \| null` | Yes | — |
+| `landingImage` | `string \| null` | Yes | — |
+| `coverImage` | `string \| null` | Yes | — |
+| `startDate` | `string \| null` | Yes | — |
+| `endDate` | `string \| null` | Yes | — |
+| `timezone` | `string \| null` | Yes | — |
+| `passingScore` | `number \| null` | Yes | — |
+| `isLinear` | `boolean` | Yes | — |
+| `completionCriterion` | `none \| lessonsCompleted \| testPassed \| lessonsCompletedTestPassed \| withoutEnding` | Yes | — |
+| `createdAt` | `string \| null` | Yes | — |
+| `wasStarted` | `boolean` | Yes | — |
+| `needRegeneration` | `boolean` | Yes | — |
+| `redirectUrl` | `string \| null` | Yes | — |
+| `failedRedirectUrl` | `string \| null` | Yes | — |
+| `studentCount` | `number \| null` | Yes | — |
+| `isCourseHasCertifiedStudents` | `boolean` | Yes | — |
+| `categoriesIds` | `number[]` | Yes | — |
+| `isCertificate` | `boolean` | Yes | — |
+| `hasPaidTariffs` | `boolean` | Yes | — |
+| `groupId` | `number \| null` | Yes | — |
+| `sectionsWithLessons` | `object[]` | No | — |
+| `userTariffStatus` | `string \| null` | No | — |
+| `promoCodeExists` | `boolean` | No | — |
+| `courseSettings` | `object \| JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sectionsWithLessons full type">
+
+```text
+{
+  id: number,
+  name: string,
+  userId: number,
+  order: number,
+  courseId: number,
+  description: string | null,
+  duration: number,
+  status: closed | opened | planned | hidden,
+  startDate: string | null,
+  timezone: string | null,
+  preview: string | null,
+  createdAt: string | null,
+  availableOnTariffs: JsonValue[] | null,
+  lessons: {
+    id: number,
+    name: string,
+    userId: number,
+    order: number,
+    courseId: number,
+    sectionId: number,
+    startDate: string | null,
+    timezone: string | null,
+    intervalDate: number | null,
+    createdAt: string | null,
+    status: closed | opened | planned | hidden,
+    countStudentsCompletedLesson: number,
+    haveHomeworks: boolean,
+    preview: string | null,
+    isStopLesson: boolean,
+    minCompletionTime: number | null,
+    isFavorite: boolean,
+    availableOnTariffs: JsonValue[]
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="courseSettings full type">
+
+```text
+{
+  id: number | null,
+  courseId: number | null,
+  theme: string,
+  language: string | null,
+  showFeedbacksInCourse: none | showAll | showNotLessThanThree | showNotLessThanFour | showNotLessThanFive,
+  showFeedbacksOnLanding: none | showAll | showNotLessThanThree | showNotLessThanFour | showNotLessThanFive,
+  recommendedCourses: number[] | null,
+  isRecommend: boolean,
+  recommendInAllCoursePage: boolean,
+  isLms: boolean,
+  hideOrder: boolean,
+  pathToCertificateDirectory: string | null,
+  collectFeedbacks: boolean,
+  unfolded: boolean
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## duplicateCourseTariff
+
+`edu.duplicateCourseTariff`
+
+Duplicate course tariff
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.duplicateCourseTariff({ schoolId: 1, courseId: 1, courseTariffId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `courseTariffId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `status` | `active \| inactive` | Yes | — |
+| `name` | `string` | Yes | — |
+| `isPaid` | `boolean` | Yes | — |
+| `isMain` | `boolean` | Yes | — |
+| `pricingType` | `number \| null` | Yes | — |
+| `wasStarted` | `boolean` | Yes | — |
+| `succeedRedirectUrl` | `string \| null` | Yes | — |
+| `failedRedirectUrl` | `string \| null` | Yes | — |
+| `order` | `number \| null` | Yes | — |
+
+
+
+---
+
+## getStudentCourseStatistics
+
+`edu.getStudentCourseStatistics`
+
+Get student course statistics
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.edu.getStudentCourseStatistics({ studentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `studentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  schools: {
+    schoolName: string,
+    isLms: boolean,
+    schoolId: number,
+    courses: {
+      id: number,
+      status: inProgress | inactive | planned,
+      name: string,
+      statusStudentOnCourse: registered | inProgress | success | failed | certificated | deletedFromCourse,
+      studentDateRegistrationOnCourse: string | null,
+      studentEmail: string,
+      studentLastEntry: string | null,
+      courseAvailableDate: string | null,
+      studentMetadata: {
+        ip: string | null,
+        countryCode: string | null,
+        country: string | null,
+        platformFamily: string | null,
+        platformVersion: string | null,
+        appVersion: string | null,
+        browserFamily: string | null,
+        createdAt: string | null
+      }[] | null,
+      landingUrl: string,
+      feedback: {
+        rate: number | null,
+        message: string | null,
+        date: string
+      } | null,
+      sections: {
+        id: number,
+        name: string,
+        order: number,
+        status: closed | opened | planned | hidden,
+        lessons: JsonValue[],
+        certificateSections: JsonValue[],
+        forms: JsonValue[]
+      }[],
+      tests: {
+        id: number,
+        name: string,
+        studentStatus: string | null,
+        score: {
+          userScore: JsonValue,
+          minScore: JsonValue,
+          maxScore: JsonValue
+        },
+        relatedEntityType: course | section | lesson,
+        relatedEntityId: number | null,
+        order: number,
+        feedback: {
+          rate: number | null,
+          message: string | null,
+          date: string
+        } | null,
+        status: active | inactive | planned | hidden,
+        timeLimit?: number | null,
+        spentTime?: number | null
+      }[],
+      homeworks: {
+        lessonId: number,
+        name: string,
+        status: string | null,
+        rate: number | null,
+        maxRate: number | null
+      }[],
+      hideOrder: boolean,
+      promoCode: string | null,
+      promoCodeDiscount: {
+        value: string | null,
+        type: string,
+        currency: string | null
+      } | null,
+      studentTariff: {
+        id: number,
+        courseId: number,
+        name: string,
+        isMain: boolean,
+        isPaid: boolean,
+        studentTariffStatus: unPaid | paid,
+        courseTariffSetting: {
+          courseTariffId: number,
+          startDate: string | null,
+          endDate: string | null,
+          timezone: string | null,
+          contentShow: boolean,
+          quota: number | null
+        } | null,
+        pricingType: number | null
+      } | null,
+      gamificationData: {
+        score: number,
+        rating: number,
+        ratingSize: number
+      } | null,
+      subscriptionStatus: number | null
+    }[],
+    externalContactId: string,
+    marketingOptIn: boolean | null
+  }[],
+  groups: {
+    courseId: number,
+    groupName: string,
+    groupColor: string | null,
+    responsibleUserId: number | null
+  }[],
+  responsible: {
+    courseId: number,
+    responsibleUserId: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStudentHomework
+
+`edu.getStudentHomework`
+
+Get student homework
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.edu.getStudentHomework({ studentHomeworkId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `studentHomeworkId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  homework: {
+    id: number,
+    name: string,
+    lessonId: number,
+    content: string,
+    filesPaths: string[] | null
+  },
+  answer: {
+    message: string | null,
+    filesPaths: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCourseGroups
+
+`edu.listCourseGroups`
+
+List students groups by course
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.edu.listCourseGroups({ courseId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  userId: number,
+  responsibleId: number | null,
+  courseId: number,
+  name: string,
+  color: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCourseLessonsContent
+
+`edu.listCourseLessonsContent`
+
+Get content of all course lessons
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.edu.listCourseLessonsContent({ schoolId: 1, courseId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  content: Record<string, JsonValue>[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCourses
+
+`edu.listCourses`
+
+Get all courses for user
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.edu.listCourses({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  schoolId: number,
+  userId: number,
+  status: inProgress | inactive | planned,
+  domainId: number | null,
+  landingId: number | null,
+  pageId: number | null,
+  name: string,
+  slug: string | null,
+  landingImage: string | null,
+  coverImage: string | null,
+  startDate: string | null,
+  endDate: string | null,
+  timezone: string | null,
+  passingScore: number | null,
+  isLinear: boolean,
+  completionCriterion: none | lessonsCompleted | testPassed | lessonsCompletedTestPassed | withoutEnding,
+  createdAt: string | null,
+  wasStarted: boolean,
+  needRegeneration: boolean,
+  redirectUrl: string | null,
+  failedRedirectUrl: string | null,
+  studentCount: number | null,
+  isCourseHasCertifiedStudents: boolean,
+  categoriesIds: number[],
+  isCertificate: boolean,
+  hasPaidTariffs: boolean,
+  groupId: number | null,
+  sectionsWithLessons?: {
+    id: number,
+    name: string,
+    userId: number,
+    order: number,
+    courseId: number,
+    description: string | null,
+    duration: number,
+    status: closed | opened | planned | hidden,
+    startDate: string | null,
+    timezone: string | null,
+    preview: string | null,
+    createdAt: string | null,
+    availableOnTariffs: JsonValue[] | null,
+    lessons: {
+      id: number,
+      name: string,
+      userId: number,
+      order: number,
+      courseId: number,
+      sectionId: number,
+      startDate: string | null,
+      timezone: string | null,
+      intervalDate: number | null,
+      createdAt: string | null,
+      status: closed | opened | planned | hidden,
+      countStudentsCompletedLesson: number,
+      haveHomeworks: boolean,
+      preview: string | null,
+      isStopLesson: boolean,
+      minCompletionTime: number | null,
+      isFavorite: boolean,
+      availableOnTariffs: JsonValue[]
+    }[]
+  }[],
+  userTariffStatus?: string | null,
+  promoCodeExists?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCourseSectionsWithLessons
+
+`edu.listCourseSectionsWithLessons`
+
+Get course structure
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.edu.listCourseSectionsWithLessons({ schoolId: 1, courseId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `dateFrom` | `string` | No | — |
+| `dateTo` | `string` | No | — |
+| `rating` | `number` | No | — |
+| `access` | `closed \| opened \| planned \| hidden` | No | — |
+| `module` | `section \| lesson \| test` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name: string,
+  userId: number,
+  order: number,
+  courseId: number,
+  description: string | null,
+  duration: number,
+  status: closed | opened | planned | hidden,
+  startDate: string | null,
+  timezone: string | null,
+  preview: string | null,
+  createdAt: string | null,
+  availableOnTariffs: JsonValue[] | null,
+  lessons: {
+    id: number,
+    name: string,
+    userId: number,
+    order: number,
+    courseId: number,
+    sectionId: number,
+    startDate: string | null,
+    timezone: string | null,
+    intervalDate: number | null,
+    createdAt: string | null,
+    status: closed | opened | planned | hidden,
+    countStudentsCompletedLesson: number,
+    haveHomeworks: boolean,
+    preview: string | null,
+    isStopLesson: boolean,
+    minCompletionTime: number | null,
+    isFavorite: boolean,
+    availableOnTariffs: JsonValue[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCourseTariffs
+
+`edu.listCourseTariffs`
+
+Get course tariffs
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.edu.listCourseTariffs({ courseId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseId` | `number` | Yes | — |
+| `ids[]` | `number[]` | No | — |
+| `excludeIds[]` | `number[]` | No | — |
+| `status` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  courseId: number,
+  name: string,
+  isMain: boolean,
+  isPaid: boolean,
+  succeedRedirectUrl: string | null,
+  failedRedirectUrl: string | null,
+  status: active | inactive,
+  order: number | null,
+  countOfStudents: number | null,
+  accessRestrictionSettingsVO: {
+    restrictedDays?: number,
+    restrictedToDate?: string,
+    timezone?: string | null
+  } | JsonValue[] | null,
+  paymentMethodsCollection: {
+    id: number,
+    userId: number,
+    courseId: number,
+    courseTariffId: number,
+    name: string,
+    price: number,
+    currency: string,
+    paymentId: string,
+    paymentType: YooMoney | PayPal | Fondy | YooKassa | ROBOKASSA | Stripe | MERCADOPAGO | LiqPay | Wayforpay | Flutterwave | Monobank | Cryptomus | Whitepay | TELEGRAM | Klarna | StripeConnect | RozetkaPay | Novapay,
+    rro: string | null,
+    paymentDescription: string | null,
+    products: {
+      id: number,
+      course_tariff_id: number,
+      product_id: number,
+      created_at: string | null,
+      updated_at: string | null
+    }[],
+    recurringMode: string | null
+  }[],
+  studentBaseStateSettingDTO: {
+    id: number,
+    courseTariffId: number,
+    groupId: number | null,
+    responsibleId: number | null,
+    tagIds: number[] | null,
+    dealCreation: {
+      pipelineId: number,
+      stepId: number,
+      dealName: string,
+      createDealOnPayment: boolean
+    } | null
+  } | null,
+  contentAccesses: {
+    courseTariffId: number,
+    contentType: section | lesson | test | certificate | form,
+    entityId: number
+  }[],
+  functionalityAccesses: {
+    courseTariffId: number,
+    type: chat | audioMessage | stateVideo | homeworkDiscussion
+  }[],
+  courseTariffSettingDTO: {
+    courseTariffId: number,
+    startDate: string | null,
+    endDate: string | null,
+    timezone: string | null,
+    contentShow: boolean,
+    quota: number | null
+  } | null,
+  wasStarted: boolean,
+  costCalculationPolicies: {
+    type: number,
+    courseTariffFrom: number,
+    courseTariffTo: number,
+    status: number,
+    state: number | null
+  }[],
+  tariffRenewals: {
+    id: number,
+    courseTariffId: number,
+    name: string,
+    status: active | inactive,
+    days: number,
+    amount: number | null,
+    succeedRedirectUrl: string | null,
+    failedRedirectUrl: string | null,
+    dealCreation: {
+      pipelineId: number,
+      stepId: number,
+      dealName: string,
+      createDealOnPayment: boolean
+    } | null
+  }[],
+  products?: {
+    id: number,
+    courseTariffId: number,
+    productId: number
+  }[] | null,
+  advertisingText: {
+    courseTariffId: number,
+    text: string
+  } | null,
+  pricingType: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDomains
+
+`edu.listDomains`
+
+Get domains of the user
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.edu.listDomains({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  status: new | approved | notActive | deleted,
+  name: string,
+  subdomain: string | null,
+  systemDomainId: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listHomeworksForChecking
+
+`edu.listHomeworksForChecking`
+
+List student homeworks by review status
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.edu.listHomeworksForChecking({ limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `status` | `checking \| accepted \| declined \| autoAccepted \| rework \| acceptedWithoutAnswer \| messageFromStudent \| acceptWithRate` | No | — |
+| `courseId` | `number` | No | — |
+| `schoolId` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  studentHomeworkId: number,
+  schoolId: number,
+  courseId: number,
+  homeworkId: number,
+  lessonId: number,
+  lessonName: string,
+  studentId: number,
+  studentName: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSchools
+
+`edu.listSchools`
+
+Get list of schools
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.edu.listSchools({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  userId: number,
+  domainId: number,
+  landingId: number | null,
+  pageId: number | null,
+  name: string,
+  studentsName: string | null,
+  isLms: boolean,
+  status: inactive | active | deleted,
+  order: number | null,
+  iconUrl: string | null,
+  coursesCount?: number | null,
+  gamificationEnabled?: boolean,
+  groups: {
+    id: number,
+    name: string,
+    schoolId: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSections
+
+`edu.listSections`
+
+List sections
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.edu.listSections({ schoolId: 1, courseId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name: string,
+  userId: number,
+  courseId: number,
+  order: number,
+  description: string | null,
+  duration: number,
+  status: closed | opened | deleted | planned | hidden,
+  startDate: string | null,
+  timezone: string | null,
+  intervalDate: number | null,
+  preview: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSystemDomains
+
+`edu.listSystemDomains`
+
+Get system domains
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.edu.listSystemDomains({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  systemDomainId: number,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTags
+
+`edu.listTags`
+
+Get list of tags
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.edu.listTags({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name: string,
+  colorBackground: string | null,
+  colorText: string,
+  contactCount: number,
+  taskCount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markStudentsAsPaid
+
+`edu.markStudentsAsPaid`
+
+Mark students as paid
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.markStudentsAsPaid({
+	courseId: 1,
+	body: {
+		ids: [1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids?: number[],
+  searchString?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## rateStudentHomework
+
+`edu.rateStudentHomework`
+
+Accept a student homework or send it for rework
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.rateStudentHomework({
+	studentHomeworkId: 1,
+	body: { status: 'accepted' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `studentHomeworkId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: accepted | rework,
+  message?: {
+    text: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## removeStudentFromCourse
+
+`edu.removeStudentFromCourse`
+
+Delete student from course
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.removeStudentFromCourse({ studentId: 1, courseId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `studentId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## reorderCourseTariffs
+
+`edu.reorderCourseTariffs`
+
+Set order of course tariffs
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.reorderCourseTariffs({
+	schoolId: 1,
+	courseId: 1,
+	body: {
+		tariffs: [1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tariffs: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  courseId: number,
+  status: active | inactive,
+  name: string,
+  isMain: boolean,
+  isPaid: boolean,
+  pricingType: number | null,
+  wasStarted: boolean,
+  order: number | null,
+  succeedRedirectUrl: string | null,
+  failedRedirectUrl: string | null,
+  countOfStudents: number | null,
+  courseAccessRestrictionSettings: {
+    restrictedDays: number | null,
+    restrictedToDate: string | null,
+    timezone: string | null
+  } | null,
+  paymentMethods: {
+    id: number,
+    name: string,
+    price: number,
+    currency: string,
+    paymentId: string,
+    paymentType: string,
+    recurringMode: string | null,
+    rro: string | null,
+    paymentDescription: string | null,
+    products: {
+      id: number,
+      courseTariffId: number,
+      productId: number
+    }[]
+  }[] | null,
+  studentBaseStateSetting: {
+    group: number | null,
+    responsible: number | null,
+    tags: number[] | null,
+    dealCreation: {
+      pipelineId: number,
+      stepId: number,
+      dealName: string,
+      createDealOnPayment: boolean
+    } | null
+  } | null,
+  contentAccesses: {
+    contentType: section | lesson | test | certificate | form,
+    entityId: number
+  }[],
+  functionalityAccesses: {
+    type: chat | audioMessage | stateVideo | homeworkDiscussion
+  }[] | null,
+  courseTariffSetting: {
+    startDate: string | null,
+    endDate: string | null,
+    timezone: string | null,
+    contentShow: boolean,
+    quota: number | null
+  } | null,
+  costCalculationPolicies: {
+    type: number,
+    courseTariff: number,
+    status: number,
+    state: number | null
+  }[] | null,
+  tariffRenewals: {
+    id: number,
+    name: string,
+    status: active | inactive,
+    days: number,
+    amount: number | null,
+    succeedRedirectUrl: string | null,
+    failedRedirectUrl: string | null,
+    dealCreation: {
+      pipelineId: number,
+      stepId: number,
+      dealName: string,
+      createDealOnPayment: boolean
+    } | null
+  }[] | null,
+  advertisingText: {
+    text: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reorderSchools
+
+`edu.reorderSchools`
+
+Set order of schools
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.reorderSchools({
+	body: {
+		order: [{ id: 1, position: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order: {
+    id: number,
+    position: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  userId: number,
+  domainId: number,
+  landingId: number | null,
+  pageId: number | null,
+  name: string,
+  studentsName: string | null,
+  isLms: boolean,
+  status: inactive | active | deleted,
+  order: number | null,
+  iconUrl: string | null,
+  coursesCount?: number | null,
+  gamificationEnabled?: boolean,
+  groups: {
+    id: number,
+    name: string,
+    schoolId: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## saveFormQuestions
+
+`edu.saveFormQuestions`
+
+Save form questions
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.saveFormQuestions({
+	schoolId: 1,
+	courseId: 1,
+	formId: 1,
+	body: {
+		questions: [{
+			content: [{}],
+			required: false,
+			isMultiple: false,
+			order: 1,
+			answerType: 'variant',
+			saveToCrm: false,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `formId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  questions: {
+    id?: number | null,
+    content: Record<string, JsonValue>[],
+    required: boolean,
+    isMultiple: boolean,
+    order: number,
+    answerType: variant | text | date | file | rate,
+    variants?: {
+      text: string,
+      explanation?: string | null,
+      explanationFiles?: JsonValue[] | null
+    }[],
+    saveToCrm: boolean,
+    crmField?: {
+      id: number,
+      name: string
+    } | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `questions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  id: number,
+  formId: number,
+  content: Record<string, JsonValue>[],
+  variants: {
+    text: string,
+    explanation?: string | null,
+    explanationFiles?: JsonValue[] | null
+  }[],
+  isMultiple: boolean,
+  required: boolean,
+  order: number,
+  answerType: variant | text | date | file | rate,
+  saveToCrm: boolean,
+  crmField: Record<string, JsonValue> | null,
+  hasAnswer: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveTestQuestions
+
+`edu.saveTestQuestions`
+
+Save test questions
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.saveTestQuestions({
+	schoolId: 1,
+	courseId: 1,
+	testId: 1,
+	body: {
+		questions: [{
+			isMultiple: false,
+			content: [{}],
+			variants: [{ text: 'Example', isCorrect: false }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `testId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  questions?: {
+    id?: number | null,
+    tmpId?: string | null,
+    tempId?: number | null,
+    isMultiple: boolean,
+    content: Record<string, JsonValue>[],
+    variants: {
+      text: string,
+      isCorrect: boolean,
+      contentType?: string | null,
+      mediaPath?: string | null,
+      mediaRound?: JsonValue,
+      mediaWidth?: JsonValue,
+      mediaPosition?: JsonValue,
+      explanation?: string | null,
+      explanationFiles?: JsonValue[] | null
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  tempId: number | null,
+  tmpId: string | null,
+  userId: number,
+  testId: number,
+  status: blocked | active,
+  content: Record<string, JsonValue>[],
+  isMultiple: boolean,
+  variants: {
+    number: number,
+    contentType: text | image | video | audio,
+    mediaPath: string | null,
+    mediaRound: JsonValue,
+    mediaWidth: JsonValue,
+    mediaPosition: JsonValue,
+    text: string | null,
+    isCorrect: boolean,
+    explanation: string | null,
+    explanationFiles: JsonValue[] | null
+  }[],
+  order: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchAuditory
+
+`edu.searchAuditory`
+
+Search students across all courses
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.edu.searchAuditory({
+	body: { offset: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  offset?: number,
+  limit?: number,
+  exportStudentIds?: number[] | null,
+  courseIds?: number[] | null,
+  courseStatus?: (registered | inProgress | success | failed | certificated | deletedFromCourse)[],
+  firstName?: string,
+  lastName?: string,
+  email?: string,
+  tags?: number[],
+  tagsCondition?: string | null,
+  isPaid?: boolean,
+  marketingOptIn?: boolean | null,
+  dateRegistrationOnCourse?: {
+    dateFrom?: string,
+    dateTo?: string
+  } | null,
+  dateLastEntry?: {
+    dateFrom?: string,
+    dateTo?: string
+  } | null,
+  courseRestrictions?: string | null,
+  paidCoursesCondition?: string | null,
+  paidCoursesValue?: number | null,
+  promoCodeIds?: number[] | null,
+  usedPromoCode?: boolean | null,
+  subscriptionTerms?: (daily | weekly | monthly | quarterly | halfyearly | yearly)[] | null,
+  orderBy?: firstName | studentStatusOnCourse | studentDateRegistrationOnCourse | studentLastEntry,
+  sort?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  uuid: string,
+  email: string,
+  domainId: number,
+  schoolId: number,
+  firstName: string,
+  lastName: string,
+  contactFirstName: string | null,
+  contactLastName: string | null,
+  status: active,
+  responsibleId: number,
+  tags: number[],
+  language: string,
+  avatar: string | null,
+  courses: {
+    courseId: number,
+    courseName: string,
+    coverImage: string | null,
+    studentStatus: registered | inProgress | success | failed | certificated,
+    paymentStatus: string | null,
+    promoCode: string | null,
+    discount: number | null,
+    studentDateRegistrationOnCourse: string | null,
+    studentLastEntry: string | null,
+    courseAvailableDate: string | null,
+    hasPaidTariff: boolean,
+    courseTariffId: number | null,
+    courseTariffName: string | null,
+    studentTariffStatus: string | null,
+    subscriptionStatus: number | null
+  }[],
+  marketingOptIn: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchCourseStudents
+
+`edu.searchCourseStudents`
+
+Search students of a course
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.edu.searchCourseStudents({
+	courseId: 1,
+	body: { offset: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  offset?: number,
+  limit?: number,
+  searchString?: string,
+  firstName?: string,
+  lastName?: string,
+  email?: string,
+  courseStatus?: (registered | inProgress | success | failed | certificated | deletedFromCourse)[],
+  tags?: number[],
+  tagsCondition?: string | null,
+  lessonId?: number,
+  isPaid?: boolean,
+  marketingOptIn?: boolean | null,
+  dateRegistrationOnCourse?: {
+    dateFrom?: string,
+    dateTo?: string
+  } | null,
+  dateLastEntry?: {
+    dateFrom?: string,
+    dateTo?: string
+  } | null,
+  responsibleIds?: (number | null)[] | null,
+  groupsIds?: (number | null)[] | null,
+  tariffIds?: number[] | null,
+  withoutTariff?: boolean | null,
+  progress?: {
+    lessons?: number[] | null,
+    tests?: number[] | null,
+    forms?: number[] | null,
+    certificates?: number[] | null,
+    condition?: string | null
+  } | null,
+  courseRestrictions?: string | null,
+  orderBy?: firstName | studentStatusOnCourse | studentDateRegistrationOnCourse | studentLastEntry | gamificationRating,
+  sort?: asc | desc,
+  promoCodeIds?: number[] | null,
+  usedPromoCode?: boolean | null,
+  studentIds?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  uuid: string,
+  email: string,
+  domainId: number,
+  schoolId: number,
+  firstName: string,
+  lastName: string,
+  contactFirstName: string | null,
+  contactLastName: string | null,
+  status: active,
+  responsibleId: number,
+  tags: number[],
+  language: string,
+  avatar: string | null,
+  studentStatusOnCourse: registered | inProgress | success | failed | certificated | deletedFromCourse,
+  courseAvailableDate: string | null,
+  courseAvailableTimezone: string | null,
+  studentDateRegistrationOnCourse: string,
+  studentLastEntry: string | null,
+  promoCode: string | null,
+  promoCodeDiscount: {
+    value: string | null,
+    type: string,
+    currency: string | null
+  } | null,
+  groups: {
+    groupId: number,
+    courseId: number,
+    groupName: string,
+    groupColor: string | null,
+    responsibleUserId: number | null
+  }[],
+  responsible: {
+    courseId: number,
+    responsibleUserId: number
+  }[],
+  studentTariff: {
+    id: number,
+    courseId: number,
+    name: string,
+    isMain: boolean,
+    isPaid: boolean,
+    studentTariffStatus: unPaid | paid,
+    courseTariffSetting: {
+      courseTariffId: number,
+      startDate: string | null,
+      endDate: string | null,
+      timezone: string | null,
+      contentShow: boolean,
+      quota: number | null
+    } | null,
+    pricingType: number | null
+  } | null,
+  marketingOptIn: boolean | null,
+  gamificationPoints: number | null,
+  gamificationRating: number | null,
+  subscriptionStatus: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  searchString: string,
+  total: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCertificateSection
+
+`edu.updateCertificateSection`
+
+Update certificate section
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.updateCertificateSection({
+	schoolId: 1,
+	courseId: 1,
+	body: {
+		courseId: 1,
+		sectionId: 1,
+		order: 1,
+		name: 'Example',
+		content: [{}],
+		status: 'inactive',
+		id: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  courseId: number,
+  sectionId: number,
+  certificateId?: number | null,
+  certificatePath?: string | null,
+  order: number,
+  name: string,
+  content: Record<string, JsonValue>[],
+  status: inactive | active | planned | hidden,
+  startDate?: string | null,
+  timezone?: string | null,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  userId: number,
+  courseId: number,
+  sectionId: number,
+  certificateId: number | null,
+  certificatePath: string | null,
+  order: number,
+  status: inactive | active | planned | hidden,
+  name: string,
+  content: Record<string, JsonValue>[],
+  startDate: string | null,
+  timezone: string | null,
+  uuid: string | null,
+  isAchieved: boolean,
+  isFavorite: boolean | null,
+  availableOnTariffs: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCourse
+
+`edu.updateCourse`
+
+Update course
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.updateCourse({
+	schoolId: 1,
+	courseId: 1,
+	body: { name: 'Example', status: 'inProgress' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  status: inProgress | inactive | planned,
+  startDate?: string | null,
+  endDate?: string | null,
+  timezone?: string | null,
+  isLinear?: boolean | null,
+  completionCriterion?: string | null,
+  passingScore?: number | null,
+  coverImage?: string | null,
+  redirectUrl?: string | null,
+  failedRedirectUrl?: string | null,
+  categoriesIds?: number[],
+  groupId?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `schoolId` | `number` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `status` | `inProgress \| inactive \| planned` | Yes | — |
+| `domainId` | `number \| null` | Yes | — |
+| `landingId` | `number \| null` | Yes | — |
+| `pageId` | `number \| null` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string \| null` | Yes | — |
+| `landingImage` | `string \| null` | Yes | — |
+| `coverImage` | `string \| null` | Yes | — |
+| `startDate` | `string \| null` | Yes | — |
+| `endDate` | `string \| null` | Yes | — |
+| `timezone` | `string \| null` | Yes | — |
+| `passingScore` | `number \| null` | Yes | — |
+| `isLinear` | `boolean` | Yes | — |
+| `completionCriterion` | `none \| lessonsCompleted \| testPassed \| lessonsCompletedTestPassed \| withoutEnding` | Yes | — |
+| `createdAt` | `string \| null` | Yes | — |
+| `wasStarted` | `boolean` | Yes | — |
+| `needRegeneration` | `boolean` | Yes | — |
+| `redirectUrl` | `string \| null` | Yes | — |
+| `failedRedirectUrl` | `string \| null` | Yes | — |
+| `studentCount` | `number \| null` | Yes | — |
+| `isCourseHasCertifiedStudents` | `boolean` | Yes | — |
+| `categoriesIds` | `number[]` | Yes | — |
+| `isCertificate` | `boolean` | Yes | — |
+| `hasPaidTariffs` | `boolean` | Yes | — |
+| `groupId` | `number \| null` | Yes | — |
+| `sectionsWithLessons` | `object[]` | No | — |
+| `userTariffStatus` | `string \| null` | No | — |
+| `promoCodeExists` | `boolean` | No | — |
+| `courseSettings` | `object \| JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sectionsWithLessons full type">
+
+```text
+{
+  id: number,
+  name: string,
+  userId: number,
+  order: number,
+  courseId: number,
+  description: string | null,
+  duration: number,
+  status: closed | opened | planned | hidden,
+  startDate: string | null,
+  timezone: string | null,
+  preview: string | null,
+  createdAt: string | null,
+  availableOnTariffs: JsonValue[] | null,
+  lessons: {
+    id: number,
+    name: string,
+    userId: number,
+    order: number,
+    courseId: number,
+    sectionId: number,
+    startDate: string | null,
+    timezone: string | null,
+    intervalDate: number | null,
+    createdAt: string | null,
+    status: closed | opened | planned | hidden,
+    countStudentsCompletedLesson: number,
+    haveHomeworks: boolean,
+    preview: string | null,
+    isStopLesson: boolean,
+    minCompletionTime: number | null,
+    isFavorite: boolean,
+    availableOnTariffs: JsonValue[]
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="courseSettings full type">
+
+```text
+{
+  id: number | null,
+  courseId: number | null,
+  theme: string,
+  language: string | null,
+  showFeedbacksInCourse: none | showAll | showNotLessThanThree | showNotLessThanFour | showNotLessThanFive,
+  showFeedbacksOnLanding: none | showAll | showNotLessThanThree | showNotLessThanFour | showNotLessThanFive,
+  recommendedCourses: number[] | null,
+  isRecommend: boolean,
+  recommendInAllCoursePage: boolean,
+  isLms: boolean,
+  hideOrder: boolean,
+  pathToCertificateDirectory: string | null,
+  collectFeedbacks: boolean,
+  unfolded: boolean
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCourseTariff
+
+`edu.updateCourseTariff`
+
+Update course tariff
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.updateCourseTariff({
+	schoolId: 1,
+	courseId: 1,
+	courseTariffId: 1,
+	body: {
+		name: 'Example',
+		isMain: false,
+		pricingType: 1,
+		status: 'active',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `courseTariffId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  isMain: boolean,
+  pricingType: number,
+  status: active | inactive,
+  succeedRedirectUrl?: string | null,
+  failedRedirectUrl?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `status` | `active \| inactive` | Yes | — |
+| `name` | `string` | Yes | — |
+| `isPaid` | `boolean` | Yes | — |
+| `isMain` | `boolean` | Yes | — |
+| `pricingType` | `number \| null` | Yes | — |
+| `wasStarted` | `boolean` | Yes | — |
+| `succeedRedirectUrl` | `string \| null` | Yes | — |
+| `failedRedirectUrl` | `string \| null` | Yes | — |
+| `order` | `number \| null` | Yes | — |
+
+
+
+---
+
+## updateCourseTariffSettings
+
+`edu.updateCourseTariffSettings`
+
+Update tariff availability settings
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.updateCourseTariffSettings({
+	schoolId: 1,
+	courseId: 1,
+	courseTariffId: 1,
+	body: { contentShow: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `courseTariffId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startDate?: string | null,
+  endDate?: string | null,
+  timezone?: string | null,
+  contentShow: boolean,
+  quota?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string \| null` | Yes | — |
+| `endDate` | `string \| null` | Yes | — |
+| `timezone` | `string \| null` | Yes | — |
+| `contentShow` | `boolean` | Yes | — |
+| `quota` | `number \| null` | Yes | — |
+
+
+
+---
+
+## updateForm
+
+`edu.updateForm`
+
+Update form
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.updateForm({
+	schoolId: 1,
+	courseId: 1,
+	formId: 1,
+	body: {
+		sectionId: 1,
+		order: 1,
+		status: 'inactive',
+		isStopForm: false,
+		showAllQuestions: false,
+		name: 'Example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `formId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sectionId: number,
+  order: number,
+  status: inactive | active | planned | hidden,
+  isStopForm: boolean,
+  showAllQuestions: boolean,
+  startDate?: string | null,
+  timezone?: string | null,
+  name: string,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  userId: number,
+  courseId: number,
+  sectionId: number,
+  order: number,
+  status: inactive | active | planned | hidden,
+  isStopForm: boolean,
+  showAllQuestions: boolean,
+  startDate: string | null,
+  timezone: string | null,
+  name: string | null,
+  description: string | null,
+  questions: {
+    id: number,
+    formId: number,
+    content: Record<string, JsonValue>[],
+    variants: {
+      text: string,
+      explanation?: string | null,
+      explanationFiles?: JsonValue[] | null
+    }[],
+    isMultiple: boolean,
+    required: boolean,
+    order: number,
+    answerType: variant | text | date | file | rate,
+    saveToCrm: boolean,
+    crmField: Record<string, JsonValue> | null,
+    hasAnswer: boolean
+  }[],
+  answer?: null,
+  availableOnTariffs?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateHomework
+
+`edu.updateHomework`
+
+Update homework task
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.updateHomework({
+	schoolId: 1,
+	homeworkId: 1,
+	body: {
+		name: 'Example',
+		autoAccept: false,
+		courseId: 1,
+		content: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `homeworkId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  autoAccept: boolean,
+  autoAcceptTime?: number,
+  courseId: number,
+  content: Record<string, JsonValue>[],
+  filesPaths?: string[],
+  attachmentsRequired?: boolean | null,
+  disablePaste?: boolean | null,
+  isOptional?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `autoAccept` | `boolean` | Yes | — |
+| `autoAcceptTime` | `number \| null` | Yes | — |
+| `lessonId` | `number \| null` | Yes | — |
+| `courseId` | `number \| null` | Yes | — |
+| `schoolId` | `number \| null` | Yes | — |
+| `content` | `Record<string, JsonValue>[]` | Yes | — |
+| `filesPaths` | `string[] \| null` | Yes | — |
+| `homeworkStudent` | `null` | Yes | — |
+| `lessonName` | `string \| null` | Yes | — |
+| `attachmentsRequired` | `boolean` | Yes | — |
+| `disablePaste` | `boolean` | Yes | — |
+| `isOptional` | `boolean` | Yes | — |
+
+
+
+---
+
+## updateLesson
+
+`edu.updateLesson`
+
+Update lesson
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.updateLesson({
+	schoolId: 1,
+	courseId: 1,
+	lessonId: 1,
+	body: {
+		name: 'Example',
+		sectionId: 1,
+		order: 1,
+		content: [{}],
+		isStopLesson: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `lessonId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  sectionId: number,
+  order: number,
+  content: Record<string, JsonValue>[],
+  status?: string | null,
+  startDate?: string | null,
+  timezone?: string | null,
+  preview?: string | null,
+  isStopLesson: boolean,
+  minCompletionTime?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `order` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `sectionId` | `number` | Yes | — |
+| `content` | `Record<string, JsonValue>[]` | Yes | — |
+| `startDate` | `string \| null` | Yes | — |
+| `timezone` | `string \| null` | Yes | — |
+| `status` | `closed \| opened \| deleted \| planned \| hidden` | Yes | — |
+| `preview` | `string \| null` | Yes | — |
+| `isStopLesson` | `boolean` | Yes | — |
+| `minCompletionTime` | `number \| null` | Yes | — |
+
+
+
+---
+
+## updatePaymentMethod
+
+`edu.updatePaymentMethod`
+
+Update payment method
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.updatePaymentMethod({
+	schoolId: 1,
+	courseId: 1,
+	courseTariffId: 1,
+	paymentId: 1,
+	body: { paymentId: 'paymentid_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `courseTariffId` | `number` | Yes | — |
+| `paymentId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  paymentId: string,
+  price?: number | null,
+  rro?: string | null,
+  paymentDescription?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `price` | `number` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `paymentId` | `string` | Yes | — |
+| `paymentType` | `string` | Yes | — |
+| `recurringMode` | `string \| null` | Yes | — |
+| `rro` | `string \| null` | Yes | — |
+| `paymentDescription` | `string \| null` | Yes | — |
+| `products` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  id: number,
+  courseTariffId: number,
+  productId: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSchool
+
+`edu.updateSchool`
+
+Update school
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.updateSchool({
+	schoolId: 1,
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  studentsName?: string | null,
+  isLms?: boolean | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `domainId` | `number` | Yes | — |
+| `landingId` | `number \| null` | Yes | — |
+| `pageId` | `number \| null` | Yes | — |
+| `name` | `string` | Yes | — |
+| `studentsName` | `string \| null` | Yes | — |
+| `isLms` | `boolean` | Yes | — |
+| `status` | `inactive \| active \| deleted` | Yes | — |
+| `order` | `number \| null` | Yes | — |
+| `iconUrl` | `string \| null` | Yes | — |
+| `coursesCount` | `number \| null` | Yes | — |
+| `gamificationEnabled` | `boolean` | Yes | — |
+| `groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id: number,
+  name: string,
+  schoolId: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSection
+
+`edu.updateSection`
+
+Update section
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.updateSection({
+	schoolId: 1,
+	courseId: 1,
+	sectionId: 1,
+	body: {
+		name: 'Example',
+		courseId: 1,
+		order: 1,
+		duration: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `sectionId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  courseId: number,
+  order: number,
+  description?: string | null,
+  duration: number,
+  status?: string | null,
+  startDate?: string | null,
+  timezone?: string | null,
+  preview?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `order` | `number` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `duration` | `number` | Yes | — |
+| `status` | `closed \| opened \| deleted \| planned \| hidden` | Yes | — |
+| `startDate` | `string \| null` | Yes | — |
+| `timezone` | `string \| null` | Yes | — |
+| `intervalDate` | `number \| null` | Yes | — |
+| `preview` | `string \| null` | Yes | — |
+
+
+
+---
+
+## updateStudentsAvailabilityDate
+
+`edu.updateStudentsAvailabilityDate`
+
+Set or extend students' course access date
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.updateStudentsAvailabilityDate({
+	courseId: 1,
+	body: {
+		ids: [1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids?: number[],
+  searchString?: string,
+  availabilityDate?: string | null,
+  extendDays?: number,
+  timezone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## updateTariffAccessRestriction
+
+`edu.updateTariffAccessRestriction`
+
+Set course access duration for a tariff
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.updateTariffAccessRestriction({
+	schoolId: 1,
+	courseId: 1,
+	courseTariffId: 1,
+	body: { restrictedDays: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `courseTariffId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  restrictedDays?: number | null,
+  restrictedToDate?: string | null,
+  timezone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `restrictedDays` | `number \| null` | Yes | — |
+| `restrictedToDate` | `string \| null` | Yes | — |
+| `timezone` | `string \| null` | Yes | — |
+
+
+
+---
+
+## updateTariffContentAccess
+
+`edu.updateTariffContentAccess`
+
+Set course content available on a tariff
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.updateTariffContentAccess({
+	schoolId: 1,
+	courseId: 1,
+	courseTariffId: 1,
+	body: {
+		data: [{ contentType: 'section', entityId: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `courseTariffId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    contentType: section | lesson | test | certificate | form,
+    entityId: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentType: section | lesson | test | certificate | form,
+  entityId: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTariffFunctionalityAccess
+
+`edu.updateTariffFunctionalityAccess`
+
+Set functionality available on a tariff
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.updateTariffFunctionalityAccess({
+	schoolId: 1,
+	courseId: 1,
+	courseTariffId: 1,
+	body: {
+		data: [{ type: 'chat' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `courseTariffId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data?: {
+    type: chat | audioMessage | stateVideo | homeworkDiscussion
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type: chat | audioMessage | stateVideo | homeworkDiscussion
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTariffRenewal
+
+`edu.updateTariffRenewal`
+
+Update tariff renewal
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.updateTariffRenewal({
+	schoolId: 1,
+	courseId: 1,
+	courseTariffId: 1,
+	id: 1,
+	body: { name: 'Example', status: 'active', days: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `courseTariffId` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  status: active | inactive,
+  days: number,
+  amount?: number | null,
+  succeedRedirectUrl?: string | null,
+  failedRedirectUrl?: string | null,
+  dealCreation?: {
+    pipelineId: number,
+    stepId: number,
+    dealName: string,
+    createDealOnPayment: boolean
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `status` | `active \| inactive` | Yes | — |
+| `days` | `number` | Yes | — |
+| `amount` | `number \| null` | Yes | — |
+| `succeedRedirectUrl` | `string \| null` | Yes | — |
+| `failedRedirectUrl` | `string \| null` | Yes | — |
+| `dealCreation` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dealCreation full type">
+
+```text
+{
+  pipelineId: number,
+  stepId: number,
+  dealName: string,
+  createDealOnPayment: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTariffsEntityAccess
+
+`edu.updateTariffsEntityAccess`
+
+Set course content available on several tariffs
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.updateTariffsEntityAccess({
+	schoolId: 1,
+	courseId: 1,
+	body: {
+		data: [{
+			tariffId: 1,
+			entities: [{ entityId: 1, entityType: 'section' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    tariffId: number,
+    entities: {
+      entityId: number,
+      entityType: section | lesson | test | certificate | form
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentType: section | lesson | test | certificate | form,
+  entityId: number
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTest
+
+`edu.updateTest`
+
+Update test
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.edu.updateTest({
+	schoolId: 1,
+	courseId: 1,
+	testId: 1,
+	body: {
+		name: 'Example',
+		relatedEntityType: 'course',
+		relatedEntityId: 1,
+		scorePerQuestion: 1,
+		tries: 1,
+		minimumScoreToSuccess: 1,
+		showAnswers: false,
+		status: 'blocked',
+		isStopTest: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `testId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  relatedEntityType: course | section | lesson,
+  relatedEntityId: number,
+  order?: number | null,
+  scorePerQuestion: number,
+  tries: number,
+  minimumScoreToSuccess: number,
+  showAnswers: boolean,
+  showExplanations?: boolean | null,
+  showAnswersAfterCompletion?: boolean | null,
+  randomDirection?: boolean | null,
+  randomAnswersDirection?: boolean | null,
+  status: blocked | active | inactive | planned | hidden,
+  startDate?: string | null,
+  timezone?: string | null,
+  description?: string | null,
+  questionsLimit?: number | null,
+  preview?: string | null,
+  isStopTest: boolean,
+  saveBestResult?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `status` | `blocked \| active \| inactive \| planned \| hidden` | Yes | — |
+| `name` | `string` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `relatedEntityType` | `course \| section \| lesson` | Yes | — |
+| `relatedEntityId` | `number` | Yes | — |
+| `order` | `number \| null` | Yes | — |
+| `minimumScoreToSuccess` | `number \| null` | Yes | — |
+| `scorePerQuestion` | `number` | Yes | — |
+| `tries` | `number` | Yes | — |
+| `showAnswers` | `boolean` | Yes | — |
+| `showExplanations` | `boolean` | Yes | — |
+| `showAnswersAfterCompletion` | `boolean` | Yes | — |
+| `startDate` | `string \| null` | Yes | — |
+| `timezone` | `string \| null` | Yes | — |
+| `questions` | `object[]` | Yes | — |
+| `createdAt` | `string \| null` | Yes | — |
+| `studentTest` | `null` | No | — |
+| `questionCount` | `number` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `intervalDate` | `number \| null` | Yes | — |
+| `randomDirection` | `boolean` | Yes | — |
+| `randomAnswersDirection` | `boolean` | Yes | — |
+| `questionsLimit` | `number \| null` | Yes | — |
+| `preview` | `string \| null` | Yes | — |
+| `isStopTest` | `boolean` | Yes | — |
+| `saveBestResult` | `boolean` | Yes | — |
+| `availableOnTariffs` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  id: number,
+  tempId: number | null,
+  tmpId: string | null,
+  userId: number,
+  testId: number,
+  status: blocked | active,
+  content: Record<string, JsonValue>[],
+  isMultiple: boolean,
+  variants: {
+    number: number,
+    contentType: text | image | video | audio,
+    mediaPath: string | null,
+    mediaRound: JsonValue,
+    mediaWidth: JsonValue,
+    mediaPosition: JsonValue,
+    text: string | null,
+    isCorrect: boolean,
+    explanation: string | null,
+    explanationFiles: JsonValue[] | null
+  }[],
+  order: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertTariffAdvertisingText
+
+`edu.upsertTariffAdvertisingText`
+
+Set tariff advertising text
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.edu.upsertTariffAdvertisingText({
+	schoolId: 1,
+	courseId: 1,
+	courseTariffId: 1,
+	body: { text: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schoolId` | `number` | Yes | — |
+| `courseId` | `number` | Yes | — |
+| `courseTariffId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | — |
+
+
+
+---

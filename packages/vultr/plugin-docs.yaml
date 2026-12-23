@@ -1,0 +1,819 @@
+displayName: Vultr
+domain: vultr.com
+description: "Manage Vultr compute, Kubernetes, databases, storage, identity, networks, load balancers, firewalls and DNS."
+category: cloud
+readmeAuthLine: "Enable API access under Account → API and copy your personal access token."
+recommendedAuth: api_key
+connect:
+  fields: {"api_key": {"required": true, "label": "Personal access token", "placeholder": "Enable API access under Account → API and copy your personal access token"}}
+  check: {"op": "account.get", "args": {}}
+overviewNote: |
+  Enable API access under Account → API and copy your personal access token. Allow the IP address that will send requests. Connect reads account details. Use per_page and cursor where supported. The CDN pull and push zone list endpoints do not document pagination parameters. Check the region and plan before provisioning. Reinstalling an instance can erase its disk. Use sshkey_id for bare metal access. Save generated instance and reinstall passwords, service user API keys, database credentials and S3 keys when created. Reads omit them. Pass an empty password to databases.updateUser to generate a new one and save it from that response. Use databases.updateUser to reset a database password and the Vultr console for S3 credentials.
+
+  See the [Vultr API reference](https://github.com/vultr/vultr-mcp/blob/main/openapi.json).
+examples:
+  read:
+    path: account.get
+    title: "Get Account Info."
+    args: {}
+apiExamples:
+  kubernetes.startUpgrade:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"upgrade_version": "v1.22.8+3"}}
+  instances.setBackupSchedule:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"type": "daily", "hour": 10, "dow": 1, "dom": 1}}
+  cdns.listPullZones:
+    args: {}
+  cdns.createPullZone:
+    args: {"body": {"label": "example", "origin_scheme": "http", "origin_domain": "example.com"}}
+  cdns.getPullZone:
+    args: {"pullzone-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  cdns.updatePullZone:
+    args: {"pullzone-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  cdns.deletePullZone:
+    args: {"pullzone-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  cdns.purgePullZone:
+    args: {"pullzone-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  cdns.listPushZones:
+    args: {}
+  cdns.createPushZone:
+    args: {"body": {"label": "example"}}
+  cdns.getPushZone:
+    args: {"pushzone-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  cdns.updatePushZone:
+    args: {"pushzone-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  cdns.deletePushZone:
+    args: {"pushzone-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  vpcs.get:
+    args: {"vpc-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  vpcs.delete:
+    args: {"vpc-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  vpcs.update:
+    args: {"vpc-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"description": "example"}}
+  vpcs.list:
+    args: {"per_page": 1}
+  vpcs.create:
+    args: {"body": {"region": "fr-par-1"}}
+  vpcs.listAttachments:
+    args: {"vpc-id": "01234567-89ab-4cde-8123-456789abcdef", "per_page": 1}
+  vpcs.listNatGateways:
+    args: {"vpc-id": "example"}
+  vpcs.createNatGateway:
+    args: {"vpc-id": "example", "body": {}}
+  vpcs.getNatGateway:
+    args: {"vpc-id": "example", "nat-gateway-id": "example"}
+  vpcs.updateNatGateway:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "body": {}}
+  vpcs.deleteNatGateway:
+    args: {"vpc-id": "example", "nat-gateway-id": "example"}
+  vpcs.listNatGatewayFirewallRules:
+    args: {"vpc-id": "example", "nat-gateway-id": "example"}
+  vpcs.createNatGatewayFirewallRule:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "body": {}}
+  vpcs.getNatGatewayFirewallRule:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "firewall-rule-id": "example"}
+  vpcs.updateNatGatewayFirewallRule:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "firewall-rule-id": "example", "body": {}}
+  vpcs.deleteNatGatewayFirewallRule:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "firewall-rule-id": "example"}
+  vpcs.listNatGatewayPortForwardingRules:
+    args: {"vpc-id": "example", "nat-gateway-id": "example"}
+  vpcs.createNatGatewayPortForwardingRule:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "body": {}}
+  vpcs.getNatGatewayPortForwardingRule:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "port-forwarding-rule-id": "example"}
+  vpcs.updateNatGatewayPortForwardingRule:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "port-forwarding-rule-id": "example", "body": {}}
+  vpcs.deleteNatGatewayPortForwardingRule:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "port-forwarding-rule-id": "example"}
+  vpcs.listNatGatewayVirtualIps:
+    args: {"vpc-id": "example", "nat-gateway-id": "example"}
+  vpcs.createNatGatewayVirtualIp:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "body": {}}
+  vpcs.getNatGatewayVirtualIp:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "virtual-ip-id": "example"}
+  vpcs.deleteNatGatewayVirtualIp:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "virtual-ip-id": "example"}
+  vpcs.createNatGatewayVipBackendIp:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "virtual-ip-id": "example", "body": {}}
+  vpcs.getNatGatewayVipBackendIp:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "virtual-ip-id": "example", "backend-ip-id": "example"}
+  vpcs.deleteNatGatewayVipBackendIp:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "virtual-ip-id": "example", "backend-ip-id": "example"}
+  vpcs.listNatGatewayDnsOverrides:
+    args: {"vpc-id": "example", "nat-gateway-id": "example"}
+  vpcs.createNatGatewayDnsOverride:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "body": {}}
+  vpcs.getNatGatewayDnsOverride:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "dns-override-id": "example"}
+  vpcs.deleteNatGatewayDnsOverride:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "dns-override-id": "example"}
+  vpcs.createNatGatewayDnsOverrideRecord:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "dns-override-id": "example", "body": {}}
+  vpcs.getNatGatewayDnsOverrideRecord:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "dns-override-id": "example", "record-id": "example"}
+  vpcs.deleteNatGatewayDnsOverrideRecord:
+    args: {"vpc-id": "example", "nat-gateway-id": "example", "dns-override-id": "example", "record-id": "example"}
+  users.get:
+    args: {"user-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  users.delete:
+    args: {"user-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  users.update:
+    args: {"user-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  users.getIpAllowlistEntry:
+    args: {"user-id": "01234567-89ab-4cde-8123-456789abcdef", "subnet": "example", "subnet_size": 1}
+  users.listIpAllowlist:
+    args: {"user-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  users.addIpAllowlistEntry:
+    args: {"user-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"subnet": "example", "subnet_size": 1}}
+  users.removeIpAllowlistEntry:
+    args: {"user-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"subnet": "example", "subnet_size": 1}}
+  users.listApiKeys:
+    args: {"user-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  users.getApiKey:
+    args: {"user-id": "01234567-89ab-4cde-8123-456789abcdef", "apikey-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  users.deleteApiKey:
+    args: {"user-id": "01234567-89ab-4cde-8123-456789abcdef", "apikey-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  users.list:
+    args: {"per_page": 1}
+  users.create:
+    args: {"body": {"email": "example", "first_name": "example", "last_name": "example", "password": "example"}}
+  sshKeys.get:
+    args: {"ssh-key-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  sshKeys.update:
+    args: {"ssh-key-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  sshKeys.delete:
+    args: {"ssh-key-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  sshKeys.list:
+    args: {"per_page": 1}
+  sshKeys.create:
+    args: {"body": {"name": "example", "ssh_key": "example"}}
+  snapshots.delete:
+    args: {"snapshot-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  snapshots.get:
+    args: {"snapshot-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  snapshots.update:
+    args: {"snapshot-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"description": "example"}}
+  snapshots.list:
+    args: {"per_page": 1}
+  snapshots.create:
+    args: {"body": {"instance_id": "01234567-89ab-4cde-8123-456789abcdef"}}
+  snapshots.importFromUrl:
+    args: {"body": {"url": "example"}}
+  reservedIps.get:
+    args: {"reserved-ip": "example"}
+  reservedIps.delete:
+    args: {"reserved-ip": "example"}
+  reservedIps.update:
+    args: {"reserved-ip": "example", "body": {"label": "example"}}
+  reservedIps.list:
+    args: {"per_page": 1}
+  reservedIps.create:
+    args: {"body": {"region": "fr-par-1", "ip_type": "example"}}
+  reservedIps.attach:
+    args: {"reserved-ip": "example", "body": {"instance_id": "01234567-89ab-4cde-8123-456789abcdef"}}
+  reservedIps.detach:
+    args: {"reserved-ip": "example"}
+  reservedIps.convert:
+    args: {"body": {"ip_address": "example"}}
+  reservedIps.getReverseDns:
+    args: {"reserved-ip": "example"}
+  reservedIps.setReverseDnsIpv4:
+    args: {"reserved-ip": "example", "body": {"v4": "example"}}
+  reservedIps.setReverseDnsIpv6:
+    args: {"reserved-ip": "example", "body": {}}
+  reservedIps.deleteReverseDnsIpv6:
+    args: {"reserved-ip": "example", "ipv6": "example"}
+  os.list:
+    args: {"per_page": 1}
+  applications.list:
+    args: {"per_page": 1}
+  applications.listVariables:
+    args: {"image-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  account.get:
+    args: {}
+  account.getBgp:
+    args: {}
+  account.setUpBgp:
+    args: {"body": {"prefixes": ["example"], "requested_routes": "example", "usecase": "example"}}
+  account.listBgpPrefixes:
+    args: {}
+  account.addBgpPrefixes:
+    args: {"body": {"prefixes": ["example"]}}
+  account.getBandwidth:
+    args: {}
+  account.listCustomSubscriptions:
+    args: {}
+  account.getCustomSubscription:
+    args: {"custom-id": "example"}
+  backups.list:
+    args: {"per_page": 1}
+  blocks.list:
+    args: {"per_page": 1}
+  blocks.create:
+    args: {"body": {"region": "fr-par-1", "size_gb": 1}}
+  blocks.get:
+    args: {"block-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  blocks.update:
+    args: {"block-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  blocks.delete:
+    args: {"block-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  blocks.attach:
+    args: {"block-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"instance_id": "01234567-89ab-4cde-8123-456789abcdef"}}
+  blocks.detach:
+    args: {"block-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  blocks.listSnapshots:
+    args: {"per_page": 1}
+  blocks.createSnapshot:
+    args: {"body": {"block_id": "01234567-89ab-4cde-8123-456789abcdef", "description": "example"}}
+  blocks.getSnapshot:
+    args: {"snapshot-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  blocks.updateSnapshot:
+    args: {"snapshot-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  blocks.deleteSnapshot:
+    args: {"snapshot-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  firewalls.listGroups:
+    args: {"per_page": 1}
+  firewalls.createGroup:
+    args: {"body": {}}
+  firewalls.getGroup:
+    args: {"firewall-group-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  firewalls.updateGroup:
+    args: {"firewall-group-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"description": "example"}}
+  firewalls.deleteGroup:
+    args: {"firewall-group-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  firewalls.listRules:
+    args: {"firewall-group-id": "01234567-89ab-4cde-8123-456789abcdef", "per_page": 1}
+  firewalls.createRule:
+    args: {"firewall-group-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"ip_type": "example", "protocol": "example", "subnet": "example", "subnet_size": 1}}
+  firewalls.deleteRule:
+    args: {"firewall-group-id": "01234567-89ab-4cde-8123-456789abcdef", "firewall-rule-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  firewalls.getRule:
+    args: {"firewall-group-id": "01234567-89ab-4cde-8123-456789abcdef", "firewall-rule-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  iso.list:
+    args: {"per_page": 1}
+  iso.create:
+    args: {"body": {"url": "example"}}
+  iso.get:
+    args: {"iso-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  iso.update:
+    args: {"iso-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"description": "example"}}
+  iso.delete:
+    args: {"iso-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  iso.listPublic:
+    args: {}
+  objectStorage.list:
+    args: {"per_page": 1}
+  objectStorage.create:
+    args: {"body": {"cluster_id": 1, "tier_id": 1}}
+  objectStorage.get:
+    args: {"object-storage-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  objectStorage.delete:
+    args: {"object-storage-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  objectStorage.update:
+    args: {"object-storage-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"label": "example"}}
+  objectStorage.deleteBucket:
+    args: {"object-storage-id": "01234567-89ab-4cde-8123-456789abcdef", "bucket-name": "example"}
+  objectStorage.deleteLifecyclePolicy:
+    args: {"object-storage-id": "01234567-89ab-4cde-8123-456789abcdef", "bucket-name": "example"}
+  objectStorage.listClusters:
+    args: {"per_page": 1}
+  objectStorage.listTiers:
+    args: {}
+  objectStorage.listClusterTiers:
+    args: {"cluster-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  blocks.getCloneStatus:
+    args: {"clone-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  domains.list:
+    args: {"per_page": 1}
+  domains.create:
+    args: {"body": {"domain": "example.com"}}
+  domains.get:
+    args: {"dns-domain": "example.com"}
+  domains.delete:
+    args: {"dns-domain": "example.com"}
+  domains.update:
+    args: {"dns-domain": "example.com", "body": {"dns_sec": "example"}}
+  domains.getSoa:
+    args: {"dns-domain": "example.com"}
+  domains.updateSoa:
+    args: {"dns-domain": "example.com", "body": {}}
+  domains.getDnssec:
+    args: {"dns-domain": "example.com"}
+  domains.createRecord:
+    args: {"dns-domain": "example.com", "body": {"name": "example", "type": "example", "data": "example"}}
+  domains.listRecords:
+    args: {"dns-domain": "example.com", "per_page": 1}
+  domains.getRecord:
+    args: {"dns-domain": "example.com", "record-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  domains.updateRecord:
+    args: {"dns-domain": "example.com", "record-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  domains.deleteRecord:
+    args: {"dns-domain": "example.com", "record-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  regions.list:
+    args: {"per_page": 1}
+  regions.listAvailablePlans:
+    args: {"region-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  loadBalancers.list:
+    args: {"per_page": 1}
+  loadBalancers.create:
+    args: {"body": {"region": "fr-par-1"}}
+  loadBalancers.get:
+    args: {"load-balancer-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  loadBalancers.update:
+    args: {"load-balancer-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  loadBalancers.delete:
+    args: {"load-balancer-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  loadBalancers.deleteSsl:
+    args: {"load-balancer-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  loadBalancers.deleteAutoSsl:
+    args: {"load-balancer-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  loadBalancers.listForwardingRules:
+    args: {"load-balancer-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  loadBalancers.createForwardingRules:
+    args: {"load-balancer-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"frontend_protocol": "example", "frontend_port": 1, "backend_protocol": "example", "backend_port": 1}}
+  loadBalancers.getForwardingRule:
+    args: {"load-balancer-id": "01234567-89ab-4cde-8123-456789abcdef", "forwarding-rule-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  loadBalancers.deleteForwardingRule:
+    args: {"load-balancer-id": "01234567-89ab-4cde-8123-456789abcdef", "forwarding-rule-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  loadBalancers.getReverseDns:
+    args: {"load-balancer-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  loadBalancers.createReverseDnsIpv4:
+    args: {"load-balancer-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"v4": "example"}}
+  loadBalancers.createReverseDnsIpv6:
+    args: {"load-balancer-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"v6": [{"domain": "example.com", "ip": "example"}]}}
+  loadBalancers.deleteReverseDns:
+    args: {"load-balancer-id": "01234567-89ab-4cde-8123-456789abcdef", "ipv6": "example"}
+  loadBalancers.listGlobalRegions:
+    args: {"load-balancer-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  loadBalancers.createGlobalRegion:
+    args: {"load-balancer-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"region_id": "01234567-89ab-4cde-8123-456789abcdef"}}
+  loadBalancers.deleteGlobalRegion:
+    args: {"load-balancer-id": "01234567-89ab-4cde-8123-456789abcdef", "region-code": "example"}
+  plans.list:
+    args: {"per_page": 1}
+  plans.listBareMetal:
+    args: {"per_page": "1"}
+  bareMetals.list:
+    args: {"per_page": 1}
+  bareMetals.create:
+    args: {"body": {"region": "fr-par-1"}}
+  bareMetals.get:
+    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  bareMetals.update:
+    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"label": "worker"}}
+  bareMetals.delete:
+    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  bareMetals.getIpv4:
+    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  bareMetals.getIpv6:
+    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  bareMetals.setReverseIpv4:
+    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"ip": "example", "reverse": "example"}}
+  bareMetals.setReverseIpv6:
+    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"ip": "example", "reverse": "example"}}
+  bareMetals.resetReverseIpv4:
+    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"ip": "example"}}
+  bareMetals.listReverseIpv6:
+    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  bareMetals.deleteReverseIpv6:
+    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef", "ipv6": "example"}
+  bareMetals.start:
+    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  bareMetals.reboot:
+    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  bareMetals.reinstall:
+    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  bareMetals.halt:
+    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  bareMetals.getBandwidth:
+    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  bareMetals.haltMany:
+    args: {"body": {}}
+  bareMetals.rebootMany:
+    args: {"body": {}}
+  bareMetals.startMany:
+    args: {"body": {}}
+  instances.list:
+    args: {"per_page": 1}
+  instances.create:
+    args: {"body": {"region": "fr-par-1", "plan": "example"}}
+  instances.get:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  instances.update:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"label": "web-1"}}
+  instances.delete:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  instances.haltMany:
+    args: {"body": {}}
+  instances.rebootMany:
+    args: {"body": {}}
+  instances.startMany:
+    args: {"body": {}}
+  instances.start:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  instances.reboot:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  instances.reinstall:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  instances.getBandwidth:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  instances.getNeighbors:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  instances.listVpcs:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef", "per_page": 1}
+  instances.getIsoStatus:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  instances.attachIso:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  instances.detachIso:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  instances.attachVpc:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  instances.detachVpc:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  instances.getBackupSchedule:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  instances.restore:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  instances.getIpv4:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef", "per_page": 1}
+  instances.createIpv4:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  instances.getIpv6:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  instances.createReverseIpv6:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"ip": "example", "reverse": "example"}}
+  instances.listIpv6Reverse:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  instances.createReverseIpv4:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"ip": "example", "reverse": "example"}}
+  backups.get:
+    args: {"backup-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  instances.halt:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  instances.resetReverseIpv4:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"ip": "example"}}
+  instances.deleteIpv4:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef", "ipv4": "example"}
+  instances.deleteReverseIpv6:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef", "ipv6": "example"}
+  instances.listUpgrades:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  instances.getJob:
+    args: {"job-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  bareMetals.listUpgrades:
+    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  bareMetals.attachVpc:
+    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  bareMetals.detachVpc:
+    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  bareMetals.listVpcs:
+    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  loadBalancers.listFirewallRules:
+    args: {"load-balancer-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  loadBalancers.createFirewallRule:
+    args: {"load-balancer-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"firewall_rules": [{}]}}
+  loadBalancers.getFirewallRule:
+    args: {"load-balancer-id": "01234567-89ab-4cde-8123-456789abcdef", "firewall-rule-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  loadBalancers.deleteFirewallRule:
+    args: {"load-balancer-id": "01234567-89ab-4cde-8123-456789abcdef", "firewall-rule-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.createCluster:
+    args: {"body": {"region": "fr-par-1", "version": "example"}}
+  kubernetes.listClusters:
+    args: {}
+  kubernetes.getCluster:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.updateCluster:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  kubernetes.deleteCluster:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.deleteClusterAndResources:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.listResources:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.listNodes:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "per_page": 1}
+  kubernetes.listUpgrades:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.listApplications:
+    args: {}
+  kubernetes.installApplication:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"id": "01234567-89ab-4cde-8123-456789abcdef"}}
+  kubernetes.listClusterApplications:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.getClusterApplication:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "application-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.deleteApplication:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "application-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.upgradeApplication:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "application-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.createNodePool:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"node_quantity": 1, "label": "example", "plan": "example"}}
+  kubernetes.listNodePools:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.getNodePool:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "nodepool-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.updateNodePool:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "nodepool-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  kubernetes.deleteNodePool:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "nodepool-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.listNodePoolLabels:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "nodepool-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.createNodePoolLabel:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "nodepool-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  kubernetes.getNodePoolLabel:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "nodepool-id": "01234567-89ab-4cde-8123-456789abcdef", "label-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.deleteNodePoolLabel:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "nodepool-id": "01234567-89ab-4cde-8123-456789abcdef", "label-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.listNodePoolTaints:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "nodepool-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.createNodePoolTaint:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "nodepool-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  kubernetes.getNodePoolTaint:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "nodepool-id": "01234567-89ab-4cde-8123-456789abcdef", "taint-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.deleteNodePoolTaint:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "nodepool-id": "01234567-89ab-4cde-8123-456789abcdef", "taint-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.listNodePoolNodes:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "nodepool-id": "01234567-89ab-4cde-8123-456789abcdef", "per_page": 1}
+  kubernetes.deleteNodePoolInstance:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "nodepool-id": "01234567-89ab-4cde-8123-456789abcdef", "node-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.recycleNodePoolInstance:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "nodepool-id": "01234567-89ab-4cde-8123-456789abcdef", "node-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  kubernetes.listVersions:
+    args: {}
+  billing.listHistory:
+    args: {}
+  billing.listInvoices:
+    args: {}
+  billing.getInvoice:
+    args: {"invoice-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  billing.listInvoiceItems:
+    args: {"invoice-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  billing.getPendingCharges:
+    args: {}
+  databases.listPlans:
+    args: {}
+  databases.listAvailableServices:
+    args: {}
+  databases.list:
+    args: {}
+  databases.create:
+    args: {"body": {"database_engine": "example", "database_engine_version": "example", "region": "fr-par-1", "plan": "example", "label": "example"}}
+  databases.get:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.update:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"label": "production-db"}}
+  databases.delete:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.getUsage:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.listUsers:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.createUser:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"username": "example"}}
+  databases.getUser:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "username": "example"}
+  databases.updateUser:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "username": "example", "body": {"password": "example"}}
+  databases.deleteUser:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "username": "example"}
+  databases.setUserAcl:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "username": "example", "body": {}}
+  databases.listSchemas:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.createSchema:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "example"}}
+  databases.getSchema:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "db-name": "example"}
+  databases.deleteSchema:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "db-name": "example"}
+  databases.listTopics:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.createTopic:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "example", "partitions": 1, "replication": 1, "retention_hours": 1, "retention_bytes": 1}}
+  databases.getTopic:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "topic-name": "example"}
+  databases.updateTopic:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "topic-name": "example", "body": {}}
+  databases.deleteTopic:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "topic-name": "example"}
+  databases.listQuotas:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.createQuota:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"client_id": "01234567-89ab-4cde-8123-456789abcdef", "user": "example", "consumer_byte_rate": 1, "producer_byte_rate": 1, "request_percentage": 1}}
+  databases.getQuota:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "client-id": "01234567-89ab-4cde-8123-456789abcdef", "username": "example"}
+  databases.updateQuota:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "client-id": "01234567-89ab-4cde-8123-456789abcdef", "username": "example", "body": {"consumer_byte_rate": 1, "producer_byte_rate": 1, "request_percentage": 1}}
+  databases.deleteQuota:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "client-id": "01234567-89ab-4cde-8123-456789abcdef", "username": "example"}
+  databases.listAvailableConnectors:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.getConnectorConfigurationSchema:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "connector-class": "example"}
+  databases.listConnectors:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.createConnector:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "example", "class": "example", "topics": "example"}}
+  databases.getConnector:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "connector-name": "example"}
+  databases.updateConnector:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "connector-name": "example", "body": {}}
+  databases.deleteConnector:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "connector-name": "example"}
+  databases.getConnectorStatus:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "connector-name": "example"}
+  databases.restartConnector:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "connector-name": "example"}
+  databases.pauseConnector:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "connector-name": "example"}
+  databases.resumeConnector:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "connector-name": "example"}
+  databases.restartConnectorTask:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "connector-name": "example", "task-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.listMaintenanceUpdates:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.startMaintenanceUpdates:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.listAlerts:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "per_page": 1, "body": {"period": "day"}}
+  databases.acknowledgeAlert:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "alert-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.getMigrationStatus:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.startMigration:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"host": "example", "port": 1, "username": "example", "password": "example", "ssl": false}}
+  databases.detachMigration:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.addReadReplica:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"region": "fr-par-1", "label": "example"}}
+  databases.promoteReadReplica:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.getBackupInfo:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.restoreFromBackup:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"label": "example"}}
+  databases.fork:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"label": "example", "region": "fr-par-1", "plan": "example"}}
+  databases.listConnectionPools:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.createConnectionPool:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "example", "database": "example", "username": "example", "mode": "example", "size": 1}}
+  databases.getConnectionPool:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "pool-name": "example"}
+  databases.updateConnectionPool:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "pool-name": "example", "body": {}}
+  databases.deleteConnectionPool:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "pool-name": "example"}
+  databases.listAdvancedOptions:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.updateAdvancedOptions:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  databases.listAdvancedOptionsPgbouncer:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.updateAdvancedOptionsPgbouncer:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  databases.listAdvancedOptionsKafkaRest:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.updateAdvancedOptionsKafkaRest:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  databases.listAdvancedOptionsSchemaRegistry:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.updateAdvancedOptionsSchemaRegistry:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  databases.listAdvancedOptionsKafkaConnect:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.updateAdvancedOptionsKafkaConnect:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  databases.listAvailableVersions:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.startVersionUpgrade:
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"version": "example"}}
+  tickets.list:
+    args: {"per_page": 1}
+  tickets.create:
+    args: {"body": {"subject": "example", "description": "example"}}
+  tickets.requestSmtpPortUnblock:
+    args: {"body": {"nature": "example", "volume": "example", "type": "example", "signature": "example"}}
+  tickets.listSeverityOptions:
+    args: {}
+  tickets.get:
+    args: {"reference": "example"}
+  tickets.close:
+    args: {"reference": "example"}
+  tickets.resolve:
+    args: {"reference": "example"}
+  tickets.requestTaxExemption:
+    args: {"body": {"tax_id": "01234567-89ab-4cde-8123-456789abcdef", "signature": "example"}}
+  tickets.listReplies:
+    args: {"reference": "example", "per_page": 1}
+  tickets.rateReply:
+    args: {"reference": "example", "ticket-reply-index": "example", "body": {"comment": "example", "rating": 1}}
+  tickets.getReplyAttachment:
+    args: {"reference": "example", "ticket-reply-index": "example", "ticket-attachment-index": "example"}
+  vfs.listRegions:
+    args: {}
+  vfs.list:
+    args: {}
+  vfs.create:
+    args: {"body": {"region": "fr-par-1", "label": "example", "storage_size": {"gb": 1}}}
+  vfs.get:
+    args: {"vfs_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  vfs.update:
+    args: {"vfs_id": "example", "body": {}}
+  vfs.delete:
+    args: {"vfs_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  vfs.listAttachments:
+    args: {"vfs_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  vfs.createAttachment:
+    args: {"vfs_id": "01234567-89ab-4cde-8123-456789abcdef", "vps_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  vfs.getAttachment:
+    args: {"vfs_id": "01234567-89ab-4cde-8123-456789abcdef", "vps_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  vfs.deleteAttachment:
+    args: {"vfs_id": "01234567-89ab-4cde-8123-456789abcdef", "vps_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  policies.list:
+    args: {"per_page": 1}
+  policies.create:
+    args: {"body": {}}
+  policies.get:
+    args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
+  policies.update:
+    args: {"id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  policies.delete:
+    args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
+  policies.restore:
+    args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
+  policies.listGroups:
+    args: {"policy_id": "01234567-89ab-4cde-8123-456789abcdef", "per_page": 1}
+  policies.attachGroup:
+    args: {"policy_id": "01234567-89ab-4cde-8123-456789abcdef", "group_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  policies.detachGroup:
+    args: {"policy_id": "01234567-89ab-4cde-8123-456789abcdef", "group_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  policies.listUsers:
+    args: {"policy_id": "01234567-89ab-4cde-8123-456789abcdef", "per_page": 1}
+  policies.attachUser:
+    args: {"policy_id": "01234567-89ab-4cde-8123-456789abcdef", "user_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  policies.detachUser:
+    args: {"policy_id": "01234567-89ab-4cde-8123-456789abcdef", "user_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  roles.list:
+    args: {"per_page": 1}
+  roles.create:
+    args: {"body": {}}
+  roles.get:
+    args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
+  roles.update:
+    args: {"id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  roles.delete:
+    args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
+  roles.restore:
+    args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
+  roles.listGroups:
+    args: {"role_id": "01234567-89ab-4cde-8123-456789abcdef", "per_page": 1}
+  roles.assignGroup:
+    args: {"role_id": "01234567-89ab-4cde-8123-456789abcdef", "group_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  roles.removeGroup:
+    args: {"role_id": "01234567-89ab-4cde-8123-456789abcdef", "group_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  roles.listUsers:
+    args: {"role_id": "01234567-89ab-4cde-8123-456789abcdef", "per_page": 1}
+  roles.assignUser:
+    args: {"role_id": "01234567-89ab-4cde-8123-456789abcdef", "user_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  roles.removeUser:
+    args: {"role_id": "01234567-89ab-4cde-8123-456789abcdef", "user_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  roles.listPolicies:
+    args: {"role_id": "01234567-89ab-4cde-8123-456789abcdef", "per_page": 1}
+  roles.assignPolicy:
+    args: {"role_id": "01234567-89ab-4cde-8123-456789abcdef", "policy_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  roles.removePolicy:
+    args: {"role_id": "01234567-89ab-4cde-8123-456789abcdef", "policy_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  groups.list:
+    args: {"per_page": 1}
+  groups.create:
+    args: {"body": {}}
+  groups.get:
+    args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
+  groups.update:
+    args: {"id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  groups.delete:
+    args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
+  groups.listMembers:
+    args: {"group_id": "01234567-89ab-4cde-8123-456789abcdef", "per_page": 1}
+  groups.addMember:
+    args: {"group_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  groups.getMember:
+    args: {"group_id": "01234567-89ab-4cde-8123-456789abcdef", "id": "01234567-89ab-4cde-8123-456789abcdef"}
+  groups.removeMember:
+    args: {"group_id": "01234567-89ab-4cde-8123-456789abcdef", "id": "01234567-89ab-4cde-8123-456789abcdef"}
+  groups.restoreMember:
+    args: {"group_id": "01234567-89ab-4cde-8123-456789abcdef", "id": "01234567-89ab-4cde-8123-456789abcdef"}
+  groups.listRoles:
+    args: {"id": "01234567-89ab-4cde-8123-456789abcdef", "per_page": 1}
+  groups.listPolicies:
+    args: {"id": "01234567-89ab-4cde-8123-456789abcdef", "per_page": 1}
+  users.listCurrentGroups:
+    args: {"per_page": 1}
+  users.listCurrentRoles:
+    args: {"per_page": 1}
+  users.listCurrentPolicies:
+    args: {"per_page": 1}
+  users.listGroups:
+    args: {"user_id": "01234567-89ab-4cde-8123-456789abcdef", "per_page": 1}

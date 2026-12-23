@@ -2,6 +2,7 @@ import { logEventFromContext } from 'corsair/core';
 import { makeTodoistRequest } from '../client';
 import type { TodoistEndpoints } from '../index';
 import type { TodoistEndpointOutputs } from './types';
+import { TodoistEndpointInputSchemas } from './types';
 
 export const close: TodoistEndpoints['tasksClose'] = async (ctx, input) => {
 	const result = await makeTodoistRequest<TodoistEndpointOutputs['tasksClose']>(
@@ -102,10 +103,17 @@ export const getMany: TodoistEndpoints['tasksGetMany'] = async (ctx, input) => {
 		},
 	});
 
-	if (Array.isArray(result) && ctx.db.tasks) {
-		for (const task of result) {
+	const tasks = Array.isArray(result)
+		? result
+		: (result.results ?? result.tasks ?? []);
+	if (ctx.database && ctx.db.tasks) {
+		for (const task of tasks) {
 			await ctx.db.tasks.upsertByEntityId(task.id, {
 				...task,
+				// Todoist v1 calls the completion flag checked. Keep the stored field used by webhooks.
+				...(typeof task.checked === 'boolean' && {
+					is_completed: task.checked,
+				}),
 			});
 		}
 	}
@@ -120,12 +128,20 @@ export const getMany: TodoistEndpoints['tasksGetMany'] = async (ctx, input) => {
 };
 
 export const move: TodoistEndpoints['tasksMove'] = async (ctx, input) => {
+	const destination = TodoistEndpointInputSchemas.tasksMove.parse(input);
+	const body =
+		'project_id' in destination
+			? { project_id: destination.project_id }
+			: 'section_id' in destination
+				? { section_id: destination.section_id }
+				: { parent_id: destination.parent_id };
+
 	const result = await makeTodoistRequest<TodoistEndpointOutputs['tasksMove']>(
-		`tasks/${input.id}`,
+		`tasks/${destination.id}/move`,
 		ctx.key,
 		{
 			method: 'POST',
-			body: input,
+			body,
 		},
 	);
 
@@ -138,7 +154,7 @@ export const move: TodoistEndpoints['tasksMove'] = async (ctx, input) => {
 	await logEventFromContext(
 		ctx,
 		'todoist.tasks.move',
-		{ ...input },
+		{ ...destination },
 		'completed',
 	);
 	return result;
@@ -150,7 +166,7 @@ export const quickAdd: TodoistEndpoints['tasksQuickAdd'] = async (
 ) => {
 	const result = await makeTodoistRequest<
 		TodoistEndpointOutputs['tasksQuickAdd']
-	>('quick/add', ctx.key, {
+	>('tasks/quick', ctx.key, {
 		method: 'POST',
 		body: input,
 	});

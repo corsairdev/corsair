@@ -1,0 +1,94 @@
+{
+  "id": "docupotion",
+  "displayName": "DocuPotion",
+  "description": "Check DocuPotion usage, find templates and generate PDF or PNG documents.",
+  "npmPackageName": "@corsair-dev/docupotion",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 3,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "files",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "docupotion.api.account.get",
+      "shortPath": "account.get",
+      "description": "Check document usage and the current plan limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "documents_used",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "documents_limit",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docupotion.api.documents.create",
+      "shortPath": "documents.create",
+      "description": "Render a PDF or PNG. Use base64 or an expiring URL, optionally backed by connected S3 storage.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "inline",
+        "type": "{ templateId: string, format?: pdf | png, data?: Record<string, JsonValue>, output?: base64 } | { templateId: string, format?: pdf | png, data?: Record<string, JsonValue>, output: url, expiration?: number, s3_bucket?: false } | { templateId: string, format?: pdf | png, data?: Record<string, JsonValue>, output: url, expiration?: number, s3_bucket: true, s3_key?: string }"
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, url: string } | { success: true, base64: string }"
+      }
+    },
+    {
+      "path": "docupotion.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List all template IDs and display names.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templates",
+            "optional": false,
+            "type": "{ templateId: string, templateName: string }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

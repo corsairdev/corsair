@@ -1,0 +1,326 @@
+---
+title: "Mastodon API: Scheduled"
+sidebarTitle: "Scheduled"
+description: "Mastodon API reference for Scheduled: 5 `mastodon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mastodon API reference](/plugins/mastodon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scheduled.create`
+
+Schedule publication at least five minutes in the future.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mastodon.api.scheduled.create({
+	data: { status: 'Hello!', scheduled_at: '2032-01-01T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string,
+  media_ids?: string[],
+  sensitive?: boolean,
+  spoiler_text?: string,
+  language?: string,
+  poll?: {
+    options: string[],
+    expires_in: number,
+    multiple?: boolean,
+    hide_totals?: boolean
+  },
+  in_reply_to_id?: string,
+  visibility?: public | unlisted | private | direct,
+  quote_approval_policy?: public | followers | nobody,
+  scheduled_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `nextMaxId` | `string` | No | — |
+| `previousMinId` | `string` | No | — |
+| `previousSinceId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  scheduled_at: string,
+  params: {
+    text?: string | null,
+    visibility?: string | null,
+    in_reply_to_id?: string | number | null
+  },
+  media_attachments?: {
+    id: string,
+    type: string,
+    url?: string | null,
+    preview_url?: string | null,
+    description?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`scheduled.delete`
+
+Cancel a scheduled post.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mastodon.api.scheduled.delete({ id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `nextMaxId` | `string` | No | — |
+| `previousMinId` | `string` | No | — |
+| `previousSinceId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`scheduled.get`
+
+Read a scheduled post.
+
+**Risk:** `read`
+
+```ts
+await corsair.mastodon.api.scheduled.get({ id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `nextMaxId` | `string` | No | — |
+| `previousMinId` | `string` | No | — |
+| `previousSinceId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  scheduled_at: string,
+  params: {
+    text?: string | null,
+    visibility?: string | null,
+    in_reply_to_id?: string | number | null
+  },
+  media_attachments?: {
+    id: string,
+    type: string,
+    url?: string | null,
+    preview_url?: string | null,
+    description?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`scheduled.list`
+
+Read your queue of scheduled posts.
+
+**Risk:** `read`
+
+```ts
+await corsair.mastodon.api.scheduled.list({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `max_id` | `string` | No | — |
+| `min_id` | `string` | No | — |
+| `since_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `nextMaxId` | `string` | No | — |
+| `previousMinId` | `string` | No | — |
+| `previousSinceId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  scheduled_at: string,
+  params: {
+    text?: string | null,
+    visibility?: string | null,
+    in_reply_to_id?: string | number | null
+  },
+  media_attachments?: {
+    id: string,
+    type: string,
+    url?: string | null,
+    preview_url?: string | null,
+    description?: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reschedule
+
+`scheduled.reschedule`
+
+Change a scheduled publication time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mastodon.api.scheduled.reschedule({
+	id: '123',
+	data: { scheduled_at: '2032-01-01T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  scheduled_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `nextMaxId` | `string` | No | — |
+| `previousMinId` | `string` | No | — |
+| `previousSinceId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  scheduled_at: string,
+  params: {
+    text?: string | null,
+    visibility?: string | null,
+    in_reply_to_id?: string | number | null
+  },
+  media_attachments?: {
+    id: string,
+    type: string,
+    url?: string | null,
+    preview_url?: string | null,
+    description?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,2779 @@
+---
+title: "Zulip API: Real Time Events"
+sidebarTitle: "Real Time Events"
+description: "Zulip API reference for Real Time Events: 3 `zulip.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zulip API reference](/plugins/zulip/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteQueue
+
+`realTimeEvents.deleteQueue`
+
+Delete an event queue
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zulip.api.realTimeEvents.deleteQueue({
+	body: { queue_id: 'queue_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  queue_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+| `msg` | `JsonValue` | Yes | — |
+| `ignored_parameters_unsupported` | `JsonValue` | No | — |
+
+
+
+---
+
+## getEvents
+
+`realTimeEvents.getEvents`
+
+Get events from an event queue
+
+**Risk:** `read`
+
+```ts
+await corsair.zulip.api.realTimeEvents.getEvents({ queue_id: 'queue_1', dont_block: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queue_id` | `string` | Yes | — |
+| `last_event_id` | `number` | No | — |
+| `dont_block` | `true` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+| `msg` | `JsonValue` | Yes | — |
+| `ignored_parameters_unsupported` | `JsonValue` | No | — |
+| `events` | `object[]` | No | — |
+| `queue_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+(
+  {
+    id?: number,
+    type?: alert_words,
+    alert_words?: string[]
+  } | {
+    id?: number,
+    type?: user_settings | update_display_settings | update_global_notifications,
+    op?: update,
+    property?: string,
+    value?: boolean | number | string,
+    language_name?: string
+  } | {
+    id?: number,
+    type?: realm_user,
+    op?: update,
+    person?: {
+      user_id?: number,
+      full_name?: string
+    } | {
+      user_id?: number,
+      avatar_url?: string,
+      avatar_source?: string,
+      avatar_url_medium?: string,
+      avatar_version?: number
+    } | {
+      user_id?: number,
+      email?: string,
+      timezone?: string
+    } | {
+      user_id?: number,
+      bot_owner_id?: number
+    } | {
+      user_id?: number,
+      role?: number
+    } | {
+      user_id?: number,
+      delivery_email?: string | null
+    } | {
+      user_id?: number,
+      custom_profile_field?: {
+        id?: number,
+        value?: string | null,
+        rendered_value?: string
+      }
+    } | {
+      user_id?: number,
+      new_email?: string
+    } | {
+      user_id?: number,
+      is_active?: boolean
+    } | {
+      user_id?: number,
+      is_imported_stub?: boolean
+    } | {
+      user_id?: number,
+      date_joined?: string
+    }
+  } | {
+    id?: number,
+    type?: subscription,
+    op?: add,
+    subscriptions?: {
+      stream_id?: number,
+      name?: string,
+      description?: string,
+      rendered_description?: string,
+      date_created?: number,
+      creator_id?: number | null,
+      invite_only?: boolean,
+      subscribers?: number[],
+      partial_subscribers?: number[],
+      desktop_notifications?: boolean | null,
+      email_notifications?: boolean | null,
+      wildcard_mentions_notify?: boolean | null,
+      push_notifications?: boolean | null,
+      audible_notifications?: boolean | null,
+      pin_to_top?: boolean,
+      is_muted?: boolean,
+      web_left_sidebar_topics_order?: number,
+      in_home_view?: boolean,
+      is_announcement_only?: boolean,
+      is_web_public?: boolean,
+      color?: string,
+      stream_post_policy?: number,
+      message_retention_days?: number | null,
+      default_push_notifications?: boolean,
+      history_public_to_subscribers?: boolean,
+      first_message_id?: number | null,
+      folder_id?: number | null,
+      default_code_block_language?: string,
+      topics_policy?: inherit | allow_empty_topic | disable_empty_topic | empty_topic_only,
+      is_recently_active?: boolean,
+      stream_weekly_traffic?: number | null,
+      can_add_subscribers_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_remove_subscribers_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_administer_channel_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_delete_any_message_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_delete_own_message_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_move_messages_out_of_channel_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_move_messages_within_channel_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_send_message_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_subscribe_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_resolve_topics_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_create_topic_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      is_archived?: boolean,
+      subscriber_count?: number
+    }[]
+  } | {
+    id?: number,
+    type?: subscription,
+    op?: remove,
+    subscriptions?: {
+      stream_id?: number,
+      name?: string
+    }[]
+  } | {
+    id?: number,
+    type?: subscription,
+    op?: update,
+    stream_id?: number,
+    property?: string,
+    value?: number | boolean | string
+  } | {
+    id?: number,
+    type?: subscription,
+    op?: peer_add,
+    stream_ids?: number[],
+    user_ids?: number[]
+  } | {
+    id?: number,
+    type?: subscription,
+    op?: peer_remove,
+    stream_ids?: number[],
+    user_ids?: number[]
+  } | {
+    id?: number,
+    type?: message,
+    message?: {
+      avatar_url?: JsonValue | null,
+      client?: JsonValue,
+      content?: JsonValue,
+      content_type?: JsonValue,
+      display_recipient?: JsonValue,
+      edit_history?: JsonValue,
+      id?: JsonValue,
+      is_me_message?: JsonValue,
+      last_edit_timestamp?: JsonValue,
+      last_moved_timestamp?: JsonValue,
+      reactions?: JsonValue,
+      recipient_id?: JsonValue,
+      sender_email?: JsonValue,
+      sender_full_name?: JsonValue,
+      sender_id?: JsonValue,
+      sender_realm_str?: JsonValue,
+      stream_id?: JsonValue,
+      subject?: JsonValue,
+      submessages?: JsonValue,
+      timestamp?: JsonValue,
+      topic_links?: JsonValue,
+      type?: JsonValue
+    },
+    flags?: string[],
+    local_message_id?: string
+  } | {
+    id?: number,
+    type?: has_zoom_token,
+    value?: boolean
+  } | {
+    id?: number,
+    type?: has_webex_token,
+    value?: boolean
+  } | {
+    id?: number,
+    type?: has_google_meet_token,
+    value?: boolean
+  } | {
+    id?: number,
+    type?: invites_changed
+  } | {
+    id?: number,
+    type?: realm_user,
+    op?: add,
+    person?: {
+      user_id?: JsonValue,
+      delivery_email?: JsonValue | null,
+      email?: JsonValue,
+      full_name?: JsonValue,
+      date_joined?: JsonValue,
+      is_active?: JsonValue,
+      is_owner?: JsonValue,
+      is_admin?: JsonValue,
+      is_guest?: JsonValue,
+      is_bot?: JsonValue,
+      bot_type?: JsonValue | null,
+      bot_owner_id?: JsonValue | null,
+      role?: JsonValue,
+      timezone?: JsonValue,
+      avatar_url?: JsonValue | null,
+      avatar_version?: JsonValue,
+      is_imported_stub?: JsonValue,
+      is_deleted?: JsonValue,
+      profile_data?: Record<string, {
+        value?: string,
+        rendered_value?: string
+      }>
+    }
+  } | {
+    id?: number,
+    type?: realm_user,
+    op?: remove,
+    person?: {
+      user_id?: number,
+      full_name?: string
+    }
+  } | {
+    id?: number,
+    type?: presence,
+    presences?: Record<string, {
+      active_timestamp?: number,
+      idle_timestamp?: number
+    }>,
+    user_id?: number,
+    email?: string,
+    server_timestamp?: number,
+    presence?: Record<string, {
+      client?: string,
+      status?: idle | active,
+      timestamp?: number,
+      pushable?: boolean
+    }>
+  } | {
+    id?: number,
+    type?: stream,
+    op?: create,
+    streams?: {
+      stream_id: JsonValue,
+      name: JsonValue,
+      is_archived: JsonValue,
+      description: JsonValue,
+      date_created: JsonValue,
+      creator_id: JsonValue | null,
+      invite_only: JsonValue,
+      rendered_description: JsonValue,
+      is_web_public: JsonValue,
+      stream_post_policy: JsonValue,
+      message_retention_days: JsonValue | null,
+      default_push_notifications: JsonValue,
+      history_public_to_subscribers: JsonValue,
+      topics_policy?: JsonValue,
+      first_message_id: JsonValue | null,
+      folder_id: JsonValue | null,
+      default_code_block_language?: JsonValue,
+      is_recently_active: JsonValue,
+      is_announcement_only: JsonValue,
+      can_add_subscribers_group?: JsonValue,
+      can_remove_subscribers_group: JsonValue,
+      can_administer_channel_group?: JsonValue,
+      can_delete_any_message_group?: JsonValue,
+      can_delete_own_message_group?: JsonValue,
+      can_move_messages_out_of_channel_group?: JsonValue,
+      can_move_messages_within_channel_group?: JsonValue,
+      can_send_message_group?: JsonValue,
+      can_subscribe_group: JsonValue,
+      can_resolve_topics_group?: JsonValue,
+      can_create_topic_group?: JsonValue,
+      subscriber_count: JsonValue,
+      stream_weekly_traffic: number | null
+    }[]
+  } | {
+    id?: number,
+    type?: stream,
+    op?: delete,
+    streams?: {
+      stream_id?: number
+    }[],
+    stream_ids?: number[]
+  } | {
+    id?: number,
+    type?: stream,
+    op?: update,
+    stream_id?: number,
+    name?: string,
+    property?: string,
+    value?: {
+      direct_members?: number[],
+      direct_subgroups?: number[]
+    } | number | boolean | string | null,
+    rendered_description?: string,
+    history_public_to_subscribers?: boolean,
+    is_web_public?: boolean
+  } | {
+    emoji_name?: JsonValue,
+    emoji_code?: JsonValue,
+    reaction_type?: JsonValue,
+    user_id?: JsonValue,
+    id?: number,
+    type?: reaction,
+    op?: add,
+    message_id?: number
+  } | {
+    emoji_name?: JsonValue,
+    emoji_code?: JsonValue,
+    reaction_type?: JsonValue,
+    user_id?: JsonValue,
+    id?: number,
+    type?: reaction,
+    op?: remove,
+    message_id?: number
+  } | {
+    id?: number,
+    type?: attachment,
+    op?: add,
+    attachment?: {
+      id?: number,
+      name?: string,
+      path_id?: string,
+      size?: number,
+      create_time?: number,
+      message_ids?: number[]
+    },
+    upload_space_used?: number
+  } | {
+    id?: number,
+    type?: attachment,
+    op?: update,
+    attachment?: {
+      id?: number,
+      name?: string,
+      path_id?: string,
+      size?: number,
+      create_time?: number,
+      message_ids?: number[]
+    },
+    upload_space_used?: number
+  } | {
+    id?: number,
+    type?: attachment,
+    op?: remove,
+    attachment?: {
+      id?: number
+    },
+    upload_space_used?: number
+  } | {
+    id?: number,
+    type?: device,
+    op?: add,
+    device_id?: number
+  } | {
+    id?: number,
+    type?: device,
+    op?: remove,
+    device_id?: number
+  } | {
+    id?: number,
+    type?: device,
+    op?: update,
+    device_id?: number,
+    push_key_id?: number,
+    push_token_id?: string | null,
+    pending_push_token_id?: string | null,
+    push_token_last_updated_timestamp?: number,
+    push_registration_error_code?: string | null
+  } | {
+    id?: number,
+    type?: submessage,
+    msg_type?: string,
+    content?: string,
+    message_id?: number,
+    sender_id?: number,
+    submessage_id?: number
+  } | {
+    id?: number,
+    type?: user_status,
+    away?: boolean,
+    status_text?: string,
+    emoji_name?: string,
+    emoji_code?: string,
+    reaction_type?: unicode_emoji | realm_emoji | zulip_extra_emoji,
+    user_id?: number
+  } | {
+    id?: number,
+    type?: custom_profile_fields,
+    fields?: {
+      id: number,
+      type: number,
+      order: number,
+      name: string,
+      hint: string,
+      field_data?: string,
+      display_in_profile_summary?: boolean,
+      required: boolean,
+      editable_by_user: boolean,
+      use_for_user_matching?: boolean
+    }[]
+  } | {
+    id?: number,
+    type?: default_stream_groups,
+    default_stream_groups?: {
+      name?: string,
+      description?: string,
+      id?: number,
+      streams?: number[]
+    }[]
+  } | {
+    id?: number,
+    type?: default_streams,
+    default_streams?: number[]
+  } | {
+    id?: number,
+    type?: delete_message,
+    message_ids?: number[],
+    message_id?: number,
+    message_type?: private | stream,
+    stream_id?: number,
+    topic?: string
+  } | {
+    id?: number,
+    type?: muted_topics,
+    muted_topics?: (string | number)[][]
+  } | {
+    id?: number,
+    type?: user_topic,
+    stream_id?: number,
+    topic_name?: string,
+    last_updated?: number,
+    visibility_policy?: number
+  } | {
+    id?: number,
+    type?: muted_users,
+    muted_users?: {
+      id?: number,
+      timestamp?: number
+    }[]
+  } | {
+    id?: number,
+    type?: heartbeat
+  } | {
+    id?: number,
+    type?: onboarding_steps,
+    onboarding_steps?: {
+      type?: string,
+      name?: string
+    }[]
+  } | {
+    id: number,
+    type: update_message,
+    user_id: number | null,
+    rendering_only: boolean,
+    message_id: number,
+    message_ids: number[],
+    flags: string[],
+    edit_timestamp: number,
+    stream_name?: string,
+    stream_id?: number,
+    new_stream_id?: number,
+    propagate_mode?: change_one | change_later | change_all,
+    orig_subject?: string,
+    subject?: string,
+    topic_links?: {
+      text?: string,
+      url?: string
+    }[],
+    orig_content?: string,
+    orig_rendered_content?: string,
+    content?: string,
+    rendered_content?: string,
+    is_me_message?: boolean
+  } | {
+    id?: number,
+    type?: typing,
+    op?: start,
+    message_type?: direct | stream,
+    sender?: {
+      user_id?: number,
+      email?: string
+    },
+    recipients?: {
+      user_id?: number,
+      email?: string
+    }[],
+    stream_id?: number,
+    topic?: string
+  } | {
+    id?: number,
+    type?: typing,
+    op?: stop,
+    message_type?: direct | stream,
+    sender?: {
+      user_id?: number,
+      email?: string
+    },
+    recipients?: {
+      user_id?: number,
+      email?: string
+    }[],
+    stream_id?: number,
+    topic?: string
+  } | {
+    id?: number,
+    type?: typing_edit_message,
+    op?: start,
+    sender_id?: number,
+    message_id?: number,
+    recipient?: {
+      type?: direct | channel,
+      channel_id?: number,
+      topic?: string,
+      user_ids?: number[]
+    }
+  } | {
+    id?: number,
+    type?: typing_edit_message,
+    op?: stop,
+    sender_id?: number,
+    message_id?: number,
+    recipient?: {
+      type?: direct | channel,
+      channel_id?: number,
+      topic?: string,
+      user_ids?: number[]
+    }
+  } | {
+    id?: number,
+    type?: url_embed_data,
+    content?: string,
+    rendered_content?: string
+  } | {
+    id?: number,
+    type?: update_message_flags,
+    op?: add,
+    operation?: add,
+    flag?: string,
+    messages?: number[],
+    all?: boolean
+  } | {
+    id?: number,
+    type?: update_message_flags,
+    op?: remove,
+    operation?: remove,
+    flag?: string,
+    messages?: number[],
+    all?: boolean,
+    message_details?: Record<string, {
+      type: private | stream,
+      mentioned?: boolean,
+      user_ids?: number[],
+      stream_id?: number,
+      topic?: string,
+      unmuted_stream_msg?: boolean
+    }>
+  } | {
+    id?: number,
+    type?: user_group,
+    op?: add,
+    group?: {
+      name?: string,
+      date_created?: number | null,
+      creator_id?: number | null,
+      description?: string,
+      members?: number[],
+      direct_subgroup_ids?: number[],
+      id?: number,
+      is_system_group?: boolean,
+      can_add_members_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_join_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_leave_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_manage_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_mention_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_remove_members_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      deactivated?: boolean
+    }
+  } | {
+    id?: number,
+    type?: user_group,
+    op?: update,
+    group_id?: number,
+    data?: {
+      name?: string,
+      description?: string,
+      can_add_members_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_join_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_leave_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_manage_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_mention_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_remove_members_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      deactivated?: boolean
+    }
+  } | {
+    id?: number,
+    type?: user_group,
+    op?: add_members,
+    group_id?: number,
+    user_ids?: number[]
+  } | {
+    id?: number,
+    type?: user_group,
+    op?: remove_members,
+    group_id?: number,
+    user_ids?: number[]
+  } | {
+    id?: number,
+    type?: user_group,
+    op?: add_subgroups,
+    group_id?: number,
+    direct_subgroup_ids?: number[]
+  } | {
+    id?: number,
+    type?: user_group,
+    op?: remove_subgroups,
+    group_id?: number,
+    direct_subgroup_ids?: number[]
+  } | {
+    id?: number,
+    type?: user_group,
+    op?: remove,
+    group_id?: number
+  } | {
+    id?: number,
+    type?: realm_linkifiers,
+    realm_linkifiers?: {
+      pattern?: string,
+      url_template?: string,
+      id?: number,
+      example_input?: string | null,
+      reverse_template?: string | null,
+      alternative_url_templates?: string[]
+    }[]
+  } | {
+    id?: number,
+    type?: realm_filters,
+    realm_filters?: (number | string)[][]
+  } | {
+    id?: number,
+    type?: realm_playgrounds,
+    realm_playgrounds?: {
+      id?: number,
+      name?: string,
+      pygments_language?: string,
+      url_template?: string
+    }[]
+  } | {
+    id?: number,
+    type?: realm_emoji,
+    op?: add,
+    emoji?: {
+      id?: string,
+      name?: string,
+      source_url?: string,
+      still_url?: string | null,
+      deactivated?: boolean,
+      author_id?: number | null
+    }
+  } | {
+    id: number,
+    type: realm_emoji,
+    op: update_one,
+    emoji_id: string,
+    data: {
+      deactivated?: boolean
+    }
+  } | {
+    id?: number,
+    type?: realm_emoji,
+    op?: update,
+    realm_emoji?: Record<string, {
+      id?: string,
+      name?: string,
+      source_url?: string,
+      still_url?: string | null,
+      deactivated?: boolean,
+      author_id?: number | null
+    }>
+  } | {
+    id?: number,
+    type?: realm_domains,
+    op?: add,
+    realm_domain?: {
+      domain: string,
+      allow_subdomains: boolean
+    }
+  } | {
+    id?: number,
+    type?: realm_domains,
+    op?: change,
+    realm_domain?: {
+      domain: string,
+      allow_subdomains: boolean
+    }
+  } | {
+    id?: number,
+    type?: realm_domains,
+    op?: remove,
+    domain?: string
+  } | {
+    id?: number,
+    type?: realm_export,
+    exports?: {
+      id?: number,
+      acting_user_id?: number,
+      export_time?: number,
+      deleted_timestamp?: number | null,
+      failed_timestamp?: number | null,
+      export_url?: string | null,
+      pending?: boolean,
+      export_from_prior_server?: boolean,
+      export_type?: public | full_with_consent | full_without_consent
+    }[]
+  } | {
+    id?: number,
+    type?: realm_export_consent,
+    user_id?: number,
+    consented?: boolean
+  } | {
+    id?: number,
+    type?: realm_bot,
+    op?: add,
+    bot?: {
+      user_id?: JsonValue,
+      default_sending_stream?: JsonValue | null,
+      default_events_register_stream?: JsonValue | null,
+      default_all_public_streams?: JsonValue,
+      services?: {
+        base_url?: string,
+        interface?: number,
+        service_name?: string
+      }[]
+    }
+  } | {
+    id?: number,
+    type?: realm_bot,
+    op?: update,
+    bot?: {
+      user_id?: JsonValue,
+      default_sending_stream?: JsonValue | null,
+      default_events_register_stream?: JsonValue | null,
+      default_all_public_streams?: JsonValue,
+      services?: {
+        base_url?: string,
+        interface?: number,
+        service_name?: string
+      }[]
+    }
+  } | {
+    id?: number,
+    type?: realm_bot,
+    op?: remove,
+    bot?: {
+      user_id?: number,
+      full_name?: string
+    }
+  } | {
+    id?: number,
+    type?: realm_bot,
+    op?: delete,
+    bot?: {
+      user_id?: number
+    }
+  } | {
+    id?: number,
+    type?: realm,
+    op?: update,
+    property?: string,
+    value?: string | boolean | number | null
+  } | {
+    id?: number,
+    type?: realm,
+    op?: deactivated,
+    realm_id?: number
+  } | {
+    id?: number,
+    type?: restart,
+    zulip_version?: string,
+    zulip_merge_base?: string,
+    zulip_feature_level?: number,
+    server_generation?: number
+  } | {
+    id?: number,
+    type?: web_reload_client,
+    immediate?: boolean
+  } | {
+    id?: number,
+    type?: realm,
+    op?: update_dict,
+    property?: string,
+    data?: {
+      allow_message_editing?: boolean,
+      authentication_methods?: Record<string, {
+        enabled?: boolean,
+        available?: boolean,
+        unavailable_reason?: string
+      }>,
+      can_access_all_users_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_create_groups?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_create_bots_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_create_write_only_bots_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_create_public_channel_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_create_private_channel_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_create_web_public_channel_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_add_custom_emoji_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_add_subscribers_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_delete_any_message_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_delete_own_message_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_set_delete_message_policy_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_set_topics_policy_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_invite_users_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_mention_many_users_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_move_messages_between_channels_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_move_messages_between_topics_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_resolve_topics_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_manage_all_groups?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_manage_billing_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      can_summarize_topics_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      create_multiuse_invite_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      default_avatar_source?: string,
+      default_code_block_language?: string,
+      default_language?: string,
+      description?: string,
+      digest_emails_enabled?: boolean,
+      digest_weekday?: number,
+      direct_message_initiator_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      direct_message_permission_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      disallow_disposable_email_addresses?: boolean,
+      email_changes_disabled?: boolean,
+      enable_read_receipts?: boolean,
+      emails_restricted_to_domains?: boolean,
+      enable_guest_user_dm_warning?: boolean,
+      enable_guest_user_indicator?: boolean,
+      enable_spectator_access?: boolean,
+      gif_rating_policy?: number,
+      icon_source?: string,
+      icon_url?: string,
+      media_preview_size?: number,
+      inline_image_preview?: boolean,
+      inline_url_embed_preview?: boolean,
+      invite_required?: boolean,
+      jitsi_server_url?: string | null,
+      logo_source?: string,
+      logo_url?: string,
+      topics_policy?: allow_empty_topic | disable_empty_topic,
+      mandatory_topics?: boolean,
+      max_file_upload_size_mib?: number,
+      message_content_allowed_in_email_notifications?: boolean,
+      message_content_delete_limit_seconds?: number | null,
+      message_content_edit_limit_seconds?: number | null,
+      message_edit_history_visibility_policy?: string,
+      moderation_request_channel_id?: number,
+      move_messages_within_stream_limit_seconds?: number | null,
+      move_messages_between_streams_limit_seconds?: number | null,
+      name?: string,
+      name_changes_disabled?: boolean,
+      night_logo_source?: string,
+      night_logo_url?: string,
+      new_stream_announcements_stream_id?: number,
+      org_type?: number,
+      plan_type?: number,
+      presence_disabled?: boolean,
+      push_notifications_enabled?: boolean,
+      push_notifications_enabled_end_timestamp?: number | null,
+      rendered_description?: string,
+      require_e2ee_push_notifications?: boolean,
+      require_unique_names?: boolean,
+      send_channel_events_messages?: boolean,
+      send_welcome_emails?: boolean,
+      signup_announcements_stream_id?: number,
+      upload_quota_mib?: number | null,
+      video_chat_provider?: number,
+      waiting_period_threshold?: number,
+      want_advertise_in_communities_directory?: boolean,
+      welcome_message_custom_text?: string,
+      workplace_users_group?: number | {
+        direct_members?: number[],
+        direct_subgroups?: number[]
+      },
+      zulip_update_announcements_stream_id?: number
+    }
+  } | {
+    id?: number,
+    type?: realm_user_settings_defaults,
+    op?: update,
+    property?: string,
+    value?: boolean | number | string
+  } | {
+    id?: number,
+    type?: drafts,
+    op?: add,
+    drafts?: {
+      id?: number,
+      type: "" | stream | private,
+      to: number[],
+      topic: string,
+      content: string,
+      timestamp?: number
+    }[]
+  } | {
+    id?: number,
+    type?: drafts,
+    op?: update,
+    draft?: {
+      id?: number,
+      type: "" | stream | private,
+      to: number[],
+      topic: string,
+      content: string,
+      timestamp?: number
+    }
+  } | {
+    id?: number,
+    type?: drafts,
+    op?: remove,
+    draft_id?: number
+  } | {
+    id?: number,
+    type?: navigation_view,
+    op?: add,
+    navigation_view?: {
+      fragment: string,
+      is_pinned: boolean,
+      name?: string | null
+    }
+  } | {
+    id?: number,
+    type?: navigation_view,
+    op?: update,
+    fragment?: string,
+    data?: {
+      name?: string | null,
+      is_pinned?: boolean | null
+    }
+  } | {
+    id?: number,
+    type?: navigation_view,
+    op?: remove,
+    fragment?: string
+  } | {
+    id?: number,
+    type?: saved_snippets,
+    op?: add,
+    saved_snippet?: {
+      id?: number,
+      title?: string,
+      content?: string,
+      date_created?: number
+    }
+  } | {
+    id?: number,
+    type?: saved_snippets,
+    op?: update,
+    saved_snippet?: {
+      id?: number,
+      title?: string,
+      content?: string,
+      date_created?: number
+    }
+  } | {
+    id?: number,
+    type?: saved_snippets,
+    op?: remove,
+    saved_snippet_id?: number
+  } | {
+    id?: number,
+    type?: reminders,
+    op?: add,
+    reminders?: {
+      reminder_id: number,
+      type: private,
+      to: number[],
+      content: string,
+      rendered_content: string,
+      scheduled_delivery_timestamp: number,
+      failed: boolean,
+      reminder_target_message_id: number
+    }[]
+  } | {
+    id?: number,
+    type?: reminders,
+    op?: remove,
+    reminder_id?: number
+  } | {
+    id?: number,
+    type?: scheduled_messages,
+    op?: add,
+    scheduled_messages?: {
+      scheduled_message_id: JsonValue,
+      type: JsonValue,
+      to: JsonValue,
+      topic?: JsonValue,
+      content: JsonValue,
+      rendered_content: JsonValue,
+      scheduled_delivery_timestamp: JsonValue,
+      failed: JsonValue
+    }[]
+  } | {
+    id?: number,
+    type?: scheduled_messages,
+    op?: update,
+    scheduled_message?: {
+      scheduled_message_id: JsonValue,
+      type: JsonValue,
+      to: JsonValue,
+      topic?: JsonValue,
+      content: JsonValue,
+      rendered_content: JsonValue,
+      scheduled_delivery_timestamp: JsonValue,
+      failed: JsonValue
+    }
+  } | {
+    id?: number,
+    type?: scheduled_messages,
+    op?: remove,
+    scheduled_message_id?: number
+  } | {
+    id?: number,
+    type?: channel_folder,
+    op?: add,
+    channel_folder?: {
+      id?: number,
+      name?: string,
+      order?: number,
+      date_created?: number | null,
+      creator_id?: number | null,
+      description?: string,
+      rendered_description?: string,
+      is_archived?: boolean
+    }
+  } | {
+    id?: number,
+    type?: channel_folder,
+    op?: update,
+    channel_folder_id?: number,
+    data?: {
+      name?: string,
+      description?: string,
+      rendered_description?: string,
+      is_archived?: boolean
+    }
+  } | {
+    id?: number,
+    type?: channel_folder,
+    op?: reorder,
+    order?: number[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registerQueue
+
+`realTimeEvents.registerQueue`
+
+Register an event queue
+
+**Risk:** `write`
+
+```ts
+await corsair.zulip.api.realTimeEvents.registerQueue({
+	body: { apply_markdown: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  apply_markdown?: boolean,
+  client_gravatar?: boolean,
+  include_subscribers?: true | false | partial,
+  slim_presence?: boolean,
+  presence_history_limit_days?: number,
+  event_types?: string[],
+  all_public_streams?: boolean,
+  client_capabilities?: Record<string, JsonValue>,
+  fetch_event_types?: string[],
+  narrow?: string[][],
+  idle_queue_timeout?: number | mobile
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+| `msg` | `JsonValue` | Yes | — |
+| `ignored_parameters_unsupported` | `JsonValue` | No | — |
+| `queue_id` | `string \| null` | No | — |
+| `idle_queue_timeout_secs` | `number` | No | — |
+| `last_event_id` | `number` | No | — |
+| `zulip_feature_level` | `number` | No | — |
+| `zulip_version` | `string` | No | — |
+| `zulip_merge_base` | `string` | No | — |
+| `alert_words` | `string[]` | No | — |
+| `custom_profile_fields` | `object[]` | No | — |
+| `custom_profile_field_types` | `object` | No | — |
+| `realm_date_created` | `number` | No | — |
+| `demo_organization_scheduled_deletion_date` | `number` | No | — |
+| `drafts` | `object[]` | No | — |
+| `onboarding_steps` | `object[]` | No | — |
+| `navigation_tour_video_url` | `string \| null` | No | — |
+| `max_message_id` | `number` | No | — |
+| `max_reminder_note_length` | `number` | No | — |
+| `max_stream_name_length` | `number` | No | — |
+| `max_stream_description_length` | `number` | No | — |
+| `max_channel_folder_name_length` | `number` | No | — |
+| `max_channel_folder_description_length` | `number` | No | — |
+| `max_topic_length` | `number` | No | — |
+| `max_message_length` | `number` | No | — |
+| `server_min_deactivated_realm_deletion_days` | `number \| null` | No | — |
+| `server_max_deactivated_realm_deletion_days` | `number \| null` | No | — |
+| `server_presence_ping_interval_seconds` | `number` | No | — |
+| `server_presence_offline_threshold_seconds` | `number` | No | — |
+| `server_typing_started_expiry_period_milliseconds` | `number` | No | — |
+| `server_typing_stopped_wait_period_milliseconds` | `number` | No | — |
+| `server_typing_started_wait_period_milliseconds` | `number` | No | — |
+| `scheduled_messages` | `object[]` | No | — |
+| `reminders` | `object[]` | No | — |
+| `muted_topics` | `(string \| number)[][]` | No | — |
+| `muted_users` | `object[]` | No | — |
+| `presences` | `object` | No | — |
+| `presence_last_update_id` | `number` | No | — |
+| `server_timestamp` | `number` | No | — |
+| `realm_domains` | `object[]` | No | — |
+| `realm_emoji` | `object` | No | — |
+| `realm_linkifiers` | `object[]` | No | — |
+| `realm_filters` | `(number \| string)[][]` | No | — |
+| `realm_playgrounds` | `object[]` | No | — |
+| `realm_user_groups` | `object[]` | No | — |
+| `realm_bots` | `object[]` | No | — |
+| `realm_embedded_bots` | `object[]` | No | — |
+| `realm_incoming_webhook_bots` | `object[]` | No | — |
+| `recent_private_conversations` | `object[]` | No | — |
+| `navigation_views` | `object[]` | No | — |
+| `saved_snippets` | `object[]` | No | — |
+| `subscriptions` | `object[]` | No | — |
+| `unsubscribed` | `object[]` | No | — |
+| `never_subscribed` | `object[]` | No | — |
+| `channel_folders` | `object[]` | No | — |
+| `unread_msgs` | `object` | No | — |
+| `starred_messages` | `number[]` | No | — |
+| `streams` | `object[]` | No | — |
+| `realm_default_streams` | `number[]` | No | — |
+| `realm_default_stream_groups` | `object[]` | No | — |
+| `stop_words` | `string[]` | No | — |
+| `user_status` | `object` | No | — |
+| `user_settings` | `object` | No | — |
+| `user_topics` | `object[]` | No | — |
+| `has_zoom_token` | `boolean` | No | — |
+| `has_webex_token` | `boolean` | No | — |
+| `has_google_meet_token` | `boolean` | No | — |
+| `devices` | `object` | No | — |
+| `receives_typing_notifications` | `boolean` | No | — |
+| `realm_message_edit_history_visibility_policy` | `string` | No | — |
+| `realm_allow_edit_history` | `boolean` | No | — |
+| `realm_can_add_custom_emoji_group` | `number \| object` | No | — |
+| `realm_can_add_subscribers_group` | `number \| object` | No | — |
+| `realm_can_delete_any_message_group` | `number \| object` | No | — |
+| `realm_can_delete_own_message_group` | `number \| object` | No | — |
+| `realm_can_set_delete_message_policy_group` | `number \| object` | No | — |
+| `realm_can_set_topics_policy_group` | `number \| object` | No | — |
+| `realm_can_invite_users_group` | `number \| object` | No | — |
+| `realm_can_mention_many_users_group` | `number \| object` | No | — |
+| `realm_can_move_messages_between_channels_group` | `number \| object` | No | — |
+| `realm_can_move_messages_between_topics_group` | `number \| object` | No | — |
+| `realm_can_create_groups` | `number \| object` | No | — |
+| `realm_can_create_bots_group` | `number \| object` | No | — |
+| `realm_can_create_write_only_bots_group` | `number \| object` | No | — |
+| `realm_can_manage_all_groups` | `number \| object` | No | — |
+| `realm_can_manage_billing_group` | `number \| object` | No | — |
+| `realm_can_create_public_channel_group` | `number \| object` | No | — |
+| `realm_can_create_private_channel_group` | `number \| object` | No | — |
+| `realm_can_create_web_public_channel_group` | `number \| object` | No | — |
+| `realm_can_resolve_topics_group` | `number \| object` | No | — |
+| `realm_create_public_stream_policy` | `number` | No | — |
+| `realm_create_private_stream_policy` | `number` | No | — |
+| `realm_create_web_public_stream_policy` | `number` | No | — |
+| `realm_wildcard_mention_policy` | `number` | No | — |
+| `realm_default_language` | `string` | No | — |
+| `realm_welcome_message_custom_text` | `string` | No | — |
+| `realm_description` | `string` | No | — |
+| `realm_digest_emails_enabled` | `boolean` | No | — |
+| `realm_disallow_disposable_email_addresses` | `boolean` | No | — |
+| `realm_email_changes_disabled` | `boolean` | No | — |
+| `realm_invite_required` | `boolean` | No | — |
+| `realm_create_multiuse_invite_group` | `number \| object` | No | — |
+| `realm_media_preview_size` | `number` | No | — |
+| `realm_inline_image_preview` | `boolean` | No | — |
+| `realm_inline_url_embed_preview` | `boolean` | No | — |
+| `realm_topics_policy` | `allow_empty_topic \| disable_empty_topic` | No | — |
+| `realm_mandatory_topics` | `boolean` | No | — |
+| `realm_message_retention_days` | `number` | No | — |
+| `realm_name` | `string` | No | — |
+| `realm_require_e2ee_push_notifications` | `boolean` | No | — |
+| `realm_require_unique_names` | `boolean` | No | — |
+| `realm_name_changes_disabled` | `boolean` | No | — |
+| `realm_avatar_changes_disabled` | `boolean` | No | — |
+| `realm_emails_restricted_to_domains` | `boolean` | No | — |
+| `realm_send_channel_events_messages` | `boolean` | No | — |
+| `realm_send_welcome_emails` | `boolean` | No | — |
+| `realm_message_content_allowed_in_email_notifications` | `boolean` | No | — |
+| `realm_enable_spectator_access` | `boolean` | No | — |
+| `realm_want_advertise_in_communities_directory` | `boolean` | No | — |
+| `realm_video_chat_provider` | `number` | No | — |
+| `realm_jitsi_server_url` | `string \| null` | No | — |
+| `realm_gif_rating_policy` | `number` | No | — |
+| `realm_waiting_period_threshold` | `number` | No | — |
+| `realm_digest_weekday` | `number` | No | — |
+| `realm_direct_message_initiator_group` | `number \| object` | No | — |
+| `realm_direct_message_permission_group` | `number \| object` | No | — |
+| `realm_default_code_block_language` | `string` | No | — |
+| `realm_message_content_delete_limit_seconds` | `number \| null` | No | — |
+| `realm_authentication_methods` | `object` | No | — |
+| `realm_allow_message_editing` | `boolean` | No | — |
+| `realm_message_content_edit_limit_seconds` | `number \| null` | No | — |
+| `realm_move_messages_within_stream_limit_seconds` | `number \| null` | No | — |
+| `realm_move_messages_between_streams_limit_seconds` | `number \| null` | No | — |
+| `realm_enable_read_receipts` | `boolean` | No | — |
+| `realm_icon_url` | `string` | No | — |
+| `realm_icon_source` | `string` | No | — |
+| `realm_workplace_users_group` | `number \| object` | No | — |
+| `max_icon_file_size_mib` | `number` | No | — |
+| `realm_logo_url` | `string` | No | — |
+| `realm_logo_source` | `string` | No | — |
+| `realm_night_logo_url` | `string` | No | — |
+| `realm_night_logo_source` | `string` | No | — |
+| `max_logo_file_size_mib` | `number` | No | — |
+| `realm_bot_domain` | `string` | No | — |
+| `realm_uri` | `string` | No | — |
+| `realm_url` | `string` | No | — |
+| `realm_uuid` | `string` | No | — |
+| `realm_available_video_chat_providers` | `object` | No | — |
+| `realm_presence_disabled` | `boolean` | No | — |
+| `settings_send_digest_emails` | `boolean` | No | — |
+| `realm_email_auth_enabled` | `boolean` | No | — |
+| `realm_password_auth_enabled` | `boolean` | No | — |
+| `realm_push_notifications_enabled` | `boolean` | No | — |
+| `realm_push_notifications_enabled_end_timestamp` | `number \| null` | No | — |
+| `realm_upload_quota_mib` | `number \| null` | No | — |
+| `realm_org_type` | `number` | No | — |
+| `realm_owner_full_content_access` | `boolean` | No | — |
+| `realm_plan_type` | `number` | No | — |
+| `realm_enable_guest_user_dm_warning` | `boolean` | No | — |
+| `realm_enable_guest_user_indicator` | `boolean` | No | — |
+| `realm_can_access_all_users_group` | `number \| object` | No | — |
+| `realm_can_summarize_topics_group` | `number \| object` | No | — |
+| `zulip_plan_is_not_limited` | `boolean` | No | — |
+| `upgrade_text_for_wide_organization_logo` | `string` | No | — |
+| `realm_default_external_accounts` | `object` | No | — |
+| `realm_default_avatar_source` | `string` | No | — |
+| `jitsi_server_url` | `string` | No | — |
+| `development_environment` | `boolean` | No | — |
+| `server_generation` | `number` | No | — |
+| `password_min_length` | `number` | No | — |
+| `password_max_length` | `number` | No | — |
+| `password_min_guesses` | `number` | No | — |
+| `gif_rating_policy_options` | `object` | No | — |
+| `max_file_upload_size_mib` | `number` | No | — |
+| `max_avatar_file_size_mib` | `number` | No | — |
+| `server_inline_image_preview` | `boolean` | No | — |
+| `server_inline_url_embed_preview` | `boolean` | No | — |
+| `server_thumbnail_formats` | `object[]` | No | — |
+| `server_avatar_changes_disabled` | `boolean` | No | — |
+| `server_name_changes_disabled` | `boolean` | No | — |
+| `server_needs_upgrade` | `boolean` | No | — |
+| `server_web_public_streams_enabled` | `boolean` | No | — |
+| `server_emoji_data_url` | `string` | No | — |
+| `server_google_meet_app_internal` | `boolean` | No | — |
+| `server_jitsi_server_url` | `string \| null` | No | — |
+| `server_can_summarize_topics` | `boolean` | No | — |
+| `event_queue_longpoll_timeout_seconds` | `number` | No | — |
+| `realm_billing` | `object` | No | — |
+| `realm_moderation_request_channel_id` | `number` | No | — |
+| `realm_new_stream_announcements_stream_id` | `number` | No | — |
+| `realm_signup_announcements_stream_id` | `number` | No | — |
+| `realm_zulip_update_announcements_stream_id` | `number` | No | — |
+| `realm_empty_topic_display_name` | `string` | No | — |
+| `realm_user_settings_defaults` | `object` | No | — |
+| `realm_users` | `object[]` | No | — |
+| `realm_non_active_users` | `object[]` | No | — |
+| `avatar_source` | `string` | No | — |
+| `avatar_url_medium` | `string` | No | — |
+| `avatar_url` | `string` | No | — |
+| `can_create_streams` | `boolean` | No | — |
+| `can_create_public_streams` | `boolean` | No | — |
+| `can_create_private_streams` | `boolean` | No | — |
+| `can_create_web_public_streams` | `boolean` | No | — |
+| `can_subscribe_other_users` | `boolean` | No | — |
+| `can_invite_others_to_realm` | `boolean` | No | — |
+| `is_admin` | `boolean` | No | — |
+| `is_owner` | `boolean` | No | — |
+| `is_moderator` | `boolean` | No | — |
+| `is_guest` | `boolean` | No | — |
+| `user_id` | `number` | No | — |
+| `email` | `string` | No | — |
+| `delivery_email` | `string` | No | — |
+| `full_name` | `string` | No | — |
+| `cross_realm_bots` | `object[]` | No | — |
+| `server_report_message_types` | `object[]` | No | — |
+| `server_supported_permission_settings` | `object` | No | — |
+| `max_bulk_subscription_messages` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_profile_fields full type">
+
+```text
+{
+  id: number,
+  type: number,
+  order: number,
+  name: string,
+  hint: string,
+  field_data?: string,
+  display_in_profile_summary?: boolean,
+  required: boolean,
+  editable_by_user: boolean,
+  use_for_user_matching?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_profile_field_types full type">
+
+```text
+Record<string, {
+  id?: number,
+  name?: string
+}>
+```
+</Accordion>
+
+<Accordion title="drafts full type">
+
+```text
+{
+  id?: number,
+  type: "" | stream | private,
+  to: number[],
+  topic: string,
+  content: string,
+  timestamp?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="onboarding_steps full type">
+
+```text
+{
+  type?: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="scheduled_messages full type">
+
+```text
+{
+  scheduled_message_id: JsonValue,
+  type: JsonValue,
+  to: JsonValue,
+  topic?: JsonValue,
+  content: JsonValue,
+  rendered_content: JsonValue,
+  scheduled_delivery_timestamp: JsonValue,
+  failed: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="reminders full type">
+
+```text
+{
+  reminder_id: number,
+  type: private,
+  to: number[],
+  content: string,
+  rendered_content: string,
+  scheduled_delivery_timestamp: number,
+  failed: boolean,
+  reminder_target_message_id: number
+}[]
+```
+</Accordion>
+
+<Accordion title="muted_users full type">
+
+```text
+{
+  id?: number,
+  timestamp?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="presences full type">
+
+```text
+Record<string, {
+  active_timestamp?: number,
+  idle_timestamp?: number
+} | Record<string, {
+  client?: string,
+  status?: idle | active,
+  timestamp?: number,
+  pushable?: boolean
+}>>
+```
+</Accordion>
+
+<Accordion title="realm_domains full type">
+
+```text
+{
+  domain: string,
+  allow_subdomains: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="realm_emoji full type">
+
+```text
+Record<string, {
+  id?: string,
+  name?: string,
+  source_url?: string,
+  still_url?: string | null,
+  deactivated?: boolean,
+  author_id?: number | null
+}>
+```
+</Accordion>
+
+<Accordion title="realm_linkifiers full type">
+
+```text
+{
+  pattern?: string,
+  url_template?: string,
+  id?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="realm_playgrounds full type">
+
+```text
+{
+  id?: number,
+  name?: string,
+  pygments_language?: string,
+  url_template?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="realm_user_groups full type">
+
+```text
+{
+  name?: string,
+  date_created?: number | null,
+  creator_id?: number | null,
+  description?: string,
+  members?: number[],
+  direct_subgroup_ids?: number[],
+  id?: number,
+  is_system_group?: boolean,
+  can_add_members_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_join_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_leave_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_manage_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_mention_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_remove_members_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  deactivated?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="realm_bots full type">
+
+```text
+{
+  user_id?: JsonValue,
+  default_sending_stream?: JsonValue | null,
+  default_events_register_stream?: JsonValue | null,
+  default_all_public_streams?: JsonValue,
+  services?: {
+    base_url?: string,
+    interface?: number,
+    service_name?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="realm_embedded_bots full type">
+
+```text
+{
+  name?: string,
+  config?: Record<string, string>
+}[]
+```
+</Accordion>
+
+<Accordion title="realm_incoming_webhook_bots full type">
+
+```text
+{
+  name?: string,
+  display_name?: string,
+  all_event_types?: string[] | null,
+  config_options?: {
+    key?: string,
+    label?: string,
+    validator?: string
+  }[],
+  url_options?: {
+    key?: string,
+    label?: string,
+    input_type?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="recent_private_conversations full type">
+
+```text
+{
+  max_message_id?: number,
+  user_ids?: number[]
+}[]
+```
+</Accordion>
+
+<Accordion title="navigation_views full type">
+
+```text
+{
+  fragment: string,
+  is_pinned: boolean,
+  name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="saved_snippets full type">
+
+```text
+{
+  id?: number,
+  title?: string,
+  content?: string,
+  date_created?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```text
+{
+  stream_id?: number,
+  name?: string,
+  description?: string,
+  rendered_description?: string,
+  date_created?: number,
+  creator_id?: number | null,
+  invite_only?: boolean,
+  subscribers?: number[],
+  partial_subscribers?: number[],
+  desktop_notifications?: boolean | null,
+  email_notifications?: boolean | null,
+  wildcard_mentions_notify?: boolean | null,
+  push_notifications?: boolean | null,
+  audible_notifications?: boolean | null,
+  pin_to_top?: boolean,
+  is_muted?: boolean,
+  web_left_sidebar_topics_order?: number,
+  in_home_view?: boolean,
+  is_announcement_only?: boolean,
+  is_web_public?: boolean,
+  color?: string,
+  stream_post_policy?: number,
+  message_retention_days?: number | null,
+  default_push_notifications?: boolean,
+  history_public_to_subscribers?: boolean,
+  first_message_id?: number | null,
+  folder_id?: number | null,
+  default_code_block_language?: string,
+  topics_policy?: inherit | allow_empty_topic | disable_empty_topic | empty_topic_only,
+  is_recently_active?: boolean,
+  stream_weekly_traffic?: number | null,
+  can_add_subscribers_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_remove_subscribers_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_administer_channel_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_delete_any_message_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_delete_own_message_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_move_messages_out_of_channel_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_move_messages_within_channel_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_send_message_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_subscribe_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_resolve_topics_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_create_topic_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  is_archived?: boolean,
+  subscriber_count?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="unsubscribed full type">
+
+```text
+{
+  stream_id?: number,
+  name?: string,
+  description?: string,
+  rendered_description?: string,
+  date_created?: number,
+  creator_id?: number | null,
+  invite_only?: boolean,
+  subscribers?: number[],
+  partial_subscribers?: number[],
+  desktop_notifications?: boolean | null,
+  email_notifications?: boolean | null,
+  wildcard_mentions_notify?: boolean | null,
+  push_notifications?: boolean | null,
+  audible_notifications?: boolean | null,
+  pin_to_top?: boolean,
+  is_muted?: boolean,
+  web_left_sidebar_topics_order?: number,
+  in_home_view?: boolean,
+  is_announcement_only?: boolean,
+  is_web_public?: boolean,
+  color?: string,
+  stream_post_policy?: number,
+  message_retention_days?: number | null,
+  default_push_notifications?: boolean,
+  history_public_to_subscribers?: boolean,
+  first_message_id?: number | null,
+  folder_id?: number | null,
+  default_code_block_language?: string,
+  topics_policy?: inherit | allow_empty_topic | disable_empty_topic | empty_topic_only,
+  is_recently_active?: boolean,
+  stream_weekly_traffic?: number | null,
+  can_add_subscribers_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_remove_subscribers_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_administer_channel_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_delete_any_message_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_delete_own_message_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_move_messages_out_of_channel_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_move_messages_within_channel_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_send_message_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_subscribe_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_resolve_topics_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  can_create_topic_group?: number | {
+    direct_members?: number[],
+    direct_subgroups?: number[]
+  },
+  is_archived?: boolean,
+  subscriber_count?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="never_subscribed full type">
+
+```text
+{
+  stream_id?: JsonValue,
+  name?: JsonValue,
+  is_archived?: JsonValue,
+  description?: JsonValue,
+  date_created?: JsonValue,
+  creator_id?: JsonValue | null,
+  invite_only?: JsonValue,
+  rendered_description?: JsonValue,
+  is_web_public?: JsonValue,
+  stream_post_policy?: JsonValue,
+  message_retention_days?: JsonValue | null,
+  default_push_notifications?: JsonValue,
+  history_public_to_subscribers?: JsonValue,
+  topics_policy?: JsonValue,
+  first_message_id?: JsonValue | null,
+  folder_id?: JsonValue | null,
+  default_code_block_language?: JsonValue,
+  is_recently_active?: JsonValue,
+  is_announcement_only?: JsonValue,
+  can_add_subscribers_group?: JsonValue,
+  can_remove_subscribers_group?: JsonValue,
+  can_administer_channel_group?: JsonValue,
+  can_delete_any_message_group?: JsonValue,
+  can_delete_own_message_group?: JsonValue,
+  can_move_messages_out_of_channel_group?: JsonValue,
+  can_move_messages_within_channel_group?: JsonValue,
+  can_send_message_group?: JsonValue,
+  can_subscribe_group?: JsonValue,
+  can_resolve_topics_group?: JsonValue,
+  can_create_topic_group?: JsonValue,
+  subscriber_count?: JsonValue,
+  stream_weekly_traffic?: number | null,
+  subscribers?: number[],
+  partial_subscribers?: number[]
+}[]
+```
+</Accordion>
+
+<Accordion title="channel_folders full type">
+
+```text
+{
+  id?: number,
+  name?: string,
+  order?: number,
+  date_created?: number | null,
+  creator_id?: number | null,
+  description?: string,
+  rendered_description?: string,
+  is_archived?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="unread_msgs full type">
+
+```text
+{
+  count?: number,
+  pms?: {
+    other_user_id?: number,
+    sender_id?: number,
+    unread_message_ids?: number[]
+  }[],
+  streams?: {
+    topic?: string,
+    stream_id?: number,
+    unread_message_ids?: number[]
+  }[],
+  huddles?: {
+    user_ids_string?: string,
+    unread_message_ids?: number[]
+  }[],
+  mentions?: number[],
+  old_unreads_missing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="streams full type">
+
+```text
+{
+  stream_id: JsonValue,
+  name: JsonValue,
+  is_archived: JsonValue,
+  description: JsonValue,
+  date_created: JsonValue,
+  creator_id: JsonValue | null,
+  invite_only: JsonValue,
+  rendered_description: JsonValue,
+  is_web_public: JsonValue,
+  stream_post_policy: JsonValue,
+  message_retention_days: JsonValue | null,
+  default_push_notifications: JsonValue,
+  history_public_to_subscribers: JsonValue,
+  topics_policy?: JsonValue,
+  first_message_id: JsonValue | null,
+  folder_id: JsonValue | null,
+  default_code_block_language?: JsonValue,
+  is_recently_active: JsonValue,
+  is_announcement_only: JsonValue,
+  can_add_subscribers_group?: JsonValue,
+  can_remove_subscribers_group: JsonValue,
+  can_administer_channel_group?: JsonValue,
+  can_delete_any_message_group?: JsonValue,
+  can_delete_own_message_group?: JsonValue,
+  can_move_messages_out_of_channel_group?: JsonValue,
+  can_move_messages_within_channel_group?: JsonValue,
+  can_send_message_group?: JsonValue,
+  can_subscribe_group: JsonValue,
+  can_resolve_topics_group?: JsonValue,
+  can_create_topic_group?: JsonValue,
+  subscriber_count: JsonValue,
+  stream_weekly_traffic: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="realm_default_stream_groups full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  id?: number,
+  streams?: number[]
+}[]
+```
+</Accordion>
+
+<Accordion title="user_status full type">
+
+```text
+Record<string, {
+  away?: boolean,
+  status_text?: string,
+  emoji_name?: string,
+  emoji_code?: string,
+  reaction_type?: unicode_emoji | realm_emoji | zulip_extra_emoji
+}>
+```
+</Accordion>
+
+<Accordion title="user_settings full type">
+
+```text
+{
+  twenty_four_hour_time?: boolean | null,
+  web_mark_read_on_scroll_policy?: number,
+  web_channel_default_view?: number,
+  starred_message_counts?: boolean,
+  receives_typing_notifications?: boolean,
+  web_suggest_update_timezone?: boolean,
+  fluid_layout_width?: boolean,
+  high_contrast_mode?: boolean,
+  web_font_size_px?: number,
+  web_line_height_percent?: number,
+  color_scheme?: number,
+  translate_emoticons?: boolean,
+  display_emoji_reaction_users?: boolean,
+  default_language?: string,
+  web_home_view?: string,
+  web_escape_navigates_to_home_view?: boolean,
+  left_side_userlist?: boolean,
+  emojiset?: string,
+  demote_inactive_streams?: number,
+  user_list_style?: number,
+  web_animate_image_previews?: string,
+  web_stream_unreads_count_display_policy?: number,
+  hide_ai_features?: boolean,
+  web_inbox_show_channel_folders?: boolean,
+  web_left_sidebar_topics_order?: number,
+  web_left_sidebar_show_channel_folders?: boolean,
+  web_left_sidebar_unreads_count_summary?: boolean,
+  timezone?: string,
+  enter_sends?: boolean,
+  enable_drafts_synchronization?: boolean,
+  enable_stream_desktop_notifications?: boolean,
+  enable_stream_email_notifications?: boolean,
+  enable_stream_push_notifications?: boolean,
+  enable_stream_audible_notifications?: boolean,
+  notification_sound?: string,
+  enable_desktop_notifications?: boolean,
+  enable_sounds?: boolean,
+  enable_followed_topic_desktop_notifications?: boolean,
+  enable_followed_topic_email_notifications?: boolean,
+  enable_followed_topic_push_notifications?: boolean,
+  enable_followed_topic_audible_notifications?: boolean,
+  email_notifications_batching_period_seconds?: number,
+  enable_offline_email_notifications?: boolean,
+  enable_offline_push_notifications?: boolean,
+  enable_online_push_notifications?: boolean,
+  enable_digest_emails?: boolean,
+  enable_marketing_emails?: boolean,
+  enable_login_emails?: boolean,
+  message_content_in_email_notifications?: boolean,
+  pm_content_in_desktop_notifications?: boolean,
+  wildcard_mentions_notify?: boolean,
+  enable_followed_topic_wildcard_mentions_notify?: boolean,
+  desktop_icon_count_display?: number,
+  realm_name_in_email_notifications_policy?: number,
+  automatically_follow_topics_policy?: number,
+  automatically_unmute_topics_in_muted_streams_policy?: number,
+  automatically_follow_topics_where_mentioned?: boolean,
+  resolved_topic_notice_auto_read_policy?: string,
+  presence_enabled?: boolean,
+  available_notification_sounds?: string[],
+  emojiset_choices?: {
+    key?: string,
+    text?: string
+  }[],
+  send_private_typing_notifications?: boolean,
+  send_stream_typing_notifications?: boolean,
+  send_read_receipts?: boolean,
+  allow_private_data_export?: boolean,
+  email_address_visibility?: number,
+  web_navigate_to_sent_message?: boolean,
+  web_right_click_opens_message_actions_menu?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="user_topics full type">
+
+```text
+{
+  stream_id?: number,
+  topic_name?: string,
+  last_updated?: number,
+  visibility_policy?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="devices full type">
+
+```text
+Record<string, {
+  push_key_id?: number | null,
+  push_token_id?: string | null,
+  pending_push_token_id?: string | null,
+  push_token_last_updated_timestamp?: number | null,
+  push_registration_error_code?: string | null
+}>
+```
+</Accordion>
+
+<Accordion title="realm_can_add_custom_emoji_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_can_add_subscribers_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_can_delete_any_message_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_can_delete_own_message_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_can_set_delete_message_policy_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_can_set_topics_policy_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_can_invite_users_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_can_mention_many_users_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_can_move_messages_between_channels_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_can_move_messages_between_topics_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_can_create_groups full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_can_create_bots_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_can_create_write_only_bots_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_can_manage_all_groups full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_can_manage_billing_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_can_create_public_channel_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_can_create_private_channel_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_can_create_web_public_channel_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_can_resolve_topics_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_create_multiuse_invite_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_direct_message_initiator_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_direct_message_permission_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_authentication_methods full type">
+
+```text
+Record<string, {
+  enabled?: boolean,
+  available?: boolean,
+  unavailable_reason?: string
+}>
+```
+</Accordion>
+
+<Accordion title="realm_workplace_users_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_available_video_chat_providers full type">
+
+```text
+Record<string, {
+  name?: string,
+  id?: number
+}>
+```
+</Accordion>
+
+<Accordion title="realm_can_access_all_users_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_can_summarize_topics_group full type">
+
+```text
+number | {
+  direct_members?: number[],
+  direct_subgroups?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="realm_default_external_accounts full type">
+
+```text
+Record<string, {
+  name?: string,
+  text?: string,
+  hint?: string,
+  url_pattern?: string
+}>
+```
+</Accordion>
+
+<Accordion title="gif_rating_policy_options full type">
+
+```text
+Record<string, {
+  name?: string,
+  id?: number
+}>
+```
+</Accordion>
+
+<Accordion title="server_thumbnail_formats full type">
+
+```text
+{
+  name?: string,
+  max_width?: number,
+  max_height?: number,
+  format?: string,
+  animated?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="realm_billing full type">
+
+```text
+{
+  has_pending_sponsorship_request?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="realm_user_settings_defaults full type">
+
+```text
+{
+  twenty_four_hour_time?: boolean | null,
+  web_mark_read_on_scroll_policy?: number,
+  web_channel_default_view?: number,
+  starred_message_counts?: boolean,
+  receives_typing_notifications?: boolean,
+  web_suggest_update_timezone?: boolean,
+  fluid_layout_width?: boolean,
+  high_contrast_mode?: boolean,
+  web_font_size_px?: number,
+  web_line_height_percent?: number,
+  color_scheme?: number,
+  translate_emoticons?: boolean,
+  display_emoji_reaction_users?: boolean,
+  default_language?: string,
+  web_home_view?: string,
+  web_escape_navigates_to_home_view?: boolean,
+  left_side_userlist?: boolean,
+  emojiset?: string,
+  demote_inactive_streams?: number,
+  user_list_style?: number,
+  web_animate_image_previews?: string,
+  web_stream_unreads_count_display_policy?: number,
+  hide_ai_features?: boolean,
+  web_inbox_show_channel_folders?: boolean,
+  web_left_sidebar_topics_order?: number,
+  web_left_sidebar_show_channel_folders?: boolean,
+  web_left_sidebar_unreads_count_summary?: boolean,
+  enable_stream_desktop_notifications?: boolean,
+  enable_stream_email_notifications?: boolean,
+  enable_stream_push_notifications?: boolean,
+  enable_stream_audible_notifications?: boolean,
+  notification_sound?: string,
+  enable_desktop_notifications?: boolean,
+  enable_sounds?: boolean,
+  enable_offline_email_notifications?: boolean,
+  enable_offline_push_notifications?: boolean,
+  enable_online_push_notifications?: boolean,
+  enable_followed_topic_desktop_notifications?: boolean,
+  enable_followed_topic_email_notifications?: boolean,
+  enable_followed_topic_push_notifications?: boolean,
+  enable_followed_topic_audible_notifications?: boolean,
+  enable_digest_emails?: boolean,
+  enable_marketing_emails?: boolean,
+  enable_login_emails?: boolean,
+  message_content_in_email_notifications?: boolean,
+  pm_content_in_desktop_notifications?: boolean,
+  wildcard_mentions_notify?: boolean,
+  enable_followed_topic_wildcard_mentions_notify?: boolean,
+  desktop_icon_count_display?: number,
+  realm_name_in_email_notifications_policy?: number,
+  automatically_follow_topics_policy?: number,
+  automatically_unmute_topics_in_muted_streams_policy?: number,
+  automatically_follow_topics_where_mentioned?: boolean,
+  resolved_topic_notice_auto_read_policy?: string,
+  presence_enabled?: boolean,
+  enter_sends?: boolean,
+  enable_drafts_synchronization?: boolean,
+  email_notifications_batching_period_seconds?: number,
+  available_notification_sounds?: string[],
+  emojiset_choices?: {
+    key?: string,
+    text?: string
+  }[],
+  send_private_typing_notifications?: boolean,
+  send_stream_typing_notifications?: boolean,
+  send_read_receipts?: boolean,
+  allow_private_data_export?: boolean,
+  email_address_visibility?: number,
+  web_navigate_to_sent_message?: boolean,
+  web_right_click_opens_message_actions_menu?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="realm_users full type">
+
+```text
+{
+  user_id?: JsonValue,
+  delivery_email?: JsonValue | null,
+  email?: JsonValue,
+  full_name?: JsonValue,
+  date_joined?: JsonValue,
+  is_active?: JsonValue,
+  is_owner?: JsonValue,
+  is_admin?: JsonValue,
+  is_guest?: JsonValue,
+  is_bot?: JsonValue,
+  bot_type?: JsonValue | null,
+  bot_owner_id?: JsonValue | null,
+  role?: JsonValue,
+  timezone?: JsonValue,
+  avatar_url?: JsonValue | null,
+  avatar_version?: JsonValue,
+  is_imported_stub?: JsonValue,
+  is_deleted?: JsonValue,
+  profile_data?: Record<string, {
+    value?: string,
+    rendered_value?: string
+  }>
+}[]
+```
+</Accordion>
+
+<Accordion title="realm_non_active_users full type">
+
+```text
+{
+  user_id?: JsonValue,
+  delivery_email?: JsonValue | null,
+  email?: JsonValue,
+  full_name?: JsonValue,
+  date_joined?: JsonValue,
+  is_active?: JsonValue,
+  is_owner?: JsonValue,
+  is_admin?: JsonValue,
+  is_guest?: JsonValue,
+  is_bot?: JsonValue,
+  bot_type?: JsonValue | null,
+  bot_owner_id?: JsonValue | null,
+  role?: JsonValue,
+  timezone?: JsonValue,
+  avatar_url?: JsonValue | null,
+  avatar_version?: JsonValue,
+  is_imported_stub?: JsonValue,
+  is_deleted?: JsonValue,
+  profile_data?: Record<string, {
+    value?: string,
+    rendered_value?: string
+  }>
+}[]
+```
+</Accordion>
+
+<Accordion title="cross_realm_bots full type">
+
+```text
+{
+  user_id?: JsonValue,
+  delivery_email?: JsonValue,
+  email?: JsonValue,
+  full_name?: JsonValue,
+  date_joined?: JsonValue,
+  is_active?: JsonValue,
+  is_owner?: JsonValue,
+  is_admin?: JsonValue,
+  is_guest?: JsonValue,
+  is_bot?: JsonValue,
+  bot_type?: JsonValue | null,
+  bot_owner_id?: JsonValue | null,
+  role?: JsonValue,
+  timezone?: JsonValue,
+  avatar_url?: JsonValue | null,
+  avatar_version?: JsonValue,
+  is_imported_stub?: JsonValue,
+  is_deleted?: boolean,
+  is_system_bot?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="server_report_message_types full type">
+
+```text
+{
+  key?: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="server_supported_permission_settings full type">
+
+```text
+{
+  realm?: Record<string, {
+    require_system_group?: boolean,
+    allow_internet_group?: boolean,
+    allow_nobody_group?: boolean,
+    allow_everyone_group?: boolean,
+    default_group_name?: string,
+    default_for_system_groups?: string | null,
+    allowed_system_groups?: string[]
+  }>,
+  stream?: Record<string, {
+    require_system_group?: boolean,
+    allow_internet_group?: boolean,
+    allow_nobody_group?: boolean,
+    allow_everyone_group?: boolean,
+    default_group_name?: string,
+    default_for_system_groups?: string | null,
+    allowed_system_groups?: string[]
+  }>,
+  group?: Record<string, {
+    require_system_group?: boolean,
+    allow_internet_group?: boolean,
+    allow_nobody_group?: boolean,
+    allow_everyone_group?: boolean,
+    default_group_name?: string,
+    default_for_system_groups?: string | null,
+    allowed_system_groups?: string[]
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

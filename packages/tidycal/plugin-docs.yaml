@@ -1,0 +1,69 @@
+displayName: TidyCal
+description: "Manage TidyCal bookings and booking types and receive signed booking events."
+category: calendar
+domain: tidycal.com
+recommendedAuth: api_key
+connect:
+  check:
+    op: teams.list
+overviewNote: |
+  Use a [TidyCal REST app](https://tidycal.com/developer/docs/) or a personal API token. Booking actions can send emails or change connected calendars. The create operation supports single free bookings, including bookings discounted to zero, without conflict overrides. Only eligible cancelled or past unpaid bookings can be archived.
+  To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
+  In [TidyCal](https://tidycal.com/developer/docs/), subscribe your HTTPS endpoint to booking.created, booking.cancelled, booking.rescheduled and booking.approved. Save the entire signing secret including whsec_ as webhook_signature on the account. Preserve the TidyCal-Signature header and original body bytes. Each delivery signature must be within five minutes of your clock. Deduplicate on the signed event id across retries and resends. Events can arrive out of order. Handlers return identifiers and timestamps only.
+  Register an [OAuth client](https://tidycal.com/integrations/advanced) with your callback URL and select oauth_2 for third-party connections. Use a REST client, since MCP tokens only work with the MCP server. Start at page 1 and advance until current_page reaches last_page at the top level or in meta. Use UTC windows of up to 90 days for time slots.
+  For personal use, select api_key and store your own personal token on the account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+examples:
+  read:
+    path: bookingTypes.list
+    title: List personal booking types and durations
+    args: {"page": 1}
+  write:
+    path: bookingTypes.create
+    args: {"title": "Demo", "description": "Meet our team", "duration_minutes": 30, "url_slug": "demo-call"}
+apiExamples:
+  bookingTypes.create:
+    args: {"title": "Demo", "description": "Meet our team", "duration_minutes": 30, "url_slug": "demo-call"}
+  bookingTypes.update:
+    args: {"bookingType": 7, "title": "Demo"}
+  bookingTypes.delete:
+    args: {"bookingType": 7}
+  bookings.create:
+    args: {"bookingType": 7, "name": "Example", "email": "guest@example.test", "timezone": "UTC", "starts_at": "2027-04-28T16:00:00Z"}
+  bookings.reschedule:
+    args: {"booking": 3, "starts_at": "2027-04-28T16:00:00Z", "notify": false}
+  bookings.approve:
+    args: {"booking": 3}
+  bookings.cancel:
+    args: {"booking": 3, "notify": false}
+  bookings.delete:
+    args: {"booking": 3}
+  bookings.addGuest:
+    args: {"booking": 3, "name": "Guest", "email": "invite@example.test"}
+  bookingTypes.list:
+    args: {"page": 1}
+  bookingTypes.get:
+    args: {"bookingType": 7}
+  bookingTypes.timeslots:
+    args: {"bookingType": 7, "starts_at": "2026-11-05T09:00:00Z", "ends_at": "2026-11-05T09:30:00Z"}
+  bookings.list:
+    args: {"starts_at": "2026-11-05T09:00:00Z", "include_teams": true, "order_by": "starts_at asc", "page": 1}
+  bookings.get:
+    args: {"booking": 23}
+  bookings.reschedules:
+    args: {"page": 1}
+  schedules.list:
+    args: {}
+  schedules.get:
+    args: {"schedule": 1}
+  teams.list:
+    args: {"page": 1}
+  teams.get:
+    args: {"team": 11}
+  teams.users:
+    args: {"team": 11, "page": 1}
+  teams.bookings:
+    args: {"team": 11, "page": 1, "start_date": "2026-11-01", "host_id": 13, "cancelled": false}
+  teams.bookingTypes:
+    args: {"team": 11, "page": 1}
+  teams.bookingType:
+    args: {"team": 11, "bookingType": 7}

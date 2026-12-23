@@ -1,0 +1,936 @@
+{
+  "id": "hireflix",
+  "displayName": "Hireflix",
+  "description": "Manage video interview positions, invite candidates, review results and configure signed Hireflix webhooks.",
+  "npmPackageName": "@corsair-dev/hireflix",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 27,
+    "webhooks": 6,
+    "db": 0
+  },
+  "category": "hr",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "hireflix.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read the account and company for the current key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ id: string, name: string, company: { id: string, name: string } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.interviews.comment",
+      "shortPath": "interviews.comment",
+      "description": "Set a review comment or pass null to remove your current comment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "interviewId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "comment",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "commentInterview",
+            "optional": false,
+            "type": "{ id: string, comments: { value: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.interviews.delete",
+      "shortPath": "interviews.delete",
+      "description": "Permanently delete one interview.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "interviewId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleteInterview",
+            "optional": false,
+            "type": "{ deletedInterviewId: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.interviews.discard",
+      "shortPath": "interviews.discard",
+      "description": "Discard the interview and return its new stage.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "interviewId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "discardInterview",
+            "optional": false,
+            "type": "{ id: string, stage: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.interviews.get",
+      "shortPath": "interviews.get",
+      "description": "Read interview stage, step results, latest videos and available transcripts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "interview",
+            "optional": false,
+            "type": "{ id: string, stage: string, stepExecutions: { id?: string, status?: string | null, latestAnswer?: { video?: { url?: string | null, durationInSeconds?: number | null, transcription?: { languageCode?: string | null, text?: string | null, vttSubtitles?: string | null } | null } | null } | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.interviews.invite",
+      "shortPath": "interviews.invite",
+      "description": "Invite a candidate to a position. Notifications are sent unless explicitly disabled.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "positionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "firstName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "externalId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disableNotifications",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inviteCandidateToInterview",
+            "optional": false,
+            "type": "{ id: string, urls: { public: string, short?: string | null } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.interviews.list",
+      "shortPath": "interviews.list",
+      "description": "Page through interviews for a position until the results array is empty.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lastCursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "position",
+            "optional": false,
+            "type": "{ interviewList: { lastCursor: string | null, results: { id: string, stage: string, candidate?: { firstName?: string | null, lastName?: string | null, email?: string | null } | null }[] } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.interviews.score",
+      "shortPath": "interviews.score",
+      "description": "Set a score in half-point increments or pass null to clear the score.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "interviewId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "score",
+            "optional": false,
+            "type": "number | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scoreInterview",
+            "optional": false,
+            "type": "{ id: string, score: { value: number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.interviews.share",
+      "shortPath": "interviews.share",
+      "description": "Create a temporary external link to the interview.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "interviewId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "durationInDays",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shareInterview",
+            "optional": false,
+            "type": "{ id: string, externalLink: { url: string, expires: number | null } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.interviews.shortlist",
+      "shortPath": "interviews.shortlist",
+      "description": "Shortlist the interview and return its new stage.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "interviewId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shortlistInterview",
+            "optional": false,
+            "type": "{ id: string, stage: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.interviews.tracking",
+      "shortPath": "interviews.tracking",
+      "description": "Read invitation delivery, open and click history.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "interview",
+            "optional": false,
+            "type": "{ id: string, trackingHistory: { channel: string, event: string, date: number | string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.positions.archive",
+      "shortPath": "positions.archive",
+      "description": "Archive a position and keep past interviews.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archivePosition",
+            "optional": false,
+            "type": "{ data: { id: string, name: string, tags?: string[] | null, archivedAtISO?: string | null } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.positions.create",
+      "shortPath": "positions.create",
+      "description": "Create a position with video questions, recording limits and an optional outro.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ name: string, tags?: string[], steps: { QA: { title: string, description?: string, answerFormat: { video: { maxDurationSeconds?: number, timeToThinkSeconds?: number, numAllowedRetakes?: number } } } }[], outro?: { title: string, subtitle: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "createPosition",
+            "optional": false,
+            "type": "{ data: { id: string, name: string, tags?: string[] | null, archivedAtISO?: string | null } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.positions.delete",
+      "shortPath": "positions.delete",
+      "description": "Permanently delete a position.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "positionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deletePosition",
+            "optional": false,
+            "type": "{ data: true }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.positions.get",
+      "shortPath": "positions.get",
+      "description": "Get one position by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "position",
+            "optional": false,
+            "type": "{ id: string, name: string, tags?: string[] | null, archivedAtISO?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.positions.list",
+      "shortPath": "positions.list",
+      "description": "List accessible positions with tags and archive times.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "positions",
+            "optional": false,
+            "type": "{ id: string, name: string, tags?: string[] | null, archivedAtISO?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.positions.update",
+      "shortPath": "positions.update",
+      "description": "Rename a position and optionally change its tags and visibility.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "positionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "updatePosition",
+            "optional": false,
+            "type": "{ data: { id: string, name: string, tags?: string[] | null, archivedAtISO?: string | null } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.templates.clone",
+      "shortPath": "templates.clone",
+      "description": "Clone an existing email template with a new name.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cloneTemplate",
+            "optional": false,
+            "type": "{ id: string, name: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.templates.get",
+      "shortPath": "templates.get",
+      "description": "Read a notification template with its subject and body.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template",
+            "optional": false,
+            "type": "{ get: { id: string, name: string, template: { subject: JsonValue, body: JsonValue } } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List email templates and their default flags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template",
+            "optional": false,
+            "type": "{ list: { id: string, name: string, isDefault?: boolean | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.templates.update",
+      "shortPath": "templates.update",
+      "description": "Replace an email template using the editor block format.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ id: string, name: string, subject: { blocks: Record<string, JsonValue>[], entityMap: Record<string, JsonValue> }, body: { blocks: Record<string, JsonValue>[], entityMap: Record<string, JsonValue> }, replyTo?: { enabled: boolean, email: string, name: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "updateEmailTemplate",
+            "optional": false,
+            "type": "{ id: string, name: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Send selected interview events to an HTTPS destination.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "events",
+            "optional": false,
+            "type": "(INTERVIEW_CREATE | INTERVIEW_DELETE | INTERVIEW_FINISH | INTERVIEW_RESUBMITTED | INTERVIEW_SCORE_UPDATED | INTERVIEW_STATUS_CHANGE)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "createWebhook",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete a webhook subscription.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleteWebhook",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Read one webhook subscription.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhooks",
+            "optional": false,
+            "type": "{ get: { id: string, url: string, events: string[], active: boolean } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List webhook subscriptions without retrieving signing keys.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhooks",
+            "optional": false,
+            "type": "{ list: { id: string, url: string, events: string[], active: boolean }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.webhooks.logs",
+      "shortPath": "webhooks.logs",
+      "description": "Inspect delivery status and time without candidate payloads.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhooks",
+            "optional": false,
+            "type": "{ logs: { id: string, date: number, status: string, emitter: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hireflix.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Change individual webhook settings. Pass active=false to pause deliveries. Supplying events replaces all subscriptions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "(INTERVIEW_CREATE | INTERVIEW_DELETE | INTERVIEW_FINISH | INTERVIEW_RESUBMITTED | INTERVIEW_SCORE_UPDATED | INTERVIEW_STATUS_CHANGE)[]"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "updateWebhook",
+            "optional": false,
+            "type": "{ id: string, url: string, events: string[], active: boolean }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "hireflix.webhooks.interview.created",
+      "shortPath": "interview.created",
+      "description": "Receive a verified Hireflix interview.create event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "interview.create"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, position?: { id: string } | null, stage?: string | null, completedAtISO?: string | null, shortlistedAtISO?: string | null, discardedAtISO?: string | null, deletedAtISO?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: interview.create, data: { id: string, position?: { id: string } | null, stage?: string | null, completedAtISO?: string | null, shortlistedAtISO?: string | null, discardedAtISO?: string | null, deletedAtISO?: string | null } }",
+      "usageExample": "hireflix({\n    webhookHooks: {\n        interview: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hireflix.webhooks.interview.deleted",
+      "shortPath": "interview.deleted",
+      "description": "Receive a verified Hireflix interview.delete event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "interview.delete"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, position?: { id: string } | null, stage?: string | null, completedAtISO?: string | null, shortlistedAtISO?: string | null, discardedAtISO?: string | null, deletedAtISO?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: interview.delete, data: { id: string, position?: { id: string } | null, stage?: string | null, completedAtISO?: string | null, shortlistedAtISO?: string | null, discardedAtISO?: string | null, deletedAtISO?: string | null } }",
+      "usageExample": "hireflix({\n    webhookHooks: {\n        interview: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hireflix.webhooks.interview.finished",
+      "shortPath": "interview.finished",
+      "description": "Receive a verified Hireflix interview.finish event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "interview.finish"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, position?: { id: string } | null, stage?: string | null, completedAtISO?: string | null, shortlistedAtISO?: string | null, discardedAtISO?: string | null, deletedAtISO?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: interview.finish, data: { id: string, position?: { id: string } | null, stage?: string | null, completedAtISO?: string | null, shortlistedAtISO?: string | null, discardedAtISO?: string | null, deletedAtISO?: string | null } }",
+      "usageExample": "hireflix({\n    webhookHooks: {\n        interview: {\n            finished: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hireflix.webhooks.interview.resubmitted",
+      "shortPath": "interview.resubmitted",
+      "description": "Receive a verified Hireflix interview.resubmitted event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "interview.resubmitted"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, position?: { id: string } | null, stage?: string | null, completedAtISO?: string | null, shortlistedAtISO?: string | null, discardedAtISO?: string | null, deletedAtISO?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: interview.resubmitted, data: { id: string, position?: { id: string } | null, stage?: string | null, completedAtISO?: string | null, shortlistedAtISO?: string | null, discardedAtISO?: string | null, deletedAtISO?: string | null } }",
+      "usageExample": "hireflix({\n    webhookHooks: {\n        interview: {\n            resubmitted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hireflix.webhooks.interview.scoreUpdated",
+      "shortPath": "interview.scoreUpdated",
+      "description": "Receive a verified Hireflix interview.score-updated event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "interview.score-updated"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, position?: { id: string } | null, stage?: string | null, completedAtISO?: string | null, shortlistedAtISO?: string | null, discardedAtISO?: string | null, deletedAtISO?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: interview.score-updated, data: { id: string, position?: { id: string } | null, stage?: string | null, completedAtISO?: string | null, shortlistedAtISO?: string | null, discardedAtISO?: string | null, deletedAtISO?: string | null } }",
+      "usageExample": "hireflix({\n    webhookHooks: {\n        interview: {\n            scoreUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hireflix.webhooks.interview.statusChanged",
+      "shortPath": "interview.statusChanged",
+      "description": "Receive a verified Hireflix interview.status-change event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "interview.status-change"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, position?: { id: string } | null, stage?: string | null, completedAtISO?: string | null, shortlistedAtISO?: string | null, discardedAtISO?: string | null, deletedAtISO?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ event: interview.status-change, data: { id: string, position?: { id: string } | null, stage?: string | null, completedAtISO?: string | null, shortlistedAtISO?: string | null, discardedAtISO?: string | null, deletedAtISO?: string | null } }",
+      "usageExample": "hireflix({\n    webhookHooks: {\n        interview: {\n            statusChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

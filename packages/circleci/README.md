@@ -12,17 +12,17 @@ pnpm add @corsair-dev/circleci
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `contexts.create` | `circleci.api.contexts.create` | `write` | Create a context (REST) |
+| `contexts.create` | `circleci.api.contexts.create` | `write` | Create a context (API v2) |
 | `contexts.createRestriction` | `circleci.api.contexts.createRestriction` | `write` | Add a restriction to a context |
 | `contexts.deleteRestriction` | `circleci.api.contexts.deleteRestriction` | `destructive` | Remove a restriction from a context |
-| `contexts.get` | `circleci.api.contexts.get` | `read` | Retrieve a context by id |
+| `contexts.get` | `circleci.api.contexts.get` | `read` | Retrieve a context by id (API v2) |
 | `contexts.listEnvVars` | `circleci.api.contexts.listEnvVars` | `read` | List a context's environment variables |
-| `contexts.upsertEnvVar` | `circleci.api.contexts.upsertEnvVar` | `write` | Add or update a context environment variable (REST) |
-| `contextsGraphQL.create` | `circleci.api.contextsGraphQL.create` | `write` | Create a context (GraphQL) |
-| `contextsGraphQL.delete` | `circleci.api.contextsGraphQL.delete` | `destructive` | Permanently delete a context and its environment variables (GraphQL) |
-| `contextsGraphQL.query` | `circleci.api.contextsGraphQL.query` | `read` | Retrieve a context by id (GraphQL) |
-| `contextsGraphQL.removeEnvVar` | `circleci.api.contextsGraphQL.removeEnvVar` | `destructive` | Remove a context environment variable (GraphQL) |
-| `contextsGraphQL.storeEnvVar` | `circleci.api.contextsGraphQL.storeEnvVar` | `write` | Add or update a context environment variable (GraphQL) |
+| `contexts.upsertEnvVar` | `circleci.api.contexts.upsertEnvVar` | `write` | Add or update a context environment variable (API v2) |
+| `contextsGraphQL.create` | `circleci.api.contextsGraphQL.create` | `write` | Create a context (API v3) |
+| `contextsGraphQL.delete` | `circleci.api.contextsGraphQL.delete` | `destructive` | Permanently delete a context and its environment variables |
+| `contextsGraphQL.query` | `circleci.api.contextsGraphQL.query` | `read` | Retrieve a context by id (API v3) |
+| `contextsGraphQL.removeEnvVar` | `circleci.api.contextsGraphQL.removeEnvVar` | `destructive` | Remove a context environment variable |
+| `contextsGraphQL.storeEnvVar` | `circleci.api.contextsGraphQL.storeEnvVar` | `write` | Add or update a context environment variable (API v3) |
 | `groups.create` | `circleci.api.groups.create` | `write` | Create an organization group |
 | `groups.delete` | `circleci.api.groups.delete` | `destructive` | Permanently delete an organization group |
 | `groups.get` | `circleci.api.groups.get` | `read` | Retrieve an organization group |
@@ -37,7 +37,6 @@ pnpm add @corsair-dev/circleci
 | `jobs.getDetails` | `circleci.api.jobs.getDetails` | `read` | Fetch a job's status, timing and executor by number |
 | `jobs.getTestMetadata` | `circleci.api.jobs.getTestMetadata` | `read` | Fetch a job's stored test results by number |
 | `namespace.delete` | `circleci.api.namespace.delete` | `destructive` | Permanently delete a namespace and all its orbs |
-| `namespace.deleteAlias` | `circleci.api.namespace.deleteAlias` | `destructive` | Remove a namespace alias (GraphQL) |
 | `namespace.queryExists` | `circleci.api.namespace.queryExists` | `read` | Check whether a namespace name exists |
 | `namespace.rename` | `circleci.api.namespace.rename` | `write` | Rename a namespace |
 | `orbAllowlist.create` | `circleci.api.orbAllowlist.create` | `write` | Add a URL orb allow-list entry |
@@ -53,7 +52,7 @@ pnpm add @corsair-dev/circleci
 | `orbs.queryLatestVersion` | `circleci.api.orbs.queryLatestVersion` | `read` | Fetch an orb's latest published version |
 | `orbs.querySource` | `circleci.api.orbs.querySource` | `read` | Fetch an orb version's source YAML |
 | `orbs.validateConfig` | `circleci.api.orbs.validateConfig` | `read` | Validate orb YAML |
-| `organization.get` | `circleci.api.organization.get` | `read` | Retrieve an organization by id (GraphQL) |
+| `organization.get` | `circleci.api.organization.get` | `read` | Retrieve an organization by id |
 | `pipelineDefinitions.get` | `circleci.api.pipelineDefinitions.get` | `read` | Retrieve a pipeline definition |
 | `pipelineDefinitions.list` | `circleci.api.pipelineDefinitions.list` | `read` | List a project's pipeline definitions |
 | `pipelines.getConfig` | `circleci.api.pipelines.getConfig` | `read` | Fetch a pipeline's config |

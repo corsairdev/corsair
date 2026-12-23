@@ -1,0 +1,398 @@
+---
+title: "Social Fetch API: Yelp"
+sidebarTitle: "Yelp"
+description: "Social Fetch API reference for Yelp: 4 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getBusiness
+
+`yelp.getBusiness`
+
+Get public details for a Yelp business. Cost: 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.yelp.getBusiness({ alias: 'gary-danko-san-francisco' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `string` | Yes | Yelp business alias or full business URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  alias?: string | null,
+  businessId?: string | null,
+  name?: string | null,
+  url?: string | null,
+  rating?: number | null,
+  reviewCount?: number | null,
+  isClaimed?: boolean | null,
+  isClosed?: boolean | null,
+  priceRange?: string | null,
+  phone?: string | null,
+  website?: string | null,
+  address?: {
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    region?: string | null,
+    postalCode?: string | null,
+    country?: string | null,
+    formatted?: string | null
+  } | null,
+  coordinates?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  categories?: {
+    alias?: string | null,
+    title?: string | null
+  }[] | null,
+  openingHours?: string[] | null,
+  amenities?: {
+    name?: string | null,
+    value?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPhotos
+
+`yelp.getPhotos`
+
+List public photos for a Yelp business. Cost: 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.yelp.getPhotos({ alias: 'gary-danko-san-francisco' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `string` | Yes | Yelp business alias or full business URL. |
+| `cursor` | `string` | No | Cursor returned with the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  alias?: string | null,
+  businessId?: string | null,
+  businessName?: string | null,
+  photos?: {
+    photoId?: string | null,
+    url?: string | null,
+    thumbnail?: string | null,
+    caption?: string | null,
+    width?: number | null,
+    height?: number | null,
+    uploadedAt?: string | null
+  }[] | null,
+  sourceMediaCount?: number | null,
+  isTruncated?: boolean | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReviews
+
+`yelp.getReviews`
+
+List public reviews for a Yelp business. Cost: 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.yelp.getReviews({ alias: 'gary-danko-san-francisco', category: 'recommended' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `string` | Yes | Yelp business alias or full business URL. |
+| `category` | `recommended \| not_recommended \| removed` | Yes | Review category to return. |
+| `cursor` | `string` | No | Cursor returned with the previous page. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  alias?: string | null,
+  category?: string | null,
+  listing?: {
+    businessId?: string | null,
+    businessName?: string | null,
+    overallRating?: number | null,
+    isClaimed?: boolean | null,
+    recommendedReviewCount?: number | null,
+    notRecommendedReviewCount?: number | null,
+    removedReviewCount?: number | null,
+    stars?: {
+      five?: number | null,
+      four?: number | null,
+      three?: number | null,
+      two?: number | null,
+      one?: number | null
+    } | null,
+    starsTotal?: number | null,
+    starsReconciled?: boolean | null
+  } | null,
+  discoveredCount?: number | null,
+  reviews?: {
+    reviewId?: string | null,
+    userId?: string | null,
+    name?: string | null,
+    link?: string | null,
+    thumbnail?: string | null,
+    address?: string | null,
+    friends?: number | null,
+    reviews?: number | null,
+    photos?: number | null,
+    eliteYear?: string | null,
+    rating?: number | null,
+    date?: string | null,
+    text?: string | null,
+    language?: string | null,
+    isUpdated?: boolean | null,
+    previousVersions?: {
+      date?: string | null,
+      rating?: number | null,
+      text?: string | null
+    }[] | null,
+    reactions?: {
+      helpful?: number | null,
+      thanks?: number | null,
+      loveThis?: number | null,
+      ohNo?: number | null
+    } | null,
+    reviewPhotos?: {
+      link?: string | null,
+      caption?: string | null
+    }[] | null,
+    ownerReplies?: {
+      comment?: string | null,
+      date?: string | null,
+      owner?: {
+        name?: string | null,
+        role?: string | null
+      } | null
+    }[] | null,
+    reason?: string | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchBusinesses
+
+`yelp.searchBusinesses`
+
+Search Yelp businesses by name, category, or location. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.yelp.searchBusinesses({ query: 'coffee shops', location: 'San Francisco, CA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Business name, service, or category to search for. |
+| `location` | `string` | Yes | City, neighbourhood, postcode or address to search near. |
+| `page` | `number` | No | Page number, starting at 1. Each page has up to 10 businesses. |
+| `sort` | `recommended \| highest_rated \| most_reviewed` | No | Result order. `recommended` is Yelp's default ranking. `highest_rated` and `most_reviewed` use Yelp's own sorts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  query?: string | null,
+  location?: string | null,
+  sort?: string | null,
+  source?: string | null,
+  totalResults?: number | null,
+  resolvedLocation?: string | null,
+  businesses?: {
+    alias?: string | null,
+    name?: string | null,
+    url?: string | null,
+    ranking?: number | null,
+    rating?: number | null,
+    reviewCount?: number | null,
+    priceRange?: string | null,
+    phone?: string | null,
+    categories?: {
+      alias?: string | null,
+      title?: string | null
+    }[] | null,
+    address?: {
+      line1?: string | null,
+      line2?: string | null,
+      city?: string | null,
+      region?: string | null,
+      postalCode?: string | null,
+      country?: string | null,
+      formatted?: string | null
+    } | null,
+    coordinates?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null,
+    photoUrl?: string | null,
+    isClosed?: boolean | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

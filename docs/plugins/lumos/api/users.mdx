@@ -1,0 +1,357 @@
+---
+title: "Lumos API: Users"
+sidebarTitle: "Users"
+description: "Lumos API reference for Users: 7 `lumos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lumos API reference](/plugins/lumos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addUserRole
+
+`users.addUserRole`
+
+Assign a Lumos role to a user. Assigning an already-held role is a no-op that reports `message` instead of `role_added`. Returns 404 if `user_id` is unknown in the caller's organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.users.addUserRole({ user_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', role_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The user's ID, which `GET /v1/users` returns as `id`. |
+| `role_id` | `string` | Yes | The role to assign or remove, by the `id` that `GET /v1/users/{user_id}/roles` returns. It is either a built-in role's id or the UUID of a custom role in your organization. The built-in ids are `organization-admin` (Admin), `read-only-organization-admin` (Read Only Admin), `auditor` (Auditor), `appstore-read-only-admin` (AppStore Read Only Admin), `app-admin` (App Admin), `vendor-owner` (Vendor Owner), `vendor-agreement-owner` (Vendor Agreement Owner), `mcp-governance` (MCP Governance), and `user` (User). A role's `label` or name is not accepted. A built-in role's SCREAMING_CASE name, such as `APP_ADMIN`, returns 400 with code `role.id_required`. An unknown role returns 400. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  role_added?: {
+    id?: string | null,
+    label?: string | null,
+    is_custom?: boolean | null,
+    resource_type?: string | null | null
+  } | null | null,
+  message?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`users.get`
+
+Get one user by UUID. Returns 404 if the UUID is unknown in the caller's organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.users.get({ user_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The user's ID, which `GET /v1/users` returns as `id`. |
+| `expand` | `string[] \| null` | No | Fields to expand. Supported fields: custom_attributes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of this user. |
+| `email` | `string \| null \| null` | No | The email of this user. |
+| `given_name` | `string \| null \| null` | No | The given name of this user. |
+| `family_name` | `string \| null \| null` | No | The family name of this user. |
+| `status` | `string \| null \| null` | No | The status of this user. |
+| `custom_attributes` | `object \| null` | No | Custom attributes configured on the user |
+
+<AccordionGroup>
+<Accordion title="custom_attributes full type">
+
+```text
+Record<string, {
+  type?: string | null,
+  value?: string | {
+    id?: string | null,
+    email?: string | null | null,
+    given_name?: string | null | null,
+    family_name?: string | null | null,
+    status?: string | null | null
+  }[] | string | number | null | null
+}> | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCurrent
+
+`users.getCurrent`
+
+Get the user your API token belongs to. The response has the same fields as `GET /v1/users/{user_id}`, but custom attributes can't be expanded here.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.users.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of this user. |
+| `email` | `string \| null \| null` | No | The email of this user. |
+| `given_name` | `string \| null \| null` | No | The given name of this user. |
+| `family_name` | `string \| null \| null` | No | The family name of this user. |
+| `status` | `string \| null \| null` | No | The status of this user. |
+
+
+
+---
+
+## list
+
+`users.list`
+
+List all of your company's users. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one. A page can hold fewer items than `page_size` while more results remain. Treat an absent `next_page_token`, not a short page, as the end of the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string \| null` | No | Search for users by name or email. |
+| `exact_match` | `boolean` | No | Only return users whose name or email equals `search` exactly. |
+| `app_id` | `string \| null` | No | Only return users who have at least one account on this app. If the app has been merged into another app, this returns the users with an account on the app it was merged into. Returns 404 if `app_id` is unknown in your organization. |
+| `expand` | `string[] \| null` | No | Fields to expand. Supported fields: custom_attributes. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 100 are clamped to 100 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `users` | `object[] \| null` | No | Users returned in this page. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null | null,
+  given_name?: string | null | null,
+  family_name?: string | null | null,
+  status?: string | null | null,
+  custom_attributes?: Record<string, {
+    type?: string | null,
+    value?: string | {
+      id?: string | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null,
+      status?: string | null | null
+    }[] | string | number | null | null
+  }> | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAccounts
+
+`users.listAccounts`
+
+List the accounts held by one user. Returns 404 if `user_id` is unknown in the caller's organization. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.users.listAccounts({ user_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The user's ID, which `GET /v1/users` returns as `id`. |
+| `expand` | `string[] \| null` | No | Fields to expand. Supported fields: app. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 100 are clamped to 100 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `accounts` | `object[] \| null` | No | Accounts returned in this page. |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  id?: string | null,
+  app_id?: string | null,
+  account_type?: string | null,
+  status?: string | null | null,
+  unique_identifier?: string | null,
+  email?: string | null | null,
+  user_id?: string | null | null,
+  discovered_at?: string | null | null,
+  last_login?: string | null | null,
+  last_activity?: string | null | null,
+  sources?: string[] | null,
+  app?: {
+    id?: string | null,
+    label?: string | null | null,
+    app_class_id?: string | null | null,
+    instance_id?: string | null | null,
+    logo_url?: string | null | null,
+    website_url?: string | null | null,
+    category?: string | null | null,
+    description?: string | null | null,
+    status?: string | null | null,
+    disconnected?: boolean | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserRoles
+
+`users.listUserRoles`
+
+List the Lumos roles assigned to one user. Returns 404 if `user_id` is unknown in the caller's organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.users.listUserRoles({ user_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The user's ID, which `GET /v1/users` returns as `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| null` | No | The UUID of the user whose roles are listed. |
+| `roles` | `object[] \| null` | No | The roles currently assigned to the user. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  is_custom?: boolean | null,
+  resource_type?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeUserRole
+
+`users.removeUserRole`
+
+Unassign a Lumos role from a user. Removing a role the user does not hold is a no-op. Returns 404 if `user_id` is unknown in the caller's organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.users.removeUserRole({ user_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', role_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The user's ID, which `GET /v1/users` returns as `id`. |
+| `role_id` | `string` | Yes | The role to assign or remove, by the `id` that `GET /v1/users/{user_id}/roles` returns. It is either a built-in role's id or the UUID of a custom role in your organization. The built-in ids are `organization-admin` (Admin), `read-only-organization-admin` (Read Only Admin), `auditor` (Auditor), `appstore-read-only-admin` (AppStore Read Only Admin), `app-admin` (App Admin), `vendor-owner` (Vendor Owner), `vendor-agreement-owner` (Vendor Agreement Owner), `mcp-governance` (MCP Governance), and `user` (User). A role's `label` or name is not accepted. A built-in role's SCREAMING_CASE name, such as `APP_ADMIN`, returns 400 with code `role.id_required`. An unknown role returns 400. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

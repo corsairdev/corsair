@@ -1,0 +1,138 @@
+---
+title: "Alpaca plugin"
+sidebarTitle: "Overview"
+description: "Trade stocks, options and crypto and read market data (bars, quotes, trades, snapshots, news, screeners, corporate actions) through the Alpaca Trading API and Market Data API, on a paper or live account (114 operations)."
+---
+
+Use **Alpaca** through Corsair: one client, typed API calls.
+
+This plugin covers Alpaca's Trading API (orders, positions, account, assets, watchlists, crypto funding) and Market Data API (stocks, options, crypto, event contracts, news, screeners, corporate actions, logos). Create API keys in the Alpaca dashboard; paper and live accounts have separate keys. Store the key id as `api_key` and the secret key as `api_secret`, and set the account's `environment` to `paper` or `live` (unset means paper). The default tenant can pass `key`, `secret` and `environment` as options instead.
+
+Trading calls go to `paper-api.alpaca.markets` or `api.alpaca.markets` by the account's environment; market data always goes to `data.alpaca.markets`. On a live account orders, position closes and exercises move real money, so they need approval, as do account settings that govern later orders and crypto withdrawal addresses.
+
+Rate limits: 200 requests a minute on the Trading API and on the Basic market data plan (10,000 on Algo Trader Plus). A 429 is retried when `X-RateLimit-Reset` falls within a minute. Quantities and prices are decimal strings. Lists that page return `next_page_token`; pass it back as `page_token`.
+
+Left out: the two Server-Sent Events streams (account activities and corporate actions; the list operations read the same records), the two deprecated corporate action announcement routes, and the `End-User-Id` header, which only Broker API partners use. Locates are live-only; tokenization is for Authorized Participants.
+
+**What you get:**
+
+- 114 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/alpaca better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/alpaca better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/alpaca better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/alpaca better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { alpaca } from '@corsair-dev/alpaca';
+
+export const corsair = createCorsair({
+	plugins: [
+		alpaca(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Alpaca API key before the first call: `pnpm corsair setup --plugin=alpaca --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+alpaca()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'alpaca',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Latest quotes for a few stocks**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.alpaca.api.stocks.latestQuotes({ symbols: 'AAPL,MSFT' });
+```
+
+
+**Create a watchlist**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.alpaca.api.watchlists.create({
+	name: 'Tech stocks',
+	symbols: ['AAPL', 'MSFT', 'NVDA'],
+});
+```
+
+
+See the full list on the [API](/plugins/alpaca/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/alpaca/api">
+    Every `alpaca.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

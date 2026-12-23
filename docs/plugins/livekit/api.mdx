@@ -1,0 +1,2020 @@
+---
+title: "LiveKit API reference"
+sidebarTitle: "API"
+description: "API reference for the LiveKit plugin in Corsair: every `livekit.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Agents
+
+### createDispatch
+
+`agents.createDispatch`
+
+Start a named agent in a room. This can run a paid worker.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.agents.createDispatch({ room: 'standup', agentName: 'assistant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `agentName` | `string` | Yes | — |
+| `metadata` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `room` | `string \| null` | No | — |
+| `agentName` | `string \| null` | No | — |
+
+
+
+---
+
+### deleteDispatch
+
+`agents.deleteDispatch`
+
+Stop an agent dispatch by room and dispatch ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.agents.deleteDispatch({ room: 'standup', dispatchId: 'AD_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `dispatchId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `room` | `string \| null` | No | — |
+| `agentName` | `string \| null` | No | — |
+
+
+
+---
+
+### listDispatch
+
+`agents.listDispatch`
+
+Find the agents dispatched to a room or look up one dispatch ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.livekit.api.agents.listDispatch({ room: 'standup' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `dispatchId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentDispatches` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agentDispatches full type">
+
+```text
+{
+  id: string,
+  room?: string | null,
+  agentName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Egress
+
+### downloadRecording
+
+`egress.downloadRecording`
+
+Download an egress recording from its public HTTPS storage location without forwarding LiveKit credentials.
+
+**Risk:** `read`
+
+```ts
+await corsair.livekit.api.egress.downloadRecording({ egressId: 'EG_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `egressId` | `string` | Yes | — |
+| `index` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+} | {
+  location: string,
+  size?: number,
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`egress.list`
+
+Find current or completed recordings and their storage locations by room or egress ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.livekit.api.egress.list({ roomName: 'standup' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `object` | No | — |
+| `roomName` | `string` | No | — |
+| `egressId` | `string \| number` | No | — |
+| `active` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageToken full type">
+
+```text
+{
+  token: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextPageToken` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  egressId: string,
+  status?: number | string | null,
+  roomName?: string | null,
+  startedAt?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="nextPageToken full type">
+
+```text
+{
+  token: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### startEgress
+
+`egress.startEgress`
+
+Start recording or streaming selected media to one or more outputs. Media processing can incur charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.egress.startEgress({
+	roomName: 'standup',
+	template: { layout: 'grid' },
+	outputs: [{
+		file: { filepath: 'room.mp4' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomName` | `string` | Yes | — |
+| `template` | `Record<string, any>` | No | — |
+| `media` | `Record<string, any>` | No | — |
+| `web` | `Record<string, any>` | No | — |
+| `outputs` | `Record<string, any>[]` | Yes | — |
+| `storage` | `Record<string, any>` | No | — |
+| `preset` | `string` | No | — |
+| `advanced` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `egressId` | `string` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+| `roomName` | `string \| null` | No | — |
+| `startedAt` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### startParticipantEgress
+
+`egress.startParticipantEgress`
+
+Start participant recording or streaming. Media processing can incur charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.egress.startParticipantEgress({
+	roomName: 'standup',
+	identity: 'speaker',
+	fileOutputs: [{ filepath: 'room.mp4' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomName` | `string` | Yes | — |
+| `identity` | `string` | Yes | — |
+| `fileOutputs` | `Record<string, any>[]` | No | — |
+| `streamOutputs` | `Record<string, any>[]` | No | — |
+| `segmentOutputs` | `Record<string, any>[]` | No | — |
+| `imageOutputs` | `Record<string, any>[]` | No | — |
+| `preset` | `string` | No | — |
+| `advanced` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `egressId` | `string` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+| `roomName` | `string \| null` | No | — |
+| `startedAt` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### startRoomCompositeEgress
+
+`egress.startRoomCompositeEgress`
+
+Start room composite recording or streaming. Media processing can incur charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.egress.startRoomCompositeEgress({
+	roomName: 'standup',
+	fileOutputs: [{ filepath: 'room.mp4' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomName` | `string` | Yes | — |
+| `fileOutputs` | `Record<string, any>[]` | No | — |
+| `streamOutputs` | `Record<string, any>[]` | No | — |
+| `segmentOutputs` | `Record<string, any>[]` | No | — |
+| `imageOutputs` | `Record<string, any>[]` | No | — |
+| `preset` | `string` | No | — |
+| `advanced` | `Record<string, any>` | No | — |
+| `audioOnly` | `boolean` | No | — |
+| `videoOnly` | `boolean` | No | — |
+| `layout` | `string` | No | — |
+| `customBaseUrl` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `egressId` | `string` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+| `roomName` | `string \| null` | No | — |
+| `startedAt` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### startTrackCompositeEgress
+
+`egress.startTrackCompositeEgress`
+
+Start track composite recording or streaming. Media processing can incur charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.egress.startTrackCompositeEgress({
+	roomName: 'standup',
+	videoTrackId: 'TR_1',
+	fileOutputs: [{ filepath: 'room.mp4' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomName` | `string` | Yes | — |
+| `audioTrackId` | `string \| number` | No | — |
+| `videoTrackId` | `string \| number` | No | — |
+| `fileOutputs` | `Record<string, any>[]` | No | — |
+| `streamOutputs` | `Record<string, any>[]` | No | — |
+| `segmentOutputs` | `Record<string, any>[]` | No | — |
+| `imageOutputs` | `Record<string, any>[]` | No | — |
+| `preset` | `string` | No | — |
+| `advanced` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `egressId` | `string` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+| `roomName` | `string \| null` | No | — |
+| `startedAt` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### startTrackEgress
+
+`egress.startTrackEgress`
+
+Start track recording or streaming. Media processing can incur charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.egress.startTrackEgress({
+	roomName: 'standup',
+	trackId: 'TR_1',
+	file: { filepath: 'track.ogg' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomName` | `string` | Yes | — |
+| `trackId` | `string \| number` | Yes | — |
+| `file` | `Record<string, any>` | No | — |
+| `websocketUrl` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `egressId` | `string` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+| `roomName` | `string \| null` | No | — |
+| `startedAt` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### startWebEgress
+
+`egress.startWebEgress`
+
+Start web recording or streaming. Media processing can incur charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.egress.startWebEgress({
+	url: 'https://example.org/program',
+	fileOutputs: [{ filepath: 'room.mp4' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `awaitStartSignal` | `boolean` | No | — |
+| `fileOutputs` | `Record<string, any>[]` | No | — |
+| `streamOutputs` | `Record<string, any>[]` | No | — |
+| `segmentOutputs` | `Record<string, any>[]` | No | — |
+| `imageOutputs` | `Record<string, any>[]` | No | — |
+| `preset` | `string` | No | — |
+| `advanced` | `Record<string, any>` | No | — |
+| `audioOnly` | `boolean` | No | — |
+| `videoOnly` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `egressId` | `string` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+| `roomName` | `string \| null` | No | — |
+| `startedAt` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### stopEgress
+
+`egress.stopEgress`
+
+End a recording or stop streaming to all destinations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.egress.stopEgress({ egressId: 'EG_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `egressId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `egressId` | `string` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+| `roomName` | `string \| null` | No | — |
+| `startedAt` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### updateLayout
+
+`egress.updateLayout`
+
+Change the layout of a running room recording.
+
+**Risk:** `write`
+
+```ts
+await corsair.livekit.api.egress.updateLayout({ layout: 'grid', egressId: 'EG_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layout` | `string` | Yes | — |
+| `egressId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `egressId` | `string` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+| `roomName` | `string \| null` | No | — |
+| `startedAt` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### updateStream
+
+`egress.updateStream`
+
+Add or remove destinations while a stream is running.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.egress.updateStream({
+	addOutputUrls: ['rtmps://example.org/live'],
+	egressId: 'EG_1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addOutputUrls` | `string[]` | No | — |
+| `removeOutputUrls` | `string[]` | No | — |
+| `egressId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `egressId` | `string` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+| `roomName` | `string \| null` | No | — |
+| `startedAt` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## Ingress
+
+### create
+
+`ingress.create`
+
+Publish RTMP, WHIP or URL media into a room. Save the stream key returned for a push input.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.ingress.create({ inputType: 'WHIP_INPUT', roomName: 'standup', participantIdentity: 'camera' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inputType` | `RTMP_INPUT \| WHIP_INPUT \| URL_INPUT` | Yes | — |
+| `roomName` | `string` | No | — |
+| `name` | `string` | No | — |
+| `participantIdentity` | `string` | No | — |
+| `participantName` | `string` | No | — |
+| `audio` | `Record<string, any>` | No | — |
+| `video` | `Record<string, any>` | No | — |
+| `enableTranscoding` | `boolean` | No | — |
+| `url` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ingressId` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `roomName` | `string \| null` | No | — |
+| `streamKey` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`ingress.delete`
+
+Remove an input and stop its media stream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.ingress.delete({ ingressId: 'IN_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ingressId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ingressId` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `roomName` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`ingress.list`
+
+Find media inputs by room or ingress ID. Stream keys are available only at creation.
+
+**Risk:** `read`
+
+```ts
+await corsair.livekit.api.ingress.list({ roomName: 'standup' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `object` | No | — |
+| `roomName` | `string` | No | — |
+| `ingressId` | `string \| number` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageToken full type">
+
+```text
+{
+  token: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextPageToken` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ingressId: string,
+  name?: string | null,
+  roomName?: string | null,
+  state?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="nextPageToken full type">
+
+```text
+{
+  token: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`ingress.update`
+
+Change an input’s room, participant identity or transcoding settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.ingress.update({ ingressId: 'IN_1', roomName: 'standup', participantIdentity: 'camera' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ingressId` | `string \| number` | Yes | — |
+| `roomName` | `string` | No | — |
+| `name` | `string` | No | — |
+| `participantIdentity` | `string` | No | — |
+| `participantName` | `string` | No | — |
+| `audio` | `Record<string, any>` | No | — |
+| `video` | `Record<string, any>` | No | — |
+| `enableTranscoding` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ingressId` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `roomName` | `string \| null` | No | — |
+
+
+
+---
+
+## Participants
+
+### forward
+
+`participants.forward`
+
+Forward a participant to another room (LiveKit Cloud only).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.participants.forward({ room: 'standup', identity: 'speaker', destinationRoom: 'green-room' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `identity` | `string` | Yes | — |
+| `destinationRoom` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`participants.get`
+
+Get a participant by room and identity.
+
+**Risk:** `read`
+
+```ts
+await corsair.livekit.api.participants.get({ room: 'standup', identity: 'speaker' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `identity` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+| `sid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `tracks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tracks full type">
+
+```text
+{
+  sid: string,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`participants.list`
+
+List participants.
+
+**Risk:** `read`
+
+```ts
+await corsair.livekit.api.participants.list({ room: 'standup' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `participants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  identity: string,
+  sid?: string | null,
+  name?: string | null,
+  tracks?: {
+    sid: string,
+    type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### move
+
+`participants.move`
+
+Move a participant to another room (LiveKit Cloud only).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.participants.move({ room: 'standup', identity: 'speaker', destinationRoom: 'green-room' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `identity` | `string` | Yes | — |
+| `destinationRoom` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### remove
+
+`participants.remove`
+
+Disconnect a participant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.participants.remove({ room: 'standup', identity: 'speaker' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `identity` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### update
+
+`participants.update`
+
+Change a participant’s name, permissions or metadata. A permission object replaces every permission, including omitted fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.participants.update({ room: 'standup', identity: 'speaker', name: 'Host' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `identity` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `metadata` | `string` | No | — |
+| `attributes` | `Record<string, string>` | No | — |
+| `permission` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="permission full type">
+
+```text
+{
+  canPublishSources?: (CAMERA | MICROPHONE | SCREEN_SHARE | SCREEN_SHARE_AUDIO)[],
+  canUpdateMetadata?: boolean,
+  canPublish?: boolean,
+  canSubscribe?: boolean,
+  canPublishData?: boolean,
+  hidden?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+| `sid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `tracks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tracks full type">
+
+```text
+{
+  sid: string,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Rooms
+
+### create
+
+`rooms.create`
+
+Create a room with optional limits and metadata. Use rooms.createWithPreset to change live settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.livekit.api.rooms.create({ name: 'standup', maxParticipants: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `emptyTimeout` | `number` | No | — |
+| `departureTimeout` | `number` | No | — |
+| `maxParticipants` | `number` | No | — |
+| `metadata` | `string` | No | — |
+| `tags` | `Record<string, string>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `sid` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `numParticipants` | `number \| string \| null` | No | — |
+| `creationTime` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### createWithPreset
+
+`rooms.createWithPreset`
+
+Create a room with optional limits and metadata. Allows changes to roomPreset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.rooms.createWithPreset({ name: 'standup', maxParticipants: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `egress` | `Record<string, JsonValue>` | No | — |
+| `agents` | `object[]` | No | — |
+| `name` | `string` | Yes | — |
+| `emptyTimeout` | `number` | No | — |
+| `departureTimeout` | `number` | No | — |
+| `maxParticipants` | `number` | No | — |
+| `metadata` | `string` | No | — |
+| `roomPreset` | `string` | No | — |
+| `tags` | `Record<string, string>` | No | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  agentName: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `sid` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `numParticipants` | `number \| string \| null` | No | — |
+| `creationTime` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`rooms.list`
+
+List active rooms, optionally filtering by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.livekit.api.rooms.list({
+	names: ['standup'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `names` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rooms` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rooms full type">
+
+```text
+{
+  name: string,
+  sid?: string | null,
+  metadata?: string | null,
+  numParticipants?: number | string | null,
+  creationTime?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### performRpc
+
+`rooms.performRpc`
+
+Invoke a participant RPC method on a compatible server.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.rooms.performRpc({
+	room: 'standup',
+	destinationIdentity: 'speaker',
+	method: 'status',
+	payload: '{}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `destinationIdentity` | `string` | Yes | — |
+| `method` | `string` | Yes | — |
+| `payload` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `string \| null` | No | — |
+
+
+
+---
+
+### remove
+
+`rooms.remove`
+
+End a room and disconnect all participants.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.rooms.remove({ room: 'standup' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### sendData
+
+`rooms.sendData`
+
+Send a base64 data packet. Omitting destinations broadcasts it to the room.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.rooms.sendData({
+	room: 'standup',
+	data: 'SGk=',
+	kind: 'RELIABLE',
+	destinationIdentities: ['speaker'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `data` | `string` | Yes | — |
+| `kind` | `RELIABLE \| LOSSY` | Yes | — |
+| `destinationIdentities` | `string[]` | No | — |
+| `topic` | `string` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### updateMetadata
+
+`rooms.updateMetadata`
+
+Replace room metadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.livekit.api.rooms.updateMetadata({ room: 'standup', metadata: 'ready' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `metadata` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `sid` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `numParticipants` | `number \| string \| null` | No | — |
+| `creationTime` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## Sip
+
+### createDispatchRule
+
+`sip.createDispatchRule`
+
+Choose which room should receive calls from an inbound trunk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.sip.createDispatchRule({
+	dispatchRule: {
+		name: 'Reception',
+		rule: {
+			dispatchRuleDirect: { roomName: 'lobby' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispatchRule` | `Record<string, any>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sipDispatchRuleId` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+
+
+
+---
+
+### createInboundTrunk
+
+`sip.createInboundTrunk`
+
+Configure phone numbers and authentication for incoming SIP calls.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.sip.createInboundTrunk({
+	trunk: {
+		name: 'Reception',
+		numbers: ['+12025550101'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trunk` | `Record<string, any>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sipTrunkId` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+
+
+
+---
+
+### createOutboundTrunk
+
+`sip.createOutboundTrunk`
+
+Configure a SIP gateway and caller numbers for outbound calls.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.sip.createOutboundTrunk({
+	trunk: {
+		name: 'Reception',
+		numbers: ['+12025550101'],
+		address: 'sip.example.org',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trunk` | `Record<string, any>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sipTrunkId` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+
+
+
+---
+
+### createParticipant
+
+`sip.createParticipant`
+
+Dial a SIP number into a room. Charges apply. With waitUntilAnswered the call may still be ringing after a timeout. Check participants.list before trying again. Set ringingTimeout and maxCallDuration as durations such as 30s.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.sip.createParticipant({ sipTrunkId: 'ST_1', sipCallTo: '+12025550101', roomName: 'standup' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sipNumber` | `string` | No | — |
+| `dtmf` | `string` | No | — |
+| `participantMetadata` | `string` | No | — |
+| `participantAttributes` | `Record<string, string>` | No | — |
+| `headers` | `Record<string, string>` | No | — |
+| `ringingTimeout` | `string` | No | — |
+| `maxCallDuration` | `string` | No | — |
+| `hidePhoneNumber` | `boolean` | No | — |
+| `displayName` | `string` | No | — |
+| `sipTrunkId` | `string \| number` | Yes | — |
+| `sipCallTo` | `string` | Yes | — |
+| `roomName` | `string` | Yes | — |
+| `participantIdentity` | `string` | No | — |
+| `participantName` | `string` | No | — |
+| `waitUntilAnswered` | `boolean` | No | — |
+| `krispEnabled` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `participantId` | `string \| null` | No | — |
+| `participantIdentity` | `string \| null` | No | — |
+| `roomName` | `string \| null` | No | — |
+| `sipCallId` | `string \| null` | No | — |
+
+
+
+---
+
+### deleteDispatchRule
+
+`sip.deleteDispatchRule`
+
+Remove an incoming call routing rule by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.sip.deleteDispatchRule({ sipDispatchRuleId: 'SDR_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sipDispatchRuleId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sipDispatchRuleId` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+
+
+
+---
+
+### deleteTrunk
+
+`sip.deleteTrunk`
+
+Remove a SIP gateway or inbound trunk by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.sip.deleteTrunk({ sipTrunkId: 'ST_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sipTrunkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sipTrunkId` | `string` | Yes | — |
+
+
+
+---
+
+### getInboundTrunk
+
+`sip.getInboundTrunk`
+
+Read inbound SIP routing and allowed callers without the trunk password.
+
+**Risk:** `read`
+
+```ts
+await corsair.livekit.api.sip.getInboundTrunk({ sipTrunkId: 'ST_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sipTrunkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trunk` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="trunk full type">
+
+```text
+{
+  sipTrunkId: string,
+  name?: string | null,
+  metadata?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getOutboundTrunk
+
+`sip.getOutboundTrunk`
+
+Read SIP gateway and caller settings without the trunk password.
+
+**Risk:** `read`
+
+```ts
+await corsair.livekit.api.sip.getOutboundTrunk({ sipTrunkId: 'ST_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sipTrunkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trunk` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="trunk full type">
+
+```text
+{
+  sipTrunkId: string,
+  name?: string | null,
+  metadata?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listDispatchRule
+
+`sip.listDispatchRule`
+
+List configured dispatch rules. Pass page.afterId to continue.
+
+**Risk:** `read`
+
+```ts
+await corsair.livekit.api.sip.listDispatchRule({
+	page: { limit: 10 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | No | — |
+| `trunkIds` | `string[]` | No | — |
+| `dispatchRuleIds` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  afterId?: string | number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    name?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listInboundTrunk
+
+`sip.listInboundTrunk`
+
+List configured inbound trunks. Pass page.afterId to continue.
+
+**Risk:** `read`
+
+```ts
+await corsair.livekit.api.sip.listInboundTrunk({
+	page: { limit: 10 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | No | — |
+| `trunkIds` | `string[]` | No | — |
+| `numbers` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  afterId?: string | number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    name?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listOutboundTrunk
+
+`sip.listOutboundTrunk`
+
+List configured outbound trunks. Pass page.afterId to continue.
+
+**Risk:** `read`
+
+```ts
+await corsair.livekit.api.sip.listOutboundTrunk({
+	page: { limit: 10 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | No | — |
+| `trunkIds` | `string[]` | No | — |
+| `numbers` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  afterId?: string | number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    name?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### transferParticipant
+
+`sip.transferParticipant`
+
+Transfer a connected SIP participant to a phone number or SIP address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.sip.transferParticipant({ participantIdentity: 'speaker', roomName: 'standup', transferTo: 'tel:+12025550101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `participantIdentity` | `string` | Yes | — |
+| `roomName` | `string` | Yes | — |
+| `transferTo` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### updateDispatchRule
+
+`sip.updateDispatchRule`
+
+Change how incoming calls are assigned to rooms. A read omits the PIN. Use update for partial changes or supply the PIN again when replacing the rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.sip.updateDispatchRule({
+	sipDispatchRuleId: 'SDR_1',
+	update: { name: 'Reception' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sipDispatchRuleId` | `string \| number` | Yes | — |
+| `update` | `Record<string, any>` | No | — |
+| `replace` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sipDispatchRuleId` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+
+
+
+---
+
+### updateInboundTrunk
+
+`sip.updateInboundTrunk`
+
+Change SIP routing. Use update for partial edits. Replacing a trunk clears authPassword unless supplied again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.sip.updateInboundTrunk({
+	sipTrunkId: 'ST_1',
+	update: { name: 'Reception' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sipTrunkId` | `string \| number` | Yes | — |
+| `update` | `Record<string, any>` | No | — |
+| `replace` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sipTrunkId` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+
+
+
+---
+
+### updateOutboundTrunk
+
+`sip.updateOutboundTrunk`
+
+Change SIP routing. Use update for partial edits. Replacing a trunk clears authPassword unless supplied again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.sip.updateOutboundTrunk({
+	sipTrunkId: 'ST_1',
+	update: { name: 'Reception' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sipTrunkId` | `string \| number` | Yes | — |
+| `update` | `Record<string, any>` | No | — |
+| `replace` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sipTrunkId` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+
+
+
+---
+
+## Tracks
+
+### mute
+
+`tracks.mute`
+
+Mute or unmute a published track.
+
+**Risk:** `write`
+
+```ts
+await corsair.livekit.api.tracks.mute({
+	room: 'standup',
+	identity: 'speaker',
+	trackSid: 'TR_1',
+	muted: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `identity` | `string` | Yes | — |
+| `trackSid` | `string` | Yes | — |
+| `muted` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `track` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="track full type">
+
+```text
+{
+  sid: string,
+  muted?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateSubscriptions
+
+`tracks.updateSubscriptions`
+
+Subscribe a participant to tracks or remove subscriptions.
+
+**Risk:** `write`
+
+```ts
+await corsair.livekit.api.tracks.updateSubscriptions({
+	room: 'standup',
+	identity: 'speaker',
+	trackSids: ['TR_1'],
+	subscribe: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string` | Yes | — |
+| `identity` | `string` | Yes | — |
+| `trackSids` | `string[]` | Yes | — |
+| `subscribe` | `boolean` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+

@@ -1,0 +1,554 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Outreach's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Outreach
+domain: outreach.io
+category: crm
+description: "Work with Outreach prospects, accounts, sequences, sequence states, mailings, tasks, calls, opportunities, templates and webhooks through the REST API v2 (263 operations)."
+recommendedAuth: oauth_2
+overviewNote: |
+  Outreach's API takes OAuth 2.0 tokens only. Create an Outreach app on the Outreach Developer Portal, turn on API access, add your redirect URI and pick the API scopes (each is `<resource>.read`, `.write`, `.delete` or `.all`); the plugin asks for the `.all` scope of every resource it covers, or the one level Outreach offers (`auditLogs`, `duties`, `kaiaRecordings`, `mailAliases` and `taskPriorities` read, `kaiaVoiceImports` write), and the app must enable each of them or every sign-in fails. Each custom object has its own scope, and Outreach puts on a token only the scopes the sign-in asked for: list them in the plugin's `extraScopes` option (copied from the app's API access tab) and enable them on the app, or the custom object operations are refused for that object. Access tokens last 2 hours and refresh tokens 14 days; the plugin refreshes the token through core and keeps the newest refresh token, as Outreach asks. Development credentials work for up to 10 people in the app owner's org without review; production credentials need Outreach's app review.
+
+  Outreach implements JSON:API 1.0. Pass `attributes` and `relationships` to create and update operations; the plugin wraps them in the `{data: {type, id, attributes, relationships}}` envelope and sends `Content-Type: application/vnd.api+json`. Collections take `filter`, `sort`, `include`, `fields`, `pageSize` (up to 1000), `pageAfter` and `count`: read the next page by passing the `page[after]` value of `links.next` as `pageAfter`. A filter value that is a list or a `{gte, lte}` object switches the request to Outreach's new filter syntax.
+
+  Updates change only the attributes and relationships sent; deletes cannot be undone. Bulk actions (`batches.*`) run on the records `actionParams.filter` matches or `attributes.ids` names; the filter's keys are the list operation's filterable fields, and without a filter or ids the plugin refuses the call unless `allRecords` is true (Outreach would act on ALL records). Each needs approval: each returns a batch (read it with `batches.get`) that waits in `confirming` until `batches.confirm`, unless `actionParams.skipConfirmation` is true. Outreach limits each user to 10,000 requests per hour; a 429 is retried only when its reset (`X-RateLimit-Reset`, a Unix time) is within a minute, or, without that header, when the error body names a "try again at" time within a minute; a call waits a minute at most in all. Custom object records (`customObjects.*`) take the object's internal name as `objectName`; `schema.get` lists every custom object with its fields. `users.create` emails the new user an invitation unless `meta.sendInvite` is false.
+
+  Webhooks: Outreach signs a delivery with `Outreach-Webhook-Signature` (hex HMAC-SHA256 of the body) when the webhook has a `secret`. Store a webhook secret for the tenant (`webhook_signature`); `webhooks.create` and `webhooks.update` fill it in, so the secret never passes through the agent. Outreach's payload names no org or webhook, so give each tenant's webhook URL its own `?tenantId=<tenant>`.
+
+  Left out: `POST /webhooks/cleanup`, which takes a webhook's single-purpose cleanup token instead of the OAuth token, and the two server-to-server install token routes (`/api/app/installs/.../actions/setupToken` and `.../accessToken`), which act for a whole org install rather than a signed-in user. Outreach is cloud only, so every call goes to `api.outreach.io`.
+examples:
+  read:
+    path: prospects.list
+    title: List prospects named Sally
+    args: {"filter": {"firstName": "Sally"}, "pageSize": 50}
+  write:
+    path: prospects.create
+    title: Create a prospect on an account
+    args: {"attributes": {"firstName": "John"}, "relationships": {"account": {"data": {"type": "account", "id": 1}}}}
+apiExamples:
+  accountNotes.create:
+    args: {"attributes": {"message": "Renewal call moved to March.", "noteType": "call"}, "relationships": {"account": {"data": {"type": "account", "id": 1}}}}
+  accountNotes.delete:
+    args: {"id": 1}
+  accountNotes.get:
+    args: {"id": 1}
+  accountNotes.list:
+    args: {"pageSize": 25}
+  accountNotes.update:
+    args: {"id": 1, "attributes": {"pinned": true}}
+  accounts.create:
+    args: {"attributes": {"name": "Acme"}}
+  accounts.delete:
+    args: {"id": 1}
+  accounts.get:
+    args: {"id": 1}
+  accounts.list:
+    args: {"filter": {"name": "Acme"}}
+  accounts.update:
+    args: {"id": 1, "attributes": {"companyType": "Public Company"}}
+  auditLogs.list:
+    args: {"pageSize": 25}
+  batchItems.get:
+    args: {"id": 1}
+  batchItems.list:
+    args: {"filter": {"batch": {"id": 1156}, "state": "error"}}
+  batches.addAccountAssignments:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}, "attributes": {"userIds": ["5"]}}
+  batches.addAccountTags:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}, "attributes": {"tags": ["priority"]}}
+  batches.addProspectAssignments:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}, "attributes": {"userIds": ["5"]}}
+  batches.addProspectTags:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}, "attributes": {"tags": ["webinar-2026"]}}
+  batches.addProspectsToSequence:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}, "attributes": {"sequenceId": 7, "mailboxId": 3}}
+  batches.assignAccountOwner:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}, "attributes": {"ownerId": 5}}
+  batches.assignProspectAccount:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}, "attributes": {"accountId": "1"}}
+  batches.assignProspectOpportunity:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}, "attributes": {"opportunityId": "9"}}
+  batches.assignProspectOwner:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}, "attributes": {"ownerId": 5}}
+  batches.cancel:
+    args: {"id": 1156}
+  batches.confirm:
+    args: {"id": 1156, "actionParams": {"confirmedCount": 2}}
+  batches.deleteAccounts:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}}
+  batches.deleteCustomObjects:
+    args: {"actionParams": {"objectName": "project", "filter": {"id": [1, 2]}}}
+  batches.deleteProspects:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}}
+  batches.finishProspectSequences:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}}
+  batches.get:
+    args: {"id": 1156}
+  batches.list:
+    args: {"pageSize": 25}
+  batches.modifyAccounts:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}, "attributes": {"companyType": "Public Company", "custom1": "edit from bulk"}}
+  batches.modifyCustomObjects:
+    args: {"actionParams": {"objectName": "project", "filter": {"id": [1, 2]}}, "attributes": {"status": "active"}}
+  batches.modifyProspects:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}, "attributes": {"title": "VP Sales", "custom1": "Q1 list"}}
+  batches.pauseProspectSequences:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}}
+  batches.removeAccountAssignments:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}, "attributes": {"userIds": ["5"]}}
+  batches.removeAccountTags:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}, "attributes": {"tags": ["priority"]}}
+  batches.removeAllAccountAssignments:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}}
+  batches.removeAllProspectAssignments:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}}
+  batches.removeProspectAssignments:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}, "attributes": {"userIds": ["5"]}}
+  batches.removeProspectTags:
+    args: {"actionParams": {"filter": {"id": [1, 2, 3]}}, "attributes": {"tags": ["webinar-2026"]}}
+  callDispositions.create:
+    args: {"attributes": {"name": "Left voicemail", "outcome": "Not Answered"}}
+  callDispositions.delete:
+    args: {"id": 1}
+  callDispositions.get:
+    args: {"id": 1}
+  callDispositions.list:
+    args: {"pageSize": 25}
+  callDispositions.update:
+    args: {"id": 1, "attributes": {"order": 2}}
+  callPurposes.create:
+    args: {"attributes": {"name": "Discovery"}}
+  callPurposes.delete:
+    args: {"id": 1}
+  callPurposes.get:
+    args: {"id": 1}
+  callPurposes.list:
+    args: {"pageSize": 25}
+  callPurposes.update:
+    args: {"id": 1, "attributes": {"name": "Qualification"}}
+  calls.create:
+    args: {"attributes": {"direction": "outbound", "note": "Meeting Booked!", "outcome": "completed"}, "relationships": {"prospect": {"data": {"type": "prospect", "id": 1}}, "task": {"data": {"type": "task", "id": 1}, "meta": {"complete": true}}, "user": {"data": {"type": "user", "id": 1}}}}
+  calls.delete:
+    args: {"id": 1}
+  calls.get:
+    args: {"id": 1}
+  calls.getRecordingLinks:
+    args: {"id": 1}
+  calls.list:
+    args: {"pageSize": 25}
+  complianceRequests.create:
+    args: {"attributes": {"request_type": "Delete", "object_type": "Prospect", "request_object_email": "sally.smith@acme.example", "requester_email": "privacy@acme.example"}}
+  complianceRequests.get:
+    args: {"id": 1}
+  complianceRequests.list:
+    args: {"filter": {"batchComplianceRequest": "f98711fe-8a03-48b9-91d3-0f7994e999cc"}}
+  contentCategories.create:
+    args: {"attributes": {"name": "Onboarding", "allowTemplates": true, "allowSnippets": true}}
+  contentCategories.delete:
+    args: {"id": 1}
+  contentCategories.get:
+    args: {"id": 1}
+  contentCategories.list:
+    args: {"pageSize": 25}
+  contentCategories.update:
+    args: {"id": 1, "attributes": {"name": "Customer onboarding"}}
+  contentCategoryMemberships.create:
+    args: {"relationships": {"contentCategory": {"data": {"type": "contentCategory", "id": 1}}, "content": {"data": {"type": "template", "id": 12}}}}
+  contentCategoryMemberships.delete:
+    args: {"id": 1}
+  contentCategoryMemberships.get:
+    args: {"id": 1}
+  contentCategoryMemberships.list:
+    args: {"pageSize": 25}
+  contentCategoryOwnerships.create:
+    args: {"relationships": {"contentCategory": {"data": {"type": "contentCategory", "id": 1}}, "owner": {"data": {"type": "team", "id": 2}}}}
+  contentCategoryOwnerships.delete:
+    args: {"id": 1}
+  contentCategoryOwnerships.list:
+    args: {"pageSize": 25}
+  customObjects.create:
+    args: {"objectName": "vehicles", "attributes": {"vehicle_name": "Ford T", "speed": "45mph"}, "relationships": {"main_driver": {"data": {"type": "prospect", "id": 4321}}}}
+  customObjects.delete:
+    args: {"objectName": "vehicles", "id": 123456}
+  customObjects.get:
+    args: {"objectName": "vehicles", "id": 123456, "include": "main_driver"}
+  customObjects.list:
+    args: {"objectName": "vehicles", "filter": {"main_driver": {"id": 123}}, "sort": "-vehicle_name"}
+  customObjects.update:
+    args: {"objectName": "vehicles", "id": 123456, "attributes": {"speed": "117mph"}}
+  duties.list:
+    args: {"pageSize": 25}
+  emailAddresses.create:
+    args: {"attributes": {"email": "sally.smith@acme.example", "emailType": "work"}, "relationships": {"prospect": {"data": {"type": "prospect", "id": 1}}}}
+  emailAddresses.delete:
+    args: {"id": 1}
+  emailAddresses.get:
+    args: {"id": 1}
+  emailAddresses.list:
+    args: {"pageSize": 25}
+  emailAddresses.update:
+    args: {"id": 1, "attributes": {"emailType": "personal"}}
+  events.get:
+    args: {"id": 1}
+  events.list:
+    args: {"sort": "-eventAt"}
+  favorites.create:
+    args: {"relationships": {"user": {"data": {"type": "user", "id": 5}}}}
+  favorites.delete:
+    args: {"id": 1}
+  favorites.get:
+    args: {"id": 1}
+  favorites.list:
+    args: {"pageSize": 25}
+  imports.bulkUpsert:
+    args: {"attributes": {"fileName": "prospects-2026-12.json", "dupeMethod": "overwrite", "records": [{"type": "prospect", "attributes": {"firstName": "Sally", "lastName": "Smith", "emails": ["sally.smith@acme.example"]}}]}}
+  imports.generateUploadLink:
+    args: {}
+  imports.get:
+    args: {"id": 639}
+  imports.importAccounts:
+    args: {"attributes": {"storageKey": "adfaaf30-4514-49ff-ac0f-0c5bafb918b2", "recordCount": "123", "dupeMethod": "skip", "mappings": {"companyName": "name"}}}
+  imports.importProspects:
+    args: {"attributes": {"fileName": "prospects.csv", "storageKey": "imports/2026/12/prospects-9a2e.csv", "recordCount": 250, "dupeMethod": "skip", "mappings": {"First name": "firstName", "Email": "emails"}}}
+  imports.upsertCustomObjects:
+    args: {"attributes": {"fileName": "projects.json", "dupeMethod": "overwrite", "records": [{"type": "project", "attributes": {"name": "Rollout"}}]}}
+  imports.validateUpload:
+    args: {"actionParams": {"storageKey": "adfaaf30-4514-49ff-ac0f-0c5bafb918b2", "hash": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"}}
+  kaiaRecordings.get:
+    args: {"id": 1}
+  kaiaRecordings.getLinks:
+    args: {"id": 1}
+  kaiaRecordings.list:
+    args: {"pageSize": 25}
+  kaiaVoiceImports.create:
+    args: {"attributes": {"callId": "8812", "recordingUrl": "https://recordings.acme.example/calls/8812.wav"}}
+  mailAliases.get:
+    args: {"id": 1}
+  mailAliases.list:
+    args: {"pageSize": 25}
+  mailboxes.create:
+    args: {"attributes": {"email": "rep@acme.example", "emailProvider": "gmail_api", "maxMailingsPerDay": 200}, "relationships": {"user": {"data": {"type": "user", "id": 5}}}}
+  mailboxes.delete:
+    args: {"id": 1}
+  mailboxes.get:
+    args: {"id": 1}
+  mailboxes.linkEwsMasterAccount:
+    args: {"id": 1}
+  mailboxes.list:
+    args: {"pageSize": 25}
+  mailboxes.testSend:
+    args: {"id": 1}
+  mailboxes.testSync:
+    args: {"id": 1}
+  mailboxes.unlinkEwsMasterAccount:
+    args: {"id": 1}
+  mailboxes.update:
+    args: {"id": 3, "attributes": {"maxMailingsPerDay": 150}}
+  mailings.create:
+    args: {"attributes": {"subject": "Following up on our call", "bodyHtml": "<p>Hi Sally, thanks for your time today.</p>"}, "relationships": {"mailbox": {"data": {"type": "mailbox", "id": 3}}, "prospect": {"data": {"type": "prospect", "id": 1}}}}
+  mailings.get:
+    args: {"id": 1}
+  mailings.list:
+    args: {"pageSize": 25}
+  opportunities.create:
+    args: {"attributes": {"name": "Acme renewal 2027", "amount": 48000, "closeDate": "2027-03-31T00:00:00.000Z"}, "relationships": {"account": {"data": {"type": "account", "id": 1}}, "opportunityStage": {"data": {"type": "opportunityStage", "id": 2}}}}
+  opportunities.delete:
+    args: {"id": 1}
+  opportunities.get:
+    args: {"id": 1}
+  opportunities.list:
+    args: {"pageSize": 25}
+  opportunities.update:
+    args: {"id": 9, "attributes": {"probability": 60}}
+  opportunityProspectRoles.create:
+    args: {"attributes": {"role": "Decision Maker", "primary": true}, "relationships": {"opportunity": {"data": {"type": "opportunity", "id": 9}}, "prospect": {"data": {"type": "prospect", "id": 1}}}}
+  opportunityProspectRoles.delete:
+    args: {"id": 1}
+  opportunityProspectRoles.get:
+    args: {"id": 1}
+  opportunityProspectRoles.list:
+    args: {"pageSize": 25}
+  opportunityProspectRoles.update:
+    args: {"id": 1, "attributes": {"primary": false}}
+  opportunityStages.create:
+    args: {"attributes": {"name": "Negotiation", "order": 4, "isClosed": false}}
+  opportunityStages.delete:
+    args: {"id": 1}
+  opportunityStages.get:
+    args: {"id": 1}
+  opportunityStages.list:
+    args: {"pageSize": 25}
+  opportunityStages.update:
+    args: {"id": 2, "attributes": {"order": 5}}
+  orgSettings.get:
+    args: {"id": "0f6c2b1e-8d43-4c7a-9b6e-3a2d5e7f9c10"}
+  orgSettings.update:
+    args: {"id": "0f6c2b1e-8d43-4c7a-9b6e-3a2d5e7f9c10", "attributes": {"sendExclusions": "ceo@acme.example"}}
+  personas.create:
+    args: {"attributes": {"name": "IT Director", "description": "Owns the tooling budget."}}
+  personas.delete:
+    args: {"id": 1}
+  personas.get:
+    args: {"id": 1}
+  personas.list:
+    args: {"pageSize": 25}
+  personas.update:
+    args: {"id": 1, "attributes": {"description": "Owns tooling and security budgets."}}
+  phoneNumbers.create:
+    args: {"attributes": {"number": "+14155550123", "phoneType": "mobile"}, "relationships": {"prospect": {"data": {"type": "prospect", "id": 1}}}}
+  phoneNumbers.delete:
+    args: {"id": 1}
+  phoneNumbers.get:
+    args: {"id": 1}
+  phoneNumbers.list:
+    args: {"pageSize": 25}
+  phoneNumbers.update:
+    args: {"id": 1, "attributes": {"phoneType": "work"}}
+  products.create:
+    args: {"attributes": {"name": "Analytics add-on", "code": "AN-ADDON", "status": true}}
+  products.delete:
+    args: {"id": 1}
+  products.get:
+    args: {"id": 1}
+  products.list:
+    args: {"pageSize": 25}
+  products.update:
+    args: {"id": 1, "attributes": {"description": "Dashboards and exports."}}
+  profiles.create:
+    args: {"attributes": {"name": "Sales Development"}}
+  profiles.delete:
+    args: {"id": 1}
+  profiles.get:
+    args: {"id": 1}
+  profiles.list:
+    args: {"pageSize": 25}
+  profiles.update:
+    args: {"id": 1, "attributes": {"name": "SDR"}}
+  prospectNotes.create:
+    args: {"attributes": {"message": "Prefers email over calls."}, "relationships": {"prospect": {"data": {"type": "prospect", "id": 1}}}}
+  prospectNotes.delete:
+    args: {"id": 1}
+  prospectNotes.get:
+    args: {"id": 1}
+  prospectNotes.list:
+    args: {"pageSize": 25}
+  prospectNotes.update:
+    args: {"id": 1, "attributes": {"pinned": true}}
+  prospects.create:
+    args: {"attributes": {"emails": ["sally.smith@acme.example"], "firstName": "Sally", "title": "CEO"}, "relationships": {"account": {"data": {"type": "account", "id": 1}}}}
+  prospects.delete:
+    args: {"id": 1}
+  prospects.get:
+    args: {"id": 1, "include": "account,stage"}
+  prospects.list:
+    args: {"filter": {"firstName": "Sally"}, "pageSize": 50, "count": false}
+  prospects.update:
+    args: {"id": 1, "attributes": {"firstName": "Sal"}, "relationships": {"account": {"data": null}}}
+  purchases.create:
+    args: {"attributes": {"description": "Annual license", "totalValue": 12000, "currency": "USD"}, "relationships": {"account": {"data": {"type": "account", "id": 1}}, "product": {"data": {"type": "product", "id": 1}}}}
+  purchases.delete:
+    args: {"id": 1}
+  purchases.get:
+    args: {"id": 1}
+  purchases.list:
+    args: {"pageSize": 25}
+  purchases.update:
+    args: {"id": 1, "attributes": {"totalValue": 15000}}
+  recipients.create:
+    args: {"attributes": {"recipientType": "cc", "value": "cfo@acme.example"}}
+  recipients.delete:
+    args: {"id": 1}
+  recipients.get:
+    args: {"id": 1}
+  recipients.list:
+    args: {"pageSize": 25}
+  recipients.update:
+    args: {"id": 1, "attributes": {"recipientType": "bcc"}}
+  roles.create:
+    args: {"attributes": {"name": "Account Executive"}}
+  roles.delete:
+    args: {"id": 1}
+  roles.get:
+    args: {"id": 1}
+  roles.list:
+    args: {"pageSize": 25}
+  roles.update:
+    args: {"id": 1, "attributes": {"name": "Senior Account Executive"}}
+  rulesets.create:
+    args: {"attributes": {"autoResumeOotoProspects": true, "name": "Custom Ruleset"}}
+  rulesets.delete:
+    args: {"id": 1}
+  rulesets.get:
+    args: {"id": 1}
+  rulesets.list:
+    args: {"pageSize": 25}
+  rulesets.update:
+    args: {"id": 1, "attributes": {"permitDuplicateProspects": "only_if_inactive"}}
+  schema.customFields:
+    args: {}
+  schema.get:
+    args: {}
+  sequenceStates.create:
+    args: {"relationships": {"prospect": {"data": {"type": "prospect", "id": 1}}, "sequence": {"data": {"type": "sequence", "id": 1}}, "mailbox": {"data": {"type": "mailbox", "id": 1}}}}
+  sequenceStates.delete:
+    args: {"id": 1}
+  sequenceStates.finish:
+    args: {"id": 1}
+  sequenceStates.get:
+    args: {"id": 1}
+  sequenceStates.list:
+    args: {"pageSize": 25}
+  sequenceStates.pause:
+    args: {"id": 1}
+  sequenceStates.resume:
+    args: {"id": 1}
+  sequenceSteps.create:
+    args: {"attributes": {"interval": 120, "stepType": "call"}, "relationships": {"sequence": {"data": {"type": "sequence", "id": 1}}}}
+  sequenceSteps.get:
+    args: {"id": 1}
+  sequenceSteps.list:
+    args: {"pageSize": 25}
+  sequenceSteps.update:
+    args: {"id": 1, "attributes": {"interval": 172800}}
+  sequenceTemplates.activate:
+    args: {"id": 1}
+  sequenceTemplates.create:
+    args: {"relationships": {"sequenceStep": {"data": {"type": "sequenceStep", "id": 1}}, "template": {"data": {"type": "template", "id": 1}}}}
+  sequenceTemplates.deactivate:
+    args: {"id": 1}
+  sequenceTemplates.delete:
+    args: {"id": 1}
+  sequenceTemplates.get:
+    args: {"id": 1}
+  sequenceTemplates.list:
+    args: {"pageSize": 25}
+  sequenceTemplates.update:
+    args: {"id": 1, "attributes": {"isReply": true}}
+  sequences.activate:
+    args: {"id": 1}
+  sequences.create:
+    args: {"attributes": {"description": "Primary Sales Sequence", "name": "Primary", "sequenceType": "interval"}}
+  sequences.deactivate:
+    args: {"id": 1}
+  sequences.delete:
+    args: {"id": 1}
+  sequences.get:
+    args: {"id": 1}
+  sequences.list:
+    args: {"pageSize": 25}
+  sequences.lock:
+    args: {"id": 1}
+  sequences.unlock:
+    args: {"id": 1}
+  sequences.update:
+    args: {"id": 1, "relationships": {"ruleset": {"data": {"type": "ruleset", "id": 1}}}}
+  snippets.create:
+    args: {"attributes": {"bodyHtml": "<p>Would you please include in your response ...</p>", "name": "Request for Information"}}
+  snippets.delete:
+    args: {"id": 1}
+  snippets.get:
+    args: {"id": 1}
+  snippets.list:
+    args: {"pageSize": 25}
+  snippets.update:
+    args: {"id": 1, "attributes": {"name": "Pricing page link"}}
+  stages.create:
+    args: {"attributes": {"name": "Qualified", "order": 3}}
+  stages.delete:
+    args: {"id": 1}
+  stages.get:
+    args: {"id": 1}
+  stages.list:
+    args: {"pageSize": 25}
+  stages.update:
+    args: {"id": 1, "attributes": {"order": 4}}
+  taskDispositions.create:
+    args: {"attributes": {"name": "Meeting held", "taskType": "Meeting in Person"}}
+  taskDispositions.delete:
+    args: {"id": 1}
+  taskDispositions.get:
+    args: {"id": 1}
+  taskDispositions.list:
+    args: {"pageSize": 25}
+  taskDispositions.update:
+    args: {"id": 1, "attributes": {"order": 2}}
+  taskPriorities.get:
+    args: {"id": 1}
+  taskPriorities.list:
+    args: {"pageSize": 25}
+  taskPurposes.create:
+    args: {"attributes": {"name": "Follow-up", "taskType": "Meeting in Person"}}
+  taskPurposes.delete:
+    args: {"id": 1}
+  taskPurposes.get:
+    args: {"id": 1}
+  taskPurposes.list:
+    args: {"pageSize": 25}
+  taskPurposes.update:
+    args: {"id": 1, "attributes": {"name": "Renewal follow-up"}}
+  tasks.advance:
+    args: {"id": 1}
+  tasks.create:
+    args: {"attributes": {"action": "call", "dueAt": "2026-12-15T15:00:00.000Z", "note": "Call back about the renewal."}, "relationships": {"owner": {"data": {"type": "user", "id": 5}}, "subject": {"data": {"type": "prospect", "id": 1}}}}
+  tasks.delete:
+    args: {"id": 1}
+  tasks.deliver:
+    args: {"id": 1}
+  tasks.get:
+    args: {"id": 1}
+  tasks.list:
+    args: {"filter": {"state": "incomplete", "owner": {"id": 1}}, "include": "prospect"}
+  tasks.logMeetInPerson:
+    args: {"id": 1, "actionParams": {"completionNote": "Met at their office.", "taskDispositionId": "2"}}
+  tasks.markComplete:
+    args: {"id": 1, "actionParams": {"completionNote": "I completed this"}}
+  tasks.reassignOwner:
+    args: {"id": 1, "actionParams": {"ownerId": 5}}
+  tasks.reschedule:
+    args: {"id": 1, "actionParams": {"dueAt": "2026-12-16T15:00:00.000Z"}}
+  tasks.snooze:
+    args: {"id": 1, "actionParams": {"dueAt": "2026-12-16T15:00:00.000Z", "markAsUrgent": false}}
+  tasks.update:
+    args: {"id": 1, "attributes": {"note": "Ask about the March budget review."}}
+  tasks.updateNote:
+    args: {"id": 1, "actionParams": {"note": "Asked for a pricing sheet."}}
+  tasks.updateOpportunityAssociation:
+    args: {"id": 1, "actionParams": {"opportunityAssociation": "recent_created"}}
+  teams.create:
+    args: {"attributes": {"name": "EMEA Sales", "color": "blue"}}
+  teams.delete:
+    args: {"id": 1}
+  teams.get:
+    args: {"id": 1}
+  teams.list:
+    args: {"pageSize": 25}
+  teams.update:
+    args: {"id": 1, "attributes": {"name": "EMEA Enterprise"}}
+  templates.create:
+    args: {"attributes": {"bodyHtml": "<h1>Greetings!</h1>", "subject": "Hello prospect"}}
+  templates.delete:
+    args: {"id": 1}
+  templates.get:
+    args: {"id": 1}
+  templates.list:
+    args: {"pageSize": 25}
+  templates.update:
+    args: {"id": 12, "attributes": {"subject": "Next steps from our demo"}}
+  users.create:
+    args: {"attributes": {"email": "test-user@acme.example", "firstName": "Sally", "lastName": "Smith"}, "meta": {"sendInvite": false}}
+  users.get:
+    args: {"id": 1}
+  users.list:
+    args: {"pageSize": 25}
+  users.update:
+    args: {"id": 5, "attributes": {"title": "Account Executive"}}
+  webhooks.create:
+    args: {"attributes": {"action": "completed", "resource": "task", "url": "https://foo.bar/webhooks"}}
+  webhooks.delete:
+    args: {"id": 1}
+  webhooks.get:
+    args: {"id": 1}
+  webhooks.list:
+    args: {"pageSize": 25}
+  webhooks.update:
+    args: {"id": 1, "attributes": {"active": false}}

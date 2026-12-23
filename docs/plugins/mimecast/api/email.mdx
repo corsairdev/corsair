@@ -1,0 +1,1095 @@
+---
+title: "Mimecast API: Email"
+sidebarTitle: "Email"
+description: "Mimecast API reference for Email: 17 `mimecast.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mimecast API reference](/plugins/mimecast/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPolicy
+
+`email.createPolicy`
+
+Create a new email security policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.email.createPolicy({
+	body: {
+		name: 'example',
+		protectionMode: 'ACTIVE',
+		targets: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  protectionMode: ACTIVE | MONITOR_ONLY,
+  targets: {
+    senders?: {
+      route: ALL | INTERNAL | EXTERNAL,
+      emails?: string[],
+      groups?: {
+        id?: string
+      }[],
+      domains?: string[]
+    },
+    recipients?: {
+      route: ALL | INTERNAL | EXTERNAL,
+      emails?: string[],
+      groups?: {
+        id?: string
+      }[],
+      domains?: string[]
+    },
+    exceptions?: {
+      emails?: string[],
+      groups?: {
+        id?: string
+      }[],
+      domains?: string[]
+    },
+    addressMatch?: HEADER | ENVELOPE | BOTH
+  },
+  actions?: {
+    malware?: BLOCK | QUARANTINE | DO_NOTHING,
+    phishing?: BLOCK | QUARANTINE | DO_NOTHING,
+    untrustworthy?: BLOCK | QUARANTINE | MOVE_TO_JUNK | DO_NOTHING,
+    spam?: BLOCK | QUARANTINE | MOVE_TO_JUNK | DO_NOTHING
+  },
+  alerts?: {
+    malware?: boolean,
+    phishing?: boolean,
+    untrustworthy?: boolean,
+    spam?: boolean
+  },
+  securityEngines?: {
+    urlClick?: {
+      sensitivity?: LOW | MEDIUM | HIGH,
+      scanUrlsInAttachment?: boolean,
+      rewriteEnabled?: boolean,
+      rewriteMode?: MODERATE | AGGRESSIVE | RELAXED,
+      forceSecureConnection?: boolean,
+      blockDangerousExtensions?: boolean,
+      userIdentification?: BASIC | ADV_DEVICE_ENROLLMENT | ADV_SSO,
+      biUnclassifiedUrls?: boolean,
+      biAdminViewing?: boolean,
+      biEnterText?: boolean,
+      biPasteText?: boolean,
+      biCopyText?: boolean,
+      scanOutboundEmails?: boolean
+    },
+    phishing?: {
+      sensitivityPhishingHigh?: number,
+      sensitivityUntrustworthyHigh?: number,
+      scanOutboundEmails?: boolean
+    },
+    impersonation?: {
+      codeBreakerStatus?: ENABLED | DISABLED | LEARNING,
+      reportingStatus?: ENABLED | DISABLED | LEARNING,
+      silencerStatus?: ENABLED | DISABLED | LEARNING
+    },
+    attachments?: {
+      sandboxEnabled?: boolean,
+      unreadableArchives?: QUARANTINE | ALLOW
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteManagedSendersForInternalAddresses
+
+`email.deleteManagedSendersForInternalAddresses`
+
+Delete all Managed Senders entries that contain internal recipients as senders on the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.email.deleteManagedSendersForInternalAddresses({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null`
+
+
+---
+
+## deleteManagedSendersForRecipients
+
+`email.deleteManagedSendersForRecipients`
+
+Delete Managed Senders entries for a specific internal recipient.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.email.deleteManagedSendersForRecipients({
+	recipient_email: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient_email` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteManagedSendersForSenders
+
+`email.deleteManagedSendersForSenders`
+
+Delete Managed Senders entries based on sender email addresses or sender domains in addition to optional filtering criteria (Type, Action and Trusted).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.email.deleteManagedSendersForSenders({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids?: string[],
+  type?: auto | manual | null,
+  action?: block | permit | null,
+  trusted?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteOutboundIpAddresses
+
+`email.deleteOutboundIpAddresses`
+
+Deletes all outbound IP Addresses for customer’s mail platform.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.email.deleteOutboundIpAddresses({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null`
+
+
+---
+
+## deletePolicy
+
+`email.deletePolicy`
+
+Delete an email security policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.email.deletePolicy({ policyId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getDefaultPolicy
+
+`email.getDefaultPolicy`
+
+Get default email security policy associated to a customer account.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.email.getDefaultPolicy({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `protectionMode` | `string \| null` | No | — |
+| `policyId` | `string \| null` | No | — |
+| `accountId` | `string \| null` | No | — |
+| `targets` | `object \| null` | No | — |
+| `actions` | `object \| null` | No | — |
+| `alerts` | `object \| null` | No | — |
+| `securityEngines` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+{
+  senders?: {
+    route: string
+  } | null,
+  recipients?: {
+    route: string
+  } | null,
+  exceptions?: Record<string, any> | null,
+  addressMatch?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  malware?: string | null,
+  phishing?: string | null,
+  untrustworthy?: string | null,
+  spam?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="alerts full type">
+
+```text
+{
+  malware?: boolean | null,
+  phishing?: boolean | null,
+  untrustworthy?: boolean | null,
+  spam?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="securityEngines full type">
+
+```text
+{
+  urlClick?: Record<string, any> | null,
+  phishing?: Record<string, any> | null,
+  impersonation?: Record<string, any> | null,
+  attachments?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGatewayDetails
+
+`email.getGatewayDetails`
+
+Returns outbound config information such as hostnames, mail platform(s).
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.email.getGatewayDetails({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outboundEnabled` | `boolean \| null` | No | — |
+| `outboundHostnames` | `string[] \| null` | No | — |
+| `mailPlatform` | `object \| null` | No | — |
+| `umbrellaAccounts` | `string[] \| null` | No | — |
+| `inboundMxRecords` | `object \| null` | No | — |
+| `spf` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mailPlatform full type">
+
+```text
+{
+  google?: boolean | null,
+  m365?: boolean | null,
+  onPremisesExchange?: boolean | null,
+  other?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inboundMxRecords full type">
+
+```text
+{
+  hostname?: any | null,
+  priority?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOutboundIpAddresses
+
+`email.getOutboundIpAddresses`
+
+Gets list of all outbound IP Addresses for customer’s mail platform.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.email.getOutboundIpAddresses({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outboundIpAddresses` | `string[] \| null` | No | — |
+
+
+
+---
+
+## getPolicy
+
+`email.getPolicy`
+
+Get an email security policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.email.getPolicy({ policyId: 'f22fb456-a0ff-4d67-9d31-eb35bfd2beb5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `protectionMode` | `string \| null` | No | — |
+| `policyId` | `string \| null` | No | — |
+| `accountId` | `string \| null` | No | — |
+| `targets` | `object \| null` | No | — |
+| `actions` | `object \| null` | No | — |
+| `alerts` | `object \| null` | No | — |
+| `securityEngines` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+{
+  senders?: {
+    route: string
+  } | null,
+  recipients?: {
+    route: string
+  } | null,
+  exceptions?: Record<string, any> | null,
+  addressMatch?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  malware?: string | null,
+  phishing?: string | null,
+  untrustworthy?: string | null,
+  spam?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="alerts full type">
+
+```text
+{
+  malware?: boolean | null,
+  phishing?: boolean | null,
+  untrustworthy?: boolean | null,
+  spam?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="securityEngines full type">
+
+```text
+{
+  urlClick?: Record<string, any> | null,
+  phishing?: Record<string, any> | null,
+  impersonation?: Record<string, any> | null,
+  attachments?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQueues
+
+`email.getQueues`
+
+Get the count of the inbound and outbound email queues at specified times.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.email.getQueues({
+	body: {
+		data: [{ end: '2026-01-02T00:00:00+0000', start: '2026-01-01T00:00:00+0000' }],
+		meta: {
+			pagination: { pageSize: 1 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    end: string,
+    start: string
+  }[],
+  meta?: {
+    pagination: {
+      pageSize?: number,
+      pageToken?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  inboundEmailQueue?: Record<string, any>[] | null,
+  outboundEmailQueue?: Record<string, any>[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`email.send`
+
+Send an email to the specified recipients using Mimecast.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.email.send({
+	body: {
+		data: [{
+			subject: 'example',
+			to: [{ emailAddress: 'example' }],
+		}],
+		meta: {
+			pagination: { pageSize: 1 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    attachments?: {
+      content?: string,
+      contentDisposition?: string,
+      contentId?: string,
+      contentTransferEncoding?: string,
+      contentType?: string,
+      extraHeaders?: {
+        name?: string,
+        value?: string
+      }[],
+      filename?: string,
+      id?: string,
+      size: number
+    }[],
+    bcc?: {
+      displayableName?: string,
+      emailAddress: string
+    }[],
+    cc?: {
+      displayableName?: string,
+      emailAddress: string
+    }[],
+    extraHeaders?: {
+      name?: string,
+      value?: string
+    }[],
+    from?: {
+      displayableName?: string,
+      emailAddress: string
+    },
+    htmlBody?: {
+      charset?: string,
+      content?: string,
+      contentDisposition?: string,
+      contentTransferEncoding?: string,
+      contentType?: string,
+      extraHeaders?: {
+        name?: string,
+        value?: string
+      }[],
+      id?: string
+    },
+    inReplyTo?: string,
+    plainBody?: {
+      charset?: string,
+      content?: string,
+      contentDisposition?: string,
+      contentTransferEncoding?: string,
+      contentType?: string,
+      extraHeaders?: {
+        name?: string,
+        value?: string
+      }[],
+      id?: string
+    },
+    subject: string,
+    to: {
+      displayableName?: string,
+      emailAddress: string
+    }[]
+  }[],
+  meta?: {
+    pagination: {
+      pageSize?: number,
+      pageToken?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  invalidRecipients?: any[] | null,
+  messageDateHeader?: string | null,
+  messageId?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDefaultPolicy
+
+`email.updateDefaultPolicy`
+
+Update default email security policy associated to a customer account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.email.updateDefaultPolicy({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  protectionMode?: ACTIVE | MONITOR_ONLY,
+  alerts?: {
+    malware?: boolean,
+    phishing?: boolean,
+    untrustworthy?: boolean,
+    spam?: boolean
+  },
+  securityEngines?: {
+    urlClick?: {
+      sensitivity?: LOW | MEDIUM | HIGH,
+      scanUrlsInAttachment?: boolean,
+      rewriteEnabled?: boolean,
+      rewriteMode?: MODERATE | AGGRESSIVE | RELAXED,
+      forceSecureConnection?: boolean,
+      blockDangerousExtensions?: boolean,
+      userIdentification?: BASIC | ADV_DEVICE_ENROLLMENT | ADV_SSO,
+      biUnclassifiedUrls?: boolean,
+      biAdminViewing?: boolean,
+      biEnterText?: boolean,
+      biPasteText?: boolean,
+      biCopyText?: boolean,
+      scanOutboundEmails?: boolean
+    },
+    phishing?: {
+      sensitivityPhishingHigh?: number,
+      sensitivityUntrustworthyHigh?: number,
+      scanOutboundEmails?: boolean
+    },
+    impersonation?: {
+      codeBreakerStatus?: ENABLED | DISABLED | LEARNING,
+      reportingStatus?: ENABLED | DISABLED | LEARNING,
+      silencerStatus?: ENABLED | DISABLED | LEARNING
+    },
+    attachments?: {
+      sandboxEnabled?: boolean,
+      unreadableArchives?: QUARANTINE | ALLOW
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateGatewayDetails
+
+`email.updateGatewayDetails`
+
+Updates outbound config information such as Outbound enabled flag mail platform(s), updates umbrella accounts when mail platform is M365, GSuite or Google workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.email.updateGatewayDetails({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  outboundEnabled?: boolean,
+  outboundIpAddresses?: string[],
+  mailPlatform?: {
+    google?: boolean,
+    m365?: boolean,
+    onPremisesExchange?: boolean,
+    other?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateOutboundIpAddresses
+
+`email.updateOutboundIpAddresses`
+
+Replaces all outbound IP Addresses for customer’s mail platform.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.email.updateOutboundIpAddresses({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  outboundIpAddresses?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outboundIpAddresses` | `string[] \| null` | No | — |
+
+
+
+---
+
+## updatePolicy
+
+`email.updatePolicy`
+
+Update an email security policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.email.updatePolicy({
+	policyId: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  protectionMode?: ACTIVE | MONITOR_ONLY,
+  targets?: {
+    senders?: {
+      route: ALL | INTERNAL | EXTERNAL,
+      emails?: string[],
+      groups?: {
+        id?: string
+      }[],
+      domains?: string[]
+    },
+    recipients?: {
+      route: ALL | INTERNAL | EXTERNAL,
+      emails?: string[],
+      groups?: {
+        Group?: {
+          id?: string
+        }
+      }[],
+      domains?: string[]
+    },
+    exceptions?: {
+      emails?: string[],
+      groups?: {
+        id?: string
+      }[],
+      domains?: string[]
+    },
+    addressMatch?: HEADER | ENVELOPE | BOTH
+  },
+  actions?: {
+    malware?: BLOCK | QUARANTINE | DO_NOTHING,
+    phishing?: BLOCK | QUARANTINE | DO_NOTHING,
+    untrustworthy?: BLOCK | QUARANTINE | MOVE_TO_JUNK | DO_NOTHING,
+    spam?: BLOCK | QUARANTINE | MOVE_TO_JUNK | DO_NOTHING
+  },
+  alerts?: {
+    malware?: boolean,
+    phishing?: boolean,
+    untrustworthy?: boolean,
+    spam?: boolean
+  },
+  securityEngines?: {
+    urlClick?: {
+      sensitivity?: LOW | MEDIUM | HIGH,
+      scanUrlsInAttachment?: boolean,
+      rewriteEnabled?: boolean,
+      rewriteMode?: MODERATE | AGGRESSIVE | RELAXED,
+      forceSecureConnection?: boolean,
+      blockDangerousExtensions?: boolean,
+      userIdentification?: BASIC | ADV_DEVICE_ENROLLMENT | ADV_SSO,
+      biUnclassifiedUrls?: boolean,
+      biAdminViewing?: boolean,
+      biEnterText?: boolean,
+      biPasteText?: boolean,
+      biCopyText?: boolean,
+      scanOutboundEmails?: boolean
+    },
+    phishing?: {
+      sensitivityPhishingHigh?: number,
+      sensitivityUntrustworthyHigh?: number,
+      scanOutboundEmails?: boolean
+    },
+    impersonation?: {
+      codeBreakerStatus?: ENABLED | DISABLED | LEARNING,
+      reportingStatus?: ENABLED | DISABLED | LEARNING,
+      silencerStatus?: ENABLED | DISABLED | LEARNING
+    },
+    attachments?: {
+      sandboxEnabled?: boolean,
+      unreadableArchives?: QUARANTINE | ALLOW
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateProtectionMode
+
+`email.updateProtectionMode`
+
+Updates the account protection mode (gateway or gatewayless).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.email.updateProtectionMode({
+	body: { mode: 'gateway' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mode: gateway | gatewayless
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

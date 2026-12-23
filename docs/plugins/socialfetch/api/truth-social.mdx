@@ -1,0 +1,361 @@
+---
+title: "Social Fetch API: Truth Social"
+sidebarTitle: "Truth Social"
+description: "Social Fetch API reference for Truth Social: 3 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPost
+
+`truthSocial.getPost`
+
+Get a Truth Social post by URL. Cost: 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.truthSocial.getPost({ url: 'https://truthsocial.com/@justthenews/116972401572691045' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Link to the Truth Social post. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  post?: {
+    id?: string | null,
+    url?: string | null,
+    createdAt?: string | null,
+    editedAt?: string | null,
+    text?: string | null,
+    spoilerText?: string | null,
+    language?: string | null,
+    visibility?: string | null,
+    isSensitive?: boolean | null,
+    author?: {
+      platform?: string | null,
+      id?: string | null,
+      handle?: string | null,
+      displayName?: string | null,
+      avatarUrl?: string | null,
+      isVerified?: boolean | null,
+      profileUrl?: string | null
+    } | null,
+    inReplyToStatusId?: string | null,
+    inReplyToAccountId?: string | null,
+    quoteId?: string | null,
+    repostOfId?: string | null,
+    metrics?: {
+      replies?: number | null,
+      reposts?: number | null,
+      favorites?: number | null,
+      upvotes?: number | null,
+      downvotes?: number | null
+    } | null,
+    media?: {
+      type?: string | null,
+      url?: string | null,
+      previewUrl?: string | null,
+      description?: string | null,
+      width?: number | null,
+      height?: number | null,
+      durationSeconds?: number | null
+    }[] | null,
+    linkPreview?: {
+      url?: string | null,
+      title?: string | null,
+      description?: string | null,
+      providerName?: string | null,
+      imageUrl?: string | null
+    } | null,
+    poll?: {
+      expiresAt?: string | null,
+      expired?: boolean | null,
+      multiple?: boolean | null,
+      votesCount?: number | null,
+      options?: {
+        title?: string | null,
+        votesCount?: number | null
+      }[] | null
+    } | null,
+    quote?: {
+      id?: string | null,
+      url?: string | null,
+      text?: string | null,
+      authorHandle?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProfile
+
+`truthSocial.getProfile`
+
+Get a Truth Social profile by handle or account id. Cost: 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.truthSocial.getProfile({ handle: 'realDonaldTrump' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | Truth Social handle or account id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  profile?: {
+    platform?: string | null,
+    id?: string | null,
+    handle?: string | null,
+    displayName?: string | null,
+    bio?: string | null,
+    profileUrl?: string | null,
+    avatarUrl?: string | null,
+    headerUrl?: string | null,
+    websiteUrl?: string | null,
+    location?: string | null,
+    createdAt?: string | null,
+    lastStatusAt?: string | null,
+    isVerified?: boolean | null,
+    isLocked?: boolean | null,
+    isBot?: boolean | null,
+    metrics?: {
+      followers?: number | null,
+      following?: number | null,
+      posts?: number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProfilePosts
+
+`truthSocial.getProfilePosts`
+
+List posts from a Truth Social profile by handle or account id. Cost: 2 credits; +2 credits for includeReplies; max 4 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.truthSocial.getProfilePosts({ handle: 'realDonaldTrump' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | Truth Social handle or account id. |
+| `cursor` | `string` | No | Opaque pagination cursor from a previous response. Omit for the first page. |
+| `includeReplies` | `boolean` | No | When true, includes reply posts in the timeline. Adds 2 credits (4 total including the base lookup). Default: false (top-level posts only). |
+| `limit` | `number` | No | Maximum posts to return (1–20). Default: 20. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list: pass `true` to get them. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. The answer waits up to 2.5 seconds for labels; a row not labelled by then has `labels: null`. Default: `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  profile?: {
+    platform?: string | null,
+    id?: string | null,
+    handle?: string | null,
+    displayName?: string | null,
+    bio?: string | null,
+    profileUrl?: string | null,
+    avatarUrl?: string | null,
+    headerUrl?: string | null,
+    websiteUrl?: string | null,
+    location?: string | null,
+    createdAt?: string | null,
+    lastStatusAt?: string | null,
+    isVerified?: boolean | null,
+    isLocked?: boolean | null,
+    isBot?: boolean | null,
+    metrics?: {
+      followers?: number | null,
+      following?: number | null,
+      posts?: number | null
+    } | null
+  } | null,
+  posts?: {
+    id?: string | null,
+    url?: string | null,
+    createdAt?: string | null,
+    editedAt?: string | null,
+    text?: string | null,
+    spoilerText?: string | null,
+    language?: string | null,
+    visibility?: string | null,
+    isSensitive?: boolean | null,
+    author?: {
+      platform?: string | null,
+      id?: string | null,
+      handle?: string | null,
+      displayName?: string | null,
+      avatarUrl?: string | null,
+      isVerified?: boolean | null,
+      profileUrl?: string | null
+    } | null,
+    inReplyToStatusId?: string | null,
+    inReplyToAccountId?: string | null,
+    quoteId?: string | null,
+    repostOfId?: string | null,
+    metrics?: {
+      replies?: number | null,
+      reposts?: number | null,
+      favorites?: number | null,
+      upvotes?: number | null,
+      downvotes?: number | null
+    } | null,
+    media?: {
+      type?: string | null,
+      url?: string | null,
+      previewUrl?: string | null,
+      description?: string | null,
+      width?: number | null,
+      height?: number | null,
+      durationSeconds?: number | null
+    }[] | null,
+    linkPreview?: {
+      url?: string | null,
+      title?: string | null,
+      description?: string | null,
+      providerName?: string | null,
+      imageUrl?: string | null
+    } | null,
+    poll?: {
+      expiresAt?: string | null,
+      expired?: boolean | null,
+      multiple?: boolean | null,
+      votesCount?: number | null,
+      options?: {
+        title?: string | null,
+        votesCount?: number | null
+      }[] | null
+    } | null,
+    quote?: {
+      id?: string | null,
+      url?: string | null,
+      text?: string | null,
+      authorHandle?: string | null
+    } | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1303 @@
+---
+title: "GetLeads.io API: Contacts"
+sidebarTitle: "Contacts"
+description: "GetLeads.io API reference for Contacts: 18 `getleadsio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GetLeads.io API reference](/plugins/getleadsio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchLookupEmails
+
+`contacts.batchLookupEmails`
+
+Look up LinkedIn profiles in our database by personal (non-work) emails. 1 credit per successful match.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.contacts.batchLookupEmails({
+	items: [{ email: 'sam@example.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `limit_per_item` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  email?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `creditsRemaining` | `number \| null \| null` | No | — |
+| `credits_exhausted` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  email?: string | null,
+  success?: boolean | null,
+  data?: {
+  } | null,
+  skipped_reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## batchLookupPhones
+
+`contacts.batchLookupPhones`
+
+Look up LinkedIn profiles in our database by cellphone. 1 credit per successful match.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.contacts.batchLookupPhones({
+	items: [{ phone: '+14155550100' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `limit_per_item` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  phone?: string,
+  cellphone?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `creditsRemaining` | `number \| null \| null` | No | — |
+| `credits_exhausted` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  phone?: string | null,
+  cellphone?: string | null,
+  success?: boolean | null,
+  data?: {
+  } | null,
+  skipped_reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## count
+
+`contacts.count`
+
+Free (0 credits). Read total_matching only on HTTP 200. HTTP 202 means the count is still running even when ok is true. Wait retry_after_seconds, then GET /api/v1/contacts/search/count/&#123;count_id&#125; with the same account.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.contacts.count({
+	domains: ['hubspot.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `string[]` | No | — |
+| `job_titles` | `string[]` | No | — |
+| `job_title_match` | `word \| exact` | No | Match mode for job_titles: "word" (default; the words appear anywhere in the title, so "President" also matches "Vice President") or "exact" (the whole title equals one of job_titles, ignoring case; acronyms still expand). exclude_job_titles always uses word matching. |
+| `seniority` | `(c-level \| vp \| director \| manager \| senior \| junior \| unknown)[]` | No | — |
+| `job_functions` | `(Operations & Supply Chain \| Information Technology & Engineering \| Consulting & Strategy \| Sales & Business Development \| Finance & Accounting \| Marketing & Product Management \| Customer Service & Support \| Education & Training \| Design & Creative Services \| Healthcare & Medical Services \| Legal & Compliance \| Human Resources \| Media, Publishing & Journalism \| Trades & Skilled Labor \| Real Estate & Property Management \| Program & Project Management \| Banking & Financial Services \| Public Relations & Communications \| Quality Assurance & Control)[]` | No | — |
+| `industries` | `(Abrasives and Nonmetallic Minerals Manufacturing \| Accessible Architecture and Design \| Accessible Hardware Manufacturing \| Accommodation and Food Services \| Accounting \| Administration of Justice \| Administrative and Support Services \| Advertising Services \| Agricultural Chemical Manufacturing \| Agriculture; Construction; Mining Machinery Manufacturing \| Air; Water; and Waste Program Management \| Airlines and Aviation \| Alternative Dispute Resolution \| Alternative Fuel Vehicle Manufacturing \| Alternative Medicine \| Ambulance Services \| Amusement Parks and Arcades \| Animal Feed Manufacturing \| Animation and Post-production \| Apparel Manufacturing \| Appliances; Electrical; and Electronics Manufacturing \| Architectural and Structural Metal Manufacturing \| Architecture and Planning \| Armed Forces \| Artificial Rubber and Synthetic Fiber Manufacturing \| Artists and Writers \| Arts and Crafts \| Audio and Video Equipment Manufacturing \| Automation Machinery Manufacturing \| Aviation and Aerospace Component Manufacturing \| Baked Goods Manufacturing \| Banking \| Bars; Taverns; and Nightclubs \| Bed-and-Breakfasts; Hostels; Homestays \| Beverage Manufacturing \| Biomass Electric Power Generation \| Biotechnology Research \| Blockchain Services \| Blogs \| Boilers; Tanks; and Shipping Container Manufacturing \| Book Publishing \| Book and Periodical Publishing \| Breweries \| Broadcast Media Production and Distribution \| Building Construction \| Building Equipment Contractors \| Building Finishing Contractors \| Building Structure and Exterior Contractors \| Business Consulting and Services \| Business Content \| Business Intelligence Platforms \| Cable and Satellite Programming \| Capital Markets \| Caterers \| Chemical Manufacturing \| Chemical Raw Materials Manufacturing \| Child Day Care Services \| Chiropractors \| Circuses and Magic Shows \| Civic and Social Organizations \| Civil Engineering \| Claims Adjusting; Actuarial Services \| Clay and Refractory Products Manufacturing \| Climate Data and Analytics \| Climate Technology Product Manufacturing \| Coal Mining \| Collection Agencies \| Commercial Real Estate \| Commercial and Industrial Equipment Rental \| Commercial and Industrial Machinery Maintenance \| Commercial and Service Industry Machinery Manufacturing \| Communications Equipment Manufacturing \| Community Development and Urban Planning \| Community Services \| Computer Games \| Computer Hardware Manufacturing \| Computer Networking Products \| Computer and Network Security \| Computers and Electronics Manufacturing \| Conservation Programs \| Construction \| Construction Hardware Manufacturing \| Consumer Goods Rental \| Consumer Services \| Correctional Institutions \| Cosmetology and Barber Schools \| Courts of Law \| Credit Intermediation \| Cutlery and Handtool Manufacturing \| Dairy Product Manufacturing \| Dance Companies \| Data Infrastructure and Analytics \| Data Security Software Products \| Death Care Services \| Defense and Space Manufacturing \| Dentists \| Design Services \| Desktop Computing Software Products \| Digital Accessibility Services \| Distilleries \| E-Learning Providers \| Economic Programs \| Education \| Education Administration Programs \| Electric Lighting Equipment Manufacturing \| Electric Power Generation \| Electric Power Transmission; Control; and Distribution \| Electrical Equipment Manufacturing \| Electronic and Precision Equipment Maintenance \| Embedded Software Products \| Emergency and Relief Services \| Energy Technology \| Engineering Services \| Engines and Power Transmission Equipment Manufacturing \| Entertainment Providers \| Environmental Quality Programs \| Environmental Services \| Equipment Rental Services \| Events Services \| Executive Offices \| Executive Search Services \| Fabricated Metal Products \| Facilities Services \| Family Planning Centers \| Farming \| Farming; Ranching; Forestry \| Fashion Accessories Manufacturing \| Financial Services \| Fine Arts Schools \| Fire Protection \| Fisheries \| Flight Training \| Food and Beverage Manufacturing \| Food and Beverage Retail \| Food and Beverage Services \| Footwear Manufacturing \| Footwear and Leather Goods Repair \| Forestry and Logging \| Fossil Fuel Electric Power Generation \| Freight and Package Transportation \| Fruit and Vegetable Preserves Manufacturing \| Fuel Cell Manufacturing \| Fundraising \| Funds and Trusts \| Funeral Services \| Furniture and Home Furnishings Manufacturing \| Gambling Facilities and Casinos \| Geothermal Electric Power Generation \| Glass Product Manufacturing \| Glass; Ceramics and Concrete Manufacturing \| Golf Courses and Country Clubs \| Government Administration \| Government Relations Services \| Graphic Design \| Ground Passenger Transportation \| HVAC and Refrigeration Equipment Manufacturing \| Health and Human Services \| Higher Education \| Highway; Street; and Bridge Construction \| Historical Sites \| Holding Companies \| Home Health Care Services \| Horticulture \| Hospitality \| Hospitals \| Hospitals and Health Care \| Hotels and Motels \| Household Appliance Manufacturing \| Household Services \| Household and Institutional Furniture Manufacturing \| Housing Programs \| Housing and Community Development \| Human Resources Services \| Hydroelectric Power Generation \| IT Services and IT Consulting \| IT System Custom Software Development \| IT System Data Services \| IT System Design Services \| IT System Installation and Disposal \| IT System Operations and Maintenance \| IT System Testing and Evaluation \| IT System Training and Support \| Individual and Family Services \| Industrial Machinery Manufacturing \| Industry Associations \| Information Services \| Insurance \| Insurance Agencies and Brokerages \| Insurance Carriers \| Insurance and Employee Benefit Funds \| Interior Design \| International Affairs \| International Trade and Development \| Internet Marketplace Platforms \| Internet News \| Internet Publishing \| Interurban and Rural Bus Services \| Investment Advice \| Investment Banking \| Investment Management \| Janitorial Services \| Landscaping Services \| Language Schools \| Laundry and Drycleaning Services \| Law Enforcement \| Law Practice \| Leasing Non-residential Real Estate \| Leasing Residential Real Estate \| Leather Product Manufacturing \| Legal Services \| Legislative Offices \| Libraries \| Lime and Gypsum Products Manufacturing \| Loan Brokers \| Machinery Manufacturing \| Magnetic and Optical Media Manufacturing \| Manufacturing \| Maritime Transportation \| Market Research \| Marketing Services \| Mattress and Blinds Manufacturing \| Measuring and Control Instrument Manufacturing \| Meat Products Manufacturing \| Media Production \| Media and Telecommunications \| Medical Equipment Manufacturing \| Medical Practices \| Medical and Diagnostic Laboratories \| Mental Health Care \| Metal Ore Mining \| Metal Treatments \| Metal Valve; Ball; and Roller Manufacturing \| Metalworking Machinery Manufacturing \| Military and International Affairs \| Mining \| Mobile Computing Software Products \| Mobile Food Services \| Mobile Gaming Apps \| Motor Vehicle Manufacturing \| Motor Vehicle Parts Manufacturing \| Movies and Sound Recording \| Movies; Videos; and Sound \| Museums \| Museums; Historical Sites; and Zoos \| Musicians \| Nanotechnology Research \| Natural Gas Distribution \| Natural Gas Extraction \| Newspaper Publishing \| Non-profit Organizations \| Nonmetallic Mineral Mining \| Nonresidential Building Construction \| Nuclear Electric Power Generation \| Nursing Homes and Residential Care Facilities \| Office Administration \| Office Furniture and Fixtures Manufacturing \| Oil Extraction \| Oil and Coal Product Manufacturing \| Oil and Gas \| Oil; Gas; and Mining \| Online Audio and Video Media \| Online and Mail Order Retail \| Operations Consulting \| Optometrists \| Other \| Outpatient Care Centers \| Outsourcing and Offshoring Consulting \| Packaging and Containers Manufacturing \| Paint; Coating; and Adhesive Manufacturing \| Paper and Forest Product Manufacturing \| Pension Funds \| Performing Arts \| Performing Arts and Spectator Sports \| Periodical Publishing \| Personal Care Product Manufacturing \| Personal Care Services \| Personal and Laundry Services \| Pet Services \| Pharmaceutical Manufacturing \| Philanthropic Fundraising Services \| Photography \| Physical; Occupational and Speech Therapists \| Physicians \| Pipeline Transportation \| Plastics Manufacturing \| Plastics and Rubber Product Manufacturing \| Political Organizations \| Postal Services \| Primary Metal Manufacturing \| Primary and Secondary Education \| Printing Services \| Professional Organizations \| Professional Services \| Professional Training and Coaching \| Program Development \| Public Assistance Programs \| Public Health \| Public Policy Offices \| Public Relations and Communications Services \| Public Safety \| Racetracks \| Radio and Television Broadcasting \| Rail Transportation \| Railroad Equipment Manufacturing \| Ranching \| Ranching and Fisheries \| Real Estate \| Real Estate Agents and Brokers \| Real Estate and Equipment Rental Services \| Recreational Facilities \| Regenerative Design \| Religious Institutions \| Renewable Energy Equipment Manufacturing \| Renewable Energy Power Generation \| Renewable Energy Semiconductor Manufacturing \| Repair and Maintenance \| Research Services \| Residential Building Construction \| Restaurants \| Retail \| Retail Apparel and Fashion \| Retail Appliances; Electrical; and Electronic Equipment \| Retail Art Dealers \| Retail Art Supplies \| Retail Books and Printed News \| Retail Building Materials and Garden Equipment \| Retail Florists \| Retail Furniture and Home Furnishings \| Retail Gasoline \| Retail Groceries \| Retail Health and Personal Care Products \| Retail Luxury Goods and Jewelry \| Retail Motor Vehicles \| Retail Musical Instruments \| Retail Office Equipment \| Retail Office Supplies and Gifts \| Retail Pharmacies \| Retail Recyclable Materials and Used Merchandise \| Reupholstery and Furniture Repair \| Robot Manufacturing \| Robotics Engineering \| Rubber Products Manufacturing \| Satellite Telecommunications \| Savings Institutions \| School and Employee Bus Services \| Seafood Product Manufacturing \| Secretarial Schools \| Securities and Commodity Exchanges \| Security Guards and Patrol Services \| Security Systems Services \| Security and Investigations \| Semiconductor Manufacturing \| Services for Renewable Energy \| Services for the Elderly and Disabled \| Sheet Music Publishing \| Shipbuilding \| Shuttles and Special Needs Transportation Services \| Sightseeing Transportation \| Skiing Facilities \| Smart Meter Manufacturing \| Soap and Cleaning Product Manufacturing \| Social Networking Platforms \| Software Development \| Solar Electric Power Generation \| Sound Recording \| Space Research and Technology \| Specialty Trade Contractors \| Spectator Sports \| Sporting Goods Manufacturing \| Sports Teams and Clubs \| Sports and Recreation Instruction \| Spring and Wire Product Manufacturing \| Staffing and Recruiting \| Steam and Air-Conditioning Supply \| Strategic Management Services \| Subdivision of Land \| Sugar and Confectionery Product Manufacturing \| Surveying and Mapping Services \| Taxi and Limousine Services \| Technical and Vocational Training \| Technology; Information and Internet \| Technology; Information and Media \| Telecommunications \| Telecommunications Carriers \| Telephone Call Centers \| Temporary Help Services \| Textile Manufacturing \| Theater Companies \| Think Tanks \| Tobacco Manufacturing \| Translation and Localization \| Transportation Equipment Manufacturing \| Transportation Programs \| Transportation; Logistics; Supply Chain and Storage \| Travel Arrangements \| Truck Transportation \| Trusts and Estates \| Turned Products and Fastener Manufacturing \| Urban Transit Services \| Utilities \| Utilities Administration \| Utility System Construction \| Vehicle Repair and Maintenance \| Venture Capital and Private Equity Principals \| Veterinary Services \| Vocational Rehabilitation Services \| Warehousing and Storage \| Waste Collection \| Waste Treatment and Disposal \| Water Supply and Irrigation Systems \| Water; Waste; Steam; and Air Conditioning Services \| Wellness and Fitness Services \| Wholesale \| Wholesale Alcoholic Beverages \| Wholesale Apparel and Sewing Supplies \| Wholesale Appliances; Electrical; and Electronics \| Wholesale Building Materials \| Wholesale Chemical and Allied Products \| Wholesale Computer Equipment \| Wholesale Drugs and Sundries \| Wholesale Food and Beverage \| Wholesale Footwear \| Wholesale Furniture and Home Furnishings \| Wholesale Hardware; Plumbing; Heating Equipment \| Wholesale Import and Export \| Wholesale Luxury Goods and Jewelry \| Wholesale Machinery \| Wholesale Metals and Minerals \| Wholesale Motor Vehicles and Parts \| Wholesale Paper Products \| Wholesale Petroleum and Petroleum Products \| Wholesale Photography Equipment and Supplies \| Wholesale Raw Farm Products \| Wholesale Recyclable Materials \| Wind Electric Power Generation \| Wineries \| Wireless Services \| Women's Handbag Manufacturing \| Wood Product Manufacturing \| Writing and Editing \| Zoos and Botanical Gardens)[]` | No | — |
+| `countries` | `(United States \| India \| United Kingdom \| Brazil \| France \| Canada \| Germany \| Spain \| Italy \| Netherlands \| Australia \| Indonesia \| Turkey \| China \| Mexico \| United Arab Emirates \| South Africa \| Colombia \| Switzerland \| Israel \| Sweden \| Belgium \| Singapore \| Argentina \| Saudi Arabia \| Pakistan \| Morocco \| Chile \| Denmark \| Panama \| Philippines \| Poland \| Egypt \| Peru \| Malaysia \| Georgia \| Portugal \| Mongolia \| Norway \| Nigeria \| Vatican \| Finland \| Japan \| Bangladesh \| Ireland \| New Caledonia \| Hong Kong \| Gabon \| Tunisia \| Moldova \| New Zealand \| South Korea \| Austria \| Iran \| Macau \| Kenya \| Vietnam \| Romania \| Taiwan \| Azerbaijan \| Russia \| Ecuador \| Thailand \| Greece \| Luxembourg \| Qatar \| Sri Lanka \| Ukraine \| Kuwait \| Serbia \| Hungary \| Algeria \| Jordan \| Ghana \| Venezuela \| Seychelles \| Uruguay \| Costa Rica \| Guatemala \| Dominican Republic \| Lebanon \| Oman \| Bulgaria \| Puerto Rico \| Albania \| Botswana \| Croatia \| Cayman Islands \| Lithuania \| Slovakia \| Nepal \| Cyprus \| Malta \| Côte d'Ivoire \| Laos \| Bolivia \| Uganda \| Ethiopia \| Madagascar \| Bahrain \| Slovenia \| Niger \| Senegal \| Paraguay \| Estonia \| Iraq \| Kazakhstan \| Cambodia \| Latvia \| Zimbabwe \| Tanzania \| Angola \| El Salvador \| Namibia \| Cameroon \| Mauritius \| Sudan \| Myanmar \| Armenia \| Zambia \| Mozambique \| Bermuda \| Belarus \| Honduras \| Jamaica \| Tonga \| Afghanistan \| North Macedonia \| Nicaragua \| DR Congo \| Montenegro \| Iceland \| Bahamas \| Trinidad and Tobago \| Uzbekistan \| Maldives \| Papua New Guinea \| Montserrat \| Monaco \| Bosnia and Herzegovina \| Rwanda \| Marshall Islands \| Liechtenstein \| Jersey \| Palestine \| Togo \| Syria \| Libya \| Kosovo \| Malawi \| Fiji \| Benin \| Réunion \| Cuba \| Czech Republic \| Guinea \| Barbados \| Brunei Darussalam \| Burkina Faso \| Gibraltar \| Congo Republic \| Somalia \| Andorra \| Eswatini \| United States Virgin Islands \| Yemen \| Mali \| Sierra Leone \| British Virgin Islands \| Belize \| Martinique \| Guadeloupe \| Isle of Man \| Lesotho \| Haiti \| Suriname \| Guernsey \| Kyrgyzstan \| French Polynesia \| Liberia \| Antigua and Barbuda \| Guyana \| Gambia \| St. Lucia \| San Marino \| Aruba \| Mauritania \| Northern Mariana Islands \| Curacao \| Djibouti \| Bhutan \| Tuvalu \| Guam \| Faroe Islands \| South Sudan \| Greenland \| Grenada \| Cabo Verde \| Chad \| St. Vincent and the Grenadines \| St. Helena \| St. Barths \| Burundi \| Heard and McDonald Islands \| Tajikistan \| French Guiana \| Wallis and Futuna Islands \| Saint-Martin \| Antarctica \| Vanuatu \| American Samoa \| Sint Maarten \| Comoros \| St. Kitts and Nevis \| Mayotte \| Anguilla \| Turks and Caicos Islands \| Timor-Leste \| Equatorial Guinea \| Turkmenistan \| Pitcairn \| Micronesia, Fed. Sts. \| Eritrea \| Solomon Islands \| Cook Islands \| French Southern Territories \| Bouvet Island \| Dominica \| Aland Islands \| Samoa \| Central African Republic \| Guinea-Bissau \| Palau \| Kiribati \| Sao Tome and Principe \| United States Minor Outlying Islands \| North Korea \| British Indian Ocean Territory \| Svalbard and Jan Mayen Islands \| Falkland Islands \| Niue \| Nauru \| South Georgia and South Sandwich Is. \| Cocos (Keeling) Islands \| St. Pierre and Miquelon \| Norfolk Island \| Tokelau \| Christmas Island)[]` | No | — |
+| `headquarters_countries` | `string[]` | No | — |
+| `company_size` | `(1 to 10 \| 11 to 50 \| 51 to 200 \| 201 to 500 \| 501 to 1000 \| 1001 to 5000 \| 5001 to 10000 \| 10001+)[]` | No | LinkedIn size-band labels (e.g. "51 to 200"). |
+| `company_linkedin_urls` | `string[]` | No | — |
+| `revenue` | `<$1M \| $1M to <$10M \| $10M to <$50M \| $50M to <$100M \| $100M to <$1B \| $1B+[]` | No | — |
+| `cities` | `string[]` | No | — |
+| `states` | `string[]` | No | — |
+| `exclude_domains` | `string[]` | No | — |
+| `exclude_countries` | `(United States \| India \| United Kingdom \| Brazil \| France \| Canada \| Germany \| Spain \| Italy \| Netherlands \| Australia \| Indonesia \| Turkey \| China \| Mexico \| United Arab Emirates \| South Africa \| Colombia \| Switzerland \| Israel \| Sweden \| Belgium \| Singapore \| Argentina \| Saudi Arabia \| Pakistan \| Morocco \| Chile \| Denmark \| Panama \| Philippines \| Poland \| Egypt \| Peru \| Malaysia \| Georgia \| Portugal \| Mongolia \| Norway \| Nigeria \| Vatican \| Finland \| Japan \| Bangladesh \| Ireland \| New Caledonia \| Hong Kong \| Gabon \| Tunisia \| Moldova \| New Zealand \| South Korea \| Austria \| Iran \| Macau \| Kenya \| Vietnam \| Romania \| Taiwan \| Azerbaijan \| Russia \| Ecuador \| Thailand \| Greece \| Luxembourg \| Qatar \| Sri Lanka \| Ukraine \| Kuwait \| Serbia \| Hungary \| Algeria \| Jordan \| Ghana \| Venezuela \| Seychelles \| Uruguay \| Costa Rica \| Guatemala \| Dominican Republic \| Lebanon \| Oman \| Bulgaria \| Puerto Rico \| Albania \| Botswana \| Croatia \| Cayman Islands \| Lithuania \| Slovakia \| Nepal \| Cyprus \| Malta \| Côte d'Ivoire \| Laos \| Bolivia \| Uganda \| Ethiopia \| Madagascar \| Bahrain \| Slovenia \| Niger \| Senegal \| Paraguay \| Estonia \| Iraq \| Kazakhstan \| Cambodia \| Latvia \| Zimbabwe \| Tanzania \| Angola \| El Salvador \| Namibia \| Cameroon \| Mauritius \| Sudan \| Myanmar \| Armenia \| Zambia \| Mozambique \| Bermuda \| Belarus \| Honduras \| Jamaica \| Tonga \| Afghanistan \| North Macedonia \| Nicaragua \| DR Congo \| Montenegro \| Iceland \| Bahamas \| Trinidad and Tobago \| Uzbekistan \| Maldives \| Papua New Guinea \| Montserrat \| Monaco \| Bosnia and Herzegovina \| Rwanda \| Marshall Islands \| Liechtenstein \| Jersey \| Palestine \| Togo \| Syria \| Libya \| Kosovo \| Malawi \| Fiji \| Benin \| Réunion \| Cuba \| Czech Republic \| Guinea \| Barbados \| Brunei Darussalam \| Burkina Faso \| Gibraltar \| Congo Republic \| Somalia \| Andorra \| Eswatini \| United States Virgin Islands \| Yemen \| Mali \| Sierra Leone \| British Virgin Islands \| Belize \| Martinique \| Guadeloupe \| Isle of Man \| Lesotho \| Haiti \| Suriname \| Guernsey \| Kyrgyzstan \| French Polynesia \| Liberia \| Antigua and Barbuda \| Guyana \| Gambia \| St. Lucia \| San Marino \| Aruba \| Mauritania \| Northern Mariana Islands \| Curacao \| Djibouti \| Bhutan \| Tuvalu \| Guam \| Faroe Islands \| South Sudan \| Greenland \| Grenada \| Cabo Verde \| Chad \| St. Vincent and the Grenadines \| St. Helena \| St. Barths \| Burundi \| Heard and McDonald Islands \| Tajikistan \| French Guiana \| Wallis and Futuna Islands \| Saint-Martin \| Antarctica \| Vanuatu \| American Samoa \| Sint Maarten \| Comoros \| St. Kitts and Nevis \| Mayotte \| Anguilla \| Turks and Caicos Islands \| Timor-Leste \| Equatorial Guinea \| Turkmenistan \| Pitcairn \| Micronesia, Fed. Sts. \| Eritrea \| Solomon Islands \| Cook Islands \| French Southern Territories \| Bouvet Island \| Dominica \| Aland Islands \| Samoa \| Central African Republic \| Guinea-Bissau \| Palau \| Kiribati \| Sao Tome and Principe \| United States Minor Outlying Islands \| North Korea \| British Indian Ocean Territory \| Svalbard and Jan Mayen Islands \| Falkland Islands \| Niue \| Nauru \| South Georgia and South Sandwich Is. \| Cocos (Keeling) Islands \| St. Pierre and Miquelon \| Norfolk Island \| Tokelau \| Christmas Island)[]` | No | — |
+| `exclude_headquarters_countries` | `string[]` | No | — |
+| `exclude_industries` | `(Abrasives and Nonmetallic Minerals Manufacturing \| Accessible Architecture and Design \| Accessible Hardware Manufacturing \| Accommodation and Food Services \| Accounting \| Administration of Justice \| Administrative and Support Services \| Advertising Services \| Agricultural Chemical Manufacturing \| Agriculture; Construction; Mining Machinery Manufacturing \| Air; Water; and Waste Program Management \| Airlines and Aviation \| Alternative Dispute Resolution \| Alternative Fuel Vehicle Manufacturing \| Alternative Medicine \| Ambulance Services \| Amusement Parks and Arcades \| Animal Feed Manufacturing \| Animation and Post-production \| Apparel Manufacturing \| Appliances; Electrical; and Electronics Manufacturing \| Architectural and Structural Metal Manufacturing \| Architecture and Planning \| Armed Forces \| Artificial Rubber and Synthetic Fiber Manufacturing \| Artists and Writers \| Arts and Crafts \| Audio and Video Equipment Manufacturing \| Automation Machinery Manufacturing \| Aviation and Aerospace Component Manufacturing \| Baked Goods Manufacturing \| Banking \| Bars; Taverns; and Nightclubs \| Bed-and-Breakfasts; Hostels; Homestays \| Beverage Manufacturing \| Biomass Electric Power Generation \| Biotechnology Research \| Blockchain Services \| Blogs \| Boilers; Tanks; and Shipping Container Manufacturing \| Book Publishing \| Book and Periodical Publishing \| Breweries \| Broadcast Media Production and Distribution \| Building Construction \| Building Equipment Contractors \| Building Finishing Contractors \| Building Structure and Exterior Contractors \| Business Consulting and Services \| Business Content \| Business Intelligence Platforms \| Cable and Satellite Programming \| Capital Markets \| Caterers \| Chemical Manufacturing \| Chemical Raw Materials Manufacturing \| Child Day Care Services \| Chiropractors \| Circuses and Magic Shows \| Civic and Social Organizations \| Civil Engineering \| Claims Adjusting; Actuarial Services \| Clay and Refractory Products Manufacturing \| Climate Data and Analytics \| Climate Technology Product Manufacturing \| Coal Mining \| Collection Agencies \| Commercial Real Estate \| Commercial and Industrial Equipment Rental \| Commercial and Industrial Machinery Maintenance \| Commercial and Service Industry Machinery Manufacturing \| Communications Equipment Manufacturing \| Community Development and Urban Planning \| Community Services \| Computer Games \| Computer Hardware Manufacturing \| Computer Networking Products \| Computer and Network Security \| Computers and Electronics Manufacturing \| Conservation Programs \| Construction \| Construction Hardware Manufacturing \| Consumer Goods Rental \| Consumer Services \| Correctional Institutions \| Cosmetology and Barber Schools \| Courts of Law \| Credit Intermediation \| Cutlery and Handtool Manufacturing \| Dairy Product Manufacturing \| Dance Companies \| Data Infrastructure and Analytics \| Data Security Software Products \| Death Care Services \| Defense and Space Manufacturing \| Dentists \| Design Services \| Desktop Computing Software Products \| Digital Accessibility Services \| Distilleries \| E-Learning Providers \| Economic Programs \| Education \| Education Administration Programs \| Electric Lighting Equipment Manufacturing \| Electric Power Generation \| Electric Power Transmission; Control; and Distribution \| Electrical Equipment Manufacturing \| Electronic and Precision Equipment Maintenance \| Embedded Software Products \| Emergency and Relief Services \| Energy Technology \| Engineering Services \| Engines and Power Transmission Equipment Manufacturing \| Entertainment Providers \| Environmental Quality Programs \| Environmental Services \| Equipment Rental Services \| Events Services \| Executive Offices \| Executive Search Services \| Fabricated Metal Products \| Facilities Services \| Family Planning Centers \| Farming \| Farming; Ranching; Forestry \| Fashion Accessories Manufacturing \| Financial Services \| Fine Arts Schools \| Fire Protection \| Fisheries \| Flight Training \| Food and Beverage Manufacturing \| Food and Beverage Retail \| Food and Beverage Services \| Footwear Manufacturing \| Footwear and Leather Goods Repair \| Forestry and Logging \| Fossil Fuel Electric Power Generation \| Freight and Package Transportation \| Fruit and Vegetable Preserves Manufacturing \| Fuel Cell Manufacturing \| Fundraising \| Funds and Trusts \| Funeral Services \| Furniture and Home Furnishings Manufacturing \| Gambling Facilities and Casinos \| Geothermal Electric Power Generation \| Glass Product Manufacturing \| Glass; Ceramics and Concrete Manufacturing \| Golf Courses and Country Clubs \| Government Administration \| Government Relations Services \| Graphic Design \| Ground Passenger Transportation \| HVAC and Refrigeration Equipment Manufacturing \| Health and Human Services \| Higher Education \| Highway; Street; and Bridge Construction \| Historical Sites \| Holding Companies \| Home Health Care Services \| Horticulture \| Hospitality \| Hospitals \| Hospitals and Health Care \| Hotels and Motels \| Household Appliance Manufacturing \| Household Services \| Household and Institutional Furniture Manufacturing \| Housing Programs \| Housing and Community Development \| Human Resources Services \| Hydroelectric Power Generation \| IT Services and IT Consulting \| IT System Custom Software Development \| IT System Data Services \| IT System Design Services \| IT System Installation and Disposal \| IT System Operations and Maintenance \| IT System Testing and Evaluation \| IT System Training and Support \| Individual and Family Services \| Industrial Machinery Manufacturing \| Industry Associations \| Information Services \| Insurance \| Insurance Agencies and Brokerages \| Insurance Carriers \| Insurance and Employee Benefit Funds \| Interior Design \| International Affairs \| International Trade and Development \| Internet Marketplace Platforms \| Internet News \| Internet Publishing \| Interurban and Rural Bus Services \| Investment Advice \| Investment Banking \| Investment Management \| Janitorial Services \| Landscaping Services \| Language Schools \| Laundry and Drycleaning Services \| Law Enforcement \| Law Practice \| Leasing Non-residential Real Estate \| Leasing Residential Real Estate \| Leather Product Manufacturing \| Legal Services \| Legislative Offices \| Libraries \| Lime and Gypsum Products Manufacturing \| Loan Brokers \| Machinery Manufacturing \| Magnetic and Optical Media Manufacturing \| Manufacturing \| Maritime Transportation \| Market Research \| Marketing Services \| Mattress and Blinds Manufacturing \| Measuring and Control Instrument Manufacturing \| Meat Products Manufacturing \| Media Production \| Media and Telecommunications \| Medical Equipment Manufacturing \| Medical Practices \| Medical and Diagnostic Laboratories \| Mental Health Care \| Metal Ore Mining \| Metal Treatments \| Metal Valve; Ball; and Roller Manufacturing \| Metalworking Machinery Manufacturing \| Military and International Affairs \| Mining \| Mobile Computing Software Products \| Mobile Food Services \| Mobile Gaming Apps \| Motor Vehicle Manufacturing \| Motor Vehicle Parts Manufacturing \| Movies and Sound Recording \| Movies; Videos; and Sound \| Museums \| Museums; Historical Sites; and Zoos \| Musicians \| Nanotechnology Research \| Natural Gas Distribution \| Natural Gas Extraction \| Newspaper Publishing \| Non-profit Organizations \| Nonmetallic Mineral Mining \| Nonresidential Building Construction \| Nuclear Electric Power Generation \| Nursing Homes and Residential Care Facilities \| Office Administration \| Office Furniture and Fixtures Manufacturing \| Oil Extraction \| Oil and Coal Product Manufacturing \| Oil and Gas \| Oil; Gas; and Mining \| Online Audio and Video Media \| Online and Mail Order Retail \| Operations Consulting \| Optometrists \| Other \| Outpatient Care Centers \| Outsourcing and Offshoring Consulting \| Packaging and Containers Manufacturing \| Paint; Coating; and Adhesive Manufacturing \| Paper and Forest Product Manufacturing \| Pension Funds \| Performing Arts \| Performing Arts and Spectator Sports \| Periodical Publishing \| Personal Care Product Manufacturing \| Personal Care Services \| Personal and Laundry Services \| Pet Services \| Pharmaceutical Manufacturing \| Philanthropic Fundraising Services \| Photography \| Physical; Occupational and Speech Therapists \| Physicians \| Pipeline Transportation \| Plastics Manufacturing \| Plastics and Rubber Product Manufacturing \| Political Organizations \| Postal Services \| Primary Metal Manufacturing \| Primary and Secondary Education \| Printing Services \| Professional Organizations \| Professional Services \| Professional Training and Coaching \| Program Development \| Public Assistance Programs \| Public Health \| Public Policy Offices \| Public Relations and Communications Services \| Public Safety \| Racetracks \| Radio and Television Broadcasting \| Rail Transportation \| Railroad Equipment Manufacturing \| Ranching \| Ranching and Fisheries \| Real Estate \| Real Estate Agents and Brokers \| Real Estate and Equipment Rental Services \| Recreational Facilities \| Regenerative Design \| Religious Institutions \| Renewable Energy Equipment Manufacturing \| Renewable Energy Power Generation \| Renewable Energy Semiconductor Manufacturing \| Repair and Maintenance \| Research Services \| Residential Building Construction \| Restaurants \| Retail \| Retail Apparel and Fashion \| Retail Appliances; Electrical; and Electronic Equipment \| Retail Art Dealers \| Retail Art Supplies \| Retail Books and Printed News \| Retail Building Materials and Garden Equipment \| Retail Florists \| Retail Furniture and Home Furnishings \| Retail Gasoline \| Retail Groceries \| Retail Health and Personal Care Products \| Retail Luxury Goods and Jewelry \| Retail Motor Vehicles \| Retail Musical Instruments \| Retail Office Equipment \| Retail Office Supplies and Gifts \| Retail Pharmacies \| Retail Recyclable Materials and Used Merchandise \| Reupholstery and Furniture Repair \| Robot Manufacturing \| Robotics Engineering \| Rubber Products Manufacturing \| Satellite Telecommunications \| Savings Institutions \| School and Employee Bus Services \| Seafood Product Manufacturing \| Secretarial Schools \| Securities and Commodity Exchanges \| Security Guards and Patrol Services \| Security Systems Services \| Security and Investigations \| Semiconductor Manufacturing \| Services for Renewable Energy \| Services for the Elderly and Disabled \| Sheet Music Publishing \| Shipbuilding \| Shuttles and Special Needs Transportation Services \| Sightseeing Transportation \| Skiing Facilities \| Smart Meter Manufacturing \| Soap and Cleaning Product Manufacturing \| Social Networking Platforms \| Software Development \| Solar Electric Power Generation \| Sound Recording \| Space Research and Technology \| Specialty Trade Contractors \| Spectator Sports \| Sporting Goods Manufacturing \| Sports Teams and Clubs \| Sports and Recreation Instruction \| Spring and Wire Product Manufacturing \| Staffing and Recruiting \| Steam and Air-Conditioning Supply \| Strategic Management Services \| Subdivision of Land \| Sugar and Confectionery Product Manufacturing \| Surveying and Mapping Services \| Taxi and Limousine Services \| Technical and Vocational Training \| Technology; Information and Internet \| Technology; Information and Media \| Telecommunications \| Telecommunications Carriers \| Telephone Call Centers \| Temporary Help Services \| Textile Manufacturing \| Theater Companies \| Think Tanks \| Tobacco Manufacturing \| Translation and Localization \| Transportation Equipment Manufacturing \| Transportation Programs \| Transportation; Logistics; Supply Chain and Storage \| Travel Arrangements \| Truck Transportation \| Trusts and Estates \| Turned Products and Fastener Manufacturing \| Urban Transit Services \| Utilities \| Utilities Administration \| Utility System Construction \| Vehicle Repair and Maintenance \| Venture Capital and Private Equity Principals \| Veterinary Services \| Vocational Rehabilitation Services \| Warehousing and Storage \| Waste Collection \| Waste Treatment and Disposal \| Water Supply and Irrigation Systems \| Water; Waste; Steam; and Air Conditioning Services \| Wellness and Fitness Services \| Wholesale \| Wholesale Alcoholic Beverages \| Wholesale Apparel and Sewing Supplies \| Wholesale Appliances; Electrical; and Electronics \| Wholesale Building Materials \| Wholesale Chemical and Allied Products \| Wholesale Computer Equipment \| Wholesale Drugs and Sundries \| Wholesale Food and Beverage \| Wholesale Footwear \| Wholesale Furniture and Home Furnishings \| Wholesale Hardware; Plumbing; Heating Equipment \| Wholesale Import and Export \| Wholesale Luxury Goods and Jewelry \| Wholesale Machinery \| Wholesale Metals and Minerals \| Wholesale Motor Vehicles and Parts \| Wholesale Paper Products \| Wholesale Petroleum and Petroleum Products \| Wholesale Photography Equipment and Supplies \| Wholesale Raw Farm Products \| Wholesale Recyclable Materials \| Wind Electric Power Generation \| Wineries \| Wireless Services \| Women's Handbag Manufacturing \| Wood Product Manufacturing \| Writing and Editing \| Zoos and Botanical Gardens)[]` | No | — |
+| `exclude_job_titles` | `string[]` | No | — |
+| `email_status` | `(VALID \| CATCH_ALL)[]` | No | Email verification status. Use ["VALID"] for deliverable emails. |
+| `technologies` | `string[]` | No | Technologies/tools a company uses. |
+| `funding_types` | `string[]` | No | Last funding round type (e.g. "Seed", "Series A", "IPO"). |
+| `headquarters_cities` | `string[]` | No | — |
+| `company_name` | `string` | No | Company name match (substring by default; pass company_name_match: "exact" for case-insensitive exact match). |
+| `company_name_match` | `contains \| exact` | No | Match mode for company_name: "contains" (default substring) or "exact" (case-insensitive exact match). |
+| `email_domain` | `string` | No | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `email_address` | `string` | No | — |
+| `linkedin_url` | `string` | No | — |
+| `company_description` | `string` | No | Keyword search over company LinkedIn About text. |
+| `person_description` | `string` | No | Keyword search over person LinkedIn bio. |
+| `linkedin_headline` | `string` | No | — |
+| `education` | `string` | No | — |
+| `certifications` | `string` | No | — |
+| `languages` | `string` | No | — |
+| `job_start_date_min` | `string` | No | Earliest current-role start date (YYYY-MM-DD). |
+| `job_start_date_max` | `string` | No | Latest current-role start date (YYYY-MM-DD). |
+| `skills` | `string` | No | Keyword search over contact skills. |
+| `domain_list_id` | `string` | No | Saved domain list id. |
+| `company_size_min` | `number` | No | Minimum company headcount (band overlap). A minimum above the maximum returns HTTP 400, including when using the employees_min/max aliases. |
+| `company_size_max` | `number` | No | — |
+| `employees_min` | `number` | No | Minimum company headcount (band-overlap matching). |
+| `employees_max` | `number` | No | Maximum company headcount (band-overlap matching). |
+| `employee_profiles_on_linkedin_min` | `number` | No | Minimum exact LinkedIn employee-profile headcount (hard cutoff). |
+| `employee_profiles_on_linkedin_max` | `number` | No | Maximum exact LinkedIn employee-profile headcount (hard cutoff). |
+| `founded_year_min` | `number` | No | Earliest founding year. |
+| `founded_year_max` | `number` | No | Latest founding year. |
+| `total_funding_min` | `number` | No | Minimum total funding raised (USD). |
+| `total_funding_max` | `number` | No | Maximum total funding raised (USD). |
+| `require_email` | `boolean` | No | — |
+| `require_phone` | `boolean` | No | — |
+| `require_direct_dial` | `boolean` | No | Only contacts with a direct-dial phone number. |
+| `require_company_phone` | `boolean` | No | Only contacts whose company has a phone number. |
+| `genders` | `(male \| female)[]` | No | Contact gender. Offered only when the active dataset has the data. |
+| `birth_year_min` | `number` | No | Earliest birth year. |
+| `birth_year_max` | `number` | No | Latest birth year. |
+| `pay_bands` | `string[]` | No | Estimated annual pay band: &lt;$25K, $25K-$50K, $50K-$75K, $75K-$100K, $100K-$150K, $150K-$200K, $200K+. |
+| `ipo_status` | `(public \| private \| delisted)[]` | No | Company stock-market status. |
+| `require_company_profile` | `boolean` | No | Skip contacts with no company name. Defaults on for domain-only searches that request company columns. |
+| `require_domain_or_headline` | `boolean` | No | Rank contacts with a company domain or LinkedIn headline first; remaining matches still appear later. Defaults on for the new database. |
+| `has_mobile_app` | `boolean` | No | — |
+| `has_web_app` | `boolean` | No | — |
+| `open_to_work` | `boolean` | No | Only contacts with LinkedIn Open to Work signal. |
+| `is_hiring` | `boolean` | No | Only contacts with LinkedIn Hiring badge. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok?: boolean | null,
+  total_matching?: number | null,
+  total_matching_is_minimum?: boolean | null,
+  total_matching_is_approximate?: boolean | null,
+  max_export_rows?: number | null,
+  exportable_rows?: number | null,
+  export_capped?: boolean | null,
+  credits_used?: number | null,
+  creditsRemaining?: number | null | null,
+  message?: string | null,
+  code?: string | null
+} | {
+  ok?: boolean | null,
+  status?: string | null,
+  count_id?: string | null,
+  total_matching?: null | null,
+  retry_after_seconds?: number | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## enrichByEmail
+
+`contacts.enrichByEmail`
+
+Look up LinkedIn profile and contact details from email addresses. 1 credit per successful enrichment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.contacts.enrichByEmail({
+	items: [{ email: 'sam@example.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  email: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `creditsRemaining` | `number \| null \| null` | No | — |
+| `credits_exhausted` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  success?: boolean | null,
+  data?: {
+  } | null,
+  skipped_reason?: string | null,
+  email?: string | null,
+  profileUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enrichByName
+
+`contacts.enrichByName`
+
+Look up contact details from first name, last name, and either company name or email domain. 1 credit per successful enrichment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.contacts.enrichByName({
+	items: [{ first_name: 'Sam', last_name: 'Example', email_domain: 'hubspot.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  company_name?: string,
+  email_domain?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `creditsRemaining` | `number \| null \| null` | No | — |
+| `credits_exhausted` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  success?: boolean | null,
+  data?: {
+  } | null,
+  skipped_reason?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  company_name?: string | null,
+  email?: string | null,
+  profileUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enrichByProfile
+
+`contacts.enrichByProfile`
+
+Look up contact details (email, company, etc.) from LinkedIn profile URLs. 1 credit per successful enrichment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.contacts.enrichByProfile({
+	items: [{ linkedin_url: 'https://www.linkedin.com/in/sam-example/' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `limit_per_item` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  linkedin_url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `creditsRemaining` | `number \| null \| null` | No | — |
+| `credits_exhausted` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  success?: boolean | null,
+  data?: {
+  } | null,
+  skipped_reason?: string | null,
+  linkedinUrl?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enrichCsv
+
+`contacts.enrichCsv`
+
+Upload a multipart CSV and return the enriched CSV. This synchronous operation takes up to 100 rows and can use up to 100 credits. The CSV must include a column header.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.contacts.enrichCsv({
+	file: { base64: 'TGlua2VkSW4gVVJMCmh0dHBzOi8vd3d3LmxpbmtlZGluLmNvbS9pbi9zYW0tZXhhbXBsZQo=', filename: 'contacts.csv', contentType: 'text/csv' },
+	mode: 'linkedin',
+	mapping: '{"profileUrl":"LinkedIn URL"}',
+	maxRows: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `mode` | `linkedin \| work_email \| person` | Yes | — |
+| `mapping` | `string` | No | JSON column-mapping object. |
+| `maxRows` | `number` | No | — |
+| `fileName` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `stats` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  total?: number,
+  succeeded?: number,
+  partial?: number,
+  skipped?: number,
+  creditsRemaining?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCount
+
+`contacts.getCount`
+
+Poll the existing count. Completed results are retained for 10 minutes.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.contacts.getCount({ count_id: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok?: boolean | null,
+  total_matching?: number | null,
+  total_matching_is_minimum?: boolean | null,
+  total_matching_is_approximate?: boolean | null,
+  max_export_rows?: number | null,
+  exportable_rows?: number | null,
+  export_capped?: boolean | null,
+  credits_used?: number | null,
+  creditsRemaining?: number | null | null,
+  message?: string | null,
+  code?: string | null
+} | {
+  ok?: boolean | null,
+  status?: string | null,
+  count_id?: string | null,
+  total_matching?: null | null,
+  retry_after_seconds?: number | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getExport
+
+`contacts.getExport`
+
+Poll until `job_status` is `completed` or `failed`.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.contacts.getExport({ exportId: '6a4082d5-5de3-4a26-bf30-5dac8cba42cd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exportId` | `string` | Yes | — |
+| `includeCsv` | `boolean` | No | Download the CSV in the same call after the export completes. This option is handled by Corsair. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_id` | `string \| null` | No | — |
+| `job_status` | `string \| null` | No | — |
+| `rows_available` | `number \| null` | No | — |
+| `rows_capped_by_credits` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `expires_in_seconds` | `number \| null` | No | — |
+| `rows_exported` | `number \| null` | No | — |
+| `query_credits_used` | `number \| null` | No | — |
+| `creditsRemaining` | `number \| null \| null` | No | — |
+| `max_rows` | `number \| null` | No | — |
+| `max_per_company` | `number \| null` | No | — |
+| `cap_reason` | `string \| null` | No | — |
+| `cap_message` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `csv` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="csv full type">
+
+```text
+{
+  contentType?: string | null,
+  byteLength?: number | null,
+  filename?: string | null,
+  text?: string | null,
+  contentBase64?: string | null,
+  fileId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHealth
+
+`contacts.getHealth`
+
+Returns health status of the contact database and enrichment upstream.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.contacts.getHealth({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `dataset` | `string \| null` | No | — |
+| `aurora` | `object \| null` | No | — |
+| `enrichment_upstream` | `object \| null` | No | — |
+| `record_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="aurora full type">
+
+```text
+{
+  status?: string | null,
+  detail?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="enrichment_upstream full type">
+
+```text
+{
+  ok?: boolean | null,
+  variant?: string | null,
+  latencyMs?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listColleagues
+
+`contacts.listColleagues`
+
+Returns contacts at the same company, identified by email domain or LinkedIn company URL. 1 credit per contact returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.contacts.listColleagues({ email_domain: 'hubspot.com', limit_per_item: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_domain` | `string` | No | Work email domain (e.g. acme.com). Mutually exclusive with linkedin_company_url. |
+| `linkedin_company_url` | `string` | No | LinkedIn company URL. Mutually exclusive with email_domain. |
+| `job_titles` | `string[]` | No | Optional title filter. |
+| `limit_per_item` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+| `total_available` | `number \| null \| null` | No | Total matching contacts, or `null` when the exact count could not be computed (unknown). When `total_available_is_minimum` is true this is a LOWER BOUND, not an exact count, and can rise across pages under load. Drive pagination with `has_more` / `next_offset`, not by comparing `offset + returned` to this value. |
+| `total_available_is_minimum` | `boolean \| null` | No | True when `total_available` is a lower bound rather than an exact count (omitted/false when exact). |
+| `query_credits_used` | `number \| null` | No | — |
+| `creditsRemaining` | `number \| null \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `returned` | `number \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Authoritative end-of-results signal. False means there are no further pages regardless of `total_available`. |
+| `next_offset` | `number \| null` | No | — |
+| `credits_exhausted` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `normalized_inputs` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="normalized_inputs full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listColumns
+
+`contacts.listColumns`
+
+Catalog of fields for `columns` / `where_sql` on the active dataset (0 credits). The new database has about 85 exportable columns; Classic-only names such as NAICS, traffic, per-tech columns, and role counts are gone. A 400 from search includes `column_replacements` for those names.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.contacts.listColumns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `string` | No | Optional group filter (e.g. Company, Contact Job). |
+| `searchable_only` | `boolean` | No | When true, only fields usable in where_sql. |
+| `exportable_only` | `boolean` | No | When true, only fields usable in columns / CSV export. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `searchable_field_count` | `number \| null` | No | — |
+| `dataset` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDecisionMakers
+
+`contacts.listDecisionMakers`
+
+Returns VP/Director/C-level contacts at a company, identified by domain, company name, or LinkedIn URL. Requires exactly one identifier. 1 credit per contact returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.contacts.listDecisionMakers({ domain: 'hubspot.com', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | No | Company domain. Exactly one of domain, company_name, or linkedin_company_url required. |
+| `company_name` | `string` | No | Company name. Substring match by default; pass company_name_match: "exact" for strict case-insensitive equality. |
+| `company_name_match` | `contains \| exact` | No | Match mode for company_name: "contains" (default substring) or "exact" (case-insensitive exact match). |
+| `linkedin_company_url` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `require_email` | `boolean` | No | Always true (contacts without valid email are excluded). |
+| `email_status` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+| `total_available` | `number \| null \| null` | No | Total matching contacts, or `null` when the exact count could not be computed (unknown). When `total_available_is_minimum` is true this is a LOWER BOUND, not an exact count, and can rise across pages under load. Drive pagination with `has_more` / `next_offset`, not by comparing `offset + returned` to this value. |
+| `total_available_is_minimum` | `boolean \| null` | No | True when `total_available` is a lower bound rather than an exact count (omitted/false when exact). |
+| `query_credits_used` | `number \| null` | No | — |
+| `creditsRemaining` | `number \| null \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `returned` | `number \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Authoritative end-of-results signal. False means there are no further pages regardless of `total_available`. |
+| `next_offset` | `number \| null` | No | — |
+| `credits_exhausted` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `normalized_inputs` | `object \| null` | No | — |
+| `role_filter` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="normalized_inputs full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="role_filter full type">
+
+```text
+{
+  seniority?: string[] | null,
+  title_contains?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterValues
+
+`contacts.listFilterValues`
+
+Returns the list of valid enum values for a given filter field (e.g. `seniority`, `industries`, `company_size`). Free (0 credits).
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.contacts.listFilterValues({ field: 'industries' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string` | Yes | Filter field name (e.g. seniority, industries, company_size). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `field` | `string \| null` | No | — |
+| `values` | `string[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+
+
+
+---
+
+## lookupPersonalEmail
+
+`contacts.lookupPersonalEmail`
+
+Reverse lookup a LinkedIn profile in our database by personal (non-work) email. 1 credit if found.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.contacts.lookupPersonalEmail({ email: 'sam@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Personal email to look up. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | Contact record. Fields vary based on dataset and column selection. |
+| `creditsRemaining` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookupPhone
+
+`contacts.lookupPhone`
+
+Reverse lookup a LinkedIn profile in our database by cellphone. 1 credit if found.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.contacts.lookupPhone({ phone: '+14155550100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string` | No | Phone number to look up. |
+| `cellphone` | `string` | No | Cell phone number to look up. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | Contact record. Fields vary based on dataset and column selection. |
+| `creditsRemaining` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`contacts.search`
+
+Paginated contact search with filters. Returns up to `limit` contacts (default 1000, max 5000). Charges 1 credit per contact returned. Zero available credits returns HTTP 402. A balance covering only part of the page returns HTTP 200 with credits_exhausted set to true. Accepts up to 5,000 rows per call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.contacts.search({
+	domains: ['hubspot.com'],
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `string[]` | No | — |
+| `job_titles` | `string[]` | No | — |
+| `job_title_match` | `word \| exact` | No | Match mode for job_titles: "word" (default; the words appear anywhere in the title, so "President" also matches "Vice President") or "exact" (the whole title equals one of job_titles, ignoring case; acronyms still expand). exclude_job_titles always uses word matching. |
+| `seniority` | `(c-level \| vp \| director \| manager \| senior \| junior \| unknown)[]` | No | — |
+| `job_functions` | `(Operations & Supply Chain \| Information Technology & Engineering \| Consulting & Strategy \| Sales & Business Development \| Finance & Accounting \| Marketing & Product Management \| Customer Service & Support \| Education & Training \| Design & Creative Services \| Healthcare & Medical Services \| Legal & Compliance \| Human Resources \| Media, Publishing & Journalism \| Trades & Skilled Labor \| Real Estate & Property Management \| Program & Project Management \| Banking & Financial Services \| Public Relations & Communications \| Quality Assurance & Control)[]` | No | — |
+| `industries` | `(Abrasives and Nonmetallic Minerals Manufacturing \| Accessible Architecture and Design \| Accessible Hardware Manufacturing \| Accommodation and Food Services \| Accounting \| Administration of Justice \| Administrative and Support Services \| Advertising Services \| Agricultural Chemical Manufacturing \| Agriculture; Construction; Mining Machinery Manufacturing \| Air; Water; and Waste Program Management \| Airlines and Aviation \| Alternative Dispute Resolution \| Alternative Fuel Vehicle Manufacturing \| Alternative Medicine \| Ambulance Services \| Amusement Parks and Arcades \| Animal Feed Manufacturing \| Animation and Post-production \| Apparel Manufacturing \| Appliances; Electrical; and Electronics Manufacturing \| Architectural and Structural Metal Manufacturing \| Architecture and Planning \| Armed Forces \| Artificial Rubber and Synthetic Fiber Manufacturing \| Artists and Writers \| Arts and Crafts \| Audio and Video Equipment Manufacturing \| Automation Machinery Manufacturing \| Aviation and Aerospace Component Manufacturing \| Baked Goods Manufacturing \| Banking \| Bars; Taverns; and Nightclubs \| Bed-and-Breakfasts; Hostels; Homestays \| Beverage Manufacturing \| Biomass Electric Power Generation \| Biotechnology Research \| Blockchain Services \| Blogs \| Boilers; Tanks; and Shipping Container Manufacturing \| Book Publishing \| Book and Periodical Publishing \| Breweries \| Broadcast Media Production and Distribution \| Building Construction \| Building Equipment Contractors \| Building Finishing Contractors \| Building Structure and Exterior Contractors \| Business Consulting and Services \| Business Content \| Business Intelligence Platforms \| Cable and Satellite Programming \| Capital Markets \| Caterers \| Chemical Manufacturing \| Chemical Raw Materials Manufacturing \| Child Day Care Services \| Chiropractors \| Circuses and Magic Shows \| Civic and Social Organizations \| Civil Engineering \| Claims Adjusting; Actuarial Services \| Clay and Refractory Products Manufacturing \| Climate Data and Analytics \| Climate Technology Product Manufacturing \| Coal Mining \| Collection Agencies \| Commercial Real Estate \| Commercial and Industrial Equipment Rental \| Commercial and Industrial Machinery Maintenance \| Commercial and Service Industry Machinery Manufacturing \| Communications Equipment Manufacturing \| Community Development and Urban Planning \| Community Services \| Computer Games \| Computer Hardware Manufacturing \| Computer Networking Products \| Computer and Network Security \| Computers and Electronics Manufacturing \| Conservation Programs \| Construction \| Construction Hardware Manufacturing \| Consumer Goods Rental \| Consumer Services \| Correctional Institutions \| Cosmetology and Barber Schools \| Courts of Law \| Credit Intermediation \| Cutlery and Handtool Manufacturing \| Dairy Product Manufacturing \| Dance Companies \| Data Infrastructure and Analytics \| Data Security Software Products \| Death Care Services \| Defense and Space Manufacturing \| Dentists \| Design Services \| Desktop Computing Software Products \| Digital Accessibility Services \| Distilleries \| E-Learning Providers \| Economic Programs \| Education \| Education Administration Programs \| Electric Lighting Equipment Manufacturing \| Electric Power Generation \| Electric Power Transmission; Control; and Distribution \| Electrical Equipment Manufacturing \| Electronic and Precision Equipment Maintenance \| Embedded Software Products \| Emergency and Relief Services \| Energy Technology \| Engineering Services \| Engines and Power Transmission Equipment Manufacturing \| Entertainment Providers \| Environmental Quality Programs \| Environmental Services \| Equipment Rental Services \| Events Services \| Executive Offices \| Executive Search Services \| Fabricated Metal Products \| Facilities Services \| Family Planning Centers \| Farming \| Farming; Ranching; Forestry \| Fashion Accessories Manufacturing \| Financial Services \| Fine Arts Schools \| Fire Protection \| Fisheries \| Flight Training \| Food and Beverage Manufacturing \| Food and Beverage Retail \| Food and Beverage Services \| Footwear Manufacturing \| Footwear and Leather Goods Repair \| Forestry and Logging \| Fossil Fuel Electric Power Generation \| Freight and Package Transportation \| Fruit and Vegetable Preserves Manufacturing \| Fuel Cell Manufacturing \| Fundraising \| Funds and Trusts \| Funeral Services \| Furniture and Home Furnishings Manufacturing \| Gambling Facilities and Casinos \| Geothermal Electric Power Generation \| Glass Product Manufacturing \| Glass; Ceramics and Concrete Manufacturing \| Golf Courses and Country Clubs \| Government Administration \| Government Relations Services \| Graphic Design \| Ground Passenger Transportation \| HVAC and Refrigeration Equipment Manufacturing \| Health and Human Services \| Higher Education \| Highway; Street; and Bridge Construction \| Historical Sites \| Holding Companies \| Home Health Care Services \| Horticulture \| Hospitality \| Hospitals \| Hospitals and Health Care \| Hotels and Motels \| Household Appliance Manufacturing \| Household Services \| Household and Institutional Furniture Manufacturing \| Housing Programs \| Housing and Community Development \| Human Resources Services \| Hydroelectric Power Generation \| IT Services and IT Consulting \| IT System Custom Software Development \| IT System Data Services \| IT System Design Services \| IT System Installation and Disposal \| IT System Operations and Maintenance \| IT System Testing and Evaluation \| IT System Training and Support \| Individual and Family Services \| Industrial Machinery Manufacturing \| Industry Associations \| Information Services \| Insurance \| Insurance Agencies and Brokerages \| Insurance Carriers \| Insurance and Employee Benefit Funds \| Interior Design \| International Affairs \| International Trade and Development \| Internet Marketplace Platforms \| Internet News \| Internet Publishing \| Interurban and Rural Bus Services \| Investment Advice \| Investment Banking \| Investment Management \| Janitorial Services \| Landscaping Services \| Language Schools \| Laundry and Drycleaning Services \| Law Enforcement \| Law Practice \| Leasing Non-residential Real Estate \| Leasing Residential Real Estate \| Leather Product Manufacturing \| Legal Services \| Legislative Offices \| Libraries \| Lime and Gypsum Products Manufacturing \| Loan Brokers \| Machinery Manufacturing \| Magnetic and Optical Media Manufacturing \| Manufacturing \| Maritime Transportation \| Market Research \| Marketing Services \| Mattress and Blinds Manufacturing \| Measuring and Control Instrument Manufacturing \| Meat Products Manufacturing \| Media Production \| Media and Telecommunications \| Medical Equipment Manufacturing \| Medical Practices \| Medical and Diagnostic Laboratories \| Mental Health Care \| Metal Ore Mining \| Metal Treatments \| Metal Valve; Ball; and Roller Manufacturing \| Metalworking Machinery Manufacturing \| Military and International Affairs \| Mining \| Mobile Computing Software Products \| Mobile Food Services \| Mobile Gaming Apps \| Motor Vehicle Manufacturing \| Motor Vehicle Parts Manufacturing \| Movies and Sound Recording \| Movies; Videos; and Sound \| Museums \| Museums; Historical Sites; and Zoos \| Musicians \| Nanotechnology Research \| Natural Gas Distribution \| Natural Gas Extraction \| Newspaper Publishing \| Non-profit Organizations \| Nonmetallic Mineral Mining \| Nonresidential Building Construction \| Nuclear Electric Power Generation \| Nursing Homes and Residential Care Facilities \| Office Administration \| Office Furniture and Fixtures Manufacturing \| Oil Extraction \| Oil and Coal Product Manufacturing \| Oil and Gas \| Oil; Gas; and Mining \| Online Audio and Video Media \| Online and Mail Order Retail \| Operations Consulting \| Optometrists \| Other \| Outpatient Care Centers \| Outsourcing and Offshoring Consulting \| Packaging and Containers Manufacturing \| Paint; Coating; and Adhesive Manufacturing \| Paper and Forest Product Manufacturing \| Pension Funds \| Performing Arts \| Performing Arts and Spectator Sports \| Periodical Publishing \| Personal Care Product Manufacturing \| Personal Care Services \| Personal and Laundry Services \| Pet Services \| Pharmaceutical Manufacturing \| Philanthropic Fundraising Services \| Photography \| Physical; Occupational and Speech Therapists \| Physicians \| Pipeline Transportation \| Plastics Manufacturing \| Plastics and Rubber Product Manufacturing \| Political Organizations \| Postal Services \| Primary Metal Manufacturing \| Primary and Secondary Education \| Printing Services \| Professional Organizations \| Professional Services \| Professional Training and Coaching \| Program Development \| Public Assistance Programs \| Public Health \| Public Policy Offices \| Public Relations and Communications Services \| Public Safety \| Racetracks \| Radio and Television Broadcasting \| Rail Transportation \| Railroad Equipment Manufacturing \| Ranching \| Ranching and Fisheries \| Real Estate \| Real Estate Agents and Brokers \| Real Estate and Equipment Rental Services \| Recreational Facilities \| Regenerative Design \| Religious Institutions \| Renewable Energy Equipment Manufacturing \| Renewable Energy Power Generation \| Renewable Energy Semiconductor Manufacturing \| Repair and Maintenance \| Research Services \| Residential Building Construction \| Restaurants \| Retail \| Retail Apparel and Fashion \| Retail Appliances; Electrical; and Electronic Equipment \| Retail Art Dealers \| Retail Art Supplies \| Retail Books and Printed News \| Retail Building Materials and Garden Equipment \| Retail Florists \| Retail Furniture and Home Furnishings \| Retail Gasoline \| Retail Groceries \| Retail Health and Personal Care Products \| Retail Luxury Goods and Jewelry \| Retail Motor Vehicles \| Retail Musical Instruments \| Retail Office Equipment \| Retail Office Supplies and Gifts \| Retail Pharmacies \| Retail Recyclable Materials and Used Merchandise \| Reupholstery and Furniture Repair \| Robot Manufacturing \| Robotics Engineering \| Rubber Products Manufacturing \| Satellite Telecommunications \| Savings Institutions \| School and Employee Bus Services \| Seafood Product Manufacturing \| Secretarial Schools \| Securities and Commodity Exchanges \| Security Guards and Patrol Services \| Security Systems Services \| Security and Investigations \| Semiconductor Manufacturing \| Services for Renewable Energy \| Services for the Elderly and Disabled \| Sheet Music Publishing \| Shipbuilding \| Shuttles and Special Needs Transportation Services \| Sightseeing Transportation \| Skiing Facilities \| Smart Meter Manufacturing \| Soap and Cleaning Product Manufacturing \| Social Networking Platforms \| Software Development \| Solar Electric Power Generation \| Sound Recording \| Space Research and Technology \| Specialty Trade Contractors \| Spectator Sports \| Sporting Goods Manufacturing \| Sports Teams and Clubs \| Sports and Recreation Instruction \| Spring and Wire Product Manufacturing \| Staffing and Recruiting \| Steam and Air-Conditioning Supply \| Strategic Management Services \| Subdivision of Land \| Sugar and Confectionery Product Manufacturing \| Surveying and Mapping Services \| Taxi and Limousine Services \| Technical and Vocational Training \| Technology; Information and Internet \| Technology; Information and Media \| Telecommunications \| Telecommunications Carriers \| Telephone Call Centers \| Temporary Help Services \| Textile Manufacturing \| Theater Companies \| Think Tanks \| Tobacco Manufacturing \| Translation and Localization \| Transportation Equipment Manufacturing \| Transportation Programs \| Transportation; Logistics; Supply Chain and Storage \| Travel Arrangements \| Truck Transportation \| Trusts and Estates \| Turned Products and Fastener Manufacturing \| Urban Transit Services \| Utilities \| Utilities Administration \| Utility System Construction \| Vehicle Repair and Maintenance \| Venture Capital and Private Equity Principals \| Veterinary Services \| Vocational Rehabilitation Services \| Warehousing and Storage \| Waste Collection \| Waste Treatment and Disposal \| Water Supply and Irrigation Systems \| Water; Waste; Steam; and Air Conditioning Services \| Wellness and Fitness Services \| Wholesale \| Wholesale Alcoholic Beverages \| Wholesale Apparel and Sewing Supplies \| Wholesale Appliances; Electrical; and Electronics \| Wholesale Building Materials \| Wholesale Chemical and Allied Products \| Wholesale Computer Equipment \| Wholesale Drugs and Sundries \| Wholesale Food and Beverage \| Wholesale Footwear \| Wholesale Furniture and Home Furnishings \| Wholesale Hardware; Plumbing; Heating Equipment \| Wholesale Import and Export \| Wholesale Luxury Goods and Jewelry \| Wholesale Machinery \| Wholesale Metals and Minerals \| Wholesale Motor Vehicles and Parts \| Wholesale Paper Products \| Wholesale Petroleum and Petroleum Products \| Wholesale Photography Equipment and Supplies \| Wholesale Raw Farm Products \| Wholesale Recyclable Materials \| Wind Electric Power Generation \| Wineries \| Wireless Services \| Women's Handbag Manufacturing \| Wood Product Manufacturing \| Writing and Editing \| Zoos and Botanical Gardens)[]` | No | — |
+| `countries` | `(United States \| India \| United Kingdom \| Brazil \| France \| Canada \| Germany \| Spain \| Italy \| Netherlands \| Australia \| Indonesia \| Turkey \| China \| Mexico \| United Arab Emirates \| South Africa \| Colombia \| Switzerland \| Israel \| Sweden \| Belgium \| Singapore \| Argentina \| Saudi Arabia \| Pakistan \| Morocco \| Chile \| Denmark \| Panama \| Philippines \| Poland \| Egypt \| Peru \| Malaysia \| Georgia \| Portugal \| Mongolia \| Norway \| Nigeria \| Vatican \| Finland \| Japan \| Bangladesh \| Ireland \| New Caledonia \| Hong Kong \| Gabon \| Tunisia \| Moldova \| New Zealand \| South Korea \| Austria \| Iran \| Macau \| Kenya \| Vietnam \| Romania \| Taiwan \| Azerbaijan \| Russia \| Ecuador \| Thailand \| Greece \| Luxembourg \| Qatar \| Sri Lanka \| Ukraine \| Kuwait \| Serbia \| Hungary \| Algeria \| Jordan \| Ghana \| Venezuela \| Seychelles \| Uruguay \| Costa Rica \| Guatemala \| Dominican Republic \| Lebanon \| Oman \| Bulgaria \| Puerto Rico \| Albania \| Botswana \| Croatia \| Cayman Islands \| Lithuania \| Slovakia \| Nepal \| Cyprus \| Malta \| Côte d'Ivoire \| Laos \| Bolivia \| Uganda \| Ethiopia \| Madagascar \| Bahrain \| Slovenia \| Niger \| Senegal \| Paraguay \| Estonia \| Iraq \| Kazakhstan \| Cambodia \| Latvia \| Zimbabwe \| Tanzania \| Angola \| El Salvador \| Namibia \| Cameroon \| Mauritius \| Sudan \| Myanmar \| Armenia \| Zambia \| Mozambique \| Bermuda \| Belarus \| Honduras \| Jamaica \| Tonga \| Afghanistan \| North Macedonia \| Nicaragua \| DR Congo \| Montenegro \| Iceland \| Bahamas \| Trinidad and Tobago \| Uzbekistan \| Maldives \| Papua New Guinea \| Montserrat \| Monaco \| Bosnia and Herzegovina \| Rwanda \| Marshall Islands \| Liechtenstein \| Jersey \| Palestine \| Togo \| Syria \| Libya \| Kosovo \| Malawi \| Fiji \| Benin \| Réunion \| Cuba \| Czech Republic \| Guinea \| Barbados \| Brunei Darussalam \| Burkina Faso \| Gibraltar \| Congo Republic \| Somalia \| Andorra \| Eswatini \| United States Virgin Islands \| Yemen \| Mali \| Sierra Leone \| British Virgin Islands \| Belize \| Martinique \| Guadeloupe \| Isle of Man \| Lesotho \| Haiti \| Suriname \| Guernsey \| Kyrgyzstan \| French Polynesia \| Liberia \| Antigua and Barbuda \| Guyana \| Gambia \| St. Lucia \| San Marino \| Aruba \| Mauritania \| Northern Mariana Islands \| Curacao \| Djibouti \| Bhutan \| Tuvalu \| Guam \| Faroe Islands \| South Sudan \| Greenland \| Grenada \| Cabo Verde \| Chad \| St. Vincent and the Grenadines \| St. Helena \| St. Barths \| Burundi \| Heard and McDonald Islands \| Tajikistan \| French Guiana \| Wallis and Futuna Islands \| Saint-Martin \| Antarctica \| Vanuatu \| American Samoa \| Sint Maarten \| Comoros \| St. Kitts and Nevis \| Mayotte \| Anguilla \| Turks and Caicos Islands \| Timor-Leste \| Equatorial Guinea \| Turkmenistan \| Pitcairn \| Micronesia, Fed. Sts. \| Eritrea \| Solomon Islands \| Cook Islands \| French Southern Territories \| Bouvet Island \| Dominica \| Aland Islands \| Samoa \| Central African Republic \| Guinea-Bissau \| Palau \| Kiribati \| Sao Tome and Principe \| United States Minor Outlying Islands \| North Korea \| British Indian Ocean Territory \| Svalbard and Jan Mayen Islands \| Falkland Islands \| Niue \| Nauru \| South Georgia and South Sandwich Is. \| Cocos (Keeling) Islands \| St. Pierre and Miquelon \| Norfolk Island \| Tokelau \| Christmas Island)[]` | No | — |
+| `headquarters_countries` | `string[]` | No | — |
+| `company_size` | `(1 to 10 \| 11 to 50 \| 51 to 200 \| 201 to 500 \| 501 to 1000 \| 1001 to 5000 \| 5001 to 10000 \| 10001+)[]` | No | LinkedIn size-band labels (e.g. "51 to 200"). |
+| `company_linkedin_urls` | `string[]` | No | — |
+| `revenue` | `<$1M \| $1M to <$10M \| $10M to <$50M \| $50M to <$100M \| $100M to <$1B \| $1B+[]` | No | — |
+| `cities` | `string[]` | No | — |
+| `states` | `string[]` | No | — |
+| `exclude_domains` | `string[]` | No | — |
+| `exclude_countries` | `(United States \| India \| United Kingdom \| Brazil \| France \| Canada \| Germany \| Spain \| Italy \| Netherlands \| Australia \| Indonesia \| Turkey \| China \| Mexico \| United Arab Emirates \| South Africa \| Colombia \| Switzerland \| Israel \| Sweden \| Belgium \| Singapore \| Argentina \| Saudi Arabia \| Pakistan \| Morocco \| Chile \| Denmark \| Panama \| Philippines \| Poland \| Egypt \| Peru \| Malaysia \| Georgia \| Portugal \| Mongolia \| Norway \| Nigeria \| Vatican \| Finland \| Japan \| Bangladesh \| Ireland \| New Caledonia \| Hong Kong \| Gabon \| Tunisia \| Moldova \| New Zealand \| South Korea \| Austria \| Iran \| Macau \| Kenya \| Vietnam \| Romania \| Taiwan \| Azerbaijan \| Russia \| Ecuador \| Thailand \| Greece \| Luxembourg \| Qatar \| Sri Lanka \| Ukraine \| Kuwait \| Serbia \| Hungary \| Algeria \| Jordan \| Ghana \| Venezuela \| Seychelles \| Uruguay \| Costa Rica \| Guatemala \| Dominican Republic \| Lebanon \| Oman \| Bulgaria \| Puerto Rico \| Albania \| Botswana \| Croatia \| Cayman Islands \| Lithuania \| Slovakia \| Nepal \| Cyprus \| Malta \| Côte d'Ivoire \| Laos \| Bolivia \| Uganda \| Ethiopia \| Madagascar \| Bahrain \| Slovenia \| Niger \| Senegal \| Paraguay \| Estonia \| Iraq \| Kazakhstan \| Cambodia \| Latvia \| Zimbabwe \| Tanzania \| Angola \| El Salvador \| Namibia \| Cameroon \| Mauritius \| Sudan \| Myanmar \| Armenia \| Zambia \| Mozambique \| Bermuda \| Belarus \| Honduras \| Jamaica \| Tonga \| Afghanistan \| North Macedonia \| Nicaragua \| DR Congo \| Montenegro \| Iceland \| Bahamas \| Trinidad and Tobago \| Uzbekistan \| Maldives \| Papua New Guinea \| Montserrat \| Monaco \| Bosnia and Herzegovina \| Rwanda \| Marshall Islands \| Liechtenstein \| Jersey \| Palestine \| Togo \| Syria \| Libya \| Kosovo \| Malawi \| Fiji \| Benin \| Réunion \| Cuba \| Czech Republic \| Guinea \| Barbados \| Brunei Darussalam \| Burkina Faso \| Gibraltar \| Congo Republic \| Somalia \| Andorra \| Eswatini \| United States Virgin Islands \| Yemen \| Mali \| Sierra Leone \| British Virgin Islands \| Belize \| Martinique \| Guadeloupe \| Isle of Man \| Lesotho \| Haiti \| Suriname \| Guernsey \| Kyrgyzstan \| French Polynesia \| Liberia \| Antigua and Barbuda \| Guyana \| Gambia \| St. Lucia \| San Marino \| Aruba \| Mauritania \| Northern Mariana Islands \| Curacao \| Djibouti \| Bhutan \| Tuvalu \| Guam \| Faroe Islands \| South Sudan \| Greenland \| Grenada \| Cabo Verde \| Chad \| St. Vincent and the Grenadines \| St. Helena \| St. Barths \| Burundi \| Heard and McDonald Islands \| Tajikistan \| French Guiana \| Wallis and Futuna Islands \| Saint-Martin \| Antarctica \| Vanuatu \| American Samoa \| Sint Maarten \| Comoros \| St. Kitts and Nevis \| Mayotte \| Anguilla \| Turks and Caicos Islands \| Timor-Leste \| Equatorial Guinea \| Turkmenistan \| Pitcairn \| Micronesia, Fed. Sts. \| Eritrea \| Solomon Islands \| Cook Islands \| French Southern Territories \| Bouvet Island \| Dominica \| Aland Islands \| Samoa \| Central African Republic \| Guinea-Bissau \| Palau \| Kiribati \| Sao Tome and Principe \| United States Minor Outlying Islands \| North Korea \| British Indian Ocean Territory \| Svalbard and Jan Mayen Islands \| Falkland Islands \| Niue \| Nauru \| South Georgia and South Sandwich Is. \| Cocos (Keeling) Islands \| St. Pierre and Miquelon \| Norfolk Island \| Tokelau \| Christmas Island)[]` | No | — |
+| `exclude_headquarters_countries` | `string[]` | No | — |
+| `exclude_industries` | `(Abrasives and Nonmetallic Minerals Manufacturing \| Accessible Architecture and Design \| Accessible Hardware Manufacturing \| Accommodation and Food Services \| Accounting \| Administration of Justice \| Administrative and Support Services \| Advertising Services \| Agricultural Chemical Manufacturing \| Agriculture; Construction; Mining Machinery Manufacturing \| Air; Water; and Waste Program Management \| Airlines and Aviation \| Alternative Dispute Resolution \| Alternative Fuel Vehicle Manufacturing \| Alternative Medicine \| Ambulance Services \| Amusement Parks and Arcades \| Animal Feed Manufacturing \| Animation and Post-production \| Apparel Manufacturing \| Appliances; Electrical; and Electronics Manufacturing \| Architectural and Structural Metal Manufacturing \| Architecture and Planning \| Armed Forces \| Artificial Rubber and Synthetic Fiber Manufacturing \| Artists and Writers \| Arts and Crafts \| Audio and Video Equipment Manufacturing \| Automation Machinery Manufacturing \| Aviation and Aerospace Component Manufacturing \| Baked Goods Manufacturing \| Banking \| Bars; Taverns; and Nightclubs \| Bed-and-Breakfasts; Hostels; Homestays \| Beverage Manufacturing \| Biomass Electric Power Generation \| Biotechnology Research \| Blockchain Services \| Blogs \| Boilers; Tanks; and Shipping Container Manufacturing \| Book Publishing \| Book and Periodical Publishing \| Breweries \| Broadcast Media Production and Distribution \| Building Construction \| Building Equipment Contractors \| Building Finishing Contractors \| Building Structure and Exterior Contractors \| Business Consulting and Services \| Business Content \| Business Intelligence Platforms \| Cable and Satellite Programming \| Capital Markets \| Caterers \| Chemical Manufacturing \| Chemical Raw Materials Manufacturing \| Child Day Care Services \| Chiropractors \| Circuses and Magic Shows \| Civic and Social Organizations \| Civil Engineering \| Claims Adjusting; Actuarial Services \| Clay and Refractory Products Manufacturing \| Climate Data and Analytics \| Climate Technology Product Manufacturing \| Coal Mining \| Collection Agencies \| Commercial Real Estate \| Commercial and Industrial Equipment Rental \| Commercial and Industrial Machinery Maintenance \| Commercial and Service Industry Machinery Manufacturing \| Communications Equipment Manufacturing \| Community Development and Urban Planning \| Community Services \| Computer Games \| Computer Hardware Manufacturing \| Computer Networking Products \| Computer and Network Security \| Computers and Electronics Manufacturing \| Conservation Programs \| Construction \| Construction Hardware Manufacturing \| Consumer Goods Rental \| Consumer Services \| Correctional Institutions \| Cosmetology and Barber Schools \| Courts of Law \| Credit Intermediation \| Cutlery and Handtool Manufacturing \| Dairy Product Manufacturing \| Dance Companies \| Data Infrastructure and Analytics \| Data Security Software Products \| Death Care Services \| Defense and Space Manufacturing \| Dentists \| Design Services \| Desktop Computing Software Products \| Digital Accessibility Services \| Distilleries \| E-Learning Providers \| Economic Programs \| Education \| Education Administration Programs \| Electric Lighting Equipment Manufacturing \| Electric Power Generation \| Electric Power Transmission; Control; and Distribution \| Electrical Equipment Manufacturing \| Electronic and Precision Equipment Maintenance \| Embedded Software Products \| Emergency and Relief Services \| Energy Technology \| Engineering Services \| Engines and Power Transmission Equipment Manufacturing \| Entertainment Providers \| Environmental Quality Programs \| Environmental Services \| Equipment Rental Services \| Events Services \| Executive Offices \| Executive Search Services \| Fabricated Metal Products \| Facilities Services \| Family Planning Centers \| Farming \| Farming; Ranching; Forestry \| Fashion Accessories Manufacturing \| Financial Services \| Fine Arts Schools \| Fire Protection \| Fisheries \| Flight Training \| Food and Beverage Manufacturing \| Food and Beverage Retail \| Food and Beverage Services \| Footwear Manufacturing \| Footwear and Leather Goods Repair \| Forestry and Logging \| Fossil Fuel Electric Power Generation \| Freight and Package Transportation \| Fruit and Vegetable Preserves Manufacturing \| Fuel Cell Manufacturing \| Fundraising \| Funds and Trusts \| Funeral Services \| Furniture and Home Furnishings Manufacturing \| Gambling Facilities and Casinos \| Geothermal Electric Power Generation \| Glass Product Manufacturing \| Glass; Ceramics and Concrete Manufacturing \| Golf Courses and Country Clubs \| Government Administration \| Government Relations Services \| Graphic Design \| Ground Passenger Transportation \| HVAC and Refrigeration Equipment Manufacturing \| Health and Human Services \| Higher Education \| Highway; Street; and Bridge Construction \| Historical Sites \| Holding Companies \| Home Health Care Services \| Horticulture \| Hospitality \| Hospitals \| Hospitals and Health Care \| Hotels and Motels \| Household Appliance Manufacturing \| Household Services \| Household and Institutional Furniture Manufacturing \| Housing Programs \| Housing and Community Development \| Human Resources Services \| Hydroelectric Power Generation \| IT Services and IT Consulting \| IT System Custom Software Development \| IT System Data Services \| IT System Design Services \| IT System Installation and Disposal \| IT System Operations and Maintenance \| IT System Testing and Evaluation \| IT System Training and Support \| Individual and Family Services \| Industrial Machinery Manufacturing \| Industry Associations \| Information Services \| Insurance \| Insurance Agencies and Brokerages \| Insurance Carriers \| Insurance and Employee Benefit Funds \| Interior Design \| International Affairs \| International Trade and Development \| Internet Marketplace Platforms \| Internet News \| Internet Publishing \| Interurban and Rural Bus Services \| Investment Advice \| Investment Banking \| Investment Management \| Janitorial Services \| Landscaping Services \| Language Schools \| Laundry and Drycleaning Services \| Law Enforcement \| Law Practice \| Leasing Non-residential Real Estate \| Leasing Residential Real Estate \| Leather Product Manufacturing \| Legal Services \| Legislative Offices \| Libraries \| Lime and Gypsum Products Manufacturing \| Loan Brokers \| Machinery Manufacturing \| Magnetic and Optical Media Manufacturing \| Manufacturing \| Maritime Transportation \| Market Research \| Marketing Services \| Mattress and Blinds Manufacturing \| Measuring and Control Instrument Manufacturing \| Meat Products Manufacturing \| Media Production \| Media and Telecommunications \| Medical Equipment Manufacturing \| Medical Practices \| Medical and Diagnostic Laboratories \| Mental Health Care \| Metal Ore Mining \| Metal Treatments \| Metal Valve; Ball; and Roller Manufacturing \| Metalworking Machinery Manufacturing \| Military and International Affairs \| Mining \| Mobile Computing Software Products \| Mobile Food Services \| Mobile Gaming Apps \| Motor Vehicle Manufacturing \| Motor Vehicle Parts Manufacturing \| Movies and Sound Recording \| Movies; Videos; and Sound \| Museums \| Museums; Historical Sites; and Zoos \| Musicians \| Nanotechnology Research \| Natural Gas Distribution \| Natural Gas Extraction \| Newspaper Publishing \| Non-profit Organizations \| Nonmetallic Mineral Mining \| Nonresidential Building Construction \| Nuclear Electric Power Generation \| Nursing Homes and Residential Care Facilities \| Office Administration \| Office Furniture and Fixtures Manufacturing \| Oil Extraction \| Oil and Coal Product Manufacturing \| Oil and Gas \| Oil; Gas; and Mining \| Online Audio and Video Media \| Online and Mail Order Retail \| Operations Consulting \| Optometrists \| Other \| Outpatient Care Centers \| Outsourcing and Offshoring Consulting \| Packaging and Containers Manufacturing \| Paint; Coating; and Adhesive Manufacturing \| Paper and Forest Product Manufacturing \| Pension Funds \| Performing Arts \| Performing Arts and Spectator Sports \| Periodical Publishing \| Personal Care Product Manufacturing \| Personal Care Services \| Personal and Laundry Services \| Pet Services \| Pharmaceutical Manufacturing \| Philanthropic Fundraising Services \| Photography \| Physical; Occupational and Speech Therapists \| Physicians \| Pipeline Transportation \| Plastics Manufacturing \| Plastics and Rubber Product Manufacturing \| Political Organizations \| Postal Services \| Primary Metal Manufacturing \| Primary and Secondary Education \| Printing Services \| Professional Organizations \| Professional Services \| Professional Training and Coaching \| Program Development \| Public Assistance Programs \| Public Health \| Public Policy Offices \| Public Relations and Communications Services \| Public Safety \| Racetracks \| Radio and Television Broadcasting \| Rail Transportation \| Railroad Equipment Manufacturing \| Ranching \| Ranching and Fisheries \| Real Estate \| Real Estate Agents and Brokers \| Real Estate and Equipment Rental Services \| Recreational Facilities \| Regenerative Design \| Religious Institutions \| Renewable Energy Equipment Manufacturing \| Renewable Energy Power Generation \| Renewable Energy Semiconductor Manufacturing \| Repair and Maintenance \| Research Services \| Residential Building Construction \| Restaurants \| Retail \| Retail Apparel and Fashion \| Retail Appliances; Electrical; and Electronic Equipment \| Retail Art Dealers \| Retail Art Supplies \| Retail Books and Printed News \| Retail Building Materials and Garden Equipment \| Retail Florists \| Retail Furniture and Home Furnishings \| Retail Gasoline \| Retail Groceries \| Retail Health and Personal Care Products \| Retail Luxury Goods and Jewelry \| Retail Motor Vehicles \| Retail Musical Instruments \| Retail Office Equipment \| Retail Office Supplies and Gifts \| Retail Pharmacies \| Retail Recyclable Materials and Used Merchandise \| Reupholstery and Furniture Repair \| Robot Manufacturing \| Robotics Engineering \| Rubber Products Manufacturing \| Satellite Telecommunications \| Savings Institutions \| School and Employee Bus Services \| Seafood Product Manufacturing \| Secretarial Schools \| Securities and Commodity Exchanges \| Security Guards and Patrol Services \| Security Systems Services \| Security and Investigations \| Semiconductor Manufacturing \| Services for Renewable Energy \| Services for the Elderly and Disabled \| Sheet Music Publishing \| Shipbuilding \| Shuttles and Special Needs Transportation Services \| Sightseeing Transportation \| Skiing Facilities \| Smart Meter Manufacturing \| Soap and Cleaning Product Manufacturing \| Social Networking Platforms \| Software Development \| Solar Electric Power Generation \| Sound Recording \| Space Research and Technology \| Specialty Trade Contractors \| Spectator Sports \| Sporting Goods Manufacturing \| Sports Teams and Clubs \| Sports and Recreation Instruction \| Spring and Wire Product Manufacturing \| Staffing and Recruiting \| Steam and Air-Conditioning Supply \| Strategic Management Services \| Subdivision of Land \| Sugar and Confectionery Product Manufacturing \| Surveying and Mapping Services \| Taxi and Limousine Services \| Technical and Vocational Training \| Technology; Information and Internet \| Technology; Information and Media \| Telecommunications \| Telecommunications Carriers \| Telephone Call Centers \| Temporary Help Services \| Textile Manufacturing \| Theater Companies \| Think Tanks \| Tobacco Manufacturing \| Translation and Localization \| Transportation Equipment Manufacturing \| Transportation Programs \| Transportation; Logistics; Supply Chain and Storage \| Travel Arrangements \| Truck Transportation \| Trusts and Estates \| Turned Products and Fastener Manufacturing \| Urban Transit Services \| Utilities \| Utilities Administration \| Utility System Construction \| Vehicle Repair and Maintenance \| Venture Capital and Private Equity Principals \| Veterinary Services \| Vocational Rehabilitation Services \| Warehousing and Storage \| Waste Collection \| Waste Treatment and Disposal \| Water Supply and Irrigation Systems \| Water; Waste; Steam; and Air Conditioning Services \| Wellness and Fitness Services \| Wholesale \| Wholesale Alcoholic Beverages \| Wholesale Apparel and Sewing Supplies \| Wholesale Appliances; Electrical; and Electronics \| Wholesale Building Materials \| Wholesale Chemical and Allied Products \| Wholesale Computer Equipment \| Wholesale Drugs and Sundries \| Wholesale Food and Beverage \| Wholesale Footwear \| Wholesale Furniture and Home Furnishings \| Wholesale Hardware; Plumbing; Heating Equipment \| Wholesale Import and Export \| Wholesale Luxury Goods and Jewelry \| Wholesale Machinery \| Wholesale Metals and Minerals \| Wholesale Motor Vehicles and Parts \| Wholesale Paper Products \| Wholesale Petroleum and Petroleum Products \| Wholesale Photography Equipment and Supplies \| Wholesale Raw Farm Products \| Wholesale Recyclable Materials \| Wind Electric Power Generation \| Wineries \| Wireless Services \| Women's Handbag Manufacturing \| Wood Product Manufacturing \| Writing and Editing \| Zoos and Botanical Gardens)[]` | No | — |
+| `exclude_job_titles` | `string[]` | No | — |
+| `email_status` | `(VALID \| CATCH_ALL)[]` | No | Email verification status. Use ["VALID"] for deliverable emails. |
+| `technologies` | `string[]` | No | Technologies/tools a company uses. |
+| `funding_types` | `string[]` | No | Last funding round type (e.g. "Seed", "Series A", "IPO"). |
+| `headquarters_cities` | `string[]` | No | — |
+| `company_name` | `string` | No | Company name match (substring by default; pass company_name_match: "exact" for case-insensitive exact match). |
+| `company_name_match` | `contains \| exact` | No | Match mode for company_name: "contains" (default substring) or "exact" (case-insensitive exact match). |
+| `email_domain` | `string` | No | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `email_address` | `string` | No | — |
+| `linkedin_url` | `string` | No | — |
+| `company_description` | `string` | No | Keyword search over company LinkedIn About text. |
+| `person_description` | `string` | No | Keyword search over person LinkedIn bio. |
+| `linkedin_headline` | `string` | No | — |
+| `education` | `string` | No | — |
+| `certifications` | `string` | No | — |
+| `languages` | `string` | No | — |
+| `job_start_date_min` | `string` | No | Earliest current-role start date (YYYY-MM-DD). |
+| `job_start_date_max` | `string` | No | Latest current-role start date (YYYY-MM-DD). |
+| `skills` | `string` | No | Keyword search over contact skills. |
+| `domain_list_id` | `string` | No | Saved domain list id. |
+| `company_size_min` | `number` | No | Minimum company headcount (band overlap). A minimum above the maximum returns HTTP 400, including when using the employees_min/max aliases. |
+| `company_size_max` | `number` | No | — |
+| `employees_min` | `number` | No | Minimum company headcount (band-overlap matching). |
+| `employees_max` | `number` | No | Maximum company headcount (band-overlap matching). |
+| `employee_profiles_on_linkedin_min` | `number` | No | Minimum exact LinkedIn employee-profile headcount (hard cutoff). |
+| `employee_profiles_on_linkedin_max` | `number` | No | Maximum exact LinkedIn employee-profile headcount (hard cutoff). |
+| `founded_year_min` | `number` | No | Earliest founding year. |
+| `founded_year_max` | `number` | No | Latest founding year. |
+| `total_funding_min` | `number` | No | Minimum total funding raised (USD). |
+| `total_funding_max` | `number` | No | Maximum total funding raised (USD). |
+| `require_email` | `boolean` | No | — |
+| `require_phone` | `boolean` | No | — |
+| `require_direct_dial` | `boolean` | No | Only contacts with a direct-dial phone number. |
+| `require_company_phone` | `boolean` | No | Only contacts whose company has a phone number. |
+| `genders` | `(male \| female)[]` | No | Contact gender. Offered only when the active dataset has the data. |
+| `birth_year_min` | `number` | No | Earliest birth year. |
+| `birth_year_max` | `number` | No | Latest birth year. |
+| `pay_bands` | `string[]` | No | Estimated annual pay band: &lt;$25K, $25K-$50K, $50K-$75K, $75K-$100K, $100K-$150K, $150K-$200K, $200K+. |
+| `ipo_status` | `(public \| private \| delisted)[]` | No | Company stock-market status. |
+| `require_company_profile` | `boolean` | No | Skip contacts with no company name. Defaults on for domain-only searches that request company columns. |
+| `require_domain_or_headline` | `boolean` | No | Rank contacts with a company domain or LinkedIn headline first; remaining matches still appear later in the same page and CSV. Defaults on for the new database. Set false for the raw sort key. |
+| `has_mobile_app` | `boolean` | No | — |
+| `has_web_app` | `boolean` | No | — |
+| `open_to_work` | `boolean` | No | Only contacts with LinkedIn Open to Work signal. |
+| `is_hiring` | `boolean` | No | Only contacts with LinkedIn Hiring badge. |
+| `limit` | `number` | No | Page size. |
+| `offset` | `number` | No | Pagination offset. |
+| `max_per_company` | `number` | No | Cap contacts per company. |
+| `columns` | `string[]` | No | Columns to include by display label or internal name. Discover names with GET /api/v1/contacts/columns. Unknown Classic-only names return invalid_columns and column_replacements. |
+| `where_sql` | `string` | No | Advanced WHERE predicate on catalog fields. AND-combined with curated filters. |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  domains?: string[],
+  job_titles?: string[],
+  job_title_match?: word | exact,
+  seniority?: (c-level | vp | director | manager | senior | junior | unknown)[],
+  job_functions?: (Operations & Supply Chain | Information Technology & Engineering | Consulting & Strategy | Sales & Business Development | Finance & Accounting | Marketing & Product Management | Customer Service & Support | Education & Training | Design & Creative Services | Healthcare & Medical Services | Legal & Compliance | Human Resources | Media, Publishing & Journalism | Trades & Skilled Labor | Real Estate & Property Management | Program & Project Management | Banking & Financial Services | Public Relations & Communications | Quality Assurance & Control)[],
+  industries?: (Abrasives and Nonmetallic Minerals Manufacturing | Accessible Architecture and Design | Accessible Hardware Manufacturing | Accommodation and Food Services | Accounting | Administration of Justice | Administrative and Support Services | Advertising Services | Agricultural Chemical Manufacturing | Agriculture; Construction; Mining Machinery Manufacturing | Air; Water; and Waste Program Management | Airlines and Aviation | Alternative Dispute Resolution | Alternative Fuel Vehicle Manufacturing | Alternative Medicine | Ambulance Services | Amusement Parks and Arcades | Animal Feed Manufacturing | Animation and Post-production | Apparel Manufacturing | Appliances; Electrical; and Electronics Manufacturing | Architectural and Structural Metal Manufacturing | Architecture and Planning | Armed Forces | Artificial Rubber and Synthetic Fiber Manufacturing | Artists and Writers | Arts and Crafts | Audio and Video Equipment Manufacturing | Automation Machinery Manufacturing | Aviation and Aerospace Component Manufacturing | Baked Goods Manufacturing | Banking | Bars; Taverns; and Nightclubs | Bed-and-Breakfasts; Hostels; Homestays | Beverage Manufacturing | Biomass Electric Power Generation | Biotechnology Research | Blockchain Services | Blogs | Boilers; Tanks; and Shipping Container Manufacturing | Book Publishing | Book and Periodical Publishing | Breweries | Broadcast Media Production and Distribution | Building Construction | Building Equipment Contractors | Building Finishing Contractors | Building Structure and Exterior Contractors | Business Consulting and Services | Business Content | Business Intelligence Platforms | Cable and Satellite Programming | Capital Markets | Caterers | Chemical Manufacturing | Chemical Raw Materials Manufacturing | Child Day Care Services | Chiropractors | Circuses and Magic Shows | Civic and Social Organizations | Civil Engineering | Claims Adjusting; Actuarial Services | Clay and Refractory Products Manufacturing | Climate Data and Analytics | Climate Technology Product Manufacturing | Coal Mining | Collection Agencies | Commercial Real Estate | Commercial and Industrial Equipment Rental | Commercial and Industrial Machinery Maintenance | Commercial and Service Industry Machinery Manufacturing | Communications Equipment Manufacturing | Community Development and Urban Planning | Community Services | Computer Games | Computer Hardware Manufacturing | Computer Networking Products | Computer and Network Security | Computers and Electronics Manufacturing | Conservation Programs | Construction | Construction Hardware Manufacturing | Consumer Goods Rental | Consumer Services | Correctional Institutions | Cosmetology and Barber Schools | Courts of Law | Credit Intermediation | Cutlery and Handtool Manufacturing | Dairy Product Manufacturing | Dance Companies | Data Infrastructure and Analytics | Data Security Software Products | Death Care Services | Defense and Space Manufacturing | Dentists | Design Services | Desktop Computing Software Products | Digital Accessibility Services | Distilleries | E-Learning Providers | Economic Programs | Education | Education Administration Programs | Electric Lighting Equipment Manufacturing | Electric Power Generation | Electric Power Transmission; Control; and Distribution | Electrical Equipment Manufacturing | Electronic and Precision Equipment Maintenance | Embedded Software Products | Emergency and Relief Services | Energy Technology | Engineering Services | Engines and Power Transmission Equipment Manufacturing | Entertainment Providers | Environmental Quality Programs | Environmental Services | Equipment Rental Services | Events Services | Executive Offices | Executive Search Services | Fabricated Metal Products | Facilities Services | Family Planning Centers | Farming | Farming; Ranching; Forestry | Fashion Accessories Manufacturing | Financial Services | Fine Arts Schools | Fire Protection | Fisheries | Flight Training | Food and Beverage Manufacturing | Food and Beverage Retail | Food and Beverage Services | Footwear Manufacturing | Footwear and Leather Goods Repair | Forestry and Logging | Fossil Fuel Electric Power Generation | Freight and Package Transportation | Fruit and Vegetable Preserves Manufacturing | Fuel Cell Manufacturing | Fundraising | Funds and Trusts | Funeral Services | Furniture and Home Furnishings Manufacturing | Gambling Facilities and Casinos | Geothermal Electric Power Generation | Glass Product Manufacturing | Glass; Ceramics and Concrete Manufacturing | Golf Courses and Country Clubs | Government Administration | Government Relations Services | Graphic Design | Ground Passenger Transportation | HVAC and Refrigeration Equipment Manufacturing | Health and Human Services | Higher Education | Highway; Street; and Bridge Construction | Historical Sites | Holding Companies | Home Health Care Services | Horticulture | Hospitality | Hospitals | Hospitals and Health Care | Hotels and Motels | Household Appliance Manufacturing | Household Services | Household and Institutional Furniture Manufacturing | Housing Programs | Housing and Community Development | Human Resources Services | Hydroelectric Power Generation | IT Services and IT Consulting | IT System Custom Software Development | IT System Data Services | IT System Design Services | IT System Installation and Disposal | IT System Operations and Maintenance | IT System Testing and Evaluation | IT System Training and Support | Individual and Family Services | Industrial Machinery Manufacturing | Industry Associations | Information Services | Insurance | Insurance Agencies and Brokerages | Insurance Carriers | Insurance and Employee Benefit Funds | Interior Design | International Affairs | International Trade and Development | Internet Marketplace Platforms | Internet News | Internet Publishing | Interurban and Rural Bus Services | Investment Advice | Investment Banking | Investment Management | Janitorial Services | Landscaping Services | Language Schools | Laundry and Drycleaning Services | Law Enforcement | Law Practice | Leasing Non-residential Real Estate | Leasing Residential Real Estate | Leather Product Manufacturing | Legal Services | Legislative Offices | Libraries | Lime and Gypsum Products Manufacturing | Loan Brokers | Machinery Manufacturing | Magnetic and Optical Media Manufacturing | Manufacturing | Maritime Transportation | Market Research | Marketing Services | Mattress and Blinds Manufacturing | Measuring and Control Instrument Manufacturing | Meat Products Manufacturing | Media Production | Media and Telecommunications | Medical Equipment Manufacturing | Medical Practices | Medical and Diagnostic Laboratories | Mental Health Care | Metal Ore Mining | Metal Treatments | Metal Valve; Ball; and Roller Manufacturing | Metalworking Machinery Manufacturing | Military and International Affairs | Mining | Mobile Computing Software Products | Mobile Food Services | Mobile Gaming Apps | Motor Vehicle Manufacturing | Motor Vehicle Parts Manufacturing | Movies and Sound Recording | Movies; Videos; and Sound | Museums | Museums; Historical Sites; and Zoos | Musicians | Nanotechnology Research | Natural Gas Distribution | Natural Gas Extraction | Newspaper Publishing | Non-profit Organizations | Nonmetallic Mineral Mining | Nonresidential Building Construction | Nuclear Electric Power Generation | Nursing Homes and Residential Care Facilities | Office Administration | Office Furniture and Fixtures Manufacturing | Oil Extraction | Oil and Coal Product Manufacturing | Oil and Gas | Oil; Gas; and Mining | Online Audio and Video Media | Online and Mail Order Retail | Operations Consulting | Optometrists | Other | Outpatient Care Centers | Outsourcing and Offshoring Consulting | Packaging and Containers Manufacturing | Paint; Coating; and Adhesive Manufacturing | Paper and Forest Product Manufacturing | Pension Funds | Performing Arts | Performing Arts and Spectator Sports | Periodical Publishing | Personal Care Product Manufacturing | Personal Care Services | Personal and Laundry Services | Pet Services | Pharmaceutical Manufacturing | Philanthropic Fundraising Services | Photography | Physical; Occupational and Speech Therapists | Physicians | Pipeline Transportation | Plastics Manufacturing | Plastics and Rubber Product Manufacturing | Political Organizations | Postal Services | Primary Metal Manufacturing | Primary and Secondary Education | Printing Services | Professional Organizations | Professional Services | Professional Training and Coaching | Program Development | Public Assistance Programs | Public Health | Public Policy Offices | Public Relations and Communications Services | Public Safety | Racetracks | Radio and Television Broadcasting | Rail Transportation | Railroad Equipment Manufacturing | Ranching | Ranching and Fisheries | Real Estate | Real Estate Agents and Brokers | Real Estate and Equipment Rental Services | Recreational Facilities | Regenerative Design | Religious Institutions | Renewable Energy Equipment Manufacturing | Renewable Energy Power Generation | Renewable Energy Semiconductor Manufacturing | Repair and Maintenance | Research Services | Residential Building Construction | Restaurants | Retail | Retail Apparel and Fashion | Retail Appliances; Electrical; and Electronic Equipment | Retail Art Dealers | Retail Art Supplies | Retail Books and Printed News | Retail Building Materials and Garden Equipment | Retail Florists | Retail Furniture and Home Furnishings | Retail Gasoline | Retail Groceries | Retail Health and Personal Care Products | Retail Luxury Goods and Jewelry | Retail Motor Vehicles | Retail Musical Instruments | Retail Office Equipment | Retail Office Supplies and Gifts | Retail Pharmacies | Retail Recyclable Materials and Used Merchandise | Reupholstery and Furniture Repair | Robot Manufacturing | Robotics Engineering | Rubber Products Manufacturing | Satellite Telecommunications | Savings Institutions | School and Employee Bus Services | Seafood Product Manufacturing | Secretarial Schools | Securities and Commodity Exchanges | Security Guards and Patrol Services | Security Systems Services | Security and Investigations | Semiconductor Manufacturing | Services for Renewable Energy | Services for the Elderly and Disabled | Sheet Music Publishing | Shipbuilding | Shuttles and Special Needs Transportation Services | Sightseeing Transportation | Skiing Facilities | Smart Meter Manufacturing | Soap and Cleaning Product Manufacturing | Social Networking Platforms | Software Development | Solar Electric Power Generation | Sound Recording | Space Research and Technology | Specialty Trade Contractors | Spectator Sports | Sporting Goods Manufacturing | Sports Teams and Clubs | Sports and Recreation Instruction | Spring and Wire Product Manufacturing | Staffing and Recruiting | Steam and Air-Conditioning Supply | Strategic Management Services | Subdivision of Land | Sugar and Confectionery Product Manufacturing | Surveying and Mapping Services | Taxi and Limousine Services | Technical and Vocational Training | Technology; Information and Internet | Technology; Information and Media | Telecommunications | Telecommunications Carriers | Telephone Call Centers | Temporary Help Services | Textile Manufacturing | Theater Companies | Think Tanks | Tobacco Manufacturing | Translation and Localization | Transportation Equipment Manufacturing | Transportation Programs | Transportation; Logistics; Supply Chain and Storage | Travel Arrangements | Truck Transportation | Trusts and Estates | Turned Products and Fastener Manufacturing | Urban Transit Services | Utilities | Utilities Administration | Utility System Construction | Vehicle Repair and Maintenance | Venture Capital and Private Equity Principals | Veterinary Services | Vocational Rehabilitation Services | Warehousing and Storage | Waste Collection | Waste Treatment and Disposal | Water Supply and Irrigation Systems | Water; Waste; Steam; and Air Conditioning Services | Wellness and Fitness Services | Wholesale | Wholesale Alcoholic Beverages | Wholesale Apparel and Sewing Supplies | Wholesale Appliances; Electrical; and Electronics | Wholesale Building Materials | Wholesale Chemical and Allied Products | Wholesale Computer Equipment | Wholesale Drugs and Sundries | Wholesale Food and Beverage | Wholesale Footwear | Wholesale Furniture and Home Furnishings | Wholesale Hardware; Plumbing; Heating Equipment | Wholesale Import and Export | Wholesale Luxury Goods and Jewelry | Wholesale Machinery | Wholesale Metals and Minerals | Wholesale Motor Vehicles and Parts | Wholesale Paper Products | Wholesale Petroleum and Petroleum Products | Wholesale Photography Equipment and Supplies | Wholesale Raw Farm Products | Wholesale Recyclable Materials | Wind Electric Power Generation | Wineries | Wireless Services | Women's Handbag Manufacturing | Wood Product Manufacturing | Writing and Editing | Zoos and Botanical Gardens)[],
+  countries?: (United States | India | United Kingdom | Brazil | France | Canada | Germany | Spain | Italy | Netherlands | Australia | Indonesia | Turkey | China | Mexico | United Arab Emirates | South Africa | Colombia | Switzerland | Israel | Sweden | Belgium | Singapore | Argentina | Saudi Arabia | Pakistan | Morocco | Chile | Denmark | Panama | Philippines | Poland | Egypt | Peru | Malaysia | Georgia | Portugal | Mongolia | Norway | Nigeria | Vatican | Finland | Japan | Bangladesh | Ireland | New Caledonia | Hong Kong | Gabon | Tunisia | Moldova | New Zealand | South Korea | Austria | Iran | Macau | Kenya | Vietnam | Romania | Taiwan | Azerbaijan | Russia | Ecuador | Thailand | Greece | Luxembourg | Qatar | Sri Lanka | Ukraine | Kuwait | Serbia | Hungary | Algeria | Jordan | Ghana | Venezuela | Seychelles | Uruguay | Costa Rica | Guatemala | Dominican Republic | Lebanon | Oman | Bulgaria | Puerto Rico | Albania | Botswana | Croatia | Cayman Islands | Lithuania | Slovakia | Nepal | Cyprus | Malta | Côte d'Ivoire | Laos | Bolivia | Uganda | Ethiopia | Madagascar | Bahrain | Slovenia | Niger | Senegal | Paraguay | Estonia | Iraq | Kazakhstan | Cambodia | Latvia | Zimbabwe | Tanzania | Angola | El Salvador | Namibia | Cameroon | Mauritius | Sudan | Myanmar | Armenia | Zambia | Mozambique | Bermuda | Belarus | Honduras | Jamaica | Tonga | Afghanistan | North Macedonia | Nicaragua | DR Congo | Montenegro | Iceland | Bahamas | Trinidad and Tobago | Uzbekistan | Maldives | Papua New Guinea | Montserrat | Monaco | Bosnia and Herzegovina | Rwanda | Marshall Islands | Liechtenstein | Jersey | Palestine | Togo | Syria | Libya | Kosovo | Malawi | Fiji | Benin | Réunion | Cuba | Czech Republic | Guinea | Barbados | Brunei Darussalam | Burkina Faso | Gibraltar | Congo Republic | Somalia | Andorra | Eswatini | United States Virgin Islands | Yemen | Mali | Sierra Leone | British Virgin Islands | Belize | Martinique | Guadeloupe | Isle of Man | Lesotho | Haiti | Suriname | Guernsey | Kyrgyzstan | French Polynesia | Liberia | Antigua and Barbuda | Guyana | Gambia | St. Lucia | San Marino | Aruba | Mauritania | Northern Mariana Islands | Curacao | Djibouti | Bhutan | Tuvalu | Guam | Faroe Islands | South Sudan | Greenland | Grenada | Cabo Verde | Chad | St. Vincent and the Grenadines | St. Helena | St. Barths | Burundi | Heard and McDonald Islands | Tajikistan | French Guiana | Wallis and Futuna Islands | Saint-Martin | Antarctica | Vanuatu | American Samoa | Sint Maarten | Comoros | St. Kitts and Nevis | Mayotte | Anguilla | Turks and Caicos Islands | Timor-Leste | Equatorial Guinea | Turkmenistan | Pitcairn | Micronesia, Fed. Sts. | Eritrea | Solomon Islands | Cook Islands | French Southern Territories | Bouvet Island | Dominica | Aland Islands | Samoa | Central African Republic | Guinea-Bissau | Palau | Kiribati | Sao Tome and Principe | United States Minor Outlying Islands | North Korea | British Indian Ocean Territory | Svalbard and Jan Mayen Islands | Falkland Islands | Niue | Nauru | South Georgia and South Sandwich Is. | Cocos (Keeling)Islands | St. Pierre and Miquelon | Norfolk Island | Tokelau | Christmas Island)[],
+  headquarters_countries?: string[],
+  company_size?: (1 to 10 | 11 to 50 | 51 to 200 | 201 to 500 | 501 to 1000 | 1001 to 5000 | 5001 to 10000 | 10001+)[],
+  company_linkedin_urls?: string[],
+… 1 more line. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+| `total_available` | `number \| null \| null` | No | Total matching contacts, or `null` when the exact count could not be computed (unknown) — the API never returns a fabricated placeholder. When `total_available_is_minimum` is true this is a LOWER BOUND, not an exact count. Do NOT treat it as a fixed total or compute remaining pages from it; use `has_more` / `next_offset` to drive pagination. |
+| `total_available_is_minimum` | `boolean \| null` | No | True when `total_available` is a lower bound rather than an exact count (omitted/false when exact). |
+| `query_credits_used` | `number \| null` | No | — |
+| `creditsRemaining` | `number \| null \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `returned` | `number \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Authoritative end-of-results signal. False means there are no further pages regardless of `total_available`. Always paginate until `has_more` is false rather than until `offset + returned` reaches `total_available`. |
+| `next_offset` | `number \| null` | No | — |
+| `max_per_company` | `number \| null` | No | — |
+| `credits_exhausted` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `pagination_warning` | `string \| null` | No | — |
+| `export_offer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="export_offer full type">
+
+```text
+{
+  total_available?: number | null | null,
+  returned?: number | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startExport
+
+`contacts.startExport`
+
+Queues an async CSV export of matching contacts. Returns immediately with an `export_id` to poll. Credits charged on completion. Accepts up to 50,000 rows per call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.contacts.startExport({
+	domains: ['hubspot.com'],
+	max_rows: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `string[]` | No | — |
+| `job_titles` | `string[]` | No | — |
+| `job_title_match` | `word \| exact` | No | Match mode for job_titles: "word" (default; the words appear anywhere in the title, so "President" also matches "Vice President") or "exact" (the whole title equals one of job_titles, ignoring case; acronyms still expand). exclude_job_titles always uses word matching. |
+| `seniority` | `(c-level \| vp \| director \| manager \| senior \| junior \| unknown)[]` | No | — |
+| `job_functions` | `(Operations & Supply Chain \| Information Technology & Engineering \| Consulting & Strategy \| Sales & Business Development \| Finance & Accounting \| Marketing & Product Management \| Customer Service & Support \| Education & Training \| Design & Creative Services \| Healthcare & Medical Services \| Legal & Compliance \| Human Resources \| Media, Publishing & Journalism \| Trades & Skilled Labor \| Real Estate & Property Management \| Program & Project Management \| Banking & Financial Services \| Public Relations & Communications \| Quality Assurance & Control)[]` | No | — |
+| `industries` | `(Abrasives and Nonmetallic Minerals Manufacturing \| Accessible Architecture and Design \| Accessible Hardware Manufacturing \| Accommodation and Food Services \| Accounting \| Administration of Justice \| Administrative and Support Services \| Advertising Services \| Agricultural Chemical Manufacturing \| Agriculture; Construction; Mining Machinery Manufacturing \| Air; Water; and Waste Program Management \| Airlines and Aviation \| Alternative Dispute Resolution \| Alternative Fuel Vehicle Manufacturing \| Alternative Medicine \| Ambulance Services \| Amusement Parks and Arcades \| Animal Feed Manufacturing \| Animation and Post-production \| Apparel Manufacturing \| Appliances; Electrical; and Electronics Manufacturing \| Architectural and Structural Metal Manufacturing \| Architecture and Planning \| Armed Forces \| Artificial Rubber and Synthetic Fiber Manufacturing \| Artists and Writers \| Arts and Crafts \| Audio and Video Equipment Manufacturing \| Automation Machinery Manufacturing \| Aviation and Aerospace Component Manufacturing \| Baked Goods Manufacturing \| Banking \| Bars; Taverns; and Nightclubs \| Bed-and-Breakfasts; Hostels; Homestays \| Beverage Manufacturing \| Biomass Electric Power Generation \| Biotechnology Research \| Blockchain Services \| Blogs \| Boilers; Tanks; and Shipping Container Manufacturing \| Book Publishing \| Book and Periodical Publishing \| Breweries \| Broadcast Media Production and Distribution \| Building Construction \| Building Equipment Contractors \| Building Finishing Contractors \| Building Structure and Exterior Contractors \| Business Consulting and Services \| Business Content \| Business Intelligence Platforms \| Cable and Satellite Programming \| Capital Markets \| Caterers \| Chemical Manufacturing \| Chemical Raw Materials Manufacturing \| Child Day Care Services \| Chiropractors \| Circuses and Magic Shows \| Civic and Social Organizations \| Civil Engineering \| Claims Adjusting; Actuarial Services \| Clay and Refractory Products Manufacturing \| Climate Data and Analytics \| Climate Technology Product Manufacturing \| Coal Mining \| Collection Agencies \| Commercial Real Estate \| Commercial and Industrial Equipment Rental \| Commercial and Industrial Machinery Maintenance \| Commercial and Service Industry Machinery Manufacturing \| Communications Equipment Manufacturing \| Community Development and Urban Planning \| Community Services \| Computer Games \| Computer Hardware Manufacturing \| Computer Networking Products \| Computer and Network Security \| Computers and Electronics Manufacturing \| Conservation Programs \| Construction \| Construction Hardware Manufacturing \| Consumer Goods Rental \| Consumer Services \| Correctional Institutions \| Cosmetology and Barber Schools \| Courts of Law \| Credit Intermediation \| Cutlery and Handtool Manufacturing \| Dairy Product Manufacturing \| Dance Companies \| Data Infrastructure and Analytics \| Data Security Software Products \| Death Care Services \| Defense and Space Manufacturing \| Dentists \| Design Services \| Desktop Computing Software Products \| Digital Accessibility Services \| Distilleries \| E-Learning Providers \| Economic Programs \| Education \| Education Administration Programs \| Electric Lighting Equipment Manufacturing \| Electric Power Generation \| Electric Power Transmission; Control; and Distribution \| Electrical Equipment Manufacturing \| Electronic and Precision Equipment Maintenance \| Embedded Software Products \| Emergency and Relief Services \| Energy Technology \| Engineering Services \| Engines and Power Transmission Equipment Manufacturing \| Entertainment Providers \| Environmental Quality Programs \| Environmental Services \| Equipment Rental Services \| Events Services \| Executive Offices \| Executive Search Services \| Fabricated Metal Products \| Facilities Services \| Family Planning Centers \| Farming \| Farming; Ranching; Forestry \| Fashion Accessories Manufacturing \| Financial Services \| Fine Arts Schools \| Fire Protection \| Fisheries \| Flight Training \| Food and Beverage Manufacturing \| Food and Beverage Retail \| Food and Beverage Services \| Footwear Manufacturing \| Footwear and Leather Goods Repair \| Forestry and Logging \| Fossil Fuel Electric Power Generation \| Freight and Package Transportation \| Fruit and Vegetable Preserves Manufacturing \| Fuel Cell Manufacturing \| Fundraising \| Funds and Trusts \| Funeral Services \| Furniture and Home Furnishings Manufacturing \| Gambling Facilities and Casinos \| Geothermal Electric Power Generation \| Glass Product Manufacturing \| Glass; Ceramics and Concrete Manufacturing \| Golf Courses and Country Clubs \| Government Administration \| Government Relations Services \| Graphic Design \| Ground Passenger Transportation \| HVAC and Refrigeration Equipment Manufacturing \| Health and Human Services \| Higher Education \| Highway; Street; and Bridge Construction \| Historical Sites \| Holding Companies \| Home Health Care Services \| Horticulture \| Hospitality \| Hospitals \| Hospitals and Health Care \| Hotels and Motels \| Household Appliance Manufacturing \| Household Services \| Household and Institutional Furniture Manufacturing \| Housing Programs \| Housing and Community Development \| Human Resources Services \| Hydroelectric Power Generation \| IT Services and IT Consulting \| IT System Custom Software Development \| IT System Data Services \| IT System Design Services \| IT System Installation and Disposal \| IT System Operations and Maintenance \| IT System Testing and Evaluation \| IT System Training and Support \| Individual and Family Services \| Industrial Machinery Manufacturing \| Industry Associations \| Information Services \| Insurance \| Insurance Agencies and Brokerages \| Insurance Carriers \| Insurance and Employee Benefit Funds \| Interior Design \| International Affairs \| International Trade and Development \| Internet Marketplace Platforms \| Internet News \| Internet Publishing \| Interurban and Rural Bus Services \| Investment Advice \| Investment Banking \| Investment Management \| Janitorial Services \| Landscaping Services \| Language Schools \| Laundry and Drycleaning Services \| Law Enforcement \| Law Practice \| Leasing Non-residential Real Estate \| Leasing Residential Real Estate \| Leather Product Manufacturing \| Legal Services \| Legislative Offices \| Libraries \| Lime and Gypsum Products Manufacturing \| Loan Brokers \| Machinery Manufacturing \| Magnetic and Optical Media Manufacturing \| Manufacturing \| Maritime Transportation \| Market Research \| Marketing Services \| Mattress and Blinds Manufacturing \| Measuring and Control Instrument Manufacturing \| Meat Products Manufacturing \| Media Production \| Media and Telecommunications \| Medical Equipment Manufacturing \| Medical Practices \| Medical and Diagnostic Laboratories \| Mental Health Care \| Metal Ore Mining \| Metal Treatments \| Metal Valve; Ball; and Roller Manufacturing \| Metalworking Machinery Manufacturing \| Military and International Affairs \| Mining \| Mobile Computing Software Products \| Mobile Food Services \| Mobile Gaming Apps \| Motor Vehicle Manufacturing \| Motor Vehicle Parts Manufacturing \| Movies and Sound Recording \| Movies; Videos; and Sound \| Museums \| Museums; Historical Sites; and Zoos \| Musicians \| Nanotechnology Research \| Natural Gas Distribution \| Natural Gas Extraction \| Newspaper Publishing \| Non-profit Organizations \| Nonmetallic Mineral Mining \| Nonresidential Building Construction \| Nuclear Electric Power Generation \| Nursing Homes and Residential Care Facilities \| Office Administration \| Office Furniture and Fixtures Manufacturing \| Oil Extraction \| Oil and Coal Product Manufacturing \| Oil and Gas \| Oil; Gas; and Mining \| Online Audio and Video Media \| Online and Mail Order Retail \| Operations Consulting \| Optometrists \| Other \| Outpatient Care Centers \| Outsourcing and Offshoring Consulting \| Packaging and Containers Manufacturing \| Paint; Coating; and Adhesive Manufacturing \| Paper and Forest Product Manufacturing \| Pension Funds \| Performing Arts \| Performing Arts and Spectator Sports \| Periodical Publishing \| Personal Care Product Manufacturing \| Personal Care Services \| Personal and Laundry Services \| Pet Services \| Pharmaceutical Manufacturing \| Philanthropic Fundraising Services \| Photography \| Physical; Occupational and Speech Therapists \| Physicians \| Pipeline Transportation \| Plastics Manufacturing \| Plastics and Rubber Product Manufacturing \| Political Organizations \| Postal Services \| Primary Metal Manufacturing \| Primary and Secondary Education \| Printing Services \| Professional Organizations \| Professional Services \| Professional Training and Coaching \| Program Development \| Public Assistance Programs \| Public Health \| Public Policy Offices \| Public Relations and Communications Services \| Public Safety \| Racetracks \| Radio and Television Broadcasting \| Rail Transportation \| Railroad Equipment Manufacturing \| Ranching \| Ranching and Fisheries \| Real Estate \| Real Estate Agents and Brokers \| Real Estate and Equipment Rental Services \| Recreational Facilities \| Regenerative Design \| Religious Institutions \| Renewable Energy Equipment Manufacturing \| Renewable Energy Power Generation \| Renewable Energy Semiconductor Manufacturing \| Repair and Maintenance \| Research Services \| Residential Building Construction \| Restaurants \| Retail \| Retail Apparel and Fashion \| Retail Appliances; Electrical; and Electronic Equipment \| Retail Art Dealers \| Retail Art Supplies \| Retail Books and Printed News \| Retail Building Materials and Garden Equipment \| Retail Florists \| Retail Furniture and Home Furnishings \| Retail Gasoline \| Retail Groceries \| Retail Health and Personal Care Products \| Retail Luxury Goods and Jewelry \| Retail Motor Vehicles \| Retail Musical Instruments \| Retail Office Equipment \| Retail Office Supplies and Gifts \| Retail Pharmacies \| Retail Recyclable Materials and Used Merchandise \| Reupholstery and Furniture Repair \| Robot Manufacturing \| Robotics Engineering \| Rubber Products Manufacturing \| Satellite Telecommunications \| Savings Institutions \| School and Employee Bus Services \| Seafood Product Manufacturing \| Secretarial Schools \| Securities and Commodity Exchanges \| Security Guards and Patrol Services \| Security Systems Services \| Security and Investigations \| Semiconductor Manufacturing \| Services for Renewable Energy \| Services for the Elderly and Disabled \| Sheet Music Publishing \| Shipbuilding \| Shuttles and Special Needs Transportation Services \| Sightseeing Transportation \| Skiing Facilities \| Smart Meter Manufacturing \| Soap and Cleaning Product Manufacturing \| Social Networking Platforms \| Software Development \| Solar Electric Power Generation \| Sound Recording \| Space Research and Technology \| Specialty Trade Contractors \| Spectator Sports \| Sporting Goods Manufacturing \| Sports Teams and Clubs \| Sports and Recreation Instruction \| Spring and Wire Product Manufacturing \| Staffing and Recruiting \| Steam and Air-Conditioning Supply \| Strategic Management Services \| Subdivision of Land \| Sugar and Confectionery Product Manufacturing \| Surveying and Mapping Services \| Taxi and Limousine Services \| Technical and Vocational Training \| Technology; Information and Internet \| Technology; Information and Media \| Telecommunications \| Telecommunications Carriers \| Telephone Call Centers \| Temporary Help Services \| Textile Manufacturing \| Theater Companies \| Think Tanks \| Tobacco Manufacturing \| Translation and Localization \| Transportation Equipment Manufacturing \| Transportation Programs \| Transportation; Logistics; Supply Chain and Storage \| Travel Arrangements \| Truck Transportation \| Trusts and Estates \| Turned Products and Fastener Manufacturing \| Urban Transit Services \| Utilities \| Utilities Administration \| Utility System Construction \| Vehicle Repair and Maintenance \| Venture Capital and Private Equity Principals \| Veterinary Services \| Vocational Rehabilitation Services \| Warehousing and Storage \| Waste Collection \| Waste Treatment and Disposal \| Water Supply and Irrigation Systems \| Water; Waste; Steam; and Air Conditioning Services \| Wellness and Fitness Services \| Wholesale \| Wholesale Alcoholic Beverages \| Wholesale Apparel and Sewing Supplies \| Wholesale Appliances; Electrical; and Electronics \| Wholesale Building Materials \| Wholesale Chemical and Allied Products \| Wholesale Computer Equipment \| Wholesale Drugs and Sundries \| Wholesale Food and Beverage \| Wholesale Footwear \| Wholesale Furniture and Home Furnishings \| Wholesale Hardware; Plumbing; Heating Equipment \| Wholesale Import and Export \| Wholesale Luxury Goods and Jewelry \| Wholesale Machinery \| Wholesale Metals and Minerals \| Wholesale Motor Vehicles and Parts \| Wholesale Paper Products \| Wholesale Petroleum and Petroleum Products \| Wholesale Photography Equipment and Supplies \| Wholesale Raw Farm Products \| Wholesale Recyclable Materials \| Wind Electric Power Generation \| Wineries \| Wireless Services \| Women's Handbag Manufacturing \| Wood Product Manufacturing \| Writing and Editing \| Zoos and Botanical Gardens)[]` | No | — |
+| `countries` | `(United States \| India \| United Kingdom \| Brazil \| France \| Canada \| Germany \| Spain \| Italy \| Netherlands \| Australia \| Indonesia \| Turkey \| China \| Mexico \| United Arab Emirates \| South Africa \| Colombia \| Switzerland \| Israel \| Sweden \| Belgium \| Singapore \| Argentina \| Saudi Arabia \| Pakistan \| Morocco \| Chile \| Denmark \| Panama \| Philippines \| Poland \| Egypt \| Peru \| Malaysia \| Georgia \| Portugal \| Mongolia \| Norway \| Nigeria \| Vatican \| Finland \| Japan \| Bangladesh \| Ireland \| New Caledonia \| Hong Kong \| Gabon \| Tunisia \| Moldova \| New Zealand \| South Korea \| Austria \| Iran \| Macau \| Kenya \| Vietnam \| Romania \| Taiwan \| Azerbaijan \| Russia \| Ecuador \| Thailand \| Greece \| Luxembourg \| Qatar \| Sri Lanka \| Ukraine \| Kuwait \| Serbia \| Hungary \| Algeria \| Jordan \| Ghana \| Venezuela \| Seychelles \| Uruguay \| Costa Rica \| Guatemala \| Dominican Republic \| Lebanon \| Oman \| Bulgaria \| Puerto Rico \| Albania \| Botswana \| Croatia \| Cayman Islands \| Lithuania \| Slovakia \| Nepal \| Cyprus \| Malta \| Côte d'Ivoire \| Laos \| Bolivia \| Uganda \| Ethiopia \| Madagascar \| Bahrain \| Slovenia \| Niger \| Senegal \| Paraguay \| Estonia \| Iraq \| Kazakhstan \| Cambodia \| Latvia \| Zimbabwe \| Tanzania \| Angola \| El Salvador \| Namibia \| Cameroon \| Mauritius \| Sudan \| Myanmar \| Armenia \| Zambia \| Mozambique \| Bermuda \| Belarus \| Honduras \| Jamaica \| Tonga \| Afghanistan \| North Macedonia \| Nicaragua \| DR Congo \| Montenegro \| Iceland \| Bahamas \| Trinidad and Tobago \| Uzbekistan \| Maldives \| Papua New Guinea \| Montserrat \| Monaco \| Bosnia and Herzegovina \| Rwanda \| Marshall Islands \| Liechtenstein \| Jersey \| Palestine \| Togo \| Syria \| Libya \| Kosovo \| Malawi \| Fiji \| Benin \| Réunion \| Cuba \| Czech Republic \| Guinea \| Barbados \| Brunei Darussalam \| Burkina Faso \| Gibraltar \| Congo Republic \| Somalia \| Andorra \| Eswatini \| United States Virgin Islands \| Yemen \| Mali \| Sierra Leone \| British Virgin Islands \| Belize \| Martinique \| Guadeloupe \| Isle of Man \| Lesotho \| Haiti \| Suriname \| Guernsey \| Kyrgyzstan \| French Polynesia \| Liberia \| Antigua and Barbuda \| Guyana \| Gambia \| St. Lucia \| San Marino \| Aruba \| Mauritania \| Northern Mariana Islands \| Curacao \| Djibouti \| Bhutan \| Tuvalu \| Guam \| Faroe Islands \| South Sudan \| Greenland \| Grenada \| Cabo Verde \| Chad \| St. Vincent and the Grenadines \| St. Helena \| St. Barths \| Burundi \| Heard and McDonald Islands \| Tajikistan \| French Guiana \| Wallis and Futuna Islands \| Saint-Martin \| Antarctica \| Vanuatu \| American Samoa \| Sint Maarten \| Comoros \| St. Kitts and Nevis \| Mayotte \| Anguilla \| Turks and Caicos Islands \| Timor-Leste \| Equatorial Guinea \| Turkmenistan \| Pitcairn \| Micronesia, Fed. Sts. \| Eritrea \| Solomon Islands \| Cook Islands \| French Southern Territories \| Bouvet Island \| Dominica \| Aland Islands \| Samoa \| Central African Republic \| Guinea-Bissau \| Palau \| Kiribati \| Sao Tome and Principe \| United States Minor Outlying Islands \| North Korea \| British Indian Ocean Territory \| Svalbard and Jan Mayen Islands \| Falkland Islands \| Niue \| Nauru \| South Georgia and South Sandwich Is. \| Cocos (Keeling) Islands \| St. Pierre and Miquelon \| Norfolk Island \| Tokelau \| Christmas Island)[]` | No | — |
+| `headquarters_countries` | `string[]` | No | — |
+| `company_size` | `(1 to 10 \| 11 to 50 \| 51 to 200 \| 201 to 500 \| 501 to 1000 \| 1001 to 5000 \| 5001 to 10000 \| 10001+)[]` | No | LinkedIn size-band labels (e.g. "51 to 200"). |
+| `company_linkedin_urls` | `string[]` | No | — |
+| `revenue` | `<$1M \| $1M to <$10M \| $10M to <$50M \| $50M to <$100M \| $100M to <$1B \| $1B+[]` | No | — |
+| `cities` | `string[]` | No | — |
+| `states` | `string[]` | No | — |
+| `exclude_domains` | `string[]` | No | — |
+| `exclude_countries` | `(United States \| India \| United Kingdom \| Brazil \| France \| Canada \| Germany \| Spain \| Italy \| Netherlands \| Australia \| Indonesia \| Turkey \| China \| Mexico \| United Arab Emirates \| South Africa \| Colombia \| Switzerland \| Israel \| Sweden \| Belgium \| Singapore \| Argentina \| Saudi Arabia \| Pakistan \| Morocco \| Chile \| Denmark \| Panama \| Philippines \| Poland \| Egypt \| Peru \| Malaysia \| Georgia \| Portugal \| Mongolia \| Norway \| Nigeria \| Vatican \| Finland \| Japan \| Bangladesh \| Ireland \| New Caledonia \| Hong Kong \| Gabon \| Tunisia \| Moldova \| New Zealand \| South Korea \| Austria \| Iran \| Macau \| Kenya \| Vietnam \| Romania \| Taiwan \| Azerbaijan \| Russia \| Ecuador \| Thailand \| Greece \| Luxembourg \| Qatar \| Sri Lanka \| Ukraine \| Kuwait \| Serbia \| Hungary \| Algeria \| Jordan \| Ghana \| Venezuela \| Seychelles \| Uruguay \| Costa Rica \| Guatemala \| Dominican Republic \| Lebanon \| Oman \| Bulgaria \| Puerto Rico \| Albania \| Botswana \| Croatia \| Cayman Islands \| Lithuania \| Slovakia \| Nepal \| Cyprus \| Malta \| Côte d'Ivoire \| Laos \| Bolivia \| Uganda \| Ethiopia \| Madagascar \| Bahrain \| Slovenia \| Niger \| Senegal \| Paraguay \| Estonia \| Iraq \| Kazakhstan \| Cambodia \| Latvia \| Zimbabwe \| Tanzania \| Angola \| El Salvador \| Namibia \| Cameroon \| Mauritius \| Sudan \| Myanmar \| Armenia \| Zambia \| Mozambique \| Bermuda \| Belarus \| Honduras \| Jamaica \| Tonga \| Afghanistan \| North Macedonia \| Nicaragua \| DR Congo \| Montenegro \| Iceland \| Bahamas \| Trinidad and Tobago \| Uzbekistan \| Maldives \| Papua New Guinea \| Montserrat \| Monaco \| Bosnia and Herzegovina \| Rwanda \| Marshall Islands \| Liechtenstein \| Jersey \| Palestine \| Togo \| Syria \| Libya \| Kosovo \| Malawi \| Fiji \| Benin \| Réunion \| Cuba \| Czech Republic \| Guinea \| Barbados \| Brunei Darussalam \| Burkina Faso \| Gibraltar \| Congo Republic \| Somalia \| Andorra \| Eswatini \| United States Virgin Islands \| Yemen \| Mali \| Sierra Leone \| British Virgin Islands \| Belize \| Martinique \| Guadeloupe \| Isle of Man \| Lesotho \| Haiti \| Suriname \| Guernsey \| Kyrgyzstan \| French Polynesia \| Liberia \| Antigua and Barbuda \| Guyana \| Gambia \| St. Lucia \| San Marino \| Aruba \| Mauritania \| Northern Mariana Islands \| Curacao \| Djibouti \| Bhutan \| Tuvalu \| Guam \| Faroe Islands \| South Sudan \| Greenland \| Grenada \| Cabo Verde \| Chad \| St. Vincent and the Grenadines \| St. Helena \| St. Barths \| Burundi \| Heard and McDonald Islands \| Tajikistan \| French Guiana \| Wallis and Futuna Islands \| Saint-Martin \| Antarctica \| Vanuatu \| American Samoa \| Sint Maarten \| Comoros \| St. Kitts and Nevis \| Mayotte \| Anguilla \| Turks and Caicos Islands \| Timor-Leste \| Equatorial Guinea \| Turkmenistan \| Pitcairn \| Micronesia, Fed. Sts. \| Eritrea \| Solomon Islands \| Cook Islands \| French Southern Territories \| Bouvet Island \| Dominica \| Aland Islands \| Samoa \| Central African Republic \| Guinea-Bissau \| Palau \| Kiribati \| Sao Tome and Principe \| United States Minor Outlying Islands \| North Korea \| British Indian Ocean Territory \| Svalbard and Jan Mayen Islands \| Falkland Islands \| Niue \| Nauru \| South Georgia and South Sandwich Is. \| Cocos (Keeling) Islands \| St. Pierre and Miquelon \| Norfolk Island \| Tokelau \| Christmas Island)[]` | No | — |
+| `exclude_headquarters_countries` | `string[]` | No | — |
+| `exclude_industries` | `(Abrasives and Nonmetallic Minerals Manufacturing \| Accessible Architecture and Design \| Accessible Hardware Manufacturing \| Accommodation and Food Services \| Accounting \| Administration of Justice \| Administrative and Support Services \| Advertising Services \| Agricultural Chemical Manufacturing \| Agriculture; Construction; Mining Machinery Manufacturing \| Air; Water; and Waste Program Management \| Airlines and Aviation \| Alternative Dispute Resolution \| Alternative Fuel Vehicle Manufacturing \| Alternative Medicine \| Ambulance Services \| Amusement Parks and Arcades \| Animal Feed Manufacturing \| Animation and Post-production \| Apparel Manufacturing \| Appliances; Electrical; and Electronics Manufacturing \| Architectural and Structural Metal Manufacturing \| Architecture and Planning \| Armed Forces \| Artificial Rubber and Synthetic Fiber Manufacturing \| Artists and Writers \| Arts and Crafts \| Audio and Video Equipment Manufacturing \| Automation Machinery Manufacturing \| Aviation and Aerospace Component Manufacturing \| Baked Goods Manufacturing \| Banking \| Bars; Taverns; and Nightclubs \| Bed-and-Breakfasts; Hostels; Homestays \| Beverage Manufacturing \| Biomass Electric Power Generation \| Biotechnology Research \| Blockchain Services \| Blogs \| Boilers; Tanks; and Shipping Container Manufacturing \| Book Publishing \| Book and Periodical Publishing \| Breweries \| Broadcast Media Production and Distribution \| Building Construction \| Building Equipment Contractors \| Building Finishing Contractors \| Building Structure and Exterior Contractors \| Business Consulting and Services \| Business Content \| Business Intelligence Platforms \| Cable and Satellite Programming \| Capital Markets \| Caterers \| Chemical Manufacturing \| Chemical Raw Materials Manufacturing \| Child Day Care Services \| Chiropractors \| Circuses and Magic Shows \| Civic and Social Organizations \| Civil Engineering \| Claims Adjusting; Actuarial Services \| Clay and Refractory Products Manufacturing \| Climate Data and Analytics \| Climate Technology Product Manufacturing \| Coal Mining \| Collection Agencies \| Commercial Real Estate \| Commercial and Industrial Equipment Rental \| Commercial and Industrial Machinery Maintenance \| Commercial and Service Industry Machinery Manufacturing \| Communications Equipment Manufacturing \| Community Development and Urban Planning \| Community Services \| Computer Games \| Computer Hardware Manufacturing \| Computer Networking Products \| Computer and Network Security \| Computers and Electronics Manufacturing \| Conservation Programs \| Construction \| Construction Hardware Manufacturing \| Consumer Goods Rental \| Consumer Services \| Correctional Institutions \| Cosmetology and Barber Schools \| Courts of Law \| Credit Intermediation \| Cutlery and Handtool Manufacturing \| Dairy Product Manufacturing \| Dance Companies \| Data Infrastructure and Analytics \| Data Security Software Products \| Death Care Services \| Defense and Space Manufacturing \| Dentists \| Design Services \| Desktop Computing Software Products \| Digital Accessibility Services \| Distilleries \| E-Learning Providers \| Economic Programs \| Education \| Education Administration Programs \| Electric Lighting Equipment Manufacturing \| Electric Power Generation \| Electric Power Transmission; Control; and Distribution \| Electrical Equipment Manufacturing \| Electronic and Precision Equipment Maintenance \| Embedded Software Products \| Emergency and Relief Services \| Energy Technology \| Engineering Services \| Engines and Power Transmission Equipment Manufacturing \| Entertainment Providers \| Environmental Quality Programs \| Environmental Services \| Equipment Rental Services \| Events Services \| Executive Offices \| Executive Search Services \| Fabricated Metal Products \| Facilities Services \| Family Planning Centers \| Farming \| Farming; Ranching; Forestry \| Fashion Accessories Manufacturing \| Financial Services \| Fine Arts Schools \| Fire Protection \| Fisheries \| Flight Training \| Food and Beverage Manufacturing \| Food and Beverage Retail \| Food and Beverage Services \| Footwear Manufacturing \| Footwear and Leather Goods Repair \| Forestry and Logging \| Fossil Fuel Electric Power Generation \| Freight and Package Transportation \| Fruit and Vegetable Preserves Manufacturing \| Fuel Cell Manufacturing \| Fundraising \| Funds and Trusts \| Funeral Services \| Furniture and Home Furnishings Manufacturing \| Gambling Facilities and Casinos \| Geothermal Electric Power Generation \| Glass Product Manufacturing \| Glass; Ceramics and Concrete Manufacturing \| Golf Courses and Country Clubs \| Government Administration \| Government Relations Services \| Graphic Design \| Ground Passenger Transportation \| HVAC and Refrigeration Equipment Manufacturing \| Health and Human Services \| Higher Education \| Highway; Street; and Bridge Construction \| Historical Sites \| Holding Companies \| Home Health Care Services \| Horticulture \| Hospitality \| Hospitals \| Hospitals and Health Care \| Hotels and Motels \| Household Appliance Manufacturing \| Household Services \| Household and Institutional Furniture Manufacturing \| Housing Programs \| Housing and Community Development \| Human Resources Services \| Hydroelectric Power Generation \| IT Services and IT Consulting \| IT System Custom Software Development \| IT System Data Services \| IT System Design Services \| IT System Installation and Disposal \| IT System Operations and Maintenance \| IT System Testing and Evaluation \| IT System Training and Support \| Individual and Family Services \| Industrial Machinery Manufacturing \| Industry Associations \| Information Services \| Insurance \| Insurance Agencies and Brokerages \| Insurance Carriers \| Insurance and Employee Benefit Funds \| Interior Design \| International Affairs \| International Trade and Development \| Internet Marketplace Platforms \| Internet News \| Internet Publishing \| Interurban and Rural Bus Services \| Investment Advice \| Investment Banking \| Investment Management \| Janitorial Services \| Landscaping Services \| Language Schools \| Laundry and Drycleaning Services \| Law Enforcement \| Law Practice \| Leasing Non-residential Real Estate \| Leasing Residential Real Estate \| Leather Product Manufacturing \| Legal Services \| Legislative Offices \| Libraries \| Lime and Gypsum Products Manufacturing \| Loan Brokers \| Machinery Manufacturing \| Magnetic and Optical Media Manufacturing \| Manufacturing \| Maritime Transportation \| Market Research \| Marketing Services \| Mattress and Blinds Manufacturing \| Measuring and Control Instrument Manufacturing \| Meat Products Manufacturing \| Media Production \| Media and Telecommunications \| Medical Equipment Manufacturing \| Medical Practices \| Medical and Diagnostic Laboratories \| Mental Health Care \| Metal Ore Mining \| Metal Treatments \| Metal Valve; Ball; and Roller Manufacturing \| Metalworking Machinery Manufacturing \| Military and International Affairs \| Mining \| Mobile Computing Software Products \| Mobile Food Services \| Mobile Gaming Apps \| Motor Vehicle Manufacturing \| Motor Vehicle Parts Manufacturing \| Movies and Sound Recording \| Movies; Videos; and Sound \| Museums \| Museums; Historical Sites; and Zoos \| Musicians \| Nanotechnology Research \| Natural Gas Distribution \| Natural Gas Extraction \| Newspaper Publishing \| Non-profit Organizations \| Nonmetallic Mineral Mining \| Nonresidential Building Construction \| Nuclear Electric Power Generation \| Nursing Homes and Residential Care Facilities \| Office Administration \| Office Furniture and Fixtures Manufacturing \| Oil Extraction \| Oil and Coal Product Manufacturing \| Oil and Gas \| Oil; Gas; and Mining \| Online Audio and Video Media \| Online and Mail Order Retail \| Operations Consulting \| Optometrists \| Other \| Outpatient Care Centers \| Outsourcing and Offshoring Consulting \| Packaging and Containers Manufacturing \| Paint; Coating; and Adhesive Manufacturing \| Paper and Forest Product Manufacturing \| Pension Funds \| Performing Arts \| Performing Arts and Spectator Sports \| Periodical Publishing \| Personal Care Product Manufacturing \| Personal Care Services \| Personal and Laundry Services \| Pet Services \| Pharmaceutical Manufacturing \| Philanthropic Fundraising Services \| Photography \| Physical; Occupational and Speech Therapists \| Physicians \| Pipeline Transportation \| Plastics Manufacturing \| Plastics and Rubber Product Manufacturing \| Political Organizations \| Postal Services \| Primary Metal Manufacturing \| Primary and Secondary Education \| Printing Services \| Professional Organizations \| Professional Services \| Professional Training and Coaching \| Program Development \| Public Assistance Programs \| Public Health \| Public Policy Offices \| Public Relations and Communications Services \| Public Safety \| Racetracks \| Radio and Television Broadcasting \| Rail Transportation \| Railroad Equipment Manufacturing \| Ranching \| Ranching and Fisheries \| Real Estate \| Real Estate Agents and Brokers \| Real Estate and Equipment Rental Services \| Recreational Facilities \| Regenerative Design \| Religious Institutions \| Renewable Energy Equipment Manufacturing \| Renewable Energy Power Generation \| Renewable Energy Semiconductor Manufacturing \| Repair and Maintenance \| Research Services \| Residential Building Construction \| Restaurants \| Retail \| Retail Apparel and Fashion \| Retail Appliances; Electrical; and Electronic Equipment \| Retail Art Dealers \| Retail Art Supplies \| Retail Books and Printed News \| Retail Building Materials and Garden Equipment \| Retail Florists \| Retail Furniture and Home Furnishings \| Retail Gasoline \| Retail Groceries \| Retail Health and Personal Care Products \| Retail Luxury Goods and Jewelry \| Retail Motor Vehicles \| Retail Musical Instruments \| Retail Office Equipment \| Retail Office Supplies and Gifts \| Retail Pharmacies \| Retail Recyclable Materials and Used Merchandise \| Reupholstery and Furniture Repair \| Robot Manufacturing \| Robotics Engineering \| Rubber Products Manufacturing \| Satellite Telecommunications \| Savings Institutions \| School and Employee Bus Services \| Seafood Product Manufacturing \| Secretarial Schools \| Securities and Commodity Exchanges \| Security Guards and Patrol Services \| Security Systems Services \| Security and Investigations \| Semiconductor Manufacturing \| Services for Renewable Energy \| Services for the Elderly and Disabled \| Sheet Music Publishing \| Shipbuilding \| Shuttles and Special Needs Transportation Services \| Sightseeing Transportation \| Skiing Facilities \| Smart Meter Manufacturing \| Soap and Cleaning Product Manufacturing \| Social Networking Platforms \| Software Development \| Solar Electric Power Generation \| Sound Recording \| Space Research and Technology \| Specialty Trade Contractors \| Spectator Sports \| Sporting Goods Manufacturing \| Sports Teams and Clubs \| Sports and Recreation Instruction \| Spring and Wire Product Manufacturing \| Staffing and Recruiting \| Steam and Air-Conditioning Supply \| Strategic Management Services \| Subdivision of Land \| Sugar and Confectionery Product Manufacturing \| Surveying and Mapping Services \| Taxi and Limousine Services \| Technical and Vocational Training \| Technology; Information and Internet \| Technology; Information and Media \| Telecommunications \| Telecommunications Carriers \| Telephone Call Centers \| Temporary Help Services \| Textile Manufacturing \| Theater Companies \| Think Tanks \| Tobacco Manufacturing \| Translation and Localization \| Transportation Equipment Manufacturing \| Transportation Programs \| Transportation; Logistics; Supply Chain and Storage \| Travel Arrangements \| Truck Transportation \| Trusts and Estates \| Turned Products and Fastener Manufacturing \| Urban Transit Services \| Utilities \| Utilities Administration \| Utility System Construction \| Vehicle Repair and Maintenance \| Venture Capital and Private Equity Principals \| Veterinary Services \| Vocational Rehabilitation Services \| Warehousing and Storage \| Waste Collection \| Waste Treatment and Disposal \| Water Supply and Irrigation Systems \| Water; Waste; Steam; and Air Conditioning Services \| Wellness and Fitness Services \| Wholesale \| Wholesale Alcoholic Beverages \| Wholesale Apparel and Sewing Supplies \| Wholesale Appliances; Electrical; and Electronics \| Wholesale Building Materials \| Wholesale Chemical and Allied Products \| Wholesale Computer Equipment \| Wholesale Drugs and Sundries \| Wholesale Food and Beverage \| Wholesale Footwear \| Wholesale Furniture and Home Furnishings \| Wholesale Hardware; Plumbing; Heating Equipment \| Wholesale Import and Export \| Wholesale Luxury Goods and Jewelry \| Wholesale Machinery \| Wholesale Metals and Minerals \| Wholesale Motor Vehicles and Parts \| Wholesale Paper Products \| Wholesale Petroleum and Petroleum Products \| Wholesale Photography Equipment and Supplies \| Wholesale Raw Farm Products \| Wholesale Recyclable Materials \| Wind Electric Power Generation \| Wineries \| Wireless Services \| Women's Handbag Manufacturing \| Wood Product Manufacturing \| Writing and Editing \| Zoos and Botanical Gardens)[]` | No | — |
+| `exclude_job_titles` | `string[]` | No | — |
+| `email_status` | `(VALID \| CATCH_ALL)[]` | No | Email verification status. Use ["VALID"] for deliverable emails. |
+| `technologies` | `string[]` | No | Technologies/tools a company uses. |
+| `funding_types` | `string[]` | No | Last funding round type (e.g. "Seed", "Series A", "IPO"). |
+| `headquarters_cities` | `string[]` | No | — |
+| `company_name` | `string` | No | Company name match (substring by default; pass company_name_match: "exact" for case-insensitive exact match). |
+| `company_name_match` | `contains \| exact` | No | Match mode for company_name: "contains" (default substring) or "exact" (case-insensitive exact match). |
+| `email_domain` | `string` | No | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `email_address` | `string` | No | — |
+| `linkedin_url` | `string` | No | — |
+| `company_description` | `string` | No | Keyword search over company LinkedIn About text. |
+| `person_description` | `string` | No | Keyword search over person LinkedIn bio. |
+| `linkedin_headline` | `string` | No | — |
+| `education` | `string` | No | — |
+| `certifications` | `string` | No | — |
+| `languages` | `string` | No | — |
+| `job_start_date_min` | `string` | No | Earliest current-role start date (YYYY-MM-DD). |
+| `job_start_date_max` | `string` | No | Latest current-role start date (YYYY-MM-DD). |
+| `skills` | `string` | No | Keyword search over contact skills. |
+| `domain_list_id` | `string` | No | Saved domain list id. |
+| `company_size_min` | `number` | No | Minimum company headcount (band overlap). A minimum above the maximum returns HTTP 400, including when using the employees_min/max aliases. |
+| `company_size_max` | `number` | No | — |
+| `employees_min` | `number` | No | Minimum company headcount (band-overlap matching). |
+| `employees_max` | `number` | No | Maximum company headcount (band-overlap matching). |
+| `employee_profiles_on_linkedin_min` | `number` | No | Minimum exact LinkedIn employee-profile headcount (hard cutoff). |
+| `employee_profiles_on_linkedin_max` | `number` | No | Maximum exact LinkedIn employee-profile headcount (hard cutoff). |
+| `founded_year_min` | `number` | No | Earliest founding year. |
+| `founded_year_max` | `number` | No | Latest founding year. |
+| `total_funding_min` | `number` | No | Minimum total funding raised (USD). |
+| `total_funding_max` | `number` | No | Maximum total funding raised (USD). |
+| `require_email` | `boolean` | No | — |
+| `require_phone` | `boolean` | No | — |
+| `require_direct_dial` | `boolean` | No | Only contacts with a direct-dial phone number. |
+| `require_company_phone` | `boolean` | No | Only contacts whose company has a phone number. |
+| `genders` | `(male \| female)[]` | No | Contact gender. Offered only when the active dataset has the data. |
+| `birth_year_min` | `number` | No | Earliest birth year. |
+| `birth_year_max` | `number` | No | Latest birth year. |
+| `pay_bands` | `string[]` | No | Estimated annual pay band: &lt;$25K, $25K-$50K, $50K-$75K, $75K-$100K, $100K-$150K, $150K-$200K, $200K+. |
+| `ipo_status` | `(public \| private \| delisted)[]` | No | Company stock-market status. |
+| `require_company_profile` | `boolean` | No | Skip contacts with no company name. Defaults on for domain-only searches that request company columns. |
+| `require_domain_or_headline` | `boolean` | No | Rank contacts with a company domain or LinkedIn headline first; remaining matches still appear later. Defaults on for the new database. |
+| `has_mobile_app` | `boolean` | No | — |
+| `has_web_app` | `boolean` | No | — |
+| `open_to_work` | `boolean` | No | Only contacts with LinkedIn Open to Work signal. |
+| `is_hiring` | `boolean` | No | Only contacts with LinkedIn Hiring badge. |
+| `columns` | `string[]` | No | — |
+| `max_per_company` | `number` | No | — |
+| `max_rows` | `number` | No | Maximum rows to export. |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  domains?: string[],
+  job_titles?: string[],
+  job_title_match?: word | exact,
+  seniority?: (c-level | vp | director | manager | senior | junior | unknown)[],
+  job_functions?: (Operations & Supply Chain | Information Technology & Engineering | Consulting & Strategy | Sales & Business Development | Finance & Accounting | Marketing & Product Management | Customer Service & Support | Education & Training | Design & Creative Services | Healthcare & Medical Services | Legal & Compliance | Human Resources | Media, Publishing & Journalism | Trades & Skilled Labor | Real Estate & Property Management | Program & Project Management | Banking & Financial Services | Public Relations & Communications | Quality Assurance & Control)[],
+  industries?: (Abrasives and Nonmetallic Minerals Manufacturing | Accessible Architecture and Design | Accessible Hardware Manufacturing | Accommodation and Food Services | Accounting | Administration of Justice | Administrative and Support Services | Advertising Services | Agricultural Chemical Manufacturing | Agriculture; Construction; Mining Machinery Manufacturing | Air; Water; and Waste Program Management | Airlines and Aviation | Alternative Dispute Resolution | Alternative Fuel Vehicle Manufacturing | Alternative Medicine | Ambulance Services | Amusement Parks and Arcades | Animal Feed Manufacturing | Animation and Post-production | Apparel Manufacturing | Appliances; Electrical; and Electronics Manufacturing | Architectural and Structural Metal Manufacturing | Architecture and Planning | Armed Forces | Artificial Rubber and Synthetic Fiber Manufacturing | Artists and Writers | Arts and Crafts | Audio and Video Equipment Manufacturing | Automation Machinery Manufacturing | Aviation and Aerospace Component Manufacturing | Baked Goods Manufacturing | Banking | Bars; Taverns; and Nightclubs | Bed-and-Breakfasts; Hostels; Homestays | Beverage Manufacturing | Biomass Electric Power Generation | Biotechnology Research | Blockchain Services | Blogs | Boilers; Tanks; and Shipping Container Manufacturing | Book Publishing | Book and Periodical Publishing | Breweries | Broadcast Media Production and Distribution | Building Construction | Building Equipment Contractors | Building Finishing Contractors | Building Structure and Exterior Contractors | Business Consulting and Services | Business Content | Business Intelligence Platforms | Cable and Satellite Programming | Capital Markets | Caterers | Chemical Manufacturing | Chemical Raw Materials Manufacturing | Child Day Care Services | Chiropractors | Circuses and Magic Shows | Civic and Social Organizations | Civil Engineering | Claims Adjusting; Actuarial Services | Clay and Refractory Products Manufacturing | Climate Data and Analytics | Climate Technology Product Manufacturing | Coal Mining | Collection Agencies | Commercial Real Estate | Commercial and Industrial Equipment Rental | Commercial and Industrial Machinery Maintenance | Commercial and Service Industry Machinery Manufacturing | Communications Equipment Manufacturing | Community Development and Urban Planning | Community Services | Computer Games | Computer Hardware Manufacturing | Computer Networking Products | Computer and Network Security | Computers and Electronics Manufacturing | Conservation Programs | Construction | Construction Hardware Manufacturing | Consumer Goods Rental | Consumer Services | Correctional Institutions | Cosmetology and Barber Schools | Courts of Law | Credit Intermediation | Cutlery and Handtool Manufacturing | Dairy Product Manufacturing | Dance Companies | Data Infrastructure and Analytics | Data Security Software Products | Death Care Services | Defense and Space Manufacturing | Dentists | Design Services | Desktop Computing Software Products | Digital Accessibility Services | Distilleries | E-Learning Providers | Economic Programs | Education | Education Administration Programs | Electric Lighting Equipment Manufacturing | Electric Power Generation | Electric Power Transmission; Control; and Distribution | Electrical Equipment Manufacturing | Electronic and Precision Equipment Maintenance | Embedded Software Products | Emergency and Relief Services | Energy Technology | Engineering Services | Engines and Power Transmission Equipment Manufacturing | Entertainment Providers | Environmental Quality Programs | Environmental Services | Equipment Rental Services | Events Services | Executive Offices | Executive Search Services | Fabricated Metal Products | Facilities Services | Family Planning Centers | Farming | Farming; Ranching; Forestry | Fashion Accessories Manufacturing | Financial Services | Fine Arts Schools | Fire Protection | Fisheries | Flight Training | Food and Beverage Manufacturing | Food and Beverage Retail | Food and Beverage Services | Footwear Manufacturing | Footwear and Leather Goods Repair | Forestry and Logging | Fossil Fuel Electric Power Generation | Freight and Package Transportation | Fruit and Vegetable Preserves Manufacturing | Fuel Cell Manufacturing | Fundraising | Funds and Trusts | Funeral Services | Furniture and Home Furnishings Manufacturing | Gambling Facilities and Casinos | Geothermal Electric Power Generation | Glass Product Manufacturing | Glass; Ceramics and Concrete Manufacturing | Golf Courses and Country Clubs | Government Administration | Government Relations Services | Graphic Design | Ground Passenger Transportation | HVAC and Refrigeration Equipment Manufacturing | Health and Human Services | Higher Education | Highway; Street; and Bridge Construction | Historical Sites | Holding Companies | Home Health Care Services | Horticulture | Hospitality | Hospitals | Hospitals and Health Care | Hotels and Motels | Household Appliance Manufacturing | Household Services | Household and Institutional Furniture Manufacturing | Housing Programs | Housing and Community Development | Human Resources Services | Hydroelectric Power Generation | IT Services and IT Consulting | IT System Custom Software Development | IT System Data Services | IT System Design Services | IT System Installation and Disposal | IT System Operations and Maintenance | IT System Testing and Evaluation | IT System Training and Support | Individual and Family Services | Industrial Machinery Manufacturing | Industry Associations | Information Services | Insurance | Insurance Agencies and Brokerages | Insurance Carriers | Insurance and Employee Benefit Funds | Interior Design | International Affairs | International Trade and Development | Internet Marketplace Platforms | Internet News | Internet Publishing | Interurban and Rural Bus Services | Investment Advice | Investment Banking | Investment Management | Janitorial Services | Landscaping Services | Language Schools | Laundry and Drycleaning Services | Law Enforcement | Law Practice | Leasing Non-residential Real Estate | Leasing Residential Real Estate | Leather Product Manufacturing | Legal Services | Legislative Offices | Libraries | Lime and Gypsum Products Manufacturing | Loan Brokers | Machinery Manufacturing | Magnetic and Optical Media Manufacturing | Manufacturing | Maritime Transportation | Market Research | Marketing Services | Mattress and Blinds Manufacturing | Measuring and Control Instrument Manufacturing | Meat Products Manufacturing | Media Production | Media and Telecommunications | Medical Equipment Manufacturing | Medical Practices | Medical and Diagnostic Laboratories | Mental Health Care | Metal Ore Mining | Metal Treatments | Metal Valve; Ball; and Roller Manufacturing | Metalworking Machinery Manufacturing | Military and International Affairs | Mining | Mobile Computing Software Products | Mobile Food Services | Mobile Gaming Apps | Motor Vehicle Manufacturing | Motor Vehicle Parts Manufacturing | Movies and Sound Recording | Movies; Videos; and Sound | Museums | Museums; Historical Sites; and Zoos | Musicians | Nanotechnology Research | Natural Gas Distribution | Natural Gas Extraction | Newspaper Publishing | Non-profit Organizations | Nonmetallic Mineral Mining | Nonresidential Building Construction | Nuclear Electric Power Generation | Nursing Homes and Residential Care Facilities | Office Administration | Office Furniture and Fixtures Manufacturing | Oil Extraction | Oil and Coal Product Manufacturing | Oil and Gas | Oil; Gas; and Mining | Online Audio and Video Media | Online and Mail Order Retail | Operations Consulting | Optometrists | Other | Outpatient Care Centers | Outsourcing and Offshoring Consulting | Packaging and Containers Manufacturing | Paint; Coating; and Adhesive Manufacturing | Paper and Forest Product Manufacturing | Pension Funds | Performing Arts | Performing Arts and Spectator Sports | Periodical Publishing | Personal Care Product Manufacturing | Personal Care Services | Personal and Laundry Services | Pet Services | Pharmaceutical Manufacturing | Philanthropic Fundraising Services | Photography | Physical; Occupational and Speech Therapists | Physicians | Pipeline Transportation | Plastics Manufacturing | Plastics and Rubber Product Manufacturing | Political Organizations | Postal Services | Primary Metal Manufacturing | Primary and Secondary Education | Printing Services | Professional Organizations | Professional Services | Professional Training and Coaching | Program Development | Public Assistance Programs | Public Health | Public Policy Offices | Public Relations and Communications Services | Public Safety | Racetracks | Radio and Television Broadcasting | Rail Transportation | Railroad Equipment Manufacturing | Ranching | Ranching and Fisheries | Real Estate | Real Estate Agents and Brokers | Real Estate and Equipment Rental Services | Recreational Facilities | Regenerative Design | Religious Institutions | Renewable Energy Equipment Manufacturing | Renewable Energy Power Generation | Renewable Energy Semiconductor Manufacturing | Repair and Maintenance | Research Services | Residential Building Construction | Restaurants | Retail | Retail Apparel and Fashion | Retail Appliances; Electrical; and Electronic Equipment | Retail Art Dealers | Retail Art Supplies | Retail Books and Printed News | Retail Building Materials and Garden Equipment | Retail Florists | Retail Furniture and Home Furnishings | Retail Gasoline | Retail Groceries | Retail Health and Personal Care Products | Retail Luxury Goods and Jewelry | Retail Motor Vehicles | Retail Musical Instruments | Retail Office Equipment | Retail Office Supplies and Gifts | Retail Pharmacies | Retail Recyclable Materials and Used Merchandise | Reupholstery and Furniture Repair | Robot Manufacturing | Robotics Engineering | Rubber Products Manufacturing | Satellite Telecommunications | Savings Institutions | School and Employee Bus Services | Seafood Product Manufacturing | Secretarial Schools | Securities and Commodity Exchanges | Security Guards and Patrol Services | Security Systems Services | Security and Investigations | Semiconductor Manufacturing | Services for Renewable Energy | Services for the Elderly and Disabled | Sheet Music Publishing | Shipbuilding | Shuttles and Special Needs Transportation Services | Sightseeing Transportation | Skiing Facilities | Smart Meter Manufacturing | Soap and Cleaning Product Manufacturing | Social Networking Platforms | Software Development | Solar Electric Power Generation | Sound Recording | Space Research and Technology | Specialty Trade Contractors | Spectator Sports | Sporting Goods Manufacturing | Sports Teams and Clubs | Sports and Recreation Instruction | Spring and Wire Product Manufacturing | Staffing and Recruiting | Steam and Air-Conditioning Supply | Strategic Management Services | Subdivision of Land | Sugar and Confectionery Product Manufacturing | Surveying and Mapping Services | Taxi and Limousine Services | Technical and Vocational Training | Technology; Information and Internet | Technology; Information and Media | Telecommunications | Telecommunications Carriers | Telephone Call Centers | Temporary Help Services | Textile Manufacturing | Theater Companies | Think Tanks | Tobacco Manufacturing | Translation and Localization | Transportation Equipment Manufacturing | Transportation Programs | Transportation; Logistics; Supply Chain and Storage | Travel Arrangements | Truck Transportation | Trusts and Estates | Turned Products and Fastener Manufacturing | Urban Transit Services | Utilities | Utilities Administration | Utility System Construction | Vehicle Repair and Maintenance | Venture Capital and Private Equity Principals | Veterinary Services | Vocational Rehabilitation Services | Warehousing and Storage | Waste Collection | Waste Treatment and Disposal | Water Supply and Irrigation Systems | Water; Waste; Steam; and Air Conditioning Services | Wellness and Fitness Services | Wholesale | Wholesale Alcoholic Beverages | Wholesale Apparel and Sewing Supplies | Wholesale Appliances; Electrical; and Electronics | Wholesale Building Materials | Wholesale Chemical and Allied Products | Wholesale Computer Equipment | Wholesale Drugs and Sundries | Wholesale Food and Beverage | Wholesale Footwear | Wholesale Furniture and Home Furnishings | Wholesale Hardware; Plumbing; Heating Equipment | Wholesale Import and Export | Wholesale Luxury Goods and Jewelry | Wholesale Machinery | Wholesale Metals and Minerals | Wholesale Motor Vehicles and Parts | Wholesale Paper Products | Wholesale Petroleum and Petroleum Products | Wholesale Photography Equipment and Supplies | Wholesale Raw Farm Products | Wholesale Recyclable Materials | Wind Electric Power Generation | Wineries | Wireless Services | Women's Handbag Manufacturing | Wood Product Manufacturing | Writing and Editing | Zoos and Botanical Gardens)[],
+  countries?: (United States | India | United Kingdom | Brazil | France | Canada | Germany | Spain | Italy | Netherlands | Australia | Indonesia | Turkey | China | Mexico | United Arab Emirates | South Africa | Colombia | Switzerland | Israel | Sweden | Belgium | Singapore | Argentina | Saudi Arabia | Pakistan | Morocco | Chile | Denmark | Panama | Philippines | Poland | Egypt | Peru | Malaysia | Georgia | Portugal | Mongolia | Norway | Nigeria | Vatican | Finland | Japan | Bangladesh | Ireland | New Caledonia | Hong Kong | Gabon | Tunisia | Moldova | New Zealand | South Korea | Austria | Iran | Macau | Kenya | Vietnam | Romania | Taiwan | Azerbaijan | Russia | Ecuador | Thailand | Greece | Luxembourg | Qatar | Sri Lanka | Ukraine | Kuwait | Serbia | Hungary | Algeria | Jordan | Ghana | Venezuela | Seychelles | Uruguay | Costa Rica | Guatemala | Dominican Republic | Lebanon | Oman | Bulgaria | Puerto Rico | Albania | Botswana | Croatia | Cayman Islands | Lithuania | Slovakia | Nepal | Cyprus | Malta | Côte d'Ivoire | Laos | Bolivia | Uganda | Ethiopia | Madagascar | Bahrain | Slovenia | Niger | Senegal | Paraguay | Estonia | Iraq | Kazakhstan | Cambodia | Latvia | Zimbabwe | Tanzania | Angola | El Salvador | Namibia | Cameroon | Mauritius | Sudan | Myanmar | Armenia | Zambia | Mozambique | Bermuda | Belarus | Honduras | Jamaica | Tonga | Afghanistan | North Macedonia | Nicaragua | DR Congo | Montenegro | Iceland | Bahamas | Trinidad and Tobago | Uzbekistan | Maldives | Papua New Guinea | Montserrat | Monaco | Bosnia and Herzegovina | Rwanda | Marshall Islands | Liechtenstein | Jersey | Palestine | Togo | Syria | Libya | Kosovo | Malawi | Fiji | Benin | Réunion | Cuba | Czech Republic | Guinea | Barbados | Brunei Darussalam | Burkina Faso | Gibraltar | Congo Republic | Somalia | Andorra | Eswatini | United States Virgin Islands | Yemen | Mali | Sierra Leone | British Virgin Islands | Belize | Martinique | Guadeloupe | Isle of Man | Lesotho | Haiti | Suriname | Guernsey | Kyrgyzstan | French Polynesia | Liberia | Antigua and Barbuda | Guyana | Gambia | St. Lucia | San Marino | Aruba | Mauritania | Northern Mariana Islands | Curacao | Djibouti | Bhutan | Tuvalu | Guam | Faroe Islands | South Sudan | Greenland | Grenada | Cabo Verde | Chad | St. Vincent and the Grenadines | St. Helena | St. Barths | Burundi | Heard and McDonald Islands | Tajikistan | French Guiana | Wallis and Futuna Islands | Saint-Martin | Antarctica | Vanuatu | American Samoa | Sint Maarten | Comoros | St. Kitts and Nevis | Mayotte | Anguilla | Turks and Caicos Islands | Timor-Leste | Equatorial Guinea | Turkmenistan | Pitcairn | Micronesia, Fed. Sts. | Eritrea | Solomon Islands | Cook Islands | French Southern Territories | Bouvet Island | Dominica | Aland Islands | Samoa | Central African Republic | Guinea-Bissau | Palau | Kiribati | Sao Tome and Principe | United States Minor Outlying Islands | North Korea | British Indian Ocean Territory | Svalbard and Jan Mayen Islands | Falkland Islands | Niue | Nauru | South Georgia and South Sandwich Is. | Cocos (Keeling)Islands | St. Pierre and Miquelon | Norfolk Island | Tokelau | Christmas Island)[],
+  headquarters_countries?: string[],
+  company_size?: (1 to 10 | 11 to 50 | 51 to 200 | 201 to 500 | 501 to 1000 | 1001 to 5000 | 5001 to 10000 | 10001+)[],
+  company_linkedin_urls?: string[],
+… 1 more line. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `export_id` | `string \| null` | No | — |
+| `job_status` | `string \| null` | No | — |
+| `rows_available` | `number \| null` | No | — |
+| `export_row_cap` | `number \| null` | No | — |
+| `rows_capped_by_credits` | `boolean \| null` | No | — |
+| `cap_reason` | `string \| null` | No | — |
+| `cap_message` | `string \| null` | No | — |
+
+
+
+---

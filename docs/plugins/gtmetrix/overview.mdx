@@ -1,0 +1,164 @@
+---
+title: "GTmetrix plugin"
+sidebarTitle: "Overview"
+description: "GTmetrix page speed testing: start Lighthouse or metrics-only tests from 20+ locations and browsers, read reports (grade, Core Web Vitals, timings, page size), download screenshots, HAR files, videos and PDFs, and manage pages, monitoring, alert conditions and page tags (34 operations)."
+---
+
+Use **GTmetrix** through Corsair: one client, typed API calls, local DB sync.
+
+Get a key at https://gtmetrix.com/dashboard/account (API Usage &gt; Generate
+API Key). The key is the HTTP Basic username; the password is empty.
+
+- **Credits**: tests spend API credits. A Lighthouse report costs 1, a
+legacy PageSpeed/YSlow report 0.7, both 1.1 and a metrics-only report
+(`report: "none"`) 0.6; video adds 0.9 and longer retention up to 1.8.
+`reports.retest` and `pages.retest` cost the same as `tests.start`, and
+`reports.resource` with `report.pdf` costs 0.2 (0.3 full). A free Basic
+account gets a few one-off credits; `status.get` shows the balance.
+- **Running a test**: `tests.start` answers at once with a queued test.
+Poll `tests.get` every few seconds; when the test is done GTmetrix
+redirects to the report and `tests.get` returns the report itself
+(`data.type` is `report`).
+- **Files**: `reports.resource` returns the file as `text` (JSON, HAR) or
+`contentBase64` (images, video, PDF, tar). The documented
+`resource-summary` is served as `resource-summary.json`; both names work.
+`analysis-options` includes the cookies and HTTP auth the test used.
+- **Lists** take `page`, `pageSize` (up to 500), `sort` (`-created`) and
+`filter` (`{ "state": "completed" }`, `{ "created:gt": 1764600000 }`).
+Each answer carries `next_page`, null on the last page.
+- **Risk levels**: reads are `read`; starting tests, retests, monitoring,
+alert conditions and tag changes are `write`; deleting reports, pages,
+tags and alert conditions is `destructive`.
+- `status.get` drops `data.id`, which GTmetrix fills with the API key.
+With a database, tests, reports, pages and tags are kept in their own
+tables; report files never are.
+
+**What you get:**
+
+- 34 typed API operations
+- 4 synced entities (`pages`, `reports`, `tags`, `tests`) for fast `.search()` / `.list()`
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/gtmetrix better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/gtmetrix better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/gtmetrix better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/gtmetrix better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { gtmetrix } from '@corsair-dev/gtmetrix';
+
+export const corsair = createCorsair({
+	plugins: [
+		gtmetrix(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the GTmetrix API key before the first call: `pnpm corsair setup --plugin=gtmetrix --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+gtmetrix()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'gtmetrix',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read a report (grade, scores, Core Web Vitals)**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.gtmetrix.api.reports.get({ reportId: '<report id>' });
+```
+
+
+**Test a page (metrics only, 0.6 credits)**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.gtmetrix.api.tests.start({ url: 'https://example.com/', report: 'none' });
+```
+
+
+See the full list on the [API](/plugins/gtmetrix/api) page.
+
+## Query synced data
+
+Synced entities support `tenant.gtmetrix.db.<entity>.search()` and `.list()`: `pages`, `reports`, `tags`, `tests`.
+
+See [Database](/plugins/gtmetrix/database) for filters and operators.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/gtmetrix/api">
+    Every `gtmetrix.api.*` operation with input and output types.
+  </Card>
+  <Card title="Database" href="/plugins/gtmetrix/database">
+    Synced entities, search filters, and operators.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

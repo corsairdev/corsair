@@ -1,0 +1,1623 @@
+{
+  "id": "listmonk",
+  "displayName": "Listmonk",
+  "description": "Manage self-hosted listmonk subscribers, lists, campaigns, templates and bounces, and send transactional email.",
+  "npmPackageName": "@corsair-dev/listmonk",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 54,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "email",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "api_secret",
+        "base_url"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_secret": {
+        "required": true
+      },
+      "base_url": {
+        "required": true
+      }
+    },
+    "check": {
+      "op": "lists.list"
+    }
+  },
+  "api": [
+    {
+      "path": "listmonk.api.bounces.delete",
+      "shortPath": "bounces.delete",
+      "description": "handles bounce deletion, either a single one (ID in the URI), or a list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.bounces.deleteMany",
+      "shortPath": "bounces.deleteMany",
+      "description": "handles deletion of bounce records.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "all",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.bounces.get",
+      "shortPath": "bounces.get",
+      "description": "handles retrieval of bounce record by id",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number, type?: string, source?: string, meta?: Record<string, JsonValue>, created_at?: string, email?: string, subscriber_uuid?: string, subscriber_id?: number, campaign?: { id?: number, name?: string }, campaign_uuid?: string, total?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.bounces.list",
+      "shortPath": "bounces.list",
+      "description": "handles retrieval of bounce records.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | all"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "email | campaign_name | source | created_at"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ results?: { id?: number, type?: string, source?: string, meta?: Record<string, JsonValue>, created_at?: string, email?: string, subscriber_uuid?: string, subscriber_id?: number, campaign?: { id?: number, name?: string }, campaign_uuid?: string, total?: number }[], query?: string, total?: number, per_page?: number, page?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.campaigns.create",
+      "shortPath": "campaigns.create",
+      "description": "handles campaign creation",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, subject: string, lists: number[] | null, from_email?: string, content_type?: string, messenger?: string, type?: string, tags?: string[] | null, send_later?: boolean, send_at?: string | null, headers?: Record<string, JsonValue>[], body: string, template_id?: number, altbody?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string, subject?: string, lists?: (number | { id?: number, created_at?: string | null, updated_at?: string | null, uuid?: string, name?: string, type?: string, optin?: string, tags?: string[] | null, subscriber_count?: number, description?: string | null })[] | null, from_email?: string, messenger?: string, type?: string, tags?: string[] | null, send_later?: boolean, send_at?: string | null, headers?: Record<string, JsonValue>[] | Record<string, JsonValue> | null, template_id?: number | null, content_type?: string, body?: string, altbody?: string | null, archive?: boolean, archive_template_id?: number | null, archive_meta?: Record<string, JsonValue> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.campaigns.createCampaignContentById",
+      "shortPath": "campaigns.createCampaignContentById",
+      "description": "handles campaign content (body) format conversions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id?: number, created_at?: string | null, updated_at?: string | null, CampaignID?: number, views?: number, clicks?: number, lists?: { id?: number, name?: string }[] | null, started_at?: string | null, to_send?: number, sent?: number, uuid?: string, type?: regular | optin, name?: string, subject?: string, from_email?: string, body?: string, send_at?: string | null, status?: string, content_type?: richtext | html | markdown | plain | visual, tags?: string[] | null, template_id?: number | null, messenger?: string, from?: string, to?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.campaigns.delete",
+      "shortPath": "campaigns.delete",
+      "description": "deletes specified campaign",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.campaigns.get",
+      "shortPath": "campaigns.get",
+      "description": "handles retrieval of campaigns.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "no_body",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number, created_at?: string | null, updated_at?: string | null, CampaignID?: number, views?: number, clicks?: number, lists?: { id?: number, name?: string }[] | null, started_at?: string | null, to_send?: number, sent?: number, uuid?: string, type?: regular | optin, name?: string, subject?: string, from_email?: string, body?: string, send_at?: string | null, status?: string, content_type?: richtext | html | markdown | plain | visual, tags?: string[] | null, template_id?: number | null, messenger?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.campaigns.getCampaignAnalytics",
+      "shortPath": "campaigns.getCampaignAnalytics",
+      "description": "retrieves view counts for a campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "links | views | clicks | bounces"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ url?: string, campaign_id?: number | null, count?: number, timestamp?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.campaigns.getRunningCampaignStats",
+      "shortPath": "campaigns.getRunningCampaignStats",
+      "description": "returns stats of a given set of campaign IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number, status?: string, to_send?: number, sent?: number, started_at?: string | null, updated_at?: string | null, rate?: number, net_rate?: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.campaigns.list",
+      "shortPath": "campaigns.list",
+      "description": "handles retrieval of campaigns",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(scheduled | running | paused | cancelled)[]"
+          },
+          {
+            "key": "no_body",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | all"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "ASC | DESC"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "name | status | created_at | updated_at"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ results?: { id?: number, created_at?: string | null, updated_at?: string | null, CampaignID?: number, views?: number, clicks?: number, lists?: { id?: number, name?: string }[] | null, started_at?: string | null, to_send?: number, sent?: number, uuid?: string, type?: regular | optin, name?: string, subject?: string, from_email?: string, body?: string, send_at?: string | null, status?: string, content_type?: richtext | html | markdown | plain | visual, tags?: string[] | null, template_id?: number | null, messenger?: string }[], query?: string, total?: number, per_page?: number, page?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.campaigns.testCampaignById",
+      "shortPath": "campaigns.testCampaignById",
+      "description": "handles sending of campaign message to arbitrary subscribers for testing",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, subject: string, lists: number[] | null, from_email?: string, content_type?: string, messenger?: string, type?: string, tags?: string[] | null, send_later?: boolean, send_at?: string | null, headers?: Record<string, JsonValue>[], body: string, template_id?: number, altbody?: string, subscribers: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.campaigns.update",
+      "shortPath": "campaigns.update",
+      "description": "handle updation of campaign",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, subject: string, lists: number[] | null, from_email?: string, content_type?: string, messenger?: string, type?: string, tags?: string[] | null, send_later?: boolean, send_at?: string | null, headers?: Record<string, JsonValue>[], body: string, template_id?: number, altbody?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string, subject?: string, lists?: (number | { id?: number, created_at?: string | null, updated_at?: string | null, uuid?: string, name?: string, type?: string, optin?: string, tags?: string[] | null, subscriber_count?: number, description?: string | null })[] | null, from_email?: string, messenger?: string, type?: string, tags?: string[] | null, send_later?: boolean, send_at?: string | null, headers?: Record<string, JsonValue>[] | Record<string, JsonValue> | null, template_id?: number | null, content_type?: string, body?: string, altbody?: string | null, archive?: boolean, archive_template_id?: number | null, archive_meta?: Record<string, JsonValue> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.campaigns.updateCampaignArchiveById",
+      "shortPath": "campaigns.updateCampaignArchiveById",
+      "description": "handles campaign status modification",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archive?: boolean, archive_template_id?: number, archive_meta?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ archive: boolean, archive_template_id?: number | null, archive_meta?: Record<string, JsonValue> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.campaigns.updateCampaignStatusById",
+      "shortPath": "campaigns.updateCampaignStatusById",
+      "description": "handles campaign status modification",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ status: scheduled | running | paused | cancelled }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number, created_at?: string | null, updated_at?: string | null, CampaignID?: number, views?: number, clicks?: number, lists?: { id?: number, name?: string }[] | null, started_at?: string | null, to_send?: number, sent?: number, uuid?: string, type?: regular | optin, name?: string, subject?: string, from_email?: string, body?: string, send_at?: string | null, status?: string, content_type?: richtext | html | markdown | plain | visual, tags?: string[] | null, template_id?: number | null, messenger?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.dashboard.getDashboardCharts",
+      "shortPath": "dashboard.getDashboardCharts",
+      "description": "returns chart data points to render on the dashboard.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ link_clicks?: { count?: number, date?: string }[], campaign_views?: { count?: number, date?: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.dashboard.getDashboardCounts",
+      "shortPath": "dashboard.getDashboardCounts",
+      "description": "returns stats counts to show on the dashboard",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ data?: { subscribers?: { total?: number, blocklisted?: Record<string, JsonValue>, orphans?: number }, lists?: { total?: number, private?: number, public?: number, optin_single?: number, optin_double?: number }, campaigns?: { total?: number, by_status?: { draft?: number } }, messages?: number } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.health.getHealthCheck",
+      "shortPath": "health.getHealthCheck",
+      "description": "healthcheck endpoint",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.imports.getImportSubscribers",
+      "shortPath": "imports.getImportSubscribers",
+      "description": "returns import status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string, total?: number, imported?: number, status?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.imports.stopImportSubscribers",
+      "shortPath": "imports.stopImportSubscribers",
+      "description": "sends a stop signal to the importer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string, total?: number, imported?: number, status?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.lists.create",
+      "shortPath": "lists.create",
+      "description": "handles list creation",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, type: public | private, optin: single | double, tags?: string[] | null, description?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number, created_at?: string | null, updated_at?: string | null, uuid?: string, name?: string, type?: string, optin?: string, tags?: string[] | null, subscriber_count?: number, description?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "handles list deletion, either a single one (ID in the URI), or a list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.lists.get",
+      "shortPath": "lists.get",
+      "description": "retrieves lists with additional metadata like subscriber counts. This may be slow.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number, created_at?: string | null, updated_at?: string | null, uuid?: string, name?: string, type?: string, optin?: string, tags?: string[] | null, subscriber_count?: number, description?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "retrieves lists with additional metadata like subscriber counts. This may be slow.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | all"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "name | status | created_at | updated_at"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "ASC | DESC"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "public | private"
+          },
+          {
+            "key": "optin",
+            "optional": true,
+            "type": "single | double"
+          },
+          {
+            "key": "minimal",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number, created_at?: string | null, updated_at?: string | null, uuid?: string, name?: string, type?: string, optin?: string, tags?: string[] | null, subscriber_count?: number, description?: string | null }[] | { results?: { id?: number, created_at?: string | null, updated_at?: string | null, uuid?: string, name?: string, type?: string, optin?: string, tags?: string[] | null, subscriber_count?: number, description?: string | null }[], total?: number, per_page?: number, page?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.lists.update",
+      "shortPath": "lists.update",
+      "description": "handles list modification",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id?: number, created_at?: string | null, updated_at?: string | null, uuid?: string, name?: string, type?: string, optin?: string, tags?: string[] | null, subscriber_count?: number, description?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number, created_at?: string | null, updated_at?: string | null, uuid?: string, name?: string, type?: string, optin?: string, tags?: string[] | null, subscriber_count?: number, description?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.media.delete",
+      "shortPath": "media.delete",
+      "description": "handles deletion of uploaded media.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.media.get",
+      "shortPath": "media.get",
+      "description": "handles retrieval of uploaded media.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number, uuid?: string, filename?: string, content_type?: string, created_at?: string | null, thumb_url?: string | null, thumb_uri?: string, provider?: string, meta?: Record<string, JsonValue>, url?: string, uri?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.media.list",
+      "shortPath": "media.list",
+      "description": "handles retrieval of uploaded media.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number, uuid?: string, filename?: string, content_type?: string, created_at?: string | null, thumb_url?: string | null, thumb_uri?: string, provider?: string, meta?: Record<string, JsonValue>, url?: string, uri?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.public.getPublicLists",
+      "shortPath": "public.getPublicLists",
+      "description": "returns the list of public lists with minimal fields",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ uuid?: string, name?: string }[]"
+      }
+    },
+    {
+      "path": "listmonk.api.public.handlePublicSubscription",
+      "shortPath": "public.handlePublicSubscription",
+      "description": "Requires app.enable_public_subscription_api (disabled by default). Independent of the public subscription page and does not enforce CAPTCHA. Configure rate limits or access restrictions at your reverse proxy as needed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, email?: string, list_uuids?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "boolean | { has_optin: boolean }"
+          },
+          {
+            "key": "has_optin",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.subscribers.blocklistSubscribersQuery",
+      "shortPath": "subscribers.blocklistSubscribersQuery",
+      "description": "bulk blocklists subscribers based on an arbitrary SQL expression.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ query: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.subscribers.create",
+      "shortPath": "subscribers.create",
+      "description": "handles creation of new subscriber",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, name?: string, status: string, lists?: number[] | null, list_uuids?: string[], preconfirm_subscriptions?: boolean, attribs?: Record<string, JsonValue> | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number, created_at?: string | null, updated_at?: string | null, uuid?: string, email?: string, name?: string, attribs?: Record<string, JsonValue> | null, status?: string, lists?: (number | { subscription_status?: string, id?: number, uuid?: string, name?: string, type?: string, tags?: string[], created_at?: string, updated_at?: string })[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.subscribers.delete",
+      "shortPath": "subscribers.delete",
+      "description": "handles subscriber deletion based on id",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.subscribers.deleteMany",
+      "shortPath": "subscribers.deleteMany",
+      "description": "handles subscribers deletion",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.subscribers.deleteSubscriberBouncesById",
+      "shortPath": "subscribers.deleteSubscriberBouncesById",
+      "description": "deletes a subscriber's bounce records",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.subscribers.deleteSubscriberByQuery",
+      "shortPath": "subscribers.deleteSubscriberByQuery",
+      "description": "bulk deletes based on an arbitrary SQL expression.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ query: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.subscribers.exportSubscriberDataByID",
+      "shortPath": "subscribers.exportSubscriberDataByID",
+      "description": "retrieves a subscriber's profile",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "{ id?: number, uuid?: string, email?: string, name?: string, attribs?: Record<string, JsonValue> | null, status?: string, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "subscriptions",
+            "optional": true,
+            "type": "{ subscription_status?: string, name?: string, type?: string, created_at?: string | null }[]"
+          },
+          {
+            "key": "campaign_views",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "link_clicks",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.subscribers.get",
+      "shortPath": "subscribers.get",
+      "description": "handles the retrieval of a single subscriber by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number, created_at?: string | null, updated_at?: string | null, uuid?: string, email?: string, name?: string, attribs?: Record<string, JsonValue> | null, status?: string, lists?: (number | { subscription_status?: string, id?: number, uuid?: string, name?: string, type?: string, tags?: string[], created_at?: string, updated_at?: string })[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.subscribers.getSubscriberBouncesById",
+      "shortPath": "subscribers.getSubscriberBouncesById",
+      "description": "retrieves a subscriber's bounce records",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number, type?: string, source?: string, meta?: Record<string, JsonValue>, created_at?: string, email?: string, subscriber_uuid?: string, subscriber_id?: number, campaign?: { id?: number, name?: string }, campaign_uuid?: string, total?: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.subscribers.list",
+      "shortPath": "subscribers.list",
+      "description": "returns all subscribers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | all"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "name | status | created_at | updated_at"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "ASC | DESC"
+          },
+          {
+            "key": "subscription_status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "list_id",
+            "optional": true,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ results?: { id?: number, created_at?: string | null, updated_at?: string | null, uuid?: string, email?: string, name?: string, attribs?: Record<string, JsonValue> | null, status?: string, lists?: (number | { subscription_status?: string, id?: number, uuid?: string, name?: string, type?: string, tags?: string[], created_at?: string, updated_at?: string })[] | null }[], query?: string, total?: number, per_page?: number, page?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.subscribers.manageBlocklistBySubscriberList",
+      "shortPath": "subscribers.manageBlocklistBySubscriberList",
+      "description": "handles blocklisting of subscriber list",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ query?: string, ids?: number[], action?: add | remove | unsubscribe, target_list_ids?: number[], status?: confirmed | unconfirmed | unsubscribed }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.subscribers.manageBlocklistSubscribersById",
+      "shortPath": "subscribers.manageBlocklistSubscribersById",
+      "description": "handles the blocklisting of one or more subscribers.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ query?: string, ids?: number[], action?: add | remove | unsubscribe, target_list_ids?: number[], status?: confirmed | unconfirmed | unsubscribed }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.subscribers.manageSubscriberListById",
+      "shortPath": "subscribers.manageSubscriberListById",
+      "description": "handles bulk addition or removal of subscribers for a specified list id",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "inline",
+        "type": "{ id: number, body: { query?: string, ids?: number[], action: nonoptional, target_list_ids: nonoptional, status?: confirmed | unconfirmed | unsubscribed } }"
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.subscribers.manageSubscriberLists",
+      "shortPath": "subscribers.manageSubscriberLists",
+      "description": "handles bulk addition or removal of subscribers",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ query?: string, ids: nonoptional, action: nonoptional, target_list_ids: nonoptional, status?: confirmed | unconfirmed | unsubscribed }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.subscribers.manageSubscriberListsByQuery",
+      "shortPath": "subscribers.manageSubscriberListsByQuery",
+      "description": "bulk adds/removes/unsubscribes subscribers from one or more lists based on an arbitrary SQL expression.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ query: string, ids?: number[], action: nonoptional, target_list_ids: nonoptional, status?: confirmed | unconfirmed | unsubscribed }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.subscribers.subscriberSendOptinById",
+      "shortPath": "subscribers.subscriberSendOptinById",
+      "description": "sends an optin confirmation e-mail to a subscriber.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.subscribers.update",
+      "shortPath": "subscribers.update",
+      "description": "modify subscriber data",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email?: string, name?: string, status?: string, lists?: number[] | null, list_uuids?: string[], preconfirm_subscriptions?: boolean, attribs?: Record<string, JsonValue> | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number, created_at?: string | null, updated_at?: string | null, uuid?: string, email?: string, name?: string, attribs?: Record<string, JsonValue> | null, status?: string, lists?: (number | { subscription_status?: string, id?: number, uuid?: string, name?: string, type?: string, tags?: string[], created_at?: string, updated_at?: string })[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.templates.create",
+      "shortPath": "templates.create",
+      "description": "handles template creation",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, type: campaign | campaign_visual | tx, subject?: string, body_source?: string | null, body: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number, created_at?: string | null, updated_at?: string | null, name?: string, body?: string, body_source?: string | null, subject?: string, type?: string, is_default?: boolean } | { id?: number, created_at?: string | null, updated_at?: string | null, name?: string, body?: string, body_source?: string | null, subject?: string, type?: string, is_default?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.templates.delete",
+      "shortPath": "templates.delete",
+      "description": "handles deletion of templates",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.templates.get",
+      "shortPath": "templates.get",
+      "description": "handles retrieval of templates",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "no_body",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number, created_at?: string | null, updated_at?: string | null, name?: string, body?: string, body_source?: string | null, subject?: string, type?: string, is_default?: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "handles retrieval of templates",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "no_body",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number, created_at?: string | null, updated_at?: string | null, name?: string, body?: string, body_source?: string | null, subject?: string, type?: string, is_default?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.templates.setDefaultTemplateById",
+      "shortPath": "templates.setDefaultTemplateById",
+      "description": "handles template modification.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number, created_at?: string | null, updated_at?: string | null, name?: string, body?: string, body_source?: string | null, subject?: string, type?: string, is_default?: boolean } | { id?: number, created_at?: string | null, updated_at?: string | null, name?: string, body?: string, body_source?: string | null, subject?: string, type?: string, is_default?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.templates.update",
+      "shortPath": "templates.update",
+      "description": "handles template modification",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, type?: campaign | campaign_visual | tx, subject?: string, body_source?: string | null, body?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number, created_at?: string | null, updated_at?: string | null, name?: string, body?: string, body_source?: string | null, subject?: string, type?: string, is_default?: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listmonk.api.transactional.send",
+      "shortPath": "transactional.send",
+      "description": "send message to a subscriber",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subscriber_email?: string, subscriber_id?: number | null, template_id: number | null, from_email?: string, data?: Record<string, JsonValue>, headers?: Record<string, JsonValue>[] | null, messenger?: string, content_type?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

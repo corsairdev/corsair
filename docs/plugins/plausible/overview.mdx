@@ -1,0 +1,133 @@
+---
+title: "Plausible plugin"
+sidebarTitle: "Overview"
+description: "Read Plausible site stats, goals, and guests, and record events with an API key."
+---
+
+Use **Plausible** through Corsair: one client, typed API calls.
+
+Create a Stats API key in Plausible settings and pass it as `key`. Stats and site reads send it as `Authorization: Bearer`.
+
+`plugins.capabilities` sends `key` as a Plugins API token, using HTTP Basic with an empty username. A Plugins API token is a separate credential, created per site under Integrations; it is not the Stats API key. Since the plugin takes a single `key`, a Stats API key makes this call report `authorized: false`; use a plugin instance configured with a Plugins API token to check one. `events.record` does not send the key, and returns `accepted: false` when Plausible reports the event dropped (`x-plausible-dropped: 1`). Pass the visitor `user_agent`, and `forwarded_for` when the call is made from your server.
+
+Site reads return the domain and timezone. The tracker script configuration is not returned. Nothing is stored locally.
+
+**What you get:**
+
+- 13 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/plausible better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/plausible better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/plausible better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/plausible better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { plausible } from '@corsair-dev/plausible';
+
+export const corsair = createCorsair({
+	plugins: [
+		plausible(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Plausible API key before the first call: `pnpm corsair setup --plugin=plausible --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+plausible()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'plausible',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List sites**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.plausible.api.sites.list({});
+```
+
+
+**`events.record`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.plausible.api.events.record({});
+```
+
+
+See the full list on the [API](/plugins/plausible/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/plausible/api">
+    Every `plausible.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

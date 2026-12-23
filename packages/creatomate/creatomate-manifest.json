@@ -1,0 +1,1014 @@
+{
+  "source": "https://creatomate.com/docs/api/reference/introduction",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "feeds.get",
+      "method": "GET",
+      "path": "/v1/feeds/{id}",
+      "tag": "feeds",
+      "summary": "Get a feed",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The feed ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "feeds.getSample",
+      "method": "GET",
+      "path": "/v1/feeds/{id}/sample",
+      "tag": "feeds",
+      "summary": "Get the last rows of a feed",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The feed ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    {
+      "id": "feeds.list",
+      "method": "GET",
+      "path": "/v1/feeds",
+      "tag": "feeds",
+      "summary": "List the feeds in the project",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    {
+      "id": "renders.create",
+      "method": "POST",
+      "path": "/v2/renders",
+      "tag": "renders",
+      "summary": "Render a video, image or GIF from a template or RenderScript",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "ID of a template in the project. Leave out to render RenderScript sent at the top level."
+          },
+          "modifications": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Changes to apply to the template before rendering, keyed by element name (its main property: text or source) or `Element.property`, e.g. {\"Title\": \"New text\", \"Title.fill_color\": \"#ff0000\"}. Template-level keys such as width and height work too (https://creatomate.com/docs/api/reference/modifications)."
+          },
+          "render_scale": {
+            "type": "number",
+            "description": "Scale to render at; 1 (default) is the template resolution, 0.5 half the width and height. Output never exceeds 3840 px on either side, and the free plan caps it at 480 px."
+          },
+          "max_width": {
+            "type": "number",
+            "description": "Scale the output so its width never exceeds this many pixels. When set, render_scale is ignored."
+          },
+          "max_height": {
+            "type": "number",
+            "description": "Scale the output so its height never exceeds this many pixels. When set, render_scale is ignored."
+          },
+          "webhook_url": {
+            "type": "string",
+            "description": "A URL Creatomate POSTs the render to when it succeeds or fails. Overrides the project default webhook."
+          },
+          "metadata": {
+            "type": "string",
+            "description": "A value passed through to the webhook and the render, such as a campaign ID."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true validates the request without rendering: no credits, nothing queued."
+          },
+          "output_format": {
+            "type": "string",
+            "enum": ["mp4", "jpg", "png", "gif"],
+            "description": "RenderScript: output format. The default is jpg, so set mp4 for a video."
+          },
+          "width": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3840,
+            "nullable": true,
+            "description": "RenderScript: output width in pixels."
+          },
+          "height": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3840,
+            "nullable": true,
+            "description": "RenderScript: output height in pixels."
+          },
+          "frame_rate": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 60,
+            "nullable": true,
+            "description": "RenderScript: frames per second, at most 60 (a GIF renders at 15 at most)."
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "nullable": true,
+            "description": "RenderScript: video length in seconds, a percentage, \"x fr\" or \"media\"; null works it out from the elements."
+          },
+          "fill_color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "properties": {
+                    "offset": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "color": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ],
+            "description": "RenderScript: canvas background, a color, or an array of {offset, color} stops for a gradient. Default black."
+          },
+          "fill_mode": {
+            "type": "string",
+            "enum": ["solid", "linear", "radial"],
+            "nullable": true,
+            "description": "RenderScript: gradient type for an array fill_color."
+          },
+          "fill_x0": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "RenderScript: gradient start x, in % of the canvas."
+          },
+          "fill_y0": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "RenderScript: gradient start y, in % of the canvas."
+          },
+          "fill_x1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "RenderScript: gradient end x, in % of the canvas."
+          },
+          "fill_y1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "RenderScript: gradient end y, in % of the canvas."
+          },
+          "fill_radius": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "RenderScript: radial gradient radius, in % of the larger canvas side."
+          },
+          "loop": {
+            "type": "boolean",
+            "description": "RenderScript: loop a GIF output."
+          },
+          "gif_quality": {
+            "type": "string",
+            "enum": ["fast", "best"],
+            "nullable": true,
+            "description": "RenderScript: best builds a color palette for the GIF (better, slower)."
+          },
+          "gif_compression": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200,
+            "nullable": true,
+            "description": "RenderScript: lossy GIF compression, 0-200."
+          },
+          "snapshot_time": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true,
+            "description": "RenderScript: second of the video to export as a JPEG snapshot (snapshot_url)."
+          },
+          "snapshot_location": {
+            "type": "string",
+            "enum": ["start", "end"],
+            "nullable": true,
+            "description": "RenderScript: also write the snapshot frame into the video as its first or last frame."
+          },
+          "emoji_style": {
+            "type": "string",
+            "enum": ["facebook", "google", "twitter", "apple"],
+            "description": "RenderScript: emoji design used throughout the render."
+          },
+          "fonts": {
+            "type": "array",
+            "description": "RenderScript: custom fonts (OTF, TTF, WOFF), one entry per font file.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["family", "source"],
+              "properties": {
+                "family": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Name text elements use for this font."
+                },
+                "weight": {
+                  "type": "number",
+                  "description": "Weight the file holds (default 400)."
+                },
+                "style": {
+                  "type": "string",
+                  "enum": ["normal", "italic"],
+                  "description": "Style the file holds."
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "URL of the font file, or the ID of an uploaded file."
+                }
+              }
+            }
+          },
+          "elements": {
+            "type": "array",
+            "description": "RenderScript: the elements that make up the video or image. Each needs a type: text, image, video, audio, shape or composition (https://creatomate.com/docs/api/render-script/json-structure).",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "required": ["type"],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "image",
+                    "video",
+                    "audio",
+                    "shape",
+                    "composition"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "description": "A render: one video, image or GIF that Creatomate generates from a template or RenderScript.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique render ID, used to track the render and get its result."
+          },
+          "status": {
+            "type": "string",
+            "description": "planned (queued), waiting (waiting for a third-party integration), transcribing (generating subtitles), rendering, succeeded or failed."
+          },
+          "error_message": {
+            "type": "string",
+            "description": "Why the render failed."
+          },
+          "url": {
+            "type": "string",
+            "description": "Download URL of the file. It links to the finished file only once status is succeeded; files are hosted for up to 30 days."
+          },
+          "snapshot_url": {
+            "type": "string",
+            "description": "A JPEG still of a video or GIF render, present only when a snapshot time is set."
+          },
+          "template_id": {
+            "type": "string",
+            "description": "ID of the template the render used; left out for a RenderScript render."
+          },
+          "template_name": {
+            "type": "string",
+            "description": "Name of the template the render used."
+          },
+          "template_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tags of the template the render used."
+          },
+          "output_format": {
+            "type": "string",
+            "description": "mp4, jpg, png or gif."
+          },
+          "render_scale": {
+            "type": "number",
+            "description": "Scale applied to the template resolution (1 = 100%)."
+          },
+          "width": {
+            "type": "number",
+            "description": "Width of the rendered file in pixels."
+          },
+          "height": {
+            "type": "number",
+            "description": "Height of the rendered file in pixels."
+          },
+          "frame_rate": {
+            "type": "number",
+            "description": "Frames per second (videos only)."
+          },
+          "duration": {
+            "type": "number",
+            "description": "Length in seconds (videos only)."
+          },
+          "file_size": {
+            "type": "number",
+            "description": "Size of the rendered file in bytes."
+          },
+          "modifications": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The modifications applied to the template."
+          },
+          "webhook_url": {
+            "type": "string",
+            "description": "The URL notified when the render finished."
+          },
+          "metadata": {
+            "type": "string",
+            "description": "The value passed as metadata when the render was created."
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Problems in the request that will make the render fail, such as a value outside its range."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Parts of the request that are ignored, such as a modification that matches no element."
+          },
+          "valid": {
+            "type": "boolean",
+            "description": "Dry run only: true when the render would load and start. It does not check that asset URLs resolve."
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Dry run only: the effective RenderScript, the template with the modifications applied."
+          }
+        }
+      }
+    },
+    {
+      "id": "renders.createForTags",
+      "method": "POST",
+      "path": "/v1/renders",
+      "tag": "renders",
+      "summary": "Render every template that carries the given tags",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Render every template in the project that carries these tags."
+          },
+          "template_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "ID of one template to render."
+          },
+          "modifications": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Changes to apply to the template before rendering, keyed by element name (its main property: text or source) or `Element.property`, e.g. {\"Title\": \"New text\", \"Title.fill_color\": \"#ff0000\"}. Template-level keys such as width and height work too (https://creatomate.com/docs/api/reference/modifications)."
+          },
+          "render_scale": {
+            "type": "number",
+            "description": "Scale to render at; 1 (default) is the template resolution, 0.5 half the width and height. Output never exceeds 3840 px on either side, and the free plan caps it at 480 px."
+          },
+          "max_width": {
+            "type": "number",
+            "description": "Scale the output so its width never exceeds this many pixels. When set, render_scale is ignored."
+          },
+          "max_height": {
+            "type": "number",
+            "description": "Scale the output so its height never exceeds this many pixels. When set, render_scale is ignored."
+          },
+          "webhook_url": {
+            "type": "string",
+            "description": "A URL Creatomate POSTs the render to when it succeeds or fails. Overrides the project default webhook."
+          },
+          "metadata": {
+            "type": "string",
+            "description": "A value passed through to the webhook and the render, such as a campaign ID."
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "description": "A render: one video, image or GIF that Creatomate generates from a template or RenderScript.",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "Unique render ID, used to track the render and get its result."
+            },
+            "status": {
+              "type": "string",
+              "description": "planned (queued), waiting (waiting for a third-party integration), transcribing (generating subtitles), rendering, succeeded or failed."
+            },
+            "error_message": {
+              "type": "string",
+              "description": "Why the render failed."
+            },
+            "url": {
+              "type": "string",
+              "description": "Download URL of the file. It links to the finished file only once status is succeeded; files are hosted for up to 30 days."
+            },
+            "snapshot_url": {
+              "type": "string",
+              "description": "A JPEG still of a video or GIF render, present only when a snapshot time is set."
+            },
+            "template_id": {
+              "type": "string",
+              "description": "ID of the template the render used; left out for a RenderScript render."
+            },
+            "template_name": {
+              "type": "string",
+              "description": "Name of the template the render used."
+            },
+            "template_tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Tags of the template the render used."
+            },
+            "output_format": {
+              "type": "string",
+              "description": "mp4, jpg, png or gif."
+            },
+            "render_scale": {
+              "type": "number",
+              "description": "Scale applied to the template resolution (1 = 100%)."
+            },
+            "width": {
+              "type": "number",
+              "description": "Width of the rendered file in pixels."
+            },
+            "height": {
+              "type": "number",
+              "description": "Height of the rendered file in pixels."
+            },
+            "frame_rate": {
+              "type": "number",
+              "description": "Frames per second (videos only)."
+            },
+            "duration": {
+              "type": "number",
+              "description": "Length in seconds (videos only)."
+            },
+            "file_size": {
+              "type": "number",
+              "description": "Size of the rendered file in bytes."
+            },
+            "modifications": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "The modifications applied to the template."
+            },
+            "webhook_url": {
+              "type": "string",
+              "description": "The URL notified when the render finished."
+            },
+            "metadata": {
+              "type": "string",
+              "description": "The value passed as metadata when the render was created."
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Problems in the request that will make the render fail, such as a value outside its range."
+            },
+            "warnings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Parts of the request that are ignored, such as a modification that matches no element."
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "renders.get",
+      "method": "GET",
+      "path": "/v2/renders/{id}",
+      "tag": "renders",
+      "summary": "Get the status and result of a render",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The render ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "description": "A render: one video, image or GIF that Creatomate generates from a template or RenderScript.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique render ID, used to track the render and get its result."
+          },
+          "status": {
+            "type": "string",
+            "description": "planned (queued), waiting (waiting for a third-party integration), transcribing (generating subtitles), rendering, succeeded or failed."
+          },
+          "error_message": {
+            "type": "string",
+            "description": "Why the render failed."
+          },
+          "url": {
+            "type": "string",
+            "description": "Download URL of the file. It links to the finished file only once status is succeeded; files are hosted for up to 30 days."
+          },
+          "snapshot_url": {
+            "type": "string",
+            "description": "A JPEG still of a video or GIF render, present only when a snapshot time is set."
+          },
+          "template_id": {
+            "type": "string",
+            "description": "ID of the template the render used; left out for a RenderScript render."
+          },
+          "template_name": {
+            "type": "string",
+            "description": "Name of the template the render used."
+          },
+          "template_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tags of the template the render used."
+          },
+          "output_format": {
+            "type": "string",
+            "description": "mp4, jpg, png or gif."
+          },
+          "render_scale": {
+            "type": "number",
+            "description": "Scale applied to the template resolution (1 = 100%)."
+          },
+          "width": {
+            "type": "number",
+            "description": "Width of the rendered file in pixels."
+          },
+          "height": {
+            "type": "number",
+            "description": "Height of the rendered file in pixels."
+          },
+          "frame_rate": {
+            "type": "number",
+            "description": "Frames per second (videos only)."
+          },
+          "duration": {
+            "type": "number",
+            "description": "Length in seconds (videos only)."
+          },
+          "file_size": {
+            "type": "number",
+            "description": "Size of the rendered file in bytes."
+          },
+          "modifications": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The modifications applied to the template."
+          },
+          "webhook_url": {
+            "type": "string",
+            "description": "The URL notified when the render finished."
+          },
+          "metadata": {
+            "type": "string",
+            "description": "The value passed as metadata when the render was created."
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Problems in the request that will make the render fail, such as a value outside its range."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Parts of the request that are ignored, such as a modification that matches no element."
+          }
+        }
+      }
+    },
+    {
+      "id": "templates.create",
+      "method": "POST",
+      "path": "/v2/templates",
+      "tag": "templates",
+      "summary": "Create a template from RenderScript",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Template name."
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The template's RenderScript: its dimensions, elements and animations."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Text labels for filtering templates and rendering by tag."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["name", "source"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Template ID."
+          },
+          "name": {
+            "type": "string",
+            "description": "Template name."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Text labels on the template."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "When the template was created (ISO 8601)."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "When the template was last updated (ISO 8601)."
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The template's RenderScript. Key order inside objects may differ from how it was saved."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Parts of the saved RenderScript the engine would ignore, such as a misspelled property name."
+          }
+        }
+      }
+    },
+    {
+      "id": "templates.delete",
+      "method": "DELETE",
+      "path": "/v2/templates/{id}",
+      "tag": "templates",
+      "summary": "Delete a template",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The template ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "templates.get",
+      "method": "GET",
+      "path": "/v2/templates/{id}",
+      "tag": "templates",
+      "summary": "Get a template with its RenderScript source",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The template ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Template ID."
+          },
+          "name": {
+            "type": "string",
+            "description": "Template name."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Text labels on the template."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "When the template was created (ISO 8601)."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "When the template was last updated (ISO 8601)."
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The template's RenderScript. Key order inside objects may differ from how it was saved."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Parts of the saved RenderScript the engine would ignore, such as a misspelled property name."
+          }
+        }
+      }
+    },
+    {
+      "id": "templates.list",
+      "method": "GET",
+      "path": "/v2/templates",
+      "tag": "templates",
+      "summary": "List the templates in the project",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "tags": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Comma-separated tags, e.g. `Product,Marketing`: returns only templates carrying any of them.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "Template ID."
+            },
+            "name": {
+              "type": "string",
+              "description": "Template name."
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Text labels on the template."
+            },
+            "created_at": {
+              "type": "string",
+              "description": "When the template was created (ISO 8601)."
+            },
+            "updated_at": {
+              "type": "string",
+              "description": "When the template was last updated (ISO 8601)."
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "templates.update",
+      "method": "PATCH",
+      "path": "/v2/templates/{id}",
+      "tag": "templates",
+      "summary": "Change a template's name, tags or RenderScript source",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The template ID.",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "New template name."
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "New RenderScript that replaces the current source."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "New tags that replace the current tags."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"],
+        "anyOf": [
+          {
+            "required": ["name"]
+          },
+          {
+            "required": ["tags"]
+          },
+          {
+            "required": ["source"]
+          }
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Template ID."
+          },
+          "name": {
+            "type": "string",
+            "description": "Template name."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Text labels on the template."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "When the template was created (ISO 8601)."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "When the template was last updated (ISO 8601)."
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The template's RenderScript. Key order inside objects may differ from how it was saved."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Parts of the saved RenderScript the engine would ignore, such as a misspelled property name."
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {}
+}

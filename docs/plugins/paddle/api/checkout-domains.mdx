@@ -1,0 +1,247 @@
+---
+title: "Paddle API: Checkout Domains"
+sidebarTitle: "Checkout Domains"
+description: "Paddle API reference for Checkout Domains: 4 `paddle.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paddle API reference](/plugins/paddle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`checkoutDomains.delete`
+
+Delete a checkout domain
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paddle.api.checkoutDomains.delete({ domain_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## get
+
+`checkoutDomains.get`
+
+Get a checkout domain
+
+**Risk:** `read`
+
+```ts
+await corsair.paddle.api.checkoutDomains.get({ domain_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  domain: string,
+  status: pending_review | approved | rejected | in_review | action_required,
+  payment_method_verification: {
+    apple_pay: {
+      status: verified | unverified
+    }
+  },
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`checkoutDomains.list`
+
+List checkout domains
+
+**Risk:** `read`
+
+```ts
+await corsair.paddle.api.checkoutDomains.list({ per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string[]` | No | — |
+| `after` | `string` | No | — |
+| `per_page` | `number` | No | — |
+| `domain` | `string` | No | — |
+| `order_by` | `string` | No | — |
+| `status` | `(pending_review \| approved \| rejected \| in_review \| action_required)[]` | No | — |
+| `Skip-Count` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  domain: string,
+  status: pending_review | approved | rejected | in_review | action_required,
+  payment_method_verification: {
+    apple_pay: {
+      status: verified | unverified
+    }
+  },
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string,
+  pagination: {
+    per_page: number,
+    next: string,
+    has_more: boolean,
+    estimated_total?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyCheckoutDomainPaymentMethod
+
+`checkoutDomains.verifyCheckoutDomainPaymentMethod`
+
+Verify a payment method for a checkout domain
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paddle.api.checkoutDomains.verifyCheckoutDomainPaymentMethod({
+	domain_id: 'sample',
+	body: { payment_method: 'apple_pay' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payment_method: apple_pay
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  domain: string,
+  status: pending_review | approved | rejected | in_review | action_required,
+  payment_method_verification: {
+    apple_pay: {
+      status: verified | unverified
+    }
+  },
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

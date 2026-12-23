@@ -1,0 +1,136 @@
+---
+title: "FaceUp API reference"
+sidebarTitle: "API"
+description: "API reference for the FaceUp plugin in Corsair: every `faceup.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Employees
+
+### sync
+
+`employees.sync`
+
+Create or update employee directory records by email in an all-or-nothing batch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.faceup.api.employees.sync({
+	employees: [{ name: 'Sample Employee', email: 'employee@example.invalid', status: 'Active' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employees` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  name: string,
+  email: string,
+  status: Active | Inactive,
+  location?: string | null,
+  department?: string | null,
+  jobTitle?: string | null,
+  supervisor?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## Statistics
+
+### get
+
+`statistics.get`
+
+Read aggregate case counts and trends for the chosen criteria.
+
+**Risk:** `read`
+
+```ts
+await corsair.faceup.api.statistics.get({
+	statuses: ['Open'],
+	fields: ['openReportsCount'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dateFrom` | `string \| string` | No | — |
+| `dateTo` | `string \| string` | No | — |
+| `statuses` | `(Archived \| Closed \| Open)[]` | No | — |
+| `creationOrigins` | `(Member \| Redaction \| Reporter)[]` | No | — |
+| `deadline` | `Later \| Overdue \| Soon \| Today` | No | — |
+| `justifications` | `(Justified \| Unjustified \| Unknown)[]` | No | — |
+| `priorities` | `(Low \| Medium \| High \| Urgent)[]` | No | — |
+| `sources` | `(Email \| Hotline \| InPerson \| Other \| Phone \| ReportingSystem)[]` | No | — |
+| `tag` | `string` | No | — |
+| `rating` | `number` | No | — |
+| `closingReasons` | `(Resolved \| Rejected \| Spam \| Other)[]` | No | — |
+| `fields` | `(openReportsCount \| archivedReportsCount \| closedReportsCount \| overdueReportsCount \| reportsCount \| averageViewTimePercentageChange \| averageResolutionTimeChange \| reportsCountChange \| averageResolutionTime \| averageViewTimeHours \| reportCountByMonth \| reportsBullyingTypeByMonth \| reportsByAssignee \| reportsByChannel \| reportsByCompany \| reportsByLabel \| reportsByProblems \| reportsBySource \| reportsByStatus)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `openReportsCount` | `number` | No | — |
+| `archivedReportsCount` | `number` | No | — |
+| `closedReportsCount` | `number` | No | — |
+| `overdueReportsCount` | `number` | No | — |
+| `reportsCount` | `number` | No | — |
+| `averageViewTimePercentageChange` | `number \| null` | No | — |
+| `averageResolutionTimeChange` | `number \| null` | No | — |
+| `reportsCountChange` | `number \| null` | No | — |
+| `averageResolutionTime` | `number \| null` | No | — |
+| `averageViewTimeHours` | `number \| null` | No | — |
+| `reportCountByMonth` | `object[]` | No | — |
+| `reportsBullyingTypeByMonth` | `Record<string, Record<string, number>>` | No | — |
+| `reportsByAssignee` | `Record<string, number>` | No | — |
+| `reportsByChannel` | `Record<string, number>` | No | — |
+| `reportsByCompany` | `Record<string, number>` | No | — |
+| `reportsByLabel` | `Record<string, number>` | No | — |
+| `reportsByProblems` | `Record<string, number>` | No | — |
+| `reportsBySource` | `Record<string, number>` | No | — |
+| `reportsByStatus` | `Record<string, number>` | No | — |
+
+<AccordionGroup>
+<Accordion title="reportCountByMonth full type">
+
+```text
+{
+  month: string,
+  reportCount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

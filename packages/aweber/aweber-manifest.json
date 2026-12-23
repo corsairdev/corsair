@@ -1,0 +1,5523 @@
+{
+  "source": "https://api.aweber.com/swagger.yaml (AWeber API 1.0, changelog version 1.4.1 of 2026-10-13)",
+  "fetched": "2026-12-10",
+  "operations": [
+    {
+      "id": "accounts.get",
+      "method": "GET",
+      "path": "/accounts/{accountId}",
+      "tag": "Accounts",
+      "summary": "Get account",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["accountId"]
+      },
+      "output": {
+        "$ref": "Account"
+      }
+    },
+    {
+      "id": "accounts.list",
+      "method": "GET",
+      "path": "/accounts",
+      "tag": "Accounts",
+      "summary": "Get accounts",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The pagination starting offset",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.start"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.size"
+          }
+        }
+      },
+      "output": {
+        "$ref": "Accounts"
+      }
+    },
+    {
+      "id": "broadcasts.cancel",
+      "method": "POST",
+      "path": "/accounts/{accountId}/lists/{listId}/broadcasts/{broadcastId}/cancel",
+      "tag": "Broadcasts",
+      "summary": "Cancel scheduled broadcast",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "broadcastId": {
+            "type": "integer",
+            "description": "The broadcast ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["accountId", "listId", "broadcastId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "self_link": {
+            "description": "The link to this resource.",
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    },
+    {
+      "id": "broadcasts.count",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/broadcasts/total",
+      "tag": "Broadcasts",
+      "summary": "Get total broadcasts",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["draft", "scheduled", "sent"],
+            "description": "The status of the broadcasts to retrieve. **(Please be aware that `draft` only returns API created Broadcast drafts)**",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["accountId", "listId", "status"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "total_size": {
+            "description": "The total broadcasts with the status.",
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "broadcasts.create",
+      "method": "POST",
+      "path": "/accounts/{accountId}/lists/{listId}/broadcasts",
+      "tag": "Broadcasts",
+      "summary": "Create broadcast",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "body_html": {
+            "description": "The content of the message in html format. If body_text is not provided, it will be auto-generated. If body_text is not provided, body_html must be provided.",
+            "type": "string"
+          },
+          "body_text": {
+            "description": "The content of the message in plain text, used when HTML is not supported. If body_html is not provided, the broadcast will be sent using only the body_text. If body_text is not provided, body_html must be provided.",
+            "type": "string"
+          },
+          "body_amp": {
+            "description": "[Please read our KB article before using this field.] The content of the message in AMP format.",
+            "type": "string"
+          },
+          "click_tracking_enabled": {
+            "description": "Enables links in the email message to be tracked",
+            "default": true,
+            "type": "boolean"
+          },
+          "exclude_lists": {
+            "description": "The Lists URLs to exclude in the delivery of this broadcast. Use the `self_link` of the list here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>`. If updated, this value will replace the existing excluded_lists.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "include_lists": {
+            "description": "The Lists URLs to include in the delivery of this broadcast. Use the `self_link` of the list here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>`. If updated, this value will replace the existing included_lists.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "facebook_integration": {
+            "description": "URL to the Facebook broadcast integration to use for this broadcast. When the broadcast is sent, the subject of the broadcast will be posted to this Facebook integration - e.g., `https://api.aweber.com/1.0/accounts/<account_id>/integrations/<integration_id>`",
+            "type": "string",
+            "format": "uri"
+          },
+          "is_archived": {
+            "description": "Whether the broadcast enabled sharing via an archive url",
+            "default": true,
+            "type": "boolean"
+          },
+          "notify_on_send": {
+            "description": "If true, notify when stats are available on a sent broadcast message",
+            "default": true,
+            "type": "boolean"
+          },
+          "segment_link": {
+            "description": "URL to the Segment to send this broadcast to. Use the `self_link` of the segment here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>/segments/<segment_id>`. If not specified, the broadcast will be sent to the \u201cActive Subscribers\u201d segment.",
+            "type": "string",
+            "format": "uri"
+          },
+          "subject": {
+            "description": "The broadcast subject line. Subject must not be empty nor contain only whitespace.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "twitter_integration": {
+            "description": "URL to the Twitter broadcast integration to use for this broadcast. When the broadcast is sent, the subject of the broadcast will be tweeted - e.g., `https://api.aweber.com/1.0/accounts/<account_id>/integrations/<integration_id>`",
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": ["accountId", "listId", "subject"]
+      },
+      "output": {
+        "$ref": "Broadcast"
+      }
+    },
+    {
+      "id": "broadcasts.delete",
+      "method": "DELETE",
+      "path": "/accounts/{accountId}/lists/{listId}/broadcasts/{broadcastId}",
+      "tag": "Broadcasts",
+      "summary": "Delete broadcast",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "broadcastId": {
+            "type": "integer",
+            "description": "The broadcast ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["accountId", "listId", "broadcastId"]
+      }
+    },
+    {
+      "id": "broadcasts.get",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/broadcasts/{broadcastId}",
+      "tag": "Broadcasts",
+      "summary": "Get broadcast",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "broadcastId": {
+            "type": "integer",
+            "description": "The broadcast ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["accountId", "listId", "broadcastId"]
+      },
+      "output": {
+        "$ref": "Broadcast"
+      }
+    },
+    {
+      "id": "broadcasts.getStat",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/campaigns/b{campaignId}/stats/{statsId}",
+      "tag": "Campaigns",
+      "summary": "Get broadcast statistic",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "campaignId": {
+            "type": "integer",
+            "description": "The campaign ID",
+            "x-corsair-in": "path"
+          },
+          "statsId": {
+            "type": "string",
+            "enum": [
+              "total_clicks",
+              "unique_clicks",
+              "total_opens",
+              "unique_opens",
+              "total_sales",
+              "total_sales_dollars",
+              "total_unsubscribed",
+              "hourly_opens",
+              "hourly_clicks",
+              "hourly_webhits",
+              "hourly_sales",
+              "hourly_unsubscribed",
+              "daily_opens",
+              "daily_clicks",
+              "daily_webhits",
+              "daily_sales",
+              "daily_unsubscribed",
+              "clicks_by_link",
+              "webhits_by_link",
+              "opens_by_subscriber",
+              "sales_by_subscriber"
+            ],
+            "description": "The statistic's ID. The datatype of the ID may be different for each Stat. Below is a list of the statistic IDs that can be passed in. __Aggregate Statistics__ | Stat ID | Description | |---------|-------------| | total_clicks | Total number of times a subscriber clicked any link appearing in your campaign except the unsubscribe link (includes multiple clicks of the same link) | | unique_clicks | Total number of subscribers who clicked any link in your campaign | | total_opens | Total number of times your campaign was opened by any subscriber your campaign was sent to (including multiple opens by the same subscriber) | | unique_opens | Total number of subscribers who opened your campaign | | total_sales | Total number of sales made by subscribers who received your campaign | | total_sales_dollars | Total monetary value of sales made by subscribers who received your campaign | | total_unsubscribed | Total number of subscribers who unsubscribed by clicking the unsubscribe link in your campaign | __Time Related Statistics__ | Stat ID | Description | |---------|-------------| | hourly_clicks | Hourly breakdown of unique and total clicks for the first 24 hours after a campaign was sent | | hourly_opens | Hourly breakdown of unique and total opens for the first 24 hours after a campaign was sent | | hourly_sales | Hourly breakdown of sales for the first 24 hours after a campaign was sent | | hourly_unsubscribed | Hourly breakdown of subscribers who unsubscribed by clicking the unsubscribed link for the first 24 hours after a campaign was sent | | hourly_webhits | Hourly breakdown of webhits to your website from subscribers sent this message for the first 24 hours after a campaign was sent | | daily_clicks | Daily breakdown of unique and total clicks for the first 14 days after a campaign was sent | | daily_opens | Daily breakdown of unique and total opens for the first 14 days after a campaign was sent | | daily_sales | Daily breakdown of sales for the first 14 days after a campaign was sent | | daily_unsubscribed | Daily breakdown of subscribers who unsuscribed by clicking the unsubscribed link for the first 14 days after a campaign was sent | | daily_webhits | Daily breakdown of webhits to your website from subscribers sent this message for the first 14 days after a campaign was sent | __Top 10 URL Statistics__ | Stat ID | Description | |---------|-------------| | clicks_by_link | Top 10 links that were clicked (ranked by total_clicked) | | webhits_by_link | Top 10 webhits by click (ranked by total clicks) | __Top 10 Subscriber Statistics__ (Requires access to subscriber data) | Stat ID | Description | |---------|-------------| | opens_by_subscriber | Top 10 subscribers that opened your message (ranked by total opens) | | sales_by_subscriber | Top 10 subscribers that made a sale from your message (ranked by total sales dollars) |",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["accountId", "listId", "campaignId", "statsId"]
+      },
+      "output": {
+        "type": "object",
+        "$ref": "Stat"
+      }
+    },
+    {
+      "id": "broadcasts.list",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/broadcasts",
+      "tag": "Broadcasts",
+      "summary": "Get broadcasts",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["draft", "scheduled", "sent"],
+            "description": "The status of the broadcasts to retrieve. **(Please be aware that `draft` only returns API created Broadcast drafts)**",
+            "x-corsair-in": "query"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The pagination starting offset",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.start"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.size"
+          }
+        },
+        "required": ["accountId", "listId", "status"]
+      },
+      "output": {
+        "$ref": "Broadcasts"
+      }
+    },
+    {
+      "id": "broadcasts.listClicks",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/broadcasts/{broadcastId}/clicks",
+      "tag": "Broadcasts",
+      "summary": "Get broadcast clicks",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "broadcastId": {
+            "type": "integer",
+            "description": "The broadcast ID",
+            "x-corsair-in": "path"
+          },
+          "before": {
+            "type": "string",
+            "description": "The pagination key when paging in reverse. Cannot be combined with `after`.",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "The pagination key when paging forward. Cannot be combined with `before`.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 1,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query"
+          },
+          "detailed": {
+            "type": "boolean",
+            "default": false,
+            "description": "When true, returns individual click events with URLs instead of aggregated click data per subscriber",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["accountId", "listId", "broadcastId"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "$ref": "BroadcastClicks"
+          },
+          {
+            "$ref": "BroadcastClicksDetailed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "broadcasts.listOpens",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/broadcasts/{broadcastId}/opens",
+      "tag": "Broadcasts",
+      "summary": "Get broadcast opens",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "broadcastId": {
+            "type": "integer",
+            "description": "The broadcast ID",
+            "x-corsair-in": "path"
+          },
+          "before": {
+            "type": "string",
+            "description": "The pagination key when paging in reverse. Cannot be combined with `after`.",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "The pagination key when paging forward. Cannot be combined with `before`.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 1,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["accountId", "listId", "broadcastId"]
+      },
+      "output": {
+        "$ref": "BroadcastOpens"
+      }
+    },
+    {
+      "id": "broadcasts.listStats",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/campaigns/b{campaignId}/stats",
+      "tag": "Campaigns",
+      "summary": "Get broadcast statistics",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "campaignId": {
+            "type": "integer",
+            "description": "The campaign ID",
+            "x-corsair-in": "path"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The pagination starting offset",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.start"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.size"
+          }
+        },
+        "required": ["accountId", "listId", "campaignId"]
+      },
+      "output": {
+        "type": "object",
+        "$ref": "Stats"
+      }
+    },
+    {
+      "id": "broadcasts.schedule",
+      "method": "POST",
+      "path": "/accounts/{accountId}/lists/{listId}/broadcasts/{broadcastId}/schedule",
+      "tag": "Broadcasts",
+      "summary": "Schedule broadcast",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "broadcastId": {
+            "type": "integer",
+            "description": "The broadcast ID",
+            "x-corsair-in": "path"
+          },
+          "scheduled_for": {
+            "description": "Scheduled time for sending broadcast message, ISO-8601 formatted.",
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["accountId", "listId", "broadcastId", "scheduled_for"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "self_link": {
+            "description": "The link to the broadcast resource.",
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    },
+    {
+      "id": "broadcasts.update",
+      "method": "PUT",
+      "path": "/accounts/{accountId}/lists/{listId}/broadcasts/{broadcastId}",
+      "tag": "Broadcasts",
+      "summary": "Update broadcast",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "broadcastId": {
+            "type": "integer",
+            "description": "The broadcast ID",
+            "x-corsair-in": "path"
+          },
+          "body_html": {
+            "description": "The content of the message in html format. If body_text is not provided, it will be auto-generated.",
+            "type": "string"
+          },
+          "body_text": {
+            "description": "The content of the message in plain text, used when HTML is not supported. If body_html is not provided, the broadcast will be sent using only the body_text.",
+            "type": "string"
+          },
+          "body_amp": {
+            "description": "[Please read our KB article before using this field.] The content of the message in AMP format.",
+            "type": "string"
+          },
+          "click_tracking_enabled": {
+            "description": "Enables links in the email message to be tracked.",
+            "type": "boolean"
+          },
+          "exclude_lists": {
+            "description": "The Lists URLs to exclude in the delivery of this broadcast. Use the `self_link` of the list here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>`. If updated, this value will replace the existing excluded_lists.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "include_lists": {
+            "description": "The Lists URLs to include in the delivery of this broadcast. Use the `self_link` of the list here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>`. If updated, this value will replace the existing included_lists.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "facebook_integration": {
+            "description": "URL to the Facebook broadcast integration to use for this broadcast. When the broadcast is sent, the subject of the broadcast will be posted to this Facebook integration - e.g., `https://api.aweber.com/1.0/accounts/<account_id>/integrations/<integration_id>`",
+            "type": "string",
+            "format": "uri"
+          },
+          "is_archived": {
+            "description": "Whether the broadcast enabled sharing via an archive url.",
+            "type": "boolean"
+          },
+          "notify_on_send": {
+            "description": "If true, notify when stats are available on a sent broadcast message, defaults to true.",
+            "type": "boolean"
+          },
+          "subject": {
+            "description": "The broadcast subject line. Subject must not be empty nor contain only whitespace.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "twitter_integration": {
+            "description": "URL to the Twitter broadcast integration to use for this broadcast. When the broadcast is sent, the subject of the broadcast will be tweeted - e.g., `https://api.aweber.com/1.0/accounts/<account_id>/integrations/<integration_id>`",
+            "type": "string",
+            "format": "uri"
+          },
+          "segment_link": {
+            "description": "URL to the Segment to send this broadcast to. Use the `self_link` of the segment here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>/segments/<segment_id>`. If not specified, the broadcast will be sent to the \u201cActive Subscribers\u201d segment.",
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": ["accountId", "listId", "broadcastId"]
+      },
+      "output": {
+        "$ref": "Broadcast"
+      }
+    },
+    {
+      "id": "campaigns.count",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/campaigns?ws.op=find&ws.show=total_size",
+      "tag": "Campaigns",
+      "summary": "Count found campaigns",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "campaign_type": {
+            "type": "string",
+            "enum": ["b", "f"],
+            "description": "The campaign type (b - broadcast, f - followup)",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["accountId", "listId", "campaign_type"]
+      },
+      "output": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many entries the search finds"
+      }
+    },
+    {
+      "id": "campaigns.find",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/campaigns?ws.op=find",
+      "tag": "Campaigns",
+      "summary": "Find campaigns",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "campaign_type": {
+            "type": "string",
+            "enum": ["b", "f"],
+            "description": "The campaign type (b - broadcast, f - followup)",
+            "x-corsair-in": "query"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The pagination starting offset",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.start"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.size"
+          }
+        },
+        "required": ["accountId", "listId", "campaign_type"]
+      },
+      "output": {
+        "$ref": "FindCampaigns"
+      }
+    },
+    {
+      "id": "campaigns.get",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/campaigns/{campaignType}{campaignId}",
+      "tag": "Campaigns",
+      "summary": "Get campaign",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "campaignType": {
+            "type": "string",
+            "enum": ["b", "f"],
+            "description": "The campaign type (b - broadcast, f - followup)",
+            "x-corsair-in": "path"
+          },
+          "campaignId": {
+            "type": "integer",
+            "description": "The campaign ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["accountId", "listId", "campaignType", "campaignId"]
+      },
+      "output": {
+        "$ref": "Campaign"
+      }
+    },
+    {
+      "id": "campaigns.list",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/campaigns",
+      "tag": "Campaigns",
+      "summary": "Get campaigns",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The pagination starting offset",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.start"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.size"
+          }
+        },
+        "required": ["accountId", "listId"]
+      },
+      "output": {
+        "$ref": "ListCampaigns"
+      }
+    },
+    {
+      "id": "customFields.create",
+      "method": "POST",
+      "path": "/accounts/{accountId}/lists/{listId}/custom_fields",
+      "tag": "Custom Fields",
+      "summary": "Add custom field",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "description": "The name of the custom field",
+            "type": "string"
+          }
+        },
+        "required": ["accountId", "listId", "name"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "location": {
+            "type": "string",
+            "format": "uri",
+            "description": "The new custom field's API URL, from AWeber's `Location` header."
+          }
+        }
+      }
+    },
+    {
+      "id": "customFields.delete",
+      "method": "DELETE",
+      "path": "/accounts/{accountId}/lists/{listId}/custom_fields/{customFieldId}",
+      "tag": "Custom Fields",
+      "summary": "Delete custom field",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "customFieldId": {
+            "type": "integer",
+            "description": "The custom field ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["accountId", "listId", "customFieldId"]
+      }
+    },
+    {
+      "id": "customFields.get",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/custom_fields/{customFieldId}",
+      "tag": "Custom Fields",
+      "summary": "Get custom field",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "customFieldId": {
+            "type": "integer",
+            "description": "The custom field ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["accountId", "listId", "customFieldId"]
+      },
+      "output": {
+        "$ref": "CustomField"
+      }
+    },
+    {
+      "id": "customFields.list",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/custom_fields",
+      "tag": "Custom Fields",
+      "summary": "Get custom fields",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The pagination starting offset",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.start"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.size"
+          }
+        },
+        "required": ["accountId", "listId"]
+      },
+      "output": {
+        "$ref": "CustomFields"
+      }
+    },
+    {
+      "id": "customFields.update",
+      "method": "PATCH",
+      "path": "/accounts/{accountId}/lists/{listId}/custom_fields/{customFieldId}",
+      "tag": "Custom Fields",
+      "summary": "Update custom field",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "customFieldId": {
+            "type": "integer",
+            "description": "The custom field ID",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "description": "The name of the custom field",
+            "type": "string"
+          },
+          "is_subscriber_updateable": {
+            "description": "Whether the subscriber is allowed to update the custom field",
+            "type": "boolean"
+          }
+        },
+        "required": ["accountId", "listId", "customFieldId"]
+      },
+      "output": {
+        "$ref": "CustomField"
+      }
+    },
+    {
+      "id": "integrations.get",
+      "method": "GET",
+      "path": "/accounts/{accountId}/integrations/{integrationId}",
+      "tag": "Integrations",
+      "summary": "Get integration",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "integrationId": {
+            "type": "integer",
+            "description": "The integration ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["accountId", "integrationId"]
+      },
+      "output": {
+        "$ref": "Integration"
+      }
+    },
+    {
+      "id": "integrations.list",
+      "method": "GET",
+      "path": "/accounts/{accountId}/integrations",
+      "tag": "Integrations",
+      "summary": "Get integrations",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The pagination starting offset",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.start"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.size"
+          }
+        },
+        "required": ["accountId"]
+      },
+      "output": {
+        "$ref": "Integrations"
+      }
+    },
+    {
+      "id": "landingPages.get",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/landing_pages/{landingPageId}",
+      "tag": "Landing Pages",
+      "summary": "Get landing page",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "landingPageId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The landing page ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["accountId", "listId", "landingPageId"]
+      },
+      "output": {
+        "$ref": "LandingPage"
+      }
+    },
+    {
+      "id": "landingPages.list",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/landing_pages",
+      "tag": "Landing Pages",
+      "summary": "Get landing pages",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The pagination starting offset",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.start"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.size"
+          }
+        },
+        "required": ["accountId", "listId"]
+      },
+      "output": {
+        "$ref": "LandingPages"
+      }
+    },
+    {
+      "id": "lists.count",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists?ws.op=find&ws.show=total_size",
+      "tag": "Lists",
+      "summary": "Count found lists",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Name or unique list ID of the list",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["accountId"]
+      },
+      "output": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many entries the search finds"
+      }
+    },
+    {
+      "id": "lists.find",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists?ws.op=find",
+      "tag": "Lists",
+      "summary": "Find lists",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Name or unique list ID of the list",
+            "x-corsair-in": "query"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The pagination starting offset",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.start"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.size"
+          }
+        },
+        "required": ["accountId"]
+      },
+      "output": {
+        "$ref": "FindLists"
+      }
+    },
+    {
+      "id": "lists.get",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}",
+      "tag": "Lists",
+      "summary": "Get list",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["accountId", "listId"]
+      },
+      "output": {
+        "$ref": "List"
+      }
+    },
+    {
+      "id": "lists.list",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists",
+      "tag": "Lists",
+      "summary": "Get lists",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The pagination starting offset",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.start"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.size"
+          }
+        },
+        "required": ["accountId"]
+      },
+      "output": {
+        "$ref": "Lists"
+      }
+    },
+    {
+      "id": "lists.listTags",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/tags",
+      "tag": "Lists",
+      "summary": "Get tags for list",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["accountId", "listId"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "id": "purchases.create",
+      "method": "POST",
+      "path": "/accounts/{accountId}/lists/{listId}/purchases",
+      "tag": "Subscribers",
+      "summary": "Create a purchase",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "event_time": {
+            "description": "The timestamp of when the event occurred",
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "description": "Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html)."
+          },
+          "event_note": {
+            "description": "A custom note associated with this specific tracked event",
+            "type": "string"
+          },
+          "product_name": {
+            "description": "A custom description for the page or event",
+            "type": "string"
+          },
+          "value": {
+            "description": "The monetary value associated with this tracked event.",
+            "type": "number"
+          },
+          "vendor": {
+            "description": "The sales tracking url profile for the web page",
+            "type": "string"
+          },
+          "url": {
+            "description": "The URL for the tracked event",
+            "type": "string"
+          },
+          "ad_tracking": {
+            "description": "The customer ad tracking field",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "custom_fields": {
+            "description": "The custom fields specified on the subscriber",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minimum": 1
+            }
+          },
+          "email": {
+            "description": "The subscriber's email address",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "format": "email"
+          },
+          "ip_address": {
+            "description": "The subscriber's public IPv4 or IPv6 address. This must be a public IP address.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "misc_notes": {
+            "description": "Miscellaneous notes",
+            "type": "string",
+            "maxLength": 60
+          },
+          "name": {
+            "description": "The subscriber's name",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "tags": {
+            "description": "A list of tags added to the subscriber",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "accountId",
+          "listId",
+          "email",
+          "ip_address",
+          "vendor",
+          "product_name",
+          "event_note",
+          "currency",
+          "value",
+          "event_time",
+          "url"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "location": {
+            "type": "string",
+            "format": "uri",
+            "description": "The URL AWeber returns in its `Location` header for the accepted purchase event."
+          }
+        }
+      }
+    },
+    {
+      "id": "segments.get",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/segments/{segmentId}",
+      "tag": "Segments",
+      "summary": "Get segment",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "segmentId": {
+            "type": "integer",
+            "description": "The segment ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["accountId", "listId", "segmentId"]
+      },
+      "output": {
+        "$ref": "Segment"
+      }
+    },
+    {
+      "id": "segments.list",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/segments",
+      "tag": "Segments",
+      "summary": "Get segments",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The pagination starting offset",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.start"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.size"
+          }
+        },
+        "required": ["accountId", "listId"]
+      },
+      "output": {
+        "$ref": "Segments"
+      }
+    },
+    {
+      "id": "subscribers.count",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/subscribers?ws.op=find&ws.show=total_size",
+      "tag": "Subscribers",
+      "summary": "Count found subscribers for list",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "sort_key": {
+            "type": "string",
+            "enum": ["subscribed_at", "unsubscribed_at"],
+            "description": "The collection will be sorted by the field key specified. If no key is spcified the search will default to the order in which the subscribers were added to the list.",
+            "x-corsair-in": "query"
+          },
+          "sort_order": {
+            "type": "string",
+            "default": "asc",
+            "enum": ["asc", "desc"],
+            "description": "The collection will be sorted in the order specified by the key entered for `sort_key`. To specify the order, use the value `asc` for ascending or `desc` for descending.",
+            "x-corsair-in": "query"
+          },
+          "ad_tracking": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "description": "The customer ad tracking field",
+            "x-corsair-in": "query"
+          },
+          "area_code": {
+            "type": "integer",
+            "maximum": 999,
+            "minimum": 0,
+            "description": "The subscriber's area code",
+            "x-corsair-in": "query"
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The subscriber's city",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The subscriber's country",
+            "x-corsair-in": "query"
+          },
+          "custom_fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Custom field values by name",
+            "x-corsair-in": "query"
+          },
+          "dma_code": {
+            "type": "integer",
+            "maximum": 881,
+            "description": "The subscriber's designated market area code (usa and canada only)",
+            "x-corsair-in": "query"
+          },
+          "email": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "format": "email",
+            "description": "The subscriber's email address",
+            "x-corsair-in": "query"
+          },
+          "last_followup_message_number_sent": {
+            "type": "integer",
+            "maximum": 1001,
+            "description": "The sequence number of the last followup message sent to the subscriber",
+            "x-corsair-in": "query"
+          },
+          "last_followup_message_sent_at": {
+            "type": "string",
+            "format": "date",
+            "minLength": 1,
+            "maxLength": 10,
+            "description": "The day when the last followup message was sent to the subscriber",
+            "x-corsair-in": "query"
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "The subscriber's geographical latitude",
+            "x-corsair-in": "query"
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "The subscriber's geographical longitude",
+            "x-corsair-in": "query"
+          },
+          "misc_notes": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "Miscellaneous notes",
+            "x-corsair-in": "query"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "The subscriber's name",
+            "x-corsair-in": "query"
+          },
+          "postal_code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The subscriber's postal or zip code",
+            "x-corsair-in": "query"
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The subscriber's state or region abbreviation",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["subscribed", "unsubscribed", "unconfirmed"],
+            "description": "The subscriber's status",
+            "x-corsair-in": "query"
+          },
+          "subscribed_before": {
+            "type": "string",
+            "format": "date",
+            "description": "The day on or before the subscriber subscribed",
+            "x-corsair-in": "query"
+          },
+          "subscribed_after": {
+            "type": "string",
+            "format": "date",
+            "description": "The day on or after the subscriber subscribed",
+            "x-corsair-in": "query"
+          },
+          "subscribed_at": {
+            "type": "string",
+            "format": "date",
+            "description": "The day in which the subscriber subscribed",
+            "x-corsair-in": "query"
+          },
+          "subscription_method": {
+            "type": "string",
+            "enum": ["api", "email", "import", "webform"],
+            "description": "How the subscriber was subscribed",
+            "x-corsair-in": "query"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tags. All tags must match for the subscriber to match.",
+            "x-corsair-in": "query"
+          },
+          "tags_not_in": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tags. Checks that all tags are not matched to a subscriber.",
+            "x-corsair-in": "query"
+          },
+          "unsubscribe_method": {
+            "type": "string",
+            "enum": [
+              "unsubscribe link",
+              "customer cp",
+              "undeliverable",
+              "api: unsubscribe",
+              "api: move"
+            ],
+            "description": "How the subscriber unsubscribed",
+            "x-corsair-in": "query"
+          },
+          "unsubscribed_before": {
+            "type": "string",
+            "pattern": "^(\\d{4}-\\d{2}-\\d{2}|\\d{2}-\\d{2}-\\d{4})$",
+            "description": "Return subscribers who unsubscribed at or before 00:00 UTC on this day. The rest of the given day is excluded. Accepted formats are `YYYY-MM-DD` and `MM-DD-YYYY`.",
+            "x-corsair-in": "query"
+          },
+          "unsubscribed_after": {
+            "type": "string",
+            "pattern": "^(\\d{4}-\\d{2}-\\d{2}|\\d{2}-\\d{2}-\\d{4})$",
+            "description": "Return subscribers who unsubscribed on or after this day. The comparison uses the day in UTC, and the given day is included. Accepted formats are `YYYY-MM-DD` and `MM-DD-YYYY`.",
+            "x-corsair-in": "query"
+          },
+          "unsubscribed_at": {
+            "type": "string",
+            "format": "date",
+            "description": "The day in which the subscriber unsubscribed",
+            "x-corsair-in": "query"
+          },
+          "verified_at": {
+            "type": "string",
+            "format": "date",
+            "description": "The day in which the subscriber confirmed their email address",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["accountId", "listId"]
+      },
+      "output": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many entries the search finds"
+      }
+    },
+    {
+      "id": "subscribers.countInAccount",
+      "method": "GET",
+      "path": "/accounts/{accountId}?ws.op=findSubscribers&ws.show=total_size",
+      "tag": "Subscribers",
+      "summary": "Count found subscribers for account",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "ad_tracking": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "description": "The customer ad tracking field",
+            "x-corsair-in": "query"
+          },
+          "area_code": {
+            "type": "integer",
+            "maximum": 999,
+            "minimum": 0,
+            "description": "The subscriber's area code",
+            "x-corsair-in": "query"
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The subscriber's city",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The subscriber's country",
+            "x-corsair-in": "query"
+          },
+          "custom_fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Custom field values by name",
+            "x-corsair-in": "query"
+          },
+          "dma_code": {
+            "type": "integer",
+            "maximum": 881,
+            "description": "The subscriber's designated market area code (usa and canada only)",
+            "x-corsair-in": "query"
+          },
+          "email": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "format": "email",
+            "description": "The subscriber's email address",
+            "x-corsair-in": "query"
+          },
+          "last_followup_message_number_sent": {
+            "type": "integer",
+            "maximum": 1001,
+            "description": "The sequence number of the last followup message sent to the subscriber",
+            "x-corsair-in": "query"
+          },
+          "last_followup_message_sent_at": {
+            "type": "string",
+            "format": "date",
+            "minLength": 1,
+            "maxLength": 10,
+            "description": "The day when the last followup message was sent to the subscriber",
+            "x-corsair-in": "query"
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "The subscriber's geographical latitude",
+            "x-corsair-in": "query"
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "The subscriber's geographical longitude",
+            "x-corsair-in": "query"
+          },
+          "misc_notes": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "Miscellaneous notes",
+            "x-corsair-in": "query"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "The subscriber's name",
+            "x-corsair-in": "query"
+          },
+          "postal_code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The subscriber's postal or zip code",
+            "x-corsair-in": "query"
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The subscriber's state or region abbreviation",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["subscribed", "unsubscribed", "unconfirmed"],
+            "description": "The subscriber's status",
+            "x-corsair-in": "query"
+          },
+          "subscribed_before": {
+            "type": "string",
+            "format": "date",
+            "description": "The day on or before the subscriber subscribed",
+            "x-corsair-in": "query"
+          },
+          "subscribed_after": {
+            "type": "string",
+            "format": "date",
+            "description": "The day on or after the subscriber subscribed",
+            "x-corsair-in": "query"
+          },
+          "subscribed_at": {
+            "type": "string",
+            "format": "date",
+            "description": "The day in which the subscriber subscribed",
+            "x-corsair-in": "query"
+          },
+          "subscription_method": {
+            "type": "string",
+            "enum": ["api", "email", "import", "webform"],
+            "description": "How the subscriber was subscribed",
+            "x-corsair-in": "query"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tags. All tags must match for the subscriber to match.",
+            "x-corsair-in": "query"
+          },
+          "tags_not_in": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tags. Checks that all tags are not matched to a subscriber.",
+            "x-corsair-in": "query"
+          },
+          "unsubscribe_method": {
+            "type": "string",
+            "enum": [
+              "unsubscribe link",
+              "customer cp",
+              "undeliverable",
+              "api: unsubscribe",
+              "api: move"
+            ],
+            "description": "How the subscriber unsubscribed",
+            "x-corsair-in": "query"
+          },
+          "unsubscribed_before": {
+            "type": "string",
+            "pattern": "^(\\d{4}-\\d{2}-\\d{2}|\\d{2}-\\d{2}-\\d{4})$",
+            "description": "Return subscribers who unsubscribed at or before 00:00 UTC on this day. The rest of the given day is excluded. Accepted formats are `YYYY-MM-DD` and `MM-DD-YYYY`.",
+            "x-corsair-in": "query"
+          },
+          "unsubscribed_after": {
+            "type": "string",
+            "pattern": "^(\\d{4}-\\d{2}-\\d{2}|\\d{2}-\\d{2}-\\d{4})$",
+            "description": "Return subscribers who unsubscribed on or after this day. The comparison uses the day in UTC, and the given day is included. Accepted formats are `YYYY-MM-DD` and `MM-DD-YYYY`.",
+            "x-corsair-in": "query"
+          },
+          "unsubscribed_at": {
+            "type": "string",
+            "format": "date",
+            "description": "The day in which the subscriber unsubscribed",
+            "x-corsair-in": "query"
+          },
+          "verified_at": {
+            "type": "string",
+            "format": "date",
+            "description": "The day in which the subscriber confirmed their email address",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["accountId"]
+      },
+      "output": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many entries the search finds"
+      }
+    },
+    {
+      "id": "subscribers.create",
+      "method": "POST",
+      "path": "/accounts/{accountId}/lists/{listId}/subscribers",
+      "tag": "Subscribers",
+      "summary": "Add subscriber",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "ad_tracking": {
+            "description": "The customer ad tracking field",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "custom_fields": {
+            "description": "The custom fields specified on the subscriber. Note that the custom fields are required to already exist for the list. See Custom Fields for details. When `update_existing` is `true` and this field is supplied, every custom field not included in the request is cleared, so send the full set of custom fields you want to keep. Omit this field to leave existing values untouched.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "email": {
+            "description": "The subscriber's email address",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "format": "email"
+          },
+          "ip_address": {
+            "description": "The subscriber's public IPv4 or IPv6 address. This field is used to determine the following Geo Location fields: area_code, city, country, dma_code, latitude, longitude, postal_code, and region. IP address can only be specified when Subscribers are initially created. Internal, private, or reserved IP addresses are not acceptable.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "last_followup_message_number_sent": {
+            "description": "The sequence number of the last followup message sent to the subscriber. This field determines the next followup message to be sent to the Subscriber. When set to 0 (default), the Subscriber should receive the 1st (autoresponse) Followup message. Set the value of this field to 1001 if you do not want any Followups to be sent to this Subscriber.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1001
+          },
+          "misc_notes": {
+            "description": "Miscellaneous notes",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "name": {
+            "description": "The subscriber's name",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "strict_custom_fields": {
+            "description": "If this parameter is present and set to `true`, then custom field names are matched case sensitively. Enabling this option also causes the operation to fail if a custom field is included that is not defined for the list.",
+            "type": "string",
+            "enum": ["true", "false"]
+          },
+          "update_existing": {
+            "description": "If this parameter is present and set to `true`, then if a subscriber is already present on the list, the subscriber will be updated. **Note:** - Only the fields defined in the patch endpoint will be updated. - Any tags in the request will be **appended** to the existing tags. They never replace them. - When `custom_fields` is supplied, every custom field not included in the request is **cleared**. Send the full set of custom fields you want to keep. - When `custom_fields` is omitted, existing custom field values do not change. - `update_existing` does not change the subscription status. - The call returns `201` with a `Location` header and an empty body.",
+            "type": "string",
+            "enum": ["true", "false"]
+          },
+          "tags": {
+            "description": "A list of tags added to the subscriber. This field is used to apply a list of tags to a Subscriber. With Campaigns, you can trigger a series of messages based on what Tags have been applied to your subscribers. When `update_existing` is `true`, these tags are appended to the existing tags, not replaced.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["accountId", "listId", "email"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "location": {
+            "type": "string",
+            "format": "uri",
+            "description": "The new subscriber's API URL, from AWeber's `Location` header."
+          }
+        }
+      }
+    },
+    {
+      "id": "subscribers.delete",
+      "method": "DELETE",
+      "path": "/accounts/{accountId}/lists/{listId}/subscribers/{subscriberId}",
+      "tag": "Subscribers",
+      "summary": "Delete subscriber by ID",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "subscriberId": {
+            "type": "integer",
+            "description": "The subscriber ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["accountId", "listId", "subscriberId"]
+      }
+    },
+    {
+      "id": "subscribers.deleteByEmail",
+      "method": "DELETE",
+      "path": "/accounts/{accountId}/lists/{listId}/subscribers",
+      "tag": "Subscribers",
+      "summary": "Delete subscriber by email",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "subscriber_email": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "format": "email",
+            "description": "The subscriber's email address",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["accountId", "listId", "subscriber_email"]
+      }
+    },
+    {
+      "id": "subscribers.find",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/subscribers?ws.op=find",
+      "tag": "Subscribers",
+      "summary": "Find subscribers for list",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The pagination starting offset",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.start"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.size"
+          },
+          "sort_key": {
+            "type": "string",
+            "enum": ["subscribed_at", "unsubscribed_at"],
+            "description": "The collection will be sorted by the field key specified. If no key is spcified the search will default to the order in which the subscribers were added to the list.",
+            "x-corsair-in": "query"
+          },
+          "sort_order": {
+            "type": "string",
+            "default": "asc",
+            "enum": ["asc", "desc"],
+            "description": "The collection will be sorted in the order specified by the key entered for `sort_key`. To specify the order, use the value `asc` for ascending or `desc` for descending.",
+            "x-corsair-in": "query"
+          },
+          "ad_tracking": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "description": "The customer ad tracking field",
+            "x-corsair-in": "query"
+          },
+          "area_code": {
+            "type": "integer",
+            "maximum": 999,
+            "minimum": 0,
+            "description": "The subscriber's area code",
+            "x-corsair-in": "query"
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The subscriber's city",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The subscriber's country",
+            "x-corsair-in": "query"
+          },
+          "custom_fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Custom field values by name",
+            "x-corsair-in": "query"
+          },
+          "dma_code": {
+            "type": "integer",
+            "maximum": 881,
+            "description": "The subscriber's designated market area code (usa and canada only)",
+            "x-corsair-in": "query"
+          },
+          "email": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "format": "email",
+            "description": "The subscriber's email address",
+            "x-corsair-in": "query"
+          },
+          "last_followup_message_number_sent": {
+            "type": "integer",
+            "maximum": 1001,
+            "description": "The sequence number of the last followup message sent to the subscriber",
+            "x-corsair-in": "query"
+          },
+          "last_followup_message_sent_at": {
+            "type": "string",
+            "format": "date",
+            "minLength": 1,
+            "maxLength": 10,
+            "description": "The day when the last followup message was sent to the subscriber",
+            "x-corsair-in": "query"
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "The subscriber's geographical latitude",
+            "x-corsair-in": "query"
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "The subscriber's geographical longitude",
+            "x-corsair-in": "query"
+          },
+          "misc_notes": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "Miscellaneous notes",
+            "x-corsair-in": "query"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "The subscriber's name",
+            "x-corsair-in": "query"
+          },
+          "postal_code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The subscriber's postal or zip code",
+            "x-corsair-in": "query"
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The subscriber's state or region abbreviation",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["subscribed", "unsubscribed", "unconfirmed"],
+            "description": "The subscriber's status",
+            "x-corsair-in": "query"
+          },
+          "subscribed_before": {
+            "type": "string",
+            "format": "date",
+            "description": "The day on or before the subscriber subscribed",
+            "x-corsair-in": "query"
+          },
+          "subscribed_after": {
+            "type": "string",
+            "format": "date",
+            "description": "The day on or after the subscriber subscribed",
+            "x-corsair-in": "query"
+          },
+          "subscribed_at": {
+            "type": "string",
+            "format": "date",
+            "description": "The day in which the subscriber subscribed",
+            "x-corsair-in": "query"
+          },
+          "subscription_method": {
+            "type": "string",
+            "enum": ["api", "email", "import", "webform"],
+            "description": "How the subscriber was subscribed",
+            "x-corsair-in": "query"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tags. All tags must match for the subscriber to match.",
+            "x-corsair-in": "query"
+          },
+          "tags_not_in": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tags. Checks that all tags are not matched to a subscriber.",
+            "x-corsair-in": "query"
+          },
+          "unsubscribe_method": {
+            "type": "string",
+            "enum": [
+              "unsubscribe link",
+              "customer cp",
+              "undeliverable",
+              "api: unsubscribe",
+              "api: move"
+            ],
+            "description": "How the subscriber unsubscribed",
+            "x-corsair-in": "query"
+          },
+          "unsubscribed_before": {
+            "type": "string",
+            "pattern": "^(\\d{4}-\\d{2}-\\d{2}|\\d{2}-\\d{2}-\\d{4})$",
+            "description": "Return subscribers who unsubscribed at or before 00:00 UTC on this day. The rest of the given day is excluded. Accepted formats are `YYYY-MM-DD` and `MM-DD-YYYY`.",
+            "x-corsair-in": "query"
+          },
+          "unsubscribed_after": {
+            "type": "string",
+            "pattern": "^(\\d{4}-\\d{2}-\\d{2}|\\d{2}-\\d{2}-\\d{4})$",
+            "description": "Return subscribers who unsubscribed on or after this day. The comparison uses the day in UTC, and the given day is included. Accepted formats are `YYYY-MM-DD` and `MM-DD-YYYY`.",
+            "x-corsair-in": "query"
+          },
+          "unsubscribed_at": {
+            "type": "string",
+            "format": "date",
+            "description": "The day in which the subscriber unsubscribed",
+            "x-corsair-in": "query"
+          },
+          "verified_at": {
+            "type": "string",
+            "format": "date",
+            "description": "The day in which the subscriber confirmed their email address",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["accountId", "listId"]
+      },
+      "output": {
+        "$ref": "FindSubscribers"
+      }
+    },
+    {
+      "id": "subscribers.findInAccount",
+      "method": "GET",
+      "path": "/accounts/{accountId}?ws.op=findSubscribers",
+      "tag": "Subscribers",
+      "summary": "Find subscribers for account",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "ad_tracking": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "description": "The customer ad tracking field",
+            "x-corsair-in": "query"
+          },
+          "area_code": {
+            "type": "integer",
+            "maximum": 999,
+            "minimum": 0,
+            "description": "The subscriber's area code",
+            "x-corsair-in": "query"
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The subscriber's city",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The subscriber's country",
+            "x-corsair-in": "query"
+          },
+          "custom_fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Custom field values by name",
+            "x-corsair-in": "query"
+          },
+          "dma_code": {
+            "type": "integer",
+            "maximum": 881,
+            "description": "The subscriber's designated market area code (usa and canada only)",
+            "x-corsair-in": "query"
+          },
+          "email": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "format": "email",
+            "description": "The subscriber's email address",
+            "x-corsair-in": "query"
+          },
+          "last_followup_message_number_sent": {
+            "type": "integer",
+            "maximum": 1001,
+            "description": "The sequence number of the last followup message sent to the subscriber",
+            "x-corsair-in": "query"
+          },
+          "last_followup_message_sent_at": {
+            "type": "string",
+            "format": "date",
+            "minLength": 1,
+            "maxLength": 10,
+            "description": "The day when the last followup message was sent to the subscriber",
+            "x-corsair-in": "query"
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "The subscriber's geographical latitude",
+            "x-corsair-in": "query"
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "The subscriber's geographical longitude",
+            "x-corsair-in": "query"
+          },
+          "misc_notes": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "Miscellaneous notes",
+            "x-corsair-in": "query"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "The subscriber's name",
+            "x-corsair-in": "query"
+          },
+          "postal_code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The subscriber's postal or zip code",
+            "x-corsair-in": "query"
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The subscriber's state or region abbreviation",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["subscribed", "unsubscribed", "unconfirmed"],
+            "description": "The subscriber's status",
+            "x-corsair-in": "query"
+          },
+          "subscribed_before": {
+            "type": "string",
+            "format": "date",
+            "description": "The day on or before the subscriber subscribed",
+            "x-corsair-in": "query"
+          },
+          "subscribed_after": {
+            "type": "string",
+            "format": "date",
+            "description": "The day on or after the subscriber subscribed",
+            "x-corsair-in": "query"
+          },
+          "subscribed_at": {
+            "type": "string",
+            "format": "date",
+            "description": "The day in which the subscriber subscribed",
+            "x-corsair-in": "query"
+          },
+          "subscription_method": {
+            "type": "string",
+            "enum": ["api", "email", "import", "webform"],
+            "description": "How the subscriber was subscribed",
+            "x-corsair-in": "query"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tags. All tags must match for the subscriber to match.",
+            "x-corsair-in": "query"
+          },
+          "tags_not_in": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tags. Checks that all tags are not matched to a subscriber.",
+            "x-corsair-in": "query"
+          },
+          "unsubscribe_method": {
+            "type": "string",
+            "enum": [
+              "unsubscribe link",
+              "customer cp",
+              "undeliverable",
+              "api: unsubscribe",
+              "api: move"
+            ],
+            "description": "How the subscriber unsubscribed",
+            "x-corsair-in": "query"
+          },
+          "unsubscribed_before": {
+            "type": "string",
+            "pattern": "^(\\d{4}-\\d{2}-\\d{2}|\\d{2}-\\d{2}-\\d{4})$",
+            "description": "Return subscribers who unsubscribed at or before 00:00 UTC on this day. The rest of the given day is excluded. Accepted formats are `YYYY-MM-DD` and `MM-DD-YYYY`.",
+            "x-corsair-in": "query"
+          },
+          "unsubscribed_after": {
+            "type": "string",
+            "pattern": "^(\\d{4}-\\d{2}-\\d{2}|\\d{2}-\\d{2}-\\d{4})$",
+            "description": "Return subscribers who unsubscribed on or after this day. The comparison uses the day in UTC, and the given day is included. Accepted formats are `YYYY-MM-DD` and `MM-DD-YYYY`.",
+            "x-corsair-in": "query"
+          },
+          "unsubscribed_at": {
+            "type": "string",
+            "format": "date",
+            "description": "The day in which the subscriber unsubscribed",
+            "x-corsair-in": "query"
+          },
+          "verified_at": {
+            "type": "string",
+            "format": "date",
+            "description": "The day in which the subscriber confirmed their email address",
+            "x-corsair-in": "query"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The pagination starting offset",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.start"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.size"
+          }
+        },
+        "required": ["accountId"]
+      },
+      "output": {
+        "$ref": "FindSubscribersAccount"
+      }
+    },
+    {
+      "id": "subscribers.get",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/subscribers/{subscriberId}",
+      "tag": "Subscribers",
+      "summary": "Get subscriber",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "subscriberId": {
+            "type": "integer",
+            "description": "The subscriber ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["accountId", "listId", "subscriberId"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "Subscriber"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "uuid": {
+                "description": "The UUID (universally unique identifier) for the subscriber",
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "subscribers.list",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/subscribers",
+      "tag": "Subscribers",
+      "summary": "Get subscribers",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The pagination starting offset",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.start"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.size"
+          },
+          "sort_order": {
+            "type": "string",
+            "default": "asc",
+            "enum": ["asc", "desc"],
+            "description": "The collection will be sorted by the order in which the subscribers were added to the list. To specify the order, use the value `asc` for ascending or `desc` for descending.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["accountId", "listId"]
+      },
+      "output": {
+        "$ref": "Subscribers"
+      }
+    },
+    {
+      "id": "subscribers.listActivity",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/subscribers/{subscriberId}?ws.op=getActivity",
+      "tag": "Subscribers",
+      "summary": "Get subscriber activity",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "subscriberId": {
+            "type": "integer",
+            "description": "The subscriber ID",
+            "x-corsair-in": "path"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The pagination starting offset",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.start"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.size"
+          }
+        },
+        "required": ["accountId", "listId", "subscriberId"]
+      },
+      "output": {
+        "$ref": "SubscriberGetActivity"
+      }
+    },
+    {
+      "id": "subscribers.move",
+      "method": "POST",
+      "path": "/accounts/{accountId}/lists/{listId}/subscribers/{subscriberId}",
+      "tag": "Subscribers",
+      "summary": "Move subscriber",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "subscriberId": {
+            "type": "integer",
+            "description": "The subscriber ID",
+            "x-corsair-in": "path"
+          },
+          "enforce_custom_field_mapping": {
+            "description": "If set to true, this will cause the move of a subscriber to fail if the custom fields from the origin list do not match (case insensitively) to the target list",
+            "type": "boolean"
+          },
+          "last_followup_message_number_sent": {
+            "description": "The sequence number of the last followup message sent to the subscriber. This field determines the next followup message to be sent to the Subscriber. When set to 0, the Subscriber will receive the 1st (autoresponse) Followup message. Set the value of this field to 1001 if you do not want any Followups to be sent to this Subscriber.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1001
+          },
+          "list_link": {
+            "description": "The link to the destination List",
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": ["accountId", "listId", "subscriberId", "list_link"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "location": {
+            "type": "string",
+            "format": "uri",
+            "description": "The moved subscriber's API URL on the destination list, from AWeber's `Location` header."
+          }
+        }
+      }
+    },
+    {
+      "id": "subscribers.update",
+      "method": "PATCH",
+      "path": "/accounts/{accountId}/lists/{listId}/subscribers/{subscriberId}",
+      "tag": "Subscribers",
+      "summary": "Update subscriber by ID",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "subscriberId": {
+            "type": "integer",
+            "description": "The subscriber ID",
+            "x-corsair-in": "path"
+          },
+          "ad_tracking": {
+            "description": "The customer ad tracking field",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "custom_fields": {
+            "description": "The custom fields specified on the subscriber. Custom fields are represented as a sub-object where only the **values** can be modified. **Note:** If updating custom field values, **all** fields must be included in the request. If all fields are not included, the omitted fields will be set to *null*. In order to modify custom field values: - Retrieve the custom fields and values for the subscriber. - Add all fields and their values to the PATCH request. - Modify the value **only** for the fields you wish to update. - Submit the request containing all the custom fields and their respective values.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "email": {
+            "description": "The subscriber's email address",
+            "type": "string",
+            "format": "email",
+            "maxLength": 50,
+            "minLength": 1
+          },
+          "last_followup_message_number_sent": {
+            "description": "The sequence number of the last followup message sent to the subscriber. This field determines the next followup message to be sent to the Subscriber. When set to 0, the Subscriber will receive the 1st (autoresponse) Followup message. Set the value of this field to 1001 if you do not want any Followups to be sent to this Subscriber.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1001
+          },
+          "misc_notes": {
+            "description": "Miscellaneous notes",
+            "type": "string"
+          },
+          "name": {
+            "description": "The subscriber's name",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "status": {
+            "description": "The subscriber's status. **Note** you cannot set a subscriber's status to \"unconfirmed\".",
+            "type": "string",
+            "enum": ["subscribed", "unsubscribed"]
+          },
+          "strict_custom_fields": {
+            "description": "If this parameter is present and set to `true`, then custom field names are matched case sensitively. Enabling this option also causes the operation to fail if a custom field is included that is not defined for the list.",
+            "type": "string",
+            "enum": ["true", "false"]
+          },
+          "tags": {
+            "description": "An object with the keys \"add\" and/or \"remove\" and values of lists of tags",
+            "type": "object",
+            "properties": {
+              "add": {
+                "description": "List of tags to add to the subscriber",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "remove": {
+                "description": "List of tags to remove from the subscriber",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": ["accountId", "listId", "subscriberId"]
+      },
+      "output": {
+        "$ref": "Subscriber"
+      }
+    },
+    {
+      "id": "subscribers.updateByEmail",
+      "method": "PATCH",
+      "path": "/accounts/{accountId}/lists/{listId}/subscribers",
+      "tag": "Subscribers",
+      "summary": "Update subscriber by email",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "subscriber_email": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "format": "email",
+            "description": "The subscriber's email address",
+            "x-corsair-in": "query"
+          },
+          "ad_tracking": {
+            "description": "The customer ad tracking field",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "custom_fields": {
+            "description": "The custom fields specified on the subscriber. Custom fields are represented as a sub-object where only the **values** can be modified. **Note:** If updating custom field values, **all** fields must be included in the request. If all fields are not included, the omitted fields will be set to *null*. In order to modify custom field values: - Retrieve the custom fields and values for the subscriber. - Add all fields and their values to the PATCH request. - Modify the value **only** for the fields you wish to update. - Submit the request containing all the custom fields and their respective values.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "email": {
+            "description": "The subscriber's email address",
+            "type": "string",
+            "format": "email",
+            "maxLength": 50,
+            "minLength": 1
+          },
+          "last_followup_message_number_sent": {
+            "description": "The sequence number of the last followup message sent to the subscriber. This field determines the next followup message to be sent to the Subscriber. When set to 0, the Subscriber will receive the 1st (autoresponse) Followup message. Set the value of this field to 1001 if you do not want any Followups to be sent to this Subscriber.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1001
+          },
+          "misc_notes": {
+            "description": "Miscellaneous notes",
+            "type": "string"
+          },
+          "name": {
+            "description": "The subscriber's name",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "status": {
+            "description": "The subscriber's status. **Note** you cannot set a subscriber's status to \"unconfirmed\".",
+            "type": "string",
+            "enum": ["subscribed", "unsubscribed"]
+          },
+          "strict_custom_fields": {
+            "description": "If this parameter is present and set to `true`, then custom field names are matched case sensitively. Enabling this option also causes the operation to fail if a custom field is included that is not defined for the list.",
+            "type": "string",
+            "enum": ["true", "false"]
+          },
+          "tags": {
+            "description": "An object with the keys \"add\" and/or \"remove\" and values of lists of tags",
+            "type": "object",
+            "properties": {
+              "add": {
+                "description": "List of tags to add to the subscriber",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "remove": {
+                "description": "List of tags to remove from the subscriber",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": ["accountId", "listId", "subscriber_email"]
+      },
+      "output": {
+        "$ref": "Subscriber"
+      }
+    },
+    {
+      "id": "webFormSplitTests.get",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/web_form_split_tests/{splitTestId}",
+      "tag": "Webforms",
+      "summary": "Get split test for list",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "splitTestId": {
+            "type": "integer",
+            "description": "The webform split test ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["accountId", "listId", "splitTestId"]
+      },
+      "output": {
+        "$ref": "WebformSplitTest"
+      }
+    },
+    {
+      "id": "webFormSplitTests.getComponent",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/web_form_split_tests/{splitTestId}/components/{splitTestComponentId}",
+      "tag": "Webforms",
+      "summary": "Get split test component",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "splitTestId": {
+            "type": "integer",
+            "description": "The webform split test ID",
+            "x-corsair-in": "path"
+          },
+          "splitTestComponentId": {
+            "type": "string",
+            "description": "The webform split test component ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": [
+          "accountId",
+          "listId",
+          "splitTestId",
+          "splitTestComponentId"
+        ]
+      },
+      "output": {
+        "$ref": "WebformSplitTestComponent"
+      }
+    },
+    {
+      "id": "webFormSplitTests.list",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/web_form_split_tests",
+      "tag": "Webforms",
+      "summary": "Get split tests for list",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The pagination starting offset",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.start"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.size"
+          }
+        },
+        "required": ["accountId", "listId"]
+      },
+      "output": {
+        "$ref": "WebFormSplitTests"
+      }
+    },
+    {
+      "id": "webFormSplitTests.listComponents",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/web_form_split_tests/{splitTestId}/components",
+      "tag": "Webforms",
+      "summary": "Get split test components",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "splitTestId": {
+            "type": "integer",
+            "description": "The webform split test ID",
+            "x-corsair-in": "path"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The pagination starting offset",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.start"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.size"
+          }
+        },
+        "required": ["accountId", "listId", "splitTestId"]
+      },
+      "output": {
+        "$ref": "WebformSplitTestComponents"
+      }
+    },
+    {
+      "id": "webFormSplitTests.listForAccount",
+      "method": "GET",
+      "path": "/accounts/{accountId}?ws.op=getWebFormSplitTests",
+      "tag": "Webforms",
+      "summary": "Get split tests for account",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.size"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The pagination starting offset",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.start"
+          }
+        },
+        "required": ["accountId", "size", "start"]
+      },
+      "output": {
+        "$ref": "WebFormSplitTests"
+      }
+    },
+    {
+      "id": "webForms.get",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/web_forms/{webformId}",
+      "tag": "Webforms",
+      "summary": "Get webform for list",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "webformId": {
+            "type": "integer",
+            "description": "The webform ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["accountId", "listId", "webformId"]
+      },
+      "output": {
+        "$ref": "Webform"
+      }
+    },
+    {
+      "id": "webForms.list",
+      "method": "GET",
+      "path": "/accounts/{accountId}/lists/{listId}/web_forms",
+      "tag": "Webforms",
+      "summary": "Get webforms for list",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "listId": {
+            "type": "integer",
+            "description": "The list ID",
+            "x-corsair-in": "path"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The pagination starting offset",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.start"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.size"
+          }
+        },
+        "required": ["accountId", "listId"]
+      },
+      "output": {
+        "$ref": "Webforms"
+      }
+    },
+    {
+      "id": "webForms.listForAccount",
+      "method": "GET",
+      "path": "/accounts/{accountId}?ws.op=getWebForms",
+      "tag": "Webforms",
+      "summary": "Get webforms for account",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "description": "The account ID",
+            "x-corsair-in": "path"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "The pagination total entries to retrieve",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.size"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The pagination starting offset",
+            "x-corsair-in": "query",
+            "x-corsair-name": "ws.start"
+          }
+        },
+        "required": ["accountId", "size", "start"]
+      },
+      "output": {
+        "$ref": "Webforms"
+      }
+    }
+  ],
+  "definitions": {
+    "Account": {
+      "type": "object",
+      "properties": {
+        "analytics_src": {
+          "description": "Analytics source for event tracking Javascript.",
+          "type": "uri"
+        },
+        "http_etag": {
+          "description": "The ETag HTTP header",
+          "type": "string"
+        },
+        "id": {
+          "description": "The unique ID for the account",
+          "type": "integer"
+        },
+        "integrations_collection_link": {
+          "description": "The link to the 3rd party service Integrations",
+          "type": "string",
+          "format": "uri"
+        },
+        "lists_collection_link": {
+          "description": "The link to the Lists for the account",
+          "type": "string",
+          "format": "uri"
+        },
+        "resource_type_link": {
+          "description": "The link to the account type",
+          "type": "string",
+          "format": "uri"
+        },
+        "self_link": {
+          "description": "The link to the account resource",
+          "type": "string",
+          "format": "uri"
+        },
+        "uuid": {
+          "description": "The UUID (universally unique identifier) for the account",
+          "type": "string",
+          "format": "uuid"
+        },
+        "company": {
+          "description": "Company Name associated with the account",
+          "type": "string"
+        }
+      }
+    },
+    "Accounts": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "description": "A list of account entries",
+          "type": "array",
+          "items": {
+            "$ref": "Account"
+          }
+        },
+        "next_collection_link": {
+          "description": "A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries.",
+          "type": "string",
+          "format": "uri"
+        },
+        "prev_collection_link": {
+          "description": "A link to the previous page of entries if any exist. This attribute is omitted from the collection if ws.start is 0.",
+          "type": "string",
+          "format": "uri"
+        },
+        "resource_type_link": {
+          "description": "A link that identifies the type of resource that this collection represents",
+          "type": "string",
+          "format": "uri"
+        },
+        "start": {
+          "description": "The starting offset for the page of entries to retrieve",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_size": {
+          "description": "The total number of entries",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "Activity": {
+      "type": "object",
+      "properties": {
+        "event_time": {
+          "description": "The timestamp of when the event occurred",
+          "type": "string",
+          "format": "date-time"
+        },
+        "id": {
+          "description": "Identifier for this subscriber activity. This is set to the type if no reasonable identifier exists.",
+          "oneOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "resource_type_link": {
+          "description": "The link to the event type",
+          "type": "string",
+          "format": "uri"
+        },
+        "self_link": {
+          "description": "The link to the event resource (may be null)",
+          "type": "string",
+          "format": "uri",
+          "nullable": true
+        },
+        "subscriber_link": {
+          "description": "The link to the Subscriber resource",
+          "type": "string",
+          "format": "uri"
+        },
+        "type": {
+          "description": "The type of activity",
+          "type": "string",
+          "enum": [
+            "click",
+            "link",
+            "open",
+            "sent_message",
+            "subscribed",
+            "tracked_event",
+            "verified"
+          ]
+        }
+      }
+    },
+    "Broadcast": {
+      "type": "object",
+      "properties": {
+        "archive_url": {
+          "description": "The link to the broadcast archive page, only set if the broadcast was sent.",
+          "type": "string",
+          "format": "uri"
+        },
+        "body_html": {
+          "description": "The content of the message in html format.",
+          "type": "string"
+        },
+        "body_text": {
+          "description": "The content of the message in plain text, displayed when HTML is not supported.",
+          "type": "string"
+        },
+        "body_amp": {
+          "description": "[Please read our KB article before using this field.] The content of the message in AMP format.",
+          "type": "string"
+        },
+        "broadcast_id": {
+          "description": "The broadcast ID.",
+          "type": "integer"
+        },
+        "click_tracking_enabled": {
+          "description": "Enables links in the email message to be tracked.",
+          "type": "boolean"
+        },
+        "clicks_collection_link": {
+          "description": "The link to this broadcasts clicks collection.",
+          "type": "string",
+          "format": "uri"
+        },
+        "created_at": {
+          "description": "When the message was created.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "exclude_lists": {
+          "description": "List of Lists URLs that are excluded in the delivery of this broadcast. This is the `self_link` of the list here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>`",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "facebook_integration": {
+          "description": "URL to the Facebook broadcast integration to use for this broadcast. When the broadcast is sent, the subject of the broadcast will be posted to this Facebook integration - e.g., `https://api.aweber.com/1.0/accounts/<account_id>/integrations/<integration_id>`",
+          "type": "string",
+          "format": "uri"
+        },
+        "has_customized_body_text": {
+          "description": "If true, the plain text field will be shown when HTML is not supported. If false, it will auto-generate plain text based on the HTML given.",
+          "type": "boolean"
+        },
+        "include_lists": {
+          "description": "List of Lists URLs that are included in the delivery of this broadcast. This is the `self_link` of the list here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>`",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "is_archived": {
+          "description": "Whether the broadcast enabled sharing via an archive url.",
+          "type": "boolean"
+        },
+        "links": {
+          "description": "A list of links relevant to the broadcast such as RSS feeds and broadcast archives.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "href": {
+                "description": "Link target",
+                "type": "string",
+                "format": "uri"
+              },
+              "rel": {
+                "description": "Link relation (`\"list_archive_rss_url\"`, `\"list_archive_url\"`, etc.)",
+                "type": "string"
+              }
+            }
+          }
+        },
+        "notify_on_send": {
+          "description": "If true, notify when stats are available on a sent broadcast message, defaults to true.",
+          "type": "boolean"
+        },
+        "opens_collection_link": {
+          "description": "The link to this broadcasts opens collection.",
+          "type": "string",
+          "format": "uri"
+        },
+        "scheduled_for": {
+          "description": "When broadcast is scheduled to send.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "segment_link": {
+          "description": "URL to the Segment to send this broadcast to."
+        },
+        "segment_name": {
+          "description": "The name of the segment the broadcast will be sent to, or Unknown if the segment no longer exists.",
+          "type": "string"
+        },
+        "self_link": {
+          "description": "The link to this resource.",
+          "type": "string",
+          "format": "uri"
+        },
+        "sent_at": {
+          "description": "Date/Time broadcast was sent.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "stats": {
+          "description": "A list of statistics for a broadcast, only set for sent broadcasts.",
+          "type": "object"
+        },
+        "status": {
+          "description": "The status of the broadcast.",
+          "type": "string",
+          "enum": ["draft", "scheduled", "sending", "sent", "unknown"]
+        },
+        "subject": {
+          "description": "The broadcast subject line.",
+          "type": "string",
+          "maximum": 120
+        },
+        "twitter_integration": {
+          "description": "URL to the Twitter broadcast integration to use for this broadcast. When the broadcast is sent, the subject of the broadcast will be tweeted - e.g., `https://api.aweber.com/1.0/accounts/<account_id>/integrations/<integration_id>`",
+          "type": "string",
+          "format": "uri"
+        },
+        "uuid": {
+          "description": "The broadcast UUID.",
+          "type": "string"
+        }
+      }
+    },
+    "BroadcastClicks": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "array",
+          "description": "A list of aggregated click entries, showing unique clicks per subscriber with click statistics",
+          "items": {
+            "properties": {
+              "email": {
+                "description": "Email address of the subscriber who clicked the broadcast. *Note:* This is the current email address of the subscriber, not necessarily the email address the broadcast was sent to.",
+                "type": "string"
+              },
+              "event_time": {
+                "description": "Time when the first click occurred for this subscriber",
+                "type": "string",
+                "format": "date-time"
+              },
+              "resource_type_link": {
+                "description": "A link to the click type",
+                "type": "string"
+              },
+              "subscriber_link": {
+                "description": "The link to the subscriber entry",
+                "type": "string"
+              },
+              "type": {
+                "description": "Type of subscriber activity",
+                "type": "string",
+                "enum": ["click"]
+              },
+              "first_click_at": {
+                "description": "Time of the first click by this subscriber",
+                "type": "string",
+                "format": "date-time"
+              },
+              "last_click_at": {
+                "description": "Time of the last click by this subscriber",
+                "type": "string",
+                "format": "date-time"
+              },
+              "total_clicks": {
+                "description": "Total number of clicks by this subscriber",
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "next_collection_link": {
+          "description": "A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries.",
+          "type": "string"
+        },
+        "prev_collection_link": {
+          "description": "A link to the previous page of entries if any exist.",
+          "type": "string"
+        },
+        "resource_type_link": {
+          "description": "A link that identifies the type of resource that this collection represents",
+          "type": "string"
+        },
+        "total_size": {
+          "description": "The total number of unique subscribers who clicked the broadcast",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "BroadcastClicksDetailed": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "array",
+          "description": "A list of individual click event entries, showing each click occurrence with the specific URL",
+          "items": {
+            "properties": {
+              "email": {
+                "description": "Email address of the subscriber who clicked the broadcast. *Note:* This is the current email address of the subscriber, not necessarily the email address the broadcast was sent to.",
+                "type": "string"
+              },
+              "event_time": {
+                "description": "Time when this individual click event occurred (same value as clicked_at)",
+                "type": "string",
+                "format": "date-time"
+              },
+              "resource_type_link": {
+                "description": "A link to the click type",
+                "type": "string"
+              },
+              "subscriber_link": {
+                "description": "The link to the subscriber entry",
+                "type": "string"
+              },
+              "type": {
+                "description": "Type of subscriber activity",
+                "type": "string",
+                "enum": ["click"]
+              },
+              "clicked_at": {
+                "description": "Timestamp of when this specific click occurred",
+                "type": "string",
+                "format": "date-time"
+              },
+              "url": {
+                "description": "The URL that was clicked",
+                "type": "string",
+                "format": "uri"
+              }
+            }
+          }
+        },
+        "next_collection_link": {
+          "description": "A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries.",
+          "type": "string"
+        },
+        "prev_collection_link": {
+          "description": "A link to the previous page of entries if any exist.",
+          "type": "string"
+        },
+        "resource_type_link": {
+          "description": "A link that identifies the type of resource that this collection represents",
+          "type": "string"
+        },
+        "total_size": {
+          "description": "The total number of individual click events (can be higher than unique subscribers if some clicked multiple times)",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "BroadcastOpens": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "array",
+          "description": "A list of entries",
+          "items": {
+            "properties": {
+              "email": {
+                "description": "Email address of the subscriber who opened the broadcast. *Note:* This is the current email address of the subscriber, not necessarily the email address the broadcast was sent to.",
+                "type": "string"
+              },
+              "event_time": {
+                "description": "Time that the open occurred",
+                "type": "string",
+                "format": "date-time"
+              },
+              "resource_type_link": {
+                "description": "A link to the open type",
+                "type": "string"
+              },
+              "subscriber_link": {
+                "description": "The link to the subscriber entry",
+                "type": "string"
+              },
+              "type": {
+                "description": "Type of subscriber activity",
+                "type": "string",
+                "enum": ["open"]
+              }
+            }
+          }
+        },
+        "next_collection_link": {
+          "description": "A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries.",
+          "type": "string"
+        },
+        "prev_collection_link": {
+          "description": "A link to the previous page of entries if any exist.",
+          "type": "string"
+        },
+        "resource_type_link": {
+          "description": "A link that identifies the type of resource that this collection represents",
+          "type": "string"
+        },
+        "total_size": {
+          "description": "The total number of entries",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "Broadcasts": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "description": "The list of broadcast entries.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "uuid": {
+                "description": "The broadcast UUID.",
+                "type": "string"
+              },
+              "broadcast_id": {
+                "description": "The legacy broadcast ID.",
+                "type": "integer"
+              },
+              "self_link": {
+                "description": "The link to this resource.",
+                "type": "string",
+                "format": "uri"
+              },
+              "status": {
+                "description": "The status of the broadcast.",
+                "type": "string",
+                "enum": ["draft", "scheduled", "sent"]
+              },
+              "scheduled_for": {
+                "description": "When broadcast is scheduled to send.",
+                "type": "string",
+                "format": "date-time"
+              },
+              "sent_at": {
+                "description": "Date/Time broadcast was sent.",
+                "type": "string",
+                "format": "date-time"
+              },
+              "subject": {
+                "description": "The broadcast subject line.",
+                "type": "string",
+                "maximum": 120
+              }
+            }
+          }
+        },
+        "next_collection_link": {
+          "description": "A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries.",
+          "type": "string",
+          "format": "uri"
+        },
+        "prev_collection_link": {
+          "description": "A link to the previous page of entries if previous entries exist. This attribute is omitted if this is the first page.",
+          "type": "string",
+          "format": "uri"
+        },
+        "resource_type_link": {
+          "description": "A link that identifies the type of resource that this collection represents.",
+          "type": "string",
+          "format": "uri"
+        },
+        "self_link": {
+          "description": "A link to the current page of entries.",
+          "type": "string",
+          "format": "uri"
+        },
+        "start": {
+          "description": "The starting offset for the page of entries to retrieve.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_size_link": {
+          "description": "A link to a resource that provides the total number of broadcasts in the collection.",
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "Campaign": {
+      "properties": {
+        "campaign_type": {
+          "description": "Type of campaign. (f: followup, b: broadcast)",
+          "type": "string",
+          "enum": ["b", "f"]
+        },
+        "click_tracking_enabled": {
+          "description": "Whether click tracking is enabled",
+          "type": "boolean"
+        },
+        "content_type": {
+          "description": "Type of message",
+          "type": "string",
+          "enum": ["Text", "HTML", "Text/HTML"]
+        },
+        "id": {
+          "description": "Unique campaign ID for followup or broadcast",
+          "type": "integer"
+        },
+        "is_archived": {
+          "description": "Is the campaign in the campaign archive (broadcast only)",
+          "type": "boolean"
+        },
+        "links_collection_link": {
+          "description": "A URL to retrieve the Links for this campaign",
+          "type": "string",
+          "format": "uri"
+        },
+        "message_interval": {
+          "description": "Message interval (followup only)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+        },
+        "message_number": {
+          "description": "Followup sequence number (followup only)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+        },
+        "resource_type_link": {
+          "description": "A link that identifies the type of resource that this collection represents",
+          "type": "string",
+          "format": "uri"
+        },
+        "scheduled_at": {
+          "description": "When broadcast is scheduled to send (broadcast only)",
+          "type": "string",
+          "format": "date-time"
+        },
+        "self_link": {
+          "description": "The link to this resource",
+          "type": "string",
+          "format": "uri"
+        },
+        "sent_at": {
+          "description": "Date/Time campaign was sent (broadcast only)",
+          "type": "string",
+          "format": "date-time"
+        },
+        "spam_assassin_score": {
+          "description": "SpamAssassin score. Read SpamAssassin's Tips on Deliverability for more detail.",
+          "type": "number"
+        },
+        "stats_collection_link": {
+          "description": "A link to the statistics collection for this campaign",
+          "type": "string",
+          "format": "uri"
+        },
+        "subject": {
+          "description": "Subject of message",
+          "type": "string",
+          "maximum": 120
+        },
+        "total_clicks": {
+          "description": "Total clicks of this message",
+          "type": "integer"
+        },
+        "total_opens": {
+          "description": "Total number of messages opened",
+          "type": "integer"
+        },
+        "total_sent": {
+          "description": "Total number of messages sent",
+          "type": "integer"
+        },
+        "total_spam_complaints": {
+          "description": "Total number of spam complaints received",
+          "type": "integer"
+        },
+        "total_undelivered": {
+          "description": "Total number of undeliverable messages",
+          "type": "integer"
+        },
+        "total_unsubscribes": {
+          "description": "Total number of unsubscribes from this campaign",
+          "type": "integer"
+        },
+        "twitter_account_link": {
+          "description": "Twitter account where broadcast was tweeted (broadcasts only). Links to Integration.",
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "CustomField": {
+      "type": "object",
+      "properties": {
+        "http_etag": {
+          "description": "The ETag HTTP header",
+          "type": "string"
+        },
+        "id": {
+          "description": "The unique ID for the custom field",
+          "type": "integer"
+        },
+        "is_subscriber_updateable": {
+          "description": "Whether the subscriber is allowed to update the custom field",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "The name of the custom field",
+          "type": "string"
+        },
+        "resource_type_link": {
+          "description": "The link to the custom field type",
+          "type": "string",
+          "format": "uri"
+        },
+        "self_link": {
+          "description": "The link to the event resource",
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "CustomFields": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "description": "A list of custom field entries",
+          "type": "array",
+          "items": {
+            "$ref": "CustomField"
+          }
+        },
+        "next_collection_link": {
+          "description": "A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries.",
+          "type": "string",
+          "format": "uri"
+        },
+        "prev_collection_link": {
+          "description": "A link to the previous page of entries if any exist. This attribute is omitted from the collection if ws.start is 0.",
+          "type": "string",
+          "format": "uri"
+        },
+        "resource_type_link": {
+          "description": "A link that identifies the type of resource that this collection represents",
+          "type": "string",
+          "format": "uri"
+        },
+        "start": {
+          "description": "The starting offset for the page of entries to retrieve",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_size": {
+          "description": "The total number of entries",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "FindCampaigns": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "description": "A list of campaign entries",
+          "type": "array",
+          "items": {
+            "$ref": "Campaign"
+          }
+        },
+        "next_collection_link": {
+          "description": "A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries.",
+          "type": "string",
+          "format": "uri"
+        },
+        "prev_collection_link": {
+          "description": "A link to the previous page of entries if any exist. This attribute is omitted from the collection if ws.start is 0.",
+          "type": "string",
+          "format": "uri"
+        },
+        "start": {
+          "description": "The starting offset for the page of entries to retrieve",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_size_link": {
+          "description": "Link to the total number of entries",
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "FindLists": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "description": "The list of list entries",
+          "type": "array",
+          "items": {
+            "$ref": "List"
+          }
+        },
+        "start": {
+          "description": "The starting offset for the page of entries to retrieve",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_size_link": {
+          "description": "A link to check the total number of entries found for this resource",
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "FindSubscribers": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "description": "The list of subscriber entries plus list information",
+          "type": "array",
+          "items": {
+            "$ref": "SubscriberFind"
+          }
+        },
+        "next_collection_link": {
+          "description": "A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries.",
+          "type": "string",
+          "format": "uri"
+        },
+        "prev_collection_link": {
+          "description": "A link to the previous page of entries if previous entries exist. This attribute is omitted if this is the first page.",
+          "type": "string",
+          "format": "uri"
+        },
+        "start": {
+          "description": "The starting offset for the page of entries to retrieve",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_size_link": {
+          "description": "Link to the total number of entries",
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "FindSubscribersAccount": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "description": "The list of subscriber entries plus list information",
+          "type": "array",
+          "items": {
+            "$ref": "SubscriberFind"
+          }
+        },
+        "next_collection_link": {
+          "description": "A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries.",
+          "type": "string",
+          "format": "uri"
+        },
+        "prev_collection_link": {
+          "description": "A link to the previous page of entries if previous entries exist. This attribute is omitted if this is the first page.",
+          "type": "string",
+          "format": "uri"
+        },
+        "resource_type_link": {
+          "description": "A link that identifies the type of resource that this collection represents",
+          "type": "string",
+          "format": "uri"
+        },
+        "self_link": {
+          "description": "A link to the current page of entries.",
+          "type": "string",
+          "format": "uri"
+        },
+        "start": {
+          "description": "The starting offset for the page of entries to retrieve",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_size_link": {
+          "description": "Link to the total number of entries",
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "Integration": {
+      "type": "object",
+      "properties": {
+        "http_etag": {
+          "description": "The ETag HTTP header",
+          "type": "string"
+        },
+        "id": {
+          "description": "The unique ID for the integration",
+          "type": "integer"
+        },
+        "login": {
+          "description": "The integration user name",
+          "type": "string"
+        },
+        "service_name": {
+          "description": "The integration name",
+          "type": "string"
+        },
+        "resource_type_link": {
+          "description": "The link to the integration type",
+          "type": "string",
+          "format": "uri"
+        },
+        "self_link": {
+          "description": "The link to this resource",
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "Integrations": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "description": "A list of integration entries",
+          "type": "array",
+          "items": {
+            "$ref": "Integration"
+          }
+        },
+        "next_collection_link": {
+          "description": "A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries.",
+          "type": "string",
+          "format": "uri"
+        },
+        "prev_collection_link": {
+          "description": "A link to the previous page of entries if any exist. This attribute is omitted from the collection if ws.start is 0.",
+          "type": "string",
+          "format": "uri"
+        },
+        "resource_type_link": {
+          "description": "A link that identifies the type of resource that this collection represents",
+          "type": "string",
+          "format": "uri"
+        },
+        "start": {
+          "description": "The starting offset for the page of entries to retrieve",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_size": {
+          "description": "The total number of entries",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "LandingPage": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "content_html": {
+              "description": "The draft HTML of the landing page",
+              "type": "string"
+            },
+            "published_html": {
+              "description": "The published HTML of the landing page",
+              "type": "string",
+              "nullable": true
+            }
+          }
+        },
+        {
+          "$ref": "LandingPageNoContent"
+        }
+      ]
+    },
+    "LandingPageNoContent": {
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "description": "When the landing page was created",
+          "type": "string",
+          "format": "date-time"
+        },
+        "id": {
+          "description": "The unique ID for the landing page",
+          "type": "string",
+          "format": "uuid"
+        },
+        "modified_at": {
+          "description": "When the landing page was last modified",
+          "type": "string",
+          "format": "date-time"
+        },
+        "name": {
+          "description": "The landing page name",
+          "type": "string"
+        },
+        "published_at": {
+          "description": "When the landing page was published",
+          "type": "string",
+          "format": "date-time",
+          "nullable": true
+        },
+        "published_url": {
+          "description": "The URL for the landing page",
+          "type": "string",
+          "format": "uri",
+          "nullable": true
+        },
+        "resource_type_link": {
+          "description": "The link to the landing page type",
+          "type": "string",
+          "format": "uri"
+        },
+        "self_link": {
+          "description": "The link to this resource",
+          "type": "string",
+          "format": "uri"
+        },
+        "status": {
+          "description": "The status of the landing page",
+          "type": "string",
+          "enum": ["published", "unpublished"]
+        }
+      }
+    },
+    "LandingPages": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "LandingPageNoContent"
+          }
+        },
+        "next_collection_link": {
+          "description": "A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries.",
+          "type": "string",
+          "format": "uri"
+        },
+        "prev_collection_link": {
+          "description": "A link to the previous page of entries if any exist. This attribute is omitted from the collection if ws.start is 0.",
+          "type": "string",
+          "format": "uri"
+        },
+        "resource_type_link": {
+          "description": "The link to the landing page page type",
+          "type": "string",
+          "format": "uri"
+        },
+        "start": {
+          "description": "The starting offset for the page of entries to retrieve",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_size": {
+          "description": "The total number of entries",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "List": {
+      "type": "object",
+      "properties": {
+        "campaigns_collection_link": {
+          "description": "E-Mail Campaigns used by this list",
+          "type": "string",
+          "format": "uri"
+        },
+        "custom_fields_collection_link": {
+          "description": "Subscriber Custom Fields defined for this list",
+          "type": "string",
+          "format": "uri"
+        },
+        "draft_broadcasts_link": {
+          "description": "Draft Broadcasts belonging to this list",
+          "type": "string",
+          "format": "uri"
+        },
+        "scheduled_broadcasts_link": {
+          "description": "Scheduled Broadcasts belonging to this list",
+          "type": "string",
+          "format": "uri"
+        },
+        "sent_broadcasts_link": {
+          "description": "Sent Broadcasts belonging to this list",
+          "type": "string",
+          "format": "uri"
+        },
+        "http_etag": {
+          "description": "The ETag HTTP header",
+          "type": "string"
+        },
+        "id": {
+          "description": "The unique ID for the list",
+          "type": "integer"
+        },
+        "landing_pages_collection_link": {
+          "description": "Link to the Landing Pages used by this list",
+          "type": "string",
+          "format": "uri"
+        },
+        "name": {
+          "description": "The name of the list. This name may be changed by the customer at any time.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "resource_type_link": {
+          "description": "The link to the list type",
+          "type": "string",
+          "format": "uri"
+        },
+        "segments_collection_link": {
+          "description": "Link to the Subscriber Segments used by this list",
+          "type": "string",
+          "format": "uri"
+        },
+        "self_link": {
+          "description": "The link to this resource",
+          "type": "string",
+          "format": "uri"
+        },
+        "subscribers_collection_link": {
+          "description": "Link to the Subscribers belonging to this list",
+          "type": "string",
+          "format": "uri"
+        },
+        "total_subscribed_subscribers": {
+          "description": "Number of subscribers where status = subscribed",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_subscribers": {
+          "description": "Number of subscribers",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_subscribers_subscribed_today": {
+          "description": "Number of subscribers that were subscribed today",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_subscribers_subscribed_yesterday": {
+          "description": "Number of subscribers that were subscribed yesterday",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_unconfirmed_subscribers": {
+          "description": "Number of subscribers where status = unconfirmed",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_unsubscribed_subscribers": {
+          "description": "Number of subscribers where status = unsubscribed",
+          "type": "integer",
+          "minimum": 0
+        },
+        "unique_list_id": {
+          "description": "Unique list ID of list. The unique list ID is the automatically generated name for your list. If you create a custom sign up form, you'll need to specify the unique list ID in the form's HTML code, ensuring that subscribers will be added to the list. The unique list ID is also the first part of your autoresponder's e-mail address used by subscribers to sign up to your list. A subscriber can sign up to your list by sending an email to this address. (Though this method is rarely used anymore.)",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "uuid": {
+          "description": "The UUID (universally unique identifier) for the list",
+          "type": "string"
+        },
+        "vapid_public_key": {
+          "description": "Public key that is used to validate web push notifications",
+          "type": "string"
+        },
+        "web_form_split_tests_collection_link": {
+          "description": "Webform Split Tests defined for this list",
+          "type": "string",
+          "format": "uri"
+        },
+        "web_forms_collection_link": {
+          "description": "Webforms defined for this list.",
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "ListCampaigns": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "description": "A list of campaign entries",
+          "type": "array",
+          "items": {
+            "$ref": "Campaign"
+          }
+        },
+        "next_collection_link": {
+          "description": "A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries.",
+          "type": "string",
+          "format": "uri"
+        },
+        "prev_collection_link": {
+          "description": "A link to the previous page of entries if any exist. This attribute is omitted from the collection if ws.start is 0.",
+          "type": "string",
+          "format": "uri"
+        },
+        "start": {
+          "description": "The starting offset for the page of entries to retrieve",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_size": {
+          "description": "The total number of entries",
+          "type": "integer"
+        }
+      }
+    },
+    "Lists": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "description": "A list of list entries",
+          "type": "array",
+          "items": {
+            "$ref": "List"
+          }
+        },
+        "next_collection_link": {
+          "description": "A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries.",
+          "type": "string",
+          "format": "uri"
+        },
+        "prev_collection_link": {
+          "description": "A link to the previous page of entries if any exist. This attribute is omitted from the collection if ws.start is 0.",
+          "type": "string",
+          "format": "uri"
+        },
+        "resource_type_link": {
+          "description": "A link that identifies the type of resource that this collection represents",
+          "type": "string",
+          "format": "uri"
+        },
+        "start": {
+          "description": "The starting offset for the page of entries to retrieve",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_size": {
+          "description": "The total number of entries",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "Segment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The unique ID for the segment",
+          "type": "integer"
+        },
+        "is_split_test": {
+          "description": "Whether the segment is part of a split test. Must be false to use for scheduling a broadcast. Segments that were created automatically for a split test in the control panel are set to true.",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "The segment name",
+          "type": "string"
+        },
+        "resource_type_link": {
+          "description": "The link to the segment type",
+          "type": "string",
+          "format": "uri"
+        },
+        "self_link": {
+          "description": "The link to this resource",
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "Segments": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "Segment"
+          }
+        },
+        "next_collection_link": {
+          "description": "A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries.",
+          "type": "string",
+          "format": "uri"
+        },
+        "prev_collection_link": {
+          "description": "A link to the previous page of entries if any exist. This attribute is omitted from the collection if ws.start is 0.",
+          "type": "string",
+          "format": "uri"
+        },
+        "resource_type_link": {
+          "description": "The link to the segment page type",
+          "type": "string",
+          "format": "uri"
+        },
+        "start": {
+          "description": "The starting offset for the page of entries to retrieve",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_size": {
+          "description": "The total number of entries",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "Stat": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "description": "A description of the statistic",
+          "type": "string"
+        },
+        "id": {
+          "description": "Statistic's ID",
+          "type": "string"
+        },
+        "resource_type_link": {
+          "description": "A link that identifies the type of resource that this represents",
+          "type": "string",
+          "format": "uri",
+          "enum": ["integer_stat", "decimal_stat", "list_stat"]
+        },
+        "self_link": {
+          "description": "The link to this resource",
+          "type": "string",
+          "format": "uri"
+        },
+        "value": {
+          "description": "The statistic's value The datatype of the value attribute may be different for each Stat. Stats can be integer_stat, decimal_stat, or list_stat. Evaluate the resource_type_link attribute if you must programmatically handle different datatypes in a special way. Below is a list of the statistics ID and return type __Aggregate Statistics__ * total_clicks - integer_stat * unique_clicks - integer_stat * total_opens - integer_stat * unique_opens - integer_stat * total_sales - integer_stat * total_sales_dollars - decimal_stat * total_unsubscribed - integer_stat __Time Related Statistics__ * hourly_opens - list_stat * hourly_clicks - list_stat * hourly_webhits - list_stat * hourly_sales - list_stat * hourly_unsubscribes - list_stat * daily_opens - list_stat * daily_clicks - list_stat * daily_webhits - list_stat * daily_sales - list_stat * daily_unsubscribes - list_stat __Top 10 URL Statistics__ * clicks_by_link - list_stat * webhits_by_link - list_stat __Top 10 Subscriber Statistics__ (Requires access to subscriber data) * opens_by_subscriber - list_stat * sales_by_subscriber - list_stat",
+          "oneOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Stats": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "description": "A list of stats entries",
+          "type": "array",
+          "items": {
+            "$ref": "Stat"
+          }
+        },
+        "next_collection_link": {
+          "description": "A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries.",
+          "type": "string",
+          "format": "uri"
+        },
+        "prev_collection_link": {
+          "description": "A link to the previous page of entries if any exist. This attribute is omitted from the collection if ws.start is 0.",
+          "type": "string",
+          "format": "uri"
+        },
+        "resource_type_link": {
+          "description": "A link that identifies the type of resource that this represents",
+          "type": "string",
+          "format": "uri"
+        },
+        "start": {
+          "description": "The starting offset for the page of entries to retrieve",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_size": {
+          "description": "The total number of entries",
+          "type": "integer"
+        }
+      }
+    },
+    "Subscriber": {
+      "type": "object",
+      "properties": {
+        "ad_tracking": {
+          "description": "The customer ad tracking field",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "area_code": {
+          "description": "The subscriber's area code",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999
+        },
+        "city": {
+          "description": "The subscriber's address city",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "country": {
+          "description": "The subscriber's address country",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "custom_fields": {
+          "description": "The custom fields specified on the subscriber",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minimum": 1
+          }
+        },
+        "dma_code": {
+          "description": "The subscriber's designated market area code (USA and canada only)",
+          "type": "integer",
+          "maximum": 881,
+          "minimum": 0
+        },
+        "email": {
+          "description": "The subscriber's email address.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "format": "email"
+        },
+        "id": {
+          "description": "The lead ID",
+          "type": "integer",
+          "minimum": 0
+        },
+        "ip_address": {
+          "description": "The subscriber's public IPv4 or IPv6 address",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "is_verified": {
+          "description": "A value indication if the subscriber's email address confirmed",
+          "type": "boolean"
+        },
+        "last_followup_message_number_sent": {
+          "description": "The sequence number of the last followup message sent to the subscriber. If this value is set to 1001, then the subscriber will not receive followup messages.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1001
+        },
+        "last_followup_sent_at": {
+          "description": "The last followup message sent to the subscriber",
+          "type": "string",
+          "format": "date-time"
+        },
+        "last_followup_sent_link": {
+          "description": "A link to the Last Follow Up Message the subscriber was sent",
+          "type": "string",
+          "format": "uri"
+        },
+        "latitude": {
+          "description": "The subscriber's geographical latitude",
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "description": "The subscriber's geographical longitude",
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "misc_notes": {
+          "description": "Miscellaneous notes.",
+          "type": "string",
+          "maxLength": 60
+        },
+        "name": {
+          "description": "The subscriber's name.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "postal_code": {
+          "description": "The subscriber's address postal code",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "region": {
+          "description": "The subscriber's address stage or region abbreviation",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "resource_type_link": {
+          "description": "A link that identifies the type of resource that this collection represents",
+          "type": "string",
+          "format": "uri",
+          "enum": ["https://api.aweber.com/1.0/#subscriber"]
+        },
+        "self_link": {
+          "description": "The link to this resource",
+          "type": "string",
+          "format": "uri"
+        },
+        "status": {
+          "description": "The subscriber's status",
+          "type": "string",
+          "enum": ["subscribed", "unsubscribed", "unconfirmed"]
+        },
+        "subscribed_at": {
+          "description": "The timestamp for when the subscriber subscribed",
+          "type": "string",
+          "format": "date-time"
+        },
+        "subscription_method": {
+          "description": "The method by which the subscriber was subscribed. | Method | Description | | ------ | ----------- | | api | subscribed via an API integration | | email | subscriber emailed to list to opt-in | | import | subscriber was imported by the customer | | webform | subscriber subscribed via a web form |",
+          "type": "string",
+          "enum": ["api", "email", "import", "webform"]
+        },
+        "subscription_url": {
+          "description": "The webform url from which the subscriber subscribed from",
+          "type": "string",
+          "format": "uri",
+          "maximum": 100
+        },
+        "tags": {
+          "description": "A list of tags added to the subscriber",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "unsubscribe_method": {
+          "description": "The method that describes how the subscriber unsubscribed",
+          "type": "string",
+          "enum": [
+            "unsubscribe link",
+            "customer cp",
+            "undeliverable",
+            "api: unsubscribe",
+            "api: move"
+          ]
+        },
+        "unsubscribed_at": {
+          "description": "The timestamp for when the subscriber unsubscribed",
+          "type": "string",
+          "format": "date-time"
+        },
+        "verified_at": {
+          "description": "The timestamp for when the subscriber confirmed their email address, in US Eastern time with no time zone offset",
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "SubscriberFind": {
+      "type": "object",
+      "properties": {
+        "ad_tracking": {
+          "description": "The customer ad tracking field",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "area_code": {
+          "description": "The subscriber's area code",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999
+        },
+        "city": {
+          "description": "The subscriber's address city",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "country": {
+          "description": "The subscriber's address country",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "custom_fields": {
+          "description": "The custom fields specified on the subscriber",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minimum": 1
+          }
+        },
+        "dma_code": {
+          "description": "The subscriber's designated market area code (usa and canada only)",
+          "type": "integer",
+          "maximum": 881,
+          "minimum": 0
+        },
+        "email": {
+          "description": "The subscriber's email address",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "format": "email"
+        },
+        "id": {
+          "description": "The lead ID",
+          "type": "integer",
+          "minimum": 0
+        },
+        "ip_address": {
+          "description": "The subscriber's public IPv4 or IPv6 address",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "is_verified": {
+          "description": "A value indication if the subscriber's email address confirmed",
+          "type": "boolean"
+        },
+        "last_followup_message_number_sent": {
+          "description": "The sequence number of the last followup message sent to the subscriber",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1001
+        },
+        "last_followup_sent_at": {
+          "description": "The last followup message sent to the subscriber",
+          "type": "string",
+          "format": "date-time"
+        },
+        "last_followup_sent_link": {
+          "description": "A link to the Last Follow Up Message the subscriber was sent",
+          "type": "string",
+          "format": "uri"
+        },
+        "latitude": {
+          "description": "The subscriber's geographical latitude",
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "list_link": {
+          "description": "A link to the List the subscriber is on",
+          "type": "string",
+          "format": "uri"
+        },
+        "list_name": {
+          "description": "List name",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "longitude": {
+          "description": "The subscriber's geographical longitude",
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "misc_notes": {
+          "description": "Miscellaneous notes",
+          "type": "string",
+          "maxLength": 60
+        },
+        "name": {
+          "description": "The subscriber's name",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "postal_code": {
+          "description": "The subscriber's address postal code",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "region": {
+          "description": "The subscriber's address stage or region abbreviation",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "resource_type_link": {
+          "description": "A link that identifies the type of resource that this collection represents",
+          "type": "string",
+          "format": "uri"
+        },
+        "self_link": {
+          "description": "The link to this resource",
+          "type": "string",
+          "format": "uri"
+        },
+        "status": {
+          "description": "The subscriber's status",
+          "type": "string",
+          "enum": ["subscribed", "unsubscribed", "unconfirmed"]
+        },
+        "subscribed_at": {
+          "description": "The timestamp for when the subscriber subscribed",
+          "type": "string",
+          "format": "date-time"
+        },
+        "subscription_method": {
+          "description": "The method by which the subscriber was subscribed",
+          "type": "string",
+          "enum": ["api", "email", "import", "webform"]
+        },
+        "subscription_url": {
+          "description": "The webform url from which the subscriber subscribed from",
+          "type": "string",
+          "format": "uri",
+          "maximum": 100
+        },
+        "tags": {
+          "description": "A list of tags added to the subscriber",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "unsubscribe_method": {
+          "description": "The method that describes how the subscriber unsubscribed",
+          "type": "string",
+          "enum": [
+            "unsubscribe link",
+            "customer cp",
+            "undeliverable",
+            "api: unsubscribe",
+            "api: move"
+          ]
+        },
+        "unsubscribed_at": {
+          "description": "The timestamp for when the subscriber unsubscribed",
+          "type": "string",
+          "format": "date-time"
+        },
+        "verified_at": {
+          "description": "The timestamp for when the subscriber confirmed their email address, in US Eastern time with no time zone offset",
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "SubscriberGetActivity": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "description": "The list of activity entries. The contents of the entry varies, but will always have the following fields listed",
+          "type": "array",
+          "items": {
+            "$ref": "Activity"
+          }
+        },
+        "start": {
+          "description": "The starting offset for the page of entries to retrieve",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_size_link": {
+          "description": "A link to check the total number of entries found for this resource",
+          "type": "string"
+        },
+        "next_collection_link": {
+          "description": "A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries.",
+          "type": "string",
+          "format": "uri"
+        },
+        "prev_collection_link": {
+          "description": "A link to the previous page of entries if previous entries exist. This attribute is omitted if this is the first page.",
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "Subscribers": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "description": "The list of subscriber entries",
+          "type": "array",
+          "items": {
+            "$ref": "Subscriber"
+          }
+        },
+        "next_collection_link": {
+          "description": "A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries.",
+          "type": "string",
+          "format": "uri"
+        },
+        "prev_collection_link": {
+          "description": "A link to the previous page of entries if previous entries exist. This attribute is omitted if this is the first page.",
+          "type": "string",
+          "format": "uri"
+        },
+        "resource_type_link": {
+          "description": "A link that identifies the type of resource that this collection represents",
+          "type": "string",
+          "format": "uri"
+        },
+        "self_link": {
+          "description": "A link to the current page of entries.",
+          "type": "string",
+          "format": "uri"
+        },
+        "start": {
+          "description": "The starting offset for the page of entries to retrieve",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_size": {
+          "description": "The total number of entries",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "WebFormSplitTests": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "WebformSplitTest"
+          }
+        },
+        "next_collection_link": {
+          "description": "A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries.",
+          "type": "string",
+          "format": "uri"
+        },
+        "prev_collection_link": {
+          "description": "A link to the previous page of entries if any exist. This attribute is omitted from the collection if ws.start is 0.",
+          "type": "string",
+          "format": "uri"
+        },
+        "resource_type_link": {
+          "description": "The link to the event type",
+          "type": "string",
+          "format": "uri"
+        },
+        "start": {
+          "description": "The starting offset for the page of entries to retrieve",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_size": {
+          "description": "The total number of entries",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "Webform": {
+      "type": "object",
+      "properties": {
+        "conversion_percentage": {
+          "description": "The conversion percentage",
+          "type": "number"
+        },
+        "html_source_link": {
+          "description": "The webform HTML source URL",
+          "type": "string",
+          "format": "uri"
+        },
+        "http_etag": {
+          "description": "The ETag HTTP header",
+          "type": "string"
+        },
+        "id": {
+          "description": "The unique ID for the webform activity",
+          "type": "integer"
+        },
+        "is_active": {
+          "description": "Whether the webform is active or not",
+          "type": "boolean"
+        },
+        "javascript_source_link": {
+          "description": "The webform javascript source URL",
+          "type": "string",
+          "format": "uri"
+        },
+        "name": {
+          "description": "The webform name",
+          "type": "string"
+        },
+        "resource_type_link": {
+          "description": "The link to the webform type",
+          "type": "string",
+          "format": "uri"
+        },
+        "self_link": {
+          "description": "The link to this resource",
+          "type": "string",
+          "format": "uri"
+        },
+        "tags": {
+          "description": "A list of tags added to the webform",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "total_displays": {
+          "description": "The total number of times the webform is displayed",
+          "type": "integer"
+        },
+        "total_submissions": {
+          "description": "The total number of submissions received by the webform",
+          "type": "integer"
+        },
+        "total_unique_displays": {
+          "description": "The total number of unique times the webform is displayed",
+          "type": "integer"
+        },
+        "type": {
+          "description": "The webform display type",
+          "type": "string",
+          "enum": [
+            "exitpopup",
+            "inline",
+            "lightbox",
+            "popover",
+            "popunder",
+            "popup",
+            "styled"
+          ]
+        },
+        "unique_conversion_percentage": {
+          "description": "The conversion percentage based on unique counts",
+          "type": "number"
+        }
+      }
+    },
+    "WebformSplitTest": {
+      "type": "object",
+      "properties": {
+        "components_collection_link": {
+          "description": "The webform Split Test Components URL",
+          "type": "string",
+          "format": "uri"
+        },
+        "http_etag": {
+          "description": "The ETag HTTP header",
+          "type": "string"
+        },
+        "id": {
+          "description": "The unique ID for the webform split test",
+          "type": "integer"
+        },
+        "is_active": {
+          "description": "Whether the split test is active or not",
+          "type": "boolean"
+        },
+        "javascript_source_link": {
+          "description": "The webform javascript source URL",
+          "type": "string",
+          "format": "uri"
+        },
+        "name": {
+          "description": "The split test name",
+          "type": "string"
+        },
+        "resource_type_link": {
+          "description": "The link to the split test type",
+          "type": "string",
+          "format": "uri"
+        },
+        "self_link": {
+          "description": "The link to this resource",
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "WebformSplitTestComponent": {
+      "type": "object",
+      "properties": {
+        "conversion_percentage": {
+          "description": "The conversion percentage",
+          "type": "number",
+          "minimum": 0
+        },
+        "html_source_link": {
+          "description": "The webform HTML source URL",
+          "type": "string",
+          "format": "uri"
+        },
+        "http_etag": {
+          "description": "The ETag HTTP header",
+          "type": "string"
+        },
+        "id": {
+          "description": "The unique ID for the webform component",
+          "type": "string"
+        },
+        "is_active": {
+          "description": "Whether the webform is active or not",
+          "type": "boolean"
+        },
+        "javascript_source_link": {
+          "description": "The webform javascript source URL",
+          "type": "string",
+          "format": "uri"
+        },
+        "name": {
+          "description": "The webform name",
+          "type": "string"
+        },
+        "resource_type_link": {
+          "description": "The link to the webform type",
+          "type": "string",
+          "format": "uri"
+        },
+        "self_link": {
+          "description": "The link to this resource",
+          "type": "string",
+          "format": "uri"
+        },
+        "tags": {
+          "description": "A list of tags added to the webform component",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "total_displays": {
+          "description": "The total number of times the webform is displayed",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_submissions": {
+          "description": "The total number of submissions received by the webform",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_unique_displays": {
+          "description": "The total number of unique times the webform is displayed",
+          "type": "integer",
+          "minimum": 0
+        },
+        "type": {
+          "description": "The webform display type",
+          "type": "string",
+          "enum": [
+            "exitpopup",
+            "inline",
+            "lightbox",
+            "popover",
+            "popunder",
+            "popup",
+            "styled"
+          ]
+        },
+        "unique_conversion_percentage": {
+          "description": "The conversion percentage based on unique counts",
+          "type": "number",
+          "minimum": 0
+        },
+        "web_form_link": {
+          "description": "The link to Webform",
+          "type": "string",
+          "format": "uri"
+        },
+        "weight": {
+          "description": "The relative display weight",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "WebformSplitTestComponents": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "WebformSplitTestComponent"
+          }
+        },
+        "next_collection_link": {
+          "description": "A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries.",
+          "type": "string",
+          "format": "uri"
+        },
+        "prev_collection_link": {
+          "description": "A link to the previous page of entries if any exist. This attribute is omitted from the collection if ws.start is 0.",
+          "type": "string",
+          "format": "uri"
+        },
+        "resource_type_link": {
+          "description": "The link to the Component type",
+          "type": "string",
+          "format": "uri"
+        },
+        "start": {
+          "description": "The starting offset for the page of entries to retrieve",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_size": {
+          "description": "The total number of entries",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "Webforms": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "description": "A list of webform entries",
+          "type": "array",
+          "items": {
+            "$ref": "Webform"
+          }
+        },
+        "next_collection_link": {
+          "description": "A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries.",
+          "type": "string",
+          "format": "uri"
+        },
+        "prev_collection_link": {
+          "description": "A link to the previous page of entries if any exist. This attribute is omitted from the collection if ws.start is 0.",
+          "type": "string",
+          "format": "uri"
+        },
+        "resource_type_link": {
+          "description": "A link that identifies the type of resource that this collection represents",
+          "type": "string",
+          "format": "uri"
+        },
+        "start": {
+          "description": "The starting offset for the page of entries to retrieve",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_size": {
+          "description": "The total number of entries",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

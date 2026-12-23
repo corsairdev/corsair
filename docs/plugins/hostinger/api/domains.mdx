@@ -1,0 +1,1926 @@
+---
+title: "Hostinger API: Domains"
+sidebarTitle: "Domains"
+description: "Hostinger API reference for Domains: 46 `hostinger.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hostinger API reference](/plugins/hostinger/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acceptMove
+
+`domains.acceptMove`
+
+Accept an incoming move for a specified domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.acceptMove({
+	domain: 'example.com',
+	body: {
+		domain_contacts: {
+			owner_id: 1,
+			admin_id: 1,
+			billing_id: 1,
+			tech_id: 1,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domain_contacts: {
+    owner_id: number | string,
+    admin_id: number | string,
+    billing_id: number | string,
+    tech_id: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## addToFolder
+
+`domains.addToFolder`
+
+Add domains to a domain folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.hostinger.api.domains.addToFolder({
+	folderId: 1,
+	body: {
+		domains: ['example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domains: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `sort_order` | `number \| string \| null` | No | — |
+| `domains_count` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## cancelMove
+
+`domains.cancelMove`
+
+Cancel an outgoing move for a specified domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.cancelMove({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## cancelVerification
+
+`domains.cancelVerification`
+
+Cancel a pending IRTP verification.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.cancelVerification({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## changeWhoisProfile
+
+`domains.changeWhoisProfile`
+
+Change WHOIS contact profile for a domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.changeWhoisProfile({
+	body: {
+		new_whois_id: 1,
+		domain: 'example.com',
+		change_for: ['owner'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  new_whois_id: number | string,
+  domain: string,
+  change_for: (owner | admin | billing | tech)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## checkAvailability
+
+`domains.checkAvailability`
+
+Check availability of domain names across multiple TLDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.domains.checkAvailability({
+	body: {
+		domain: 'example.com',
+		tlds: ['com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domain: string,
+  tlds: string[],
+  with_alternatives?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  domain?: string | null,
+  is_available?: boolean | null,
+  is_alternative?: boolean | null,
+  is_premium?: boolean | null,
+  restriction?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## claimFreeDomain
+
+`domains.claimFreeDomain`
+
+Claim a free domain available on your account and register it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.claimFreeDomain({
+	body: { domain: 'example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domain: string,
+  domain_contacts?: {
+    owner_id?: number | string,
+    admin_id?: number | string,
+    billing_id?: number | string,
+    tech_id?: number | string
+  },
+  additional_details?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## claimFreeTransfer
+
+`domains.claimFreeTransfer`
+
+Claim a free domain transfer available on your account and start the transfer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.claimFreeTransfer({
+	body: { domain: 'example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domain: string,
+  auth_code?: string | null,
+  domain_contacts?: {
+    owner_id?: number | string,
+    admin_id?: number | string,
+    billing_id?: number | string,
+    tech_id?: number | string
+  },
+  should_keep_ns?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `initiated_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+
+
+
+---
+
+## clearDefaultWhoisProfile
+
+`domains.clearDefaultWhoisProfile`
+
+Unset WHOIS contact profile as default.
+
+**Risk:** `write`
+
+```ts
+await corsair.hostinger.api.domains.clearDefaultWhoisProfile({ whoisId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whoisId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## completeSetup
+
+`domains.completeSetup`
+
+Register a domain you have already paid for but which has not been set up yet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.completeSetup({
+	domain: 'example.com',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domain_contacts?: {
+    owner_id?: number | string,
+    admin_id?: number | string,
+    billing_id?: number | string,
+    tech_id?: number | string
+  },
+  additional_details?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## createFolder
+
+`domains.createFolder`
+
+Create a domain folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.hostinger.api.domains.createFolder({
+	body: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  sort_order?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `sort_order` | `number \| string \| null` | No | — |
+| `domains_count` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## createForwarding
+
+`domains.createForwarding`
+
+Configure forwarding. This changes the domain nameservers and replaces root A and AAAA records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.createForwarding({
+	body: { domain: 'example.com', redirect_type: '301', redirect_url: 'https://example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domain: string,
+  redirect_type: 301 | 302,
+  redirect_url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | — |
+| `redirect_type` | `string \| null` | No | — |
+| `redirect_url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## createWhoisProfile
+
+`domains.createWhoisProfile`
+
+Create WHOIS contact profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.hostinger.api.domains.createWhoisProfile({
+	body: {
+		tld: 'com',
+		country: 'US',
+		entity_type: 'individual',
+		whois_details: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tld: string,
+  country: string,
+  entity_type: individual | organization,
+  tld_details?: Record<string, JsonValue>,
+  whois_details: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `tld` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `entity_type` | `string \| null` | No | — |
+| `is_default` | `boolean \| null` | No | — |
+| `whois_details` | `Record<string, JsonValue> \| null` | No | — |
+| `tld_details` | `Record<string, JsonValue> \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteFolder
+
+`domains.deleteFolder`
+
+Delete the folder and remove its domain assignments. Domains remain registered.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.deleteFolder({ folderId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteForwarding
+
+`domains.deleteForwarding`
+
+Delete domain forwarding data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.deleteForwarding({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteWhoisProfile
+
+`domains.deleteWhoisProfile`
+
+Delete WHOIS contact profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.deleteWhoisProfile({ whoisId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whoisId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## disableLock
+
+`domains.disableLock`
+
+Disable domain lock for the domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.disableLock({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## disablePrivacy
+
+`domains.disablePrivacy`
+
+Disable privacy protection for the domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.disablePrivacy({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## enableLock
+
+`domains.enableLock`
+
+Enable domain lock for the domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.enableLock({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## enablePrivacy
+
+`domains.enablePrivacy`
+
+Enable privacy protection for the domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.enablePrivacy({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`domains.get`
+
+Retrieve detailed information for specified domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.domains.get({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `is_privacy_protection_allowed` | `boolean \| null` | No | — |
+| `is_privacy_protected` | `boolean \| null` | No | — |
+| `is_lockable` | `boolean \| null` | No | — |
+| `is_locked` | `boolean \| null` | No | — |
+| `name_servers` | `object \| null` | No | — |
+| `child_name_servers` | `string[][] \| Record<string, JsonValue> \| null` | No | — |
+| `domain_contacts` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `60_days_lock_expires_at` | `string \| null` | No | — |
+| `registered_at` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `contact_verification` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="name_servers full type">
+
+```text
+{
+  ns1?: string | null,
+  ns2?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="domain_contacts full type">
+
+```text
+{
+  admin_id?: string | number | null,
+  owner_id?: string | number | null,
+  billing_id?: string | number | null,
+  tech_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact_verification full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForwarding
+
+`domains.getForwarding`
+
+Retrieve domain forwarding data.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.domains.getForwarding({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | — |
+| `redirect_type` | `string \| null` | No | — |
+| `redirect_url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getIncomingMove
+
+`domains.getIncomingMove`
+
+Retrieve the incoming move for a specified domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.domains.getIncomingMove({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `force_sync` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getOutgoingMove
+
+`domains.getOutgoingMove`
+
+Retrieve the outgoing move for a specified domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.domains.getOutgoingMove({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getPendingVerification
+
+`domains.getPendingVerification`
+
+Retrieve a pending IRTP verification for a domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.domains.getPendingVerification({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `old_confirmed_at` | `string \| null` | No | — |
+| `new_confirmed_at` | `string \| null` | No | — |
+| `old_whois_profile_email` | `string \| null` | No | — |
+| `new_whois_profile_email` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getRenewalInfo
+
+`domains.getRenewalInfo`
+
+Retrieve renewal information for a specified domain, including its status, current expiration date, whether it can be renewed, whether it is in its grace or redemption period, and when each of those periods ends.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.domains.getRenewalInfo({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `expires_at` | `string \| null` | No | — |
+| `is_grace_period` | `boolean \| null` | No | — |
+| `grace_period_ends_at` | `string \| null` | No | — |
+| `is_redemption_period` | `boolean \| null` | No | — |
+| `redemption_period_ends_at` | `string \| null` | No | — |
+| `is_renewable` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getTransfer
+
+`domains.getTransfer`
+
+Retrieve the transfer for a specified domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.domains.getTransfer({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `initiated_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getWhoisProfile
+
+`domains.getWhoisProfile`
+
+Retrieve a WHOIS contact profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.domains.getWhoisProfile({ whoisId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whoisId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `tld` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `entity_type` | `string \| null` | No | — |
+| `is_default` | `boolean \| null` | No | — |
+| `whois_details` | `Record<string, JsonValue> \| null` | No | — |
+| `tld_details` | `Record<string, JsonValue> \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getWhoisProfileUsage
+
+`domains.getWhoisProfileUsage`
+
+Retrieve domain list where provided WHOIS contact profile is used.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.domains.getWhoisProfileUsage({ whoisId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whoisId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## list
+
+`domains.list`
+
+Retrieve all domains associated with your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.domains.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  domain?: string | null,
+  type?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  verification?: JsonValue | null,
+  folders?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFolders
+
+`domains.listFolders`
+
+Retrieve the domain folders of your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.domains.listFolders({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  sort_order?: number | string | null,
+  domains_count?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listIncomingMoves
+
+`domains.listIncomingMoves`
+
+Retrieve all domains other Hostinger accounts are moving to your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.domains.listIncomingMoves({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  domain?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOutgoingMoves
+
+`domains.listOutgoingMoves`
+
+Retrieve all domains you are moving to other Hostinger accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.domains.listOutgoingMoves({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  domain?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTransfers
+
+`domains.listTransfers`
+
+Retrieve all domain transfers in your portfolio.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.domains.listTransfers({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  domain?: string | null,
+  status?: string | null,
+  initiated_at?: string | null,
+  completed_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWhoisProfiles
+
+`domains.listWhoisProfiles`
+
+Retrieve WHOIS contact profiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.domains.listWhoisProfiles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tld` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  tld?: string | null,
+  country?: string | null,
+  entity_type?: string | null,
+  is_default?: boolean | null,
+  whois_details?: Record<string, JsonValue> | null,
+  tld_details?: Record<string, JsonValue> | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## purchase
+
+`domains.purchase`
+
+Buy a domain. Hostinger automatically charges the selected or default payment method. HTTP 202 means payment is pending and registration has not started. After payment use domains.completeSetup instead of purchasing again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.purchase({
+	body: { domain: 'example.com', item_id: '01234567-89ab-4cde-8123-456789abcdef' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domain: string,
+  item_id: string | number,
+  payment_method_id?: number | string,
+  domain_contacts?: {
+    owner_id?: number | string,
+    admin_id?: number | string,
+    billing_id?: number | string,
+    tech_id?: number | string
+  },
+  additional_details?: Record<string, JsonValue>,
+  coupons?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `subscription_id` | `string \| number \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `currency` | `string \| null` | No | — |
+| `subtotal` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `billing_address` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billing_address full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  company?: string | null,
+  address_1?: string | null,
+  address_2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rejectMove
+
+`domains.rejectMove`
+
+Reject an incoming move for a specified domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.rejectMove({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## removeFromFolder
+
+`domains.removeFromFolder`
+
+Remove domains from a domain folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.hostinger.api.domains.removeFromFolder({
+	folderId: 1,
+	body: {
+		domains: ['example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domains: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `sort_order` | `number \| string \| null` | No | — |
+| `domains_count` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## setDefaultWhoisProfile
+
+`domains.setDefaultWhoisProfile`
+
+Set WHOIS contact profile as default.
+
+**Risk:** `write`
+
+```ts
+await corsair.hostinger.api.domains.setDefaultWhoisProfile({ whoisId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whoisId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## startMove
+
+`domains.startMove`
+
+Initiate a move of a specified domain to another Hostinger account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.startMove({
+	domain: 'example.com',
+	body: { new_customer_email: 'new-owner@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  new_customer_email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## startTransfer
+
+`domains.startTransfer`
+
+Start an inbound transfer using an already purchased transfer service. Unlock the domain and obtain its authorization code first. Check domains.listTransfers for completion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.startTransfer({
+	body: { domain: 'example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domain: string,
+  auth_code?: string | null,
+  domain_contacts?: {
+    owner_id?: number | string,
+    admin_id?: number | string,
+    billing_id?: number | string,
+    tech_id?: number | string
+  },
+  should_keep_ns?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## suggestNamesFromDescription
+
+`domains.suggestNamesFromDescription`
+
+Suggest available domain names based on a free-text description of your project.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.domains.suggestNamesFromDescription({
+	body: { description: 'example', limit: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description: string,
+  limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## suggestNamesFromDomain
+
+`domains.suggestNamesFromDomain`
+
+Suggest available domain names based on a domain name you already have in mind.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.domains.suggestNamesFromDomain({
+	body: { domain: 'example.com', limit: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domain: string,
+  limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## updateFolder
+
+`domains.updateFolder`
+
+Rename a domain folder or change its position in the folder list.
+
+**Risk:** `write`
+
+```ts
+await corsair.hostinger.api.domains.updateFolder({
+	folderId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  sort_order?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `sort_order` | `number \| string \| null` | No | — |
+| `domains_count` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## updateForwarding
+
+`domains.updateForwarding`
+
+Edit forwarding. This changes the domain nameservers and replaces root A and AAAA records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.updateForwarding({
+	domain: 'example.com',
+	body: { redirect_type: '301', redirect_url: 'https://example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  redirect_type: 301 | 302,
+  redirect_url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | — |
+| `redirect_type` | `string \| null` | No | — |
+| `redirect_url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## updateNameservers
+
+`domains.updateNameservers`
+
+Replace every nameserver. A change can interrupt DNS and email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.domains.updateNameservers({
+	domain: 'example.com',
+	body: { ns1: 'example', ns2: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ns1: string,
+  ns2: string,
+  ns3?: string,
+  ns4?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

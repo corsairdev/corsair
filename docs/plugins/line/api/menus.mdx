@@ -1,0 +1,850 @@
+---
+title: "LINE API: Menus"
+sidebarTitle: "Menus"
+description: "LINE API reference for Menus: 21 `line.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LINE API reference](/plugins/line/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyBatch
+
+`menus.applyBatch`
+
+You can use this endpoint to batch control the rich menu linked to the users using the endpoint such as Link rich menu to user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.menus.applyBatch({
+	body: {
+		operations: [{ type: 'link', from: 'richmenu-0123456789abcdef0123456789abcdef', to: 'richmenu-abcdef0123456789abcdef0123456789' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  operations: {
+    type: string
+  }[],
+  resumeRequestKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+
+
+
+---
+
+## cancelDefaultRichMenu
+
+`menus.cancelDefaultRichMenu`
+
+Cancel default rich menu.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.menus.cancelDefaultRichMenu({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+
+
+
+---
+
+## createRichMenu
+
+`menus.createRichMenu`
+
+Create rich menu.
+
+**Risk:** `write`
+
+```ts
+await corsair.line.api.menus.createRichMenu({
+	body: {
+		name: 'Opening hours',
+		size: { width: 2500, height: 843 },
+		selected: false,
+		chatBarText: 'Hours',
+		areas: [{
+			bounds: {
+				x: 0,
+				y: 0,
+				width: 2500,
+				height: 843,
+			},
+			action: { type: 'message', text: 'Opening hours' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  size?: {
+    width?: number,
+    height?: number
+  },
+  selected?: boolean,
+  name?: string,
+  chatBarText?: string,
+  areas?: {
+    bounds?: Record<string, JsonValue>,
+    action?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `richMenuId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## createRichMenuAlias
+
+`menus.createRichMenuAlias`
+
+Create rich menu alias.
+
+**Risk:** `write`
+
+```ts
+await corsair.line.api.menus.createRichMenuAlias({
+	body: { richMenuAliasId: '123456789', richMenuId: '123456789' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  richMenuAliasId: string | number,
+  richMenuId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+
+
+
+---
+
+## deleteRichMenu
+
+`menus.deleteRichMenu`
+
+Deletes a rich menu.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.menus.deleteRichMenu({ richMenuId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `richMenuId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+
+
+
+---
+
+## deleteRichMenuAlias
+
+`menus.deleteRichMenuAlias`
+
+Delete rich menu alias.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.menus.deleteRichMenuAlias({ richMenuAliasId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `richMenuAliasId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+
+
+
+---
+
+## getDefaultRichMenuId
+
+`menus.getDefaultRichMenuId`
+
+Gets the ID of the default rich menu set with the Messaging API.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.menus.getDefaultRichMenuId({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `richMenuId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getRichMenu
+
+`menus.getRichMenu`
+
+Gets a rich menu via a rich menu ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.menus.getRichMenu({ richMenuId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `richMenuId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `richMenuId` | `string \| number \| null` | No | — |
+| `size` | `object \| null` | No | — |
+| `selected` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `chatBarText` | `string \| null` | No | — |
+| `areas` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="size full type">
+
+```text
+{
+  width?: string | number | null,
+  height?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="areas full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRichMenuAlias
+
+`menus.getRichMenuAlias`
+
+Get rich menu alias information.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.menus.getRichMenuAlias({ richMenuAliasId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `richMenuAliasId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `richMenuAliasId` | `string \| number \| null` | No | — |
+| `richMenuId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getRichMenuAliasList
+
+`menus.getRichMenuAliasList`
+
+Get list of rich menu alias.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.menus.getRichMenuAliasList({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `aliases` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="aliases full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRichMenuBatchProgress
+
+`menus.getRichMenuBatchProgress`
+
+Get the status of Replace or unlink a linked rich menus in batches.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.menus.getRichMenuBatchProgress({ requestId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `phase` | `string \| null` | No | — |
+| `acceptedTime` | `string \| null` | No | — |
+| `completedTime` | `string \| null` | No | — |
+
+
+
+---
+
+## getRichMenuIdOfUser
+
+`menus.getRichMenuIdOfUser`
+
+Get rich menu ID of user.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.menus.getRichMenuIdOfUser({ userId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `richMenuId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getRichMenuList
+
+`menus.getRichMenuList`
+
+Get rich menu list.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.menus.getRichMenuList({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `richmenus` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="richmenus full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkRichMenuIdToUser
+
+`menus.linkRichMenuIdToUser`
+
+Link rich menu to user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.menus.linkRichMenuIdToUser({ userId: '123456789', richMenuId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | — |
+| `richMenuId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+
+
+
+---
+
+## linkRichMenuIdToUsers
+
+`menus.linkRichMenuIdToUsers`
+
+Link rich menu to multiple users.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.menus.linkRichMenuIdToUsers({
+	body: {
+		richMenuId: '123456789',
+		userIds: ['123456789'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  richMenuId: string | number,
+  userIds: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+
+
+
+---
+
+## setDefaultRichMenu
+
+`menus.setDefaultRichMenu`
+
+Set default rich menu.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.menus.setDefaultRichMenu({ richMenuId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `richMenuId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+
+
+
+---
+
+## unlinkRichMenuIdFromUser
+
+`menus.unlinkRichMenuIdFromUser`
+
+Unlink rich menu from user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.menus.unlinkRichMenuIdFromUser({ userId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+
+
+
+---
+
+## unlinkRichMenuIdFromUsers
+
+`menus.unlinkRichMenuIdFromUsers`
+
+Unlink rich menus from multiple users.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.menus.unlinkRichMenuIdFromUsers({
+	body: {
+		userIds: ['123456789'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  userIds: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+
+
+
+---
+
+## updateRichMenuAlias
+
+`menus.updateRichMenuAlias`
+
+Update rich menu alias.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.menus.updateRichMenuAlias({
+	richMenuAliasId: '123456789',
+	body: { richMenuId: '123456789' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `richMenuAliasId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  richMenuId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+
+
+
+---
+
+## validateRichMenuBatchRequest
+
+`menus.validateRichMenuBatchRequest`
+
+Validate a request body of the Replace or unlink the linked rich menus in batches endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.menus.validateRichMenuBatchRequest({
+	body: {
+		operations: [{ type: 'link', from: 'richmenu-0123456789abcdef0123456789abcdef', to: 'richmenu-abcdef0123456789abcdef0123456789' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  operations: {
+    type: string
+  }[],
+  resumeRequestKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+
+
+
+---
+
+## validateRichMenuObject
+
+`menus.validateRichMenuObject`
+
+Validate rich menu object.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.menus.validateRichMenuObject({
+	body: {
+		name: 'Opening hours',
+		size: { width: 2500, height: 843 },
+		selected: false,
+		chatBarText: 'Hours',
+		areas: [{
+			bounds: {
+				x: 0,
+				y: 0,
+				width: 2500,
+				height: 843,
+			},
+			action: { type: 'message', text: 'Opening hours' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  size?: {
+    width?: number,
+    height?: number
+  },
+  selected?: boolean,
+  name?: string,
+  chatBarText?: string,
+  areas?: {
+    bounds?: Record<string, JsonValue>,
+    action?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+
+
+
+---
+

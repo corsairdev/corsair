@@ -1,0 +1,154 @@
+---
+title: "Mastodon plugin"
+sidebarTitle: "Overview"
+description: "Read Mastodon.social feeds, publish and schedule posts, manage bookmarks, notifications, relationships, filters and lists."
+---
+
+Use **Mastodon** through Corsair: one client, typed API calls.
+
+This client targets [mastodon.social](https://mastodon.social) only. For your own account, create an application under Preferences → Development, grant the necessary scopes and use its access token. For other users choose `oauth_2`, register the redirect URI and supply the client ID and secret. The authorization flow uses S256 PKCE and requests `read write` by default. Set `scopes` to narrow access. The connection check needs `read:accounts`. Reauthorize a revoked token. This server does not issue refresh tokens.
+
+Public reads work without a token where the server allows them. Use local IDs as strings, including for remote profiles. Start with `accounts.lookup`. In lists, pass `nextMaxId` as `max_id` for older rows. For newer rows use `previousMinId` or `previousSinceId` with the matching parameter. Search, directory and trends use offsets. Treat content and profile HTML as untrusted.
+
+Use a stable `idempotencyKey` when publishing a post. To attach media, pass existing media IDs. Schedule a post at least five minutes ahead. Posting, voting and social actions can notify other accounts. Only automate interactions a user requested. The hosted account API does not expose server administrator webhooks. Poll notifications or home timelines using cursors.
+
+See the [method reference](https://docs.joinmastodon.org/methods/) and [client guidelines](https://docs.joinmastodon.org/api/guidelines/).
+
+**What you get:**
+
+- 83 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/mastodon better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/mastodon better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/mastodon better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/mastodon better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { mastodon } from '@corsair-dev/mastodon';
+
+export const corsair = createCorsair({
+	plugins: [
+		mastodon({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Mastodon OAuth app.
+
+```ts
+mastodon({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="API Key">
+
+Before the first authenticated call, store the Mastodon credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+mastodon({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'mastodon',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find a profile by handle**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mastodon.api.accounts.lookup({ acct: 'Mastodon' });
+```
+
+
+**Create a reading list**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mastodon.api.lists.create({
+	data: { title: 'Photography' },
+});
+```
+
+
+See the full list on the [API](/plugins/mastodon/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/mastodon/api">
+    Every `mastodon.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

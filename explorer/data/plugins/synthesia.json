@@ -1,0 +1,550 @@
+{
+  "id": "synthesia",
+  "displayName": "Synthesia",
+  "description": "Browse Synthesia templates and videos, submit scripts or template values, and check render progress.",
+  "npmPackageName": "@corsair-dev/synthesia",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 7,
+    "webhooks": 2,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "webhook_secret"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "videos.list"
+    }
+  },
+  "api": [
+    {
+      "path": "synthesia.api.templates.get",
+      "shortPath": "templates.get",
+      "description": "Read template variables before rendering.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastUpdatedAt",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "private | public"
+          },
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ name?: string, type?: string, id?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "synthesia.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List workspace or stock templates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "workspace | synthesia"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templates",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, description?: string | null, createdAt?: number, lastUpdatedAt?: number, duration?: string | null, visibility?: private | public, test?: boolean, variables?: { name?: string, type?: string, id?: string }[] }[]"
+          },
+          {
+            "key": "nextOffset",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "synthesia.api.videos.create",
+      "shortPath": "videos.create",
+      "description": "Submit scripted scenes for rendering. Production renders spend credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "test",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "callbackId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "folderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "private | public"
+          },
+          {
+            "key": "aspectRatio",
+            "optional": true,
+            "type": "16:9 | 9:16 | 1:1 | 4:5 | 5:4"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ avatar: string, background: string, scriptText: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastUpdatedAt",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "private | public"
+          },
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "callbackId",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "synthesia.api.videos.createFromTemplate",
+      "shortPath": "videos.createFromTemplate",
+      "description": "Submit a template render that can spend credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "test",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "callbackId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "folderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "private | public"
+          },
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "templateData",
+            "optional": false,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "brandKitId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastUpdatedAt",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "private | public"
+          },
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "callbackId",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "synthesia.api.videos.downloadLink",
+      "shortPath": "videos.downloadLink",
+      "description": "Reveal a temporary download link for a completed video.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "complete"
+          },
+          {
+            "key": "download",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "synthesia.api.videos.get",
+      "shortPath": "videos.get",
+      "description": "Poll one render and optionally include rejected videos.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "includeRejected",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastUpdatedAt",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "private | public"
+          },
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "callbackId",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "synthesia.api.videos.list",
+      "shortPath": "videos.list",
+      "description": "List videos by offset and source.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "workspace | shared_with_me | my_videos"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "videos",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, description?: string | null, createdAt?: number, lastUpdatedAt?: number, duration?: string | null, visibility?: private | public, test?: boolean, status: string, callbackId?: string | null }[]"
+          },
+          {
+            "key": "nextOffset",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "synthesia.webhooks.video.completed",
+      "shortPath": "video.completed",
+      "description": "A video finished rendering.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "video.completed"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, status: complete }"
+          }
+        ]
+      },
+      "usageExample": "synthesia({\n    webhookHooks: {\n        video: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "synthesia.webhooks.video.failed",
+      "shortPath": "video.failed",
+      "description": "A video failed to render.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "video.failed"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, status: error }"
+          }
+        ]
+      },
+      "usageExample": "synthesia({\n    webhookHooks: {\n        video: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

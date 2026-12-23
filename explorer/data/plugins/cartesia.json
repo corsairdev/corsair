@@ -1,0 +1,563 @@
+{
+  "id": "cartesia",
+  "displayName": "Cartesia",
+  "description": "Find Cartesia voices, check model support and synthesize MP3 or WAV speech.",
+  "npmPackageName": "@corsair-dev/cartesia",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 7,
+    "webhooks": 6,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "models.list"
+    }
+  },
+  "api": [
+    {
+      "path": "cartesia.api.accents.list",
+      "shortPath": "accents.list",
+      "description": "List voice accents and locales.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accents",
+            "optional": false,
+            "type": "{ id: string, language: string, locale: string, name: string, is_localizable: boolean, is_locale_default: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cartesia.api.dictionaries.get",
+      "shortPath": "dictionaries.get",
+      "description": "Get pronunciation rules by dictionary ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ text: string, pronunciation?: string, alias?: string, case_sensitive?: boolean }[]"
+          },
+          {
+            "key": "pinned",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cartesia.api.dictionaries.list",
+      "shortPath": "dictionaries.list",
+      "description": "List pronunciation dictionaries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, items: { text: string, pronunciation?: string, alias?: string, case_sensitive?: boolean }[], pinned?: boolean }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cartesia.api.models.list",
+      "shortPath": "models.list",
+      "description": "List available models by capability.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "capability",
+            "optional": true,
+            "type": "tts | stt"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, capability: tts | stt, modes?: string[], supported_languages?: string[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cartesia.api.speech.generate",
+      "shortPath": "speech.generate",
+      "description": "Spend credits to synthesize up to 5,000 characters as MP3 or WAV.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "transcript",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "voice",
+            "optional": false,
+            "type": "string | { mode?: id, id: string }"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pronunciation_dict_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "save",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "normalization",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "generation_config",
+            "optional": true,
+            "type": "{ emotion?: string, speed?: number, volume?: number }"
+          },
+          {
+            "key": "output_format",
+            "optional": false,
+            "type": "{ container: mp3, sample_rate: 8000 | 16000 | 22050 | 24000 | 44100 | 48000, bit_rate: 32000 | 64000 | 96000 | 128000 | 192000 } | { container: wav, sample_rate: 8000 | 16000 | 22050 | 24000 | 44100 | 48000, encoding: pcm_s16le | pcm_f32le | pcm_mulaw | pcm_alaw }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audioBase64",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cartesia.api.voices.get",
+      "shortPath": "voices.get",
+      "description": "Get a voice by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "language",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_owner",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tagline",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cartesia.api.voices.list",
+      "shortPath": "voices.list",
+      "description": "Search voices with cursor pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "masculine | feminine | gender_neutral"
+          },
+          {
+            "key": "is_owner",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_archived",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, language: string, description?: string, gender?: string | null, accent?: string | null, is_owner?: boolean, status?: string, access?: string, tagline?: string }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "cartesia.webhooks.calls.analysis",
+      "shortPath": "calls.analysis",
+      "description": "Legacy call analysis is ready.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "post_call_analysis"
+          },
+          {
+            "key": "call_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_request_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "cartesia({\n    webhookHooks: {\n        calls: {\n            analysis: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "cartesia.webhooks.calls.completed",
+      "shortPath": "calls.completed",
+      "description": "Legacy call completed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "call_completed"
+          },
+          {
+            "key": "call_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_request_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "cartesia({\n    webhookHooks: {\n        calls: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "cartesia.webhooks.calls.ended",
+      "shortPath": "calls.ended",
+      "description": "A call ended with completed or failed status.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "call_ended"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, agent_id: string, status: completed | failed }"
+          }
+        ]
+      },
+      "usageExample": "cartesia({\n    webhookHooks: {\n        calls: {\n            ended: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "cartesia.webhooks.calls.failed",
+      "shortPath": "calls.failed",
+      "description": "Legacy call failed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "call_failed"
+          },
+          {
+            "key": "call_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_request_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "cartesia({\n    webhookHooks: {\n        calls: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "cartesia.webhooks.calls.started",
+      "shortPath": "calls.started",
+      "description": "Legacy call connected.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "call_started"
+          },
+          {
+            "key": "call_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_request_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "cartesia({\n    webhookHooks: {\n        calls: {\n            started: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "cartesia.webhooks.calls.turn",
+      "shortPath": "calls.turn",
+      "description": "Legacy conversation turn finished.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "call_turn"
+          },
+          {
+            "key": "call_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_request_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "cartesia({\n    webhookHooks: {\n        calls: {\n            turn: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

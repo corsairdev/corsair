@@ -1,0 +1,2956 @@
+{
+  "id": "heymarket",
+  "displayName": "Heymarket",
+  "description": "Manage Heymarket messaging, contacts, inboxes, and conversations.",
+  "npmPackageName": "@corsair-dev/heymarket",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 80,
+    "webhooks": 16,
+    "db": 0
+  },
+  "docsUrl": "https://developers.heymarket.com/",
+  "category": "chat",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "secret_id",
+        "webhook_token",
+        "webhook_routing_id"
+      ]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "userGroups.list"
+    }
+  },
+  "api": [
+    {
+      "path": "heymarket.api.agentActivity.list",
+      "shortPath": "agentActivity.list",
+      "description": "Read current AI Agent activity for a conversation the specified user can access.\nIf the response reports `episode.changed`, restart with `cursor=0` and omit `work_item_id`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversation_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "view",
+            "optional": true,
+            "type": "\"\" | summary"
+          },
+          {
+            "key": "work_item_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "history",
+            "optional": true,
+            "type": "\"\" | omit"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "work_item_id",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "latest_seq",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lifecycle_version",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "manual_assistance_available",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "runs",
+            "optional": true,
+            "type": "{}[] | null | null"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{}[] | null | null"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "{}[] | null | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "{ work_item_id?: any | null, cursor?: number | null, latest_seq?: number | null, has_more?: boolean | null, kind?: string | null, lifecycle_version?: number | null, status?: string | null, manual_assistance_available?: boolean | null, runs?: any | null, events?: any | null, actions?: any | null, previous?: { work_item_id?: any | null, cursor?: any | null, latest_seq?: any | null, has_more?: any | null, kind?: any | null, lifecycle_version?: any | null, status?: any | null, manual_assistance_available?: any | null, runs?: any | null, events?: any | null, actions?: any | null, previous?: any | null, history_omitted?: any | null }[] | null, history_omitted?: boolean | null }[] | null"
+          },
+          {
+            "key": "history_omitted",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heymarket.api.contactChannels.create",
+      "shortPath": "contactChannels.create",
+      "description": "Add a new channel (phone, email, etc.) to an existing contact.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactID",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ channel_type: string, channel_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, team_id?: number | null, contact_id?: number | null, channel_type?: string | null, channel_id?: string | null, info_channel?: string | null, channel_handle?: string | null, created?: string | null, updated?: string | null }[] | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.contactChannels.delete",
+      "shortPath": "contactChannels.delete",
+      "description": "Delete a specific channel from a contact by channel type.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactID",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "channelType",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.contactChannels.get",
+      "shortPath": "contactChannels.get",
+      "description": "Retrieve a specific channel of a contact by channel type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactID",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "channelType",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "contact_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "channel_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "channel_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "info_channel",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "channel_handle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heymarket.api.contactChannels.list",
+      "shortPath": "contactChannels.list",
+      "description": "Retrieve all channels associated with a contact.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactID",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, team_id?: number | null, contact_id?: number | null, channel_type?: string | null, channel_id?: string | null, info_channel?: string | null, channel_handle?: string | null, created?: string | null, updated?: string | null }[]"
+      }
+    },
+    {
+      "path": "heymarket.api.contactChannels.update",
+      "shortPath": "contactChannels.update",
+      "description": "Update an existing channel on a contact.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactID",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ channel_type: string, channel_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, team_id?: number | null, contact_id?: number | null, channel_type?: string | null, channel_id?: string | null, info_channel?: string | null, channel_handle?: string | null, created?: string | null, updated?: string | null }[] | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.contactFields.createMany",
+      "shortPath": "contactFields.createMany",
+      "description": "Create one or more contact custom fields for your team.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, title?: string | null, duplicate?: boolean | null }[] | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.contactFields.list",
+      "shortPath": "contactFields.list",
+      "description": "Get all your contact custom fields for your team.\nDoes not use pagination. Request consists of an empty JSON body.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, ascending?: boolean, assigned?: number, date?: string, filter?: string, filters?: Record<string, JsonValue>, id?: number, limit?: number, order?: string, page?: number, parent_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, op?: string | null, rev?: number | null, tid?: number | null, title?: string | null, uid?: number | null }[]"
+      }
+    },
+    {
+      "path": "heymarket.api.contacts.count",
+      "shortPath": "contacts.count",
+      "description": "Get the count of all contacts from a team that would be returned with the query parameters provided.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, ascending?: boolean, assigned?: number, date?: string, filter?: string, filters?: Record<string, JsonValue>, id?: number, limit?: number, order?: string, page?: number, parent_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "heymarket.api.contacts.create",
+      "shortPath": "contacts.create",
+      "description": "Create a new contact. At least one contact channel must be provided.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ avatar?: string, custom?: Record<string, JsonValue>, display_name?: string, first?: string, last?: string, assignee_id?: number, tags?: { tag_id?: number }[], is_opted_out?: boolean, email_suppressions?: number[], contact_channels: { channel_type: string, channel_id: string, channel_ids?: string[], channel_handle?: string, info_channel?: string }[], timezone?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ avatar?: string | null, inbox_opt_outs?: { inbox_id?: number | null, set_from_contact?: boolean | null }[] | null, is_opted_out?: boolean | null, global_opt_out?: boolean | null, created?: string | null, creator_id?: number | null, custom?: Record<string, JsonValue> | null, display_name?: string | null, email?: string | null, external_id?: string | null, external_ref?: string | null, first?: string | null, id?: number | null, inbox_id?: number | null, last?: string | null, note?: { date?: string | null, id?: string | null, name?: string | null, text?: string | null, user_id?: number | null }[] | null, op?: string | null, parent_id?: number | null, phone?: string | null, rev?: number | null, shared?: boolean | null, team_id?: number | null, type?: string | null, updated?: string | null, assigned_user_id?: number | null, tags?: any[] | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.contacts.createMany",
+      "shortPath": "contacts.createMany",
+      "description": "Bulk create or update contacts. Contacts with a `contact_id` will be updated; those without will be created. `is_opted_out` is applied only to contacts being created and ignored for contacts being updated; use `POST /v1/contact/set_status` to change opt-out status.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ contacts: ({ avatar?: string, custom?: Record<string, JsonValue>, display_name?: string, first?: string, last?: string, assignee_id?: number, tags?: { tag_id?: number }[], is_opted_out?: boolean, email_suppressions?: number[], contact_channels: { channel_type: string, channel_id: string, channel_ids?: string[], channel_handle?: string, info_channel?: string }[], timezone?: string, contact_id?: string } | { avatar?: string, custom?: Record<string, JsonValue>, display_name?: string, first?: string, last?: string, assignee_id?: number, tags?: { tag_id?: number }[], is_opted_out?: boolean, email_suppressions?: number[], contact_channels?: { channel_type: string, channel_id: string, channel_ids?: string[], channel_handle?: string, info_channel?: string }[], timezone?: string, contact_id: string })[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contacts?: { avatar?: string | null, inbox_opt_outs?: { inbox_id?: any | null, set_from_contact?: any | null }[] | null, is_opted_out?: boolean | null, global_opt_out?: boolean | null, created?: string | null, creator_id?: number | null, custom?: Record<string, JsonValue> | null, display_name?: string | null, email?: string | null, external_id?: string | null, external_ref?: string | null, first?: string | null, id?: number | null, inbox_id?: number | null, last?: string | null, note?: { date?: any | null, id?: any | null, name?: any | null, text?: any | null, user_id?: any | null }[] | null, op?: string | null, parent_id?: number | null, phone?: string | null, rev?: number | null, shared?: boolean | null, team_id?: number | null, type?: string | null, updated?: string | null, assigned_user_id?: number | null, tags?: any[] | null }[] | null, failed_contacts?: { contact?: { avatar?: string | null, custom?: Record<string, JsonValue> | null, display_name?: string | null, first?: string | null, last?: string | null, assignee_id?: number | null, tags?: any[] | null, is_opted_out?: boolean | null, email_suppressions?: any[] | null, contact_channels?: any[] | null, timezone?: string | null } | null, error?: string | null }[] | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.contacts.createPhone",
+      "shortPath": "contacts.createPhone",
+      "description": "Create a contact in your team.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ avatar?: string, custom?: Record<string, JsonValue>, display_name?: string, email?: string, first?: string, last?: string, phone: string, external_id?: string, type?: string, timezone?: string, assignee_id?: number, tags?: { tag_id?: number }[], is_opted_out?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, rev?: number | null, uuid?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.contacts.createPhones",
+      "shortPath": "contacts.createPhones",
+      "description": "Create contacts in batch, optionally overwriting any existing records. Any records that were unable to be created (or updated if overwrite = true) will be returned in the response body.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "overwrite",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ avatar?: string, custom?: Record<string, JsonValue>, display_name?: string, email?: string, first?: string, last?: string, phone: string, external_id?: string, type?: string, timezone?: string, assignee_id?: number, tags?: { tag_id?: number }[], is_opted_out?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ avatar?: string | null, inbox_opt_outs?: { inbox_id?: number | null, set_from_contact?: boolean | null }[] | null, is_opted_out?: boolean | null, global_opt_out?: boolean | null, created?: string | null, creator_id?: number | null, custom?: Record<string, JsonValue> | null, display_name?: string | null, email?: string | null, external_id?: string | null, external_ref?: string | null, first?: string | null, id?: number | null, inbox_id?: number | null, last?: string | null, note?: { date?: string | null, id?: string | null, name?: string | null, text?: string | null, user_id?: number | null }[] | null, op?: string | null, parent_id?: number | null, phone?: string | null, rev?: number | null, shared?: boolean | null, team_id?: number | null, type?: string | null, updated?: string | null, assigned_user_id?: number | null, tags?: any[] | null }[] | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.contacts.delete",
+      "shortPath": "contacts.delete",
+      "description": "Delete a contact by their UUID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactID",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.contacts.deleteById",
+      "shortPath": "contacts.deleteById",
+      "description": "Delete a Contact by its ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.contacts.deleteMany",
+      "shortPath": "contacts.deleteMany",
+      "description": "Bulk delete contacts by their IDs. Provide an `id` channel type in `contact_channels` with a list of contact UUIDs in `channel_ids`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ contact_channels: { channel_type: id, channel_ids: string[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.contacts.get",
+      "shortPath": "contacts.get",
+      "description": "Retrieve a contact by their UUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactID",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "avatar",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inbox_opt_outs",
+            "optional": true,
+            "type": "{ inbox_id?: number | null, set_from_contact?: boolean | null }[] | null"
+          },
+          {
+            "key": "is_opted_out",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "global_opt_out",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "custom",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "external_ref",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "inbox_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "{ date?: string | null, id?: string | null, name?: string | null, text?: string | null, user_id?: number | null }[] | null"
+          },
+          {
+            "key": "op",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parent_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rev",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "shared",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assigned_user_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heymarket.api.contacts.getById",
+      "shortPath": "contacts.getById",
+      "description": "Get a Contact by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "avatar",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inbox_opt_outs",
+            "optional": true,
+            "type": "{ inbox_id?: number | null, set_from_contact?: boolean | null }[] | null"
+          },
+          {
+            "key": "is_opted_out",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "global_opt_out",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "custom",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "external_ref",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "inbox_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "{ date?: string | null, id?: string | null, name?: string | null, text?: string | null, user_id?: number | null }[] | null"
+          },
+          {
+            "key": "op",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parent_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rev",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "shared",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assigned_user_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heymarket.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "Fetch a paginated list of contacts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ limit?: number, page?: number, date?: string, ascending?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ avatar?: string | null, inbox_opt_outs?: { inbox_id?: number | null, set_from_contact?: boolean | null }[] | null, is_opted_out?: boolean | null, global_opt_out?: boolean | null, created?: string | null, creator_id?: number | null, custom?: Record<string, JsonValue> | null, display_name?: string | null, email?: string | null, external_id?: string | null, external_ref?: string | null, first?: string | null, id?: number | null, inbox_id?: number | null, last?: string | null, note?: { date?: string | null, id?: string | null, name?: string | null, text?: string | null, user_id?: number | null }[] | null, op?: string | null, parent_id?: number | null, phone?: string | null, rev?: number | null, shared?: boolean | null, team_id?: number | null, type?: string | null, updated?: string | null, assigned_user_id?: number | null, tags?: any[] | null }[]"
+      }
+    },
+    {
+      "path": "heymarket.api.contacts.listByCursor",
+      "shortPath": "contacts.listByCursor",
+      "description": "Get all the contacts for a team. Requires paginating to fetch all.\nSending a request with empty JSON body will return the 30 most recent Contacts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, ascending?: boolean, assigned?: number, date?: string, filter?: string, filters?: Record<string, JsonValue>, id?: number, limit?: number, order?: string, page?: number, parent_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ avatar?: string | null, inbox_opt_outs?: { inbox_id?: number | null, set_from_contact?: boolean | null }[] | null, is_opted_out?: boolean | null, global_opt_out?: boolean | null, created?: string | null, creator_id?: number | null, custom?: Record<string, JsonValue> | null, display_name?: string | null, email?: string | null, external_id?: string | null, external_ref?: string | null, first?: string | null, id?: number | null, inbox_id?: number | null, last?: string | null, note?: { date?: string | null, id?: string | null, name?: string | null, text?: string | null, user_id?: number | null }[] | null, op?: string | null, parent_id?: number | null, phone?: string | null, rev?: number | null, shared?: boolean | null, team_id?: number | null, type?: string | null, updated?: string | null, assigned_user_id?: number | null, tags?: any[] | null }[]"
+      }
+    },
+    {
+      "path": "heymarket.api.contacts.lookup",
+      "shortPath": "contacts.lookup",
+      "description": "Fetch a contact by phone number, or by the combination of `type` and `external_id`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ phone?: string, external_id?: string, type?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "avatar",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inbox_opt_outs",
+            "optional": true,
+            "type": "{ inbox_id?: number | null, set_from_contact?: boolean | null }[] | null"
+          },
+          {
+            "key": "is_opted_out",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "global_opt_out",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "custom",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "external_ref",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "inbox_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "{ date?: string | null, id?: string | null, name?: string | null, text?: string | null, user_id?: number | null }[] | null"
+          },
+          {
+            "key": "op",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parent_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rev",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "shared",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assigned_user_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heymarket.api.contacts.search",
+      "shortPath": "contacts.search",
+      "description": "Search contacts by channel value (phone, email, etc.) or by a structured filter grammar.\n`contact_channels` and `filters` are mutually exclusive search modes; supplying both is\nrejected with `contact_channels_and_filters`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ contact_channels?: { channel_type?: string, channel_ids: string[] }[], filters?: { match?: all | any, conditions: ({ field: string, op: string, value?: string, values?: string[], gte?: string, lte?: string, ids?: number[], include_empty?: boolean } | { match?: all | any, conditions: { field: string, op: string, value?: string, values?: string[], gte?: string, lte?: string, ids?: number[], include_empty?: boolean }[] })[], timezone?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ avatar?: string | null, inbox_opt_outs?: { inbox_id?: any | null, set_from_contact?: any | null }[] | null, is_opted_out?: boolean | null, global_opt_out?: boolean | null, created?: string | null, creator_id?: number | null, custom?: Record<string, JsonValue> | null, display_name?: string | null, email?: string | null, external_id?: string | null, external_ref?: string | null, first?: string | null, id?: number | null, inbox_id?: number | null, last?: string | null, note?: { date?: any | null, id?: any | null, name?: any | null, text?: any | null, user_id?: any | null }[] | null, op?: string | null, parent_id?: number | null, phone?: string | null, rev?: number | null, shared?: boolean | null, team_id?: number | null, type?: string | null, updated?: string | null, assigned_user_id?: number | null, tags?: any[] | null }[] | { contacts?: { avatar?: string | null, inbox_opt_outs?: any[] | null, is_opted_out?: boolean | null, global_opt_out?: boolean | null, created?: string | null, creator_id?: number | null, custom?: Record<string, JsonValue> | null, display_name?: string | null, email?: string | null, external_id?: string | null, external_ref?: string | null, first?: string | null, id?: number | null, inbox_id?: number | null, last?: string | null, note?: any[] | null, op?: string | null, parent_id?: number | null, phone?: string | null, rev?: number | null, shared?: boolean | null, team_id?: number | null, type?: string | null, updated?: string | null, assigned_user_id?: number | null, tags?: any[] | null }[] | null, total?: number | null, resolved_filters?: {} | null, truncated?: boolean | null }"
+      }
+    },
+    {
+      "path": "heymarket.api.contacts.update",
+      "shortPath": "contacts.update",
+      "description": "Update an existing contact by their UUID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactID",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ avatar?: string, contact_channels?: { channel_type: string, channel_id: string, channel_ids?: string[], channel_handle?: string, info_channel?: string }[], custom?: Record<string, JsonValue>, display_name?: string, first?: string, last?: string, assignee_id?: number, tags?: { tag_id?: number }[], is_opted_out?: boolean, email_suppressions?: number[], timezone?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ avatar?: string | null, inbox_opt_outs?: { inbox_id?: number | null, set_from_contact?: boolean | null }[] | null, is_opted_out?: boolean | null, global_opt_out?: boolean | null, created?: string | null, creator_id?: number | null, custom?: Record<string, JsonValue> | null, display_name?: string | null, email?: string | null, external_id?: string | null, external_ref?: string | null, first?: string | null, id?: number | null, inbox_id?: number | null, last?: string | null, note?: { date?: string | null, id?: string | null, name?: string | null, text?: string | null, user_id?: number | null }[] | null, op?: string | null, parent_id?: number | null, phone?: string | null, rev?: number | null, shared?: boolean | null, team_id?: number | null, type?: string | null, updated?: string | null, assigned_user_id?: number | null, tags?: any[] | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.contacts.updateById",
+      "shortPath": "contacts.updateById",
+      "description": "Update a Contact by its ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "overwrite",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ avatar?: string, custom?: Record<string, JsonValue>, display_name?: string, email?: string, first?: string, last?: string, phone: string, external_id?: string, type?: string, timezone?: string, assignee_id?: number, tags?: { tag_id?: number }[], is_opted_out?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, rev?: number | null, uuid?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.contactStatus.get",
+      "shortPath": "contactStatus.get",
+      "description": "Get the status of a given contact to see if they are unsubscribed and/or blocked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id?: number, phone?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "unsubscribed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "unsubscribed_contact",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "unsubscribed_admin",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "blocked",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "inbox_opt_outs",
+            "optional": true,
+            "type": "{ inbox_id?: number | null, set_from_contact?: boolean | null }[] | null"
+          },
+          {
+            "key": "global_opt_out",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heymarket.api.contactStatus.update",
+      "shortPath": "contactStatus.update",
+      "description": "Set the status for a contact.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id?: number, phone?: string, status?: active | blocked | unblocked | subscribed | unsubscribed, inbox_ids?: number[], user_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { applied_scope?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.conversations.close",
+      "shortPath": "conversations.close",
+      "description": "Mark the conversation as closed/archived.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ chat_id?: number, inbox_id?: number, target?: string, targets?: string[], user_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.conversations.count",
+      "shortPath": "conversations.count",
+      "description": "Get the count of all conversations from a team that would be returned with the query parameters provided.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, ascending?: boolean, assigned?: number, date?: string, filter?: string, filters?: Record<string, JsonValue>, id?: number, limit?: number, order?: string, page?: number, parent_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "heymarket.api.conversations.get",
+      "shortPath": "conversations.get",
+      "description": "Get Conversation by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assigned",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "blocked",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "email_noti",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "inbox",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_inbound",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "local_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "members",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "muted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "noreply",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "op",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "read",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "replied",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "snooze_till",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "super",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "support",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "target",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heymarket.api.conversations.list",
+      "shortPath": "conversations.list",
+      "description": "Get all the conversations for a team. Requires paginating to fetch all.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, ascending?: boolean, assigned?: number, date?: string, filter?: string, filters?: Record<string, JsonValue>, id?: number, limit?: number, order?: string, page?: number, parent_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ assigned?: number | null, blocked?: boolean | null, channel?: string | null, created?: string | null, creator?: number | null, email_noti?: boolean | null, id?: number | null, inbox?: number | null, last_inbound?: number | null, local_id?: string | null, members?: { id?: number | null, name?: string | null }[] | null, muted?: boolean | null, name?: string | null, noreply?: string | null, op?: string | null, read?: number | null, replied?: boolean | null, snooze_till?: string | null, status?: string | null, super?: number | null, support?: boolean | null, target?: string | null, type?: string | null, updated?: string | null }[]"
+      }
+    },
+    {
+      "path": "heymarket.api.conversations.markRead",
+      "shortPath": "conversations.markRead",
+      "description": "Mark the conversation as read",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ inbox_id?: number, user_id?: number, target?: string, targets?: string[], reassign_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.conversations.markUnread",
+      "shortPath": "conversations.markUnread",
+      "description": "Mark the conversation as unread",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ inbox_id?: number, user_id?: number, target?: string, targets?: string[], reassign_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.conversations.open",
+      "shortPath": "conversations.open",
+      "description": "Mark the conversation as open.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ chat_id?: number, inbox_id?: number, target?: string, targets?: string[], user_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.conversations.reassign",
+      "shortPath": "conversations.reassign",
+      "description": "Reassign conversation to another user",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ inbox_id?: number, user_id?: number, target?: string, targets?: string[], reassign_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.conversations.transfer",
+      "shortPath": "conversations.transfer",
+      "description": "Transfer Conversation to another inbox. Conversations currently cannot be transferred to an inbox where the conversation already exists. Only SMS chats are currently supported to be transferred.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ conversation_id?: number, transfer_inbox_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.inboxes.list",
+      "shortPath": "inboxes.list",
+      "description": "Get all the Inbox objects associated with your team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ allowed_domains?: string[] | null, auto_assignable?: boolean | null, bco_chats?: boolean | null, forward_number?: string | null, id?: number | null, invited?: string[] | null, members?: number[] | null, name?: string | null, op?: string | null, phone?: string | null, phones?: string[] | null, rev?: number | null, team?: number | null, widget_code?: string | null, widget_settings?: { background_color?: string | null, button_color?: string | null, fab_background_color?: string | null, fab_text_color?: string | null, message?: string | null, name?: string | null, phone?: string | null, position?: number | null, preview_enabled?: boolean | null, title_background_color?: string | null, title_text_color?: string | null, tos?: string | null } | null }[]"
+      }
+    },
+    {
+      "path": "heymarket.api.inboxes.updateMembers",
+      "shortPath": "inboxes.updateMembers",
+      "description": "Add users to an inbox and remove users from it, by email, and assign or unassign user\ngroups by id. Only inbox membership changes: no user is created, invited to the team, or\nremoved from the team, and no group or its members are changed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ inbox_id: number, add_emails?: string[], remove_emails?: string[], add_group_ids?: number[], remove_group_ids?: number[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ inbox?: { id?: number | null, name?: string | null, team_id?: number | null, phone?: string | null, phones?: string[] | null, forward_number?: string | null, member_emails?: string[] | null, invited_emails?: string[] | null, group_ids?: number[] | null, members?: { id?: number | null, name?: string | null, role_id?: number | null, email?: string | null }[] | null, business_hours?: {} | null, created_at?: string | null } | null, add_emails_not_found?: string[] | null, remove_emails_not_found?: string[] | null, add_group_ids_not_found?: number[] | null, remove_group_ids_not_found?: number[] | null, errors?: { error?: string | null, details?: string | null }[] | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.links.create",
+      "shortPath": "links.create",
+      "description": "Create a tracked short URL for a destination URL. The link is owned by the team identified\nby your API credentials.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ original_url: string, conversation_id?: number, broadcast_id?: number, campaign_step_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, short_code?: string | null, short_url?: string | null, original_url?: string | null, team_id?: number | null, target?: string | null, conversation_id?: number | null, broadcast_id?: number | null, campaign_step_id?: number | null, template_id?: number | null, last_visited_at?: string | null, created_at?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.links.createMany",
+      "shortPath": "links.createMany",
+      "description": "Create up to 5 tracked short URLs in one request. Validation is all-or-nothing: if any item\nis invalid, no links are created.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ links: { original_url: string, conversation_id?: number, broadcast_id?: number, campaign_step_id?: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ links?: { id?: number | null, short_code?: string | null, short_url?: string | null, original_url?: string | null, team_id?: number | null, target?: string | null, conversation_id?: number | null, broadcast_id?: number | null, campaign_step_id?: number | null, template_id?: number | null, last_visited_at?: string | null, created_at?: string | null }[] | null, total?: number | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.links.delete",
+      "shortPath": "links.delete",
+      "description": "Delete a link by its ID. IDs belonging to other teams return `404`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ message?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.links.get",
+      "shortPath": "links.get",
+      "description": "Fetch a link by its ID. IDs belonging to other teams return `404`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "short_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "short_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "original_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "target",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "conversation_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "campaign_step_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_visited_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heymarket.api.links.getByCode",
+      "shortPath": "links.getByCode",
+      "description": "Fetch a link by its short code. Short codes belonging to other teams return `404`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "short_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "short_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "original_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "target",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "conversation_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "campaign_step_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_visited_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heymarket.api.links.list",
+      "shortPath": "links.list",
+      "description": "Get your team's links, newest first by default. Requires paginating to fetch all.\nSending a request with an empty body (or empty JSON object) returns the first page of 20 links.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ page?: number, limit?: number, order?: asc | desc }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ id?: number | null, short_code?: string | null, short_url?: string | null, original_url?: string | null, team_id?: number | null, target?: string | null, conversation_id?: number | null, broadcast_id?: number | null, campaign_step_id?: number | null, template_id?: number | null, last_visited_at?: string | null, created_at?: string | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heymarket.api.links.update",
+      "shortPath": "links.update",
+      "description": "Change the destination URL of an existing short link. The short URL keeps its code; future\nclicks redirect to the new destination.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ new_url: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, short_code?: string | null, short_url?: string | null, original_url?: string | null, team_id?: number | null, target?: string | null, conversation_id?: number | null, broadcast_id?: number | null, campaign_step_id?: number | null, template_id?: number | null, last_visited_at?: string | null, created_at?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.lists.count",
+      "shortPath": "lists.count",
+      "description": "Count the lists that `POST /v2/lists/paginate` would return for the same request body. Replaces the deprecated `POST /v1/lists/count`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, ascending?: boolean, assigned?: number, date?: string, filter?: string, filters?: Record<string, JsonValue>, id?: number, limit?: number, order?: string, page?: number, parent_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heymarket.api.lists.create",
+      "shortPath": "lists.create",
+      "description": "Create a new list in your team. Supports both legacy phone-based lists and omnichannel contact-based lists.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ contacts?: number[], phones?: string[], emails?: string[], title: string, local_id?: string, kind?: static }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, rev?: number | null, uuid?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "Delete a list by its ID, or with `contact_ids` remove only those contacts from it. Removing contacts from a dynamic list is refused with 409 `dynamic_list_read_only`; deleting a dynamic list works.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ contact_ids?: number[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "Paginate the lists in your team. Replaces the deprecated `POST /v1/lists`: same request body, same response shape.\nSending an empty JSON body returns the 30 most recently updated live lists.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, ascending?: boolean, assigned?: number, date?: string, filter?: string, filters?: Record<string, JsonValue>, id?: number, limit?: number, order?: string, page?: number, parent_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ archived?: boolean | null, created?: string | null, created_via?: string | null, creator_id?: number | null, id?: number | null, kind?: string | null, local_id?: string | null, name?: string | null, op?: string | null, rev?: number | null, shared?: boolean | null, targets?: {} | null, team_id?: number | null, updated?: string | null }[]"
+      }
+    },
+    {
+      "path": "heymarket.api.lists.search",
+      "shortPath": "lists.search",
+      "description": "Search the lists in your team by name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ q: string, user_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{ q?: string | null, user_id?: number | null } | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ archived?: boolean | null, created?: string | null, created_via?: string | null, creator_id?: number | null, id?: number | null, kind?: string | null, local_id?: string | null, name?: string | null, op?: string | null, rev?: number | null, shared?: boolean | null, targets?: {} | null, team_id?: number | null, updated?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heymarket.api.lists.update",
+      "shortPath": "lists.update",
+      "description": "Update a contact list. Setting contacts, phones, or emails replaces that recipient set. Use the add and remove fields for incremental changes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ contacts?: number[], phones?: string[], emails?: string[], title?: string, add_contacts?: number[], remove_contacts?: number[], add_phones?: string[], remove_phones?: string[], add_emails?: string[], remove_emails?: string[], kind?: static | dynamic }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, rev?: number | null, uuid?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.messages.count",
+      "shortPath": "messages.count",
+      "description": "Get the count of all messages for a team that would be returned with the query parameters provided.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ ascending?: boolean, created_at?: string, inbox_id?: number, limit?: number, order?: created_at | updated_at }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "heymarket.api.messages.getHistory",
+      "shortPath": "messages.getHistory",
+      "description": "Get 50 recent messages from a conversation with a target phone number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phoneNumber",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inboxID",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ author?: string | null, broadcast_id?: number | null, conversation?: { assigned?: number | null, blocked?: boolean | null, channel?: string | null, created?: string | null, creator?: number | null, email_noti?: boolean | null, id?: number | null, inbox?: number | null, last_inbound?: number | null, local_id?: string | null, members?: { id?: any | null, name?: any | null }[] | null, muted?: boolean | null, name?: string | null, noreply?: string | null, op?: string | null, read?: number | null, replied?: boolean | null, snooze_till?: string | null, status?: string | null, super?: number | null, support?: boolean | null, target?: string | null, type?: string | null, updated?: string | null } | null, custom?: { data?: number[] | null, type?: string | null } | null, date?: string | null, flagged?: boolean | null, hidden?: boolean | null, id?: number | null, length?: number | null, link_url?: string | null, local_id?: string | null, media?: string | null, phone?: string | null, raw_error?: string | null, status?: string | null, super?: number | null, support?: boolean | null, target?: string | null, target_errors?: Record<string, string> | null, text?: string | null, type?: string | null, updated?: string | null, user?: number | null }[]"
+      }
+    },
+    {
+      "path": "heymarket.api.messages.list",
+      "shortPath": "messages.list",
+      "description": "List team messages. An empty JSON body returns the most recent page. For a historical scan, set created_at to the start timestamp, order to created_at, and ascending to true. Keep that order and send the last message date as created_at on subsequent pages. The timestamp boundary is inclusive, so deduplicate by message ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ ascending?: boolean, created_at?: string, inbox_id?: number, limit?: number, order?: created_at | updated_at }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ author?: string | null, broadcast_id?: number | null, conversation?: { assigned?: number | null, blocked?: boolean | null, channel?: string | null, created?: string | null, creator?: number | null, email_noti?: boolean | null, id?: number | null, inbox?: number | null, last_inbound?: number | null, local_id?: string | null, members?: { id?: any | null, name?: any | null }[] | null, muted?: boolean | null, name?: string | null, noreply?: string | null, op?: string | null, read?: number | null, replied?: boolean | null, snooze_till?: string | null, status?: string | null, super?: number | null, support?: boolean | null, target?: string | null, type?: string | null, updated?: string | null } | null, custom?: { data?: number[] | null, type?: string | null } | null, date?: string | null, flagged?: boolean | null, hidden?: boolean | null, id?: number | null, length?: number | null, link_url?: string | null, local_id?: string | null, media?: string | null, phone?: string | null, raw_error?: string | null, status?: string | null, super?: number | null, support?: boolean | null, target?: string | null, target_errors?: Record<string, string> | null, text?: string | null, type?: string | null, updated?: string | null, user?: number | null }[]"
+      }
+    },
+    {
+      "path": "heymarket.api.messages.send",
+      "shortPath": "messages.send",
+      "description": "Send an SMS or MMS to a contact, group, or list, or add a private comment. A bulk send can incur a message charge for each recipient.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ activity_id?: string, ai_team_agent_id?: number, author?: string, chat_id?: number, conv_name?: string, creator_email?: string, creator_id: number, custom?: Record<string, JsonValue>, gallery?: { annotation_position?: string, annotation_text?: string, original_url?: string, url?: string }[], inbox_id: number, link_url?: string, list_id?: number, local_id?: string, media_url?: string, notify_all?: boolean, opt_in?: boolean, phone_number?: string, prefer_contact_owner?: boolean, private?: boolean, signature_mode?: user | ai_agent, survey_id?: number, targets?: string[], template_id?: number, text?: string, to?: string, raw_text?: string, user_ids?: number[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ date?: string | null, gallery_url?: string | null, id?: number | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.messages.sendEmail",
+      "shortPath": "messages.sendEmail",
+      "description": "Send a 1:1 email message to an individual contact or existing conversation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ creator_id: number, inbox: number, text: string, raw_text?: string, local_id?: string, conv_title?: string, targets?: string[], convo_id?: number, signature_mode?: user | ai_agent, ai_team_agent_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, convo_id?: number | null, queued?: boolean | null, date?: string | null, compliance_results?: {} | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.messages.toggleHidden",
+      "shortPath": "messages.toggleHidden",
+      "description": "Hide or unhide a message. Each call flips the message's `hidden` flag: a\nvisible message becomes hidden, and a hidden message becomes visible again.\nThere are no separate hide and unhide routes, and the call is not idempotent.\nRead the message's current `hidden` value from `GET /v1/messages` or\n`POST /v1/messages/all` before you call it, then check `hidden` in the\nresponse to confirm the new state.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ author?: string | null, broadcast_id?: number | null, conversation?: { assigned?: number | null, blocked?: boolean | null, channel?: string | null, created?: string | null, creator?: number | null, email_noti?: boolean | null, id?: number | null, inbox?: number | null, last_inbound?: number | null, local_id?: string | null, members?: { id?: number | null, name?: string | null }[] | null, muted?: boolean | null, name?: string | null, noreply?: string | null, op?: string | null, read?: number | null, replied?: boolean | null, snooze_till?: string | null, status?: string | null, super?: number | null, support?: boolean | null, target?: string | null, type?: string | null, updated?: string | null } | null, custom?: { data?: number[] | null, type?: string | null } | null, date?: string | null, flagged?: boolean | null, hidden?: boolean | null, id?: number | null, length?: number | null, link_url?: string | null, local_id?: string | null, media?: string | null, phone?: string | null, raw_error?: string | null, status?: string | null, super?: number | null, support?: boolean | null, target?: string | null, target_errors?: Record<string, string> | null, text?: string | null, type?: string | null, updated?: string | null, user?: number | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.scheduledMessages.create",
+      "shortPath": "scheduledMessages.create",
+      "description": "Create a scheduled message to a contact or list. Delivery can incur a message charge for each recipient.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ _?: number, content: { attachments?: { name?: string, type?: string, url?: string }[], gallery?: { annotation_position?: string, annotation_text?: string, original_url?: string, url?: string }[], local_day?: number, local_time?: string, offset?: number, template?: number, text?: string, to?: string }, conversation_id?: number, execute_at: string, inbox_id: number, is_email?: boolean, list_id?: number, local_id?: string, phone_number?: string, super_id?: number, targets?: string[], user_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, rev?: number | null, uuid?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.scheduledMessages.delete",
+      "shortPath": "scheduledMessages.delete",
+      "description": "Delete a schedule based on its ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.scheduledMessages.get",
+      "shortPath": "scheduledMessages.get",
+      "description": "Get an existing schedule by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "execute",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "inbox_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "local_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ campaign_id?: number | null, campaign_step_id?: number | null, campaign_target_phone?: string | null, content?: { attachments?: { name?: any | null, type?: any | null, url?: any | null }[] | null, gallery?: { annotation_position?: any | null, annotation_text?: any | null, original_url?: any | null, url?: any | null }[] | null, local_day?: number | null, local_time?: string | null, offset?: number | null, template?: number | null, text?: string | null, to?: string | null } | null, conversation_id?: number | null, list_id?: number | null } | null"
+          },
+          {
+            "key": "op",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rev",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heymarket.api.scheduledMessages.update",
+      "shortPath": "scheduledMessages.update",
+      "description": "Update a schedule based on a schedule JSON. Delivery can incur a message charge for each recipient.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ _?: number, content?: { attachments?: { name?: string, type?: string, url?: string }[], gallery?: { annotation_position?: string, annotation_text?: string, original_url?: string, url?: string }[], local_day?: number, local_time?: string, offset?: number, template?: number, text?: string, to?: string }, conversation_id?: number, execute_at?: string, inbox_id?: number, is_email?: boolean, list_id?: number, local_id?: string, phone_number?: string, super_id?: number, targets?: string[], user_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, rev?: number | null, uuid?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.subscriptions.count",
+      "shortPath": "subscriptions.count",
+      "description": "Count of opt-out rows (live rows and tombstones) for the team, matching exactly the rows\n`/v1/unsubscribed_numbers` returns for the same cursor. Send an empty body `{}` for the\ntotal, or the same `date` / `id` you would send to the feed to count only what remains\nafter that cursor — useful for sizing the work still to sync.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ date?: string, id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heymarket.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "Paginated sync feed of the team's opt-out rows. The feed includes both live rows and\ntombstones: rows that were re-subscribed are soft-deleted and remain visible here (and\nonly here) so an external sync service can observe re-subscribes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ date?: string, id?: number, limit?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, op?: string | null, team_id?: number | null, user_id?: number | null, number?: string | null, target?: string | null, set_from_contact?: boolean | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null, double_optin_restricted?: boolean | null, inbox_id?: number | null, inbox_scoped?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "heymarket.api.subscriptions.lookupMany",
+      "shortPath": "subscriptions.lookupMany",
+      "description": "Check the opt-out status of one or more phone numbers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ numbers?: string[], target?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "unsubscribed_numbers",
+            "optional": true,
+            "type": "{ number?: string | null, is_unsubscribed?: boolean | null, set_from_contact?: boolean | null, inbox_opt_outs?: { inbox_id?: any | null, set_from_contact?: any | null }[] | null, global_opt_out?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heymarket.api.subscriptions.subscribe",
+      "shortPath": "subscriptions.subscribe",
+      "description": "Opt a phone number back in (\"subscribe\").",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inbox_id",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { opted_in_inbox_ids?: number[] | null, applied_scope?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.subscriptions.unsubscribe",
+      "shortPath": "subscriptions.unsubscribe",
+      "description": "Opt a phone number out of messaging.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ number: string, inbox_ids?: number[], user_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { opted_out_inbox_ids?: number[] | null, applied_scope?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.subscriptions.unsubscribeMany",
+      "shortPath": "subscriptions.unsubscribeMany",
+      "description": "Opt many phone numbers out of messaging in a single request (bulk equivalent of\n`POST /v1/unsubscribe`).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ phone_numbers: string[], inbox_ids?: number[], user_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ total_requested?: number | null, total_opted_out?: number | null, total_skipped?: number | null, failed_phone_numbers?: string[] | null, failed_inbox_ids?: number[] | null, partial?: boolean | null, applied_scope?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.surveys.get",
+      "shortPath": "surveys.get",
+      "description": "Get the Survey object for a given ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "question",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heymarket.api.surveys.list",
+      "shortPath": "surveys.list",
+      "description": "Get all the Surveys in the team, ordered by last created descending. Requires paginating to fetch all.\nSending a request with empty JSON body will return the most recent 30 Surveys.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ limit?: number, page?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, name?: string | null, type?: string | null, question?: string | null, created?: string | null, updated?: string | null }[]"
+      }
+    },
+    {
+      "path": "heymarket.api.tags.create",
+      "shortPath": "tags.create",
+      "description": "Create a tag in the team.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, rev?: number | null, uuid?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.tags.delete",
+      "shortPath": "tags.delete",
+      "description": "Delete a tag by its ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.tags.get",
+      "shortPath": "tags.get",
+      "description": "Get a tag by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rev",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heymarket.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "Get all the tags in the team. Requires paginating to fetch all.\nSending a request with empty JSON body will return the most recent 30 Tags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, ascending?: boolean, assigned?: number, date?: string, filter?: string, filters?: Record<string, JsonValue>, id?: number, limit?: number, order?: string, page?: number, parent_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, team_id?: number | null, tag?: string | null, color?: string | null, rev?: number | null, created?: string | null, updated?: string | null }[]"
+      }
+    },
+    {
+      "path": "heymarket.api.teams.get",
+      "shortPath": "teams.get",
+      "description": "Get the object of the Heymarket team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "list_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "members",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, role?: string | null }[] | null"
+          },
+          {
+            "key": "mcp_disabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "mcp_disabled_by_heymarket",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "outbound_attachments_disabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "link_shortening_prompt_disabled",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heymarket.api.templates.create",
+      "shortPath": "templates.create",
+      "description": "Create a template in the team.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, content: { files?: { content_type?: string, url?: string }[], gallery?: { annotation_position?: string, annotation_text?: string, original_url?: string, url?: string }[], text?: string }, local_id?: string, title: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, rev?: number | null, uuid?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.templates.delete",
+      "shortPath": "templates.delete",
+      "description": "Delete a template by its ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.templates.get",
+      "shortPath": "templates.get",
+      "description": "Get a template by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "{ files?: { content_type?: string | null, url?: string | null }[] | null, gallery?: { annotation_position?: string | null, annotation_text?: string | null, original_url?: string | null, url?: string | null }[] | null, text?: string | null } | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "local_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "op",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rev",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "shared",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heymarket.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "Get all the templates in the team. Requires paginating to fetch all.\nSending a request with empty JSON body will return the most recent 30 Templates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, ascending?: boolean, assigned?: number, date?: string, filter?: string, filters?: Record<string, JsonValue>, id?: number, limit?: number, order?: string, page?: number, parent_id?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ archived?: boolean | null, content?: { files?: { content_type?: any | null, url?: any | null }[] | null, gallery?: { annotation_position?: any | null, annotation_text?: any | null, original_url?: any | null, url?: any | null }[] | null, text?: string | null } | null, created?: string | null, creator_id?: number | null, id?: number | null, local_id?: string | null, name?: string | null, op?: string | null, rev?: number | null, shared?: boolean | null, team_id?: number | null, updated?: string | null }[]"
+      }
+    },
+    {
+      "path": "heymarket.api.templates.update",
+      "shortPath": "templates.update",
+      "description": "Update a template in your team based on its ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, content: { files?: { content_type?: string, url?: string }[], gallery?: { annotation_position?: string, annotation_text?: string, original_url?: string, url?: string }[], text?: string }, local_id?: string, title: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, rev?: number | null, uuid?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "heymarket.api.userGroups.list",
+      "shortPath": "userGroups.list",
+      "description": "List the user groups in your team, each with its members.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ group_ids?: number[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_groups",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, description?: string | null, member_ids?: number[] | null, members?: { id?: any | null, phone?: any | null, name?: any | null, email?: any | null, role_id?: any | null, created_at?: any | null, updated_at?: any | null, user_created_at?: any | null, user_updated_at?: any | null, team_id?: any | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heymarket.api.users.updateMany",
+      "shortPath": "users.updateMany",
+      "description": "Update User objects associated with your team. The name, email and phone of a user who also belongs to another team are left unchanged; the user's role in your team is still updated.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ users?: { id?: number, first_name?: string, last_name?: string, email?: string, phone?: string, role_id?: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ memberships?: { id?: number | null, phone?: string | null, name?: string | null, email?: string | null, role_id?: number | null, created_at?: string | null, updated_at?: string | null, user_created_at?: string | null, user_updated_at?: string | null, team_id?: number | null }[] | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "heymarket.webhooks.events.chatClosed",
+      "shortPath": "events.chatClosed",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: chat_closed, id: string, event_data: { id?: number | null, super?: number | null, inbox?: number | null, team_id?: number | null, assigned?: number | null, hidden?: boolean | null, list_id?: number | null, count?: number | null, date?: string | null, hour_start?: string | null, hour_end?: string | null, status: active | closed | pending | sent | received | delivered | failed | undelivered | dropped | bounce, channel: sms | email | whatsapp | facebook | instagram, conversation?: { id?: number | null, inbox?: number | null, assigned?: number | null } | null }, assignment?: { strategy: next_in_line | load_balance, automatic: boolean, pool_size: number } }",
+      "usageExample": "heymarket({\n    webhookHooks: {\n        events: {\n            chatClosed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heymarket.webhooks.events.chatOpened",
+      "shortPath": "events.chatOpened",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: chat_opened, id: string, event_data: { id?: number | null, super?: number | null, inbox?: number | null, team_id?: number | null, assigned?: number | null, hidden?: boolean | null, list_id?: number | null, count?: number | null, date?: string | null, hour_start?: string | null, hour_end?: string | null, status: active | closed | pending | sent | received | delivered | failed | undelivered | dropped | bounce, channel: sms | email | whatsapp | facebook | instagram, conversation?: { id?: number | null, inbox?: number | null, assigned?: number | null } | null }, assignment?: { strategy: next_in_line | load_balance, automatic: boolean, pool_size: number } }",
+      "usageExample": "heymarket({\n    webhookHooks: {\n        events: {\n            chatOpened: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heymarket.webhooks.events.chatPending",
+      "shortPath": "events.chatPending",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: chat_pending, id: string, event_data: { id?: number | null, super?: number | null, inbox?: number | null, team_id?: number | null, assigned?: number | null, hidden?: boolean | null, list_id?: number | null, count?: number | null, date?: string | null, hour_start?: string | null, hour_end?: string | null, status: active | closed | pending | sent | received | delivered | failed | undelivered | dropped | bounce, channel: sms | email | whatsapp | facebook | instagram, conversation?: { id?: number | null, inbox?: number | null, assigned?: number | null } | null }, assignment?: { strategy: next_in_line | load_balance, automatic: boolean, pool_size: number } }",
+      "usageExample": "heymarket({\n    webhookHooks: {\n        events: {\n            chatPending: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heymarket.webhooks.events.chatReassigned",
+      "shortPath": "events.chatReassigned",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: chat_reassigned, id: string, event_data: { id?: number | null, super?: number | null, inbox?: number | null, team_id?: number | null, assigned?: number | null, hidden?: boolean | null, list_id?: number | null, count?: number | null, date?: string | null, hour_start?: string | null, hour_end?: string | null, status: active | closed | pending | sent | received | delivered | failed | undelivered | dropped | bounce, channel: sms | email | whatsapp | facebook | instagram, conversation?: { id?: number | null, inbox?: number | null, assigned?: number | null } | null }, assignment?: { strategy: next_in_line | load_balance, automatic: boolean, pool_size: number } }",
+      "usageExample": "heymarket({\n    webhookHooks: {\n        events: {\n            chatReassigned: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heymarket.webhooks.events.chatTransferred",
+      "shortPath": "events.chatTransferred",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: chat_transferred, id: string, event_data: { id?: number | null, super?: number | null, inbox?: number | null, team_id?: number | null, assigned?: number | null, hidden?: boolean | null, list_id?: number | null, count?: number | null, date?: string | null, hour_start?: string | null, hour_end?: string | null, status: active | closed | pending | sent | received | delivered | failed | undelivered | dropped | bounce, channel: sms | email | whatsapp | facebook | instagram, conversation?: { id?: number | null, inbox?: number | null, assigned?: number | null } | null }, assignment?: { strategy: next_in_line | load_balance, automatic: boolean, pool_size: number } }",
+      "usageExample": "heymarket({\n    webhookHooks: {\n        events: {\n            chatTransferred: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heymarket.webhooks.events.incomingCall",
+      "shortPath": "events.incomingCall",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: incoming_call, id: string, event_data: { id?: number | null, super?: number | null, inbox?: number | null, team_id?: number | null, assigned?: number | null, hidden?: boolean | null, list_id?: number | null, count?: number | null, date?: string | null, hour_start?: string | null, hour_end?: string | null, status: active | closed | pending | sent | received | delivered | failed | undelivered | dropped | bounce, channel: sms | email | whatsapp | facebook | instagram, conversation?: { id?: number | null, inbox?: number | null, assigned?: number | null } | null }, assignment?: { strategy: next_in_line | load_balance, automatic: boolean, pool_size: number } }",
+      "usageExample": "heymarket({\n    webhookHooks: {\n        events: {\n            incomingCall: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heymarket.webhooks.events.listMemberAdded",
+      "shortPath": "events.listMemberAdded",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: list.member_added, id: string, event_data: { id?: number | null, super?: number | null, inbox?: number | null, team_id?: number | null, assigned?: number | null, hidden?: boolean | null, list_id?: number | null, count?: number | null, date?: string | null, hour_start?: string | null, hour_end?: string | null, status: active | closed | pending | sent | received | delivered | failed | undelivered | dropped | bounce, channel: sms | email | whatsapp | facebook | instagram, conversation?: { id?: number | null, inbox?: number | null, assigned?: number | null } | null }, assignment?: { strategy: next_in_line | load_balance, automatic: boolean, pool_size: number } }",
+      "usageExample": "heymarket({\n    webhookHooks: {\n        events: {\n            listMemberAdded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heymarket.webhooks.events.listMemberRemoved",
+      "shortPath": "events.listMemberRemoved",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: list.member_removed, id: string, event_data: { id?: number | null, super?: number | null, inbox?: number | null, team_id?: number | null, assigned?: number | null, hidden?: boolean | null, list_id?: number | null, count?: number | null, date?: string | null, hour_start?: string | null, hour_end?: string | null, status: active | closed | pending | sent | received | delivered | failed | undelivered | dropped | bounce, channel: sms | email | whatsapp | facebook | instagram, conversation?: { id?: number | null, inbox?: number | null, assigned?: number | null } | null }, assignment?: { strategy: next_in_line | load_balance, automatic: boolean, pool_size: number } }",
+      "usageExample": "heymarket({\n    webhookHooks: {\n        events: {\n            listMemberRemoved: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heymarket.webhooks.events.messageFailed",
+      "shortPath": "events.messageFailed",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: message_failed, id: string, event_data: { id?: number | null, super?: number | null, inbox?: number | null, team_id?: number | null, assigned?: number | null, hidden?: boolean | null, list_id?: number | null, count?: number | null, date?: string | null, hour_start?: string | null, hour_end?: string | null, status: active | closed | pending | sent | received | delivered | failed | undelivered | dropped | bounce, channel: sms | email | whatsapp | facebook | instagram, conversation?: { id?: number | null, inbox?: number | null, assigned?: number | null } | null }, assignment?: { strategy: next_in_line | load_balance, automatic: boolean, pool_size: number } }",
+      "usageExample": "heymarket({\n    webhookHooks: {\n        events: {\n            messageFailed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heymarket.webhooks.events.messageReceived",
+      "shortPath": "events.messageReceived",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: message_recieved, id: string, event_data: { id?: number | null, super?: number | null, inbox?: number | null, team_id?: number | null, assigned?: number | null, hidden?: boolean | null, list_id?: number | null, count?: number | null, date?: string | null, hour_start?: string | null, hour_end?: string | null, status: active | closed | pending | sent | received | delivered | failed | undelivered | dropped | bounce, channel: sms | email | whatsapp | facebook | instagram, conversation?: { id?: number | null, inbox?: number | null, assigned?: number | null } | null }, assignment?: { strategy: next_in_line | load_balance, automatic: boolean, pool_size: number } }",
+      "usageExample": "heymarket({\n    webhookHooks: {\n        events: {\n            messageReceived: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heymarket.webhooks.events.messageSent",
+      "shortPath": "events.messageSent",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: message_sent, id: string, event_data: { id?: number | null, super?: number | null, inbox?: number | null, team_id?: number | null, assigned?: number | null, hidden?: boolean | null, list_id?: number | null, count?: number | null, date?: string | null, hour_start?: string | null, hour_end?: string | null, status: active | closed | pending | sent | received | delivered | failed | undelivered | dropped | bounce, channel: sms | email | whatsapp | facebook | instagram, conversation?: { id?: number | null, inbox?: number | null, assigned?: number | null } | null }, assignment?: { strategy: next_in_line | load_balance, automatic: boolean, pool_size: number } }",
+      "usageExample": "heymarket({\n    webhookHooks: {\n        events: {\n            messageSent: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heymarket.webhooks.events.privateCommentCreated",
+      "shortPath": "events.privateCommentCreated",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: private_comment_created, id: string, event_data: { id?: number | null, super?: number | null, inbox?: number | null, team_id?: number | null, assigned?: number | null, hidden?: boolean | null, list_id?: number | null, count?: number | null, date?: string | null, hour_start?: string | null, hour_end?: string | null, status: active | closed | pending | sent | received | delivered | failed | undelivered | dropped | bounce, channel: sms | email | whatsapp | facebook | instagram, conversation?: { id?: number | null, inbox?: number | null, assigned?: number | null } | null }, assignment?: { strategy: next_in_line | load_balance, automatic: boolean, pool_size: number } }",
+      "usageExample": "heymarket({\n    webhookHooks: {\n        events: {\n            privateCommentCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heymarket.webhooks.events.targetDoubleOptIn",
+      "shortPath": "events.targetDoubleOptIn",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: target_double_opt_in, id: string, event_data: { id?: number | null, super?: number | null, inbox?: number | null, team_id?: number | null, assigned?: number | null, hidden?: boolean | null, list_id?: number | null, count?: number | null, date?: string | null, hour_start?: string | null, hour_end?: string | null, status: active | closed | pending | sent | received | delivered | failed | undelivered | dropped | bounce, channel: sms | email | whatsapp | facebook | instagram, conversation?: { id?: number | null, inbox?: number | null, assigned?: number | null } | null }, assignment?: { strategy: next_in_line | load_balance, automatic: boolean, pool_size: number } }",
+      "usageExample": "heymarket({\n    webhookHooks: {\n        events: {\n            targetDoubleOptIn: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heymarket.webhooks.events.targetDoubleOptRestricted",
+      "shortPath": "events.targetDoubleOptRestricted",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: target_double_opt_restricted, id: string, event_data: { id?: number | null, super?: number | null, inbox?: number | null, team_id?: number | null, assigned?: number | null, hidden?: boolean | null, list_id?: number | null, count?: number | null, date?: string | null, hour_start?: string | null, hour_end?: string | null, status: active | closed | pending | sent | received | delivered | failed | undelivered | dropped | bounce, channel: sms | email | whatsapp | facebook | instagram, conversation?: { id?: number | null, inbox?: number | null, assigned?: number | null } | null }, assignment?: { strategy: next_in_line | load_balance, automatic: boolean, pool_size: number } }",
+      "usageExample": "heymarket({\n    webhookHooks: {\n        events: {\n            targetDoubleOptRestricted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heymarket.webhooks.events.targetOptIn",
+      "shortPath": "events.targetOptIn",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: target_opt_in, id: string, event_data: { id?: number | null, super?: number | null, inbox?: number | null, team_id?: number | null, assigned?: number | null, hidden?: boolean | null, list_id?: number | null, count?: number | null, date?: string | null, hour_start?: string | null, hour_end?: string | null, status: active | closed | pending | sent | received | delivered | failed | undelivered | dropped | bounce, channel: sms | email | whatsapp | facebook | instagram, conversation?: { id?: number | null, inbox?: number | null, assigned?: number | null } | null }, assignment?: { strategy: next_in_line | load_balance, automatic: boolean, pool_size: number } }",
+      "usageExample": "heymarket({\n    webhookHooks: {\n        events: {\n            targetOptIn: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heymarket.webhooks.events.targetOptOut",
+      "shortPath": "events.targetOptOut",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ type: target_opt_out, id: string, event_data: { id?: number | null, super?: number | null, inbox?: number | null, team_id?: number | null, assigned?: number | null, hidden?: boolean | null, list_id?: number | null, count?: number | null, date?: string | null, hour_start?: string | null, hour_end?: string | null, status: active | closed | pending | sent | received | delivered | failed | undelivered | dropped | bounce, channel: sms | email | whatsapp | facebook | instagram, conversation?: { id?: number | null, inbox?: number | null, assigned?: number | null } | null }, assignment?: { strategy: next_in_line | load_balance, automatic: boolean, pool_size: number } }",
+      "usageExample": "heymarket({\n    webhookHooks: {\n        events: {\n            targetOptOut: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

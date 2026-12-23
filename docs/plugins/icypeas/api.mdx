@@ -1,0 +1,1800 @@
+---
+title: "Icypeas API reference"
+sidebarTitle: "API"
+description: "API reference for the Icypeas plugin in Corsair: every `icypeas.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getSubscription
+
+`account.getSubscription`
+
+Subscription & credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.icypeas.api.account.getSubscription({ email: 'fixture@example.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email of the user you want to retrieve the subscription. Rule: has to be an email. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | Icypeas user ID |
+| `customerId` | `string \| null` | No | Stripe user ID |
+| `status` | `string \| null` | No | Status of the user's payment |
+| `credits` | `number \| null` | No | Number of credits |
+| `plan` | `string \| null` | No | Name of the user's plan |
+| `priceId` | `string \| null` | No | ID of the price the user subscribed to |
+| `lastInvoiceUrl` | `string \| null` | No | URL for the user's last invoice |
+| `checkoutSession` | `string \| null` | No | Stripe checkout session |
+| `currency` | `string \| null` | No | Chosen currency of the user. It is an empty string is the user has never had a plan |
+| `quotas` | `object \| null` | No | Quotas available in Icypeas |
+
+<AccordionGroup>
+<Accordion title="quotas full type">
+
+```text
+{
+  daily?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Bulk Jobs
+
+### listProgress
+
+`bulkJobs.listProgress`
+
+Bulk search progress.
+
+**Risk:** `read`
+
+```ts
+await corsair.icypeas.api.bulkJobs.listProgress({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Limit of files to fetch. Rule: default value is 10, max value is 50. |
+| `file` | `string` | No | If you want to get a specifc bulk, please use this field with your file id |
+| `status` | `string` | No | If you want to fetch only bulk searches that are in progress or that are done Rule: has to be either 'in_progress' or 'done'. |
+| `next` | `boolean` | No | If you want to paginate, use this field. true = next page \| false = previous page |
+| `sorts` | `object[]` | No | Array used to paginate your files, it is this item you need to pass in your requests if you want to paginate further |
+
+<AccordionGroup>
+<Accordion title="sorts full type">
+
+```text
+((number | string)[] | {
+  creationDate: number
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | This field lets you know if your request was successful |
+| `files` | `object[] \| null` | No | Array of your files |
+| `sorts` | `object[] \| null` | No | Array used to paginate your files, it is this item you need to pass in your requests if you want to paginate further |
+| `total` | `number \| null` | No | Total number of bulk searches |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  file?: string | null,
+  system?: {
+    createdAt?: string | null,
+    modifiedAt?: string | null
+  } | null,
+  name?: string | null,
+  found?: number | null,
+  done?: number | null,
+  aborted?: number | null,
+  credits-missing?: number | null,
+  in-progress?: number | null,
+  bad-input?: number | null,
+  total?: number | null,
+  finished?: boolean | null,
+  task?: string | null,
+  generationInProgress?: boolean | null,
+  exported?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sorts full type">
+
+```text
+((number | string)[] | {
+  creationDate?: number | null
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### start
+
+`bulkJobs.start`
+
+Start a new bulk search from the API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.icypeas.api.bulkJobs.start({
+	name: 'Example job',
+	task: 'email-verification',
+	data: [['fixture@example.test']],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the bulk search you are creating. |
+| `task` | `string` | Yes | The type of bulk search you want to do. Rule: has to be either 'domain-search', 'email-search' or 'email-verification'. |
+| `data` | `any[][]` | Yes | Emails, prospects or domains you want to analyze. |
+| `custom` | `object` | No | Custom object for passing custom webhooks and/or custom ids that will be added to each row |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```text
+{
+  webhookUrlItem?: string,
+  webhookUrlBulkDone?: string,
+  externalIds?: any[],
+  includeResultsInWebhook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | This field lets you know if your request was successful |
+| `status` | `string \| null` | No | The status of the bulk search. |
+| `file` | `string \| null` | No | The new file's id. |
+
+
+
+---
+
+## Companies
+
+### count
+
+`companies.count`
+
+Count matching companies (free).
+
+**Risk:** `read`
+
+```ts
+await corsair.icypeas.api.companies.count({
+	query: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | The query Rule: should be a valid query (see available fields above). |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | true means that your search succeeded (no error was raised on our side) |
+| `total` | `number \| null` | No | The number of companies |
+
+
+
+---
+
+### find
+
+`companies.find`
+
+Fetch matching companies.
+
+**Risk:** `read`
+
+```ts
+await corsair.icypeas.api.companies.find({
+	query: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | The query Rule: should be a valid query (see available fields above). |
+| `pagination` | `object` | No | This is optional and used only if you want to retrieve more companies than the first page. Rule: should be a valid pagination object. |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  token: string,
+  size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | true means that your search succeeded (no error was raised on our side) |
+| `total` | `number \| null` | No | The number of companies |
+| `pagination` | `object \| null` | No | This is used if you want to retrieve more companies than the first page. |
+| `leads` | `object[] \| null` | No | An array containing the companies information |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  token?: string | null,
+  size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="leads full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  url?: string | null,
+  urn?: string | null,
+  website?: string | null,
+  phone?: string | null,
+  industry?: string | null,
+  foundedYear?: number | null,
+  specialties?: {
+    value?: string | null
+  }[] | null,
+  lid?: string | null,
+  description?: string | null,
+  pictureUrl?: string | null,
+  type?: string | null,
+  address?: string | null,
+  numberOfEmployees?: number | null,
+  headcountRange?: string | null,
+  estimatedRevenuRange?: {
+    estimatedMaxRevenue?: {
+      amount?: number | null,
+      unit?: string | null,
+      currency?: string | null
+    } | null,
+    estimatedMinRevenue?: {
+      amount?: number | null,
+      unit?: string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  revenue?: {
+    amount?: number | null,
+    unit?: string | null,
+    currency?: string | null
+  } | null,
+  employeeGrowth?: {
+    growth?: {
+      percentage?: number | null,
+      timespan?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### scrape
+
+`companies.scrape`
+
+Scrape one company from Icypeas.
+
+**Risk:** `read`
+
+```ts
+await corsair.icypeas.api.companies.scrape({ url: 'https://www.linkedin.com/company/nec-technologies' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The company URL Rule: should be a correctly formatted company profile (e.g. https://www.linkedin.com/company/my-linkedin-id). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  searchId?: string | null,
+  status?: string | null,
+  result?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null,
+    urn?: string | null,
+    website?: string | null,
+    phone?: string | null,
+    slogan?: string | null,
+    industry?: string | null,
+    foundedYear?: number | null,
+    specialties?: {
+      value?: string | null
+    }[] | null,
+    lid?: string | null,
+    description?: string | null,
+    pictureUrl?: string | null,
+    type?: string | null,
+    address?: {
+      streetAddress?: string | null,
+      addressLocality?: string | null,
+      addressRegion?: string | null,
+      postalCode?: string | null,
+      addressCountry?: string | null,
+      addressCountryCode?: string | null
+    } | null,
+    deleted?: boolean | null,
+    numberOfEmployees?: number | null,
+    headcountRange?: string | null,
+    estimatedRevenuRange?: {
+      estimatedMaxRevenue?: {
+        amount?: number | null,
+        unit?: string | null,
+        currency?: string | null
+      } | null,
+      estimatedMinRevenue?: {
+        amount?: number | null,
+        unit?: string | null,
+        currency?: string | null
+      } | null
+    } | null,
+    revenue?: {
+      amount?: number | null,
+      unit?: string | null,
+      currency?: string | null
+    } | null,
+    employeeGrowth?: {
+      growth?: {
+        percentage?: number | null,
+        timespan?: string | null
+      } | null
+    }[] | null
+  } | null
+} | {
+  success?: boolean | null,
+  searchId?: string | null,
+  status?: string | null,
+  result?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Company Urls
+
+### find
+
+`companyUrls.find`
+
+Find one company URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.icypeas.api.companyUrls.find({ companyOrDomain: 'example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyOrDomain` | `string` | Yes | It should contain either the company name or its domain name (or website) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  searchId?: string | null,
+  status?: string | null,
+  result?: string | null
+} | {
+  success?: boolean | null,
+  searchId?: string | null,
+  status?: string | null,
+  result?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Emails
+
+### reverseLookup
+
+`emails.reverseLookup`
+
+Look up one email from Icypeas.
+
+**Risk:** `read`
+
+```ts
+await corsair.icypeas.api.emails.reverseLookup({ email: 'fixture@example.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | A professional email address |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  searchId?: string | null,
+  status?: string | null,
+  result?: string | null
+} | {
+  success?: boolean | null,
+  searchId?: string | null,
+  status?: string | null,
+  result?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### reverseLookupMany
+
+`emails.reverseLookupMany`
+
+Look up to 50 emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.icypeas.api.emails.reverseLookupMany({
+	data: ['taylor@acme.test', 'jordan@acme.test'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[]` | Yes | An array of professional email addresses. Minimum of 2 addresses, maximum of 50 addresses Rule: should be valid email addresses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | true means that your search succeeded (no error was raised on our side) |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  searchId?: string | null,
+  status?: string | null,
+  result?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`emails.search`
+
+Email search from Icypeas.
+
+**Risk:** `read`
+
+```ts
+await corsair.icypeas.api.emails.search({ firstname: 'Jules', lastname: 'Jordan', domainOrCompany: 'acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstname` | `string` | Yes | The firstname of the person you want to find. Rule: can be empty if a lastname is set. |
+| `lastname` | `string` | Yes | The lastname of the person you want to find. Rule: can be empty if a firstname is set. |
+| `domainOrCompany` | `string` | Yes | The domain or the company name of the person you want to find. |
+| `custom` | `object` | No | Optional settings for this search: a webhook URL and/or your own id. |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```text
+{
+  webhookUrl?: string,
+  externalId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | true means that your search has been taken into account |
+| `item` | `object \| null` | No | Information about your search |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  _id?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### searchByDomain
+
+`emails.searchByDomain`
+
+Domain search from Icypeas.
+
+**Risk:** `read`
+
+```ts
+await corsair.icypeas.api.emails.searchByDomain({ domainOrCompany: 'acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainOrCompany` | `string` | Yes | The domain or the company name you want to scan. |
+| `custom` | `object` | No | Optional settings for this search: a webhook URL and/or your own id. |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```text
+{
+  webhookUrl?: string,
+  externalId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | true means that your search has been taken into account |
+| `item` | `object \| null` | No | Information about your search |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  _id?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### verify
+
+`emails.verify`
+
+Email verification from Icypeas.
+
+**Risk:** `read`
+
+```ts
+await corsair.icypeas.api.emails.verify({ email: 'fixture@example.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address you want to verify. |
+| `custom` | `object` | No | Optional settings for this search: a webhook URL and/or your own id. |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```text
+{
+  webhookUrl?: string,
+  externalId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | true means that your search has been taken into account |
+| `item` | `object \| null` | No | Information about your search |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  _id?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## People
+
+### count
+
+`people.count`
+
+Count matching people (free).
+
+**Risk:** `read`
+
+```ts
+await corsair.icypeas.api.people.count({
+	query: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | The query Rule: should be a valid query (see available fields above). |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | true means that your search succeeded (no error was raised on our side) |
+| `total` | `number \| null` | No | The number of people |
+
+
+
+---
+
+### find
+
+`people.find`
+
+Fetch matching people.
+
+**Risk:** `read`
+
+```ts
+await corsair.icypeas.api.people.find({
+	query: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | The query Rule: should be a valid query (see available fields above). |
+| `pagination` | `object` | No | This is optional and used only if you want to retrieve more people than the first page. Rule: should be a valid pagination object. |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  token: string,
+  size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | true means that your search succeeded (no error was raised on our side) |
+| `total` | `number \| null` | No | The number of people |
+| `pagination` | `object \| null` | No | This is used if you want to retrieve more people than the first page. |
+| `leads` | `object[] \| null` | No | An array containing the people information |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  token?: string | null,
+  size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="leads full type">
+
+```text
+{
+  firstname?: string | null,
+  lastname?: string | null,
+  headline?: string | null,
+  description?: string | null,
+  profileUrl?: string | null,
+  lastJobTitle?: string | null,
+  lastJobDescription?: string | null,
+  lastJobStartDate?: string | null,
+  address?: string | null,
+  lastCompanyName?: string | null,
+  lastCompanyUrn?: string | null,
+  lastCompanyUrl?: string | null,
+  lastCompanyWebsite?: string | null,
+  lastCompanyDescription?: string | null,
+  lastCompanySize?: number | null,
+  lastCompanyIndustry?: string | null,
+  lastCompanyAddress?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Phones
+
+### search
+
+`phones.search`
+
+Find the phone number of one person.
+
+**Risk:** `read`
+
+```ts
+await corsair.icypeas.api.phones.search({ email: 'taylor@acme.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | The email address of the person. Rule: send either email or profileUrl, not both. |
+| `profileUrl` | `string` | No | The profile URL of the person. Rule: send either email or profileUrl, not both. Must be a user profile URL (e.g. https://www.linkedin.com/in/jane-doe). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  status?: string | null,
+  phones?: any[] | null,
+  searchId?: string | null
+} | {
+  success?: boolean | null,
+  status?: string | null,
+  phones?: any[] | null,
+  searchId?: string | null
+} | {
+  success?: boolean | null,
+  status?: string | null,
+  phones?: any[] | null,
+  searchId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### searchMany
+
+`phones.searchMany`
+
+Find the phone numbers of up to 50 people.
+
+**Risk:** `read`
+
+```ts
+await corsair.icypeas.api.phones.searchMany({
+	type: 'phone-search',
+	data: ['taylor@acme.test'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `phone-search` | Yes | The kind of search to run. Today, phone-search is the only value. Rule: phone-search. |
+| `data` | `string[]` | Yes | The people to search. Emails and profile URLs can be mixed in the same request. Rule: 1 to 50 items. Each item is an email address or a user profile URL. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  data: {
+    status?: string | null,
+    phones?: any[] | null,
+    searchId?: string | null
+  }[]
+} | {
+  success: false,
+  data: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Profiles
+
+### scrape
+
+`profiles.scrape`
+
+Scrape one profile from Icypeas.
+
+**Risk:** `read`
+
+```ts
+await corsair.icypeas.api.profiles.scrape({ url: 'https://www.linkedin.com/in/jane-doe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The profile URL Rule: should be a correctly formatted user profile (e.g. https://www.linkedin.com/in/my-linkedin-id). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  searchId?: string | null,
+  status?: string | null,
+  result?: {
+    id?: string | null,
+    firstname?: string | null,
+    lastname?: string | null,
+    numOfConnections?: number | null,
+    headline?: string | null,
+    url?: string | null,
+    ContactInfo?: {
+      phoneNumber?: string | null,
+      linkedinEmail?: string | null
+    } | null,
+    skills?: {
+      value?: string | null
+    }[] | null,
+    languages?: {
+      value?: string | null,
+      norm?: string | null
+    }[] | null,
+    lid?: string | null,
+    linkedinEmail?: string | null,
+    description?: string | null,
+    address?: {
+      streetAddress?: string | null,
+      addressLocality?: string | null,
+      addressRegion?: string | null,
+      postalCode?: string | null,
+      addressCountry?: string | null,
+      addressCountryCode?: string | null
+    } | null,
+    educations?: {
+      fieldsOfStudy?: {
+        value?: string | null
+      }[] | null,
+      urn?: string | null,
+      name?: string | null,
+      degree?: string | null,
+      startDate?: string | null,
+      endDate?: string | null,
+      schoolInformation?: string | null
+    }[] | null,
+    worksFor?: {
+      name?: string | null,
+      location?: string | null,
+      lid?: string | null,
+      urn?: string | null,
+      startDate?: string | null,
+      endDate?: string | null,
+      description?: string | null,
+      jobTitle?: string | null,
+      company?: {
+        _id?: string | null,
+        name?: string | null,
+        url?: string | null,
+        urn?: string | null,
+        website?: string | null,
+        phone?: string | null,
+        slogan?: string | null,
+        industry?: string | null,
+        foundedYear?: number | null,
+        specialties?: {
+          value?: string | null
+        }[] | null,
+        lid?: string | null,
+        description?: string | null,
+        pictureUrl?: string | null,
+        type?: string | null,
+        address?: {
+          streetAddress?: string | null,
+          addressLocality?: string | null,
+          addressRegion?: string | null,
+          postalCode?: string | null,
+          addressCountry?: string | null,
+          addressCountryCode?: string | null
+        } | null,
+        deleted?: boolean | null,
+        numberOfEmployees?: number | null,
+        headcountRange?: string | null,
+        estimatedRevenuRange?: {
+          estimatedMaxRevenue?: {
+            amount?: number | null,
+            unit?: string | null,
+            currency?: string | null
+          } | null,
+          estimatedMinRevenue?: {
+            amount?: number | null,
+            unit?: string | null,
+            currency?: string | null
+          } | null
+        } | null,
+        revenue?: {
+          amount?: number | null,
+          unit?: string | null,
+          currency?: string | null
+        } | null,
+        employeeGrowth?: {
+          growth?: {
+            percentage?: number | null,
+            timespan?: string | null
+          } | null
+        }[] | null
+      } | null
+    }[] | null,
+    alumniOf?: {
+      name?: string | null,
+      location?: string | null,
+      lid?: string | null,
+      urn?: string | null,
+      startDate?: string | null,
+      endDate?: string | null,
+      description?: string | null,
+      jobTitle?: string | null,
+      company?: {
+        _id?: string | null,
+        name?: string | null,
+        url?: string | null,
+        urn?: string | null,
+        website?: string | null,
+        phone?: string | null,
+        slogan?: string | null,
+        industry?: string | null,
+        foundedYear?: number | null,
+        specialties?: {
+          value?: string | null
+        }[] | null,
+        lid?: string | null,
+        description?: string | null,
+        pictureUrl?: string | null,
+        type?: string | null,
+        address?: {
+          streetAddress?: string | null,
+          addressLocality?: string | null,
+          addressRegion?: string | null,
+          postalCode?: string | null,
+          addressCountry?: string | null,
+          addressCountryCode?: string | null
+        } | null,
+        deleted?: boolean | null,
+        numberOfEmployees?: number | null,
+        headcountRange?: string | null,
+        estimatedRevenuRange?: {
+          estimatedMaxRevenue?: {
+            amount?: number | null,
+            unit?: string | null,
+            currency?: string | null
+          } | null,
+          estimatedMinRevenue?: {
+            amount?: number | null,
+            unit?: string | null,
+            currency?: string | null
+          } | null
+        } | null,
+        revenue?: {
+          amount?: number | null,
+          unit?: string | null,
+          currency?: string | null
+        } | null,
+        employeeGrowth?: {
+          growth?: {
+            percentage?: number | null,
+            timespan?: string | null
+          } | null
+        }[] | null
+      } | null
+    }[] | null,
+    volunteeringExperiences?: {
+      name?: string | null,
+      location?: string | null,
+      lid?: string | null,
+      urn?: string | null,
+      startDate?: string | null,
+      endDate?: string | null,
+      description?: string | null,
+      jobTitle?: string | null,
+      company?: {
+        _id?: string | null,
+        name?: string | null,
+        url?: string | null,
+        urn?: string | null,
+        website?: string | null,
+        phone?: string | null,
+        slogan?: string | null,
+        industry?: string | null,
+        foundedYear?: number | null,
+        specialties?: {
+          value?: string | null
+        }[] | null,
+        lid?: string | null,
+        description?: string | null,
+        pictureUrl?: string | null,
+        type?: string | null,
+        address?: {
+          streetAddress?: string | null,
+          addressLocality?: string | null,
+          addressRegion?: string | null,
+          postalCode?: string | null,
+          addressCountry?: string | null,
+          addressCountryCode?: string | null
+        } | null,
+        deleted?: boolean | null,
+        numberOfEmployees?: number | null,
+        headcountRange?: string | null,
+        estimatedRevenuRange?: {
+          estimatedMaxRevenue?: {
+            amount?: number | null,
+            unit?: string | null,
+            currency?: string | null
+          } | null,
+          estimatedMinRevenue?: {
+            amount?: number | null,
+            unit?: string | null,
+            currency?: string | null
+          } | null
+        } | null,
+        revenue?: {
+          amount?: number | null,
+          unit?: string | null,
+          currency?: string | null
+        } | null,
+        employeeGrowth?: {
+          growth?: {
+            percentage?: number | null,
+            timespan?: string | null
+          } | null
+        }[] | null
+      } | null
+    }[] | null,
+    openProfile?: boolean | null,
+    deleted?: boolean | null
+  } | null
+} | {
+  success?: boolean | null,
+  searchId?: string | null,
+  status?: string | null,
+  result?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Profile Urls
+
+### find
+
+`profileUrls.find`
+
+Find one profile URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.icypeas.api.profileUrls.find({ firstname: 'Jules', lastname: 'Jordan', companyOrDomain: 'acme.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstname` | `string` | Yes | First name of your prospect |
+| `lastname` | `string` | Yes | Last name of your prospect |
+| `companyOrDomain` | `string` | No | It should contain either the company name or its domain name (or website) Rule: Can be empty if jobTitle is given. |
+| `jobTitle` | `string` | No | It should contain the job title of your prospect Rule: Can be empty if companyOrDomain is given. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  searchId?: string | null,
+  status?: string | null,
+  result?: string | null
+} | {
+  success?: boolean | null,
+  searchId?: string | null,
+  status?: string | null,
+  result?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Results
+
+### list
+
+`results.list`
+
+Get results from single or bulk searches.
+
+**Risk:** `read`
+
+```ts
+await corsair.icypeas.api.results.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mode` | `string` | No | Type of searches ('bulk' for bulk searches, 'single' for single searches) Rule: single or bulk. |
+| `id` | `string` | No | The _id of the item you want to fetch Rule: existing id. |
+| `file` | `string` | No | The file id for your bulk. Useful when you want to retrieve only the searches for a given bulk Rule: has to be a valid fileId. |
+| `limit` | `number` | No | Number of results to fetch Rule: default value is 10, max value is 100. |
+| `next` | `boolean` | No | If you want to paginate, use this field. true = next page \| false = previous page |
+| `sorts` | `(number \| string)[][]` | No | Array used to paginate your files, it is this item you need to pass to your requests to fetch the next page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | This field lets you know if your request was successful |
+| `items` | `object[] \| null` | No | Array of results |
+| `total` | `number \| null` | No | Total number of results |
+| `sorts` | `(number \| string)[][] \| null` | No | Array used to paginate your files, it is this item you need to pass to your requests to fetch the next page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  user?: string | null,
+  file?: string | null,
+  results?: {
+    firstname?: string | null,
+    lastname?: string | null,
+    fullname?: string | null,
+    emails?: {
+      email?: string | null,
+      certainty?: string | null,
+      mxProvider?: string | null,
+      mxRecords?: string[] | null
+    }[] | null,
+    phones?: any[] | null,
+    saasServices?: any[] | null
+  } | null,
+  order?: number | null,
+  status?: string | null,
+  system?: {
+    createdAt?: string | null,
+    modifiedAt?: string | null
+  } | null,
+  userData?: {
+    webhookUrl?: string | null,
+    externalId?: string | null
+  } | null,
+  _id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Scrapes
+
+### lookupMany
+
+`scrapes.lookupMany`
+
+Scrape up to 50 companies / Scrape up to 50 profiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.icypeas.api.scrapes.lookupMany({
+	type: 'company',
+	data: ['https://www.linkedin.com/company/nec-technologies'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `company \| profile` | Yes | Whether to scrape company pages or user profiles. |
+| `data` | `string[] \| string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | true means that your search succeeded (no error was raised on our side) |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  searchId?: string | null,
+  status?: string | null,
+  result?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null,
+    urn?: string | null,
+    website?: string | null,
+    phone?: string | null,
+    slogan?: string | null,
+    industry?: string | null,
+    foundedYear?: number | null,
+    specialties?: {
+      value?: string | null
+    }[] | null,
+    lid?: string | null,
+    description?: string | null,
+    pictureUrl?: string | null,
+    type?: string | null,
+    address?: {
+      streetAddress?: string | null,
+      addressLocality?: string | null,
+      addressRegion?: string | null,
+      postalCode?: string | null,
+      addressCountry?: string | null,
+      addressCountryCode?: string | null
+    } | null,
+    deleted?: boolean | null,
+    numberOfEmployees?: number | null,
+    headcountRange?: string | null,
+    estimatedRevenuRange?: {
+      estimatedMaxRevenue?: {
+        amount?: number | null,
+        unit?: string | null,
+        currency?: string | null
+      } | null,
+      estimatedMinRevenue?: {
+        amount?: number | null,
+        unit?: string | null,
+        currency?: string | null
+      } | null
+    } | null,
+    revenue?: {
+      amount?: number | null,
+      unit?: string | null,
+      currency?: string | null
+    } | null,
+    employeeGrowth?: {
+      growth?: {
+        percentage?: number | null,
+        timespan?: string | null
+      } | null
+    }[] | null
+  } | {
+    id?: string | null,
+    firstname?: string | null,
+    lastname?: string | null,
+    numOfConnections?: number | null,
+    headline?: string | null,
+    url?: string | null,
+    ContactInfo?: {
+      phoneNumber?: string | null,
+      linkedinEmail?: string | null
+    } | null,
+    skills?: {
+      value?: string | null
+    }[] | null,
+    languages?: {
+      value?: string | null,
+      norm?: string | null
+    }[] | null,
+    lid?: string | null,
+    linkedinEmail?: string | null,
+    description?: string | null,
+    address?: {
+      streetAddress?: string | null,
+      addressLocality?: string | null,
+      addressRegion?: string | null,
+      postalCode?: string | null,
+      addressCountry?: string | null,
+      addressCountryCode?: string | null
+    } | null,
+    educations?: {
+      fieldsOfStudy?: {
+        value?: string | null
+      }[] | null,
+      urn?: string | null,
+      name?: string | null,
+      degree?: string | null,
+      startDate?: string | null,
+      endDate?: string | null,
+      schoolInformation?: string | null
+    }[] | null,
+    worksFor?: {
+      name?: string | null,
+      location?: string | null,
+      lid?: string | null,
+      urn?: string | null,
+      startDate?: string | null,
+      endDate?: string | null,
+      description?: string | null,
+      jobTitle?: string | null,
+      company?: {
+        _id?: string | null,
+        name?: string | null,
+        url?: string | null,
+        urn?: string | null,
+        website?: string | null,
+        phone?: string | null,
+        slogan?: string | null,
+        industry?: string | null,
+        foundedYear?: number | null,
+        specialties?: {
+          value?: string | null
+        }[] | null,
+        lid?: string | null,
+        description?: string | null,
+        pictureUrl?: string | null,
+        type?: string | null,
+        address?: {
+          streetAddress?: string | null,
+          addressLocality?: string | null,
+          addressRegion?: string | null,
+          postalCode?: string | null,
+          addressCountry?: string | null,
+          addressCountryCode?: string | null
+        } | null,
+        deleted?: boolean | null,
+        numberOfEmployees?: number | null,
+        headcountRange?: string | null,
+        estimatedRevenuRange?: {
+          estimatedMaxRevenue?: {
+            amount?: number | null,
+            unit?: string | null,
+            currency?: string | null
+          } | null,
+          estimatedMinRevenue?: {
+            amount?: number | null,
+            unit?: string | null,
+            currency?: string | null
+          } | null
+        } | null,
+        revenue?: {
+          amount?: number | null,
+          unit?: string | null,
+          currency?: string | null
+        } | null,
+        employeeGrowth?: {
+          growth?: {
+            percentage?: number | null,
+            timespan?: string | null
+          } | null
+        }[] | null
+      } | null
+    }[] | null,
+    alumniOf?: {
+      name?: string | null,
+      location?: string | null,
+      lid?: string | null,
+      urn?: string | null,
+      startDate?: string | null,
+      endDate?: string | null,
+      description?: string | null,
+      jobTitle?: string | null,
+      company?: {
+        _id?: string | null,
+        name?: string | null,
+        url?: string | null,
+        urn?: string | null,
+        website?: string | null,
+        phone?: string | null,
+        slogan?: string | null,
+        industry?: string | null,
+        foundedYear?: number | null,
+        specialties?: {
+          value?: string | null
+        }[] | null,
+        lid?: string | null,
+        description?: string | null,
+        pictureUrl?: string | null,
+        type?: string | null,
+        address?: {
+          streetAddress?: string | null,
+          addressLocality?: string | null,
+          addressRegion?: string | null,
+          postalCode?: string | null,
+          addressCountry?: string | null,
+          addressCountryCode?: string | null
+        } | null,
+        deleted?: boolean | null,
+        numberOfEmployees?: number | null,
+        headcountRange?: string | null,
+        estimatedRevenuRange?: {
+          estimatedMaxRevenue?: {
+            amount?: number | null,
+            unit?: string | null,
+            currency?: string | null
+          } | null,
+          estimatedMinRevenue?: {
+            amount?: number | null,
+            unit?: string | null,
+            currency?: string | null
+          } | null
+        } | null,
+        revenue?: {
+          amount?: number | null,
+          unit?: string | null,
+          currency?: string | null
+        } | null,
+        employeeGrowth?: {
+          growth?: {
+            percentage?: number | null,
+            timespan?: string | null
+          } | null
+        }[] | null
+      } | null
+    }[] | null,
+    volunteeringExperiences?: {
+      name?: string | null,
+      location?: string | null,
+      lid?: string | null,
+      urn?: string | null,
+      startDate?: string | null,
+      endDate?: string | null,
+      description?: string | null,
+      jobTitle?: string | null,
+      company?: {
+        _id?: string | null,
+        name?: string | null,
+        url?: string | null,
+        urn?: string | null,
+        website?: string | null,
+        phone?: string | null,
+        slogan?: string | null,
+        industry?: string | null,
+        foundedYear?: number | null,
+        specialties?: {
+          value?: string | null
+        }[] | null,
+        lid?: string | null,
+        description?: string | null,
+        pictureUrl?: string | null,
+        type?: string | null,
+        address?: {
+          streetAddress?: string | null,
+          addressLocality?: string | null,
+          addressRegion?: string | null,
+          postalCode?: string | null,
+          addressCountry?: string | null,
+          addressCountryCode?: string | null
+        } | null,
+        deleted?: boolean | null,
+        numberOfEmployees?: number | null,
+        headcountRange?: string | null,
+        estimatedRevenuRange?: {
+          estimatedMaxRevenue?: {
+            amount?: number | null,
+            unit?: string | null,
+            currency?: string | null
+          } | null,
+          estimatedMinRevenue?: {
+            amount?: number | null,
+            unit?: string | null,
+            currency?: string | null
+          } | null
+        } | null,
+        revenue?: {
+          amount?: number | null,
+          unit?: string | null,
+          currency?: string | null
+        } | null,
+        employeeGrowth?: {
+          growth?: {
+            percentage?: number | null,
+            timespan?: string | null
+          } | null
+        }[] | null
+      } | null
+    }[] | null,
+    openProfile?: boolean | null,
+    deleted?: boolean | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Urls
+
+### findMany
+
+`urls.findMany`
+
+Find up to 50 company URLs / Find up to 50 profile URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.icypeas.api.urls.findMany({
+	type: 'company',
+	data: [{ companyOrDomain: 'example.org' }],
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  type: company,
+  data: {
+    companyOrDomain: string
+  }[]
+} | {
+  type: profile,
+  data: {
+    firstname: string,
+    lastname: string,
+    companyOrDomain?: string,
+    jobTitle?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | true means that your search succeeded (no error was raised on our side) |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  searchId?: string | null,
+  status?: string | null,
+  result?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,219 @@
+{
+  "id": "callerapi",
+  "displayName": "CallerAPI",
+  "description": "Look up a phone number and manage daily spam-report webhooks.",
+  "npmPackageName": "@corsair-dev/callerapi",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 7,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "callerapi.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read the account email and status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callerapi.api.phones.lookup",
+      "shortPath": "phones.lookup",
+      "description": "Look up reputation for one phone number",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_spam",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "reputation",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "spam_score",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "business_name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callerapi.api.reports.dispatch",
+      "shortPath": "reports.dispatch",
+      "description": "Dispatch todays spam report webhooks",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callerapi.api.reports.list",
+      "shortPath": "reports.list",
+      "description": "List complaint report webhook subscriptions",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptions",
+            "optional": false,
+            "type": "{ id: string, active?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callerapi.api.reports.subscribe",
+      "shortPath": "reports.subscribe",
+      "description": "Subscribe an HTTPS URL to daily spam reports",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callerapi.api.reports.test",
+      "shortPath": "reports.test",
+      "description": "Send a sample complaint list to an HTTPS URL",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callerapi.api.reports.unsubscribe",
+      "shortPath": "reports.unsubscribe",
+      "description": "Remove a daily spam report webhook subscription",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

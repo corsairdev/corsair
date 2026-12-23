@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type {
 	AppendValuesResponse,
+	BatchGetValuesResponse,
 	BatchUpdateSpreadsheetResponse,
 	BatchUpdateValuesResponse,
 	ClearValuesResponse,
@@ -109,6 +110,111 @@ const SpreadsheetsListInputSchema = z.object({
 	query: z.string().optional(),
 });
 
+// One cell as Sheets takes it. In a write, null leaves the cell as it is and
+// "" empties it.
+const CellSchema = z.union([z.string(), z.number(), z.boolean(), z.null()]);
+
+const RowsSchema = z
+	.array(z.array(CellSchema))
+	.min(1)
+	.describe(
+		'Rows of cells, e.g. [["name","score"],["Ada",3]]. null leaves a cell as it is; "" empties it.',
+	);
+
+const RangeSchema = z
+	.string()
+	.min(1)
+	.describe(
+		"A1 notation: Sheet1!A1:C10, Sheet1!A:C, or Sheet1 for the whole tab. Quote a tab name with spaces: 'Q3 Plan'!A1.",
+	);
+
+const MajorDimensionSchema = z
+	.enum(['ROWS', 'COLUMNS'])
+	.optional()
+	.describe(
+		'Whether each inner list is a row (ROWS, the default) or a column.',
+	);
+
+const ValueInputOptionSchema = z
+	.enum(['RAW', 'USER_ENTERED'])
+	.optional()
+	.describe(
+		'USER_ENTERED (default) reads values as typed into the UI: =SUM(A1:A3) is a formula, 3/4 a date. RAW stores them as given.',
+	);
+
+const ValueRenderOptionSchema = z
+	.enum(['FORMATTED_VALUE', 'UNFORMATTED_VALUE', 'FORMULA'])
+	.optional();
+
+const DateTimeRenderOptionSchema = z
+	.enum(['SERIAL_NUMBER', 'FORMATTED_STRING'])
+	.optional();
+
+const ValuesGetInputSchema = z.object({
+	spreadsheetId: z.string(),
+	range: RangeSchema,
+	majorDimension: MajorDimensionSchema,
+	valueRenderOption: ValueRenderOptionSchema,
+	dateTimeRenderOption: DateTimeRenderOptionSchema,
+});
+
+const ValuesBatchGetInputSchema = z.object({
+	spreadsheetId: z.string(),
+	ranges: z.array(RangeSchema).min(1),
+	majorDimension: MajorDimensionSchema,
+	valueRenderOption: ValueRenderOptionSchema,
+	dateTimeRenderOption: DateTimeRenderOptionSchema,
+});
+
+const ValuesUpdateInputSchema = z.object({
+	spreadsheetId: z.string(),
+	range: RangeSchema.describe(
+		'Where the rows go, in A1 notation: Sheet1!A1 starts there and fills as far as the rows reach.',
+	),
+	values: RowsSchema,
+	majorDimension: MajorDimensionSchema,
+	valueInputOption: ValueInputOptionSchema,
+	includeValuesInResponse: z.boolean().optional(),
+});
+
+const ValuesAppendInputSchema = z.object({
+	spreadsheetId: z.string(),
+	range: RangeSchema.describe(
+		'The table to add to, in A1 notation (Sheet1 or Sheet1!A:C). The rows go after its last row.',
+	),
+	values: RowsSchema,
+	majorDimension: MajorDimensionSchema,
+	valueInputOption: ValueInputOptionSchema,
+	insertDataOption: z
+		.enum(['OVERWRITE', 'INSERT_ROWS'])
+		.optional()
+		.describe(
+			'INSERT_ROWS (default) inserts new rows; OVERWRITE writes over whatever is below the table.',
+		),
+	includeValuesInResponse: z.boolean().optional(),
+});
+
+const ValuesBatchUpdateInputSchema = z.object({
+	spreadsheetId: z.string(),
+	data: z
+		.array(
+			z.object({
+				range: RangeSchema,
+				values: RowsSchema,
+				majorDimension: MajorDimensionSchema,
+			}),
+		)
+		.min(1)
+		.describe('Each range and the rows written there, all in one request.'),
+	valueInputOption: ValueInputOptionSchema,
+	includeValuesInResponse: z.boolean().optional(),
+});
+
+const ValuesClearInputSchema = z.object({
+	spreadsheetId: z.string(),
+	range: RangeSchema,
+});
+
 export const GoogleSheetsEndpointInputSchemas = {
 	spreadsheetsCreate: SpreadsheetsCreateInputSchema,
 	spreadsheetsDelete: SpreadsheetsDeleteInputSchema,
@@ -122,6 +228,12 @@ export const GoogleSheetsEndpointInputSchemas = {
 	sheetsDeleteSheet: SheetsDeleteSheetInputSchema,
 	sheetsDeleteRowsOrColumns: SheetsDeleteRowsOrColumnsInputSchema,
 	sheetsListSheetsInSpreadsheet: SheetsListSheetsInputSchema,
+	valuesGet: ValuesGetInputSchema,
+	valuesBatchGet: ValuesBatchGetInputSchema,
+	valuesUpdate: ValuesUpdateInputSchema,
+	valuesAppend: ValuesAppendInputSchema,
+	valuesBatchUpdate: ValuesBatchUpdateInputSchema,
+	valuesClear: ValuesClearInputSchema,
 } as const;
 
 export type GoogleSheetsEndpointInputs = {
@@ -153,18 +265,44 @@ const ValueRangeSchema = z.object({
 		.optional(),
 });
 
+// getRows reads one tab; with no tab named it also lists them all.
+const GetRowsResponseSchema = ValueRangeSchema.extend({
+	sheetNames: z.array(z.string()).optional(),
+});
+
+const UpdateValuesResponseSchema = z.object({
+	spreadsheetId: z.string().optional(),
+	updatedRange: z.string().optional(),
+	updatedRows: z.number().optional(),
+	updatedColumns: z.number().optional(),
+	updatedCells: z.number().optional(),
+	updatedData: ValueRangeSchema.optional(),
+});
+
+// Each of `responses` is one range's update result (UpdateValuesResponse), not a value range.
 const BatchUpdateValuesResponseSchema = z.object({
 	spreadsheetId: z.string().optional(),
 	totalUpdatedRows: z.number().optional(),
 	totalUpdatedColumns: z.number().optional(),
 	totalUpdatedCells: z.number().optional(),
 	totalUpdatedSheets: z.number().optional(),
-	responses: z.array(ValueRangeSchema).optional(),
+	responses: z.array(UpdateValuesResponseSchema).optional(),
+});
+
+const BatchGetValuesResponseSchema = z.object({
+	spreadsheetId: z.string().optional(),
+	valueRanges: z.array(ValueRangeSchema).optional(),
 });
 
 const ClearValuesResponseSchema = z.object({
 	spreadsheetId: z.string().optional(),
 	clearedRange: z.string().optional(),
+});
+
+const AppendValuesResponseSchema = z.object({
+	spreadsheetId: z.string().optional(),
+	tableRange: z.string().optional(),
+	updates: UpdateValuesResponseSchema.optional(),
 });
 
 const SheetPropertiesSchema = z.object({
@@ -207,15 +345,21 @@ export const GoogleSheetsEndpointOutputSchemas = {
 	spreadsheetsCreate: SpreadsheetSchema,
 	spreadsheetsDelete: z.void(),
 	spreadsheetsList: ListSpreadsheetsResponseSchema,
-	sheetsAppendRow: BatchUpdateValuesResponseSchema,
+	sheetsAppendRow: AppendValuesResponseSchema,
 	sheetsAppendOrUpdateRow: BatchUpdateValuesResponseSchema,
-	sheetsGetRows: ValueRangeSchema,
+	sheetsGetRows: GetRowsResponseSchema,
 	sheetsUpdateRow: BatchUpdateValuesResponseSchema,
 	sheetsClearSheet: ClearValuesResponseSchema,
 	sheetsCreateSheet: BatchUpdateSpreadsheetResponseSchema,
 	sheetsDeleteSheet: BatchUpdateSpreadsheetResponseSchema,
 	sheetsDeleteRowsOrColumns: BatchUpdateSpreadsheetResponseSchema,
 	sheetsListSheetsInSpreadsheet: ListSheetsResponseSchema,
+	valuesGet: ValueRangeSchema,
+	valuesBatchGet: BatchGetValuesResponseSchema,
+	valuesUpdate: UpdateValuesResponseSchema,
+	valuesAppend: AppendValuesResponseSchema,
+	valuesBatchUpdate: BatchUpdateValuesResponseSchema,
+	valuesClear: ClearValuesResponseSchema,
 } as const;
 
 export type ListSheetsResponse = {
@@ -240,13 +384,19 @@ export type GoogleSheetsEndpointOutputs = {
 	spreadsheetsCreate: Spreadsheet;
 	spreadsheetsDelete: void;
 	spreadsheetsList: ListSpreadsheetsResponse;
-	sheetsAppendRow: BatchUpdateValuesResponse;
+	sheetsAppendRow: AppendValuesResponse;
 	sheetsAppendOrUpdateRow: UpdateValuesResponse | AppendValuesResponse;
-	sheetsGetRows: ValueRange;
+	sheetsGetRows: ValueRange & { sheetNames?: string[] };
 	sheetsUpdateRow: BatchUpdateValuesResponse;
 	sheetsClearSheet: ClearValuesResponse;
 	sheetsCreateSheet: BatchUpdateSpreadsheetResponse;
 	sheetsDeleteSheet: BatchUpdateSpreadsheetResponse;
 	sheetsDeleteRowsOrColumns: BatchUpdateSpreadsheetResponse;
 	sheetsListSheetsInSpreadsheet: ListSheetsResponse;
+	valuesGet: ValueRange;
+	valuesBatchGet: BatchGetValuesResponse;
+	valuesUpdate: UpdateValuesResponse;
+	valuesAppend: AppendValuesResponse;
+	valuesBatchUpdate: BatchUpdateValuesResponse;
+	valuesClear: ClearValuesResponse;
 };

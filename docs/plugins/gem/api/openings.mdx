@@ -1,0 +1,371 @@
+---
+title: "Gem API: Openings"
+sidebarTitle: "Openings"
+description: "Gem API reference for Openings: 4 `gem.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gem API reference](/plugins/gem/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMany
+
+`openings.createMany`
+
+Create one or more openings on the specified job. One opening is created per element of the `openings` array; each may supply an `opening_id`. An empty array creates nothing.
+
+**Risk:** `write`
+
+```ts
+await corsair.gem.api.openings.createMany({
+	job_id: 'am9iOqNUDwbKrHcrqzhXuntLcGQ',
+	openings: [{ opening_id: '60239030a38a4300c97c31ac' }],
+	on_behalf_of: 'dXNlcjp1c3JfMTIzNDU2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `on_behalf_of` | `string` | Yes | ID of the Gem user performing the action. Use `GET /ats/v0/users` to retrieve user IDs. Returns `422` if omitted, `404` if the ID does not match an active user. |
+| `openings` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="openings full type">
+
+```text
+{
+  custom_fields?: {
+    identifier: string,
+    value: string,
+    unit?: string,
+    delete_value?: string
+  }[],
+  opening_id: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  opening_id?: string | null,
+  status?: string | null,
+  confidential?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  opened_at?: string | null,
+  closed_at?: string | null,
+  application_id?: any | null,
+  deleted_at?: string | null,
+  target_hire_date?: string | null,
+  target_start_date?: string | null,
+  custom_fields?: {
+  } | null,
+  jobs?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  compensation?: {
+    type?: string | null,
+    value_type?: string | null,
+    value?: number | number[] | null,
+    currency_code?: string | null | null,
+    interval?: string | null | null,
+    unit?: string | null | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`openings.get`
+
+Get an opening by its `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.openings.get({ opening_id: '60239030a38a4300c97c31ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opening_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `opening_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `confidential` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `opened_at` | `string \| null` | No | — |
+| `closed_at` | `string \| null` | No | — |
+| `application_id` | `any \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `target_hire_date` | `string \| null` | No | — |
+| `target_start_date` | `string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `jobs` | `object[] \| null` | No | — |
+| `compensation` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="jobs full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="compensation full type">
+
+```text
+{
+  type?: string | null,
+  value_type?: string | null,
+  value?: number | number[] | null,
+  currency_code?: string | null | null,
+  interval?: string | null | null,
+  unit?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`openings.list`
+
+Lists all of a team's openings.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.openings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_before` | `string` | No | — |
+| `created_after` | `string` | No | — |
+| `updated_before` | `string` | No | — |
+| `updated_after` | `string` | No | — |
+| `include_deleted` | `boolean` | No | — |
+| `status` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  opening_id?: string | null,
+  status?: string | null,
+  confidential?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  opened_at?: string | null,
+  closed_at?: string | null,
+  application_id?: any | null,
+  deleted_at?: string | null,
+  target_hire_date?: string | null,
+  target_start_date?: string | null,
+  custom_fields?: {
+  } | null,
+  jobs?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  compensation?: {
+    type?: string | null,
+    value_type?: string | null,
+    value?: number | number[] | null,
+    currency_code?: string | null | null,
+    interval?: string | null | null,
+    unit?: string | null | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null | null,
+  total_pages?: number | null | null,
+  first_page?: number | null | null,
+  last_page?: number | null | null,
+  page?: number | null | null,
+  previous_page?: number | null | null,
+  next_page?: number | null | null,
+  per_page_served?: number | null | null,
+  max_per_page?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`openings.update`
+
+Open or close an opening on the specified job, and/or update its custom fields. `status` may be `open` or `closed`; `close_reason_id` and `closed_at` are honored when closing. `custom_fields` sets or clears the opening's custom field values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gem.api.openings.update({
+	job_id: 'am9iOqNUDwbKrHcrqzhXuntLcGQ',
+	opening_id: '60239030a38a4300c97c31ac',
+	on_behalf_of: 'dXNlcjp1c3JfMTIzNDU2',
+	status: 'open',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `opening_id` | `string` | Yes | — |
+| `on_behalf_of` | `string` | Yes | ID of the Gem user performing the action. Use `GET /ats/v0/users` to retrieve user IDs. Returns `422` if omitted, `404` if the ID does not match an active user. |
+| `custom_fields` | `object[]` | No | Custom field updates. Each item identifies a field by its public `id` (or `name_key`) and supplies a string `value` coerced from the field's type. Use `unit` for CURRENCY/CURRENCY_RANGE; pass range values as `"min,max"`; pass MULTI_SELECT as a comma-separated list of option names. Set `delete_value: "true"` to clear the field. |
+| `status` | `open \| closed` | No | — |
+| `close_reason_id` | `string` | No | — |
+| `closed_at` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  identifier: string,
+  value: string,
+  unit?: string,
+  delete_value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `opening_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `confidential` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `opened_at` | `string \| null` | No | — |
+| `closed_at` | `string \| null` | No | — |
+| `application_id` | `any \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `target_hire_date` | `string \| null` | No | — |
+| `target_start_date` | `string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `jobs` | `object[] \| null` | No | — |
+| `compensation` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="jobs full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="compensation full type">
+
+```text
+{
+  type?: string | null,
+  value_type?: string | null,
+  value?: number | number[] | null,
+  currency_code?: string | null | null,
+  interval?: string | null | null,
+  unit?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

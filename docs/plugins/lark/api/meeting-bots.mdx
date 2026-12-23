@@ -1,0 +1,378 @@
+---
+title: "Lark API: Meeting Bots"
+sidebarTitle: "Meeting Bots"
+description: "Lark API reference for Meeting Bots: 6 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getActiveMeeting
+
+`meetingBots.getActiveMeeting`
+
+GetUserActiveMeeting. Scopes (any one): `vc:meeting.meetingevent:read`, `vc:meeting.bot.join:write`. Rate limit: 5 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.meetingBots.getActiveMeeting({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | No | ID of the target user. Its type is specified by user_id_type: open_id (which starts with ou_), union_id, or user_id. The format of user_id must match the selected user_id_type. Required when calling with app identity. |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetings` | `object[] \| null` | No | A collection of active meetings that the user is currently participating in, each element containing the meeting number, meeting ID, and meeting title information. |
+
+<AccordionGroup>
+<Accordion title="meetings full type">
+
+```text
+{
+  meeting_no?: string | null,
+  meeting_id?: string | null,
+  meeting_title?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## join
+
+`meetingBots.join`
+
+JoinMeeting. The bot joins the meeting, where every participant sees it. Scopes (any one): `vc:meeting.bot.join:write`. Rate limit: 5 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.meetingBots.join({
+	join_type: 1,
+	join_identify: { meeting_no: 'MTG202405201030001' },
+	password: '******',
+	call_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `join_type` | `number` | Yes | How the bot joins the meeting. The valid range is 1 to 100. Only 1 is currently supported, which joins by meeting number; provide meeting_no in join_identify. Values 2 to 100 are not currently supported. |
+| `join_identify` | `object` | Yes | Meeting identification information. When join_type is 1, provide the meeting_no field. |
+| `password` | `string` | No | Meeting password. Omit this field when the target meeting has no password. If the meeting requires a password, omitting it or supplying an incorrect value prevents the bot from joining. Obtain it from the meeting creation API or a meeting details query API. |
+| `call_id` | `string` | No | Correlation ID for the invitation-to-join flow. Obtain it from the call_id field in the meeting invitation event callback and return it unchanged only when responding to an invitation. If omitted, the request follows the normal join flow without invitation correlation. |
+
+<AccordionGroup>
+<Accordion title="join_identify full type">
+
+```text
+{
+  meeting_no?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting` | `object \| null` | No | Information about the meeting the bot joined, including the meeting ID, meeting number, start time, and topic. |
+| `join_user` | `object \| null` | No | Information about the bot user that joined the meeting, including its user ID and user type. |
+
+<AccordionGroup>
+<Accordion title="meeting full type">
+
+```text
+{
+  id?: string | null,
+  meeting_no?: string | null,
+  start_time?: string | null,
+  topic?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="join_user full type">
+
+```text
+{
+  id?: string | null,
+  user_type?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leave
+
+`meetingBots.leave`
+
+LeaveMeeting. Scopes (any one): `vc:meeting.bot.join:write`. Rate limit: 5 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.meetingBots.leave({ meeting_id: 'mtg_202405201430_001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_id` | `string` | Yes | The unique ID of the target meeting the bot will leave. Pass the long numeric `meeting_id` returned after a successful Join a meeting call, not the 9-digit meeting number. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leave_user` | `object \| null` | No | Leave user information |
+
+<AccordionGroup>
+<Accordion title="leave_user full type">
+
+```text
+{
+  id?: string | null,
+  user_type?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`meetingBots.listEvents`
+
+ListMeetingEvents. Scopes (any one): `vc:meeting.meetingevent:read`, `vc:meeting.bot.join:write`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.meetingBots.listEvents({ meeting_id: '7628568141510692381' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_id` | `string` | Yes | The meeting unique identifier can be obtained by creating a meeting interface or meeting list query interface. |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `start_time` | `string` | No | Start time for historical events, as a 10-digit Unix timestamp string in seconds. If omitted, no lower time bound is applied. When end_time is also provided, start_time must not be later than end_time. |
+| `end_time` | `string` | No | End time for historical events, as a 10-digit Unix timestamp string in seconds. If omitted, no upper time bound is applied. When start_time is also provided, end_time must not be earlier than start_time. |
+| `page_size` | `number` | No | paging size |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `events` | `object[] \| null` | No | A list of meeting events, including all key operation records during the meeting lifecycle. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  event_id?: string | null,
+  event_type?: string | null,
+  event_time?: string | null,
+  payload?: {
+    meeting?: {
+      id?: string | null,
+      topic?: string | null,
+      meeting_no?: string | null,
+      start_time?: string | null,
+      end_time?: string | null,
+      host_user?: {
+        id?: string | null,
+        user_type?: number | null,
+        user_role?: number | null,
+        user_name?: string | null
+      } | null
+    } | null,
+    activity_event_type?: string | null,
+    participant_joined_items?: {
+      participant?: {
+        id?: string | null,
+        user_type?: number | null,
+        user_role?: number | null,
+        user_name?: string | null
+      } | null,
+      join_time?: string | number | null
+    }[] | null,
+    participant_left_items?: {
+      participant?: {
+        id?: string | null,
+        user_type?: number | null,
+        user_role?: number | null,
+        user_name?: string | null
+      } | null,
+      leave_reason?: number | null,
+      leave_time?: string | null
+    }[] | null,
+    transcript_received_items?: {
+      speaker?: {
+        id?: string | null,
+        user_type?: number | null,
+        user_role?: number | null,
+        user_name?: string | null
+      } | null,
+      text?: string | null,
+      language?: string | null,
+      start_time_ms?: string | null,
+      end_time_ms?: string | null,
+      sentence_id?: string | null
+    }[] | null,
+    chat_received_items?: {
+      operator?: {
+        id?: string | null,
+        user_type?: number | null,
+        user_role?: number | null,
+        user_name?: string | null
+      } | null,
+      message_id?: string | null,
+      message_type?: number | null,
+      content?: string | null,
+      send_time?: string | null
+    }[] | null,
+    magic_share_started_items?: {
+      operator?: {
+        id?: string | null,
+        user_type?: number | null,
+        user_role?: number | null,
+        user_name?: string | null
+      } | null,
+      share_id?: string | null,
+      share_doc?: {
+        url?: string | null,
+        title?: string | null
+      } | null,
+      time?: string | null
+    }[] | null,
+    magic_share_ended_items?: {
+      operator?: {
+        id?: string | null,
+        user_type?: number | null,
+        user_role?: number | null,
+        user_name?: string | null
+      } | null,
+      share_id?: string | null,
+      time?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendMessage
+
+`meetingBots.sendMessage`
+
+SendMeetingMessage. The message is shown to everyone in the meeting. Scopes (any one): `vc:meeting.message:write`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.meetingBots.sendMessage({
+	meeting_id: '7628568141510692381',
+	msg_type: 'text',
+	content: 'Please take a look at this issue.',
+	uuid: '7f3b7fd2-1b64-4f5d-9e8b-2f2d8d3b0c11',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_id` | `string` | Yes | The unique identifier of the meeting. Pass the long numeric meeting_id rather than the 9-digit meeting number. Obtain it from the List User Active Meetings API or other meeting query APIs. |
+| `msg_type` | `string` | Yes | Message type. Optional values: text, reaction. Text means the text message, reaction means the feedback expression in the meeting. |
+| `content` | `string` | Yes | Message content. It is text when msg_type is text and a reaction emoji key when msg_type is reaction.Available Emoji Values Reference: Emoji Reference Description |
+| `uuid` | `string` | No | Idempotent deduplicate ID, corresponding to the underlying Cid. Automatically generated by the server level when not passed and returned in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The idempotent deduplicate ID actually used this time. If the request does not pass a uuid, the uuid generated by the server level is returned. |
+
+
+
+---
+
+## setCountdown
+
+`meetingBots.setCountdown`
+
+CountDown. The countdown is shown to everyone in the meeting. Scopes (any one): `vc:meeting.interaction:write`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.meetingBots.setCountdown({
+	meeting_id: '7628568141510692381',
+	action: 'set',
+	duration: '10',
+	need_play_audio_at_end: true,
+	reminder_before_end: '1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_id` | `string` | Yes | The unique meeting identifier. You must pass the long numeric meeting_id, not the 9-digit meeting number. You can obtain it through the Create Meeting API or the Query Meeting List API. |
+| `action` | `string` | Yes | The countdown operation type. Available values: set, prolong, end_in_advance, and close_window. set sets a countdown, prolong extends a countdown, end_in_advance ends a countdown early, and close_window closes the in-meeting countdown window. |
+| `duration` | `string` | No | The countdown duration, in minutes. Required when action is set or prolong. If the duration exceeds 24 hours when using set, an error will be returned. If the duration exceeds 24 hours when using prolong, it will be treated as 24 hours. |
+| `need_play_audio_at_end` | `boolean` | No | Whether to play a notification sound when the countdown ends. This only takes effect when action=set. Default value: false. |
+| `reminder_before_end` | `string` | No | The reminder time before the countdown ends, in minutes. This only takes effect when action=set. Only one reminder can be set, and it must be greater than 0 and less than duration. |
+
+
+
+**Output:** _empty object_
+
+
+---
+

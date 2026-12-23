@@ -1,6 +1,6 @@
 # @corsair-dev/twitterapiio
 
-TwitterAPI.io plugin for Corsair.
+Deprecated: TwitterAPI.io shut down on 19 December 2026, so calls made with this package fail. Use @corsair-dev/twittrapi to read X data and watch accounts, or @corsair-dev/twitter to post, like, repost and follow.
 
 ## Install
 

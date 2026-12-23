@@ -1,0 +1,616 @@
+---
+title: "OKSign API reference"
+sidebarTitle: "API"
+description: "API reference for the OKSign plugin in Corsair: every `oksign.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Briefcases
+
+### remove
+
+`briefcases.remove`
+
+Remove a briefcase
+
+**Risk:** `destructive`
+
+```ts
+await corsair.oksign.api.briefcases.remove({ document_id: '670816-483B7F54-8591-DDF9-FA77-9042AED3E8FD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+
+Remove a briefcase.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+### retrieve
+
+`briefcases.retrieve`
+
+Read a briefcase
+
+**Risk:** `read`
+
+```ts
+await corsair.oksign.api.briefcases.retrieve({ document_id: '670816-483B7F54-8591-DDF9-FA77-9042AED3E8FD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+
+Read a briefcase name and its document ids.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `document_ids` | `string[]` | Yes | — |
+
+
+
+---
+
+## Contacts
+
+### remove
+
+`contacts.remove`
+
+Remove a contact
+
+**Risk:** `destructive`
+
+```ts
+await corsair.oksign.api.contacts.remove({ name: 'Ada Lovelace', email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+
+Remove one contact.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+
+
+
+---
+
+### retrieve
+
+`contacts.retrieve`
+
+List contact names
+
+**Risk:** `read`
+
+```ts
+await corsair.oksign.api.contacts.retrieve({});
+```
+
+**Input:** _empty object_
+
+List contact names and groups.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  name: string,
+  group: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`contacts.upload`
+
+Add a contact
+
+**Risk:** `write`
+
+```ts
+await corsair.oksign.api.contacts.upload({ name: 'Ada Lovelace', email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+
+Add one contact.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+
+
+
+---
+
+## Credits
+
+### retrieve
+
+`credits.retrieve`
+
+Read the credit balance
+
+**Risk:** `read`
+
+```ts
+await corsair.oksign.api.credits.retrieve({});
+```
+
+**Input:** _empty object_
+
+Read the credit balance.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quantity` | `number` | Yes | — |
+| `subscription` | `string` | Yes | — |
+| `paid` | `boolean` | Yes | — |
+| `valid_until` | `string` | Yes | — |
+
+
+
+---
+
+## Documents
+
+### active
+
+`documents.active`
+
+List active documents
+
+**Risk:** `read`
+
+```ts
+await corsair.oksign.api.documents.active({});
+```
+
+**Input:** _empty object_
+
+List active document ids and signature counts.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  id: string,
+  filename: string,
+  status: number,
+  signatures_required: number,
+  signatures_valid: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### exists
+
+`documents.exists`
+
+Check whether a document exists
+
+**Risk:** `read`
+
+```ts
+await corsair.oksign.api.documents.exists({ document_id: '670816-483B7F54-8591-DDF9-FA77-9042AED3E8FD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+
+Check whether a document id is on the account.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exists` | `boolean` | Yes | — |
+| `filename` | `string` | No | — |
+
+
+
+---
+
+### linked
+
+`documents.linked`
+
+Read the linked source and signed document ids
+
+**Risk:** `read`
+
+```ts
+await corsair.oksign.api.documents.linked({ document_id: '670816-483B7F54-8591-DDF9-FA77-9042AED3E8FD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+
+Read the source id and signed id for a document.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | — |
+| `signed_id` | `string` | No | — |
+
+
+
+---
+
+### remove
+
+`documents.remove`
+
+Remove a document
+
+**Risk:** `destructive`
+
+```ts
+await corsair.oksign.api.documents.remove({ document_id: '670816-483B7F54-8591-DDF9-FA77-9042AED3E8FD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+
+Remove one document.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+### upload
+
+`documents.upload`
+
+Upload a PDF document
+
+**Risk:** `write`
+
+```ts
+await corsair.oksign.api.documents.upload({ filename: 'contract.pdf', pdf_base64: 'JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAyMDAgMjAwXSA+PgplbmRvYmoKeHJlZgowIDQKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDQgL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjE4NgolJUVPRgo=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | Yes | — |
+| `pdf_base64` | `string` | Yes | The PDF file, base64 encoded (at most 12 MB decoded). |
+
+Upload a base64-encoded PDF (up to 12 MB) and return its document id.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## Forms
+
+### upload
+
+`forms.upload`
+
+Upload a form descriptor for a document
+
+**Risk:** `write`
+
+```ts
+await corsair.oksign.api.forms.upload({ document_id: '670816-483B7F54-8591-DDF9-FA77-9042AED3E8FD', field_name: 'FIELD_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+| `field_name` | `string` | Yes | — |
+
+Attach one text field to a document.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## Notifications
+
+### upload
+
+`notifications.upload`
+
+Send a signing notification
+
+**Risk:** `destructive`
+
+```ts
+await corsair.oksign.api.notifications.upload({
+	document_id: '670816-483B7F54-8591-DDF9-FA77-9042AED3E8FD',
+	signer_id: 'bt_00000000-0000-0000-0000-000000000001',
+	subject: 'Please sign',
+	body: 'Please sign this document.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+| `signer_id` | `string` | Yes | — |
+| `subject` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+Send one email notification to a signer id. This sends an email, so it needs destructive permission.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## Sessions
+
+### create
+
+`sessions.create`
+
+Create an editor session
+
+**Risk:** `write`
+
+```ts
+await corsair.oksign.api.sessions.create({ document_id: '670816-483B7F54-8591-DDF9-FA77-9042AED3E8FD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+| `return_url` | `string` | No | — |
+
+Open an editor session and return its token and the editor URL to redirect the browser to.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+| `url` | `string` | No | — |
+
+
+
+---
+
+## Signexpress
+
+### remove
+
+`signexpress.remove`
+
+Remove a SignExpress token
+
+**Risk:** `destructive`
+
+```ts
+await corsair.oksign.api.signexpress.remove({ token: '670816-483B7F54-8591-DDF9-FA77-9042AED3E8FD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+
+Remove a SignExpress token.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## Tokens
+
+### update
+
+`tokens.update`
+
+Update organization token callback URLs
+
+**Risk:** `write`
+
+```ts
+await corsair.oksign.api.tokens.update({ callback_url: 'https://example.com/callback', return_url: '', webhook_url: '' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | Yes | — |
+| `return_url` | `string` | Yes | — |
+| `webhook_url` | `string` | Yes | — |
+
+Replace the organization token callback URLs.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## Users
+
+### retrieve
+
+`users.retrieve`
+
+List account users
+
+**Risk:** `read`
+
+```ts
+await corsair.oksign.api.users.retrieve({});
+```
+
+**Input:** _empty object_
+
+List user names, roles, and statuses.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  name: string,
+  role: string,
+  status: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

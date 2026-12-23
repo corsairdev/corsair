@@ -1,0 +1,94 @@
+displayName: EveryInfra
+domain: everyinfra.com
+category: data
+description: Discover EveryInfra products, collect public data, search the web, and track jobs and usage.
+recommendedAuth: api_key
+connect:
+  check:
+    op: account.get
+overviewNote: |
+  Create an EveryInfra API key for authenticated operations. Store api_key on the connection or pass key to everyinfra() for the default tenant. Catalog and availability reads work without credentials.
+
+  Choose a platform and action in data.listCapabilities and send their documented fields in data.collect params. For long or bulk requests use mode async and poll jobs.get with the returned job_id. The optional idempotencyKey lets EveryInfra reuse a logical submission. Actual charges and balances come from the billing object.
+
+  Register a self-hosted HTTPS callback URL in EveryInfra with an account query value that matches the Corsair connection's webhook_account_id. Store its secret as webhook_signature. For standalone receivers pass webhookAccountId and webhookSecret. Self-hosted processWebhook supports balance.low, jobs.finished, and deliveries.tested. Hub delivery needs an EveryInfra verifier.
+examples:
+  read:
+    path: data.listCapabilities
+    title: List TikTok actions
+    args: {"platform":"tiktok","compact":"1"}
+  write:
+    path: data.collect
+    title: Submit a public TikTok search
+    args: {"platform":"tiktok","action":"search","params":{"keyword":"AI infrastructure","limit":10},"mode":"async","idempotencyKey":"infra-search-20260701"}
+apiExamples:
+  account.get:
+    args: {}
+  account.getPreferences:
+    args: {}
+  account.getQuality:
+    args: {"days": 7}
+  account.getRequest:
+    args: {"request_id": "req_0128"}
+  account.listCalls:
+    args: {"limit": 20}
+  account.listUsage:
+    args: {"days": 7}
+  billing.get:
+    args: {"days": 7}
+  billing.getMonthlyDiscount:
+    args: {}
+  billing.listDaily:
+    args: {"days": 7}
+  billing.listLedger:
+    args: {"limit": 20, "offset": 0}
+  catalog.getAvailability:
+    args: {"line": "search"}
+  catalog.getHealth:
+    args: {}
+  catalog.list:
+    args: {"line": "data"}
+  chat.complete:
+    args: {"model": "gemini-3.6-flash", "messages": [{"role": "user", "content": "Summarize the supplied product notes."}]}
+  data.collect:
+    args: {"platform": "tiktok", "action": "search", "mode": "async", "params": {"keyword": "AI infrastructure", "limit": 10}, "idempotencyKey": "infra-search-20260701"}
+  data.getAvailability:
+    args: {"platform": "tiktok", "action": "search"}
+  data.listCapabilities:
+    args: {"platform": "tiktok", "compact": "1"}
+  data.listFields:
+    args: {"platform": "tiktok", "action": "search"}
+  jobs.get:
+    args: {"job_id": "job_0128"}
+  keys.getUsage:
+    args: {"key_id": "key_0128", "days": 7}
+  keys.list:
+    args: {}
+  market.estimate:
+    args: {"family": "data", "product": "tiktok", "capability": "search", "mode": "quantity", "units": 1000}
+  market.getOffering:
+    args: {"family": "data", "product": "tiktok", "capability": "search"}
+  market.getProduct:
+    args: {"family": "data", "product": "tiktok"}
+  market.list:
+    args: {"family": "data"}
+  market.quote:
+    args: {"family": "data", "product": "tiktok", "capability": "search", "units": 1000}
+  models.list:
+    args: {}
+  search.listTools:
+    args: {}
+  search.run:
+    args: {"request": {"tool": "crosscheck", "params": {"q": "does prompt caching reduce cost", "depth": "standard"}}}
+  tickets.create:
+    args: {"subject": "TikTok search result count", "description": "The async search job returned zero rows for a term that has public results."}
+  tickets.get:
+    args: {"ticket_id": 128}
+  webhooks.delete:
+    args: {}
+  webhooks.get:
+    args: {}
+  webhooks.listDeliveries:
+    args: {"limit": 20}
+  webhooks.sendTest:
+    args: {}

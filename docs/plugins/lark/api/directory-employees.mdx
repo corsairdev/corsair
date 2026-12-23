@@ -1,0 +1,1264 @@
+---
+title: "Lark API: Directory Employees"
+sidebarTitle: "Directory Employees"
+description: "Lark API reference for Directory Employees: 9 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`directoryEmployees.create`
+
+Create employee. This API is used to create employees under the enterprise, which can be understood as employee onboarding. An employee refers to a member of Lark who is an "Employee", which is equivalent to a "User" in the Contacts OpenAPI. It creates a Lark account for the person, who is invited to sign in. Scopes (any one): `directory:employee.create:write`, `directory:employee:write`. Rate limit: 5 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.directoryEmployees.create({
+	employee: {
+		name: {
+			name: { default_value: 'Maya Chen' },
+		},
+		mobile: '+14155550142',
+		email: 'maya.chen@acme.com',
+		employment_type: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id_type` | `open_id \| union_id \| employee_id` | No | User ID categories Values: `open_id`: Identifies the identity of a user in an application. The same user has different Open IDs in different applications. Learn more: How to get an Open ID; `union_id`: Identifies the identity of a user under an application developer. The Union ID of the same user in an application under the same developer is the same, and the...; `employee_id`: The unique identifier of an employee within the enterprise. Supports customization, the system automatically generates it if it is not customized. |
+| `department_id_type` | `department_id \| open_department_id` | No | The type of department ID used in this call Values: `department_id`: Used to identify a unique department within a tenant; `open_department_id`: It is used to identify a department in a specific application, and the same department has the same open_department_id in different applications. |
+| `employee` | `object` | Yes | Create employee object |
+| `options` | `object` | No | api extend options |
+
+<AccordionGroup>
+<Accordion title="employee full type">
+
+```text
+{
+  name?: {
+    name: {
+      default_value: string,
+      i18n_value?: Record<string, string>
+    },
+    another_name?: string
+  },
+  mobile?: string,
+  custom_employee_id?: string,
+  avatar_key?: string,
+  email?: string,
+  enterprise_email?: string,
+  gender?: 0 | 1 | 2 | 3,
+  employee_order_in_departments?: {
+    department_id?: string,
+    order_weight_in_deparment?: string,
+    order_weight_among_deparments?: string,
+    is_main_department?: boolean
+  }[],
+  leader_id?: string,
+  dotted_line_leader_ids?: string[],
+  work_country_or_region?: string,
+  work_place_id?: string,
+  work_station?: {
+    default_value: string,
+    i18n_value?: Record<string, string>
+  },
+  job_number?: string,
+  extension_number?: string,
+  join_date?: string,
+  employment_type?: number,
+  job_title_id?: string,
+  custom_field_values?: {
+    field_type?: 1 | 2 | 3 | 4 | 9 | 10 | 11,
+    text_value?: {
+      default_value: string,
+      i18n_value?: Record<string, string>
+    },
+    url_value?: {
+      link_text: {
+        default_value: string,
+        i18n_value?: Record<string, string>
+      },
+      url: string,
+      pcurl: string
+    },
+    enum_value?: {
+      enum_ids: string[],
+      enum_type: 1 | 2
+    },
+    user_values?: {
+      ids: string[]
+    }[],
+    phone_value?: {
+      phone_number: string,
+      extension_number?: string
+    },
+    field_key?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  geo_name?: string,
+  subscription_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string \| null` | No | Employee ID When the employee_id_type value is employee_id, the field permission requirements: directory:employee.base.external_id:read |
+
+
+
+---
+
+## delete
+
+`directoryEmployees.delete`
+
+Delete employee. This API is used to delete an employee. Scopes (any one): `directory:employee.resign:write`, `directory:employee:write`. Rate limit: 10 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.directoryEmployees.delete({
+	employee_id: 'eesdasjd',
+	options: {
+		resigned_employee_resource_receiver: {
+			department_chat_acceptor_employee_id: 'ou_ 7dab8a3d3cdcc9da365777c7ad535d62',
+			external_chat_acceptor_employee_id: 'eehsdna',
+			docs_acceptor_employee_id: 'EeehsDNA',
+			calendar_acceptor_employee_id: 'eehsdna',
+			application_acceptor_employee_id: 'eehsdna',
+			helpdesk_acceptor_employee_id: 'eehsdna',
+			approval_acceptor_employee_id: 'eehsdna',
+			email_acceptor_employee_id: 'eehsdna',
+			minutes_acceptor_employee_id: 'eehsdna',
+			survey_acceptor_employee_id: 'eehsdna',
+			anycross_acceptor_employee_id: 'eehsdna',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id_type` | `open_id \| union_id \| employee_id` | No | User ID categories Values: `open_id`: Identifies the identity of a user in an application. The same user has different Open IDs in different applications. Learn more: How to get an Open ID; `union_id`: Identifies the identity of a user under an application developer. The Union ID of the same user in an application under the same developer is the same, and the...; `employee_id`: The unique identifier of an employee within the enterprise. Supports customization, the system automatically generates it if it is not customized. |
+| `employee_id` | `string` | Yes | The ID of the employee to leave. Needs to be consistent with the employee_id_type type in the query parameter |
+| `options` | `object` | No | interface extension options |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  resigned_employee_resource_receiver?: {
+    department_chat_acceptor_employee_id?: string,
+    external_chat_acceptor_employee_id?: string,
+    docs_acceptor_employee_id?: string,
+    calendar_acceptor_employee_id?: string,
+    application_acceptor_employee_id?: string,
+    helpdesk_acceptor_employee_id?: string,
+    approval_acceptor_employee_id?: string,
+    email_acceptor_employee_id?: string,
+    minutes_acceptor_employee_id?: string,
+    survey_acceptor_employee_id?: string,
+    anycross_acceptor_employee_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## filter
+
+`directoryEmployees.filter`
+
+Get employee list in batches. This API is used to obtain the detailed list of eligible employees in batches based on specified conditions. An employee is a member of Lark who is an "Employee", which is equivalent to a "User" in the Contacts OpenAPI. Scopes (any one): `directory:employee:list`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.directoryEmployees.filter({
+	filter: {
+		conditions: [{ field: 'base_info.mobile', operator: 'eq', value: '"8619922333322"' }],
+	},
+	required_fields: ['base_info.gender'],
+	page_request: { page_size: 10, page_token: '' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id_type` | `open_id \| union_id \| employee_id` | No | User ID categories Values: `open_id`: Identifies the identity of a user in an application. The same user has different Open IDs in different applications. Learn more: How to get an Open ID; `union_id`: Identifies the identity of a user under an application developer. The Union ID of the same user in an application under the same developer is the same, and the...; `employee_id`: The unique identifier of an employee within the enterprise. Supports customization, the system automatically generates it if it is not customized. |
+| `department_id_type` | `department_id \| open_department_id` | No | The type of department ID used in this call Values: `department_id`: Used to identify a unique department within a tenant; `open_department_id`: It is used to identify a department in a specific application, and the same department has the same open_department_id in different applications. |
+| `filter` | `object` | Yes | Query conditions Learn more: query condition usage |
+| `required_fields` | `string[]` | Yes | List of fields to be queried. Permissioned row and column data will be returned according to the passed field list. No fields will be returned if not passed. Learn more: Field enumeration instructions |
+| `page_request` | `object` | Yes | paging parameter |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  conditions: {
+    field: string,
+    operator: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="page_request full type">
+
+```text
+{
+  page_size?: number,
+  page_token?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employees` | `object[] \| null` | No | employee information |
+| `page_response` | `object \| null` | No | paging results |
+| `abnormals` | `object[] \| null` | No | exception information |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  base_info?: {
+    employee_id?: string | null,
+    name?: {
+      name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      another_name?: string | null
+    } | null,
+    mobile?: string | null,
+    email?: string | null,
+    enterprise_email?: string | null,
+    gender?: number | string | null,
+    departments?: {
+      department_id?: string | null,
+      department_count?: {
+        recursive_members_count?: string | null,
+        direct_members_count?: string | null,
+        recursive_members_count_exclude_leaders?: string | null,
+        recursive_departments_count?: string | null,
+        direct_departments_count?: string | null
+      } | null,
+      has_child?: boolean | null,
+      leaders?: {
+        leader_type?: number | string | null,
+        leader_id?: string | null
+      }[] | null,
+      parent_department_id?: string | null,
+      name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      enabled_status?: boolean | null,
+      order_weight?: string | null,
+      custom_field_values?: {
+        field_type?: string | null,
+        text_value?: {
+          default_value?: string | null,
+          i18n_value?: Record<string, string> | null
+        } | null,
+        url_value?: {
+          link_text?: {
+            default_value?: string | null,
+            i18n_value?: Record<string, string> | null
+          } | null,
+          url?: string | null,
+          pcurl?: string | null
+        } | null,
+        enum_value?: {
+          enum_ids?: string[] | null,
+          enum_type?: string | null
+        } | null,
+        user_values?: {
+          ids?: string[] | null
+        }[] | null,
+        phone_value?: {
+          phone_number?: string | null,
+          extension_number?: string | null
+        } | null,
+        field_key?: string | null
+      }[] | null,
+      department_path_infos?: {
+        department_id?: string | null,
+        department_name?: {
+          default_value?: string | null,
+          i18n_value?: Record<string, string> | null
+        } | null
+      }[] | null,
+      data_source?: number | string | null
+    }[] | null,
+    employee_order_in_departments?: {
+      department_id?: string | null,
+      order_weight_in_deparment?: string | null,
+      order_weight_among_deparments?: string | null
+    }[] | null,
+    description?: string | null,
+    active_status?: number | string | null,
+    is_resigned?: boolean | null,
+    leader_id?: string | null,
+    dotted_line_leader_ids?: string[] | null,
+    is_primary_admin?: boolean | null,
+    enterprise_email_aliases?: string[] | null,
+    custom_field_values?: {
+      field_type?: string | null,
+      text_value?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      url_value?: {
+        link_text?: {
+          default_value?: string | null,
+          i18n_value?: Record<string, string> | null
+        } | null,
+        url?: string | null,
+        pcurl?: string | null
+      } | null,
+      enum_value?: {
+        enum_ids?: string[] | null,
+        enum_type?: string | null
+      } | null,
+      user_values?: {
+        ids?: string[] | null
+      }[] | null,
+      phone_value?: {
+        phone_number?: string | null,
+        extension_number?: string | null
+      } | null,
+      field_key?: string | null
+    }[] | null,
+    department_path_infos?: {
+      department_id?: string | null,
+      department_name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null
+    }[][] | null,
+    resign_time?: string | null,
+    avatar?: {
+      avatar_72?: string | null,
+      avatar_240?: string | null,
+      avatar_640?: string | null,
+      avatar_origin?: string | null
+    } | null,
+    background_image?: string | null,
+    is_admin?: boolean | null,
+    data_source?: number | string | null,
+    geo_name?: string | null,
+    subscription_ids?: string[] | null
+  } | null,
+  work_info?: {
+    work_country_or_region?: string | null,
+    work_place?: {
+      place_id?: string | null,
+      place_name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      is_enabled?: boolean | null,
+      description?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null
+    } | null,
+    work_station?: {
+      default_value?: string | null,
+      i18n_value?: Record<string, string> | null
+    } | null,
+    job_number?: string | null,
+    extension_number?: string | null,
+    join_date?: string | null,
+    employment_type?: number | string | null,
+    staff_status?: number | string | null,
+    job_title?: {
+      job_title_id?: string | null,
+      job_title_name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      is_enabled?: boolean | null,
+      description?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null
+    } | null,
+    job_level?: {
+      job_level_id?: string | null,
+      job_level_name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      is_enabled?: boolean | null,
+      is_deleted?: boolean | null,
+      order?: string | null,
+      description?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null
+    } | null,
+    job_family?: {
+      job_family_id?: string | null,
+      job_family_name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      is_enabled?: boolean | null,
+      parent_job_family_id?: string | null,
+      description?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null
+    } | null,
+    resign_date?: string | null,
+    resign_reason?: string | null,
+    resign_remark?: string | null,
+    resign_type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_response full type">
+
+```text
+{
+  has_more?: boolean | null,
+  page_token?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="abnormals full type">
+
+```text
+{
+  id?: string | null,
+  row_error?: number | string | null,
+  field_errors?: Record<string, number | string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`directoryEmployees.getMany`
+
+Obtain employee information in batches. This API is used to query the details of employees based on their IDs in batches. An employee is a member of Lark who is an "Employee", which is equivalent to a "User" in the Contacts OpenAPI. Scopes (any one): `directory:employee:read`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.directoryEmployees.getMany({
+	employee_ids: ['EEFG22JDI'],
+	required_fields: ['base_info.mobile'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id_type` | `open_id \| union_id \| employee_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `employee_id`: The unique identifier of an employee within the enterprise. Supports customization, the system automatically generates it if it is not customized. |
+| `department_id_type` | `department_id \| open_department_id` | No | The type of department ID used in this call Values: `department_id`: Used to identify a unique department within a tenant; `open_department_id`: open_department_id: used to identify a department in a specific application, the same department, in different applications open_department_id is not the same. |
+| `employee_ids` | `string[]` | Yes | Employee ID, consistent with the employee_id_type type |
+| `required_fields` | `string[]` | Yes | Field enumeration Learn more: Field enumeration instructions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employees` | `object[] \| null` | No | Employee information |
+| `abnormals` | `object[] \| null` | No | Field exception information |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  base_info?: {
+    employee_id?: string | null,
+    name?: {
+      name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      another_name?: string | null
+    } | null,
+    mobile?: string | null,
+    email?: string | null,
+    enterprise_email?: string | null,
+    gender?: number | string | null,
+    departments?: {
+      department_id?: string | null,
+      department_count?: {
+        recursive_members_count?: string | null,
+        direct_members_count?: string | null,
+        recursive_members_count_exclude_leaders?: string | null,
+        recursive_departments_count?: string | null,
+        direct_departments_count?: string | null
+      } | null,
+      has_child?: boolean | null,
+      leaders?: {
+        leader_type?: number | string | null,
+        leader_id?: string | null
+      }[] | null,
+      parent_department_id?: string | null,
+      name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      enabled_status?: boolean | null,
+      order_weight?: string | null,
+      custom_field_values?: {
+        field_type?: string | null,
+        text_value?: {
+          default_value?: string | null,
+          i18n_value?: Record<string, string> | null
+        } | null,
+        url_value?: {
+          link_text?: {
+            default_value?: string | null,
+            i18n_value?: Record<string, string> | null
+          } | null,
+          url?: string | null,
+          pcurl?: string | null
+        } | null,
+        enum_value?: {
+          enum_ids?: string[] | null,
+          enum_type?: string | null
+        } | null,
+        user_values?: {
+          ids?: string[] | null
+        }[] | null,
+        phone_value?: {
+          phone_number?: string | null,
+          extension_number?: string | null
+        } | null,
+        field_key?: string | null
+      }[] | null,
+      department_path_infos?: {
+        department_id?: string | null,
+        department_name?: {
+          default_value?: string | null,
+          i18n_value?: Record<string, string> | null
+        } | null
+      }[] | null,
+      data_source?: number | string | null
+    }[] | null,
+    employee_order_in_departments?: {
+      department_id?: string | null,
+      order_weight_in_deparment?: string | null,
+      order_weight_among_deparments?: string | null
+    }[] | null,
+    description?: string | null,
+    active_status?: number | string | null,
+    is_resigned?: boolean | null,
+    leader_id?: string | null,
+    dotted_line_leader_ids?: string[] | null,
+    is_primary_admin?: boolean | null,
+    enterprise_email_aliases?: string[] | null,
+    custom_field_values?: {
+      field_type?: string | null,
+      text_value?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      url_value?: {
+        link_text?: {
+          default_value?: string | null,
+          i18n_value?: Record<string, string> | null
+        } | null,
+        url?: string | null,
+        pcurl?: string | null
+      } | null,
+      enum_value?: {
+        enum_ids?: string[] | null,
+        enum_type?: string | null
+      } | null,
+      user_values?: {
+        ids?: string[] | null
+      }[] | null,
+      phone_value?: {
+        phone_number?: string | null,
+        extension_number?: string | null
+      } | null,
+      field_key?: string | null
+    }[] | null,
+    department_path_infos?: {
+      department_id?: string | null,
+      department_name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null
+    }[][] | null,
+    resign_time?: string | null,
+    avatar?: {
+      avatar_72?: string | null,
+      avatar_240?: string | null,
+      avatar_640?: string | null,
+      avatar_origin?: string | null
+    } | null,
+    background_image?: string | null,
+    is_admin?: boolean | null,
+    data_source?: number | string | null,
+    geo_name?: string | null,
+    subscription_ids?: string[] | null
+  } | null,
+  work_info?: {
+    work_country_or_region?: string | null,
+    work_place?: {
+      place_id?: string | null,
+      place_name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      is_enabled?: boolean | null,
+      description?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null
+    } | null,
+    work_station?: {
+      default_value?: string | null,
+      i18n_value?: Record<string, string> | null
+    } | null,
+    job_number?: string | null,
+    extension_number?: string | null,
+    join_date?: string | null,
+    employment_type?: number | string | null,
+    staff_status?: number | string | null,
+    job_title?: {
+      job_title_id?: string | null,
+      job_title_name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      is_enabled?: boolean | null,
+      description?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null
+    } | null,
+    job_level?: {
+      job_level_id?: string | null,
+      job_level_name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      is_enabled?: boolean | null,
+      is_deleted?: boolean | null,
+      order?: string | null,
+      description?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null
+    } | null,
+    job_family?: {
+      job_family_id?: string | null,
+      job_family_name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      is_enabled?: boolean | null,
+      parent_job_family_id?: string | null,
+      description?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null
+    } | null,
+    resign_date?: string | null,
+    resign_reason?: string | null,
+    resign_remark?: string | null,
+    resign_type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="abnormals full type">
+
+```text
+{
+  id?: string | null,
+  row_error?: number | string | null,
+  field_errors?: Record<string, number | string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markRegular
+
+`directoryEmployees.markRegular`
+
+Update pre-resigned members to un-resigned employees. This interface is used to cancel the departure of the pending employee and update it to the "on-the-job" status. When canceling the departure, the departure information will be cleared. It changes the person's employment status. Scopes (any one): `directory:employee.to_be_resigned:write`. Rate limit: 10 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.directoryEmployees.markRegular({ employee_id: 'd2e1jas' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id_type` | `open_id \| union_id \| employee_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `employee_id`: The unique identifier of an employee within the enterprise. Supports customization, the system automatically generates it if it is not customized. |
+| `department_id_type` | `department_id \| open_department_id` | No | Department ID type Values: `department_id`: Used to identify a unique department within the tenant; `open_department_id`: Used to identify a department in a specific application. The same department has the same open_department_id in different applications. |
+| `employee_id` | `string` | Yes | Employee ID, consistent with the employee_id_type type |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## markToBeResigned
+
+`directoryEmployees.markToBeResigned`
+
+Update un-resigned employees to be resigned. This interface is used to handle the departure of current employees and update them to the status of "pending departure". "pending departure" employees will not automatically leave, and need to use the "delete employee" API to terminate and transfer resources. It schedules the person's departure. Scopes (any one): `directory:employee.to_be_resigned:write`. Rate limit: 10 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.directoryEmployees.markToBeResigned({
+	employee_id: 'cad2cafa',
+	employee: {
+		resign_date: '2024-06-21',
+		resign_reason: '1',
+		resign_type: '1',
+		resign_remark: 'study abroad',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id_type` | `open_id \| union_id \| employee_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `employee_id`: The unique identifier of an employee within the enterprise. Supports customization, the system automatically generates it if it is not customized. |
+| `department_id_type` | `department_id \| open_department_id` | No | Department ID type Values: `department_id`: Used to identify a unique department within the tenant; `open_department_id`: Used to identify a department in a specific application. The same department has the same open_department_id in different applications. |
+| `employee_id` | `string` | Yes | Employee ID,consistent with the employee_id_type type |
+| `employee` | `object` | Yes | Current employees transfer to pending departure |
+
+<AccordionGroup>
+<Accordion title="employee full type">
+
+```text
+{
+  resign_date: string,
+  resign_reason: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25,
+  resign_type: 1 | 2 | 3,
+  resign_remark?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## restore
+
+`directoryEmployees.restore`
+
+Reinstate departed employees. This interface is used to restore a member who has left the company. It brings back a departed person's account. Scopes (any one): `directory:employee.resurrect:write`, `directory:employee:write`. Rate limit: 10 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.directoryEmployees.restore({ employee_id: 'Eedasdas' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id_type` | `open_id \| union_id \| employee_id` | No | User ID categories Values: `open_id`: Identifies a user's identity in an app. The same user has different Open IDs in different apps. Learn more: How to get an Open ID; `union_id`: Identifies a user's identity under an app developer. The Union ID is the same for the same user in apps under the same developer, and different for apps under d...; `employee_id`: The unique identifier of an employee within the enterprise. Supports customization, the system automatically generates it if it is not customized. |
+| `department_id_type` | `department_id \| open_department_id` | No | Department ID type Values: `department_id`: department_id; `open_department_id`: open_department_id |
+| `employee_id` | `string` | Yes | Employee ID, consistent with the employee_id_type type |
+| `employee_order_in_departments` | `object[]` | No | Department information |
+| `options` | `object` | No | option |
+
+<AccordionGroup>
+<Accordion title="employee_order_in_departments full type">
+
+```text
+{
+  department_id?: string,
+  order_weight_in_deparment?: string,
+  order_weight_among_deparments?: string,
+  is_main_department?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  subscription_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## search
+
+`directoryEmployees.search`
+
+Search employee. This API is used to search for employee information. An employee is a member of Lark who is an "Employee", which is equivalent to a "User" in the Contacts OpenAPI. Scopes (any one): `directory:employee:search`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.directoryEmployees.search({
+	query: 'Zhang',
+	page_request: { page_size: 10, page_token: 'asdjiowers' },
+	required_fields: ['base_info.mobile'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id_type` | `open_id \| union_id \| employee_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `employee_id`: The unique identifier of an employee within the enterprise. Supports customization, the system automatically generates it if it is not customized. |
+| `department_id_type` | `open_department_id \| department_id` | No | The type of department ID used in this call Values: `open_department_id`: It is used to identify a department in a specific application, and the same department has different open_department_id in different applications.; `department_id`: Used to identify a unique department within a tenant |
+| `query` | `string` | Yes | Search keywords. Support the search of employee ID, employee name, employee mobile phone number, and employee mailbox. Among them, employee ID and employee mobile phone number support precise search, employee name and employee mailbox support fuzzy search, and employee name supports international name search. |
+| `page_request` | `object` | Yes | paging information |
+| `required_fields` | `string[]` | Yes | List of fields to query. Permissioned row and column data will be returned according to the passed field list. If not passed, no fields will be returned Learn more: Field enumeration instructions |
+
+<AccordionGroup>
+<Accordion title="page_request full type">
+
+```text
+{
+  page_size?: number,
+  page_token?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employees` | `object[] \| null` | No | Employee information |
+| `page_response` | `object \| null` | No | Paginated results |
+| `abnormals` | `object[] \| null` | No | Field exception information |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  base_info?: {
+    employee_id?: string | null,
+    name?: {
+      name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      another_name?: string | null
+    } | null,
+    mobile?: string | null,
+    email?: string | null,
+    enterprise_email?: string | null,
+    gender?: number | string | null,
+    departments?: {
+      department_id?: string | null,
+      department_count?: {
+        recursive_members_count?: string | null,
+        direct_members_count?: string | null,
+        recursive_members_count_exclude_leaders?: string | null,
+        recursive_departments_count?: string | null,
+        direct_departments_count?: string | null
+      } | null,
+      has_child?: boolean | null,
+      leaders?: {
+        leader_type?: number | string | null,
+        leader_id?: string | null
+      }[] | null,
+      parent_department_id?: string | null,
+      name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      enabled_status?: boolean | null,
+      order_weight?: string | null,
+      custom_field_values?: {
+        field_type?: string | null,
+        text_value?: {
+          default_value?: string | null,
+          i18n_value?: Record<string, string> | null
+        } | null,
+        url_value?: {
+          link_text?: {
+            default_value?: string | null,
+            i18n_value?: Record<string, string> | null
+          } | null,
+          url?: string | null,
+          pcurl?: string | null
+        } | null,
+        enum_value?: {
+          enum_ids?: string[] | null,
+          enum_type?: string | null
+        } | null,
+        user_values?: {
+          ids?: string[] | null
+        }[] | null,
+        phone_value?: {
+          phone_number?: string | null,
+          extension_number?: string | null
+        } | null,
+        field_key?: string | null
+      }[] | null,
+      department_path_infos?: {
+        department_id?: string | null,
+        department_name?: {
+          default_value?: string | null,
+          i18n_value?: Record<string, string> | null
+        } | null
+      }[] | null,
+      data_source?: number | string | null
+    }[] | null,
+    employee_order_in_departments?: {
+      department_id?: string | null,
+      order_weight_in_deparment?: string | null,
+      order_weight_among_deparments?: string | null
+    }[] | null,
+    description?: string | null,
+    active_status?: number | string | null,
+    is_resigned?: boolean | null,
+    leader_id?: string | null,
+    dotted_line_leader_ids?: string[] | null,
+    is_primary_admin?: boolean | null,
+    enterprise_email_aliases?: string[] | null,
+    custom_field_values?: {
+      field_type?: string | null,
+      text_value?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      url_value?: {
+        link_text?: {
+          default_value?: string | null,
+          i18n_value?: Record<string, string> | null
+        } | null,
+        url?: string | null,
+        pcurl?: string | null
+      } | null,
+      enum_value?: {
+        enum_ids?: string[] | null,
+        enum_type?: string | null
+      } | null,
+      user_values?: {
+        ids?: string[] | null
+      }[] | null,
+      phone_value?: {
+        phone_number?: string | null,
+        extension_number?: string | null
+      } | null,
+      field_key?: string | null
+    }[] | null,
+    department_path_infos?: {
+      department_id?: string | null,
+      department_name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null
+    }[][] | null,
+    resign_time?: string | null,
+    avatar?: {
+      avatar_72?: string | null,
+      avatar_240?: string | null,
+      avatar_640?: string | null,
+      avatar_origin?: string | null
+    } | null,
+    background_image?: string | null,
+    is_admin?: boolean | null,
+    data_source?: number | string | null,
+    geo_name?: string | null,
+    subscription_ids?: string[] | null
+  } | null,
+  work_info?: {
+    work_country_or_region?: string | null,
+    work_place?: {
+      place_id?: string | null,
+      place_name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      is_enabled?: boolean | null,
+      description?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null
+    } | null,
+    work_station?: {
+      default_value?: string | null,
+      i18n_value?: Record<string, string> | null
+    } | null,
+    job_number?: string | null,
+    extension_number?: string | null,
+    join_date?: string | null,
+    employment_type?: number | string | null,
+    staff_status?: number | string | null,
+    job_title?: {
+      job_title_id?: string | null,
+      job_title_name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      is_enabled?: boolean | null,
+      description?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null
+    } | null,
+    job_level?: {
+      job_level_id?: string | null,
+      job_level_name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      is_enabled?: boolean | null,
+      is_deleted?: boolean | null,
+      order?: string | null,
+      description?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null
+    } | null,
+    job_family?: {
+      job_family_id?: string | null,
+      job_family_name?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      is_enabled?: boolean | null,
+      parent_job_family_id?: string | null,
+      description?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null
+    } | null,
+    resign_date?: string | null,
+    resign_reason?: string | null,
+    resign_remark?: string | null,
+    resign_type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_response full type">
+
+```text
+{
+  has_more?: boolean | null,
+  page_token?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="abnormals full type">
+
+```text
+{
+  id?: string | null,
+  row_error?: number | string | null,
+  field_errors?: Record<string, number | string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`directoryEmployees.update`
+
+Update employee information. This API is used to update the information of an incumbent or retired employee and freeze or restore an employee. Parameters that are not passed are not updated. An employee is a member of Lark who is an "Employee", which is equivalent to a "User" in the Contacts OpenAPI. It changes the person's profile, department, leader or sign-in email and mobile. Scopes (any one): `directory:employee.update:write`, `directory:employee:write`. Rate limit: 10 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.directoryEmployees.update({
+	employee_id: 'EeehsDNA',
+	employee: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id_type` | `open_id \| union_id \| employee_id` | No | User ID categories Values: `open_id`: Identifies the identity of a user in an application. The same user has different Open IDs in different applications. Learn more: How to get an Open ID; `union_id`: Identifies the identity of a user under an application developer. The Union ID of the same user in an application under the same developer is the same, and the...; `employee_id`: The unique identifier of an employee within the enterprise. Supports customization, the system automatically generates it if it is not customized. |
+| `department_id_type` | `department_id \| open_department_id` | No | Department ID type Values: `department_id`: department_id; `open_department_id`: open_department_id |
+| `employee_id` | `string` | Yes | Employee ID, consistent with the employee_id_type type. |
+| `employee` | `object` | Yes | Update employee object |
+
+<AccordionGroup>
+<Accordion title="employee full type">
+
+```text
+{
+  name?: {
+    name: {
+      default_value: string,
+      i18n_value?: Record<string, string>
+    },
+    another_name?: string
+  },
+  mobile?: string,
+  custom_employee_id?: string,
+  avatar_key?: string,
+  email?: string,
+  enterprise_email?: string,
+  gender?: 0 | 1 | 2 | 3,
+  employee_order_in_departments?: {
+    department_id?: string,
+    order_weight_in_deparment?: string,
+    order_weight_among_deparments?: string,
+    is_main_department?: boolean
+  }[],
+  background_image_key?: string,
+  description?: string,
+  leader_id?: string,
+  dotted_line_leader_ids?: string[],
+  work_country_or_region?: string,
+  work_place_id?: string,
+  work_station?: {
+    default_value: string,
+    i18n_value?: Record<string, string>
+  },
+  job_number?: string,
+  extension_number?: string,
+  join_date?: string,
+  employment_type?: number,
+  job_title_id?: string,
+  job_level_id?: string,
+  job_family_id?: string,
+  resign_date?: string,
+  resign_reason?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25,
+  resign_remark?: string,
+  resign_type?: 0 | 1 | 2 | 3,
+  is_frozen?: boolean,
+  custom_field_values?: {
+    field_type?: 1 | 2 | 3 | 4 | 9 | 10 | 11,
+    text_value?: {
+      default_value: string,
+      i18n_value?: Record<string, string>
+    },
+    url_value?: {
+      link_text: {
+        default_value: string,
+        i18n_value?: Record<string, string>
+      },
+      url: string,
+      pcurl: string
+    },
+    enum_value?: {
+      enum_ids: string[],
+      enum_type: 1 | 2
+    },
+    user_values?: {
+      ids: string[]
+    }[],
+    phone_value?: {
+      phone_number: string,
+      extension_number?: string
+    },
+    field_key?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

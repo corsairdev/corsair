@@ -166,10 +166,44 @@ paths:
             schema:
               type: object
               required: [tenantId, plugin]
-              properties: { tenantId: { type: string }, plugin: { type: string } }
+              properties:
+                tenantId: { type: string }
+                plugin: { type: string }
+                account: { type: string, description: "Only this account (row id, provider id, label or short name); omit for all." }
+                revoke: { type: boolean, description: "Also end the grant at the provider where the plugin has oauthConfig.revokeUrl or a revokeAccount hook (HighLevel uninstalls its app). With oauthConfig.revokeUrl, skipped while another account here is signed in as the same login; a revokeAccount hook decides that itself." }
       responses:
-        "200": { description: Disconnected, content: { application/json: { schema: { type: object } } } }
+        "200": { description: "Disconnected. With revoke, `revoke` counts per account: revoked, shared, failed, noToken.", content: { application/json: { schema: { type: object } } } }
         "400": { $ref: "#/components/responses/Error" }
+
+  /accounts/update:
+    post:
+      operationId: updateAccount
+      tags: [connect]
+      summary: Name an account, give agents a note about it, or make it the default.
+      description: >-
+        A name must pick this account alone, so one another account already answers to
+        (its name, id, address or short name) is refused with 409. Setting a default clears
+        it on the tenant's other accounts of the plugin. A call that names no account goes
+        to the default.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [plugin, account]
+              properties:
+                tenantId: { type: string }
+                plugin: { type: string }
+                account: { type: string, description: "Row id, provider id, label, name or short name." }
+                name: { type: [string, "null"], maxLength: 60, description: "null or empty clears it." }
+                note: { type: [string, "null"], maxLength: 280, description: "null or empty clears it." }
+                default: { type: boolean }
+      responses:
+        "200": { description: "The account as it now reads: { ok, account: { id, ref?, label?, name?, note?, isDefault? } }", content: { application/json: { schema: { type: object } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
 
   /tenants:
     get:
@@ -248,6 +282,45 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
         "502": { $ref: "#/components/responses/Error" }
+        "500": { $ref: "#/components/responses/Error" }
+
+  /{tenant}/{plugin}/db/{entity}/{method}:
+    post:
+      operationId: entityDb
+      tags: [invoke]
+      summary: Call a plugin's entity store for a tenant.
+      description: >
+        The HTTP face of `client.<plugin>.db.<entity>.<method>(...)`. Entity rows
+        live in the project's own schema, so this is how a cloud client reaches
+        them. A Date argument is sent as `{"$date": "<iso>"}`: `search`'s date
+        filters are matched on an actual Date, and a bare ISO string is dropped
+        rather than rejected.
+      parameters:
+        - { name: tenant, in: path, required: true, schema: { type: string } }
+        - { name: plugin, in: path, required: true, schema: { type: string } }
+        - { name: entity, in: path, required: true, schema: { type: string }, description: "Entity type, e.g. channels" }
+        - name: method
+          in: path
+          required: true
+          description: One of the entity-client methods.
+          schema:
+            type: string
+            enum: [findByEntityId, existsByEntityId, findIdByEntityId, findById, findManyByEntityIds, list, search, upsertByEntityId, deleteById, deleteByEntityId, count]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                args:
+                  type: array
+                  items: {}
+                  description: "Positional arguments for the method, in order."
+      responses:
+        "200": { description: Result, content: { application/json: { schema: { type: object, properties: { data: {} } } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
         "500": { $ref: "#/components/responses/Error" }
 
   /instances:
@@ -339,13 +412,16 @@ components:
             type: object
             properties:
               integrationName: { type: string }
+              accountId: { type: string }
+              ref: { type: string }
+              label: { type: string }
               hasCredentials: { type: boolean }
     PluginInfo:
       type: object
       description: "Shape follows the SDK's management PluginInfo type; treated as open."
       properties:
         id: { type: string }
-        authType: { type: [string, "null"], enum: [oauth_2, api_key, bot_token, managed, null] }
+        authType: { type: [string, "null"], enum: [oauth_2, api_key, bot_token, managed, managed_pricing, null] }
         configured: { type: boolean }
         missingFields: { type: array, items: { type: string } }
         oauth:

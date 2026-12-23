@@ -1,0 +1,384 @@
+---
+title: "Xendit API: Bill Payments"
+sidebarTitle: "Bill Payments"
+description: "Xendit API reference for Bill Payments: 5 `xendit.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Xendit API reference](/plugins/xendit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createBillPayment
+
+`billPayments.createBillPayment`
+
+Create Payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xendit.api.billPayments.createBillPayment({
+	'Idempotency-Key': 'sample',
+	body: {
+		product_id: 'sample',
+		customer_number: 'sample',
+		reference_id: 'sample',
+		total_amount: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product_id: string,
+  customer_number: string,
+  inquiry_id?: string,
+  reference_id: string,
+  total_amount: number,
+  additional_properties?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  business_id: string,
+  type: payment,
+  id: string,
+  properties: {
+    reference_id: string,
+    product_id: string,
+    customer_number: string,
+    admin_amount: number,
+    base_amount: number,
+    total_amount: number,
+    currency: string,
+    status: PENDING | SUCCEEDED | FAILED,
+    fulfilled_at: string | null,
+    failure_code?: string | null | null,
+    failure_reason?: string | null | null,
+    customer_details: {
+      key: string,
+      value: string
+    }[],
+    product_details: {
+      key: string,
+      value: string
+    }[],
+    bill_details: {
+      key: string,
+      value: string
+    }[],
+    payment_details: {
+      key: string,
+      value: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createBillPaymentInquiry
+
+`billPayments.createBillPaymentInquiry`
+
+Create Inquiry
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xendit.api.billPayments.createBillPaymentInquiry({
+	body: { product_id: 'sample', customer_number: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product_id: string,
+  customer_number: string,
+  additional_properties?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  business_id: string,
+  type: inquiry,
+  id: string,
+  properties: {
+    product_id: string,
+    admin_amount: number,
+    base_amount: number,
+    total_amount: number,
+    revenue_share_amount: number,
+    currency: string,
+    customer_number: string,
+    customer_details: {
+      key: string,
+      value: string
+    }[],
+    product_details: {
+      key: string,
+      value: string
+    }[],
+    bill_details: {
+      key: string,
+      value: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBillPaymentDetail
+
+`billPayments.getBillPaymentDetail`
+
+Get Payment Detail
+
+**Risk:** `read`
+
+```ts
+await corsair.xendit.api.billPayments.getBillPaymentDetail({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  business_id: string,
+  type: payment,
+  id: string,
+  properties: {
+    reference_id: string,
+    product_id: string,
+    customer_number: string,
+    admin_amount: number,
+    base_amount: number,
+    total_amount: number,
+    currency: string,
+    status: PENDING | SUCCEEDED | FAILED,
+    fulfilled_at: string | null,
+    failure_code?: string | null | null,
+    failure_reason?: string | null | null,
+    customer_details: {
+      key: string,
+      value: string
+    }[],
+    product_details: {
+      key: string,
+      value: string
+    }[],
+    bill_details: {
+      key: string,
+      value: string
+    }[],
+    payment_details: {
+      key: string,
+      value: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBillPaymentProductById
+
+`billPayments.getBillPaymentProductById`
+
+Get Product by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.xendit.api.billPayments.getBillPaymentProductById({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `product` | Yes | — |
+| `id` | `string` | Yes | — |
+| `properties` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  product_name: string,
+  category: ELECTRICITY,
+  biller: string,
+  country: string,
+  currency: string,
+  requires_inquiry: boolean,
+  availability_status: AVAILABLE | TEMPORARILY_UNAVAILABLE | DISCONTINUED,
+  admin_amount: number,
+  base_amount: number,
+  total_amount: number,
+  revenue_share_amount: number,
+  locale?: {
+    en?: string | null,
+    id: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBillPaymentProductList
+
+`billPayments.getBillPaymentProductList`
+
+Get Product List
+
+**Risk:** `read`
+
+```ts
+await corsair.xendit.api.billPayments.getBillPaymentProductList({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `biller` | `string` | No | — |
+| `category` | `ELECTRICITY` | No | — |
+| `country` | `string` | No | — |
+| `availability_status` | `AVAILABLE \| TEMPORARILY_UNAVAILABLE \| DISCONTINUED` | No | — |
+| `requires_inquiry` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `limit` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: product,
+  id: string,
+  properties: {
+    product_name: string,
+    category: ELECTRICITY,
+    biller: string,
+    country: string,
+    currency: string,
+    requires_inquiry: boolean,
+    availability_status: AVAILABLE | TEMPORARILY_UNAVAILABLE | DISCONTINUED,
+    admin_amount: number,
+    base_amount: number,
+    total_amount: number,
+    revenue_share_amount: number,
+    locale?: {
+      en?: string | null,
+      id: string
+    } | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

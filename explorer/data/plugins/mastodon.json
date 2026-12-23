@@ -1,0 +1,3933 @@
+{
+  "id": "mastodon",
+  "displayName": "Mastodon",
+  "description": "Read Mastodon.social feeds, publish and schedule posts, manage bookmarks, notifications, relationships, filters and lists.",
+  "npmPackageName": "@corsair-dev/mastodon",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "oauth_2",
+  "counts": {
+    "api": 83,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "social",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "Mastodon.social access token",
+        "needed_for": "private reads and posting"
+      }
+    },
+    "check": {
+      "op": "accounts.verify"
+    }
+  },
+  "api": [
+    {
+      "path": "mastodon.api.accounts.authorizeRequest",
+      "shortPath": "accounts.authorizeRequest",
+      "description": "Authorize an incoming follow request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, following: boolean, followed_by: boolean, requested?: boolean, blocking?: boolean, muting?: boolean, note?: string }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.accounts.block",
+      "shortPath": "accounts.block",
+      "description": "Block an account and sever follows.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, following: boolean, followed_by: boolean, requested?: boolean, blocking?: boolean, muting?: boolean, note?: string }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.accounts.blocked",
+      "shortPath": "accounts.blocked",
+      "description": "Read blocked accounts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "min_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.accounts.follow",
+      "shortPath": "accounts.follow",
+      "description": "Follow an account or send a follow request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ reblogs?: boolean, notify?: boolean, languages?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, following: boolean, followed_by: boolean, requested?: boolean, blocking?: boolean, muting?: boolean, note?: string }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.accounts.followers",
+      "shortPath": "accounts.followers",
+      "description": "Read the followers list for an account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "min_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.accounts.following",
+      "shortPath": "accounts.following",
+      "description": "Read the following list for an account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "min_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.accounts.get",
+      "shortPath": "accounts.get",
+      "description": "Read a profile by its local account ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.accounts.lookup",
+      "shortPath": "accounts.lookup",
+      "description": "Look up a local or federated handle known to the server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "acct",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.accounts.mute",
+      "shortPath": "accounts.mute",
+      "description": "Hide posts from an account.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ notifications?: boolean, duration?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, following: boolean, followed_by: boolean, requested?: boolean, blocking?: boolean, muting?: boolean, note?: string }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.accounts.muted",
+      "shortPath": "accounts.muted",
+      "description": "Read muted accounts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "min_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.accounts.rejectRequest",
+      "shortPath": "accounts.rejectRequest",
+      "description": "Reject an incoming follow request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, following: boolean, followed_by: boolean, requested?: boolean, blocking?: boolean, muting?: boolean, note?: string }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.accounts.relationships",
+      "shortPath": "accounts.relationships",
+      "description": "Read your relationship to one or more accounts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, following: boolean, followed_by: boolean, requested?: boolean, blocking?: boolean, muting?: boolean, note?: string }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.accounts.removeFromFollowers",
+      "shortPath": "accounts.removeFromFollowers",
+      "description": "Remove an account from your followers.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, following: boolean, followed_by: boolean, requested?: boolean, blocking?: boolean, muting?: boolean, note?: string }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.accounts.requests",
+      "shortPath": "accounts.requests",
+      "description": "Read incoming follow requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "min_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.accounts.search",
+      "shortPath": "accounts.search",
+      "description": "Find matching accounts, optionally among accounts you follow.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resolve",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "following",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.accounts.statuses",
+      "shortPath": "accounts.statuses",
+      "description": "Read posts by one account, optionally filtering media, replies and boosts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "only_media",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "exclude_replies",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "exclude_reblogs",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "pinned",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "tagged",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "min_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.accounts.unblock",
+      "shortPath": "accounts.unblock",
+      "description": "Unblock an account.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, following: boolean, followed_by: boolean, requested?: boolean, blocking?: boolean, muting?: boolean, note?: string }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.accounts.unfollow",
+      "shortPath": "accounts.unfollow",
+      "description": "Stop following an account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, following: boolean, followed_by: boolean, requested?: boolean, blocking?: boolean, muting?: boolean, note?: string }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.accounts.unmute",
+      "shortPath": "accounts.unmute",
+      "description": "Resume seeing posts from an account.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, following: boolean, followed_by: boolean, requested?: boolean, blocking?: boolean, muting?: boolean, note?: string }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.accounts.update",
+      "shortPath": "accounts.update",
+      "description": "Update the display name, biography, privacy or discovery settings of your profile.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ display_name?: string, note?: string, locked?: boolean, bot?: boolean, discoverable?: boolean, hide_collections?: boolean, indexable?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.accounts.verify",
+      "shortPath": "accounts.verify",
+      "description": "Verify the signed-in user and retrieve their profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.filters.create",
+      "shortPath": "filters.create",
+      "description": "Create a content filter with contexts and keywords.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ title: string, context: (home | notifications | public | thread | account)[], filter_action?: warn | hide | blur, expires_in?: number, keywords_attributes?: { keyword: string, whole_word?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, title: string, context: string[], filter_action: string, expires_at?: string | null, keywords?: { id: string, keyword: string, whole_word: boolean }[], statuses?: { id: string, status_id: string }[] }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.filters.delete",
+      "shortPath": "filters.delete",
+      "description": "Delete a content filter.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.filters.get",
+      "shortPath": "filters.get",
+      "description": "Read a filter with keywords and individual posts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, title: string, context: string[], filter_action: string, expires_at?: string | null, keywords?: { id: string, keyword: string, whole_word: boolean }[], statuses?: { id: string, status_id: string }[] }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.filters.list",
+      "shortPath": "filters.list",
+      "description": "Read all active and expired filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, title: string, context: string[], filter_action: string, expires_at?: string | null, keywords?: { id: string, keyword: string, whole_word: boolean }[], statuses?: { id: string, status_id: string }[] }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.filters.update",
+      "shortPath": "filters.update",
+      "description": "Update a content filter. A keyword marked _destroy removes that rule.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ title?: string, context?: (home | notifications | public | thread | account)[], filter_action?: warn | hide | blur, expires_in?: number, keywords_attributes?: ({ keyword: string, whole_word?: boolean, _destroy?: false } | { id: string, keyword?: string, whole_word?: boolean, _destroy?: boolean })[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, title: string, context: string[], filter_action: string, expires_at?: string | null, keywords?: { id: string, keyword: string, whole_word: boolean }[], statuses?: { id: string, status_id: string }[] }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.lists.accounts",
+      "shortPath": "lists.accounts",
+      "description": "Read members of a list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "min_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.lists.addAccounts",
+      "shortPath": "lists.addAccounts",
+      "description": "Add list members by account ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ account_ids: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.lists.create",
+      "shortPath": "lists.create",
+      "description": "Create a list of accounts.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ title: string, replies_policy?: followed | list | none, exclusive?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, title: string, replies_policy?: string, exclusive?: boolean }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "Permanently delete a list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.lists.get",
+      "shortPath": "lists.get",
+      "description": "Read one list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, title: string, replies_policy?: string, exclusive?: boolean }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "Read your lists.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, title: string, replies_policy?: string, exclusive?: boolean }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.lists.removeAccounts",
+      "shortPath": "lists.removeAccounts",
+      "description": "Remove list members by account ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ account_ids: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.lists.update",
+      "shortPath": "lists.update",
+      "description": "Update a list of accounts.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ title: string, replies_policy?: followed | list | none, exclusive?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, title: string, replies_policy?: string, exclusive?: boolean }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.notifications.clear",
+      "shortPath": "notifications.clear",
+      "description": "Clear all notifications from your account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.notifications.dismiss",
+      "shortPath": "notifications.dismiss",
+      "description": "Permanently dismiss one notification.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.notifications.get",
+      "shortPath": "notifications.get",
+      "description": "Read one notification.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, type: string, created_at: string, account?: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] } | null, status?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null } | null }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.notifications.list",
+      "shortPath": "notifications.list",
+      "description": "Read individual notifications filtered by account or event types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "min_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "exclude_types",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, type: string, created_at: string, account?: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] } | null, status?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null } | null }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.notifications.unread",
+      "shortPath": "notifications.unread",
+      "description": "Count unread notifications up to the requested limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ count: number }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.polls.get",
+      "shortPath": "polls.get",
+      "description": "Read poll options and available results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.polls.vote",
+      "shortPath": "polls.vote",
+      "description": "Submit zero-based option indices as your vote.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ choices: number[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.scheduled.create",
+      "shortPath": "scheduled.create",
+      "description": "Schedule publication at least five minutes in the future.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ status?: string, media_ids?: string[], sensitive?: boolean, spoiler_text?: string, language?: string, poll?: { options: string[], expires_in: number, multiple?: boolean, hide_totals?: boolean }, in_reply_to_id?: string, visibility?: public | unlisted | private | direct, quote_approval_policy?: public | followers | nobody, scheduled_at: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, scheduled_at: string, params: { text?: string | null, visibility?: string | null, in_reply_to_id?: string | number | null }, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[] }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.scheduled.delete",
+      "shortPath": "scheduled.delete",
+      "description": "Cancel a scheduled post.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.scheduled.get",
+      "shortPath": "scheduled.get",
+      "description": "Read a scheduled post.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, scheduled_at: string, params: { text?: string | null, visibility?: string | null, in_reply_to_id?: string | number | null }, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[] }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.scheduled.list",
+      "shortPath": "scheduled.list",
+      "description": "Read your queue of scheduled posts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "min_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, scheduled_at: string, params: { text?: string | null, visibility?: string | null, in_reply_to_id?: string | number | null }, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[] }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.scheduled.reschedule",
+      "shortPath": "scheduled.reschedule",
+      "description": "Change a scheduled publication time.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ scheduled_at: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, scheduled_at: string, params: { text?: string | null, visibility?: string | null, in_reply_to_id?: string | number | null }, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[] }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.search.all",
+      "shortPath": "search.all",
+      "description": "Search posts, hashtags and accounts on this server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "accounts | statuses | hashtags"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resolve",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "following",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "exclude_unreviewed",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "max_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "min_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ accounts: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }[], statuses: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }[], hashtags: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[] }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.server.directory",
+      "shortPath": "server.directory",
+      "description": "Browse accounts opted into discovery.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "local",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "active | new"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.server.emojis",
+      "shortPath": "server.emojis",
+      "description": "Read available custom emoji.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ shortcode: string, url: string, static_url: string, visible_in_picker: boolean, category?: string | null }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.server.instance",
+      "shortPath": "server.instance",
+      "description": "Inspect server version, capabilities and upload limits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ domain: string, title: string, version: string, description?: string, languages?: string[], configuration?: { statuses?: { max_characters: number, max_media_attachments: number } } }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.server.rules",
+      "shortPath": "server.rules",
+      "description": "Read the server’s published rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, text: string, hint?: string | null }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.statuses.bookmark",
+      "shortPath": "statuses.bookmark",
+      "description": "Bookmark a post.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.statuses.boost",
+      "shortPath": "statuses.boost",
+      "description": "Boost a post.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.statuses.boostedBy",
+      "shortPath": "statuses.boostedBy",
+      "description": "Read accounts that boosted a post.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "min_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.statuses.context",
+      "shortPath": "statuses.context",
+      "description": "Read a post’s ancestors and replies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ ancestors: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }[], descendants: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }[] }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.statuses.create",
+      "shortPath": "statuses.create",
+      "description": "Publish a post, reply or poll. Reuse the idempotency key for the same submission.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ status?: string, media_ids?: string[], sensitive?: boolean, spoiler_text?: string, language?: string, poll?: { options: string[], expires_in: number, multiple?: boolean, hide_totals?: boolean }, in_reply_to_id?: string, visibility?: public | unlisted | private | direct, quote_approval_policy?: public | followers | nobody }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.statuses.delete",
+      "shortPath": "statuses.delete",
+      "description": "Delete your post and return its source text.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null, text: string }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.statuses.favourite",
+      "shortPath": "statuses.favourite",
+      "description": "Favourite a post.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.statuses.favouritedBy",
+      "shortPath": "statuses.favouritedBy",
+      "description": "Read accounts that favourited a post.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "min_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.statuses.get",
+      "shortPath": "statuses.get",
+      "description": "Read one visible post by local status ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.statuses.history",
+      "shortPath": "statuses.history",
+      "description": "Read the edit history of a post.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, content: string, created_at: string, spoiler_text?: string, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[] }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.statuses.mute",
+      "shortPath": "statuses.mute",
+      "description": "Mute notifications for a post.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.statuses.pin",
+      "shortPath": "statuses.pin",
+      "description": "Pin a post.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.statuses.source",
+      "shortPath": "statuses.source",
+      "description": "Retrieve editable text for your own post.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, text: string, spoiler_text: string }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.statuses.unbookmark",
+      "shortPath": "statuses.unbookmark",
+      "description": "Remove the bookmark for a post.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.statuses.unboost",
+      "shortPath": "statuses.unboost",
+      "description": "Undo your boost of a post.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.statuses.unfavourite",
+      "shortPath": "statuses.unfavourite",
+      "description": "Remove your favourite from a post.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.statuses.unmute",
+      "shortPath": "statuses.unmute",
+      "description": "Resume notifications for a post.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.statuses.unpin",
+      "shortPath": "statuses.unpin",
+      "description": "Unpin a post.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.statuses.update",
+      "shortPath": "statuses.update",
+      "description": "Edit a published post.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ status?: string, media_ids?: string[], sensitive?: boolean, spoiler_text?: string, language?: string, poll?: { options: string[], expires_in: number, multiple?: boolean, hide_totals?: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.tags.follow",
+      "shortPath": "tags.follow",
+      "description": "Follow a hashtag.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.tags.followed",
+      "shortPath": "tags.followed",
+      "description": "Read hashtags you follow.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "min_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.tags.get",
+      "shortPath": "tags.get",
+      "description": "Read a hashtag and its usage history.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.tags.unfollow",
+      "shortPath": "tags.unfollow",
+      "description": "Unfollow a hashtag.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.timelines.bookmarks",
+      "shortPath": "timelines.bookmarks",
+      "description": "Read your bookmarks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "min_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.timelines.favourites",
+      "shortPath": "timelines.favourites",
+      "description": "Read your favourites.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "min_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.timelines.home",
+      "shortPath": "timelines.home",
+      "description": "Read your home feed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "min_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.timelines.list",
+      "shortPath": "timelines.list",
+      "description": "Read a list timeline.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "min_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.timelines.public",
+      "shortPath": "timelines.public",
+      "description": "Read the public feed where the server permits it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "local",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "remote",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "only_media",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "min_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.timelines.tag",
+      "shortPath": "timelines.tag",
+      "description": "Read posts containing a hashtag.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "local",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "remote",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "only_media",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "min_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.trends.links",
+      "shortPath": "trends.links",
+      "description": "Read trending links.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ url: string, title: string, type: string, description?: string, image?: string | null }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.trends.statuses",
+      "shortPath": "trends.statuses",
+      "description": "Read trending statuses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean, reblog?: { id: string, created_at: string, content: string, account: { id: string, username: string, acct: string, display_name?: string, url?: string | null, note?: string, avatar?: string, header?: string, locked?: boolean, bot?: boolean, created_at?: string, last_status_at?: string | null, followers_count?: number, following_count?: number, statuses_count?: number, fields?: { name: string, value: string, verified_at?: string | null }[] }, visibility: string, url?: string | null, language?: string | null, in_reply_to_id?: string | null, spoiler_text?: string, sensitive?: boolean, media_attachments?: { id: string, type: string, url?: string | null, preview_url?: string | null, description?: string | null }[], tags?: { name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[], poll?: { id: string, expired: boolean, multiple: boolean, votes_count: number, expires_at?: string | null, options: { title: string, votes_count: number | null }[], voted?: boolean, own_votes?: number[] } | null, favourites_count?: number, reblogs_count?: number, replies_count?: number, edited_at?: string | null, bookmarked?: boolean, favourited?: boolean, reblogged?: boolean } | null }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mastodon.api.trends.tags",
+      "shortPath": "trends.tags",
+      "description": "Read trending tags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ name: string, url: string, following?: boolean, history?: { day: string, uses: string, accounts: string }[] }[]"
+          },
+          {
+            "key": "nextMaxId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousMinId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previousSinceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,1379 @@
+---
+title: "Dromo API reference"
+sidebarTitle: "API"
+description: "API reference for the Dromo plugin in Corsair: every `dromo.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Imports
+
+### create
+
+`imports.create`
+
+Start a headless import using a saved or inline schema. This can consume credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dromo.api.imports.create({ original_filename: 'contacts.csv', schema_id: '0631f213-ca91-41e0-9a88-7430c7d0ca28' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema_id` | `string` | No | — |
+| `fields` | `object[]` | No | — |
+| `settings` | `object` | No | — |
+| `hooks` | `Record<string, any>` | No | — |
+| `original_filename` | `string \| null` | No | — |
+| `initial_data` | `Record<string, any>[] \| null` | No | — |
+| `import_metadata` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  label: string,
+  type: string | [
+    string,
+    ...any[]
+  ],
+  validators?: Record<string, any>[],
+  alternateMatches?: string[],
+  requireMapping?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  importIdentifier?: string,
+  title?: string,
+  invalidDataBehavior?: string,
+  developmentMode?: boolean,
+  webhookUrl?: string | null,
+  needsReviewWebhookUrl?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `review_url` | `string \| null` | No | — |
+| `result_metadata` | `Record<string, any> \| null` | No | — |
+| `import_errors` | `Record<string, any>[] \| null` | No | — |
+| `upload` | `string \| null` | No | — |
+
+
+
+---
+
+### createBatch
+
+`imports.createBatch`
+
+Create up to ten imports in request order. Each import can consume credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dromo.api.imports.createBatch({
+	body: {
+		imports: [{ original_filename: 'contacts.csv', schema_id: '0631f213-ca91-41e0-9a88-7430c7d0ca28' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  imports: {
+    schema_id?: string,
+    fields?: {
+      key: string,
+      label: string,
+      type: string | [
+        string,
+        ...any[]
+      ],
+      validators?: Record<string, any>[],
+      alternateMatches?: string[],
+      requireMapping?: boolean
+    }[],
+    settings?: {
+      importIdentifier?: string,
+      title?: string,
+      invalidDataBehavior?: string,
+      developmentMode?: boolean,
+      webhookUrl?: string | null,
+      needsReviewWebhookUrl?: string | null
+    },
+    hooks?: Record<string, any>,
+    original_filename?: string | null,
+    initial_data?: Record<string, any>[] | null,
+    import_metadata?: Record<string, any>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imports` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="imports full type">
+
+```text
+{
+  id: string,
+  status?: string | null,
+  review_url?: string | null,
+  result_metadata?: Record<string, any> | null,
+  import_errors?: Record<string, any>[] | null,
+  upload?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`imports.delete`
+
+Delete a headless import permanently.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dromo.api.imports.delete({ id: '94187d21-9820-420f-b08c-a80cbbf52604' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`imports.get`
+
+Check the import status and review URL. Only creation returns the storage upload link.
+
+**Risk:** `read`
+
+```ts
+await corsair.dromo.api.imports.get({ id: '94187d21-9820-420f-b08c-a80cbbf52604' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `review_url` | `string \| null` | No | — |
+| `result_metadata` | `Record<string, any> \| null` | No | — |
+| `import_errors` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### getDownloadUrl
+
+`imports.getDownloadUrl`
+
+Get a short-lived link to the import data.
+
+**Risk:** `read`
+
+```ts
+await corsair.dromo.api.imports.getDownloadUrl({ id: '94187d21-9820-420f-b08c-a80cbbf52604' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presigned_url` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`imports.list`
+
+Page through headless import jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.dromo.api.imports.list({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  status?: string | null,
+  review_url?: string | null,
+  result_metadata?: Record<string, any> | null,
+  import_errors?: Record<string, any>[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`imports.upload`
+
+Upload bytes to a Dromo-issued S3 slot. The license key stays on the API host.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dromo.api.imports.upload({
+	upload_url: 'https://dromo-headless-imports-prod.s3.us-west-2.amazonaws.com/test-key-123?X-Amz-Signature=example',
+	file: { base64: 'dGVzdA==', filename: 'contacts.csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_url` | `string` | Yes | — |
+| `file` | `string \| object` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `content_base64` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## Schemas
+
+### create
+
+`schemas.create`
+
+Create a saved import schema.
+
+**Risk:** `write`
+
+```ts
+await corsair.dromo.api.schemas.create({
+	name: 'Contacts',
+	fields: [{
+		key: 'birthday',
+		type: ['date', { format: 'yyyy-MM-dd' }],
+		label: 'Birthday',
+	}],
+	settings: { importIdentifier: 'contacts' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `settings` | `object` | Yes | — |
+| `hooks` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  label: string,
+  type: string | [
+    string,
+    ...any[]
+  ],
+  validators?: Record<string, any>[],
+  alternateMatches?: string[],
+  requireMapping?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  importIdentifier?: string,
+  title?: string,
+  invalidDataBehavior?: string,
+  developmentMode?: boolean,
+  webhookUrl?: string | null,
+  needsReviewWebhookUrl?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `settings` | `Record<string, any> \| null` | No | — |
+| `hooks` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  label: string,
+  type: string | [
+    string,
+    ...any[]
+  ],
+  validators?: Record<string, any>[],
+  alternateMatches?: string[],
+  requireMapping?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`schemas.delete`
+
+Permanently delete a saved schema.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dromo.api.schemas.delete({ id: '0631f213-ca91-41e0-9a88-7430c7d0ca28' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`schemas.get`
+
+Get a saved schema and its parameterized fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.dromo.api.schemas.get({ id: '0631f213-ca91-41e0-9a88-7430c7d0ca28' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `settings` | `Record<string, any> \| null` | No | — |
+| `hooks` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  label: string,
+  type: string | [
+    string,
+    ...any[]
+  ],
+  validators?: Record<string, any>[],
+  alternateMatches?: string[],
+  requireMapping?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`schemas.list`
+
+List saved import schemas and their fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.dromo.api.schemas.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schemas full type">
+
+```text
+{
+  id: string,
+  name: string,
+  fields: {
+    key: string,
+    label: string,
+    type: string | [
+      string,
+      ...any[]
+    ],
+    validators?: Record<string, any>[],
+    alternateMatches?: string[],
+    requireMapping?: boolean
+  }[],
+  settings?: Record<string, any> | null,
+  hooks?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`schemas.update`
+
+Replace the fields, settings and hooks of a saved schema. Supply the real webhook password if the read returned a masked URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dromo.api.schemas.update({
+	id: '0631f213-ca91-41e0-9a88-7430c7d0ca28',
+	name: 'Contacts',
+	fields: [{
+		key: 'birthday',
+		type: ['date', { format: 'yyyy-MM-dd' }],
+		label: 'Birthday',
+	}],
+	settings: { importIdentifier: 'contacts' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `settings` | `object` | Yes | — |
+| `hooks` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  label: string,
+  type: string | [
+    string,
+    ...any[]
+  ],
+  validators?: Record<string, any>[],
+  alternateMatches?: string[],
+  requireMapping?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  importIdentifier?: string,
+  title?: string,
+  invalidDataBehavior?: string,
+  developmentMode?: boolean,
+  webhookUrl?: string | null,
+  needsReviewWebhookUrl?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `settings` | `Record<string, any> \| null` | No | — |
+| `hooks` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  label: string,
+  type: string | [
+    string,
+    ...any[]
+  ],
+  validators?: Record<string, any>[],
+  alternateMatches?: string[],
+  requireMapping?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Sessions
+
+### create
+
+`sessions.create`
+
+Create a partial import session and receive its initial one-time hydration token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dromo.api.sessions.create({
+	body: { import_identifier: 'contacts' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  import_identifier?: string,
+  expires_in?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `hydrationId` | `string` | No | — |
+| `expiresAt` | `string` | No | — |
+
+
+
+---
+
+### delete
+
+`sessions.delete`
+
+Permanently remove a saved session and invalidate all hydration tokens.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dromo.api.sessions.delete({ sessionId: '94187d21-9820-420f-b08c-a80cbbf52604' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, any> \| null`
+
+
+---
+
+## Sftp Connectors
+
+### create
+
+`sftpConnectors.create`
+
+Schedule SFTP imports. Dromo deletes each file from your server after picking it up.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dromo.api.sftpConnectors.create({
+	body: {
+		credentials: '94187d21-9820-420f-b08c-a80cbbf52604',
+		schema: '0631f213-ca91-41e0-9a88-7430c7d0ca28',
+		schedule: { type: 'every_n_minutes', minutes: 15 },
+		directory: '/imports',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  credentials: string,
+  schema: string,
+  directory: string,
+  file_regex?: string | null,
+  schedule: {
+    type: every_n_minutes,
+    minutes: number
+  } | {
+    type: daily_at_time,
+    time_utc: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `credentials` | `string \| null` | No | — |
+| `schema` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`sftpConnectors.delete`
+
+Remove the scheduled SFTP connector.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dromo.api.sftpConnectors.delete({ id: '94187d21-9820-420f-b08c-a80cbbf52604' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`sftpConnectors.get`
+
+Retrieve one scheduled SFTP connector.
+
+**Risk:** `read`
+
+```ts
+await corsair.dromo.api.sftpConnectors.get({ id: '94187d21-9820-420f-b08c-a80cbbf52604' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `credentials` | `string \| null` | No | — |
+| `schema` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`sftpConnectors.list`
+
+List scheduled SFTP connectors.
+
+**Risk:** `read`
+
+```ts
+await corsair.dromo.api.sftpConnectors.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  credentials?: string | null,
+  schema?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`sftpConnectors.update`
+
+Replace the import schedule and SFTP source. Dromo deletes each file from your server after picking it up.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dromo.api.sftpConnectors.update({
+	id: '94187d21-9820-420f-b08c-a80cbbf52604',
+	body: {
+		credentials: '94187d21-9820-420f-b08c-a80cbbf52604',
+		schema: '0631f213-ca91-41e0-9a88-7430c7d0ca28',
+		schedule: { type: 'every_n_minutes', minutes: 15 },
+		directory: '/imports',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  credentials: string,
+  schema: string,
+  directory: string,
+  file_regex?: string | null,
+  schedule: {
+    type: every_n_minutes,
+    minutes: number
+  } | {
+    type: daily_at_time,
+    time_utc: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `credentials` | `string \| null` | No | — |
+| `schema` | `string \| null` | No | — |
+
+
+
+---
+
+## Sftp Credentials
+
+### create
+
+`sftpCredentials.create`
+
+Create a SFTP credential configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dromo.api.sftpCredentials.create({
+	body: {
+		hostname: 'sftp.example.com',
+		port: 22,
+		user: 'importer',
+		auth_type: 'PASSWORD',
+		password: '<supply securely>',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  hostname: string,
+  port: number,
+  user: string,
+  auth_type: KEY | PASSWORD,
+  password?: string,
+  private_key?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `hostname` | `string \| null` | No | — |
+| `port` | `number \| string \| null` | No | — |
+| `user` | `string \| null` | No | — |
+| `auth_type` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`sftpCredentials.delete`
+
+Remove the SFTP credential configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dromo.api.sftpCredentials.delete({ id: '94187d21-9820-420f-b08c-a80cbbf52604' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`sftpCredentials.get`
+
+Retrieve one SFTP credential configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.dromo.api.sftpCredentials.get({ id: '94187d21-9820-420f-b08c-a80cbbf52604' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `hostname` | `string \| null` | No | — |
+| `port` | `number \| string \| null` | No | — |
+| `user` | `string \| null` | No | — |
+| `auth_type` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`sftpCredentials.list`
+
+List SFTP credential configurations.
+
+**Risk:** `read`
+
+```ts
+await corsair.dromo.api.sftpCredentials.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  hostname?: string | null,
+  port?: number | string | null,
+  user?: string | null,
+  auth_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### test
+
+`sftpCredentials.test`
+
+Open a test SFTP connection using a saved configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dromo.api.sftpCredentials.test({ id: '94187d21-9820-420f-b08c-a80cbbf52604' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+### update
+
+`sftpCredentials.update`
+
+Replace a SFTP credential configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dromo.api.sftpCredentials.update({
+	id: '94187d21-9820-420f-b08c-a80cbbf52604',
+	body: {
+		hostname: 'sftp.example.com',
+		port: 22,
+		user: 'importer',
+		auth_type: 'PASSWORD',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  hostname: string,
+  port: number,
+  user: string,
+  auth_type: KEY | PASSWORD,
+  password?: string,
+  private_key?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `hostname` | `string \| null` | No | — |
+| `port` | `number \| string \| null` | No | — |
+| `user` | `string \| null` | No | — |
+| `auth_type` | `string \| null` | No | — |
+
+
+
+---
+
+## Uploads
+
+### delete
+
+`uploads.delete`
+
+Permanently delete the upload and its stored results.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dromo.api.uploads.delete({ id: '94187d21-9820-420f-b08c-a80cbbf52604' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, any> \| null`
+
+
+---
+
+### get
+
+`uploads.get`
+
+Retrieve upload metadata and the original file link.
+
+**Risk:** `read`
+
+```ts
+await corsair.dromo.api.uploads.get({ id: '94187d21-9820-420f-b08c-a80cbbf52604' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `raw_upload` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+### getDownloadUrl
+
+`uploads.getDownloadUrl`
+
+Get a short-lived link to the import data.
+
+**Risk:** `read`
+
+```ts
+await corsair.dromo.api.uploads.getDownloadUrl({ id: '94187d21-9820-420f-b08c-a80cbbf52604' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presigned_url` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`uploads.list`
+
+List completed uploads using row indexes start and end (defaults 0 and 10000). Returns upload records, errors and the total count.
+
+**Risk:** `read`
+
+```ts
+await corsair.dromo.api.uploads.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `number` | No | — |
+| `end` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploads` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `end` | `number \| string \| null` | No | — |
+| `total_num_uploads` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="uploads full type">
+
+```text
+{
+  id: string,
+  created_date?: string | null,
+  import_identifier?: string | null,
+  import_metadata?: Record<string, any> | null,
+  raw_upload?: Record<string, any> | null,
+  user?: Record<string, any> | null,
+  total_num_rows?: number | string | null,
+  errors?: Record<string, any>[] | null,
+  invalid_row_indexes?: (number | string)[] | null,
+  upload_status?: string | null,
+  filename?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

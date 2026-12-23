@@ -1,0 +1,3054 @@
+{
+  "id": "contentful",
+  "displayName": "Contentful",
+  "description": "Read published content through Contentful REST Delivery and manage entries, assets, content types, tags and signed webhooks through the Management API.",
+  "npmPackageName": "@corsair-dev/contentful",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 52,
+    "webhooks": 21,
+    "db": 0
+  },
+  "category": "docs",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "delivery_token",
+        "delivery_space_id",
+        "region"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Management token, or Delivery token with a delivery space ID"
+      },
+      "delivery_token": {
+        "needed_for": "Delivery alongside a Management token",
+        "label": "Delivery token"
+      },
+      "delivery_space_id": {
+        "needed_for": "Delivery-only accounts",
+        "label": "Delivery-only space ID"
+      },
+      "region": {
+        "optional": true,
+        "label": "Data residency (us or eu)",
+        "example": "us"
+      }
+    },
+    "check": {
+      "op": "connection.check",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "contentful.api.assets.archive",
+      "shortPath": "assets.archive",
+      "description": "Archive a asset at the specified version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ tags?: any[] | null }"
+          },
+          {
+            "key": "sys",
+            "optional": true,
+            "type": "{ id?: string, type?: string, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.assets.create",
+      "shortPath": "assets.create",
+      "description": "Create a draft asset with an automatically generated ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fields: { title: Record<string, string>, description?: Record<string, string>, file: Record<string, { fileName: string, contentType: string, upload: string } | { fileName: string, contentType: string, uploadFrom: { sys: { type: Link, linkType: Upload, id: string } } } | { fileName: string, contentType: string, url: string, details?: Record<string, JsonValue> }> }, metadata?: { tags?: { sys: { id: string, type: Link, linkType: Tag } }[], concepts?: { sys: { id: string, type: Link, linkType: TaxonomyConcept } }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: Asset, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, any>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.assets.delete",
+      "shortPath": "assets.delete",
+      "description": "Permanently delete the asset.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.assets.get",
+      "shortPath": "assets.get",
+      "description": "Get a management asset by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: Asset, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, any>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.assets.list",
+      "shortPath": "assets.list",
+      "description": "List assets in the management environment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "Record<string, string | boolean | number>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ sys: { id: string, type: Asset, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[]"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "skip",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "includes",
+            "optional": true,
+            "type": "{ Entry?: { sys: { id: string, type: Entry, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[], Asset?: { sys: { id: string, type: Asset, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.assets.process",
+      "shortPath": "assets.process",
+      "description": "Start processing a previously uploaded asset file for one locale.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "locale",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.assets.publish",
+      "shortPath": "assets.publish",
+      "description": "Publish a asset at the specified version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ tags?: any[] | null }"
+          },
+          {
+            "key": "sys",
+            "optional": true,
+            "type": "{ id?: string, type?: string, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.assets.unarchive",
+      "shortPath": "assets.unarchive",
+      "description": "Unarchive a asset at the specified version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ tags?: any[] | null }"
+          },
+          {
+            "key": "sys",
+            "optional": true,
+            "type": "{ id?: string, type?: string, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.assets.unpublish",
+      "shortPath": "assets.unpublish",
+      "description": "Unpublish a asset at the specified version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ tags?: any[] | null }"
+          },
+          {
+            "key": "sys",
+            "optional": true,
+            "type": "{ id?: string, type?: string, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.assets.update",
+      "shortPath": "assets.update",
+      "description": "Replace a asset using its current sys.version. Include all fields and locales.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fields: { title: Record<string, string>, description?: Record<string, string>, file: Record<string, { fileName: string, contentType: string, upload: string } | { fileName: string, contentType: string, uploadFrom: { sys: { type: Link, linkType: Upload, id: string } } } | { fileName: string, contentType: string, url: string, details?: Record<string, JsonValue> }> }, metadata?: { tags?: { sys: { id: string, type: Link, linkType: Tag } }[], concepts?: { sys: { id: string, type: Link, linkType: TaxonomyConcept } }[] } }"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: Asset, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, any>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.connection.check",
+      "shortPath": "connection.check",
+      "description": "Verify the management user or the selected delivery space.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ sys: { id: string, type: User, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null } } | { sys: { id: string, type: Space, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, name?: string | null }"
+      }
+    },
+    {
+      "path": "contentful.api.contentTypes.activate",
+      "shortPath": "contentTypes.activate",
+      "description": "Activate a content type at the specified version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "contentTypeId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: ContentType, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ id: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.contentTypes.create",
+      "shortPath": "contentTypes.create",
+      "description": "Create a draft content type with an automatically generated ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, displayField?: string, fields: { id: string, name: string, type: Symbol | Text | RichText | Integer | Number | Date | Boolean | Object | Location | Link | Array, required?: boolean, localized?: boolean, disabled?: boolean, omitted?: boolean, linkType?: Entry | Asset, items?: Record<string, JsonValue>, validations?: Record<string, JsonValue>[], defaultValue?: Record<string, JsonValue> }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: ContentType, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ id: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.contentTypes.deactivate",
+      "shortPath": "contentTypes.deactivate",
+      "description": "Deactivate a content type at the specified version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "contentTypeId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: ContentType, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ id: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.contentTypes.delete",
+      "shortPath": "contentTypes.delete",
+      "description": "Permanently delete the content type.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "contentTypeId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.contentTypes.get",
+      "shortPath": "contentTypes.get",
+      "description": "Get a management content type by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "contentTypeId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: ContentType, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ id: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.contentTypes.list",
+      "shortPath": "contentTypes.list",
+      "description": "List content types in the management environment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ sys: { id: string, type: ContentType, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, name?: string | null, fields?: { id: string }[] | null }[]"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "skip",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "includes",
+            "optional": true,
+            "type": "{ Entry?: { sys: { id: string, type: Entry, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[], Asset?: { sys: { id: string, type: Asset, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.contentTypes.update",
+      "shortPath": "contentTypes.update",
+      "description": "Replace a content type using its current sys.version. Include all fields and locales.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "contentTypeId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, displayField?: string, fields: { id: string, name: string, type: Symbol | Text | RichText | Integer | Number | Date | Boolean | Object | Location | Link | Array, required?: boolean, localized?: boolean, disabled?: boolean, omitted?: boolean, linkType?: Entry | Asset, items?: Record<string, JsonValue>, validations?: Record<string, JsonValue>[], defaultValue?: Record<string, JsonValue> }[] }"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: ContentType, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ id: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.delivery.asset",
+      "shortPath": "delivery.asset",
+      "description": "Read one published asset from the CDN.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: Asset, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, any>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.delivery.assets",
+      "shortPath": "delivery.assets",
+      "description": "List published assets from the CDN.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "Record<string, string | boolean | number>"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ sys: { id: string, type: Asset, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[]"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "skip",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "includes",
+            "optional": true,
+            "type": "{ Entry?: { sys: { id: string, type: Entry, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[], Asset?: { sys: { id: string, type: Asset, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.delivery.contentType",
+      "shortPath": "delivery.contentType",
+      "description": "Read one published content type from the CDN.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "contentTypeId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: ContentType, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ id: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.delivery.contentTypes",
+      "shortPath": "delivery.contentTypes",
+      "description": "List published content types from the CDN.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ sys: { id: string, type: ContentType, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, name?: string | null, fields?: { id: string }[] | null }[]"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "skip",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "includes",
+            "optional": true,
+            "type": "{ Entry?: { sys: { id: string, type: Entry, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[], Asset?: { sys: { id: string, type: Asset, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.delivery.entries",
+      "shortPath": "delivery.entries",
+      "description": "List published entries from the CDN.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "content_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "Record<string, string | boolean | number>"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ sys: { id: string, type: Entry, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[]"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "skip",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "includes",
+            "optional": true,
+            "type": "{ Entry?: { sys: { id: string, type: Entry, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[], Asset?: { sys: { id: string, type: Asset, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.delivery.entry",
+      "shortPath": "delivery.entry",
+      "description": "Read one published entry from the CDN.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: Entry, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, any>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.delivery.locales",
+      "shortPath": "delivery.locales",
+      "description": "List published locales from the CDN.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ sys: { id: string, type: Locale, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, code: string, name?: string | null }[]"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "skip",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "includes",
+            "optional": true,
+            "type": "{ Entry?: { sys: { id: string, type: Entry, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[], Asset?: { sys: { id: string, type: Asset, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.delivery.space",
+      "shortPath": "delivery.space",
+      "description": "Read the delivery space and available locales.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: Space, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.delivery.sync",
+      "shortPath": "delivery.sync",
+      "description": "Start synchronization or supply a sync_token from the preceding page or delta URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "initial",
+            "optional": true,
+            "type": "true"
+          },
+          {
+            "key": "sync_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "Entry | Asset | Deletion | DeletedEntry | DeletedAsset"
+          },
+          {
+            "key": "content_type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ sys: { id: string, type: string, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null } }[]"
+          },
+          {
+            "key": "nextPageUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "nextSyncUrl",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.entries.archive",
+      "shortPath": "entries.archive",
+      "description": "Archive a entry at the specified version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ tags?: any[] | null }"
+          },
+          {
+            "key": "sys",
+            "optional": true,
+            "type": "{ id?: string, type?: string, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.entries.create",
+      "shortPath": "entries.create",
+      "description": "Create a draft entry with an automatically generated ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fields: Record<string, Record<string, JsonValue>>, metadata?: { tags?: { sys: { id: string, type: Link, linkType: Tag } }[], concepts?: { sys: { id: string, type: Link, linkType: TaxonomyConcept } }[] } }"
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: Entry, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, any>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.entries.delete",
+      "shortPath": "entries.delete",
+      "description": "Permanently delete the entry.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.entries.get",
+      "shortPath": "entries.get",
+      "description": "Get a management entry by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entryId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: Entry, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, any>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.entries.list",
+      "shortPath": "entries.list",
+      "description": "List entries in the management environment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "content_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "Record<string, string | boolean | number>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ sys: { id: string, type: Entry, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[]"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "skip",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "includes",
+            "optional": true,
+            "type": "{ Entry?: { sys: { id: string, type: Entry, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[], Asset?: { sys: { id: string, type: Asset, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.entries.publish",
+      "shortPath": "entries.publish",
+      "description": "Publish a entry at the specified version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ tags?: any[] | null }"
+          },
+          {
+            "key": "sys",
+            "optional": true,
+            "type": "{ id?: string, type?: string, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.entries.unarchive",
+      "shortPath": "entries.unarchive",
+      "description": "Unarchive a entry at the specified version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ tags?: any[] | null }"
+          },
+          {
+            "key": "sys",
+            "optional": true,
+            "type": "{ id?: string, type?: string, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.entries.unpublish",
+      "shortPath": "entries.unpublish",
+      "description": "Unpublish a entry at the specified version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ tags?: any[] | null }"
+          },
+          {
+            "key": "sys",
+            "optional": true,
+            "type": "{ id?: string, type?: string, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.entries.update",
+      "shortPath": "entries.update",
+      "description": "Replace a entry using its current sys.version. Include all fields and locales.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fields: Record<string, Record<string, JsonValue>>, metadata?: { tags?: { sys: { id: string, type: Link, linkType: Tag } }[], concepts?: { sys: { id: string, type: Link, linkType: TaxonomyConcept } }[] } }"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: Entry, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, any>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.environments.get",
+      "shortPath": "environments.get",
+      "description": "Read environment status and aliases.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: Environment, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.environments.list",
+      "shortPath": "environments.list",
+      "description": "List environments in a space.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ sys: { id: string, type: Environment, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null } }[]"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "skip",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "includes",
+            "optional": true,
+            "type": "{ Entry?: { sys: { id: string, type: Entry, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[], Asset?: { sys: { id: string, type: Asset, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.locales.get",
+      "shortPath": "locales.get",
+      "description": "Get a management locale by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "localeId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: Locale, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          },
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.locales.list",
+      "shortPath": "locales.list",
+      "description": "List locales in the management environment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ sys: { id: string, type: Locale, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, code: string, name?: string | null }[]"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "skip",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "includes",
+            "optional": true,
+            "type": "{ Entry?: { sys: { id: string, type: Entry, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[], Asset?: { sys: { id: string, type: Asset, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.organizations.list",
+      "shortPath": "organizations.list",
+      "description": "List organizations for this account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ sys: { id: string, type: Organization, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null } }[]"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "skip",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "includes",
+            "optional": true,
+            "type": "{ Entry?: { sys: { id: string, type: Entry, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[], Asset?: { sys: { id: string, type: Asset, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.spaces.get",
+      "shortPath": "spaces.get",
+      "description": "Read space settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: Space, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.spaces.list",
+      "shortPath": "spaces.list",
+      "description": "List spaces available to the management account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ sys: { id: string, type: Space, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, name?: string | null }[]"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "skip",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "includes",
+            "optional": true,
+            "type": "{ Entry?: { sys: { id: string, type: Entry, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[], Asset?: { sys: { id: string, type: Asset, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.tags.create",
+      "shortPath": "tags.create",
+      "description": "Create a public or private tag with a stable ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tagId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          },
+          {
+            "key": "visibility",
+            "optional": false,
+            "type": "public | private"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: Tag, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.tags.delete",
+      "shortPath": "tags.delete",
+      "description": "Permanently delete the tag.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tagId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.tags.get",
+      "shortPath": "tags.get",
+      "description": "Get a management tag by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tagId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: Tag, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List tags in the management environment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ sys: { id: string, type: Tag, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, name: string }[]"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "skip",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "includes",
+            "optional": true,
+            "type": "{ Entry?: { sys: { id: string, type: Entry, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[], Asset?: { sys: { id: string, type: Asset, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Subscribe an HTTPS receiver to selected content changes. Enable space signing before subscribing.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters?: ({ equals: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string] } | { in: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string[]] } | { regexp: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, { pattern: string }] } | { not: { equals: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string] } | { in: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string[]] } | { regexp: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, { pattern: string }] } })[], name: string, url: string, topics: (Entry.create | Entry.save | Entry.publish | Entry.unpublish | Entry.delete | Entry.auto_save | Entry.archive | Entry.unarchive | Asset.create | Asset.save | Asset.publish | Asset.unpublish | Asset.delete | Asset.auto_save | Asset.archive | Asset.unarchive | ContentType.create | ContentType.save | ContentType.publish | ContentType.unpublish | ContentType.delete)[], active: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "({ equals: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string] } | { in: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string[]] } | { regexp: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, { pattern: string }] } | { not: { equals: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string] } | { in: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string[]] } | { regexp: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, { pattern: string }] } })[] | null"
+          },
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: WebhookDefinition, version?: number | string | null }"
+          },
+          {
+            "key": "active",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "topics",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Remove a subscription from this space.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Read webhook topics and activation state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "({ equals: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string] } | { in: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string[]] } | { regexp: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, { pattern: string }] } | { not: { equals: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string] } | { in: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string[]] } | { regexp: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, { pattern: string }] } })[] | null"
+          },
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: WebhookDefinition, version?: number | string | null }"
+          },
+          {
+            "key": "active",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "topics",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List subscriptions without credentials or destination URLs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ filters?: ({ equals: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string] } | { in: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string[]] } | { regexp: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, { pattern: string }] } | { not: { equals: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string] } | { in: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string[]] } | { regexp: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, { pattern: string }] } })[] | null, sys: { id: string, type: WebhookDefinition, version?: number | string | null }, active: boolean, name: string, topics: string[] }[]"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "skip",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "includes",
+            "optional": true,
+            "type": "{ Entry?: { sys: { id: string, type: Entry, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[], Asset?: { sys: { id: string, type: Asset, version?: number | string | null, updatedAt?: string | null, publishedVersion?: number | string | null }, fields: Record<string, any> }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "contentful.api.webhooks.replace",
+      "shortPath": "webhooks.replace",
+      "description": "Replace a subscription and its filters with the supplied configuration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters?: ({ equals: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string] } | { in: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string[]] } | { regexp: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, { pattern: string }] } | { not: { equals: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string] } | { in: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string[]] } | { regexp: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, { pattern: string }] } })[], name: string, url: string, topics: (Entry.create | Entry.save | Entry.publish | Entry.unpublish | Entry.delete | Entry.auto_save | Entry.archive | Entry.unarchive | Asset.create | Asset.save | Asset.publish | Asset.unpublish | Asset.delete | Asset.auto_save | Asset.archive | Asset.unarchive | ContentType.create | ContentType.save | ContentType.publish | ContentType.unpublish | ContentType.delete)[], active: boolean }"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "({ equals: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string] } | { in: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string[]] } | { regexp: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, { pattern: string }] } | { not: { equals: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string] } | { in: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, string[]] } | { regexp: [{ doc: sys.id | sys.contentType.sys.id | sys.environment.sys.id | sys.createdBy.sys.id | sys.updatedBy.sys.id | sys.updated.sys.id | sys.deletedBy.sys.id }, { pattern: string }] } })[] | null"
+          },
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: WebhookDefinition, version?: number | string | null }"
+          },
+          {
+            "key": "active",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "topics",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "contentful.webhooks.assets.archived",
+      "shortPath": "assets.archived",
+      "description": "Receive a signed ContentManagement.Asset.archive event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        assets: {\n            archived: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "contentful.webhooks.assets.autoSaved",
+      "shortPath": "assets.autoSaved",
+      "description": "Receive a signed ContentManagement.Asset.auto_save event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        assets: {\n            autoSaved: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "contentful.webhooks.assets.created",
+      "shortPath": "assets.created",
+      "description": "Receive a signed ContentManagement.Asset.create event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        assets: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "contentful.webhooks.assets.deleted",
+      "shortPath": "assets.deleted",
+      "description": "Receive a signed ContentManagement.Asset.delete event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        assets: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "contentful.webhooks.assets.published",
+      "shortPath": "assets.published",
+      "description": "Receive a signed ContentManagement.Asset.publish event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        assets: {\n            published: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "contentful.webhooks.assets.saved",
+      "shortPath": "assets.saved",
+      "description": "Receive a signed ContentManagement.Asset.save event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        assets: {\n            saved: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "contentful.webhooks.assets.unarchived",
+      "shortPath": "assets.unarchived",
+      "description": "Receive a signed ContentManagement.Asset.unarchive event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        assets: {\n            unarchived: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "contentful.webhooks.assets.unpublished",
+      "shortPath": "assets.unpublished",
+      "description": "Receive a signed ContentManagement.Asset.unpublish event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        assets: {\n            unpublished: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "contentful.webhooks.contentTypes.created",
+      "shortPath": "contentTypes.created",
+      "description": "Receive a signed ContentManagement.ContentType.create event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        contentTypes: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "contentful.webhooks.contentTypes.deleted",
+      "shortPath": "contentTypes.deleted",
+      "description": "Receive a signed ContentManagement.ContentType.delete event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        contentTypes: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "contentful.webhooks.contentTypes.published",
+      "shortPath": "contentTypes.published",
+      "description": "Receive a signed ContentManagement.ContentType.publish event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        contentTypes: {\n            published: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "contentful.webhooks.contentTypes.saved",
+      "shortPath": "contentTypes.saved",
+      "description": "Receive a signed ContentManagement.ContentType.save event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        contentTypes: {\n            saved: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "contentful.webhooks.contentTypes.unpublished",
+      "shortPath": "contentTypes.unpublished",
+      "description": "Receive a signed ContentManagement.ContentType.unpublish event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        contentTypes: {\n            unpublished: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "contentful.webhooks.entries.archived",
+      "shortPath": "entries.archived",
+      "description": "Receive a signed ContentManagement.Entry.archive event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        entries: {\n            archived: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "contentful.webhooks.entries.autoSaved",
+      "shortPath": "entries.autoSaved",
+      "description": "Receive a signed ContentManagement.Entry.auto_save event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        entries: {\n            autoSaved: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "contentful.webhooks.entries.created",
+      "shortPath": "entries.created",
+      "description": "Receive a signed ContentManagement.Entry.create event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        entries: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "contentful.webhooks.entries.deleted",
+      "shortPath": "entries.deleted",
+      "description": "Receive a signed ContentManagement.Entry.delete event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        entries: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "contentful.webhooks.entries.published",
+      "shortPath": "entries.published",
+      "description": "Receive a signed ContentManagement.Entry.publish event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        entries: {\n            published: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "contentful.webhooks.entries.saved",
+      "shortPath": "entries.saved",
+      "description": "Receive a signed ContentManagement.Entry.save event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        entries: {\n            saved: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "contentful.webhooks.entries.unarchived",
+      "shortPath": "entries.unarchived",
+      "description": "Receive a signed ContentManagement.Entry.unarchive event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        entries: {\n            unarchived: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "contentful.webhooks.entries.unpublished",
+      "shortPath": "entries.unpublished",
+      "description": "Receive a signed ContentManagement.Entry.unpublish event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sys",
+            "optional": false,
+            "type": "{ id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number }"
+          }
+        ]
+      },
+      "responseType": "{ sys: { id: string, type: string, space: { sys: { id: string } }, environment?: { sys: { id: string } }, version?: number } }",
+      "usageExample": "contentful({\n    webhookHooks: {\n        entries: {\n            unpublished: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

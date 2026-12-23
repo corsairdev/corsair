@@ -1,0 +1,4985 @@
+{
+  "source": "https://developers.deepgram.com/openapi.yaml",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "audio.generate",
+      "method": "POST",
+      "path": "/v2/speak",
+      "tag": "audio",
+      "summary": "Flux Text to Speech (batch)",
+      "request": "json",
+      "response": "file",
+      "fileTypes": ["application/octet-stream"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "mip_opt_out": {
+            "type": "boolean",
+            "default": false,
+            "description": "Opts out requests from the Deepgram Model Improvement Program. Refer to our Docs for pricing impacts before setting this to true. https://dpgr.am/deepgram-mip",
+            "x-corsair-in": "query"
+          },
+          "tag": {
+            "$ref": "V2SpeakPostParametersTag",
+            "description": "Label your requests for the purpose of identification during usage reporting",
+            "x-corsair-in": "query"
+          },
+          "bit_rate": {
+            "$ref": "V2SpeakPostParametersBitRate",
+            "default": 48000,
+            "description": "The bitrate of the audio in bits per second. Choose from predefined ranges or specific values based on the encoding type.",
+            "x-corsair-in": "query"
+          },
+          "container": {
+            "$ref": "V2SpeakPostParametersContainer",
+            "default": "wav",
+            "description": "Container specifies the file format wrapper for the output audio. The available options depend on the encoding type.",
+            "x-corsair-in": "query"
+          },
+          "encoding": {
+            "$ref": "V2SpeakPostParametersEncoding",
+            "default": "mp3",
+            "description": "Encoding allows you to specify the expected encoding of your audio output",
+            "x-corsair-in": "query"
+          },
+          "expressivity": {
+            "$ref": "V2SpeakPostParametersExpressivity",
+            "default": 0,
+            "description": "Expressive range of the generated speech, on a calm-to-animated axis. Accepted values: `-2`, `-1`, `0`, `1`, `2`. `0` (the default) is the voice's tuned delivery and the production-validated setting, with `-2` the calm end of the range and `2` the animated end. Supported on all Flux voices; applies to the whole request. Beta: behavior may change in future model versions, and non-default values increase the risk of hallucinations and pronunciation errors; audition before shipping. An invalid value is rejected with a `400` — `EXPRESSIVITY_OUT_OF_RANGE` for a value outside the range, `EXPRESSIVITY_INCREMENT_INVALID` for a fractional value. See [Expressivity](/docs/tts-expressivity).",
+            "x-corsair-in": "query"
+          },
+          "model": {
+            "type": "string",
+            "description": "Flux TTS model used to synthesize the submitted text, in the form `flux-{voice}-{language}` (for example, `flux-alexis-en`). Required; unlike the v1 (Aura) endpoint there is no default and only flux models are accepted.",
+            "x-corsair-in": "query"
+          },
+          "normalize_volume": {
+            "type": "boolean",
+            "default": true,
+            "description": "Normalizes the loudness of the generated speech to a consistent level across voices and requests. On by default; set to `false` to opt out. Peak limiting is applied either way.",
+            "x-corsair-in": "query"
+          },
+          "sample_rate": {
+            "$ref": "V2SpeakPostParametersSampleRate",
+            "default": 24000,
+            "description": "Sample Rate specifies the sample rate for the output audio. Based on the encoding, different sample rates are supported. For some encodings, the sample rate is not configurable",
+            "x-corsair-in": "query"
+          },
+          "speed": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 1.5,
+            "default": 1,
+            "description": "Speaking rate multiplier that adjusts the pace of generated speech while preserving natural prosody and voice quality. Accepted values run `0.5` to `1.5` in `0.05` increments. Not yet supported in all languages. When the text contains an inline pause marker, speed is capped at `1.15` (`PAUSE_SPEED_CAP_EXCEEDED` above that). A value other than `1.0` cannot be combined with inline pronunciation controls (`CONTROL_COMBINATION_INVALID`).",
+            "x-corsair-in": "query"
+          },
+          "priority": {
+            "$ref": "V2SpeakPostParametersPriority",
+            "description": "Processing priority for asynchronous (callback) requests. The only supported value is low.",
+            "x-corsair-in": "query"
+          },
+          "text": {
+            "type": "string",
+            "description": "The text content to be converted to speech. For English, German, Dutch, French, Hindi, Italian, Japanese, Portuguese, Russian and Spanish, the server normalizes the text (numbers, dates, abbreviations) before synthesis; the other languages are in Early Access without text normalization, so write numbers and dates out in words. May contain inline pause controls (`\\{pause:500ms\\}`, 500-3000 ms in 100 ms steps, at most 8 per request) and inline pronunciation controls (`\\{\"word\": \"...\", \"pronounce\": \"<IPA>\"\\}`, Early Access). Pronunciation cannot be combined with pause or with a `speed` other than `1.0`, and `speed` is capped at `1.15` when a pause is present. See [Speed, Pause, Pronunciation](https://developers.deepgram.com/docs/tts-voice-controls)."
+          }
+        },
+        "required": ["model", "text"]
+      }
+    },
+    {
+      "id": "audio.generateLegacy",
+      "method": "POST",
+      "path": "/v1/speak",
+      "tag": "audio",
+      "summary": "Text to Speech transformation",
+      "request": "json",
+      "response": "file",
+      "fileTypes": ["application/octet-stream"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "mip_opt_out": {
+            "type": "boolean",
+            "default": false,
+            "description": "Opts out requests from the Deepgram Model Improvement Program. Refer to our Docs for pricing impacts before setting this to true. https://dpgr.am/deepgram-mip",
+            "x-corsair-in": "query"
+          },
+          "tag": {
+            "$ref": "V1SpeakPostParametersTag",
+            "description": "Label your requests for the purpose of identification during usage reporting",
+            "x-corsair-in": "query"
+          },
+          "bit_rate": {
+            "$ref": "V1SpeakPostParametersBitRate",
+            "default": 48000,
+            "description": "The bitrate of the audio in bits per second. Choose from predefined ranges or specific values based on the encoding type.",
+            "x-corsair-in": "query"
+          },
+          "container": {
+            "$ref": "V1SpeakPostParametersContainer",
+            "default": "wav",
+            "description": "Container specifies the file format wrapper for the output audio. The available options depend on the encoding type.",
+            "x-corsair-in": "query"
+          },
+          "encoding": {
+            "$ref": "V1SpeakPostParametersEncoding",
+            "default": "mp3",
+            "description": "Encoding allows you to specify the expected encoding of your audio output",
+            "x-corsair-in": "query"
+          },
+          "model": {
+            "$ref": "V1SpeakPostParametersModel",
+            "default": "aura-asteria-en",
+            "description": "AI model used to process submitted text",
+            "x-corsair-in": "query"
+          },
+          "sample_rate": {
+            "$ref": "V1SpeakPostParametersSampleRate",
+            "default": 24000,
+            "description": "Sample Rate specifies the sample rate for the output audio. Based on the encoding, different sample rates are supported. For some encodings, the sample rate is not configurable",
+            "x-corsair-in": "query"
+          },
+          "speed": {
+            "type": "number",
+            "minimum": 0.7,
+            "maximum": 1.5,
+            "default": 1,
+            "description": "Speaking rate multiplier that adjusts the pace of generated speech while preserving natural prosody and voice quality. Not yet supported in all languages.",
+            "x-corsair-in": "query"
+          },
+          "text": {
+            "type": "string",
+            "description": "The text content to be converted to speech"
+          }
+        },
+        "required": ["text"]
+      }
+    },
+    {
+      "id": "balances.get",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}/balances/{balance_id}",
+      "tag": "balances",
+      "summary": "Get a Project Balance",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "balance_id": {
+            "type": "string",
+            "description": "The unique identifier of the balance",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id", "balance_id"]
+      },
+      "output": {
+        "$ref": "GetProjectBalanceV1Response"
+      }
+    },
+    {
+      "id": "balances.list",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}/balances",
+      "tag": "balances",
+      "summary": "Get Project Balances",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id"]
+      },
+      "output": {
+        "$ref": "ListProjectBalancesV1Response"
+      }
+    },
+    {
+      "id": "billing.listBreakdowns",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}/billing/breakdown",
+      "tag": "breakdown",
+      "summary": "Get Project Billing Breakdown",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "start": {
+            "type": "string",
+            "description": "Start date of the requested date range. Format accepted is YYYY-MM-DD",
+            "x-corsair-in": "query"
+          },
+          "end": {
+            "type": "string",
+            "description": "End date of the requested date range. Format accepted is YYYY-MM-DD",
+            "x-corsair-in": "query"
+          },
+          "accessor": {
+            "type": "string",
+            "description": "Filter for requests where a specific accessor was used",
+            "x-corsair-in": "query"
+          },
+          "deployment": {
+            "$ref": "V1ProjectsProjectIdBillingBreakdownGetParametersDeployment",
+            "description": "Filter for requests where a specific deployment was used",
+            "x-corsair-in": "query"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Filter for requests where a specific tag was used",
+            "x-corsair-in": "query"
+          },
+          "line_item": {
+            "type": "string",
+            "description": "Filter requests by line item (e.g. streaming::nova-3)",
+            "x-corsair-in": "query"
+          },
+          "grouping": {
+            "type": "array",
+            "items": {
+              "$ref": "V1ProjectsProjectIdBillingBreakdownGetParametersGroupingSchemaItems"
+            },
+            "description": "Group billing breakdown by one or more dimensions (accessor, deployment, line_item, tags)",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["project_id"]
+      },
+      "output": {
+        "$ref": "BillingBreakdownV1Response"
+      }
+    },
+    {
+      "id": "configurations.create",
+      "method": "POST",
+      "path": "/v1/projects/{project_id}/agents",
+      "tag": "configurations",
+      "summary": "Create an Agent Configuration",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "config": {
+            "type": "string",
+            "description": "A valid JSON string representing the agent block of a Settings message"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A map of arbitrary key-value pairs for labeling or organizing the agent configuration"
+          },
+          "api_version": {
+            "type": "integer",
+            "default": 1,
+            "description": "API version. Defaults to 1"
+          }
+        },
+        "required": ["project_id", "config"]
+      },
+      "output": {
+        "$ref": "CreateAgentConfigurationV1Response"
+      }
+    },
+    {
+      "id": "configurations.delete",
+      "method": "DELETE",
+      "path": "/v1/projects/{project_id}/agents/{agent_id}",
+      "tag": "configurations",
+      "summary": "Delete an Agent Configuration",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "agent_id": {
+            "type": "string",
+            "description": "The unique identifier of the agent configuration",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id", "agent_id"]
+      },
+      "output": {
+        "$ref": "DeleteAgentConfigurationV1Response"
+      }
+    },
+    {
+      "id": "configurations.get",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}/agents/{agent_id}",
+      "tag": "configurations",
+      "summary": "Get an Agent Configuration",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "agent_id": {
+            "type": "string",
+            "description": "The unique identifier of the agent configuration",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id", "agent_id"]
+      },
+      "output": {
+        "$ref": "AgentConfigurationV1"
+      }
+    },
+    {
+      "id": "configurations.list",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}/agents",
+      "tag": "configurations",
+      "summary": "List Agent Configurations",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id"]
+      },
+      "output": {
+        "$ref": "ListAgentConfigurationsV1Response"
+      }
+    },
+    {
+      "id": "configurations.update",
+      "method": "PUT",
+      "path": "/v1/projects/{project_id}/agents/{agent_id}",
+      "tag": "configurations",
+      "summary": "Update Agent Metadata",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "agent_id": {
+            "type": "string",
+            "description": "The unique identifier of the agent configuration",
+            "x-corsair-in": "path"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A map of string key-value pairs to associate with this agent configuration"
+          }
+        },
+        "required": ["project_id", "agent_id", "metadata"]
+      },
+      "output": {
+        "$ref": "AgentConfigurationV1"
+      }
+    },
+    {
+      "id": "fields.listForBilling",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}/billing/fields",
+      "tag": "fields",
+      "summary": "List Project Billing Fields",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "start": {
+            "type": "string",
+            "description": "Start date of the requested date range. Format accepted is YYYY-MM-DD",
+            "x-corsair-in": "query"
+          },
+          "end": {
+            "type": "string",
+            "description": "End date of the requested date range. Format accepted is YYYY-MM-DD",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["project_id"]
+      },
+      "output": {
+        "$ref": "ListBillingFieldsV1Response"
+      }
+    },
+    {
+      "id": "fields.listForUsage",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}/usage/fields",
+      "tag": "fields",
+      "summary": "List Project Usage Fields",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "start": {
+            "type": "string",
+            "description": "Start date of the requested date range. Format accepted is YYYY-MM-DD",
+            "x-corsair-in": "query"
+          },
+          "end": {
+            "type": "string",
+            "description": "End date of the requested date range. Format accepted is YYYY-MM-DD",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["project_id"]
+      },
+      "output": {
+        "$ref": "UsageFieldsV1Response"
+      }
+    },
+    {
+      "id": "invites.create",
+      "method": "POST",
+      "path": "/v1/projects/{project_id}/invites",
+      "tag": "invites",
+      "summary": "Create a Project Invite",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "email": {
+            "type": "string",
+            "description": "The email address of the invitee"
+          },
+          "scope": {
+            "type": "string",
+            "description": "The scope of the invitee"
+          }
+        },
+        "required": ["project_id", "email", "scope"]
+      },
+      "output": {
+        "$ref": "CreateProjectInviteV1Response"
+      }
+    },
+    {
+      "id": "invites.delete",
+      "method": "DELETE",
+      "path": "/v1/projects/{project_id}/invites/{email}",
+      "tag": "invites",
+      "summary": "Delete a Project Invite",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "email": {
+            "type": "string",
+            "description": "The email address of the member",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id", "email"]
+      },
+      "output": {
+        "$ref": "DeleteProjectInviteV1Response"
+      }
+    },
+    {
+      "id": "invites.list",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}/invites",
+      "tag": "invites",
+      "summary": "List Project Invites",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id"]
+      },
+      "output": {
+        "$ref": "ListProjectInvitesV1Response"
+      }
+    },
+    {
+      "id": "keys.create",
+      "method": "POST",
+      "path": "/v1/projects/{project_id}/keys",
+      "tag": "keys",
+      "summary": "Create a Project Key",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expiration_date": {
+            "type": "string"
+          },
+          "time_to_live_in_seconds": {
+            "type": "number"
+          }
+        },
+        "required": ["project_id", "comment", "scopes"]
+      },
+      "output": {
+        "$ref": "CreateKeyV1Response"
+      }
+    },
+    {
+      "id": "keys.delete",
+      "method": "DELETE",
+      "path": "/v1/projects/{project_id}/keys/{key_id}",
+      "tag": "keys",
+      "summary": "Delete a Project Key",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "key_id": {
+            "type": "string",
+            "description": "The unique identifier of the API key",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id", "key_id"]
+      },
+      "output": {
+        "$ref": "DeleteProjectKeyV1Response"
+      }
+    },
+    {
+      "id": "keys.get",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}/keys/{key_id}",
+      "tag": "keys",
+      "summary": "Get a Project Key",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "key_id": {
+            "type": "string",
+            "description": "The unique identifier of the API key",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id", "key_id"]
+      },
+      "output": {
+        "$ref": "GetProjectKeyV1Response"
+      }
+    },
+    {
+      "id": "keys.list",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}/keys",
+      "tag": "keys",
+      "summary": "List Project Keys",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "status": {
+            "$ref": "V1ProjectsProjectIdKeysGetParametersStatus",
+            "description": "Only return keys with a specific status",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["project_id"]
+      },
+      "output": {
+        "$ref": "ListProjectKeysV1Response"
+      }
+    },
+    {
+      "id": "media.transcribe",
+      "method": "POST",
+      "path": "/v1/listen",
+      "tag": "media",
+      "summary": "Transcribe and analyze pre-recorded audio and video",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "callback": {
+            "type": "string",
+            "description": "URL to which we'll make the callback request",
+            "x-corsair-in": "query"
+          },
+          "callback_method": {
+            "$ref": "V1ListenPostParametersCallbackMethod",
+            "default": "POST",
+            "description": "HTTP method by which the callback request will be made",
+            "x-corsair-in": "query"
+          },
+          "extra": {
+            "$ref": "V1ListenPostParametersExtra",
+            "description": "Arbitrary key-value pairs that are attached to the API response for usage in downstream processing",
+            "x-corsair-in": "query"
+          },
+          "sentiment": {
+            "type": "boolean",
+            "default": false,
+            "description": "Recognizes the sentiment throughout a transcript or text",
+            "x-corsair-in": "query"
+          },
+          "summarize": {
+            "$ref": "V1ListenPostParametersSummarize",
+            "description": "Summarize content. For Listen API, supports string version option. For Read API, accepts boolean only.",
+            "x-corsair-in": "query"
+          },
+          "tag": {
+            "$ref": "V1ListenPostParametersTag",
+            "description": "Label your requests for the purpose of identification during usage reporting",
+            "x-corsair-in": "query"
+          },
+          "topics": {
+            "type": "boolean",
+            "default": false,
+            "description": "Detect topics throughout a transcript or text",
+            "x-corsair-in": "query"
+          },
+          "custom_topic": {
+            "$ref": "V1ListenPostParametersCustomTopic",
+            "description": "Custom topics you want the model to detect within your input audio or text if present Submit up to `100`.",
+            "x-corsair-in": "query"
+          },
+          "custom_topic_mode": {
+            "$ref": "V1ListenPostParametersCustomTopicMode",
+            "default": "extended",
+            "description": "Sets how the model will interpret strings submitted to the `custom_topic` param. When `strict`, the model will only return topics submitted using the `custom_topic` param. When `extended`, the model will return its own detected topics in addition to those submitted using the `custom_topic` param",
+            "x-corsair-in": "query"
+          },
+          "intents": {
+            "type": "boolean",
+            "default": false,
+            "description": "Recognizes speaker intent throughout a transcript or text",
+            "x-corsair-in": "query"
+          },
+          "custom_intent": {
+            "$ref": "V1ListenPostParametersCustomIntent",
+            "description": "Custom intents you want the model to detect within your input audio if present",
+            "x-corsair-in": "query"
+          },
+          "custom_intent_mode": {
+            "$ref": "V1ListenPostParametersCustomIntentMode",
+            "default": "extended",
+            "description": "Sets how the model will interpret intents submitted to the `custom_intent` param. When `strict`, the model will only return intents submitted using the `custom_intent` param. When `extended`, the model will return its own detected intents in the `custom_intent` param.",
+            "x-corsair-in": "query"
+          },
+          "detect_entities": {
+            "type": "boolean",
+            "default": false,
+            "description": "Identifies and extracts key entities from content in submitted audio",
+            "x-corsair-in": "query"
+          },
+          "detect_language": {
+            "$ref": "V1ListenPostParametersDetectLanguage",
+            "description": "Identifies the dominant language spoken in submitted audio",
+            "x-corsair-in": "query"
+          },
+          "diarize": {
+            "type": "boolean",
+            "default": false,
+            "description": "Deprecated: use `diarize_model` instead. Recognize speaker changes. Each word in the transcript will be assigned a speaker number starting at 0.",
+            "x-corsair-in": "query"
+          },
+          "diarize_model": {
+            "$ref": "V1ListenPostParametersDiarizeModel",
+            "description": "Select and enable a specific diarization model version. Specifying this parameter enables diarization and selects the model — you do not need to also set the deprecated `diarize=true` parameter. For batch, supported values are `latest` (currently v2), `v1`, and `v2`. For streaming, supported values are `latest` (currently v1) and `v1`; `v2` returns a validation error on streaming requests.",
+            "x-corsair-in": "query"
+          },
+          "dictation": {
+            "type": "boolean",
+            "default": false,
+            "description": "Dictation mode for controlling formatting with dictated speech",
+            "x-corsair-in": "query"
+          },
+          "encoding": {
+            "$ref": "V1ListenPostParametersEncoding",
+            "description": "Specify the expected encoding of your submitted audio",
+            "x-corsair-in": "query"
+          },
+          "filler_words": {
+            "type": "boolean",
+            "default": false,
+            "description": "Filler Words can help transcribe interruptions in your audio, like \"uh\" and \"um\"",
+            "x-corsair-in": "query"
+          },
+          "keyterm": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Key term prompting improves recognition of specialized terminology and brands. Only compatible with Nova-3. `keyterm` accepts plain terms only. Unlike the legacy `keywords` feature, it does not support weights or intensifiers. Appending one (for example, `keyterm=term:0.15`) is not rejected—the weight is silently ignored and the entire value is treated as a literal keyterm. To boost multiple separate keyterms, repeat the `keyterm` parameter (for example, `keyterm=term1&keyterm=term2`). To boost one multi-word phrase as a single keyterm, join the words with `%20` or `+` (for example, `keyterm=customer%20service`). Do not separate keyterms with commas, semicolons, or line breaks.",
+            "x-corsair-in": "query"
+          },
+          "keywords": {
+            "$ref": "V1ListenPostParametersKeywords",
+            "description": "Keywords can boost or suppress specialized terminology and brands. `keywords` is not supported with Nova-3 models; use `keyterm` instead.",
+            "x-corsair-in": "query"
+          },
+          "language": {
+            "type": "string",
+            "default": "en",
+            "description": "The [BCP-47 language tag](https://tools.ietf.org/html/bcp47) that hints at the primary spoken language. Depending on the Model and API endpoint you choose only certain languages are available",
+            "x-corsair-in": "query"
+          },
+          "language_hint": {
+            "$ref": "V1ListenPostParametersLanguageHint",
+            "description": "Biases language detection toward one or more languages on Nova-3 multilingual (`model=nova-3&language=multi`); ignored with any other `language`. Repeat the parameter to pass several codes, for example `language_hint=en&language_hint=es`. A code that is not in the [Nova-3 multilingual list](/docs/models-languages-overview#nova-3) fails the request with HTTP 400. See [Nova-3 Language Prompting](/docs/nova-3-language-prompting).",
+            "x-corsair-in": "query"
+          },
+          "measurements": {
+            "type": "boolean",
+            "default": false,
+            "description": "Spoken measurements will be converted to their corresponding abbreviations",
+            "x-corsair-in": "query"
+          },
+          "model": {
+            "$ref": "V1ListenPostParametersModel",
+            "default": "base-general",
+            "description": "AI model used to process submitted audio",
+            "x-corsair-in": "query"
+          },
+          "multichannel": {
+            "type": "boolean",
+            "default": false,
+            "description": "Transcribe each audio channel independently",
+            "x-corsair-in": "query"
+          },
+          "numerals": {
+            "type": "boolean",
+            "default": false,
+            "description": "Numerals converts numbers from written format to numerical format",
+            "x-corsair-in": "query"
+          },
+          "paragraphs": {
+            "type": "boolean",
+            "default": false,
+            "description": "Splits audio into paragraphs to improve transcript readability",
+            "x-corsair-in": "query"
+          },
+          "profanity_filter": {
+            "type": "boolean",
+            "default": false,
+            "description": "Profanity Filter looks for recognized profanity and converts it to the nearest recognized non-profane word or removes it from the transcript completely",
+            "x-corsair-in": "query"
+          },
+          "punctuate": {
+            "type": "boolean",
+            "default": false,
+            "description": "Add punctuation and capitalization to the transcript",
+            "x-corsair-in": "query"
+          },
+          "redact": {
+            "$ref": "V1ListenPostParametersRedact",
+            "default": false,
+            "description": "Redaction removes sensitive information from your transcripts",
+            "x-corsair-in": "query"
+          },
+          "redact_usage": {
+            "type": "boolean",
+            "default": false,
+            "description": "Replaces the values of user-supplied text parameters (`keyterm`, `keywords`, `replace`, `search`, `extra`, `custom_topic`, and `custom_intent`) with `[REDACTED]` in this request's usage records. Does not affect transcription, the response, `tag`, or `callback`. Independent of `mip_opt_out`. https://developers.deepgram.com/docs/redact-usage",
+            "x-corsair-in": "query"
+          },
+          "replace": {
+            "$ref": "V1ListenPostParametersReplace",
+            "description": "Search for terms or phrases in submitted audio and replaces them",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "$ref": "V1ListenPostParametersSearch",
+            "description": "Search for terms or phrases in submitted audio",
+            "x-corsair-in": "query"
+          },
+          "smart_format": {
+            "type": "boolean",
+            "default": false,
+            "description": "Apply formatting to transcript output. When set to true, additional formatting will be applied to transcripts to improve readability",
+            "x-corsair-in": "query"
+          },
+          "utterances": {
+            "type": "boolean",
+            "default": false,
+            "description": "Segments speech into meaningful semantic units",
+            "x-corsair-in": "query"
+          },
+          "utt_split": {
+            "type": "number",
+            "default": 0.8,
+            "description": "Seconds to wait before detecting a pause between words in submitted audio",
+            "x-corsair-in": "query"
+          },
+          "version": {
+            "$ref": "V1ListenPostParametersVersion",
+            "default": "latest",
+            "description": "Version of an AI model to use",
+            "x-corsair-in": "query"
+          },
+          "mip_opt_out": {
+            "type": "boolean",
+            "default": false,
+            "description": "Opts out requests from the Deepgram Model Improvement Program. Refer to our Docs for pricing impacts before setting this to true. https://dpgr.am/deepgram-mip",
+            "x-corsair-in": "query"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": ["url"]
+      },
+      "output": {
+        "$ref": "listen_v1_media_transcribe_Response_200"
+      }
+    },
+    {
+      "id": "members.delete",
+      "method": "DELETE",
+      "path": "/v1/projects/{project_id}/members/{member_id}",
+      "tag": "members",
+      "summary": "Delete a Project Member",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "member_id": {
+            "type": "string",
+            "description": "The unique identifier of the Member",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id", "member_id"]
+      },
+      "output": {
+        "$ref": "DeleteProjectMemberV1Response"
+      }
+    },
+    {
+      "id": "members.list",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}/members",
+      "tag": "members",
+      "summary": "List Project Members",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id"]
+      },
+      "output": {
+        "$ref": "ListProjectMembersV1Response"
+      }
+    },
+    {
+      "id": "models.get",
+      "method": "GET",
+      "path": "/v1/models/{model_id}",
+      "tag": "models",
+      "summary": "Get a specific Model",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "model_id": {
+            "type": "string",
+            "description": "The specific UUID of the model",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["model_id"]
+      },
+      "output": {
+        "$ref": "GetModelV1Response"
+      }
+    },
+    {
+      "id": "models.getForProject",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}/models/{model_id}",
+      "tag": "models",
+      "summary": "Get a Project Model",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "model_id": {
+            "type": "string",
+            "description": "The specific UUID of the model",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id", "model_id"]
+      },
+      "output": {
+        "$ref": "GetModelV1Response"
+      }
+    },
+    {
+      "id": "models.list",
+      "method": "GET",
+      "path": "/v1/models",
+      "tag": "models",
+      "summary": "List Models",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "include_outdated": {
+            "type": "boolean",
+            "description": "returns non-latest versions of models",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "ListModelsV1Response"
+      }
+    },
+    {
+      "id": "models.listForAgents",
+      "method": "GET",
+      "path": "/v1/agent/settings/think/models",
+      "tag": "models",
+      "summary": "List Agent Think Models",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "AgentThinkModelsV1Response"
+      }
+    },
+    {
+      "id": "models.listForProject",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}/models",
+      "tag": "models",
+      "summary": "List Project Models",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "include_outdated": {
+            "type": "boolean",
+            "description": "returns non-latest versions of models",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["project_id"]
+      },
+      "output": {
+        "$ref": "ListModelsV1Response"
+      }
+    },
+    {
+      "id": "projects.delete",
+      "method": "DELETE",
+      "path": "/v1/projects/{project_id}",
+      "tag": "projects",
+      "summary": "Delete a Project",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id"]
+      },
+      "output": {
+        "$ref": "DeleteProjectV1Response"
+      }
+    },
+    {
+      "id": "projects.get",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}",
+      "tag": "projects",
+      "summary": "Get a Project",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "limit": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 10,
+            "description": "Number of results to return per page. Default 10. Range [1,1000]",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "number",
+            "description": "Navigate and return the results to retrieve specific portions of information of the response",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["project_id"]
+      },
+      "output": {
+        "$ref": "GetProjectV1Response"
+      }
+    },
+    {
+      "id": "projects.leave",
+      "method": "DELETE",
+      "path": "/v1/projects/{project_id}/leave",
+      "tag": "projects",
+      "summary": "Leave a Project",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id"]
+      },
+      "output": {
+        "$ref": "LeaveProjectV1Response"
+      }
+    },
+    {
+      "id": "projects.list",
+      "method": "GET",
+      "path": "/v1/projects",
+      "tag": "projects",
+      "summary": "List Projects",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "ListProjectsV1Response"
+      }
+    },
+    {
+      "id": "projects.update",
+      "method": "PATCH",
+      "path": "/v1/projects/{project_id}",
+      "tag": "projects",
+      "summary": "Update a Project",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the project"
+          }
+        },
+        "required": ["project_id"]
+      },
+      "output": {
+        "$ref": "UpdateProjectV1Response"
+      }
+    },
+    {
+      "id": "purchases.list",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}/purchases",
+      "tag": "purchases",
+      "summary": "List Project Purchases",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "limit": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 10,
+            "description": "Number of results to return per page. Default 10. Range [1,1000]",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["project_id"]
+      },
+      "output": {
+        "$ref": "ListProjectPurchasesV1Response"
+      }
+    },
+    {
+      "id": "requests.get",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}/requests/{request_id}",
+      "tag": "requests",
+      "summary": "Get a Project Request",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "request_id": {
+            "type": "string",
+            "description": "The unique identifier of the request",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id", "request_id"]
+      },
+      "output": {
+        "$ref": "GetProjectRequestV1Response"
+      }
+    },
+    {
+      "id": "requests.list",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}/requests",
+      "tag": "requests",
+      "summary": "List Project Requests",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "start": {
+            "type": "string",
+            "description": "Start date of the requested date range. Formats accepted are YYYY-MM-DD, YYYY-MM-DDTHH:MM:SS, or YYYY-MM-DDTHH:MM:SS+HH:MM",
+            "x-corsair-in": "query"
+          },
+          "end": {
+            "type": "string",
+            "description": "End date of the requested date range. Formats accepted are YYYY-MM-DD, YYYY-MM-DDTHH:MM:SS, or YYYY-MM-DDTHH:MM:SS+HH:MM",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 10,
+            "description": "Number of results to return per page. Default 10. Range [1,1000]",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "number",
+            "description": "Navigate and return the results to retrieve specific portions of information of the response",
+            "x-corsair-in": "query"
+          },
+          "accessor": {
+            "type": "string",
+            "description": "Filter for requests where a specific accessor was used",
+            "x-corsair-in": "query"
+          },
+          "request_id": {
+            "type": "string",
+            "description": "Filter for a specific request id",
+            "x-corsair-in": "query"
+          },
+          "deployment": {
+            "$ref": "V1ProjectsProjectIdRequestsGetParametersDeployment",
+            "description": "Filter for requests where a specific deployment was used",
+            "x-corsair-in": "query"
+          },
+          "endpoint": {
+            "$ref": "V1ProjectsProjectIdRequestsGetParametersEndpoint",
+            "description": "Filter for requests where a specific endpoint was used",
+            "x-corsair-in": "query"
+          },
+          "method": {
+            "$ref": "V1ProjectsProjectIdRequestsGetParametersMethod",
+            "description": "Filter for requests where a specific method was used",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "$ref": "V1ProjectsProjectIdRequestsGetParametersStatus",
+            "description": "Filter for requests that succeeded (status code < 300) or failed (status code >=400)",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["project_id"]
+      },
+      "output": {
+        "$ref": "ListProjectRequestsV1Response"
+      }
+    },
+    {
+      "id": "scopes.list",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}/members/{member_id}/scopes",
+      "tag": "scopes",
+      "summary": "List Project Member Scopes",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "member_id": {
+            "type": "string",
+            "description": "The unique identifier of the Member",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id", "member_id"]
+      },
+      "output": {
+        "$ref": "ListProjectMemberScopesV1Response"
+      }
+    },
+    {
+      "id": "scopes.update",
+      "method": "PUT",
+      "path": "/v1/projects/{project_id}/members/{member_id}/scopes",
+      "tag": "scopes",
+      "summary": "Update Project Member Scopes",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "member_id": {
+            "type": "string",
+            "description": "The unique identifier of the Member",
+            "x-corsair-in": "path"
+          },
+          "scope": {
+            "type": "string",
+            "description": "A scope to update"
+          }
+        },
+        "required": ["project_id", "member_id", "scope"]
+      },
+      "output": {
+        "$ref": "UpdateProjectMemberScopesV1Response"
+      }
+    },
+    {
+      "id": "text.analyze",
+      "method": "POST",
+      "path": "/v1/read",
+      "tag": "text",
+      "summary": "Analyze text content",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "callback": {
+            "type": "string",
+            "description": "URL to which we'll make the callback request",
+            "x-corsair-in": "query"
+          },
+          "callback_method": {
+            "$ref": "V1ReadPostParametersCallbackMethod",
+            "default": "POST",
+            "description": "HTTP method by which the callback request will be made",
+            "x-corsair-in": "query"
+          },
+          "sentiment": {
+            "type": "boolean",
+            "default": false,
+            "description": "Recognizes the sentiment throughout a transcript or text",
+            "x-corsair-in": "query"
+          },
+          "summarize": {
+            "$ref": "V1ReadPostParametersSummarize",
+            "description": "Summarize content. For Listen API, supports string version option. For Read API, accepts boolean only.",
+            "x-corsair-in": "query"
+          },
+          "tag": {
+            "$ref": "V1ReadPostParametersTag",
+            "description": "Label your requests for the purpose of identification during usage reporting",
+            "x-corsair-in": "query"
+          },
+          "topics": {
+            "type": "boolean",
+            "default": false,
+            "description": "Detect topics throughout a transcript or text",
+            "x-corsair-in": "query"
+          },
+          "custom_topic": {
+            "$ref": "V1ReadPostParametersCustomTopic",
+            "description": "Custom topics you want the model to detect within your input audio or text if present Submit up to `100`.",
+            "x-corsair-in": "query"
+          },
+          "custom_topic_mode": {
+            "$ref": "V1ReadPostParametersCustomTopicMode",
+            "default": "extended",
+            "description": "Sets how the model will interpret strings submitted to the `custom_topic` param. When `strict`, the model will only return topics submitted using the `custom_topic` param. When `extended`, the model will return its own detected topics in addition to those submitted using the `custom_topic` param",
+            "x-corsair-in": "query"
+          },
+          "intents": {
+            "type": "boolean",
+            "default": false,
+            "description": "Recognizes speaker intent throughout a transcript or text",
+            "x-corsair-in": "query"
+          },
+          "custom_intent": {
+            "$ref": "V1ReadPostParametersCustomIntent",
+            "description": "Custom intents you want the model to detect within your input audio if present",
+            "x-corsair-in": "query"
+          },
+          "custom_intent_mode": {
+            "$ref": "V1ReadPostParametersCustomIntentMode",
+            "default": "extended",
+            "description": "Sets how the model will interpret intents submitted to the `custom_intent` param. When `strict`, the model will only return intents submitted using the `custom_intent` param. When `extended`, the model will return its own detected intents in the `custom_intent` param.",
+            "x-corsair-in": "query"
+          },
+          "language": {
+            "type": "string",
+            "default": "en",
+            "description": "The [BCP-47 language tag](https://tools.ietf.org/html/bcp47) that hints at the primary spoken language. Depending on the Model and API endpoint you choose only certain languages are available",
+            "x-corsair-in": "query"
+          },
+          "url": {
+            "type": "string",
+            "description": "A URL pointing to the text source",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "description": "The plain text to analyze",
+            "minLength": 1
+          }
+        },
+        "anyOf": [
+          {
+            "required": ["url"]
+          },
+          {
+            "required": ["text"]
+          }
+        ]
+      },
+      "output": {
+        "$ref": "ReadV1Response"
+      }
+    },
+    {
+      "id": "tokens.grant",
+      "method": "POST",
+      "path": "/v1/auth/grant",
+      "tag": "tokens",
+      "summary": "Token-based Authentication",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ttl_seconds": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3600,
+            "description": "Time to live in seconds for the token. Defaults to 30 seconds."
+          }
+        }
+      },
+      "output": {
+        "$ref": "GrantV1Response"
+      }
+    },
+    {
+      "id": "usage.getBreakdown",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}/usage/breakdown",
+      "tag": "breakdown",
+      "summary": "Get Project Usage Breakdown",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "start": {
+            "type": "string",
+            "description": "Start date of the requested date range. Format accepted is YYYY-MM-DD",
+            "x-corsair-in": "query"
+          },
+          "end": {
+            "type": "string",
+            "description": "End date of the requested date range. Format accepted is YYYY-MM-DD",
+            "x-corsair-in": "query"
+          },
+          "grouping": {
+            "$ref": "V1ProjectsProjectIdUsageBreakdownGetParametersGrouping",
+            "description": "Common usage grouping parameters",
+            "x-corsair-in": "query"
+          },
+          "accessor": {
+            "type": "string",
+            "description": "Filter for requests where a specific accessor was used",
+            "x-corsair-in": "query"
+          },
+          "alternatives": {
+            "type": "boolean",
+            "description": "Filter for requests where alternatives were used",
+            "x-corsair-in": "query"
+          },
+          "callback_method": {
+            "type": "boolean",
+            "description": "Filter for requests where callback method was used",
+            "x-corsair-in": "query"
+          },
+          "callback": {
+            "type": "boolean",
+            "description": "Filter for requests where callback was used",
+            "x-corsair-in": "query"
+          },
+          "channels": {
+            "type": "boolean",
+            "description": "Filter for requests where channels were used",
+            "x-corsair-in": "query"
+          },
+          "custom_intent_mode": {
+            "type": "boolean",
+            "description": "Filter for requests where custom intent mode was used",
+            "x-corsair-in": "query"
+          },
+          "custom_intent": {
+            "type": "boolean",
+            "description": "Filter for requests where custom intent was used",
+            "x-corsair-in": "query"
+          },
+          "custom_topic_mode": {
+            "type": "boolean",
+            "description": "Filter for requests where custom topic mode was used",
+            "x-corsair-in": "query"
+          },
+          "custom_topic": {
+            "type": "boolean",
+            "description": "Filter for requests where custom topic was used",
+            "x-corsair-in": "query"
+          },
+          "deployment": {
+            "$ref": "V1ProjectsProjectIdUsageBreakdownGetParametersDeployment",
+            "description": "Filter for requests where a specific deployment was used",
+            "x-corsair-in": "query"
+          },
+          "detect_entities": {
+            "type": "boolean",
+            "description": "Filter for requests where detect entities was used",
+            "x-corsair-in": "query"
+          },
+          "detect_language": {
+            "type": "boolean",
+            "description": "Filter for requests where detect language was used",
+            "x-corsair-in": "query"
+          },
+          "diarize": {
+            "type": "boolean",
+            "description": "Filter for requests where diarize was used",
+            "x-corsair-in": "query"
+          },
+          "dictation": {
+            "type": "boolean",
+            "description": "Filter for requests where dictation was used",
+            "x-corsair-in": "query"
+          },
+          "encoding": {
+            "type": "boolean",
+            "description": "Filter for requests where encoding was used",
+            "x-corsair-in": "query"
+          },
+          "endpoint": {
+            "$ref": "V1ProjectsProjectIdUsageBreakdownGetParametersEndpoint",
+            "description": "Filter for requests where a specific endpoint was used",
+            "x-corsair-in": "query"
+          },
+          "extra": {
+            "type": "boolean",
+            "description": "Filter for requests where extra was used",
+            "x-corsair-in": "query"
+          },
+          "filler_words": {
+            "type": "boolean",
+            "description": "Filter for requests where filler words was used",
+            "x-corsair-in": "query"
+          },
+          "intents": {
+            "type": "boolean",
+            "description": "Filter for requests where intents was used",
+            "x-corsair-in": "query"
+          },
+          "keyterm": {
+            "type": "boolean",
+            "description": "Filter for requests where keyterm was used",
+            "x-corsair-in": "query"
+          },
+          "keywords": {
+            "type": "boolean",
+            "description": "Filter for requests where keywords was used",
+            "x-corsair-in": "query"
+          },
+          "language": {
+            "type": "boolean",
+            "description": "Filter for requests where language was used",
+            "x-corsair-in": "query"
+          },
+          "measurements": {
+            "type": "boolean",
+            "description": "Filter for requests where measurements were used",
+            "x-corsair-in": "query"
+          },
+          "method": {
+            "$ref": "V1ProjectsProjectIdUsageBreakdownGetParametersMethod",
+            "description": "Filter for requests where a specific method was used",
+            "x-corsair-in": "query"
+          },
+          "model": {
+            "type": "string",
+            "description": "Filter for requests where a specific model uuid was used",
+            "x-corsair-in": "query"
+          },
+          "multichannel": {
+            "type": "boolean",
+            "description": "Filter for requests where multichannel was used",
+            "x-corsair-in": "query"
+          },
+          "numerals": {
+            "type": "boolean",
+            "description": "Filter for requests where numerals were used",
+            "x-corsair-in": "query"
+          },
+          "paragraphs": {
+            "type": "boolean",
+            "description": "Filter for requests where paragraphs were used",
+            "x-corsair-in": "query"
+          },
+          "profanity_filter": {
+            "type": "boolean",
+            "description": "Filter for requests where profanity filter was used",
+            "x-corsair-in": "query"
+          },
+          "punctuate": {
+            "type": "boolean",
+            "description": "Filter for requests where punctuate was used",
+            "x-corsair-in": "query"
+          },
+          "redact": {
+            "type": "boolean",
+            "description": "Filter for requests where redact was used",
+            "x-corsair-in": "query"
+          },
+          "replace": {
+            "type": "boolean",
+            "description": "Filter for requests where replace was used",
+            "x-corsair-in": "query"
+          },
+          "sample_rate": {
+            "type": "boolean",
+            "description": "Filter for requests where sample rate was used",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "boolean",
+            "description": "Filter for requests where search was used",
+            "x-corsair-in": "query"
+          },
+          "sentiment": {
+            "type": "boolean",
+            "description": "Filter for requests where sentiment was used",
+            "x-corsair-in": "query"
+          },
+          "smart_format": {
+            "type": "boolean",
+            "description": "Filter for requests where smart format was used",
+            "x-corsair-in": "query"
+          },
+          "summarize": {
+            "type": "boolean",
+            "description": "Filter for requests where summarize was used",
+            "x-corsair-in": "query"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Filter for requests where a specific tag was used",
+            "x-corsair-in": "query"
+          },
+          "topics": {
+            "type": "boolean",
+            "description": "Filter for requests where topics was used",
+            "x-corsair-in": "query"
+          },
+          "utt_split": {
+            "type": "boolean",
+            "description": "Filter for requests where utt split was used",
+            "x-corsair-in": "query"
+          },
+          "utterances": {
+            "type": "boolean",
+            "description": "Filter for requests where utterances was used",
+            "x-corsair-in": "query"
+          },
+          "version": {
+            "type": "boolean",
+            "description": "Filter for requests where version was used",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["project_id"]
+      },
+      "output": {
+        "$ref": "UsageBreakdownV1Response"
+      }
+    },
+    {
+      "id": "variables.create",
+      "method": "POST",
+      "path": "/v1/projects/{project_id}/agent-variables",
+      "tag": "variables",
+      "summary": "Create an Agent Variable",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "key": {
+            "type": "string",
+            "description": "The variable name, following the DG_<VARIABLE_NAME> format"
+          },
+          "value": {
+            "description": "The value to substitute. Can be any valid JSON type (string, number, boolean, object, or array)",
+            "x-corsair-json-value": true
+          },
+          "api_version": {
+            "type": "integer",
+            "default": 1,
+            "description": "API version. Defaults to 1"
+          }
+        },
+        "required": ["project_id", "key", "value"]
+      },
+      "output": {
+        "$ref": "AgentVariableV1"
+      }
+    },
+    {
+      "id": "variables.delete",
+      "method": "DELETE",
+      "path": "/v1/projects/{project_id}/agent-variables/{variable_id}",
+      "tag": "variables",
+      "summary": "Delete an Agent Variable",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "variable_id": {
+            "type": "string",
+            "description": "The unique identifier of the agent variable",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id", "variable_id"]
+      },
+      "output": {
+        "$ref": "DeleteAgentVariableV1Response"
+      }
+    },
+    {
+      "id": "variables.get",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}/agent-variables/{variable_id}",
+      "tag": "variables",
+      "summary": "Get an Agent Variable",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "variable_id": {
+            "type": "string",
+            "description": "The unique identifier of the agent variable",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id", "variable_id"]
+      },
+      "output": {
+        "$ref": "AgentVariableV1"
+      }
+    },
+    {
+      "id": "variables.list",
+      "method": "GET",
+      "path": "/v1/projects/{project_id}/agent-variables",
+      "tag": "variables",
+      "summary": "List Agent Variables",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id"]
+      },
+      "output": {
+        "$ref": "ListAgentVariablesV1Response"
+      }
+    },
+    {
+      "id": "variables.update",
+      "method": "PATCH",
+      "path": "/v1/projects/{project_id}/agent-variables/{variable_id}",
+      "tag": "variables",
+      "summary": "Update an Agent Variable",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "The unique identifier of the project",
+            "x-corsair-in": "path"
+          },
+          "variable_id": {
+            "type": "string",
+            "description": "The unique identifier of the agent variable",
+            "x-corsair-in": "path"
+          },
+          "value": {
+            "description": "The new value to substitute",
+            "x-corsair-json-value": true
+          }
+        },
+        "required": ["project_id", "variable_id", "value"]
+      },
+      "output": {
+        "$ref": "AgentVariableV1"
+      }
+    }
+  ],
+  "definitions": {
+    "AgentConfigurationV1": {
+      "type": "object",
+      "properties": {
+        "agent_id": {
+          "type": "string",
+          "description": "The unique identifier of the agent configuration"
+        },
+        "config": {
+          "$ref": "AgentConfigurationV1Config",
+          "description": "The agent configuration object"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "A map of arbitrary key-value pairs for labeling or organizing the agent configuration"
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Timestamp when the configuration was created"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "Timestamp when the configuration was last updated"
+        }
+      },
+      "required": ["agent_id", "config"],
+      "description": "A reusable agent configuration"
+    },
+    "AgentConfigurationV1Config": {
+      "type": "object",
+      "properties": {},
+      "description": "The agent configuration object"
+    },
+    "AgentThinkModelsV1Response": {
+      "type": "object",
+      "properties": {
+        "models": {
+          "type": "array",
+          "items": {
+            "$ref": "AgentThinkModelsV1ResponseModelsItems"
+          }
+        }
+      },
+      "required": ["models"]
+    },
+    "AgentThinkModelsV1ResponseModelsItems": {
+      "oneOf": [
+        {
+          "$ref": "AgentThinkModelsV1ResponseModelsItems0"
+        },
+        {
+          "$ref": "AgentThinkModelsV1ResponseModelsItems1"
+        },
+        {
+          "$ref": "AgentThinkModelsV1ResponseModelsItems2"
+        },
+        {
+          "$ref": "AgentThinkModelsV1ResponseModelsItems3"
+        },
+        {
+          "$ref": "AgentThinkModelsV1ResponseModelsItems4"
+        },
+        {
+          "$ref": "AgentThinkModelsV1ResponseModelsItems5"
+        },
+        {
+          "$ref": "AgentThinkModelsV1ResponseModelsItems6"
+        }
+      ]
+    },
+    "AgentThinkModelsV1ResponseModelsItems0": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "AgentThinkModelsV1ResponseModelsItemsOneOf0Id",
+          "description": "The unique identifier of the OpenAI model"
+        },
+        "name": {
+          "type": "string",
+          "description": "The display name of the model"
+        },
+        "provider": {
+          "description": "The provider of the model"
+        }
+      },
+      "required": ["id", "name", "provider"],
+      "description": "OpenAI models"
+    },
+    "AgentThinkModelsV1ResponseModelsItems1": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "AgentThinkModelsV1ResponseModelsItemsOneOf1Id",
+          "description": "The unique identifier of the Anthropic model"
+        },
+        "name": {
+          "type": "string",
+          "description": "The display name of the model"
+        },
+        "provider": {
+          "description": "The provider of the model"
+        }
+      },
+      "required": ["id", "name", "provider"],
+      "description": "Anthropic models"
+    },
+    "AgentThinkModelsV1ResponseModelsItems2": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "AgentThinkModelsV1ResponseModelsItemsOneOf2Id",
+          "description": "The unique identifier of the Google model"
+        },
+        "name": {
+          "type": "string",
+          "description": "The display name of the model"
+        },
+        "provider": {
+          "description": "The provider of the model"
+        }
+      },
+      "required": ["id", "name", "provider"],
+      "description": "Google models"
+    },
+    "AgentThinkModelsV1ResponseModelsItems3": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "AgentThinkModelsV1ResponseModelsItemsOneOf3Id",
+          "description": "The unique identifier of the Groq model"
+        },
+        "name": {
+          "type": "string",
+          "description": "The display name of the model"
+        },
+        "provider": {
+          "description": "The provider of the model"
+        }
+      },
+      "required": ["id", "name", "provider"],
+      "description": "Groq models"
+    },
+    "AgentThinkModelsV1ResponseModelsItems4": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique identifier of the AWS Bedrock model (any model string accepted for BYO LLMs)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The display name of the model"
+        },
+        "provider": {
+          "description": "The provider of the model"
+        }
+      },
+      "required": ["id", "name", "provider"],
+      "description": "AWS Bedrock models (custom models accepted)"
+    },
+    "AgentThinkModelsV1ResponseModelsItems5": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique identifier of the NVIDIA model, for example nvidia/nemotron-3.5-lightning-30b-a3b"
+        },
+        "name": {
+          "type": "string",
+          "description": "The display name of the model"
+        },
+        "provider": {
+          "description": "The provider of the model"
+        }
+      },
+      "required": ["id", "name", "provider"],
+      "description": "NVIDIA models"
+    },
+    "AgentThinkModelsV1ResponseModelsItems6": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "AgentThinkModelsV1ResponseModelsItemsOneOf6Id",
+          "description": "The unique identifier of the Deepgram model"
+        },
+        "name": {
+          "type": "string",
+          "description": "The display name of the model"
+        },
+        "provider": {
+          "description": "The provider of the model"
+        }
+      },
+      "required": ["id", "name", "provider"],
+      "description": "Deepgram models (Early Access)"
+    },
+    "AgentThinkModelsV1ResponseModelsItemsOneOf0Id": {
+      "type": "string",
+      "enum": [
+        "gpt-5",
+        "gpt-5-mini",
+        "gpt-5-nano",
+        "gpt-4.1",
+        "gpt-4.1-mini",
+        "gpt-4.1-nano",
+        "gpt-4o",
+        "gpt-4o-mini"
+      ],
+      "description": "The unique identifier of the OpenAI model"
+    },
+    "AgentThinkModelsV1ResponseModelsItemsOneOf1Id": {
+      "type": "string",
+      "enum": ["claude-3-5-haiku-latest", "claude-sonnet-4-20250514"],
+      "description": "The unique identifier of the Anthropic model"
+    },
+    "AgentThinkModelsV1ResponseModelsItemsOneOf2Id": {
+      "type": "string",
+      "enum": ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.0-flash-lite"],
+      "description": "The unique identifier of the Google model"
+    },
+    "AgentThinkModelsV1ResponseModelsItemsOneOf3Id": {
+      "type": "string",
+      "enum": ["openai/gpt-oss-20b"],
+      "description": "The unique identifier of the Groq model"
+    },
+    "AgentThinkModelsV1ResponseModelsItemsOneOf6Id": {
+      "type": "string",
+      "enum": ["think-fast", "phonellm-mini-alpha-2-fp8"],
+      "description": "The unique identifier of the Deepgram model"
+    },
+    "AgentVariableV1": {
+      "type": "object",
+      "properties": {
+        "variable_id": {
+          "type": "string",
+          "description": "The unique identifier of the variable"
+        },
+        "key": {
+          "type": "string",
+          "description": "The variable name, following the DG_<VARIABLE_NAME> format"
+        },
+        "value": {
+          "description": "The value to substitute. Can be any valid JSON type"
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Timestamp when the variable was created"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "Timestamp when the variable was last updated"
+        }
+      },
+      "required": ["variable_id", "key", "value"],
+      "description": "A template variable for agent configurations"
+    },
+    "BillingBreakdownV1Response": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string",
+          "description": "Start date of the billing summmary period"
+        },
+        "end": {
+          "type": "string",
+          "description": "End date of the billing summary period"
+        },
+        "resolution": {
+          "$ref": "BillingBreakdownV1ResponseResolution"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "BillingBreakdownV1ResponseResultsItems"
+          }
+        }
+      },
+      "required": ["start", "end", "resolution", "results"]
+    },
+    "BillingBreakdownV1ResponseResolution": {
+      "type": "object",
+      "properties": {
+        "units": {
+          "type": "string",
+          "description": "Time unit for the resolution"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount of units"
+        }
+      },
+      "required": ["units", "amount"]
+    },
+    "BillingBreakdownV1ResponseResultsItems": {
+      "type": "object",
+      "properties": {
+        "dollars": {
+          "type": "string",
+          "description": "USD cost of the billing for this grouping"
+        },
+        "grouping": {
+          "$ref": "BillingBreakdownV1ResponseResultsItemsGrouping"
+        }
+      },
+      "required": ["dollars", "grouping"]
+    },
+    "BillingBreakdownV1ResponseResultsItemsGrouping": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string",
+          "description": "Start date for this group"
+        },
+        "end": {
+          "type": "string",
+          "description": "End date for this group"
+        },
+        "accessor": {
+          "type": ["string", "null"],
+          "description": "Optional accessor identifier, null unless grouped by accessor."
+        },
+        "deployment": {
+          "type": ["string", "null"],
+          "description": "Optional deployment identifier, null unless grouped by deployment."
+        },
+        "line_item": {
+          "type": ["string", "null"],
+          "description": "Optional line item identifier, null unless grouped by line item."
+        },
+        "tags": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional list of tags, null unless grouped by tags."
+        }
+      }
+    },
+    "CreateAgentConfigurationV1Response": {
+      "type": "object",
+      "properties": {
+        "agent_id": {
+          "type": "string",
+          "description": "The unique identifier of the newly created agent configuration"
+        },
+        "config": {
+          "$ref": "CreateAgentConfigurationV1ResponseConfig",
+          "description": "The parsed agent configuration object"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Metadata associated with the agent configuration"
+        }
+      },
+      "required": ["agent_id", "config"]
+    },
+    "CreateAgentConfigurationV1ResponseConfig": {
+      "type": "object",
+      "properties": {},
+      "description": "The parsed agent configuration object"
+    },
+    "CreateKeyV1Response": {
+      "type": "object",
+      "properties": {
+        "api_key_id": {
+          "type": "string",
+          "description": "The unique identifier of the API key"
+        },
+        "key": {
+          "type": "string",
+          "description": "The API key"
+        },
+        "comment": {
+          "type": "string",
+          "description": "A comment for the API key"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The scopes for the API key"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The tags for the API key"
+        },
+        "expiration_date": {
+          "type": "string",
+          "description": "The expiration date of the API key"
+        }
+      },
+      "description": "API key created"
+    },
+    "CreateProjectInviteV1Response": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "description": "confirmation message"
+        }
+      }
+    },
+    "DeleteAgentConfigurationV1Response": {
+      "type": "object",
+      "properties": {},
+      "description": "Confirmation that the agent configuration was deleted"
+    },
+    "DeleteAgentVariableV1Response": {
+      "type": "object",
+      "properties": {},
+      "description": "Confirmation that the agent variable was deleted"
+    },
+    "DeleteProjectInviteV1Response": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "description": "confirmation message"
+        }
+      }
+    },
+    "DeleteProjectKeyV1Response": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "DeleteProjectMemberV1Response": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "description": "confirmation message"
+        }
+      }
+    },
+    "DeleteProjectV1Response": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "description": "Confirmation message"
+        }
+      }
+    },
+    "GetModelV1Response": {
+      "oneOf": [
+        {
+          "$ref": "GetModelV1Response0"
+        },
+        {
+          "$ref": "GetModelV1Response1"
+        }
+      ]
+    },
+    "GetModelV1Response0": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "canonical_name": {
+          "type": "string"
+        },
+        "architecture": {
+          "type": "string"
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "version": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        },
+        "batch": {
+          "type": "boolean"
+        },
+        "streaming": {
+          "type": "boolean"
+        },
+        "formatted_output": {
+          "type": "boolean"
+        }
+      }
+    },
+    "GetModelV1Response1": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "canonical_name": {
+          "type": "string"
+        },
+        "architecture": {
+          "type": "string"
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "version": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        },
+        "metadata": {
+          "$ref": "GetModelV1ResponseOneOf1Metadata"
+        }
+      }
+    },
+    "GetModelV1ResponseOneOf1Metadata": {
+      "type": "object",
+      "properties": {
+        "accent": {
+          "type": "string"
+        },
+        "age": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "sample": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "use_cases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "GetProjectBalanceV1Response": {
+      "type": "object",
+      "properties": {
+        "balance_id": {
+          "type": "string",
+          "description": "The unique identifier of the balance"
+        },
+        "amount": {
+          "type": "number",
+          "default": 0,
+          "description": "The amount of the balance"
+        },
+        "units": {
+          "type": "string",
+          "description": "The units of the balance, such as \"USD\""
+        },
+        "purchase_order_id": {
+          "type": "string",
+          "description": "Description or reference of the purchase"
+        }
+      }
+    },
+    "GetProjectKeyV1Response": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "GetProjectKeyV1ResponseItem"
+        }
+      }
+    },
+    "GetProjectKeyV1ResponseItem": {
+      "type": "object",
+      "properties": {
+        "member": {
+          "$ref": "GetProjectKeyV1ResponseItemMember"
+        }
+      }
+    },
+    "GetProjectKeyV1ResponseItemMember": {
+      "type": "object",
+      "properties": {
+        "member_id": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "first_name": {
+          "type": "string"
+        },
+        "last_name": {
+          "type": "string"
+        },
+        "api_key": {
+          "$ref": "GetProjectKeyV1ResponseItemMemberApiKey"
+        }
+      }
+    },
+    "GetProjectKeyV1ResponseItemMemberApiKey": {
+      "type": "object",
+      "properties": {
+        "api_key_id": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expiration_date": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string"
+        }
+      }
+    },
+    "GetProjectRequestV1Response": {
+      "type": "object",
+      "properties": {
+        "request": {
+          "$ref": "ProjectRequestResponse"
+        }
+      }
+    },
+    "GetProjectV1Response": {
+      "type": "object",
+      "properties": {
+        "project_id": {
+          "type": "string",
+          "description": "The unique identifier of the project"
+        },
+        "mip_opt_out": {
+          "type": "boolean",
+          "description": "Model Improvement Program opt-out"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the project"
+        }
+      }
+    },
+    "GrantV1Response": {
+      "type": "object",
+      "properties": {
+        "access_token": {
+          "type": "string",
+          "description": "JSON Web Token (JWT)"
+        },
+        "expires_in": {
+          "type": "number",
+          "description": "Time in seconds until the JWT expires"
+        }
+      },
+      "required": ["access_token"]
+    },
+    "LeaveProjectV1Response": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "description": "confirmation message"
+        }
+      }
+    },
+    "ListAgentConfigurationsV1Response": {
+      "type": "object",
+      "properties": {
+        "agents": {
+          "type": "array",
+          "items": {
+            "$ref": "AgentConfigurationV1"
+          },
+          "description": "A list of agent configurations for the project"
+        }
+      }
+    },
+    "ListAgentVariablesV1Response": {
+      "type": "object",
+      "properties": {
+        "variables": {
+          "type": "array",
+          "items": {
+            "$ref": "AgentVariableV1"
+          },
+          "description": "A list of agent variables for the project"
+        }
+      }
+    },
+    "ListBillingFieldsV1Response": {
+      "type": "object",
+      "properties": {
+        "accessors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of accessor UUIDs for the time period"
+        },
+        "deployments": {
+          "type": "array",
+          "items": {
+            "$ref": "ListBillingFieldsV1ResponseDeploymentsItems"
+          },
+          "description": "List of deployment types for the time period"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of tags for the time period"
+        },
+        "line_items": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Map of line item names to human-readable descriptions for the time period"
+        }
+      }
+    },
+    "ListBillingFieldsV1ResponseDeploymentsItems": {
+      "type": "string",
+      "enum": ["hosted", "beta", "self-hosted", "dedicated"]
+    },
+    "ListModelsV1Response": {
+      "type": "object",
+      "properties": {
+        "stt": {
+          "type": "array",
+          "items": {
+            "$ref": "ListModelsV1ResponseSttModels"
+          }
+        },
+        "tts": {
+          "type": "array",
+          "items": {
+            "$ref": "ListModelsV1ResponseTtsModels"
+          }
+        }
+      }
+    },
+    "ListModelsV1ResponseSttModels": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "canonical_name": {
+          "type": "string"
+        },
+        "architecture": {
+          "type": "string"
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "version": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        },
+        "batch": {
+          "type": "boolean"
+        },
+        "streaming": {
+          "type": "boolean"
+        },
+        "formatted_output": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ListModelsV1ResponseTtsModels": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "canonical_name": {
+          "type": "string"
+        },
+        "architecture": {
+          "type": "string"
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "version": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        },
+        "metadata": {
+          "$ref": "ListModelsV1ResponseTtsModelsMetadata"
+        }
+      }
+    },
+    "ListModelsV1ResponseTtsModelsMetadata": {
+      "type": "object",
+      "properties": {
+        "accent": {
+          "type": "string"
+        },
+        "age": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "sample": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "use_cases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ListProjectBalancesV1Response": {
+      "type": "object",
+      "properties": {
+        "balances": {
+          "type": "array",
+          "items": {
+            "$ref": "ListProjectBalancesV1ResponseBalancesItems"
+          }
+        }
+      }
+    },
+    "ListProjectBalancesV1ResponseBalancesItems": {
+      "type": "object",
+      "properties": {
+        "balance_id": {
+          "type": "string",
+          "description": "The unique identifier of the balance"
+        },
+        "amount": {
+          "type": "number",
+          "default": 0,
+          "description": "The amount of the balance"
+        },
+        "units": {
+          "type": "string",
+          "description": "The units of the balance, such as \"USD\""
+        },
+        "purchase_order_id": {
+          "type": "string",
+          "description": "Description or reference of the purchase"
+        }
+      }
+    },
+    "ListProjectInvitesV1Response": {
+      "type": "object",
+      "properties": {
+        "invites": {
+          "type": "array",
+          "items": {
+            "$ref": "ListProjectInvitesV1ResponseInvitesItems"
+          }
+        }
+      }
+    },
+    "ListProjectInvitesV1ResponseInvitesItems": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "The email address of the invitee"
+        },
+        "scope": {
+          "type": "string",
+          "description": "The scope of the invitee"
+        }
+      }
+    },
+    "ListProjectKeysV1Response": {
+      "type": "object",
+      "properties": {
+        "api_keys": {
+          "type": "array",
+          "items": {
+            "$ref": "ListProjectKeysV1ResponseApiKeysItems"
+          }
+        }
+      }
+    },
+    "ListProjectKeysV1ResponseApiKeysItems": {
+      "type": "object",
+      "properties": {
+        "member": {
+          "$ref": "ListProjectKeysV1ResponseApiKeysItemsMember"
+        },
+        "api_key": {
+          "$ref": "ListProjectKeysV1ResponseApiKeysItemsApiKey"
+        }
+      }
+    },
+    "ListProjectKeysV1ResponseApiKeysItemsApiKey": {
+      "type": "object",
+      "properties": {
+        "api_key_id": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "created": {
+          "type": "string"
+        }
+      }
+    },
+    "ListProjectKeysV1ResponseApiKeysItemsMember": {
+      "type": "object",
+      "properties": {
+        "member_id": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        }
+      }
+    },
+    "ListProjectMemberScopesV1Response": {
+      "type": "object",
+      "properties": {
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The API scopes of the member"
+        }
+      }
+    },
+    "ListProjectMembersV1Response": {
+      "type": "object",
+      "properties": {
+        "members": {
+          "type": "array",
+          "items": {
+            "$ref": "ListProjectMembersV1ResponseMembersItems"
+          }
+        }
+      }
+    },
+    "ListProjectMembersV1ResponseMembersItems": {
+      "type": "object",
+      "properties": {
+        "member_id": {
+          "type": "string",
+          "description": "The unique identifier of the member"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The API scopes of the member"
+        },
+        "email": {
+          "type": "string"
+        },
+        "first_name": {
+          "type": "string"
+        },
+        "last_name": {
+          "type": "string"
+        }
+      }
+    },
+    "ListProjectPurchasesV1Response": {
+      "type": "object",
+      "properties": {
+        "orders": {
+          "type": "array",
+          "items": {
+            "$ref": "ListProjectPurchasesV1ResponseOrdersItems"
+          }
+        }
+      }
+    },
+    "ListProjectPurchasesV1ResponseOrdersItems": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string"
+        },
+        "expiration": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "string"
+        },
+        "units": {
+          "type": "string"
+        },
+        "order_type": {
+          "type": "string"
+        }
+      }
+    },
+    "ListProjectRequestsV1Response": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "type": "number",
+          "description": "The page number of the paginated response"
+        },
+        "limit": {
+          "type": "number",
+          "description": "The number of results per page"
+        },
+        "requests": {
+          "type": "array",
+          "items": {
+            "$ref": "ProjectRequestResponse"
+          }
+        }
+      }
+    },
+    "ListProjectsV1Response": {
+      "type": "object",
+      "properties": {
+        "projects": {
+          "type": "array",
+          "items": {
+            "$ref": "ListProjectsV1ResponseProjectsItems"
+          }
+        }
+      }
+    },
+    "ListProjectsV1ResponseProjectsItems": {
+      "type": "object",
+      "properties": {
+        "project_id": {
+          "type": "string",
+          "description": "The unique identifier of the project"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the project"
+        }
+      }
+    },
+    "ListenV1AcceptedResponse": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "description": "Unique identifier for tracking the asynchronous request"
+        }
+      },
+      "required": ["request_id"],
+      "description": "Accepted response for asynchronous transcription requests"
+    },
+    "ListenV1Response": {
+      "type": "object",
+      "properties": {
+        "metadata": {
+          "$ref": "ListenV1ResponseMetadata"
+        },
+        "results": {
+          "$ref": "ListenV1ResponseResults"
+        }
+      },
+      "required": ["metadata", "results"],
+      "description": "The standard transcription response"
+    },
+    "ListenV1ResponseMetadata": {
+      "type": "object",
+      "properties": {
+        "transaction_key": {
+          "type": "string",
+          "default": "deprecated",
+          "deprecated": true
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string"
+        },
+        "duration": {
+          "type": "number"
+        },
+        "channels": {
+          "type": "integer"
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "model_info": {
+          "$ref": "ListenV1ResponseMetadataModelInfo"
+        },
+        "diarize_info": {
+          "$ref": "ListenV1ResponseMetadataDiarizeInfo",
+          "description": "The diarizer that produced the speaker labels. Present only when a diarizer ran."
+        },
+        "summary_info": {
+          "$ref": "ListenV1ResponseMetadataSummaryInfo"
+        },
+        "sentiment_info": {
+          "$ref": "ListenV1ResponseMetadataSentimentInfo"
+        },
+        "topics_info": {
+          "$ref": "ListenV1ResponseMetadataTopicsInfo"
+        },
+        "intents_info": {
+          "$ref": "ListenV1ResponseMetadataIntentsInfo"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "request_id",
+        "sha256",
+        "created",
+        "duration",
+        "channels",
+        "models",
+        "model_info"
+      ]
+    },
+    "ListenV1ResponseMetadataDiarizeInfo": {
+      "type": "object",
+      "properties": {
+        "model_uuid": {
+          "type": "string",
+          "description": "The diarizer model UUID"
+        },
+        "arch": {
+          "type": "string",
+          "description": "The diarizer arch, such as `v1` or `v2`"
+        }
+      },
+      "required": ["model_uuid", "arch"],
+      "description": "The diarizer that produced the speaker labels. Present only when a diarizer ran."
+    },
+    "ListenV1ResponseMetadataIntentsInfo": {
+      "type": "object",
+      "properties": {
+        "model_uuid": {
+          "type": "string"
+        },
+        "input_tokens": {
+          "type": "integer"
+        },
+        "output_tokens": {
+          "type": "integer"
+        }
+      }
+    },
+    "ListenV1ResponseMetadataModelInfo": {
+      "type": "object",
+      "properties": {}
+    },
+    "ListenV1ResponseMetadataSentimentInfo": {
+      "type": "object",
+      "properties": {
+        "model_uuid": {
+          "type": "string"
+        },
+        "input_tokens": {
+          "type": "integer"
+        },
+        "output_tokens": {
+          "type": "integer"
+        }
+      }
+    },
+    "ListenV1ResponseMetadataSummaryInfo": {
+      "type": "object",
+      "properties": {
+        "model_uuid": {
+          "type": "string"
+        },
+        "input_tokens": {
+          "type": "integer"
+        },
+        "output_tokens": {
+          "type": "integer"
+        }
+      }
+    },
+    "ListenV1ResponseMetadataTopicsInfo": {
+      "type": "object",
+      "properties": {
+        "model_uuid": {
+          "type": "string"
+        },
+        "input_tokens": {
+          "type": "integer"
+        },
+        "output_tokens": {
+          "type": "integer"
+        }
+      }
+    },
+    "ListenV1ResponseResults": {
+      "type": "object",
+      "properties": {
+        "channels": {
+          "$ref": "ListenV1ResponseResultsChannels"
+        },
+        "utterances": {
+          "$ref": "ListenV1ResponseResultsUtterances"
+        },
+        "summary": {
+          "$ref": "ListenV1ResponseResultsSummary"
+        },
+        "topics": {
+          "$ref": "SharedTopics"
+        },
+        "intents": {
+          "$ref": "SharedIntents"
+        },
+        "sentiments": {
+          "$ref": "SharedSentiments"
+        }
+      },
+      "required": ["channels"]
+    },
+    "ListenV1ResponseResultsChannels": {
+      "type": "array",
+      "items": {
+        "$ref": "ListenV1ResponseResultsChannelsItems"
+      }
+    },
+    "ListenV1ResponseResultsChannelsItems": {
+      "type": "object",
+      "properties": {
+        "search": {
+          "type": "array",
+          "items": {
+            "$ref": "ListenV1ResponseResultsChannelsItemsSearchItems"
+          }
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "$ref": "ListenV1ResponseResultsChannelsItemsAlternativesItems"
+          }
+        },
+        "detected_language": {
+          "type": "string"
+        }
+      }
+    },
+    "ListenV1ResponseResultsChannelsItemsAlternativesItems": {
+      "type": "object",
+      "properties": {
+        "transcript": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "number"
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "[BCP-47](https://tools.ietf.org/html/bcp47) language tags of the languages detected in the transcript, sorted by word count in descending order. Only present when `language=multi`. Can be absent on audio that switches languages."
+        },
+        "languages_hinted": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The `language_hint` values for the request, normalized: codes are returned in canonical form (`ES` → `es`, `zh-hk` → `zh-HK`), and a regional code the model has no tag for is returned as its base language (`en-GB` → `en`). Returned on every Nova-3 multilingual response (`model=nova-3&language=multi`); an empty array when no `language_hint` was sent."
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "$ref": "ListenV1ResponseResultsChannelsItemsAlternativesItemsWordsItems"
+          }
+        },
+        "paragraphs": {
+          "$ref": "ListenV1ResponseResultsChannelsItemsAlternativesItemsParagraphs"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "ListenV1ResponseResultsChannelsItemsAlternativesItemsEntitiesItems"
+          }
+        },
+        "summaries": {
+          "type": "array",
+          "items": {
+            "$ref": "ListenV1ResponseResultsChannelsItemsAlternativesItemsSummariesItems"
+          }
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "$ref": "ListenV1ResponseResultsChannelsItemsAlternativesItemsTopicsItems"
+          }
+        }
+      }
+    },
+    "ListenV1ResponseResultsChannelsItemsAlternativesItemsEntitiesItems": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "raw_value": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "string"
+        },
+        "start_word": {
+          "type": "string"
+        },
+        "end_word": {
+          "type": "string"
+        }
+      }
+    },
+    "ListenV1ResponseResultsChannelsItemsAlternativesItemsParagraphs": {
+      "type": "object",
+      "properties": {
+        "transcript": {
+          "type": "string"
+        },
+        "paragraphs": {
+          "type": "array",
+          "items": {
+            "$ref": "ListenV1ResponseResultsChannelsItemsAlternativesItemsParagraphsParagraphsItems"
+          }
+        }
+      }
+    },
+    "ListenV1ResponseResultsChannelsItemsAlternativesItemsParagraphsParagraphsItems": {
+      "type": "object",
+      "properties": {
+        "sentences": {
+          "type": "array",
+          "items": {
+            "$ref": "ListenV1ResponseResultsChannelsItemsAlternativesItemsParagraphsParagraphsItemsSentencesItems"
+          }
+        },
+        "speaker": {
+          "type": "integer"
+        },
+        "num_words": {
+          "type": "integer"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "ListenV1ResponseResultsChannelsItemsAlternativesItemsParagraphsParagraphsItemsSentencesItems": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "ListenV1ResponseResultsChannelsItemsAlternativesItemsSummariesItems": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "start_word": {
+          "type": "string"
+        },
+        "end_word": {
+          "type": "string"
+        }
+      }
+    },
+    "ListenV1ResponseResultsChannelsItemsAlternativesItemsTopicsItems": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "start_word": {
+          "type": "string"
+        },
+        "end_word": {
+          "type": "string"
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ListenV1ResponseResultsChannelsItemsAlternativesItemsWordsItems": {
+      "type": "object",
+      "properties": {
+        "word": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string",
+          "description": "[BCP-47](https://tools.ietf.org/html/bcp47) language tag of the word's detected language. Only present when `language=multi`. Can be absent on audio that switches languages."
+        },
+        "speaker": {
+          "type": "integer",
+          "description": "The speaker of the word, present when diarization is enabled"
+        },
+        "speaker_confidence": {
+          "type": "string",
+          "description": "Confidence in the speaker assignment. Returned only for pre-recorded diarization; not available for streaming"
+        }
+      }
+    },
+    "ListenV1ResponseResultsChannelsItemsSearchItems": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "hits": {
+          "type": "array",
+          "items": {
+            "$ref": "ListenV1ResponseResultsChannelsItemsSearchItemsHitsItems"
+          }
+        }
+      }
+    },
+    "ListenV1ResponseResultsChannelsItemsSearchItemsHitsItems": {
+      "type": "object",
+      "properties": {
+        "confidence": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        },
+        "snippet": {
+          "type": "string"
+        }
+      }
+    },
+    "ListenV1ResponseResultsSummary": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "string"
+        },
+        "short": {
+          "type": "string"
+        }
+      }
+    },
+    "ListenV1ResponseResultsUtterances": {
+      "type": "array",
+      "items": {
+        "$ref": "ListenV1ResponseResultsUtterancesItems"
+      }
+    },
+    "ListenV1ResponseResultsUtterancesItems": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "string"
+        },
+        "channel": {
+          "type": "integer"
+        },
+        "transcript": {
+          "type": "string"
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "[BCP-47](https://tools.ietf.org/html/bcp47) language tags of the languages detected in the utterance, sorted by word count in descending order. Only present when `language=multi`."
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "$ref": "ListenV1ResponseResultsUtterancesItemsWordsItems"
+          }
+        },
+        "speaker": {
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        }
+      }
+    },
+    "ListenV1ResponseResultsUtterancesItemsWordsItems": {
+      "type": "object",
+      "properties": {
+        "word": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string",
+          "description": "[BCP-47](https://tools.ietf.org/html/bcp47) language tag of the word's detected language. Only present when `language=multi`. Can be absent on audio that switches languages."
+        },
+        "speaker": {
+          "type": "integer"
+        },
+        "speaker_confidence": {
+          "type": "string"
+        },
+        "punctuated_word": {
+          "type": "string"
+        }
+      }
+    },
+    "ProjectRequestResponse": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "description": "The unique identifier of the request"
+        },
+        "project_uuid": {
+          "type": "string",
+          "description": "The unique identifier of the project"
+        },
+        "created": {
+          "type": "string",
+          "description": "The date and time the request was created"
+        },
+        "path": {
+          "type": "string",
+          "description": "The API path of the request"
+        },
+        "api_key_id": {
+          "type": "string",
+          "description": "The unique identifier of the API key"
+        },
+        "response": {
+          "$ref": "ProjectRequestResponseResponse",
+          "description": "The response of the request"
+        },
+        "code": {
+          "type": "number",
+          "description": "The response code of the request"
+        },
+        "deployment": {
+          "type": "string",
+          "description": "The deployment type"
+        },
+        "callback": {
+          "type": "string",
+          "description": "The callback URL for the request"
+        }
+      },
+      "description": "A single request"
+    },
+    "ProjectRequestResponseResponse": {
+      "type": "object",
+      "properties": {},
+      "description": "The response of the request"
+    },
+    "ReadV1Response": {
+      "type": "object",
+      "properties": {
+        "metadata": {
+          "$ref": "ReadV1ResponseMetadata"
+        },
+        "results": {
+          "$ref": "ReadV1ResponseResults"
+        }
+      },
+      "required": ["metadata", "results"],
+      "description": "The standard text response"
+    },
+    "ReadV1ResponseMetadata": {
+      "type": "object",
+      "properties": {
+        "metadata": {
+          "$ref": "ReadV1ResponseMetadataMetadata"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "summary_info": {
+          "$ref": "ReadV1ResponseMetadataMetadataSummaryInfo"
+        },
+        "sentiment_info": {
+          "$ref": "ReadV1ResponseMetadataMetadataSentimentInfo"
+        },
+        "topics_info": {
+          "$ref": "ReadV1ResponseMetadataMetadataTopicsInfo"
+        },
+        "intents_info": {
+          "$ref": "ReadV1ResponseMetadataMetadataIntentsInfo"
+        }
+      }
+    },
+    "ReadV1ResponseMetadataMetadata": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "summary_info": {
+          "$ref": "ReadV1ResponseMetadataMetadataSummaryInfo"
+        },
+        "sentiment_info": {
+          "$ref": "ReadV1ResponseMetadataMetadataSentimentInfo"
+        },
+        "topics_info": {
+          "$ref": "ReadV1ResponseMetadataMetadataTopicsInfo"
+        },
+        "intents_info": {
+          "$ref": "ReadV1ResponseMetadataMetadataIntentsInfo"
+        }
+      }
+    },
+    "ReadV1ResponseMetadataMetadataIntentsInfo": {
+      "type": "object",
+      "properties": {
+        "model_uuid": {
+          "type": "string"
+        },
+        "input_tokens": {
+          "type": "integer"
+        },
+        "output_tokens": {
+          "type": "integer"
+        }
+      }
+    },
+    "ReadV1ResponseMetadataMetadataSentimentInfo": {
+      "type": "object",
+      "properties": {
+        "model_uuid": {
+          "type": "string"
+        },
+        "input_tokens": {
+          "type": "integer"
+        },
+        "output_tokens": {
+          "type": "integer"
+        }
+      }
+    },
+    "ReadV1ResponseMetadataMetadataSummaryInfo": {
+      "type": "object",
+      "properties": {
+        "model_uuid": {
+          "type": "string"
+        },
+        "input_tokens": {
+          "type": "integer"
+        },
+        "output_tokens": {
+          "type": "integer"
+        }
+      }
+    },
+    "ReadV1ResponseMetadataMetadataTopicsInfo": {
+      "type": "object",
+      "properties": {
+        "model_uuid": {
+          "type": "string"
+        },
+        "input_tokens": {
+          "type": "integer"
+        },
+        "output_tokens": {
+          "type": "integer"
+        }
+      }
+    },
+    "ReadV1ResponseResults": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "$ref": "ReadV1ResponseResultsSummary"
+        },
+        "topics": {
+          "$ref": "SharedTopics"
+        },
+        "intents": {
+          "$ref": "SharedIntents"
+        },
+        "sentiments": {
+          "$ref": "SharedSentiments"
+        }
+      }
+    },
+    "ReadV1ResponseResultsSummary": {
+      "type": "object",
+      "properties": {
+        "results": {
+          "$ref": "ReadV1ResponseResultsSummaryResults"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "description": "Output whenever `summary=true` is used"
+    },
+    "ReadV1ResponseResultsSummaryResults": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "$ref": "ReadV1ResponseResultsSummaryResultsSummary"
+        }
+      }
+    },
+    "ReadV1ResponseResultsSummaryResultsSummary": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "SharedIntents": {
+      "type": "object",
+      "properties": {
+        "segments": {
+          "type": "array",
+          "items": {
+            "$ref": "SharedIntentsSegmentsItems"
+          }
+        }
+      },
+      "description": "Output whenever `intents=true` is used"
+    },
+    "SharedIntentsSegmentsItems": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "start_word": {
+          "type": "number"
+        },
+        "end_word": {
+          "type": "number"
+        },
+        "intents": {
+          "type": "array",
+          "items": {
+            "$ref": "SharedIntentsSegmentsItemsIntentsItems"
+          }
+        }
+      }
+    },
+    "SharedIntentsSegmentsItemsIntentsItems": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "type": "string"
+        },
+        "confidence_score": {
+          "type": "number"
+        }
+      }
+    },
+    "SharedSentiments": {
+      "type": "object",
+      "properties": {
+        "segments": {
+          "type": "array",
+          "items": {
+            "$ref": "SharedSentimentsSegmentsItems"
+          }
+        },
+        "average": {
+          "$ref": "SharedSentimentsAverage"
+        }
+      },
+      "description": "Output whenever `sentiment=true` is used"
+    },
+    "SharedSentimentsAverage": {
+      "type": "object",
+      "properties": {
+        "sentiment": {
+          "type": "string"
+        },
+        "sentiment_score": {
+          "type": "number"
+        }
+      }
+    },
+    "SharedSentimentsSegmentsItems": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "start_word": {
+          "type": "number"
+        },
+        "end_word": {
+          "type": "number"
+        },
+        "sentiment": {
+          "type": "string"
+        },
+        "sentiment_score": {
+          "type": "number"
+        }
+      }
+    },
+    "SharedTopics": {
+      "type": "object",
+      "properties": {
+        "segments": {
+          "type": "array",
+          "items": {
+            "$ref": "SharedTopicsSegmentsItems"
+          }
+        }
+      },
+      "description": "Output whenever `topics=true` is used"
+    },
+    "SharedTopicsSegmentsItems": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "start_word": {
+          "type": "number"
+        },
+        "end_word": {
+          "type": "number"
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "$ref": "SharedTopicsSegmentsItemsTopicsItems"
+          }
+        }
+      }
+    },
+    "SharedTopicsSegmentsItemsTopicsItems": {
+      "type": "object",
+      "properties": {
+        "topic": {
+          "type": "string"
+        },
+        "confidence_score": {
+          "type": "number"
+        }
+      }
+    },
+    "UpdateProjectMemberScopesV1Response": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "description": "confirmation message"
+        }
+      }
+    },
+    "UpdateProjectV1Response": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "description": "confirmation message"
+        }
+      }
+    },
+    "UsageBreakdownV1Response": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string",
+          "description": "Start date of the usage period"
+        },
+        "end": {
+          "type": "string",
+          "description": "End date of the usage period"
+        },
+        "resolution": {
+          "$ref": "UsageBreakdownV1ResponseResolution"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "UsageBreakdownV1ResponseResultsItems"
+          }
+        }
+      },
+      "required": ["start", "end", "resolution", "results"]
+    },
+    "UsageBreakdownV1ResponseResolution": {
+      "type": "object",
+      "properties": {
+        "units": {
+          "type": "string",
+          "description": "Time unit for the resolution"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount of units"
+        }
+      },
+      "required": ["units", "amount"]
+    },
+    "UsageBreakdownV1ResponseResultsItems": {
+      "type": "object",
+      "properties": {
+        "hours": {
+          "type": "string",
+          "description": "Audio hours processed"
+        },
+        "total_hours": {
+          "type": "string",
+          "description": "Total hours including all processing"
+        },
+        "agent_hours": {
+          "type": "string",
+          "description": "Agent hours used"
+        },
+        "tokens_in": {
+          "type": "number",
+          "description": "Number of input tokens"
+        },
+        "tokens_out": {
+          "type": "number",
+          "description": "Number of output tokens"
+        },
+        "tts_characters": {
+          "type": "number",
+          "description": "Number of text-to-speech characters processed"
+        },
+        "requests": {
+          "type": "number",
+          "description": "Number of requests"
+        },
+        "grouping": {
+          "$ref": "UsageBreakdownV1ResponseResultsItemsGrouping"
+        }
+      },
+      "required": [
+        "hours",
+        "total_hours",
+        "agent_hours",
+        "tokens_in",
+        "tokens_out",
+        "tts_characters",
+        "requests",
+        "grouping"
+      ]
+    },
+    "UsageBreakdownV1ResponseResultsItemsGrouping": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string",
+          "description": "Start date for this group"
+        },
+        "end": {
+          "type": "string",
+          "description": "End date for this group"
+        },
+        "accessor": {
+          "type": ["string", "null"],
+          "description": "Optional accessor identifier"
+        },
+        "endpoint": {
+          "type": ["string", "null"],
+          "description": "Optional endpoint identifier"
+        },
+        "feature_set": {
+          "type": ["string", "null"],
+          "description": "Optional feature set identifier"
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "method": {
+          "type": ["string", "null"],
+          "description": "Optional method identifier"
+        },
+        "tags": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional list of tags, null unless grouped by tags."
+        },
+        "deployment": {
+          "type": ["string", "null"],
+          "description": "Optional deployment identifier"
+        }
+      }
+    },
+    "UsageFieldsV1Response": {
+      "type": "object",
+      "properties": {
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of tags associated with the project"
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "$ref": "UsageFieldsV1ResponseModelsItems"
+          },
+          "description": "List of models available for the project."
+        },
+        "processing_methods": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Processing methods supported by the API"
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "API features available to the project"
+        }
+      }
+    },
+    "UsageFieldsV1ResponseModelsItems": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of the model."
+        },
+        "language": {
+          "type": "string",
+          "description": "The language supported by the model (IETF language tag)."
+        },
+        "version": {
+          "type": "string",
+          "description": "Version identifier of the model, typically with a date and a revision number."
+        },
+        "model_id": {
+          "type": "string",
+          "description": "Unique identifier for the model."
+        }
+      }
+    },
+    "V1ListenPostParametersCallbackMethod": {
+      "type": "string",
+      "enum": ["POST", "PUT"],
+      "default": "POST"
+    },
+    "V1ListenPostParametersCustomIntent": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "V1ListenPostParametersCustomIntentMode": {
+      "type": "string",
+      "enum": ["extended", "strict"],
+      "default": "extended"
+    },
+    "V1ListenPostParametersCustomTopic": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "V1ListenPostParametersCustomTopicMode": {
+      "type": "string",
+      "enum": ["extended", "strict"],
+      "default": "extended"
+    },
+    "V1ListenPostParametersDetectLanguage": {
+      "oneOf": [
+        {
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "V1ListenPostParametersDiarizeModel": {
+      "type": "string",
+      "enum": ["latest", "v1", "v2"]
+    },
+    "V1ListenPostParametersEncoding": {
+      "type": "string",
+      "enum": [
+        "linear16",
+        "flac",
+        "mulaw",
+        "amr-nb",
+        "amr-wb",
+        "opus",
+        "speex",
+        "g729"
+      ]
+    },
+    "V1ListenPostParametersExtra": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "V1ListenPostParametersKeywords": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "V1ListenPostParametersLanguageHint": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "V1ListenPostParametersModel": {
+      "oneOf": [
+        {
+          "$ref": "V1ListenPostParametersModel0"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "V1ListenPostParametersModel0": {
+      "type": "string",
+      "enum": [
+        "nova-3",
+        "nova-3-general",
+        "nova-3-medical",
+        "nova-2",
+        "nova-2-general",
+        "nova-2-meeting",
+        "nova-2-finance",
+        "nova-2-conversationalai",
+        "nova-2-voicemail",
+        "nova-2-video",
+        "nova-2-medical",
+        "nova-2-drivethru",
+        "nova-2-automotive",
+        "nova",
+        "nova-general",
+        "nova-phonecall",
+        "nova-medical",
+        "enhanced",
+        "enhanced-general",
+        "enhanced-meeting",
+        "enhanced-phonecall",
+        "enhanced-finance",
+        "base",
+        "meeting",
+        "phonecall",
+        "finance",
+        "conversationalai",
+        "voicemail",
+        "video"
+      ],
+      "description": "Our public models available to all accounts"
+    },
+    "V1ListenPostParametersRedact": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "V1ListenPostParametersRedact1"
+        }
+      ]
+    },
+    "V1ListenPostParametersRedact1": {
+      "type": "array",
+      "items": {
+        "$ref": "V1ListenPostParametersRedactSchemaOneOf1Items"
+      }
+    },
+    "V1ListenPostParametersRedactSchemaOneOf1Items": {
+      "type": "string",
+      "enum": ["pci", "pii", "numbers"]
+    },
+    "V1ListenPostParametersReplace": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "V1ListenPostParametersSearch": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "V1ListenPostParametersSummarize": {
+      "oneOf": [
+        {
+          "$ref": "V1ListenPostParametersSummarize0"
+        },
+        {
+          "type": "boolean",
+          "default": false
+        }
+      ]
+    },
+    "V1ListenPostParametersSummarize0": {
+      "type": "string",
+      "enum": ["v2"]
+    },
+    "V1ListenPostParametersTag": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "V1ListenPostParametersVersion": {
+      "oneOf": [
+        {
+          "$ref": "V1ListenPostParametersVersion0"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "V1ListenPostParametersVersion0": {
+      "type": "string",
+      "enum": ["latest"],
+      "description": "Use the latest version of a model"
+    },
+    "V1ProjectsProjectIdBillingBreakdownGetParametersDeployment": {
+      "type": "string",
+      "enum": ["hosted", "beta", "self-hosted"],
+      "description": "Deployment type for the requests"
+    },
+    "V1ProjectsProjectIdBillingBreakdownGetParametersGroupingSchemaItems": {
+      "type": "string",
+      "enum": ["accessor", "deployment", "line_item", "tags"]
+    },
+    "V1ProjectsProjectIdKeysGetParametersStatus": {
+      "type": "string",
+      "enum": ["active", "expired"]
+    },
+    "V1ProjectsProjectIdRequestsGetParametersDeployment": {
+      "type": "string",
+      "enum": ["hosted", "beta", "self-hosted"],
+      "description": "Deployment type for the requests"
+    },
+    "V1ProjectsProjectIdRequestsGetParametersEndpoint": {
+      "type": "string",
+      "enum": ["listen", "read", "speak", "agent"]
+    },
+    "V1ProjectsProjectIdRequestsGetParametersMethod": {
+      "type": "string",
+      "enum": ["sync", "async", "streaming"],
+      "description": "Method type for the request"
+    },
+    "V1ProjectsProjectIdRequestsGetParametersStatus": {
+      "type": "string",
+      "enum": ["succeeded", "failed"]
+    },
+    "V1ProjectsProjectIdUsageBreakdownGetParametersDeployment": {
+      "type": "string",
+      "enum": ["hosted", "beta", "self-hosted"],
+      "description": "Deployment type for the requests"
+    },
+    "V1ProjectsProjectIdUsageBreakdownGetParametersEndpoint": {
+      "type": "string",
+      "enum": ["listen", "read", "speak", "agent"]
+    },
+    "V1ProjectsProjectIdUsageBreakdownGetParametersGrouping": {
+      "type": "string",
+      "enum": [
+        "accessor",
+        "endpoint",
+        "feature_set",
+        "models",
+        "method",
+        "tags",
+        "deployment"
+      ]
+    },
+    "V1ProjectsProjectIdUsageBreakdownGetParametersMethod": {
+      "type": "string",
+      "enum": ["sync", "async", "streaming"],
+      "description": "Method type for the request"
+    },
+    "V1ReadPostParametersCallbackMethod": {
+      "type": "string",
+      "enum": ["POST", "PUT"],
+      "default": "POST"
+    },
+    "V1ReadPostParametersCustomIntent": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "V1ReadPostParametersCustomIntentMode": {
+      "type": "string",
+      "enum": ["extended", "strict"],
+      "default": "extended"
+    },
+    "V1ReadPostParametersCustomTopic": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "V1ReadPostParametersCustomTopicMode": {
+      "type": "string",
+      "enum": ["extended", "strict"],
+      "default": "extended"
+    },
+    "V1ReadPostParametersSummarize": {
+      "oneOf": [
+        {
+          "$ref": "V1ReadPostParametersSummarize0"
+        },
+        {
+          "type": "boolean",
+          "default": false
+        }
+      ]
+    },
+    "V1ReadPostParametersSummarize0": {
+      "type": "string",
+      "enum": ["v2"]
+    },
+    "V1ReadPostParametersTag": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "V1SpeakPostParametersBitRate": {
+      "oneOf": [
+        {
+          "$ref": "V1SpeakPostParametersBitRate0"
+        },
+        {
+          "type": "number",
+          "minimum": 4000,
+          "maximum": 650000
+        },
+        {
+          "type": "number",
+          "minimum": 4000,
+          "maximum": 192000
+        }
+      ]
+    },
+    "V1SpeakPostParametersBitRate0": {
+      "type": "string",
+      "enum": ["32000", "48000"],
+      "description": "Encoding - mp3(default). Supported bitrates - 32000, 48000(default) bps."
+    },
+    "V1SpeakPostParametersContainer": {
+      "oneOf": [
+        {
+          "$ref": "V1SpeakPostParametersContainer0"
+        },
+        {
+          "$ref": "V1SpeakPostParametersContainer1"
+        },
+        {
+          "$ref": "V1SpeakPostParametersContainer2"
+        },
+        {
+          "$ref": "V1SpeakPostParametersContainer3"
+        },
+        {
+          "$ref": "V1SpeakPostParametersContainer4"
+        }
+      ]
+    },
+    "V1SpeakPostParametersContainer0": {
+      "type": "string",
+      "enum": ["none"],
+      "description": "No container."
+    },
+    "V1SpeakPostParametersContainer1": {
+      "type": "string",
+      "enum": ["wav"],
+      "description": "Encoding - linear16. Supported container - wav (default), or no container."
+    },
+    "V1SpeakPostParametersContainer2": {
+      "type": "string",
+      "enum": ["wav"],
+      "description": "Encoding - mulaw. Supported container - wav (default), or no container."
+    },
+    "V1SpeakPostParametersContainer3": {
+      "type": "string",
+      "enum": ["wav"],
+      "description": "Encoding - alaw. Supported container - wav (default), or no container."
+    },
+    "V1SpeakPostParametersContainer4": {
+      "type": "string",
+      "enum": ["ogg"],
+      "description": "Encoding - opus. Supported container - ogg (default)."
+    },
+    "V1SpeakPostParametersEncoding": {
+      "oneOf": [
+        {
+          "$ref": "V1SpeakPostParametersEncoding0"
+        },
+        {
+          "$ref": "V1SpeakPostParametersEncoding1"
+        },
+        {
+          "$ref": "V1SpeakPostParametersEncoding2"
+        },
+        {
+          "$ref": "V1SpeakPostParametersEncoding3"
+        },
+        {
+          "$ref": "V1SpeakPostParametersEncoding4"
+        },
+        {
+          "$ref": "V1SpeakPostParametersEncoding5"
+        },
+        {
+          "$ref": "V1SpeakPostParametersEncoding6"
+        }
+      ]
+    },
+    "V1SpeakPostParametersEncoding0": {
+      "type": "string",
+      "enum": ["linear16"],
+      "description": "Encoding - linear16. Uncompressed, high-quality audio format often used for telephony or audio processing."
+    },
+    "V1SpeakPostParametersEncoding1": {
+      "type": "string",
+      "enum": ["flac"],
+      "description": "Encoding - flac. Lossless audio format for high-quality compression."
+    },
+    "V1SpeakPostParametersEncoding2": {
+      "type": "string",
+      "enum": ["mulaw"],
+      "description": "Encoding - mulaw. Compressed audio format commonly used in telephony."
+    },
+    "V1SpeakPostParametersEncoding3": {
+      "type": "string",
+      "enum": ["alaw"],
+      "description": "Encoding - alaw. Similar to mulaw but used in international telephony."
+    },
+    "V1SpeakPostParametersEncoding4": {
+      "type": "string",
+      "enum": ["mp3"],
+      "description": "Encoding - mp3. Popular compressed audio format for music and streaming."
+    },
+    "V1SpeakPostParametersEncoding5": {
+      "type": "string",
+      "enum": ["opus"],
+      "description": "Encoding - opus. High-compression audio format optimized for real-time communications."
+    },
+    "V1SpeakPostParametersEncoding6": {
+      "type": "string",
+      "enum": ["aac"],
+      "description": "Encoding - aac. Advanced audio format offering better quality at smaller file sizes than mp3."
+    },
+    "V1SpeakPostParametersModel": {
+      "type": "string",
+      "enum": [
+        "aura-angus-en",
+        "aura-arcas-en",
+        "aura-asteria-en",
+        "aura-athena-en",
+        "aura-helios-en",
+        "aura-hera-en",
+        "aura-luna-en",
+        "aura-orion-en",
+        "aura-orpheus-en",
+        "aura-perseus-en",
+        "aura-stella-en",
+        "aura-zeus-en",
+        "aura-2-amalthea-en",
+        "aura-2-andromeda-en",
+        "aura-2-apollo-en",
+        "aura-2-arcas-en",
+        "aura-2-aries-en",
+        "aura-2-asteria-en",
+        "aura-2-athena-en",
+        "aura-2-atlas-en",
+        "aura-2-aurora-en",
+        "aura-2-callista-en",
+        "aura-2-cora-en",
+        "aura-2-cordelia-en",
+        "aura-2-delia-en",
+        "aura-2-draco-en",
+        "aura-2-electra-en",
+        "aura-2-harmonia-en",
+        "aura-2-helena-en",
+        "aura-2-hera-en",
+        "aura-2-hermes-en",
+        "aura-2-hyperion-en",
+        "aura-2-iris-en",
+        "aura-2-janus-en",
+        "aura-2-juno-en",
+        "aura-2-jupiter-en",
+        "aura-2-luna-en",
+        "aura-2-mars-en",
+        "aura-2-minerva-en",
+        "aura-2-neptune-en",
+        "aura-2-odysseus-en",
+        "aura-2-ophelia-en",
+        "aura-2-orion-en",
+        "aura-2-orpheus-en",
+        "aura-2-pandora-en",
+        "aura-2-phoebe-en",
+        "aura-2-pluto-en",
+        "aura-2-saturn-en",
+        "aura-2-selene-en",
+        "aura-2-thalia-en",
+        "aura-2-theia-en",
+        "aura-2-vesta-en",
+        "aura-2-zeus-en",
+        "aura-2-agustina-es",
+        "aura-2-alvaro-es",
+        "aura-2-antonia-es",
+        "aura-2-aquila-es",
+        "aura-2-carina-es",
+        "aura-2-celeste-es",
+        "aura-2-diana-es",
+        "aura-2-estrella-es",
+        "aura-2-gloria-es",
+        "aura-2-javier-es",
+        "aura-2-luciano-es",
+        "aura-2-nestor-es",
+        "aura-2-olivia-es",
+        "aura-2-selena-es",
+        "aura-2-silvia-es",
+        "aura-2-sirio-es",
+        "aura-2-valerio-es",
+        "aura-2-aurelia-de",
+        "aura-2-elara-de",
+        "aura-2-fabian-de",
+        "aura-2-julius-de",
+        "aura-2-kara-de",
+        "aura-2-lara-de",
+        "aura-2-viktoria-de",
+        "aura-2-beatrix-nl",
+        "aura-2-cornelia-nl",
+        "aura-2-daphne-nl",
+        "aura-2-hestia-nl",
+        "aura-2-lars-nl",
+        "aura-2-leda-nl",
+        "aura-2-rhea-nl",
+        "aura-2-roman-nl",
+        "aura-2-sander-nl",
+        "aura-2-agathe-fr",
+        "aura-2-hector-fr",
+        "aura-2-cesare-it",
+        "aura-2-cinzia-it",
+        "aura-2-demetra-it",
+        "aura-2-dionisio-it",
+        "aura-2-elio-it",
+        "aura-2-flavio-it",
+        "aura-2-livia-it",
+        "aura-2-maia-it",
+        "aura-2-melia-it",
+        "aura-2-ama-ja",
+        "aura-2-ebisu-ja",
+        "aura-2-fujin-ja",
+        "aura-2-izanami-ja",
+        "aura-2-uzume-ja"
+      ],
+      "default": "aura-asteria-en"
+    },
+    "V1SpeakPostParametersSampleRate": {
+      "oneOf": [
+        {
+          "$ref": "V1SpeakPostParametersSampleRate0"
+        },
+        {
+          "$ref": "V1SpeakPostParametersSampleRate1"
+        },
+        {
+          "$ref": "V1SpeakPostParametersSampleRate2"
+        },
+        {
+          "$ref": "V1SpeakPostParametersSampleRate3"
+        },
+        {
+          "$ref": "V1SpeakPostParametersSampleRate4"
+        }
+      ]
+    },
+    "V1SpeakPostParametersSampleRate0": {
+      "type": "string",
+      "enum": ["8000", "16000", "24000", "32000", "48000"],
+      "description": "Encoding - linear16. Supported sample rates - 8000, 16000, 24000, 32000, 48000 Hz."
+    },
+    "V1SpeakPostParametersSampleRate1": {
+      "type": "string",
+      "enum": ["8000", "16000"],
+      "description": "Encoding - mulaw. Supported sample rates - 8000, 16000 Hz."
+    },
+    "V1SpeakPostParametersSampleRate2": {
+      "type": "string",
+      "enum": ["8000", "16000"],
+      "description": "Encoding - alaw. Supported sample rates - 8000, 16000 Hz."
+    },
+    "V1SpeakPostParametersSampleRate3": {
+      "type": "string",
+      "enum": ["22050"],
+      "description": "Encoding - mp3. Sample rate is fixed and not configurable (22050 Hz)."
+    },
+    "V1SpeakPostParametersSampleRate4": {
+      "type": "string",
+      "enum": ["48000"],
+      "description": "Encoding - opus. Sample rate is fixed at 48000 Hz."
+    },
+    "V1SpeakPostParametersTag": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "V2SpeakPostParametersBitRate": {
+      "oneOf": [
+        {
+          "$ref": "V2SpeakPostParametersBitRate0"
+        },
+        {
+          "type": "integer",
+          "minimum": 4000,
+          "maximum": 650000
+        },
+        {
+          "type": "integer",
+          "minimum": 4000,
+          "maximum": 192000
+        }
+      ]
+    },
+    "V2SpeakPostParametersBitRate0": {
+      "type": "string",
+      "enum": ["8000", "16000", "24000", "32000", "40000", "48000"],
+      "description": "Encoding - mp3(default). Supported bitrates - 8000, 16000, 24000, 32000, 40000, 48000(default) bps."
+    },
+    "V2SpeakPostParametersContainer": {
+      "oneOf": [
+        {
+          "$ref": "V2SpeakPostParametersContainer0"
+        },
+        {
+          "$ref": "V2SpeakPostParametersContainer1"
+        },
+        {
+          "$ref": "V2SpeakPostParametersContainer2"
+        },
+        {
+          "$ref": "V2SpeakPostParametersContainer3"
+        },
+        {
+          "$ref": "V2SpeakPostParametersContainer4"
+        }
+      ]
+    },
+    "V2SpeakPostParametersContainer0": {
+      "type": "string",
+      "enum": ["none"],
+      "description": "No container."
+    },
+    "V2SpeakPostParametersContainer1": {
+      "type": "string",
+      "enum": ["wav"],
+      "description": "Encoding - linear16. Supported container - wav (default), or no container."
+    },
+    "V2SpeakPostParametersContainer2": {
+      "type": "string",
+      "enum": ["wav"],
+      "description": "Encoding - mulaw. Supported container - wav (default), or no container."
+    },
+    "V2SpeakPostParametersContainer3": {
+      "type": "string",
+      "enum": ["wav"],
+      "description": "Encoding - alaw. Supported container - wav (default), or no container."
+    },
+    "V2SpeakPostParametersContainer4": {
+      "type": "string",
+      "enum": ["ogg"],
+      "description": "Encoding - opus. Supported container - ogg (default)."
+    },
+    "V2SpeakPostParametersEncoding": {
+      "oneOf": [
+        {
+          "$ref": "V2SpeakPostParametersEncoding0"
+        },
+        {
+          "$ref": "V2SpeakPostParametersEncoding1"
+        },
+        {
+          "$ref": "V2SpeakPostParametersEncoding2"
+        },
+        {
+          "$ref": "V2SpeakPostParametersEncoding3"
+        },
+        {
+          "$ref": "V2SpeakPostParametersEncoding4"
+        },
+        {
+          "$ref": "V2SpeakPostParametersEncoding5"
+        },
+        {
+          "$ref": "V2SpeakPostParametersEncoding6"
+        }
+      ]
+    },
+    "V2SpeakPostParametersEncoding0": {
+      "type": "string",
+      "enum": ["linear16"],
+      "description": "Encoding - linear16. Uncompressed, high-quality audio format often used for telephony or audio processing."
+    },
+    "V2SpeakPostParametersEncoding1": {
+      "type": "string",
+      "enum": ["flac"],
+      "description": "Encoding - flac. Lossless audio format for high-quality compression."
+    },
+    "V2SpeakPostParametersEncoding2": {
+      "type": "string",
+      "enum": ["mulaw"],
+      "description": "Encoding - mulaw. Compressed audio format commonly used in telephony."
+    },
+    "V2SpeakPostParametersEncoding3": {
+      "type": "string",
+      "enum": ["alaw"],
+      "description": "Encoding - alaw. Similar to mulaw but used in international telephony."
+    },
+    "V2SpeakPostParametersEncoding4": {
+      "type": "string",
+      "enum": ["mp3"],
+      "description": "Encoding - mp3. Popular compressed audio format for music and streaming."
+    },
+    "V2SpeakPostParametersEncoding5": {
+      "type": "string",
+      "enum": ["opus"],
+      "description": "Encoding - opus. High-compression audio format optimized for real-time communications."
+    },
+    "V2SpeakPostParametersEncoding6": {
+      "type": "string",
+      "enum": ["aac"],
+      "description": "Encoding - aac. Advanced audio format offering better quality at smaller file sizes than mp3."
+    },
+    "V2SpeakPostParametersExpressivity": {
+      "type": "string",
+      "enum": ["-2", "-1", "0", "1", "2"]
+    },
+    "V2SpeakPostParametersPriority": {
+      "type": "string",
+      "enum": ["low"]
+    },
+    "V2SpeakPostParametersSampleRate": {
+      "oneOf": [
+        {
+          "$ref": "V2SpeakPostParametersSampleRate0"
+        },
+        {
+          "$ref": "V2SpeakPostParametersSampleRate1"
+        },
+        {
+          "$ref": "V2SpeakPostParametersSampleRate2"
+        },
+        {
+          "$ref": "V2SpeakPostParametersSampleRate3"
+        }
+      ]
+    },
+    "V2SpeakPostParametersSampleRate0": {
+      "type": "string",
+      "enum": ["8000", "16000", "24000", "32000", "44100", "48000"],
+      "description": "Encoding - linear16. Supported sample rates - 8000, 16000, 24000, 32000, 44100, 48000 Hz."
+    },
+    "V2SpeakPostParametersSampleRate1": {
+      "type": "string",
+      "enum": ["8000", "16000"],
+      "description": "Encoding - mulaw. Supported sample rates - 8000, 16000 Hz."
+    },
+    "V2SpeakPostParametersSampleRate2": {
+      "type": "string",
+      "enum": ["8000", "16000"],
+      "description": "Encoding - alaw. Supported sample rates - 8000, 16000 Hz."
+    },
+    "V2SpeakPostParametersSampleRate3": {
+      "type": "string",
+      "enum": ["8000", "16000", "22050", "32000", "48000"],
+      "description": "Encoding - flac. Supported sample rates - 8000, 16000, 22050, 32000, 48000 Hz."
+    },
+    "V2SpeakPostParametersTag": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "listen_v1_media_transcribe_Response_200": {
+      "oneOf": [
+        {
+          "$ref": "ListenV1Response"
+        },
+        {
+          "$ref": "ListenV1AcceptedResponse"
+        }
+      ]
+    }
+  }
+}

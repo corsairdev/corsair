@@ -1,0 +1,129 @@
+---
+title: "Anymail Finder plugin"
+sidebarTitle: "Overview"
+description: "Find verified work emails from a name and company, a company domain, a role or a LinkedIn URL, verify emails, look up the person behind an email, and run bulk and GeoLead searches through the Anymail Finder API."
+---
+
+Use **Anymail Finder** through Corsair: one client, typed API calls.
+
+The emails.find* operations return only verified emails and charge only when one is found (1 credit for a person or a company search, 2 for a decision maker); emails.verify costs 0.2 whatever the result, and emails.reverseLookup 2 when the person is found. Repeating a search or verification within 30 days is free. They answer in 5-15 seconds, longer when a mail server is slow, so the plugin waits up to 180 seconds for each attempt, as Anymail Finder recommends (a 429 that core retries is a new attempt, so a whole call can take longer). bulkSearches.create and geoLeads.create start a search for free; poll bulkSearches.get / geoLeads.get until the status is completed, then download the rows (charged on the first full download, a preview is free). Searches are rated read: they send nothing and change no other data, though Anymail Finder keeps each search, with its bulk and GeoLead results, in the account for good. Reporting a bounced email is a write.
+
+**What you get:**
+
+- 13 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/anymailfinder better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/anymailfinder better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/anymailfinder better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/anymailfinder better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { anymailfinder } from '@corsair-dev/anymailfinder';
+
+export const corsair = createCorsair({
+	plugins: [
+		anymailfinder(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Anymail Finder API key before the first call: `pnpm corsair setup --plugin=anymailfinder --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+anymailfinder()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'anymailfinder',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check the credit balance**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.anymailfinder.api.account.getCredits({});
+```
+
+
+**`emails.reportBad`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.anymailfinder.api.emails.reportBad({});
+```
+
+
+See the full list on the [API](/plugins/anymailfinder/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/anymailfinder/api">
+    Every `anymailfinder.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

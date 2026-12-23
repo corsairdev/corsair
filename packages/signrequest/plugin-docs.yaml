@@ -1,0 +1,94 @@
+displayName: SignRequest
+domain: signrequest.com
+description: "Create and send signature requests, track documents and audit events, and manage teams, templates and callbacks."
+category: files
+readmeAuthLine: "Store the SignRequest API token for each connected account."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: "SignRequest API token" }
+  check:
+    op: teams.list
+overviewNote: |
+  Use a SignRequest API token. Use a sandbox team for test documents. Search returns JSON only. CSV and XLS exports are not supported. Create a document from an HTTPS URL, template or file content. Use the separate signing request only when the signers are ready. Quick create can send invitations immediately. Token management is excluded.
+
+  Set the HTTPS callback URL in SignRequest. Store the signing API token in `webhook_signature` or use `webhookSecret` for the default tenant. Only event_time and event_type are authenticated. The receiver checks a five-minute window and omits unsigned data. Check the authenticated events API before acting and deduplicate using the authoritative event ID.
+
+  See the [SignRequest API reference](https://signrequest.com/api/v1/docs/).
+
+examples:
+  read:
+    path: teams.list
+    args: {}
+  write:
+    path: documents.create
+    args: {"body":{"name":"example","file_from_url":"https://example.org/contract.pdf"}}
+apiExamples:
+  auditEvents.list:
+    args: {"page":1}
+  documentAttachments.list:
+    args: {"page":1}
+  documentAttachments.create:
+    args: {"body":{"document":"https://example.org/callback"}}
+  documentAttachments.get:
+    args: {"uuid":"123"}
+  documentsSearch.list:
+    args: {"page":1}
+  documents.list:
+    args: {"page":1}
+  documents.create:
+    args: {"body":{"name":"example","file_from_url":"https://example.org/contract.pdf"}}
+  documents.get:
+    args: {"uuid":"123"}
+  documents.delete:
+    args: {"uuid":"123"}
+  events.list:
+    args: {"page":1}
+  events.get:
+    args: {"uuid":"123"}
+  signrequestQuickCreate.create:
+    args: {"body":{"signers":[{"email":"person@example.com"}],"file_from_url":"https://example.org/contract.pdf"}}
+  signrequests.list:
+    args: {"page":1}
+  signrequests.create:
+    args: {"body":{"signers":[{"email":"person@example.com"}],"document":"https://example.org/callback"}}
+  signrequests.get:
+    args: {"uuid":"123"}
+  signrequests.cancelSignrequest:
+    args: {"uuid":"123"}
+  signrequests.forwardSigner:
+    args: {"uuid":"123","body":{"signer_email_to_forward":"person@example.com","signer_email_to_forward_to":"person@example.com"}}
+  signrequests.resendSignrequestEmail:
+    args: {"uuid":"123"}
+  teamMembers.list:
+    args: {"page":1}
+  teamMembers.get:
+    args: {"uuid":"123"}
+  teams.list:
+    args: {"page":1}
+  teams.create:
+    args: {"body":{"name":"example","subdomain":"example"}}
+  teams.get:
+    args: {"subdomain":"example"}
+  teams.partialUpdate:
+    args: {"subdomain":"example","body":{"name":"example","subdomain":"example"}}
+  teams.delete:
+    args: {"subdomain":"example"}
+  teams.inviteMember:
+    args: {"subdomain":"example","body":{"email":"person@example.com"}}
+  templates.list:
+    args: {"page":1}
+  templates.get:
+    args: {"uuid":"123"}
+  webhooks.list:
+    args: {"page":1}
+  webhooks.create:
+    args: {"body":{"event_type":"convert_error","callback_url":"https://example.org/callback"}}
+  webhooks.get:
+    args: {"uuid":"123"}
+  webhooks.update:
+    args: {"uuid":"123","body":{"event_type":"convert_error","callback_url":"https://example.org/callback"}}
+  webhooks.partialUpdate:
+    args: {"uuid":"123","body":{"event_type":"convert_error","callback_url":"https://example.org/callback"}}
+  webhooks.delete:
+    args: {"uuid":"123"}

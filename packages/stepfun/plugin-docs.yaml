@@ -1,0 +1,50 @@
+displayName: StepFun
+domain: stepfun.ai
+category: ai
+description: "Run StepFun language and audio models and read model, voice and account information."
+recommendedAuth: api_key
+connect:
+  check:
+    op: account.get
+overviewNote: |
+  Use an API key from the international StepFun platform. The tenant credential takes precedence over the default key option. Set operation permissions if your clients require approval before billed generation.
+
+  Chat, Messages and Responses return a single JSON result. Audio synthesis and audio generation request temporary file URLs. Music generation returns a task ID to query with music.get. Billed requests are sent once.
+
+  This plugin uses the pay-as-you-go international host. Step Plan paths, realtime, SSE streams, and uploads and cloning workflows are outside this interface.
+examples:
+  read:
+    path: models.list
+    title: List available models
+    args: {}
+  write:
+    path: audio.synthesize
+    title: Synthesize speech to a temporary URL
+    args: {"model": "stepaudio-3-tts", "input": "Hello from the lighthouse.", "voice": "lively-girl", "response_format": "mp3"}
+apiExamples:
+  account.get:
+    args: {}
+  audio.generate:
+    args: {"model": "stepaudio-3-gen-preview", "task": "text_to_audio", "instruction": "Waves breaking onto a pebble beach"}
+  audio.synthesize:
+    args: {"model": "stepaudio-3-tts", "input": "Hello from the lighthouse.", "voice": "lively-girl", "response_format": "mp3"}
+  chat.complete:
+    args: {"model": "step-3.7-flash", "messages": [{"role": "user", "content": "Describe a lighthouse in one sentence."}]}
+  messages.create:
+    args: {"model": "step-3.7-flash", "messages": [{"role": "user", "content": "Describe a lighthouse in one sentence."}], "max_tokens": 128}
+  models.get:
+    args: {"model": "step-3.7-flash"}
+  models.list:
+    args: {}
+  music.get:
+    args: {"task_id": "01959f5e-0f31-7a2b-9c4d-1234567890ab"}
+  music.submit:
+    args: {"task": "text_to_music", "model_id": "stepaudio-3-music-preview", "caption": "Quiet instrumental piano in D minor", "instrumental": true}
+  responses.create:
+    args: {"model": "step-3.7-flash", "input": "Describe a lighthouse."}
+  tokens.count:
+    args: {"model": "step-3.7-flash", "messages": [{"role": "user", "content": "Describe a lighthouse in one sentence."}]}
+  voices.listCloned:
+    args: {"limit": 1, "order": "asc"}
+  voices.listSystem:
+    args: {"model": "stepaudio-2.5-tts"}

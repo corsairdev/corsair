@@ -1,8 +1,19 @@
-import type { PortableTextComponents } from '@portabletext/react';
+import type {
+	PortableTextBlockComponent,
+	PortableTextComponents,
+} from '@portabletext/react';
 import type { PortableTextBlock } from '@portabletext/types';
 import Image from 'next/image';
-
+import { BlogCodeBlock } from '@/components/blog/blog-code-block';
+import { blockText, headingId } from '@/lib/blog-outline';
 import { urlForImage } from '@/lib/sanity/client';
+
+type CodeBlockValue = {
+	_type: 'codeBlock';
+	code?: string;
+	filename?: string;
+	language?: string;
+};
 
 type SanityImageValue = {
 	_type: 'image';
@@ -13,56 +24,45 @@ type SanityImageValue = {
 	caption?: string;
 };
 
-export const portableTextComponents: PortableTextComponents = {
-	block: {
-		h2: ({ children }) => (
-			<h2 className="mb-4 mt-10 text-2xl font-semibold tracking-tight text-[#1c1c1c]">
+// Type, spacing and colour come from .reading-prose (reading.css), so a
+// post reads like every other reading page.
+function blockComponents(
+	headingIds: ReadonlyMap<string, string>,
+): Record<string, PortableTextBlockComponent> {
+	return {
+		h2: ({ children, value }) => (
+			<h2 id={headingIds.get(value._key ?? '') ?? headingId(blockText(value))}>
 				{children}
 			</h2>
 		),
-		h3: ({ children }) => (
-			<h3 className="mb-3 mt-8 text-xl font-medium tracking-tight text-[#1c1c1c]">
-				{children}
-			</h3>
-		),
-		blockquote: ({ children }) => (
-			<blockquote className="mb-5 border-l-2 border-[#4a38f5] pl-4 text-base italic leading-7 text-[#1c1c1c99]">
-				{children}
-			</blockquote>
-		),
-		normal: ({ children }) => (
-			<p className="mb-5 text-base leading-7 text-[#1c1c1c99]">{children}</p>
-		),
-	},
+		h3: ({ children }) => <h3>{children}</h3>,
+		blockquote: ({ children }) => <blockquote>{children}</blockquote>,
+		normal: ({ children }) => <p>{children}</p>,
+	};
+}
+
+/** The components, with H2 ids from the post's outline (unique per page). */
+export function makePortableTextComponents(
+	headingIds: ReadonlyMap<string, string> = new Map(),
+): PortableTextComponents {
+	return { ...baseComponents, block: blockComponents(headingIds) };
+}
+
+const baseComponents: PortableTextComponents = {
 	list: {
-		bullet: ({ children }) => (
-			<ul className="mb-5 list-disc space-y-2 pl-6 text-base leading-7 text-[#1c1c1c99]">
-				{children}
-			</ul>
-		),
-		number: ({ children }) => (
-			<ol className="mb-5 list-decimal space-y-2 pl-6 text-base leading-7 text-[#1c1c1c99]">
-				{children}
-			</ol>
-		),
+		bullet: ({ children }) => <ul>{children}</ul>,
+		number: ({ children }) => <ol>{children}</ol>,
 	},
 	marks: {
-		strong: ({ children }) => (
-			<strong className="font-semibold text-[#1c1c1c]">{children}</strong>
-		),
+		strong: ({ children }) => <strong>{children}</strong>,
 		em: ({ children }) => <em>{children}</em>,
-		code: ({ children }) => (
-			<code className="rounded bg-[#1c1c1c0d] px-1.5 py-0.5 font-[family-name:var(--landing-font-mono)] text-[0.9em] text-[#1c1c1c]">
-				{children}
-			</code>
-		),
+		code: ({ children }) => <code translate="no">{children}</code>,
 		link: ({ children, value }) => {
 			const href = typeof value?.href === 'string' ? value.href : '#';
 
 			return (
 				<a
 					href={href}
-					className="font-medium text-[#4a38f5] underline-offset-2 transition-colors hover:text-[#3b2dd4] hover:underline"
 					rel={href.startsWith('http') ? 'noreferrer noopener' : undefined}
 					target={href.startsWith('http') ? '_blank' : undefined}
 				>
@@ -72,6 +72,21 @@ export const portableTextComponents: PortableTextComponents = {
 		},
 	},
 	types: {
+		codeBlock: ({ value }) => {
+			const block = value as CodeBlockValue | undefined;
+
+			if (!block?.code) {
+				return null;
+			}
+
+			return (
+				<BlogCodeBlock
+					code={block.code}
+					filename={block.filename}
+					language={block.language}
+				/>
+			);
+		},
 		image: ({ value }) => {
 			const imageValue = value as SanityImageValue | undefined;
 
@@ -83,29 +98,28 @@ export const portableTextComponents: PortableTextComponents = {
 			const alt = imageValue.alt ?? '';
 
 			return (
-				<figure className="my-8">
+				<figure>
 					<Image
 						src={imageUrl}
 						alt={alt}
 						width={1200}
 						height={675}
-						className="h-auto w-full rounded-xl border border-[#1c1c1c1a] bg-white shadow-[0_4px_24px_rgba(0,0,0,0.06)]"
+						className="h-auto w-full rounded-[2px] border border-border"
 						sizes="(max-width: 768px) 100vw, 768px"
 					/>
 					{imageValue.caption ? (
-						<figcaption className="mt-3 text-center text-sm text-[#1c1c1c66]">
-							{imageValue.caption}
-						</figcaption>
+						<figcaption>{imageValue.caption}</figcaption>
 					) : alt ? (
-						<figcaption className="mt-3 text-center text-sm text-[#1c1c1c66]">
-							{alt}
-						</figcaption>
+						<figcaption>{alt}</figcaption>
 					) : null}
 				</figure>
 			);
 		},
 	},
 };
+
+export const portableTextComponents: PortableTextComponents =
+	makePortableTextComponents();
 
 export type BlogPortableTextProps = {
 	value: PortableTextBlock[];

@@ -1,0 +1,73 @@
+---
+title: "Lark API: Room Alerts"
+sidebarTitle: "Room Alerts"
+description: "Lark API reference for Room Alerts: 1 `lark.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`roomAlerts.list`
+
+Get alert center history. Get tenant's equipment warning record under specific conditions. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `vc:alert:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.roomAlerts.list({ start_time: '1608888867', end_time: '1608888867' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string` | Yes | Start time (UNIX time, unit SEC) |
+| `end_time` | `string` | Yes | End time (UNIX time, unit SEC) |
+| `query_type` | `1 \| 2` | No | Query object type Values: `1`: Rooms; `2`: Erc |
+| `query_value` | `string` | No | Query object ID |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `items` | `object[] \| null` | No | Alarm record |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  alert_id?: string | null,
+  resource_scope?: string | null,
+  monitor_target?: number | null,
+  alert_strategy?: string | null,
+  alert_time?: string | null,
+  alert_level?: number | null,
+  contacts?: {
+    contact_type?: number | null,
+    contact_name?: string | null
+  }[] | null,
+  notifyMethods?: number[] | number[][] | null,
+  alertRule?: string | null,
+  process_time?: string | null,
+  recover_time?: string | null,
+  process_status?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

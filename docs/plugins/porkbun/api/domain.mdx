@@ -1,0 +1,1515 @@
+---
+title: "Porkbun API: Domain"
+sidebarTitle: "Domain"
+description: "Porkbun API reference for Domain: 27 `porkbun.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addForwarding
+
+`domain.addForwarding`
+
+Add a URL forward for a domain or subdomain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.domain.addForwarding({
+	domain: 'example.com',
+	body: {
+		location: 'example',
+		type: 'temporary',
+		includePath: 'yes',
+		wildcard: 'yes',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subdomain?: string,
+  location: string,
+  type: temporary | permanent | masked,
+  redirectType?: 301 | 302 | 307 | masked,
+  includePath: yes | no,
+  wildcard: yes | no
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `string[] \| null` | No | — |
+| `status` | `SUCCESS` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## cancelTransfer
+
+`domain.cancelTransfer`
+
+Cancel a pending inbound transfer and refund the order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.domain.cancelTransfer({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `cancelled` | `boolean \| null` | No | — |
+| `previousStatus` | `string \| null` | No | — |
+| `transferStatus` | `string \| null` | No | — |
+| `withdrawnAtRegistry` | `boolean \| null` | No | — |
+| `registryResultCode` | `string \| null` | No | — |
+| `registryCode` | `string \| null` | No | — |
+| `refunded` | `boolean \| null` | No | — |
+| `refundAmount` | `number \| string \| null` | No | — |
+| `orderId` | `string \| number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## check
+
+`domain.check`
+
+Check if a domain is available for registration and retrieve current pricing.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.check({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `response` | `object \| null` | No | — |
+| `limits` | `object \| null` | No | — |
+| `ttlRemaining` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  avail?: string | null,
+  type?: string | null,
+  price?: string | null,
+  firstYearPromo?: string | null,
+  regularPrice?: string | null,
+  premium?: string | null,
+  minDuration?: number | string | null,
+  idnLanguages?: JsonValue[] | null,
+  inYourAccount?: boolean | null,
+  aftermarketSearch?: string | null,
+  note?: string | null,
+  additional?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  TTL?: number | string | null,
+  limit?: number | string | null,
+  used?: number | string | null,
+  naturalLanguage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkBulk
+
+`domain.checkBulk`
+
+Check availability and pricing for up to 25 domains in one call.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.checkBulk({
+	body: {
+		domains: ['example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domains: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `checked` | `number \| string \| null` | No | — |
+| `domains` | `Record<string, JsonValue> \| null` | No | — |
+| `unresolved` | `string[] \| null` | No | — |
+| `invalid` | `Record<string, JsonValue>[] \| null` | No | — |
+| `limits` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## createGlue
+
+`domain.createGlue`
+
+Create a glue record (host object) for a nameserver hostname under the domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.domain.createGlue({
+	domain: 'example.com',
+	subdomain: 'example.com',
+	body: {
+		ips: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `subdomain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ips: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `string[] \| null` | No | — |
+| `status` | `SUCCESS` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteForwarding
+
+`domain.deleteForwarding`
+
+Delete a specific URL forward by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.domain.deleteForwarding({ domain: 'example.com', id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `string[] \| null` | No | — |
+| `status` | `SUCCESS` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteGlue
+
+`domain.deleteGlue`
+
+Delete a glue record (host object) for a subdomain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.domain.deleteGlue({ domain: 'example.com', subdomain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `subdomain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `string[] \| null` | No | — |
+| `status` | `SUCCESS` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`domain.get`
+
+Get the metadata for a single domain in the authenticated account.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.get({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `includeLabels` | `yes \| no` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  domain?: string | null,
+  status?: string | null,
+  tld?: string | null,
+  createDate?: string | null,
+  expireDate?: string | null,
+  securityLock?: number | string | null,
+  whoisPrivacy?: number | string | null,
+  autoRenew?: number | string | null,
+  apiAccess?: number | string | null,
+  notLocal?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContacts
+
+`domain.getContacts`
+
+Return the domain's four contacts (registrant, admin, tech, billing) with their current field values.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.getContacts({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `contacts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  registrant?: {
+    state?: string | null
+  } | null,
+  admin?: {
+    state?: string | null
+  } | null,
+  tech?: {
+    state?: string | null
+  } | null,
+  billing?: {
+    state?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForwarding
+
+`domain.getForwarding`
+
+Retrieve all active URL forwards for a domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.getForwarding({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `forwards` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="forwards full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGlue
+
+`domain.getGlue`
+
+Retrieve all glue records (host objects) registered under the domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.getGlue({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `hosts` | `JsonValue[][] \| null` | No | — |
+| `glue` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="glue full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNameservers
+
+`domain.getNameservers`
+
+Retrieve the authoritative nameservers listed at the registry for the domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.getNameservers({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `ns` | `string[] \| null` | No | — |
+
+
+
+---
+
+## getRegistrationRequirements
+
+`domain.getRegistrationRequirements`
+
+Machine-readable registration requirements for a TLD.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.getRegistrationRequirements({ tld: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tld` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `tld` | `string \| null` | No | — |
+| `apiRegisterable` | `boolean \| null` | No | — |
+| `registrationDurationYears` | `number \| string \| null` | No | — |
+| `maxRegistrationYears` | `number \| string \| null` | No | — |
+| `whoisPrivacySupported` | `boolean \| null` | No | — |
+| `requiresValidatedAddress` | `boolean \| null` | No | — |
+| `registrantOnly` | `boolean \| null` | No | — |
+| `requestSchema` | `Record<string, JsonValue> \| null` | No | — |
+| `registryRequirements` | `Record<string, JsonValue> \| null` | No | — |
+| `notApiRegisterableReason` | `string \| null` | No | — |
+
+
+
+---
+
+## getTransfer
+
+`domain.getTransfer`
+
+Returns the most recent transfer record for the specified domain in your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.getTransfer({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `transfer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transfer full type">
+
+```text
+{
+  domain?: string | null,
+  status?: string | null,
+  statusDescription?: string | null,
+  transferDate?: string | null,
+  orderId?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTransferSetup
+
+`domain.getTransferSetup`
+
+Where a pending inbound transfer is and what it is waiting on: whether it is held at `PENDINGDNS`, whether its DNS zone exists, how many records are in it, what the domain currently delegates to, and the next step to take.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.getTransferSetup({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `transfer` | `Record<string, JsonValue> \| null` | No | — |
+| `held` | `number \| string \| null` | No | — |
+| `zoneReady` | `number \| string \| null` | No | — |
+| `recordCount` | `number \| string \| null` | No | — |
+| `delegation` | `Record<string, JsonValue> \| null` | No | — |
+| `dnssec` | `number \| string \| null` | No | — |
+| `nextStep` | `Record<string, JsonValue> \| null` | No | — |
+| `porkbunNameservers` | `string[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`domain.list`
+
+Retrieve domains in the authenticated account.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `number \| string` | No | — |
+| `includeLabels` | `yes \| no` | No | — |
+| `domain` | `string` | No | — |
+| `nameContains` | `string` | No | — |
+| `expiringWithinDays` | `number` | No | — |
+| `addedAfter` | `string` | No | — |
+| `addedBefore` | `string` | No | — |
+| `createdAfter` | `string` | No | — |
+| `createdBefore` | `string` | No | — |
+| `expiresAfter` | `string` | No | — |
+| `expiresBefore` | `string` | No | — |
+| `tlds` | `string[]` | No | — |
+| `autoRenew` | `yes \| no` | No | — |
+| `apiAccess` | `yes \| no` | No | — |
+| `sortName` | `domain \| tld \| create_date \| added_date \| expire_date` | No | — |
+| `sortDirection` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `domains` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  status?: string | null,
+  domain?: string | null,
+  tld?: string | null,
+  createDate?: string | null,
+  addedDate?: string | null,
+  expireDate?: string | null,
+  autoRenew?: number | string | null,
+  securityLock?: number | string | null,
+  whoisPrivacy?: number | string | null,
+  apiAccess?: number | string | null,
+  notLocal?: number | string | null,
+  labels?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransfers
+
+`domain.listTransfers`
+
+Returns all active inbound domain transfers for your account (excludes completed and canceled transfers).
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.listTransfers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `transfers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transfers full type">
+
+```text
+{
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## prepareTransfer
+
+`domain.prepareTransfer`
+
+Create the Porkbun DNS zone for a domain whose inbound transfer is held at `PENDINGDNS`, so records can be added **before** the domain moves.
+
+**Risk:** `write`
+
+```ts
+await corsair.porkbun.api.domain.prepareTransfer({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `zoneReady` | `boolean \| null` | No | — |
+| `recordCount` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `porkbunNameservers` | `string[] \| null` | No | — |
+
+
+
+---
+
+## register
+
+`domain.register`
+
+Register a domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.domain.register({
+	domain: 'example.com',
+	body: { cost: 1, agreeToTerms: 'yes' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cost: number,
+  agreeToTerms: 1 | yes,
+  idnLanguage?: string,
+  whoisPrivacy?: boolean,
+  payWith?: usdc | card,
+  usdcCheckoutId?: string | number,
+  cardPaymentId?: string | number,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: PAYMENT_REQUIRED,
+  charged: false,
+  method: card | usdc,
+  payUrl?: string | null,
+  x402Url?: string | null,
+  cardPaymentId?: string | number,
+  usdcCheckoutId?: string | number,
+  checkoutId?: string | number,
+  paymentRequired?: string,
+  expiresAt?: string | null
+} | {
+  status?: string | null,
+  domain?: string | null,
+  cost?: number | string | null,
+  orderId?: string | number | null,
+  limits?: {
+  } | null,
+  balance?: number | string | null,
+  ttlRemaining?: number | string | null,
+  requestId?: string | number | null
+} | {
+  status?: string | null,
+  dryRun?: boolean | null,
+  wouldSucceed?: boolean | null,
+  operation?: string | null,
+  domain?: string | null,
+  tld?: string | null,
+  available?: string | null,
+  premium?: boolean | null,
+  duration?: number | string | null,
+  cost?: number | string | null,
+  costDisplay?: string | null,
+  balance?: number | string | null,
+  sufficientFunds?: boolean | null,
+  monthlySpendLimit?: number | string | null,
+  monthlySpendSoFar?: number | string | null,
+  withinMonthlySpendLimit?: boolean | null,
+  message?: string | null,
+  requestId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## renew
+
+`domain.renew`
+
+Renew a domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.domain.renew({
+	domain: 'example.com',
+	body: { cost: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cost: number,
+  payWith?: usdc | card,
+  usdcCheckoutId?: string | number,
+  cardPaymentId?: string | number,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: PAYMENT_REQUIRED,
+  charged: false,
+  method: card | usdc,
+  payUrl?: string | null,
+  x402Url?: string | null,
+  cardPaymentId?: string | number,
+  usdcCheckoutId?: string | number,
+  checkoutId?: string | number,
+  paymentRequired?: string,
+  expiresAt?: string | null
+} | {
+  status?: string | null,
+  domain?: string | null,
+  expirationDate?: string | null,
+  cost?: number | string | null,
+  orderId?: string | number | null,
+  limits?: {
+  } | null,
+  balance?: number | string | null,
+  ttlRemaining?: number | string | null,
+  requestId?: string | number | null
+} | {
+  status?: string | null,
+  dryRun?: boolean | null,
+  wouldSucceed?: boolean | null,
+  operation?: string | null,
+  domain?: string | null,
+  tld?: string | null,
+  available?: string | null,
+  premium?: boolean | null,
+  duration?: number | string | null,
+  cost?: number | string | null,
+  costDisplay?: string | null,
+  balance?: number | string | null,
+  sufficientFunds?: boolean | null,
+  monthlySpendLimit?: number | string | null,
+  monthlySpendSoFar?: number | string | null,
+  withinMonthlySpendLimit?: boolean | null,
+  message?: string | null,
+  requestId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## startTransfer
+
+`domain.startTransfer`
+
+Release a transfer held at `PENDINGDNS` into the registry pipeline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.domain.startTransfer({
+	domain: 'example.com',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  force?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## transfer
+
+`domain.transfer`
+
+Start an inbound domain transfer. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.domain.transfer({
+	domain: 'example.com',
+	body: { authCode: 'example', cost: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  authCode: string,
+  cost: number,
+  holdForDnsSetup?: boolean,
+  payWith?: usdc | card,
+  usdcCheckoutId?: string | number,
+  cardPaymentId?: string | number,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: PAYMENT_REQUIRED,
+  charged: false,
+  method: card | usdc,
+  payUrl?: string | null,
+  x402Url?: string | null,
+  cardPaymentId?: string | number,
+  usdcCheckoutId?: string | number,
+  checkoutId?: string | number,
+  paymentRequired?: string,
+  expiresAt?: string | null
+} | {
+  status?: string | null,
+  domain?: string | null,
+  orderId?: string | number | null,
+  transferId?: string | number | null,
+  message?: string | null,
+  balance?: number | string | null,
+  ttlRemaining?: number | string | null,
+  limits?: {
+  } | null,
+  requestId?: string | number | null
+} | {
+  status?: string | null,
+  dryRun?: boolean | null,
+  wouldSucceed?: boolean | null,
+  operation?: string | null,
+  domain?: string | null,
+  tld?: string | null,
+  available?: string | null,
+  premium?: boolean | null,
+  duration?: number | string | null,
+  cost?: number | string | null,
+  costDisplay?: string | null,
+  balance?: number | string | null,
+  sufficientFunds?: boolean | null,
+  monthlySpendLimit?: number | string | null,
+  monthlySpendSoFar?: number | string | null,
+  withinMonthlySpendLimit?: boolean | null,
+  message?: string | null,
+  requestId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAutoRenew
+
+`domain.updateAutoRenew`
+
+Update the auto-renew setting for one or more domains.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.domain.updateAutoRenew({
+	domain: 'example.com',
+	body: { status: 'on' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: on | off,
+  domains?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `results` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## updateContacts
+
+`domain.updateContacts`
+
+Edit the domain's contacts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.domain.updateContacts({
+	domain: 'example.com',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contacts?: {
+    registrant?: {
+      firstName?: string,
+      lastName?: string,
+      organization?: string,
+      address1?: string,
+      address2?: string,
+      address3?: string,
+      city?: string,
+      state?: string,
+      postalCode?: string,
+      country?: string,
+      phone?: string,
+      phoneCountryCode?: string,
+      fax?: string,
+      email?: string
+    },
+    admin?: {
+      firstName?: string,
+      lastName?: string,
+      organization?: string,
+      address1?: string,
+      address2?: string,
+      address3?: string,
+      city?: string,
+      state?: string,
+      postalCode?: string,
+      country?: string,
+      phone?: string,
+      phoneCountryCode?: string,
+      fax?: string,
+      email?: string
+    },
+    tech?: {
+      firstName?: string,
+      lastName?: string,
+      organization?: string,
+      address1?: string,
+      address2?: string,
+      address3?: string,
+      city?: string,
+      state?: string,
+      postalCode?: string,
+      country?: string,
+      phone?: string,
+      phoneCountryCode?: string,
+      fax?: string,
+      email?: string
+    },
+    billing?: {
+      firstName?: string,
+      lastName?: string,
+      organization?: string,
+      address1?: string,
+      address2?: string,
+      address3?: string,
+      city?: string,
+      state?: string,
+      postalCode?: string,
+      country?: string,
+      phone?: string,
+      phoneCountryCode?: string,
+      fax?: string,
+      email?: string
+    }
+  },
+  contact?: {
+    firstName?: string,
+    lastName?: string,
+    organization?: string,
+    address1?: string,
+    address2?: string,
+    address3?: string,
+    city?: string,
+    state?: string,
+    postalCode?: string,
+    country?: string,
+    phone?: string,
+    phoneCountryCode?: string,
+    fax?: string,
+    email?: string
+  },
+  dryRun?: boolean,
+  addressValidationChoice?: accept_suggestion | use_as_entered
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `registrantChanged` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateGlue
+
+`domain.updateGlue`
+
+Update the IP addresses of a glue record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.domain.updateGlue({
+	domain: 'example.com',
+	subdomain: 'example.com',
+	body: {
+		ips: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `subdomain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ips: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `string[] \| null` | No | — |
+| `status` | `SUCCESS` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## updateNameservers
+
+`domain.updateNameservers`
+
+Replace the entire nameserver set at the registry. Use dryRun to preview the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.domain.updateNameservers({
+	domain: 'example.com',
+	body: {
+		ns: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ns: string[],
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `string[] \| null` | No | — |
+| `status` | `SUCCESS` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## updateTransferCode
+
+`domain.updateTransferCode`
+
+Replace the authorization code on an inbound transfer that stalled because the code was wrong, and re-queue it — instead of cancelling, refunding and re-submitting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.domain.updateTransferCode({
+	domain: 'example.com',
+	body: { authCode: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  authCode: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `authCodeValid` | `boolean \| null` | No | — |
+| `previousStatus` | `string \| null` | No | — |
+| `transferStatus` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

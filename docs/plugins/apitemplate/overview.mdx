@@ -1,0 +1,120 @@
+---
+title: "APITemplate plugin"
+sidebarTitle: "Overview"
+description: "Check APITemplate.io quota, find templates, generate images and PDFs, merge PDFs and inspect output history."
+---
+
+Use **APITemplate** through Corsair: one client, typed API calls.
+
+The default cautious mode requires approval for renders and merges. Set permissions.mode to "open" only if you want to allow these operations without approval.
+Get a key from API Integration. This client uses the default Singapore region. Only use it for content allowed in that region. Renders and merges spend quota and can trigger configured post actions. They use private links with a required expiration of 1 to 10080 minutes to avoid permanent public storage. Treat returned URLs as sensitive. Use limit and offset for both lists.
+See the [API reference](https://apitemplate.io/apiv2/) and [terms](https://apitemplate.io/terms-of-use/).
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+**What you get:**
+
+- 9 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/apitemplate better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/apitemplate better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/apitemplate better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/apitemplate better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { apitemplate } from '@corsair-dev/apitemplate';
+
+export const corsair = createCorsair({
+	plugins: [
+		apitemplate(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `apitemplate({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'apitemplate',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check plan and remaining generation quota**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.apitemplate.api.account.get({});
+```
+
+
+**Render Markdown with an expiring link**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.apitemplate.api.pdf.fromMarkdown({ body: '# Receipt', expiration: 60 });
+```
+
+
+See the full list on the [API](/plugins/apitemplate/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/apitemplate/api">
+    Every `apitemplate.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

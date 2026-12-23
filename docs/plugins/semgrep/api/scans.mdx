@@ -1,0 +1,230 @@
+---
+title: "Semgrep API: Scans"
+sidebarTitle: "Scans"
+description: "Semgrep API reference for Scans: 4 `semgrep.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Semgrep API reference](/plugins/semgrep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`scans.get`
+
+Get a scan by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.scans.get({ deploymentId: 120, scanId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+| `scanId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scan` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scan full type">
+
+```text
+{
+  id?: string | null,
+  deploymentId?: string | null,
+  projectId?: string | null,
+  branchId?: string | null,
+  commit?: string | null,
+  startTime?: string | null,
+  completeTime?: string | null,
+  exitCode?: string | number | null,
+  isFullScan?: boolean | null,
+  duration?: string | number | null,
+  findingsCounts?: Record<string, any> | null,
+  reportedFindingsCounts?: Record<string, any> | null,
+  status?: string | null,
+  enabledProducts?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`scans.list`
+
+List the scans associated with a particular project from the past 30 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.scans.list({
+	deploymentId: 120,
+	projectId: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+| `projectId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cursor?: string,
+  limit?: number,
+  filters?: {
+    branch?: string,
+    createdSince?: string,
+    duration?: {
+      min?: number,
+      max?: number
+    },
+    includeEnabledProducts?: (PRODUCT_SAST | PRODUCT_SCA | PRODUCT_SECRETS | PRODUCT_AI_SAST)[],
+    statuses?: (SCAN_STATUS_RUNNING | SCAN_STATUS_COMPLETED | SCAN_STATUS_PENDING | SCAN_STATUS_CANCELLED | SCAN_STATUS_ERROR | SCAN_STATUS_NEVER_FINISHED | SCAN_STATUS_SKIPPED)[],
+    types?: (SCAN_TYPE_FULL | SCAN_TYPE_DIFF)[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scans` | `Record<string, any>[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+
+
+---
+
+## retry
+
+`scans.retry`
+
+Retry one or more failed Semgrep Managed Scans (SMS).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.semgrep.api.scans.retry({
+	deploymentId: 120,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scanIds?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `Record<string, any>[] \| null` | No | — |
+| `errors` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+## search
+
+`scans.search`
+
+List the scans associated with a particular repository over the past 30 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.scans.search({
+	deploymentId: 120,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  branch?: string,
+  cursor?: string,
+  is_full_scan?: number,
+  is_partial_scan?: boolean,
+  limit?: number,
+  products?: (PRODUCT_SAST | PRODUCT_SCA | PRODUCT_SECRETS | PRODUCT_AI_SAST)[],
+  repository_id?: string | number,
+  since?: string,
+  statuses?: SCAN_STATUS_RUNNING | SCAN_STATUS_COMPLETED | SCAN_STATUS_PENDING | SCAN_STATUS_CANCELLED | SCAN_STATUS_ERROR | SCAN_STATUS_NEVER_FINISHED | SCAN_STATUS_SKIPPED | (SCAN_STATUS_RUNNING | SCAN_STATUS_COMPLETED | SCAN_STATUS_PENDING | SCAN_STATUS_CANCELLED | SCAN_STATUS_ERROR | SCAN_STATUS_NEVER_FINISHED | SCAN_STATUS_SKIPPED)[],
+  total_time?: {
+    max?: number,
+    min?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `scans` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+

@@ -111,15 +111,28 @@ const TasksGetManyInputSchema = z.object({
 	label: z.string().optional(),
 	filter: z.string().optional(),
 	ids: z.array(z.string()).optional(),
+	cursor: z.string().optional(),
+	limit: z.number().int().min(1).max(200).optional(),
 });
 
-const TasksMoveInputSchema = z.object({
-	id: z.string(),
-	project_id: z.string().optional(),
-	section_id: z.string().optional(),
-	parent_id: z.string().optional(),
-	order: z.number().optional(),
-});
+// item_move takes exactly one destination. order stays optional so existing callers still compile, and the handler leaves it off the body.
+const TasksMoveInputSchema = z.union([
+	z.strictObject({
+		id: z.string(),
+		project_id: z.string(),
+		order: z.number().optional(),
+	}),
+	z.strictObject({
+		id: z.string(),
+		section_id: z.string(),
+		order: z.number().optional(),
+	}),
+	z.strictObject({
+		id: z.string(),
+		parent_id: z.string(),
+		order: z.number().optional(),
+	}),
+]);
 
 const TasksQuickAddInputSchema = z.object({
 	text: z.string(),
@@ -341,6 +354,8 @@ const TasksGetManyResponseSchema = z.union([
 	z.array(TaskSchema),
 	z
 		.object({
+			results: z.array(TaskSchema).optional(),
+			next_cursor: z.string().nullable().optional(),
 			tasks: z.array(TaskSchema).optional(),
 		})
 		.loose(),

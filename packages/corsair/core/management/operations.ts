@@ -1,17 +1,34 @@
 import { createHubConnectSession } from '../../hub/connect';
 import type { HubConnectSessionInput } from '../../hub/types';
 import type { CorsairInternalConfig } from '..';
+import type { AccountConfig } from '../account-lookup';
+import {
+	AccountSelectionError,
+	listAccounts,
+	nameTakenBy,
+	readIdentity,
+	resolveAccount,
+	writeAccountChoices,
+} from '../account-lookup';
 import { createIntegrationKeyManager } from '../auth/key-manager';
 import {
 	getPluginAuthStatusForTenant,
 	mapPluginAuthStatusToConnectionState,
 } from '../auth/plugin-auth-status';
+import type { RevokableAccount, RevokeOutcome } from '../auth/revoke';
+import {
+	getAccountRevoke,
+	revokeDeleted,
+	revokeUrlOf,
+	runAccountRevoke,
+} from '../auth/revoke';
 import {
 	DEFAULT_CONNECT_LINK_TTL_MS,
 	encodeOAuthState,
 	signState,
 } from '../auth/state';
 import { BASE_AUTH_FIELDS } from '../auth/types';
+import { buildCorsairClient } from '../client';
 import { hasManualConnectConfig } from '../config/manual-connect';
 import { ConnectError, resolveConnectLink } from '../connect';
 import type { AuthTypes } from '../constants';
@@ -33,6 +50,8 @@ import type {
 	PluginInfo,
 	ResolvedConnectLink,
 	Tenant,
+	UpdateAccountInput,
+	UpdateAccountResult,
 } from './types';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -162,6 +181,25 @@ export async function getPlugin(
 
 // ── tenants ────────────────────────────────────────────────────────────────
 
+// Identity is sealed, so without a kek the account lists without ref/label.
+async function tenantAccount(
+	internal: CorsairInternalConfig,
+	r: {
+		accountId: string;
+		config: AccountConfig;
+		dek?: string | null;
+		integrationName: string;
+	},
+): Promise<Tenant['accounts'][number]> {
+	const identity = internal.kek ? await readIdentity(r, internal.kek) : {};
+	return {
+		integrationName: r.integrationName,
+		accountId: r.accountId,
+		...identity,
+		hasCredentials: !!r.dek,
+	};
+}
+
 async function listAccountSummariesForTenant(
 	internal: CorsairInternalConfig,
 	tenantId: string,
@@ -171,14 +209,18 @@ async function listAccountSummariesForTenant(
 	const rows = await internal.database.db
 		.selectFrom('corsair_accounts as a')
 		.innerJoin('corsair_integrations as i', 'i.id', 'a.integration_id')
-		.select(['a.id as accountId', 'a.dek as dek', 'i.name as integrationName'])
+		.select([
+			'a.id as accountId',
+			'a.config as config',
+			'a.dek as dek',
+			'i.name as integrationName',
+		])
 		.where('a.tenant_id', '=', tenantId)
+		.orderBy('a.created_at', 'asc')
+		.orderBy('a.id', 'asc')
 		.execute();
 
-	return rows.map((r) => ({
-		integrationName: r.integrationName,
-		hasCredentials: !!r.dek,
-	}));
+	return Promise.all(rows.map((r) => tenantAccount(internal, r)));
 }
 
 export async function describeTenant(
@@ -186,9 +228,11 @@ export async function describeTenant(
 	tenantId: string,
 ): Promise<Tenant> {
 	const accounts = await listAccountSummariesForTenant(internal, tenantId);
-	const connectedPlugins = accounts
-		.filter((a) => a.hasCredentials)
-		.map((a) => a.integrationName);
+	const connectedPlugins = [
+		...new Set(
+			accounts.filter((a) => a.hasCredentials).map((a) => a.integrationName),
+		),
+	];
 	return { id: tenantId, accounts, connectedPlugins };
 }
 
@@ -205,10 +249,21 @@ export async function listTenants(
 		const rows = await internal.database.db
 			.selectFrom('corsair_accounts as a')
 			.innerJoin('corsair_integrations as i', 'i.id', 'a.integration_id')
-			.select(['a.tenant_id', 'a.dek as dek', 'i.name as integrationName'])
+			.select([
+				'a.tenant_id',
+				'a.id as accountId',
+				'a.config as config',
+				'a.dek as dek',
+				'i.name as integrationName',
+			])
+			.orderBy('a.created_at', 'asc')
+			.orderBy('a.id', 'asc')
 			.execute();
+		const summaries = await Promise.all(
+			rows.map((r) => tenantAccount(internal, r)),
+		);
 
-		for (const r of rows) {
+		for (const [i, r] of rows.entries()) {
 			const tenantId = r.tenant_id;
 			if (!tenantId) continue;
 			let t = tenants.get(tenantId);
@@ -217,11 +272,10 @@ export async function listTenants(
 				tenants.set(tenantId, t);
 			}
 			const hasCredentials = !!r.dek;
-			t.accounts.push({
-				integrationName: r.integrationName,
-				hasCredentials,
-			});
-			if (hasCredentials) t.connectedPlugins.push(r.integrationName);
+			t.accounts.push(summaries[i]!);
+			if (hasCredentials && !t.connectedPlugins.includes(r.integrationName)) {
+				t.connectedPlugins.push(r.integrationName);
+			}
 		}
 	}
 
@@ -284,6 +338,151 @@ export async function getConnectionStatus(
 	return result;
 }
 
+const MAX_NAME = 60;
+const MAX_NOTE = 280;
+
+function choiceString(
+	// unknown: straight from a request body (JSON), checked here before use.
+	value: unknown,
+	field: 'name' | 'note',
+	max: number,
+): string | null | undefined {
+	if (value === undefined || value === null) return value as undefined | null;
+	if (typeof value !== 'string')
+		throw badRequest(`${field} must be a string or null`);
+	const trimmed = value.trim();
+	// An empty name or note clears it, as null does.
+	if (!trimmed) return null;
+	if (trimmed.length > max)
+		throw badRequest(`${field} is longer than ${max} characters`);
+	// A name is written in `{ as }`: one line, no control characters. A note
+	// may run over several lines (\n, \r\n) and hold tabs, nothing else unprintable.
+	const controls =
+		field === 'name'
+			? /[\u0000-\u001f\u007f]/
+			: /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
+	if (controls.test(trimmed))
+		throw badRequest(`${field} has a control character`);
+	return field === 'note' ? trimmed.replace(/\r\n?/g, '\n') : trimmed;
+}
+
+/**
+ * Names an account, gives agents a note about it, or makes it the one a call
+ * with no account goes to. A name must pick this account alone: one another
+ * account already answers to (its name, id, address or short name) is refused
+ * with 409. Setting a default clears it on the tenant's other accounts of the
+ * plugin. Answers with the account as it now reads.
+ */
+export async function updateAccount(
+	internal: CorsairInternalConfig,
+	input: UpdateAccountInput,
+): Promise<UpdateAccountResult> {
+	const rawPlugin = input?.plugin;
+	if (typeof rawPlugin !== 'string' || !rawPlugin.trim()) {
+		throw badRequest('plugin is required', { missingFields: ['plugin'] });
+	}
+	const plugin = rawPlugin.trim();
+	findPlugin(internal, plugin);
+	const rawTenantId = input?.tenantId;
+	// A tenant given as anything but a string is refused, not read as the default tenant.
+	if (rawTenantId != null && typeof rawTenantId !== 'string') {
+		throw badRequest('tenantId must be a string');
+	}
+	const tenantId = rawTenantId?.trim() || 'default';
+	const account = typeof input.account === 'string' ? input.account.trim() : '';
+	if (!account)
+		throw badRequest('account is required', { missingFields: ['account'] });
+	const name = choiceString(input.name, 'name', MAX_NAME);
+	const note = choiceString(input.note, 'note', MAX_NOTE);
+	if (input.default !== undefined && typeof input.default !== 'boolean') {
+		throw badRequest('default must be true or false');
+	}
+	if (name === undefined && note === undefined && input.default === undefined) {
+		throw badRequest('nothing to change: give name, note or default');
+	}
+	if (!internal.database)
+		throw notFound(`No account "${account}" for "${plugin}"`);
+	// Names and notes are sealed with the account's own key.
+	if (!internal.kek) throw badRequest('accounts can be named only with a kek');
+	const kek = internal.kek;
+
+	const db = internal.database.db;
+	const integration = await db
+		.selectFrom('corsair_integrations')
+		.select(['id'])
+		.where('name', '=', plugin)
+		.executeTakeFirst();
+	if (!integration) throw notFound(`No account "${account}" for "${plugin}"`);
+
+	return db.transaction().execute(async (trx) => {
+		// The same lock connect and disconnect take, so two edits can't both set a default.
+		if (internal.database?.isPg === true) {
+			await trx
+				.selectFrom('corsair_integrations')
+				.select('id')
+				.where('name', '=', plugin)
+				.forUpdate()
+				.execute();
+		}
+		const scope = { db: trx, kek, integrationId: integration.id, tenantId };
+		let target: Awaited<ReturnType<typeof resolveAccount>>;
+		try {
+			target = await resolveAccount({ ...scope, ref: account });
+		} catch (error) {
+			if (!(error instanceof AccountSelectionError)) throw error;
+			if (error.code === 'account_required') throw badRequest(error.message);
+			throw notFound(error.message);
+		}
+		if (!target) throw notFound(`No account "${account}" for "${plugin}"`);
+		const all = await listAccounts(scope);
+		if (name) {
+			const other = nameTakenBy(all, target.id, name);
+			if (other) {
+				throw new ManagementApiError(
+					409,
+					'name_taken',
+					`"${name}" already picks another ${plugin} account (${other.name ?? other.label ?? other.ref ?? other.id}). Choose another name.`,
+				);
+			}
+		}
+		// Each row is read again and locked as it is written, so a token refresh
+		// saved meanwhile survives the edit.
+		const lockRow = internal.database?.isPg === true;
+		await writeAccountChoices(
+			trx,
+			target.id,
+			kek,
+			{ name, note, isDefault: input.default },
+			{ lockRow },
+		);
+		if (input.default === true) {
+			for (const other of all) {
+				if (other.id !== target.id && other.isDefault) {
+					await writeAccountChoices(
+						trx,
+						other.id,
+						kek,
+						{ isDefault: false },
+						{ lockRow },
+					);
+				}
+			}
+		}
+		const after = (await listAccounts(scope)).find((a) => a.id === target.id);
+		return {
+			ok: true as const,
+			account: {
+				id: target.id,
+				...(after?.ref ? { ref: after.ref } : {}),
+				...(after?.label ? { label: after.label } : {}),
+				...(after?.name ? { name: after.name } : {}),
+				...(after?.note ? { note: after.note } : {}),
+				...(after?.isDefault ? { isDefault: true } : {}),
+			},
+		};
+	});
+}
+
 /**
  * Removes a tenant's stored connection for a plugin: deletes the account row
  * (the encrypted credentials) and its account-scoped entities and events in one
@@ -301,12 +500,20 @@ export async function disconnectConnection(
 		throw badRequest('plugin is required', { missingFields: ['plugin'] });
 	}
 	const plugin = rawPlugin.trim();
-	findPlugin(internal, plugin); // 404 for an unknown plugin
+	const pluginDef = findPlugin(internal, plugin); // 404 for an unknown plugin
 	const rawTenantId = input?.tenantId;
 	if (rawTenantId != null && typeof rawTenantId !== 'string') {
 		throw badRequest('tenantId must be a string');
 	}
 	const tenantId = rawTenantId?.trim() || 'default';
+	const rawAccount = input?.account;
+	if (
+		rawAccount !== undefined &&
+		(typeof rawAccount !== 'string' || !rawAccount.trim())
+	) {
+		throw badRequest('account must be a non-empty string');
+	}
+	const account = rawAccount?.trim();
 	if (!internal.database) return { ok: true, disconnected: false };
 
 	const db = internal.database.db;
@@ -323,6 +530,24 @@ export async function disconnectConnection(
 	// connect and a disconnect cannot interleave and leave live credentials behind.
 	// On SQLite the single-writer model provides the same guarantee without a lock.
 	let disconnected = false;
+	// A plugin's own sign-out hook replaces the RFC 7009 path. It runs before
+	// the delete, outside its transaction: the key comes from the row, and a
+	// refresh saved while getting it must not wait on the lock held below.
+	const revokeUrl =
+		input.revoke === true && !pluginDef.revokeAccount
+			? revokeUrlOf(pluginDef)
+			: undefined;
+	const signOut =
+		input.revoke === true && pluginDef.revokeAccount && internal.kek
+			? await signOutAccounts(
+					internal,
+					pluginDef,
+					integration.id,
+					tenantId,
+					account,
+				)
+			: undefined;
+	let deleted: RevokableAccount[] = [];
 	await db.transaction().execute(async (trx) => {
 		if (internal.database?.isPg === true) {
 			await trx
@@ -333,11 +558,47 @@ export async function disconnectConnection(
 				.execute();
 		}
 
+		let accountId: string | undefined;
+		if (account !== undefined && signOut) {
+			// The account the hook signed out, not the name looked up again: a
+			// rename while the hook ran could point the name at another account.
+			accountId = signOut.ids[0];
+			if (!accountId) return;
+		} else if (account !== undefined) {
+			try {
+				accountId = (
+					await resolveAccount({
+						db: trx,
+						kek: internal.kek,
+						integrationId: integration.id,
+						tenantId,
+						ref: account,
+					})
+				)?.id;
+			} catch (error) {
+				if (!(error instanceof AccountSelectionError)) throw error;
+				// An ambiguous label must not look like "nothing to disconnect".
+				if (error.code === 'account_required') throw badRequest(error.message);
+			}
+			if (!accountId) return;
+		}
+
 		const accountsForPair = trx
 			.selectFrom('corsair_accounts')
 			.select('id')
 			.where('tenant_id', '=', tenantId)
-			.where('integration_id', '=', integration.id);
+			.where('integration_id', '=', integration.id)
+			.$if(!!accountId, (q) => q.where('id', '=', accountId as string));
+		// Read before the delete: the tokens to revoke go with the rows.
+		if (revokeUrl) {
+			deleted = await trx
+				.selectFrom('corsair_accounts')
+				.select(['id', 'tenant_id as tenantId', 'config', 'dek'])
+				.where('tenant_id', '=', tenantId)
+				.where('integration_id', '=', integration.id)
+				.$if(!!accountId, (q) => q.where('id', '=', accountId as string))
+				.execute();
+		}
 		await trx
 			.deleteFrom('corsair_events')
 			.where('account_id', 'in', accountsForPair)
@@ -346,15 +607,123 @@ export async function disconnectConnection(
 			.deleteFrom('corsair_entities')
 			.where('account_id', 'in', accountsForPair)
 			.execute();
-		const deleted = await trx
+		const removed = await trx
 			.deleteFrom('corsair_accounts')
 			.where('tenant_id', '=', tenantId)
 			.where('integration_id', '=', integration.id)
+			.$if(!!accountId, (q) => q.where('id', '=', accountId as string))
 			.executeTakeFirst();
-		disconnected = (deleted.numDeletedRows ?? 0n) > 0n;
+		disconnected = (removed.numDeletedRows ?? 0n) > 0n;
 	});
 
+	if (signOut?.outcome) {
+		return { ok: true, disconnected, revoke: signOut.outcome };
+	}
+	// After the commit, so "still signed in" sees only the accounts that remain.
+	if (revokeUrl && disconnected && internal.kek) {
+		const revoke = await revokeDeleted({
+			db,
+			kek: internal.kek,
+			plugins: internal.plugins,
+			revokeUrl,
+			plugin,
+			deleted,
+			lockConnects: internal.database.isPg === true,
+		});
+		return { ok: true, disconnected, revoke };
+	}
 	return { ok: true, disconnected };
+}
+
+/**
+ * Runs the plugin's `revokeAccount` for each account the disconnect is about
+ * to remove, each through a client held to that account, so the key is the
+ * one an endpoint call would get (refreshed through Hub or the token endpoint
+ * when needed). Returns the accounts it chose, so a named disconnect deletes
+ * that same row, and how each sign-out went (none when there were no
+ * accounts). An ambiguous name is refused with 400 and an unknown one
+ * disconnects nothing; a failed lookup throws, so nothing is deleted unsigned.
+ * A hook that throws or hangs counts as failed. Runs
+ * before the delete, so an account connected between the two (only when no
+ * account is named) is removed without being signed out.
+ */
+async function signOutAccounts(
+	internal: CorsairInternalConfig,
+	pluginDef: CorsairPlugin,
+	integrationId: string,
+	tenantId: string,
+	account: string | undefined,
+): Promise<{ ids: string[]; outcome?: RevokeOutcome } | undefined> {
+	const database = internal.database;
+	if (!database) return undefined;
+	let ids: string[];
+	try {
+		if (account !== undefined) {
+			const found = await resolveAccount({
+				db: database.db,
+				kek: internal.kek,
+				integrationId,
+				tenantId,
+				ref: account,
+			});
+			ids = found ? [found.id] : [];
+		} else {
+			const rows = await database.db
+				.selectFrom('corsair_accounts')
+				.select('id')
+				.where('tenant_id', '=', tenantId)
+				.where('integration_id', '=', integrationId)
+				.execute();
+			ids = rows.map((r) => r.id);
+		}
+	} catch (error) {
+		// Settled here, not looked up again by the delete: a rename meanwhile
+		// could make the name match an account that was never signed out.
+		if (error instanceof AccountSelectionError) {
+			if (error.code === 'account_required') throw badRequest(error.message);
+			return { ids: [] };
+		}
+		// Anything else fails the disconnect before it deletes: removing accounts
+		// it couldn't sign out, and saying nothing about it, would leave grants behind.
+		throw error;
+	}
+	if (ids.length === 0) return { ids };
+
+	const outcome: RevokeOutcome = {
+		revoked: 0,
+		shared: 0,
+		failed: 0,
+		noToken: 0,
+	};
+	const results = await Promise.all(
+		ids.map(async (id) => {
+			try {
+				// Only this plugin, held to this account; no connect links, since
+				// nobody is there to open one.
+				// Cast: CorsairClient<[plugin]> is keyed by the plugin's literal id,
+				// which a CorsairPlugin from the instance's list doesn't carry, so
+				// the plugin's api object is read by name.
+				const client = buildCorsairClient([pluginDef], {
+					database,
+					tenantId,
+					kek: internal.kek,
+					// For data-at-rest encryption and the account mode. Without its
+					// database, a row deleted meanwhile is not provisioned again.
+					internalConfig: { ...internal, database: undefined },
+					manualConfig: internal.manual,
+					hubConfig: internal.hub,
+					accounts: { [pluginDef.id]: id },
+					connectLinks: false,
+				}) as unknown as Record<string, object | undefined>;
+				const handle = getAccountRevoke(client[pluginDef.id]);
+				return handle ? await runAccountRevoke(handle) : 'failed';
+			} catch {
+				return 'failed' as const;
+			}
+		}),
+	);
+	for (const result of results) outcome[result]++;
+	return { ids, outcome };
 }
 
 // ── permissions ────────────────────────────────────────────────────────────
@@ -639,6 +1008,14 @@ export async function completeOAuthCallback(
 						'OAuth client credentials are not configured for this plugin',
 						{ missingFields: ['client_id', 'client_secret'] },
 					);
+				// Ours, not the provider's: the message names only the plugin
+				// and the caller's own tenant and account.
+				case 'account_required':
+				case 'account_unnamed':
+				case 'account_limit':
+					throw new ManagementApiError(400, oauthErr.code, oauthErr.message);
+				case 'account_not_found':
+					throw new ManagementApiError(404, oauthErr.code, oauthErr.message);
 			}
 		}
 		// Unknown causes surface as a generic 502 — provider responses stay

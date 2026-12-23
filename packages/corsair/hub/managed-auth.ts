@@ -1,12 +1,8 @@
 import { AuthMissingError } from '../core/auth/errors/auth-missing';
-import { cacheRefreshedTokens } from '../core/auth/oauth-token-cache';
-import { singleFlight } from '../core/auth/single-flight';
+import { oauthGrant } from '../core/auth/oauth-grant';
 import type { AccountKeyManagerFor } from '../core/auth/types';
-import { hubApiPost } from './client/http';
-import { parseOAuthRefreshResponse } from './contracts/connect-api';
+import { refreshTokensFromHub } from './oauth-refresh';
 import type { HubConfig } from './types';
-
-const TOKEN_REFRESH_BUFFER_SECONDS = 5 * 60;
 
 export type ManagedAuthContext = {
 	keys: AccountKeyManagerFor<'managed'>;
@@ -21,80 +17,29 @@ export type ManagedAccessTokenResult = {
 	refreshed: boolean;
 };
 
-// Returns a valid access token for a managed OAuth connection.
-// Uses cached credentials when still valid; otherwise refreshes via the hub.
+// Plugin key builders pass the same per-request context from lookup to
+// attachManagedRefreshAuth. Never bind the long-lived key manager itself.
+const retries = new WeakMap<ManagedAuthContext, () => Promise<string>>();
+
+function managedGrant(ctx: ManagedAuthContext) {
+	return oauthGrant(ctx, 'managed', (refreshToken) =>
+		refreshManagedTokensFromHub(
+			ctx.hub,
+			ctx.plugin,
+			ctx.tenantId,
+			refreshToken,
+		),
+	);
+}
+
 export async function getManagedAccessToken(
 	ctx: ManagedAuthContext,
 	options?: { forceRefresh?: boolean },
 ): Promise<ManagedAccessTokenResult> {
-	const { keys, hub, plugin, tenantId } = ctx;
-	const forceRefresh = options?.forceRefresh ?? false;
-
-	// Dedupe concurrent calls on this store into one flight. Keyed before any
-	// async read so two callers share a single execution — and, when a refresh is
-	// needed, one stateless Hub mint. Forced (401) refreshes share the same key as
-	// routine ones so a 401 retry racing an expiry refresh can't spend a rotating
-	// refresh_token twice.
-	const flightKey = `managed:${plugin}:${tenantId}`;
-	return singleFlight(keys, flightKey, async () => {
-		const [accessToken, expiresAt, refreshToken] = await Promise.all([
-			keys.get_access_token(),
-			keys.get_expires_at(),
-			keys.get_refresh_token(),
-		]);
-
-		if (!accessToken && !refreshToken) {
-			throw new AuthMissingError(plugin, 'managed');
-		}
-
-		const now = Math.floor(Date.now() / 1000);
-		if (
-			!forceRefresh &&
-			accessToken &&
-			expiresAt &&
-			Number(expiresAt) > now + TOKEN_REFRESH_BUFFER_SECONDS
-		) {
-			return { accessToken, expiresAt: Number(expiresAt), refreshed: false };
-		}
-
-		// Non-expiring tokens may have no refresh token — keep using the access
-		// token while still valid. If expired (or due for refresh), fall through to
-		// the hub, which may still hold a refresh token even when local storage does not.
-		if (!refreshToken && accessToken && !forceRefresh) {
-			const expiresAtSeconds = expiresAt ? Number(expiresAt) : null;
-			const tokenStillUsable =
-				expiresAtSeconds === null ||
-				expiresAtSeconds > now + TOKEN_REFRESH_BUFFER_SECONDS;
-
-			if (tokenStillUsable) {
-				return {
-					accessToken,
-					expiresAt: expiresAtSeconds ?? now + 3600,
-					refreshed: false,
-				};
-			}
-		}
-
-		// Without a local refresh_token the Hub has nothing to mint from either —
-		// it no longer stores managed tokens — so a refresh is impossible. Surface
-		// it as a reconnect instead of a doomed token-less Hub call.
-		if (!refreshToken) {
-			throw new AuthMissingError(plugin, 'managed');
-		}
-
-		const tokens = await refreshManagedTokensFromHub(
-			hub,
-			plugin,
-			tenantId,
-			refreshToken,
-		);
-		const nextExpiresAt = await cacheRefreshedTokens(keys, tokens, expiresAt);
-		return {
-			accessToken: tokens.access_token,
-			expiresAt: nextExpiresAt,
-			refreshed: true,
-		};
-	});
+	const request = await managedGrant(ctx);
+	const result = await request.resolve(options?.forceRefresh);
+	if (!options?.forceRefresh) retries.set(ctx, request.retry);
+	return result;
 }
 
 function isManagedConnectionMissingOnHub(message: string): boolean {
@@ -111,13 +56,7 @@ async function refreshManagedTokensFromHub(
 	refreshToken: string,
 ) {
 	try {
-		return await hubApiPost({
-			hub,
-			path: '/oauth/refresh',
-			// The SDK holds the token; Hub mints statelessly from its client_secret.
-			body: { plugin, tenantId, refresh_token: refreshToken },
-			parseResponse: parseOAuthRefreshResponse,
-		});
+		return await refreshTokensFromHub(hub, plugin, tenantId, refreshToken);
 	} catch (error) {
 		const message = error instanceof Error ? error.message : '';
 		if (isManagedConnectionMissingOnHub(message)) {
@@ -132,10 +71,38 @@ export async function attachManagedRefreshAuth(
 	ctx: Record<string, unknown>,
 	managedContext: ManagedAuthContext,
 ): Promise<void> {
-	(ctx as Record<string, unknown>)._refreshAuth = async () => {
-		const result = await getManagedAccessToken(managedContext, {
-			forceRefresh: true,
-		});
-		return result.accessToken;
+	ctx._refreshAuth =
+		retries.get(managedContext) ?? (await managedGrant(managedContext)).retry;
+}
+
+/** The keyBuilder context fields a managed token resolution reads from. */
+export type ManagedKeyBuilderContext = {
+	keys: AccountKeyManagerFor<'managed'>;
+	hub?: HubConfig;
+	tenantId: string;
+} & Record<string, unknown>;
+
+// Resolves a managed access token for a plugin's keyBuilder `managed` branch:
+// validates hub config, mints/refreshes via the Hub, and wires up 401 retries.
+// Shared so the flow and error text stay identical across plugins.
+export async function resolveManagedAccessToken(
+	ctx: ManagedKeyBuilderContext,
+	plugin: string,
+): Promise<string> {
+	if (!ctx.hub) {
+		throw new Error(
+			`[auth-missing:${plugin}:managed]: Hub config is required for managed auth. Pass hub: { ... } to createCorsair().`,
+		);
+	}
+
+	const managedContext: ManagedAuthContext = {
+		keys: ctx.keys,
+		hub: ctx.hub,
+		plugin,
+		tenantId: ctx.tenantId,
 	};
+
+	const result = await getManagedAccessToken(managedContext);
+	await attachManagedRefreshAuth(ctx, managedContext);
+	return result.accessToken;
 }

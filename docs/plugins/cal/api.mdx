@@ -1,633 +1,976 @@
 ---
-title: API
-description: "API reference for Cal.com: every `cal.api.*` operation with input and output types."
+title: "Cal.com API reference"
+sidebarTitle: "API"
+description: "API reference for the Cal.com plugin in Corsair: every `cal.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `cal.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+Cal.com has 419 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Allowlists
+
+Reference: [Allowlists](/plugins/cal/api/allowlists)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`allowlists.get`](/plugins/cal/api/allowlists#get) | `read` | Get the Cal.com IP allowlist of one service. |
+| [`allowlists.list`](/plugins/cal/api/allowlists#list) | `read` | Get the Cal.com IP allowlists. |
+
+## Booking Attendees
+
+Reference: [Booking Attendees](/plugins/cal/api/booking-attendees)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`bookingAttendees.add`](/plugins/cal/api/booking-attendees#add) | `destructive` · irreversible | Add an attendee and send their booking invitation. |
+| [`bookingAttendees.get`](/plugins/cal/api/booking-attendees#get) | `read` | Get a specific attendee for a booking. |
+| [`bookingAttendees.list`](/plugins/cal/api/booking-attendees#list) | `read` | Get all attendees for a booking. |
+
+## Booking Email Verification
+
+Reference: [Booking Email Verification](/plugins/cal/api/booking-email-verification)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`bookingEmailVerification.checkRequired`](/plugins/cal/api/booking-email-verification#checkrequired) | `read` | Check if email verification is required. |
+| [`bookingEmailVerification.sendCode`](/plugins/cal/api/booking-email-verification#sendcode) | `destructive` · irreversible | Email a one-time verification code to the address making a booking. |
+| [`bookingEmailVerification.verifyCode`](/plugins/cal/api/booking-email-verification#verifycode) | `write` | Verify email with code. |
+
 ## Bookings
 
-### cancel
-
-`bookings.cancel`
-
-Cancel a booking
-
-**Risk:** `destructive`
-
-```ts
-await corsair.cal.api.bookings.cancel({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uid` | `string` | Yes | — |
-| `cancellationReason` | `string` | No | — |
-| `allRemainingBookings` | `boolean` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string` | Yes | — |
-| `data` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id: number,
-  uid: string,
-  title?: string,
-  description?: string | null,
-  status: string,
-  start?: string,
-  end?: string,
-  duration?: number,
-  eventTypeId?: number,
-  eventType?: {
-    id: number,
-    slug?: string
-  },
-  meetingUrl?: string | null,
-  location?: string | null,
-  absentHost?: boolean,
-  createdAt?: string,
-  updatedAt?: string,
-  cancellationReason?: string | null,
-  reschedulingReason?: string | null,
-  rescheduledFromUid?: string | null,
-  attendees?: {
-    name: string,
-    email: string,
-    timeZone: string,
-    language?: string,
-    absent?: boolean
-  }[],
-  hosts?: {
-    id: number,
-    name: string,
-    email?: string,
-    username?: string,
-    timeZone?: string
-  }[],
-  guests?: string[],
-  metadata?: {
-  } | null,
-  bookingFieldsResponses?: {
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### confirm
-
-`bookings.confirm`
-
-Confirm a pending booking
-
-**Risk:** `write`
-
-```ts
-await corsair.cal.api.bookings.confirm({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uid` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string` | Yes | — |
-| `data` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id: number,
-  uid: string,
-  title?: string,
-  description?: string | null,
-  status: string,
-  start?: string,
-  end?: string,
-  duration?: number,
-  eventTypeId?: number,
-  eventType?: {
-    id: number,
-    slug?: string
-  },
-  meetingUrl?: string | null,
-  location?: string | null,
-  absentHost?: boolean,
-  createdAt?: string,
-  updatedAt?: string,
-  cancellationReason?: string | null,
-  reschedulingReason?: string | null,
-  rescheduledFromUid?: string | null,
-  attendees?: {
-    name: string,
-    email: string,
-    timeZone: string,
-    language?: string,
-    absent?: boolean
-  }[],
-  hosts?: {
-    id: number,
-    name: string,
-    email?: string,
-    username?: string,
-    timeZone?: string
-  }[],
-  guests?: string[],
-  metadata?: {
-  } | null,
-  bookingFieldsResponses?: {
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### create
-
-`bookings.create`
-
-Create a new booking
-
-**Risk:** `write`
-
-```ts
-await corsair.cal.api.bookings.create({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `start` | `string` | Yes | — |
-| `eventTypeId` | `number` | Yes | — |
-| `attendee` | `object` | Yes | — |
-| `meetingUrl` | `string` | No | — |
-| `lengthInMinutes` | `number` | No | — |
-| `bookingFieldsResponses` | `object` | No | — |
-| `metadata` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="attendee full type">
-
-```ts
-{
-  name: string,
-  email: string,
-  timeZone: string
-}
-```
-</Accordion>
-
-<Accordion title="bookingFieldsResponses full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="metadata full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string` | Yes | — |
-| `data` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id: number,
-  uid: string,
-  title?: string,
-  description?: string | null,
-  status: string,
-  start?: string,
-  end?: string,
-  duration?: number,
-  eventTypeId?: number,
-  eventType?: {
-    id: number,
-    slug?: string
-  },
-  meetingUrl?: string | null,
-  location?: string | null,
-  absentHost?: boolean,
-  createdAt?: string,
-  updatedAt?: string,
-  cancellationReason?: string | null,
-  reschedulingReason?: string | null,
-  rescheduledFromUid?: string | null,
-  attendees?: {
-    name: string,
-    email: string,
-    timeZone: string,
-    language?: string,
-    absent?: boolean
-  }[],
-  hosts?: {
-    id: number,
-    name: string,
-    email?: string,
-    username?: string,
-    timeZone?: string
-  }[],
-  guests?: string[],
-  metadata?: {
-  } | null,
-  bookingFieldsResponses?: {
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### decline
-
-`bookings.decline`
-
-Decline a pending booking
-
-**Risk:** `write`
-
-```ts
-await corsair.cal.api.bookings.decline({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uid` | `string` | Yes | — |
-| `reason` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string` | Yes | — |
-| `data` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id: number,
-  uid: string,
-  title?: string,
-  description?: string | null,
-  status: string,
-  start?: string,
-  end?: string,
-  duration?: number,
-  eventTypeId?: number,
-  eventType?: {
-    id: number,
-    slug?: string
-  },
-  meetingUrl?: string | null,
-  location?: string | null,
-  absentHost?: boolean,
-  createdAt?: string,
-  updatedAt?: string,
-  cancellationReason?: string | null,
-  reschedulingReason?: string | null,
-  rescheduledFromUid?: string | null,
-  attendees?: {
-    name: string,
-    email: string,
-    timeZone: string,
-    language?: string,
-    absent?: boolean
-  }[],
-  hosts?: {
-    id: number,
-    name: string,
-    email?: string,
-    username?: string,
-    timeZone?: string
-  }[],
-  guests?: string[],
-  metadata?: {
-  } | null,
-  bookingFieldsResponses?: {
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### get
-
-`bookings.get`
-
-Get a booking by UID
-
-**Risk:** `read`
-
-```ts
-await corsair.cal.api.bookings.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uid` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string` | Yes | — |
-| `data` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id: number,
-  uid: string,
-  title?: string,
-  description?: string | null,
-  status: string,
-  start?: string,
-  end?: string,
-  duration?: number,
-  eventTypeId?: number,
-  eventType?: {
-    id: number,
-    slug?: string
-  },
-  meetingUrl?: string | null,
-  location?: string | null,
-  absentHost?: boolean,
-  createdAt?: string,
-  updatedAt?: string,
-  cancellationReason?: string | null,
-  reschedulingReason?: string | null,
-  rescheduledFromUid?: string | null,
-  attendees?: {
-    name: string,
-    email: string,
-    timeZone: string,
-    language?: string,
-    absent?: boolean
-  }[],
-  hosts?: {
-    id: number,
-    name: string,
-    email?: string,
-    username?: string,
-    timeZone?: string
-  }[],
-  guests?: string[],
-  metadata?: {
-  } | null,
-  bookingFieldsResponses?: {
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### list
-
-`bookings.list`
-
-List all bookings
-
-**Risk:** `read`
-
-```ts
-await corsair.cal.api.bookings.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `upcoming \| recurring \| past \| cancelled \| unconfirmed` | No | — |
-| `attendeeEmail` | `string` | No | — |
-| `attendeeName` | `string` | No | — |
-| `eventTypeIds` | `string` | No | — |
-| `eventTypeId` | `number` | No | — |
-| `teamsIds` | `string` | No | — |
-| `teamId` | `number` | No | — |
-| `afterStart` | `string` | No | — |
-| `beforeEnd` | `string` | No | — |
-| `sortStart` | `asc \| desc` | No | — |
-| `sortEnd` | `asc \| desc` | No | — |
-| `sortCreated` | `asc \| desc` | No | — |
-| `take` | `number` | No | — |
-| `skip` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string` | Yes | — |
-| `data` | `object[]` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id: number,
-  uid: string,
-  title?: string,
-  description?: string | null,
-  status: string,
-  start?: string,
-  end?: string,
-  duration?: number,
-  eventTypeId?: number,
-  eventType?: {
-    id: number,
-    slug?: string
-  },
-  meetingUrl?: string | null,
-  location?: string | null,
-  absentHost?: boolean,
-  createdAt?: string,
-  updatedAt?: string,
-  cancellationReason?: string | null,
-  reschedulingReason?: string | null,
-  rescheduledFromUid?: string | null,
-  attendees?: {
-    name: string,
-    email: string,
-    timeZone: string,
-    language?: string,
-    absent?: boolean
-  }[],
-  hosts?: {
-    id: number,
-    name: string,
-    email?: string,
-    username?: string,
-    timeZone?: string
-  }[],
-  guests?: string[],
-  metadata?: {
-  } | null,
-  bookingFieldsResponses?: {
-  } | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### reschedule
-
-`bookings.reschedule`
-
-Reschedule a booking to a new time
-
-**Risk:** `write`
-
-```ts
-await corsair.cal.api.bookings.reschedule({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uid` | `string` | Yes | — |
-| `start` | `string` | Yes | — |
-| `rescheduledBy` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string` | Yes | — |
-| `data` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id: number,
-  uid: string,
-  title?: string,
-  description?: string | null,
-  status: string,
-  start?: string,
-  end?: string,
-  duration?: number,
-  eventTypeId?: number,
-  eventType?: {
-    id: number,
-    slug?: string
-  },
-  meetingUrl?: string | null,
-  location?: string | null,
-  absentHost?: boolean,
-  createdAt?: string,
-  updatedAt?: string,
-  cancellationReason?: string | null,
-  reschedulingReason?: string | null,
-  rescheduledFromUid?: string | null,
-  attendees?: {
-    name: string,
-    email: string,
-    timeZone: string,
-    language?: string,
-    absent?: boolean
-  }[],
-  hosts?: {
-    id: number,
-    name: string,
-    email?: string,
-    username?: string,
-    timeZone?: string
-  }[],
-  guests?: string[],
-  metadata?: {
-  } | null,
-  bookingFieldsResponses?: {
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
+Reference: [Bookings](/plugins/cal/api/bookings)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`bookings.addGuests`](/plugins/cal/api/bookings#addguests) | `destructive` · irreversible | Add guests to a booking and send their invitations. |
+| [`bookings.cancel`](/plugins/cal/api/bookings#cancel) | `destructive` · irreversible | Cancel a booking or recurrence and notify its participants. |
+| [`bookings.confirm`](/plugins/cal/api/bookings#confirm) | `destructive` · irreversible | Confirm a pending booking and send the confirmation to its attendees. |
+| [`bookings.confirmSeats`](/plugins/cal/api/bookings#confirmseats) | `destructive` · irreversible | Confirm waiting seats and email their attendees. |
+| [`bookings.create`](/plugins/cal/api/bookings#create) | `destructive` · irreversible | Create a regular, recurring, seated or instant booking and notify participants as configured. |
+| [`bookings.decline`](/plugins/cal/api/bookings#decline) | `destructive` · irreversible | Decline a booking request and notify the attendee. |
+| [`bookings.declineSeats`](/plugins/cal/api/bookings#declineseats) | `destructive` · irreversible | Decline seats and email the affected attendees. |
+| [`bookings.get`](/plugins/cal/api/bookings#get) | `read` | Get a booking. |
+| [`bookings.getBySeat`](/plugins/cal/api/bookings#getbyseat) | `read` | Get a booking by seat UID. |
+| [`bookings.getCalendarLinks`](/plugins/cal/api/bookings#getcalendarlinks) | `read` | Get 'Add to Calendar' links for a booking. |
+| [`bookings.getRoutingTrace`](/plugins/cal/api/bookings#getroutingtrace) | `read` | Get the routing trace for a booking. |
+| [`bookings.list`](/plugins/cal/api/bookings#list) | `read` | List bookings using filters and cursor pagination, or use take and skip with the legacy API version. |
+| [`bookings.listConferencingSessions`](/plugins/cal/api/bookings#listconferencingsessions) | `read` | List the video meeting sessions of a booking. |
+| [`bookings.listRecordings`](/plugins/cal/api/bookings#listrecordings) | `read` | Get all the recordings for the booking. |
+| [`bookings.listReferences`](/plugins/cal/api/bookings#listreferences) | `read` | Get booking references. |
+| [`bookings.listTranscripts`](/plugins/cal/api/bookings#listtranscripts) | `read` | Get Cal Video real time transcript download links for the booking. |
+| [`bookings.markAbsent`](/plugins/cal/api/bookings#markabsent) | `destructive` · irreversible | Mark the host or attendees as absent and trigger configured no-show workflows. |
+| [`bookings.reassign`](/plugins/cal/api/bookings#reassign) | `destructive` · irreversible | Reassign the booking and notify the affected hosts. |
+| [`bookings.reassignToHost`](/plugins/cal/api/bookings#reassigntohost) | `destructive` · irreversible | Assign the booking to a specified host and notify the affected hosts. |
+| [`bookings.requestReschedule`](/plugins/cal/api/bookings#requestreschedule) | `destructive` · irreversible | Cancel the booking and email the attendee a link to choose a new time. |
+| [`bookings.reschedule`](/plugins/cal/api/bookings#reschedule) | `destructive` · irreversible | Move a booking or seat to a new time and notify the participants. |
+| [`bookings.updateLocation`](/plugins/cal/api/bookings#updatelocation) | `destructive` · irreversible | Change the booking location and send the updated calendar invitation. |
+
+## Calendar Events
+
+Reference: [Calendar Events](/plugins/cal/api/calendar-events)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`calendarEvents.get`](/plugins/cal/api/calendar-events#get) | `read` | Get meeting details from calendar. |
+| [`calendarEvents.update`](/plugins/cal/api/calendar-events#update) | `write` | Update meeting details in calendar. |
+
+## Calendars
+
+Reference: [Calendars](/plugins/cal/api/calendars)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`calendars.checkConnection`](/plugins/cal/api/calendars#checkconnection) | `read` | Check a calendar connection. |
+| [`calendars.checkIcsFeed`](/plugins/cal/api/calendars#checkicsfeed) | `read` | Check an ICS feed. |
+| [`calendars.disconnect`](/plugins/cal/api/calendars#disconnect) | `destructive` · irreversible | Disconnect a calendar. |
+| [`calendars.getConnectUrl`](/plugins/cal/api/calendars#getconnecturl) | `read` | Get OAuth connect URL. |
+| [`calendars.list`](/plugins/cal/api/calendars#list) | `read` | Get all calendars. |
+| [`calendars.listBusyTimes`](/plugins/cal/api/calendars#listbusytimes) | `read` | Get the busy times of one or more connected calendars between two dates. |
+| [`calendars.saveCredentials`](/plugins/cal/api/calendars#savecredentials) | `write` | Save Apple calendar credentials. |
+| [`calendars.saveIcsFeed`](/plugins/cal/api/calendars#saveicsfeed) | `write` | Save an ICS feed. |
+
+## Conferencing
+
+Reference: [Conferencing](/plugins/cal/api/conferencing)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`conferencing.connect`](/plugins/cal/api/conferencing#connect) | `write` | Connect your conferencing application. |
+| [`conferencing.disconnect`](/plugins/cal/api/conferencing#disconnect) | `destructive` · irreversible | Disconnect your conferencing application. |
+| [`conferencing.getAuthUrl`](/plugins/cal/api/conferencing#getauthurl) | `read` | Get OAuth conferencing app auth URL. |
+| [`conferencing.getDefault`](/plugins/cal/api/conferencing#getdefault) | `read` | Get your default conferencing application. |
+| [`conferencing.list`](/plugins/cal/api/conferencing#list) | `read` | List your conferencing applications. |
+| [`conferencing.setDefault`](/plugins/cal/api/conferencing#setdefault) | `write` | Set your default conferencing application. |
+
+## Contacts
+
+Reference: [Contacts](/plugins/cal/api/contacts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`contacts.addTag`](/plugins/cal/api/contacts#addtag) | `write` | Add a tag to a contact. |
+| [`contacts.create`](/plugins/cal/api/contacts#create) | `write` | Add a personal contact. |
+| [`contacts.createTag`](/plugins/cal/api/contacts#createtag) | `write` | Create a contact tag. |
+| [`contacts.delete`](/plugins/cal/api/contacts#delete) | `destructive` · irreversible | Remove a personal contact. |
+| [`contacts.dismissSuggestion`](/plugins/cal/api/contacts#dismisssuggestion) | `destructive` · irreversible | Dismiss a suggested contact. |
+| [`contacts.getNote`](/plugins/cal/api/contacts#getnote) | `read` | Get a personal contact's note. |
+| [`contacts.list`](/plugins/cal/api/contacts#list) | `read` | List personal contacts. |
+| [`contacts.listMeetings`](/plugins/cal/api/contacts#listmeetings) | `read` | Get a personal contact's meeting history. |
+| [`contacts.listSuggestions`](/plugins/cal/api/contacts#listsuggestions) | `read` | List suggested contacts. |
+| [`contacts.listTags`](/plugins/cal/api/contacts#listtags) | `read` | List contact tags. |
+| [`contacts.removeTag`](/plugins/cal/api/contacts#removetag) | `write` | Remove a tag from a contact. |
+| [`contacts.update`](/plugins/cal/api/contacts#update) | `write` | Update a personal contact. |
+
+## Credits
+
+Reference: [Credits](/plugins/cal/api/credits)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`credits.charge`](/plugins/cal/api/credits#charge) | `destructive` · irreversible | Charge credits. |
+| [`credits.getAvailable`](/plugins/cal/api/credits#getavailable) | `read` | Check available credits. |
+
+## Destination Calendars
+
+Reference: [Destination Calendars](/plugins/cal/api/destination-calendars)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`destinationCalendars.update`](/plugins/cal/api/destination-calendars#update) | `write` | Choose the calendar new bookings are written to. |
+
+## Discover
+
+Reference: [Discover](/plugins/cal/api/discover)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`discover.bookBusiness`](/plugins/cal/api/discover#bookbusiness) | `destructive` · irreversible | Ask Cal to book on a business’s website using a result from Discover. |
+| [`discover.callBusiness`](/plugins/cal/api/discover#callbusiness) | `destructive` · irreversible | Ask Cal to call a business returned by Discover and book on the user’s behalf. |
+| [`discover.getListings`](/plugins/cal/api/discover#getlistings) | `read` | Get Discover listings by id. |
+| [`discover.listFavorites`](/plugins/cal/api/discover#listfavorites) | `read` | List your Discover favorites. |
+| [`discover.requestService`](/plugins/cal/api/discover#requestservice) | `destructive` · irreversible | Request an email when a matching service provider joins Discover. |
+| [`discover.search`](/plugins/cal/api/discover#search) | `read` | Search Discover listings. |
+
+## Events
+
+Reference: [Events](/plugins/cal/api/events)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`events.approveAllRegistrations`](/plugins/cal/api/events#approveallregistrations) | `destructive` · irreversible | Approve every pending guest. |
+| [`events.approveRegistration`](/plugins/cal/api/events#approveregistration) | `destructive` · irreversible | Approve a guest. |
+| [`events.cancel`](/plugins/cal/api/events#cancel) | `destructive` · irreversible | Cancel a Cal Event and notify registered guests. |
+| [`events.cancelMessage`](/plugins/cal/api/events#cancelmessage) | `destructive` · irreversible | Cancel a scheduled message. |
+| [`events.checkIn`](/plugins/cal/api/events#checkin) | `write` | Check in a guest by registration id. |
+| [`events.checkInByToken`](/plugins/cal/api/events#checkinbytoken) | `write` | Check in a guest with the token from a scanned QR code. |
+| [`events.countRegistrations`](/plugins/cal/api/events#countregistrations) | `read` | Count an Event's guests. |
+| [`events.create`](/plugins/cal/api/events#create) | `write` | Create a draft Cal Event for the authenticated user. |
+| [`events.createLocation`](/plugins/cal/api/events#createlocation) | `write` | Add a location to an Event. |
+| [`events.declineRegistration`](/plugins/cal/api/events#declineregistration) | `destructive` · irreversible | Decline a guest. |
+| [`events.delete`](/plugins/cal/api/events#delete) | `destructive` · irreversible | Delete an Event. |
+| [`events.deleteCoverImage`](/plugins/cal/api/events#deletecoverimage) | `destructive` · irreversible | Remove an Event cover image. |
+| [`events.deleteLocation`](/plugins/cal/api/events#deletelocation) | `destructive` · irreversible | Remove a location from an Event. |
+| [`events.get`](/plugins/cal/api/events#get) | `read` | Get an Event. |
+| [`events.getCoordinates`](/plugins/cal/api/events#getcoordinates) | `read` | Get an Event's coordinates. |
+| [`events.invite`](/plugins/cal/api/events#invite) | `destructive` · irreversible | Send invitations to a Cal Event. |
+| [`events.inviteCoHost`](/plugins/cal/api/events#invitecohost) | `destructive` · irreversible | Invite a co-host to manage a Cal Event. |
+| [`events.list`](/plugins/cal/api/events#list) | `read` | List Events. |
+| [`events.listCoHosts`](/plugins/cal/api/events#listcohosts) | `read` | List an Event's co-hosts. |
+| [`events.listHostCandidates`](/plugins/cal/api/events#listhostcandidates) | `read` | Search the team members who can host an Event. |
+| [`events.listLocations`](/plugins/cal/api/events#listlocations) | `read` | Get an Event's locations. |
+| [`events.listMessages`](/plugins/cal/api/events#listmessages) | `read` | List the messages sent to an Event's guests. |
+| [`events.listRegistrations`](/plugins/cal/api/events#listregistrations) | `read` | List an Event's bookings. |
+| [`events.publish`](/plugins/cal/api/events#publish) | `destructive` · irreversible | Publish a Cal Event so guests can view it and register. |
+| [`events.removeCoHost`](/plugins/cal/api/events#removecohost) | `destructive` · irreversible | Remove a co-host from an Event. |
+| [`events.reorderCoHosts`](/plugins/cal/api/events#reordercohosts) | `write` | Reorder an Event's co-hosts. |
+| [`events.sendMessage`](/plugins/cal/api/events#sendmessage) | `destructive` · irreversible | Send or schedule a message to the selected event guests. |
+| [`events.undoCheckIn`](/plugins/cal/api/events#undocheckin) | `write` | Undo a guest's check-in. |
+| [`events.update`](/plugins/cal/api/events#update) | `write` | Update an Event. |
+| [`events.updateCoordinates`](/plugins/cal/api/events#updatecoordinates) | `write` | Update an Event's coordinates. |
+| [`events.updateLocation`](/plugins/cal/api/events#updatelocation) | `write` | Edit an Event's location. |
+| [`events.uploadCoverImage`](/plugins/cal/api/events#uploadcoverimage) | `destructive` · irreversible | Upload an Event cover image. |
+| [`events.uploadPersonAvatar`](/plugins/cal/api/events#uploadpersonavatar) | `write` | Upload an Event person avatar. |
+
+## Event Type Private Links
+
+Reference: [Event Type Private Links](/plugins/cal/api/event-type-private-links)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`eventTypePrivateLinks.create`](/plugins/cal/api/event-type-private-links#create) | `write` | Create a private link for an event type. |
+| [`eventTypePrivateLinks.delete`](/plugins/cal/api/event-type-private-links#delete) | `destructive` · irreversible | Delete a private link for an event type. |
+| [`eventTypePrivateLinks.list`](/plugins/cal/api/event-type-private-links#list) | `read` | Get all private links for an event type. |
+| [`eventTypePrivateLinks.update`](/plugins/cal/api/event-type-private-links#update) | `write` | Update a private link for an event type. |
+
+## Event Types
+
+Reference: [Event Types](/plugins/cal/api/event-types)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`eventTypes.create`](/plugins/cal/api/event-types#create) | `write` | Create an event type. |
+| [`eventTypes.createBookingField`](/plugins/cal/api/event-types#createbookingfield) | `write` | Add custom booking fields. |
+| [`eventTypes.delete`](/plugins/cal/api/event-types#delete) | `destructive` · irreversible | Delete an event type. |
+| [`eventTypes.deleteBookingField`](/plugins/cal/api/event-types#deletebookingfield) | `destructive` · irreversible | Delete a custom booking field. |
+| [`eventTypes.get`](/plugins/cal/api/event-types#get) | `read` | Get an event type. |
+| [`eventTypes.getCalendarInvites`](/plugins/cal/api/event-types#getcalendarinvites) | `read` | Get event-type calendar-invite templates. |
+| [`eventTypes.getCrmSyncErrors`](/plugins/cal/api/event-types#getcrmsyncerrors) | `read` | List CRM sync errors for an event type. |
+| [`eventTypes.getHistory`](/plugins/cal/api/event-types#gethistory) | `read` | Get event type history. |
+| [`eventTypes.getSchedulingConfig`](/plugins/cal/api/event-types#getschedulingconfig) | `read` | Get scheduling configuration. |
+| [`eventTypes.list`](/plugins/cal/api/event-types#list) | `read` | List event types. |
+| [`eventTypes.listBookingFields`](/plugins/cal/api/event-types#listbookingfields) | `read` | Get booking fields. |
+| [`eventTypes.replaceBookingFields`](/plugins/cal/api/event-types#replacebookingfields) | `destructive` · irreversible | Replace booking fields. |
+| [`eventTypes.update`](/plugins/cal/api/event-types#update) | `write` | Update an event type. |
+| [`eventTypes.updateBookingFields`](/plugins/cal/api/event-types#updatebookingfields) | `write` | Update booking fields. |
+| [`eventTypes.updateCalendarInvites`](/plugins/cal/api/event-types#updatecalendarinvites) | `write` | Update event-type calendar-invite templates. |
+
+## Event Type Sequences
+
+Reference: [Event Type Sequences](/plugins/cal/api/event-type-sequences)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`eventTypeSequences.book`](/plugins/cal/api/event-type-sequences#book) | `destructive` · irreversible | Book a sequence. |
+| [`eventTypeSequences.get`](/plugins/cal/api/event-type-sequences#get) | `read` | Get a sequence's booking page. |
+| [`eventTypeSequences.listSlots`](/plugins/cal/api/event-type-sequences#listslots) | `read` | Get a sequence's available start times. |
+
+## Event Type Webhooks
+
+Reference: [Event Type Webhooks](/plugins/cal/api/event-type-webhooks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`eventTypeWebhooks.create`](/plugins/cal/api/event-type-webhooks#create) | `write` | Create a webhook of an event type. |
+| [`eventTypeWebhooks.delete`](/plugins/cal/api/event-type-webhooks#delete) | `destructive` · irreversible | Delete a webhook of an event type. |
+| [`eventTypeWebhooks.deleteAll`](/plugins/cal/api/event-type-webhooks#deleteall) | `destructive` · irreversible | Delete all webhooks of an event type. |
+| [`eventTypeWebhooks.get`](/plugins/cal/api/event-type-webhooks#get) | `read` | Get a webhook of an event type. |
+| [`eventTypeWebhooks.list`](/plugins/cal/api/event-type-webhooks#list) | `read` | Get all webhooks of an event type. |
+| [`eventTypeWebhooks.update`](/plugins/cal/api/event-type-webhooks#update) | `write` | Update a webhook of an event type. |
+
+## Feedback
+
+Reference: [Feedback](/plugins/cal/api/feedback)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`feedback.report`](/plugins/cal/api/feedback#report) | `destructive` · irreversible | Send feedback about Cal.com tools to Cal.com. |
+
+## Insights
+
+Reference: [Insights](/plugins/cal/api/insights)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`insights.getAverageBookingDuration`](/plugins/cal/api/insights#getaveragebookingduration) | `read` | Get average booking duration. |
+| [`insights.getBookingKpis`](/plugins/cal/api/insights#getbookingkpis) | `read` | Get booking KPI stats. |
+| [`insights.getBookingLimitUsage`](/plugins/cal/api/insights#getbookinglimitusage) | `read` | Get booking limits usage. |
+| [`insights.getBookingTrends`](/plugins/cal/api/insights#getbookingtrends) | `read` | Get booking event trends. |
+| [`insights.getRoutingTrends`](/plugins/cal/api/insights#getroutingtrends) | `read` | Get routed-to users per period. |
+| [`insights.listBookingMembers`](/plugins/cal/api/insights#listbookingmembers) | `read` | Get booking member stats. |
+| [`insights.listFailedBookingsByField`](/plugins/cal/api/insights#listfailedbookingsbyfield) | `read` | Get failed bookings by routing field. |
+| [`insights.listFormFieldOptions`](/plugins/cal/api/insights#listformfieldoptions) | `read` | Get routing form field options. |
+| [`insights.listFormResponseHeaders`](/plugins/cal/api/insights#listformresponseheaders) | `read` | Get routing form response headers. |
+| [`insights.listFormResponses`](/plugins/cal/api/insights#listformresponses) | `read` | Get routing form responses. |
+| [`insights.listFormsByStatus`](/plugins/cal/api/insights#listformsbystatus) | `read` | Get routing forms by status. |
+
+## Links
+
+Reference: [Links](/plugins/cal/api/links)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`links.delete`](/plugins/cal/api/links#delete) | `destructive` · irreversible | Delete a link. |
+| [`links.get`](/plugins/cal/api/links#get) | `read` | Get a link. |
+
+## Me
+
+Reference: [Me](/plugins/cal/api/me)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`me.clearBookingLimits`](/plugins/cal/api/me#clearbookinglimits) | `destructive` · irreversible | Clear my booking limits. |
+| [`me.get`](/plugins/cal/api/me#get) | `read` | Get my profile. |
+| [`me.getBookingLimits`](/plugins/cal/api/me#getbookinglimits) | `read` | Get my booking limits. |
+| [`me.getOnboarding`](/plugins/cal/api/me#getonboarding) | `read` | Get my onboarding. |
+| [`me.update`](/plugins/cal/api/me#update) | `write` | Update my profile. |
+| [`me.updateBookingLimits`](/plugins/cal/api/me#updatebookinglimits) | `write` | Update my booking limits. |
+| [`me.updateOnboarding`](/plugins/cal/api/me#updateonboarding) | `write` | Update my onboarding. |
+
+## Notifications
+
+Reference: [Notifications](/plugins/cal/api/notifications)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`notifications.disconnectIMessage`](/plugins/cal/api/notifications#disconnectimessage) | `destructive` · irreversible | Remove an iMessage push subscription. |
+| [`notifications.disconnectSlack`](/plugins/cal/api/notifications#disconnectslack) | `destructive` · irreversible | Remove a Slack push subscription. |
+| [`notifications.disconnectTelegram`](/plugins/cal/api/notifications#disconnecttelegram) | `destructive` · irreversible | Remove a Telegram push subscription. |
+| [`notifications.getIMessageConnectLink`](/plugins/cal/api/notifications#getimessageconnectlink) | `write` | Create an iMessage push linking intent. |
+| [`notifications.getSlackConnectLink`](/plugins/cal/api/notifications#getslackconnectlink) | `write` | Create a Slack push linking intent. |
+| [`notifications.getTelegramConnectLink`](/plugins/cal/api/notifications#gettelegramconnectlink) | `write` | Create a Telegram push linking intent. |
+| [`notifications.listAgentChannels`](/plugins/cal/api/notifications#listagentchannels) | `read` | Get the agent notification channel selection. |
+| [`notifications.subscribeAppPush`](/plugins/cal/api/notifications#subscribeapppush) | `write` | Register an app push subscription. |
+| [`notifications.unsubscribeAppPush`](/plugins/cal/api/notifications#unsubscribeapppush) | `write` | Remove an app push subscription. |
+| [`notifications.updateAgentChannel`](/plugins/cal/api/notifications#updateagentchannel) | `write` | Enable or disable an agent notification channel. |
+
+## Org Attribute Options
+
+Reference: [Org Attribute Options](/plugins/cal/api/org-attribute-options)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgAttributeOptions.assign`](/plugins/cal/api/org-attribute-options#assign) | `write` | Assign an attribute to a user of an organization. |
+| [`orgAttributeOptions.create`](/plugins/cal/api/org-attribute-options#create) | `write` | Create an attribute option of an organization. |
+| [`orgAttributeOptions.delete`](/plugins/cal/api/org-attribute-options#delete) | `destructive` · irreversible | Delete an attribute option of an organization. |
+| [`orgAttributeOptions.list`](/plugins/cal/api/org-attribute-options#list) | `read` | Get all attribute options of an organization. |
+| [`orgAttributeOptions.listAssigned`](/plugins/cal/api/org-attribute-options#listassigned) | `read` | Get all assigned attribute options by attribute ID of an organization. |
+| [`orgAttributeOptions.listAssignedBySlug`](/plugins/cal/api/org-attribute-options#listassignedbyslug) | `read` | Get all assigned attribute options by attribute slug of an organization. |
+| [`orgAttributeOptions.listAssignmentHistory`](/plugins/cal/api/org-attribute-options#listassignmenthistory) | `read` | Get attribute assignment history for a user of an organization. |
+| [`orgAttributeOptions.listForUser`](/plugins/cal/api/org-attribute-options#listforuser) | `read` | Get all attribute options for a user of an organization. |
+| [`orgAttributeOptions.unassign`](/plugins/cal/api/org-attribute-options#unassign) | `write` | Unassign an attribute from a user of an organization. |
+| [`orgAttributeOptions.update`](/plugins/cal/api/org-attribute-options#update) | `write` | Update an attribute option of an organization. |
+| [`orgAttributeOptions.updateAssignment`](/plugins/cal/api/org-attribute-options#updateassignment) | `write` | Update an attribute assignment for a user of an organization. |
+
+## Org Attributes
+
+Reference: [Org Attributes](/plugins/cal/api/org-attributes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgAttributes.create`](/plugins/cal/api/org-attributes#create) | `write` | Create an attribute of an organization. |
+| [`orgAttributes.delete`](/plugins/cal/api/org-attributes#delete) | `destructive` · irreversible | Delete an attribute of an organization. |
+| [`orgAttributes.get`](/plugins/cal/api/org-attributes#get) | `read` | Get an attribute of an organization. |
+| [`orgAttributes.list`](/plugins/cal/api/org-attributes#list) | `read` | Get all attributes of an organization. |
+| [`orgAttributes.update`](/plugins/cal/api/org-attributes#update) | `write` | Update an attribute of an organization. |
+
+## Org Attribute Sync History
+
+Reference: [Org Attribute Sync History](/plugins/cal/api/org-attribute-sync-history)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgAttributeSyncHistory.list`](/plugins/cal/api/org-attribute-sync-history#list) | `read` | Get attribute sync history of an organization. |
+| [`orgAttributeSyncHistory.listForUser`](/plugins/cal/api/org-attribute-sync-history#listforuser) | `read` | Get sync history for a specific user of an organization. |
+
+## Org Bookings
+
+Reference: [Org Bookings](/plugins/cal/api/org-bookings)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgBookings.block`](/plugins/cal/api/org-bookings#block) | `destructive` · irreversible | Block an organization booking attendee. |
+| [`orgBookings.list`](/plugins/cal/api/org-bookings#list) | `read` | Get organization bookings. |
+| [`orgBookings.report`](/plugins/cal/api/org-bookings#report) | `destructive` · irreversible | Report an organization booking. |
+
+## Org Calendar Invites
+
+Reference: [Org Calendar Invites](/plugins/cal/api/org-calendar-invites)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgCalendarInvites.get`](/plugins/cal/api/org-calendar-invites#get) | `read` | Get organization calendar-invite defaults. |
+| [`orgCalendarInvites.update`](/plugins/cal/api/org-calendar-invites#update) | `write` | Update organization calendar-invite defaults. |
+
+## Org Conferencing
+
+Reference: [Org Conferencing](/plugins/cal/api/org-conferencing)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgConferencing.disconnect`](/plugins/cal/api/org-conferencing#disconnect) | `destructive` · irreversible | Disconnect organization conferencing application. |
+| [`orgConferencing.getAuthUrl`](/plugins/cal/api/org-conferencing#getauthurl) | `read` | Get OAuth conferencing app's auth URL for an organization. |
+| [`orgConferencing.list`](/plugins/cal/api/org-conferencing#list) | `read` | List organization conferencing applications. |
+
+## Org Delegation Credentials
+
+Reference: [Org Delegation Credentials](/plugins/cal/api/org-delegation-credentials)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgDelegationCredentials.create`](/plugins/cal/api/org-delegation-credentials#create) | `write` | Save delegation credentials for your organization. |
+| [`orgDelegationCredentials.delete`](/plugins/cal/api/org-delegation-credentials#delete) | `destructive` · irreversible | Delete delegation credentials of your organization. |
+| [`orgDelegationCredentials.get`](/plugins/cal/api/org-delegation-credentials#get) | `read` | Get a delegation credential of your organization. |
+| [`orgDelegationCredentials.list`](/plugins/cal/api/org-delegation-credentials#list) | `read` | Get all delegation credentials of your organization. |
+| [`orgDelegationCredentials.resetRotation`](/plugins/cal/api/org-delegation-credentials#resetrotation) | `write` | Reset a blocked delegation credential's secret rotation state of an organization. |
+| [`orgDelegationCredentials.update`](/plugins/cal/api/org-delegation-credentials#update) | `write` | Update delegation credentials of your organization. |
+| [`orgDelegationCredentials.verify`](/plugins/cal/api/org-delegation-credentials#verify) | `write` | Verify a delegation credential's workspace setup of an organization. |
+
+## Org Memberships
+
+Reference: [Org Memberships](/plugins/cal/api/org-memberships)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgMemberships.create`](/plugins/cal/api/org-memberships#create) | `destructive` · irreversible | Create a membership of an organization. |
+| [`orgMemberships.delete`](/plugins/cal/api/org-memberships#delete) | `destructive` · irreversible | Delete a membership of an organization. |
+| [`orgMemberships.get`](/plugins/cal/api/org-memberships#get) | `read` | Get a membership of an organization. |
+| [`orgMemberships.list`](/plugins/cal/api/org-memberships#list) | `read` | Get all memberships of an organization. |
+| [`orgMemberships.update`](/plugins/cal/api/org-memberships#update) | `write` | Update a membership of an organization. |
+
+## Org Role Permissions
+
+Reference: [Org Role Permissions](/plugins/cal/api/org-role-permissions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgRolePermissions.add`](/plugins/cal/api/org-role-permissions#add) | `write` | Add permissions to an organization role (single or batch). |
+| [`orgRolePermissions.list`](/plugins/cal/api/org-role-permissions#list) | `read` | List permissions for an organization role. |
+| [`orgRolePermissions.remove`](/plugins/cal/api/org-role-permissions#remove) | `destructive` · irreversible | Remove a permission from an organization role. |
+| [`orgRolePermissions.removeMany`](/plugins/cal/api/org-role-permissions#removemany) | `destructive` · irreversible | Remove multiple permissions from an organization role. |
+| [`orgRolePermissions.replace`](/plugins/cal/api/org-role-permissions#replace) | `destructive` · irreversible | Replace all permissions for an organization role. |
+
+## Org Roles
+
+Reference: [Org Roles](/plugins/cal/api/org-roles)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgRoles.create`](/plugins/cal/api/org-roles#create) | `write` | Create a new organization role. |
+| [`orgRoles.delete`](/plugins/cal/api/org-roles#delete) | `destructive` · irreversible | Delete an organization role. |
+| [`orgRoles.get`](/plugins/cal/api/org-roles#get) | `read` | Get a specific organization role. |
+| [`orgRoles.list`](/plugins/cal/api/org-roles#list) | `read` | Get all organization roles. |
+| [`orgRoles.update`](/plugins/cal/api/org-roles#update) | `write` | Update an organization role. |
+
+## Org Routing Form Responses
+
+Reference: [Org Routing Form Responses](/plugins/cal/api/org-routing-form-responses)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgRoutingFormResponses.createAndListSlots`](/plugins/cal/api/org-routing-form-responses#createandlistslots) | `write` | Create routing form response and get available slots of an organization. |
+| [`orgRoutingFormResponses.list`](/plugins/cal/api/org-routing-form-responses#list) | `read` | Get routing form responses of an organization. |
+| [`orgRoutingFormResponses.update`](/plugins/cal/api/org-routing-form-responses#update) | `write` | Update routing form response of an organization. |
+
+## Org Routing Forms
+
+Reference: [Org Routing Forms](/plugins/cal/api/org-routing-forms)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgRoutingForms.list`](/plugins/cal/api/org-routing-forms#list) | `read` | Get organization routing forms. |
+
+## Org Schedules
+
+Reference: [Org Schedules](/plugins/cal/api/org-schedules)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgSchedules.list`](/plugins/cal/api/org-schedules#list) | `read` | Get all schedules of an organization. |
+
+## Org Secondary Domains
+
+Reference: [Org Secondary Domains](/plugins/cal/api/org-secondary-domains)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgSecondaryDomains.create`](/plugins/cal/api/org-secondary-domains#create) | `write` | Add a secondary domain to an organization. |
+| [`orgSecondaryDomains.delete`](/plugins/cal/api/org-secondary-domains#delete) | `destructive` · irreversible | Remove a secondary domain from an organization. |
+| [`orgSecondaryDomains.get`](/plugins/cal/api/org-secondary-domains#get) | `read` | Get a secondary domain of an organization. |
+| [`orgSecondaryDomains.list`](/plugins/cal/api/org-secondary-domains#list) | `read` | Get all secondary domains of an organization. |
+| [`orgSecondaryDomains.verify`](/plugins/cal/api/org-secondary-domains#verify) | `write` | Verify a secondary domain of an organization. |
+
+## Org Team Bookings
+
+Reference: [Org Team Bookings](/plugins/cal/api/org-team-bookings)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgTeamBookings.list`](/plugins/cal/api/org-team-bookings#list) | `read` | Get organization team bookings. |
+| [`orgTeamBookings.listReferences`](/plugins/cal/api/org-team-bookings#listreferences) | `read` | Get booking references of an organization team. |
+
+## Org Team Conferencing
+
+Reference: [Org Team Conferencing](/plugins/cal/api/org-team-conferencing)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgTeamConferencing.connect`](/plugins/cal/api/org-team-conferencing#connect) | `write` | Connect your conferencing application to a team. |
+| [`orgTeamConferencing.disconnect`](/plugins/cal/api/org-team-conferencing#disconnect) | `destructive` · irreversible | Disconnect team conferencing application. |
+| [`orgTeamConferencing.getAuthUrl`](/plugins/cal/api/org-team-conferencing#getauthurl) | `read` | Get OAuth conferencing app's auth URL for a team. |
+| [`orgTeamConferencing.getDefault`](/plugins/cal/api/org-team-conferencing#getdefault) | `read` | Get team default conferencing application. |
+| [`orgTeamConferencing.list`](/plugins/cal/api/org-team-conferencing#list) | `read` | List team conferencing applications. |
+| [`orgTeamConferencing.setDefault`](/plugins/cal/api/org-team-conferencing#setdefault) | `write` | Set team default conferencing application. |
+
+## Org Team Event Type Private Links
+
+Reference: [Org Team Event Type Private Links](/plugins/cal/api/org-team-event-type-private-links)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgTeamEventTypePrivateLinks.create`](/plugins/cal/api/org-team-event-type-private-links#create) | `write` | Create a private link for a team event type. |
+| [`orgTeamEventTypePrivateLinks.delete`](/plugins/cal/api/org-team-event-type-private-links#delete) | `destructive` · irreversible | Delete a private link for a team event type. |
+| [`orgTeamEventTypePrivateLinks.list`](/plugins/cal/api/org-team-event-type-private-links#list) | `read` | Get all private links for a team event type. |
+| [`orgTeamEventTypePrivateLinks.update`](/plugins/cal/api/org-team-event-type-private-links#update) | `write` | Update a private link for a team event type. |
+
+## Org Team Event Types
+
+Reference: [Org Team Event Types](/plugins/cal/api/org-team-event-types)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgTeamEventTypes.create`](/plugins/cal/api/org-team-event-types#create) | `write` | Create an organization team event type. |
+| [`orgTeamEventTypes.createBookingField`](/plugins/cal/api/org-team-event-types#createbookingfield) | `write` | Add custom organization team booking fields. |
+| [`orgTeamEventTypes.createPhoneCall`](/plugins/cal/api/org-team-event-types#createphonecall) | `destructive` · irreversible | Place an outbound call for an organization team event type. |
+| [`orgTeamEventTypes.delete`](/plugins/cal/api/org-team-event-types#delete) | `destructive` · irreversible | Delete an organization team event type. |
+| [`orgTeamEventTypes.deleteBookingField`](/plugins/cal/api/org-team-event-types#deletebookingfield) | `destructive` · irreversible | Delete a custom organization team booking field. |
+| [`orgTeamEventTypes.duplicate`](/plugins/cal/api/org-team-event-types#duplicate) | `write` | Duplicate an organization team event type. |
+| [`orgTeamEventTypes.get`](/plugins/cal/api/org-team-event-types#get) | `read` | Get an event type of an organization team. |
+| [`orgTeamEventTypes.getCalendarInvites`](/plugins/cal/api/org-team-event-types#getcalendarinvites) | `read` | Get organization team event-type calendar-invite templates. |
+| [`orgTeamEventTypes.list`](/plugins/cal/api/org-team-event-types#list) | `read` | List organization team event types. |
+| [`orgTeamEventTypes.listAll`](/plugins/cal/api/org-team-event-types#listall) | `read` | Get all team event types. |
+| [`orgTeamEventTypes.listBookingFields`](/plugins/cal/api/org-team-event-types#listbookingfields) | `read` | Get organization team booking fields. |
+| [`orgTeamEventTypes.replaceBookingFields`](/plugins/cal/api/org-team-event-types#replacebookingfields) | `destructive` · irreversible | Replace organization team booking fields. |
+| [`orgTeamEventTypes.update`](/plugins/cal/api/org-team-event-types#update) | `write` | Update an organization team event type. |
+| [`orgTeamEventTypes.updateBookingFields`](/plugins/cal/api/org-team-event-types#updatebookingfields) | `write` | Update organization team booking fields. |
+| [`orgTeamEventTypes.updateCalendarInvites`](/plugins/cal/api/org-team-event-types#updatecalendarinvites) | `write` | Update organization team event-type calendar-invite templates. |
+
+## Org Team Event Type Sequences
+
+Reference: [Org Team Event Type Sequences](/plugins/cal/api/org-team-event-type-sequences)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgTeamEventTypeSequences.create`](/plugins/cal/api/org-team-event-type-sequences#create) | `write` | Create an event type sequence of an organization team. |
+| [`orgTeamEventTypeSequences.delete`](/plugins/cal/api/org-team-event-type-sequences#delete) | `destructive` · irreversible | Delete an event type sequence of an organization team. |
+| [`orgTeamEventTypeSequences.get`](/plugins/cal/api/org-team-event-type-sequences#get) | `read` | Get an event type sequence of an organization team. |
+| [`orgTeamEventTypeSequences.list`](/plugins/cal/api/org-team-event-type-sequences#list) | `read` | List event type sequences of an organization team. |
+| [`orgTeamEventTypeSequences.update`](/plugins/cal/api/org-team-event-type-sequences#update) | `write` | Update an event type sequence of an organization team. |
+
+## Org Team Memberships
+
+Reference: [Org Team Memberships](/plugins/cal/api/org-team-memberships)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgTeamMemberships.create`](/plugins/cal/api/org-team-memberships#create) | `destructive` · irreversible | Create a membership of an organization team. |
+| [`orgTeamMemberships.delete`](/plugins/cal/api/org-team-memberships#delete) | `destructive` · irreversible | Delete a membership of an organization team. |
+| [`orgTeamMemberships.get`](/plugins/cal/api/org-team-memberships#get) | `read` | Get a membership of an organization team. |
+| [`orgTeamMemberships.list`](/plugins/cal/api/org-team-memberships#list) | `read` | Get all memberships of an organization team. |
+| [`orgTeamMemberships.update`](/plugins/cal/api/org-team-memberships#update) | `write` | Update a membership of an organization team. |
+
+## Org Team Role Permissions
+
+Reference: [Org Team Role Permissions](/plugins/cal/api/org-team-role-permissions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgTeamRolePermissions.add`](/plugins/cal/api/org-team-role-permissions#add) | `write` | Add permissions to an organization team role (single or batch). |
+| [`orgTeamRolePermissions.list`](/plugins/cal/api/org-team-role-permissions#list) | `read` | List permissions for an organization team role. |
+| [`orgTeamRolePermissions.remove`](/plugins/cal/api/org-team-role-permissions#remove) | `destructive` · irreversible | Remove a permission from an organization team role. |
+| [`orgTeamRolePermissions.removeMany`](/plugins/cal/api/org-team-role-permissions#removemany) | `destructive` · irreversible | Remove multiple permissions from an organization team role. |
+| [`orgTeamRolePermissions.replace`](/plugins/cal/api/org-team-role-permissions#replace) | `destructive` · irreversible | Replace all permissions for an organization team role. |
+
+## Org Team Roles
+
+Reference: [Org Team Roles](/plugins/cal/api/org-team-roles)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgTeamRoles.create`](/plugins/cal/api/org-team-roles#create) | `write` | Create a new organization team role. |
+| [`orgTeamRoles.delete`](/plugins/cal/api/org-team-roles#delete) | `destructive` · irreversible | Delete an organization team role. |
+| [`orgTeamRoles.get`](/plugins/cal/api/org-team-roles#get) | `read` | Get a specific organization team role. |
+| [`orgTeamRoles.list`](/plugins/cal/api/org-team-roles#list) | `read` | Get all organization team roles. |
+| [`orgTeamRoles.update`](/plugins/cal/api/org-team-roles#update) | `write` | Update an organization team role. |
+
+## Org Team Routing Form Responses
+
+Reference: [Org Team Routing Form Responses](/plugins/cal/api/org-team-routing-form-responses)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgTeamRoutingFormResponses.createAndListSlots`](/plugins/cal/api/org-team-routing-form-responses#createandlistslots) | `write` | Create routing form response and get available slots of an organization team. |
+| [`orgTeamRoutingFormResponses.list`](/plugins/cal/api/org-team-routing-form-responses#list) | `read` | Get organization team routing form responses. |
+| [`orgTeamRoutingFormResponses.update`](/plugins/cal/api/org-team-routing-form-responses#update) | `write` | Update routing form response of an organization team. |
+
+## Org Team Routing Forms
+
+Reference: [Org Team Routing Forms](/plugins/cal/api/org-team-routing-forms)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgTeamRoutingForms.create`](/plugins/cal/api/org-team-routing-forms#create) | `write` | Create team routing form. |
+| [`orgTeamRoutingForms.get`](/plugins/cal/api/org-team-routing-forms#get) | `read` | Get team routing form. |
+| [`orgTeamRoutingForms.getHistory`](/plugins/cal/api/org-team-routing-forms#gethistory) | `read` | Get team routing form history. |
+| [`orgTeamRoutingForms.list`](/plugins/cal/api/org-team-routing-forms#list) | `read` | Get team routing forms. |
+| [`orgTeamRoutingForms.updateFields`](/plugins/cal/api/org-team-routing-forms#updatefields) | `write` | Edit team routing form fields. |
+| [`orgTeamRoutingForms.updateRoutes`](/plugins/cal/api/org-team-routing-forms#updateroutes) | `write` | Edit team routing form routes. |
+
+## Org Teams
+
+Reference: [Org Teams](/plugins/cal/api/org-teams)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgTeams.create`](/plugins/cal/api/org-teams#create) | `write` | Create a team. |
+| [`orgTeams.createInviteLink`](/plugins/cal/api/org-teams#createinvitelink) | `write` | Create team invite link. |
+| [`orgTeams.delete`](/plugins/cal/api/org-teams#delete) | `destructive` · irreversible | Delete a team. |
+| [`orgTeams.get`](/plugins/cal/api/org-teams#get) | `read` | Get a team. |
+| [`orgTeams.list`](/plugins/cal/api/org-teams#list) | `read` | Get all teams. |
+| [`orgTeams.listMine`](/plugins/cal/api/org-teams#listmine) | `read` | Get teams membership for user. |
+| [`orgTeams.update`](/plugins/cal/api/org-teams#update) | `write` | Update a team. |
+
+## Org Team Schedules
+
+Reference: [Org Team Schedules](/plugins/cal/api/org-team-schedules)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgTeamSchedules.list`](/plugins/cal/api/org-team-schedules#list) | `read` | Get all team member schedules. |
+
+## Org Team Stripe
+
+Reference: [Org Team Stripe](/plugins/cal/api/org-team-stripe)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgTeamStripe.checkConnection`](/plugins/cal/api/org-team-stripe#checkconnection) | `read` | Check team Stripe connection. |
+| [`orgTeamStripe.getConnectUrl`](/plugins/cal/api/org-team-stripe#getconnecturl) | `read` | Get Stripe connect URL for a team. |
+
+## Org Team User Schedules
+
+Reference: [Org Team User Schedules](/plugins/cal/api/org-team-user-schedules)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgTeamUserSchedules.list`](/plugins/cal/api/org-team-user-schedules#list) | `read` | Get schedules of a team member. |
+
+## Org Team Verified Resources
+
+Reference: [Org Team Verified Resources](/plugins/cal/api/org-team-verified-resources)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgTeamVerifiedResources.getEmail`](/plugins/cal/api/org-team-verified-resources#getemail) | `read` | Get verified email of an org team by id. |
+| [`orgTeamVerifiedResources.getPhone`](/plugins/cal/api/org-team-verified-resources#getphone) | `read` | Get verified phone number of an org team by id. |
+| [`orgTeamVerifiedResources.listEmails`](/plugins/cal/api/org-team-verified-resources#listemails) | `read` | Get list of verified emails of an org team. |
+| [`orgTeamVerifiedResources.listPhones`](/plugins/cal/api/org-team-verified-resources#listphones) | `read` | Get list of verified phone numbers of an org team. |
+| [`orgTeamVerifiedResources.requestEmailCode`](/plugins/cal/api/org-team-verified-resources#requestemailcode) | `destructive` · irreversible | Request email verification code of an organization team. |
+| [`orgTeamVerifiedResources.requestPhoneCode`](/plugins/cal/api/org-team-verified-resources#requestphonecode) | `destructive` · irreversible | Request phone number verification code of an organization team. |
+| [`orgTeamVerifiedResources.verifyEmail`](/plugins/cal/api/org-team-verified-resources#verifyemail) | `write` | Verify an email for an org team. |
+| [`orgTeamVerifiedResources.verifyPhone`](/plugins/cal/api/org-team-verified-resources#verifyphone) | `write` | Verify a phone number for an org team. |
+
+## Org Team Workflows
+
+Reference: [Org Team Workflows](/plugins/cal/api/org-team-workflows)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgTeamWorkflows.create`](/plugins/cal/api/org-team-workflows#create) | `write` | Create organization team workflow for event-types. |
+| [`orgTeamWorkflows.createForRoutingForms`](/plugins/cal/api/org-team-workflows#createforroutingforms) | `write` | Create organization team workflow for routing-forms. |
+| [`orgTeamWorkflows.delete`](/plugins/cal/api/org-team-workflows#delete) | `destructive` · irreversible | Delete organization team workflow. |
+| [`orgTeamWorkflows.deleteForRoutingForms`](/plugins/cal/api/org-team-workflows#deleteforroutingforms) | `destructive` · irreversible | Delete organization team routing-form workflow. |
+| [`orgTeamWorkflows.get`](/plugins/cal/api/org-team-workflows#get) | `read` | Get organization team workflow. |
+| [`orgTeamWorkflows.getConditionFields`](/plugins/cal/api/org-team-workflows#getconditionfields) | `read` | Get organization team workflow condition fields. |
+| [`orgTeamWorkflows.getForRoutingForms`](/plugins/cal/api/org-team-workflows#getforroutingforms) | `read` | Get organization team routing form workflow. |
+| [`orgTeamWorkflows.list`](/plugins/cal/api/org-team-workflows#list) | `read` | Get organization team workflows. |
+| [`orgTeamWorkflows.listForRoutingForms`](/plugins/cal/api/org-team-workflows#listforroutingforms) | `read` | Get organization team routing form workflows. |
+| [`orgTeamWorkflows.update`](/plugins/cal/api/org-team-workflows#update) | `write` | Update organization team workflow. |
+| [`orgTeamWorkflows.updateForRoutingForms`](/plugins/cal/api/org-team-workflows#updateforroutingforms) | `write` | Update organization routing form team workflow. |
+
+## Org User Bookings
+
+Reference: [Org User Bookings](/plugins/cal/api/org-user-bookings)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgUserBookings.list`](/plugins/cal/api/org-user-bookings#list) | `read` | Get all bookings for an organization user. |
+
+## Org User Conferencing
+
+Reference: [Org User Conferencing](/plugins/cal/api/org-user-conferencing)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgUserConferencing.list`](/plugins/cal/api/org-user-conferencing#list) | `read` | List conferencing apps of an organization user. |
+| [`orgUserConferencing.setDefault`](/plugins/cal/api/org-user-conferencing#setdefault) | `write` | Set the default conferencing app for an organization user. |
+
+## Org User Out Of Office
+
+Reference: [Org User Out Of Office](/plugins/cal/api/org-user-out-of-office)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgUserOutOfOffice.create`](/plugins/cal/api/org-user-out-of-office#create) | `write` | Create an out-of-office entry for a user. |
+| [`orgUserOutOfOffice.delete`](/plugins/cal/api/org-user-out-of-office#delete) | `destructive` · irreversible | Delete an out-of-office entry for a user. |
+| [`orgUserOutOfOffice.list`](/plugins/cal/api/org-user-out-of-office#list) | `read` | Get all out-of-office entries for a user. |
+| [`orgUserOutOfOffice.listAll`](/plugins/cal/api/org-user-out-of-office#listall) | `read` | Get all out-of-office entries for organization users. |
+| [`orgUserOutOfOffice.update`](/plugins/cal/api/org-user-out-of-office#update) | `write` | Update an out-of-office entry for a user. |
+
+## Org Users
+
+Reference: [Org Users](/plugins/cal/api/org-users)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgUsers.create`](/plugins/cal/api/org-users#create) | `destructive` · irreversible | Add a user to the organization and email an invitation when approval is required. |
+| [`orgUsers.delete`](/plugins/cal/api/org-users#delete) | `destructive` · irreversible | Delete a user of an organization. |
+| [`orgUsers.list`](/plugins/cal/api/org-users#list) | `read` | Get all users of an organization. |
+| [`orgUsers.update`](/plugins/cal/api/org-users#update) | `write` | Update a user of an organization. |
+
+## Org User Schedules
+
+Reference: [Org User Schedules](/plugins/cal/api/org-user-schedules)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgUserSchedules.create`](/plugins/cal/api/org-user-schedules#create) | `write` | Create a schedule of an organization member. |
+| [`orgUserSchedules.delete`](/plugins/cal/api/org-user-schedules#delete) | `destructive` · irreversible | Delete a schedule of an organization member. |
+| [`orgUserSchedules.get`](/plugins/cal/api/org-user-schedules#get) | `read` | Get a schedule of an organization member. |
+| [`orgUserSchedules.list`](/plugins/cal/api/org-user-schedules#list) | `read` | Get all schedules of an organization member. |
+| [`orgUserSchedules.update`](/plugins/cal/api/org-user-schedules#update) | `write` | Update a schedule of an organization member. |
+
+## Org Webhooks
+
+Reference: [Org Webhooks](/plugins/cal/api/org-webhooks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgWebhooks.create`](/plugins/cal/api/org-webhooks#create) | `write` | Create a webhook of an organization. |
+| [`orgWebhooks.delete`](/plugins/cal/api/org-webhooks#delete) | `destructive` · irreversible | Delete a webhook of an organization. |
+| [`orgWebhooks.get`](/plugins/cal/api/org-webhooks#get) | `read` | Get a webhook of an organization. |
+| [`orgWebhooks.list`](/plugins/cal/api/org-webhooks#list) | `read` | Get all webhooks of an organization. |
+| [`orgWebhooks.update`](/plugins/cal/api/org-webhooks#update) | `write` | Update a webhook of an organization. |
+
+## Out Of Office
+
+Reference: [Out Of Office](/plugins/cal/api/out-of-office)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`outOfOffice.create`](/plugins/cal/api/out-of-office#create) | `write` | Create an out-of-office entry for the authenticated user. |
+| [`outOfOffice.delete`](/plugins/cal/api/out-of-office#delete) | `destructive` · irreversible | Delete an out-of-office entry for the authenticated user. |
+| [`outOfOffice.list`](/plugins/cal/api/out-of-office#list) | `read` | Get all out-of-office entries for the authenticated user. |
+| [`outOfOffice.update`](/plugins/cal/api/out-of-office#update) | `write` | Update an out-of-office entry for the authenticated user. |
+
+## Routing Forms
+
+Reference: [Routing Forms](/plugins/cal/api/routing-forms)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`routingForms.calculateSlots`](/plugins/cal/api/routing-forms#calculateslots) | `read` | Calculate slots based on routing form response. |
+
+## Schedules
+
+Reference: [Schedules](/plugins/cal/api/schedules)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`schedules.create`](/plugins/cal/api/schedules#create) | `write` | Create a schedule. |
+| [`schedules.delete`](/plugins/cal/api/schedules#delete) | `destructive` · irreversible | Delete a schedule. |
+| [`schedules.get`](/plugins/cal/api/schedules#get) | `read` | Get a schedule. |
+| [`schedules.getDefault`](/plugins/cal/api/schedules#getdefault) | `read` | Get default schedule. |
+| [`schedules.list`](/plugins/cal/api/schedules#list) | `read` | Get all schedules. |
+| [`schedules.update`](/plugins/cal/api/schedules#update) | `write` | Update a schedule. |
+
+## Selected Calendars
+
+Reference: [Selected Calendars](/plugins/cal/api/selected-calendars)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`selectedCalendars.create`](/plugins/cal/api/selected-calendars#create) | `write` | Add a selected calendar. |
+| [`selectedCalendars.delete`](/plugins/cal/api/selected-calendars#delete) | `destructive` · irreversible | Delete a selected calendar. |
+
+## Slots
+
+Reference: [Slots](/plugins/cal/api/slots)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`slots.deleteReservation`](/plugins/cal/api/slots#deletereservation) | `write` | Delete a reserved slot. |
+| [`slots.getReservation`](/plugins/cal/api/slots#getreservation) | `read` | Get reserved slot. |
+| [`slots.list`](/plugins/cal/api/slots#list) | `read` | Find available times for a scheduling link, event type or group of hosts. |
+| [`slots.reserve`](/plugins/cal/api/slots#reserve) | `write` | Reserve a slot. |
+| [`slots.updateReservation`](/plugins/cal/api/slots#updatereservation) | `write` | Update a reserved slot, or how long the reservation lasts. |
+
+## Stripe
+
+Reference: [Stripe](/plugins/cal/api/stripe)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`stripe.checkConnection`](/plugins/cal/api/stripe#checkconnection) | `read` | Check Stripe connection. |
+| [`stripe.getConnectUrl`](/plugins/cal/api/stripe#getconnecturl) | `read` | Get Stripe connect URL. |
+
+## Team Booking Limit Pools
+
+Reference: [Team Booking Limit Pools](/plugins/cal/api/team-booking-limit-pools)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`teamBookingLimitPools.create`](/plugins/cal/api/team-booking-limit-pools#create) | `write` | Create a booking limit pool of a team. |
+| [`teamBookingLimitPools.delete`](/plugins/cal/api/team-booking-limit-pools#delete) | `destructive` · irreversible | Delete a booking limit pool of a team. |
+| [`teamBookingLimitPools.list`](/plugins/cal/api/team-booking-limit-pools#list) | `read` | List booking limit pools of a team. |
+| [`teamBookingLimitPools.listHosts`](/plugins/cal/api/team-booking-limit-pools#listhosts) | `read` | List a pool's hosts and their limits of a team. |
+| [`teamBookingLimitPools.removeHost`](/plugins/cal/api/team-booking-limit-pools#removehost) | `destructive` · irreversible | Clear a host's limit for a pool of a team. |
+| [`teamBookingLimitPools.replaceHost`](/plugins/cal/api/team-booking-limit-pools#replacehost) | `write` | Replace a host's limit for a pool of a team. |
+| [`teamBookingLimitPools.update`](/plugins/cal/api/team-booking-limit-pools#update) | `write` | Update a booking limit pool of a team. |
+| [`teamBookingLimitPools.updateHost`](/plugins/cal/api/team-booking-limit-pools#updatehost) | `write` | Set a host's limit for a pool of a team. |
+
+## Team Bookings
+
+Reference: [Team Bookings](/plugins/cal/api/team-bookings)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`teamBookings.list`](/plugins/cal/api/team-bookings#list) | `read` | Get team bookings. |
+
+## Team Events
+
+Reference: [Team Events](/plugins/cal/api/team-events)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`teamEvents.create`](/plugins/cal/api/team-events#create) | `write` | Create a draft Cal Event owned by the team. |
+| [`teamEvents.list`](/plugins/cal/api/team-events#list) | `read` | List a team's Events. |
+
+## Team Event Types
+
+Reference: [Team Event Types](/plugins/cal/api/team-event-types)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`teamEventTypes.create`](/plugins/cal/api/team-event-types#create) | `write` | Create a team event type. |
+| [`teamEventTypes.createBookingField`](/plugins/cal/api/team-event-types#createbookingfield) | `write` | Add custom team booking fields. |
+| [`teamEventTypes.createPhoneCall`](/plugins/cal/api/team-event-types#createphonecall) | `destructive` · irreversible | Place an outbound call for a team event type. |
+| [`teamEventTypes.delete`](/plugins/cal/api/team-event-types#delete) | `destructive` · irreversible | Delete a team event type. |
+| [`teamEventTypes.deleteBookingField`](/plugins/cal/api/team-event-types#deletebookingfield) | `destructive` · irreversible | Delete a custom team booking field. |
+| [`teamEventTypes.get`](/plugins/cal/api/team-event-types#get) | `read` | Get a team event type. |
+| [`teamEventTypes.getCalendarInvites`](/plugins/cal/api/team-event-types#getcalendarinvites) | `read` | Get team event-type calendar-invite templates. |
+| [`teamEventTypes.list`](/plugins/cal/api/team-event-types#list) | `read` | List team event types. |
+| [`teamEventTypes.listBookingFields`](/plugins/cal/api/team-event-types#listbookingfields) | `read` | Get team booking fields. |
+| [`teamEventTypes.replaceBookingFields`](/plugins/cal/api/team-event-types#replacebookingfields) | `destructive` · irreversible | Replace team booking fields. |
+| [`teamEventTypes.update`](/plugins/cal/api/team-event-types#update) | `write` | Update a team event type. |
+| [`teamEventTypes.updateBookingFields`](/plugins/cal/api/team-event-types#updatebookingfields) | `write` | Update team booking fields. |
+| [`teamEventTypes.updateCalendarInvites`](/plugins/cal/api/team-event-types#updatecalendarinvites) | `write` | Update team event-type calendar-invite templates. |
+
+## Team Event Type Webhooks
+
+Reference: [Team Event Type Webhooks](/plugins/cal/api/team-event-type-webhooks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`teamEventTypeWebhooks.create`](/plugins/cal/api/team-event-type-webhooks#create) | `write` | Create a webhook for a team event type. |
+| [`teamEventTypeWebhooks.delete`](/plugins/cal/api/team-event-type-webhooks#delete) | `destructive` · irreversible | Delete a webhook for a team event type. |
+| [`teamEventTypeWebhooks.deleteAll`](/plugins/cal/api/team-event-type-webhooks#deleteall) | `destructive` · irreversible | Delete all webhooks for a team event type. |
+| [`teamEventTypeWebhooks.get`](/plugins/cal/api/team-event-type-webhooks#get) | `read` | Get a webhook for a team event type. |
+| [`teamEventTypeWebhooks.list`](/plugins/cal/api/team-event-type-webhooks#list) | `read` | Get all webhooks for a team event type. |
+| [`teamEventTypeWebhooks.update`](/plugins/cal/api/team-event-type-webhooks#update) | `write` | Update a webhook for a team event type. |
+
+## Team Memberships
+
+Reference: [Team Memberships](/plugins/cal/api/team-memberships)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`teamMemberships.create`](/plugins/cal/api/team-memberships#create) | `destructive` · irreversible | Create a membership of a team. |
+| [`teamMemberships.delete`](/plugins/cal/api/team-memberships#delete) | `destructive` · irreversible | Delete a membership of a team. |
+| [`teamMemberships.get`](/plugins/cal/api/team-memberships#get) | `read` | Get a membership of a team. |
+| [`teamMemberships.list`](/plugins/cal/api/team-memberships#list) | `read` | Get all memberships of a team. |
+| [`teamMemberships.update`](/plugins/cal/api/team-memberships#update) | `write` | Update membership of a team. |
+
+## Team Routing Form Responses
+
+Reference: [Team Routing Form Responses](/plugins/cal/api/team-routing-form-responses)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`teamRoutingFormResponses.createAndListSlots`](/plugins/cal/api/team-routing-form-responses#createandlistslots) | `write` | Create routing form response and get available slots of a team. |
+
+## Teams
+
+Reference: [Teams](/plugins/cal/api/teams)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`teams.createInviteLink`](/plugins/cal/api/teams#createinvitelink) | `write` | Create team invite link. |
+| [`teams.delete`](/plugins/cal/api/teams#delete) | `destructive` · irreversible | Delete a team. |
+| [`teams.get`](/plugins/cal/api/teams#get) | `read` | Get a team. |
+| [`teams.list`](/plugins/cal/api/teams#list) | `read` | Get teams. |
+| [`teams.update`](/plugins/cal/api/teams#update) | `write` | Update a team. |
+
+## Team Schedules
+
+Reference: [Team Schedules](/plugins/cal/api/team-schedules)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`teamSchedules.list`](/plugins/cal/api/team-schedules#list) | `read` | Get all team member schedules. |
+
+## Team User Out Of Office
+
+Reference: [Team User Out Of Office](/plugins/cal/api/team-user-out-of-office)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`teamUserOutOfOffice.create`](/plugins/cal/api/team-user-out-of-office#create) | `write` | Create an out-of-office entry for a team member. |
+| [`teamUserOutOfOffice.delete`](/plugins/cal/api/team-user-out-of-office#delete) | `destructive` · irreversible | Delete an out-of-office entry for a team member. |
+| [`teamUserOutOfOffice.list`](/plugins/cal/api/team-user-out-of-office#list) | `read` | Get all out-of-office entries for a team member. |
+| [`teamUserOutOfOffice.update`](/plugins/cal/api/team-user-out-of-office#update) | `write` | Update an out-of-office entry for a team member. |
+
+## Team Verified Resources
+
+Reference: [Team Verified Resources](/plugins/cal/api/team-verified-resources)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`teamVerifiedResources.getEmail`](/plugins/cal/api/team-verified-resources#getemail) | `read` | Get verified email of a team by id. |
+| [`teamVerifiedResources.getPhone`](/plugins/cal/api/team-verified-resources#getphone) | `read` | Get verified phone number of a team by id. |
+| [`teamVerifiedResources.listEmails`](/plugins/cal/api/team-verified-resources#listemails) | `read` | Get list of verified emails of a team. |
+| [`teamVerifiedResources.listPhones`](/plugins/cal/api/team-verified-resources#listphones) | `read` | Get list of verified phone numbers of a team. |
+| [`teamVerifiedResources.requestEmailCode`](/plugins/cal/api/team-verified-resources#requestemailcode) | `destructive` · irreversible | Request email verification code of a team. |
+| [`teamVerifiedResources.requestPhoneCode`](/plugins/cal/api/team-verified-resources#requestphonecode) | `destructive` · irreversible | Request phone number verification code of a team. |
+| [`teamVerifiedResources.verifyEmail`](/plugins/cal/api/team-verified-resources#verifyemail) | `write` | Verify an email for a team. |
+| [`teamVerifiedResources.verifyPhone`](/plugins/cal/api/team-verified-resources#verifyphone) | `write` | Verify a phone number for an org team. |
+
+## Timezones
+
+Reference: [Timezones](/plugins/cal/api/timezones)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`timezones.list`](/plugins/cal/api/timezones#list) | `read` | Get timezones. |
+
+## Verified Resources
+
+Reference: [Verified Resources](/plugins/cal/api/verified-resources)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`verifiedResources.getEmail`](/plugins/cal/api/verified-resources#getemail) | `read` | Get verified email by id. |
+| [`verifiedResources.getPhone`](/plugins/cal/api/verified-resources#getphone) | `read` | Get verified phone number by id. |
+| [`verifiedResources.listEmails`](/plugins/cal/api/verified-resources#listemails) | `read` | Get list of verified emails. |
+| [`verifiedResources.listPhones`](/plugins/cal/api/verified-resources#listphones) | `read` | Get list of verified phone numbers. |
+| [`verifiedResources.requestEmailCode`](/plugins/cal/api/verified-resources#requestemailcode) | `destructive` · irreversible | Request email verification code. |
+| [`verifiedResources.requestPhoneCode`](/plugins/cal/api/verified-resources#requestphonecode) | `destructive` · irreversible | Request phone number verification code. |
+| [`verifiedResources.verifyEmail`](/plugins/cal/api/verified-resources#verifyemail) | `write` | Verify an email. |
+| [`verifiedResources.verifyPhone`](/plugins/cal/api/verified-resources#verifyphone) | `write` | Verify a phone number. |
+
+## Webhooks
+
+Reference: [Webhooks](/plugins/cal/api/webhooks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`webhooks.create`](/plugins/cal/api/webhooks#create) | `write` | Create a webhook. |
+| [`webhooks.delete`](/plugins/cal/api/webhooks#delete) | `destructive` · irreversible | Delete a webhook. |
+| [`webhooks.get`](/plugins/cal/api/webhooks#get) | `read` | Get a webhook. |
+| [`webhooks.list`](/plugins/cal/api/webhooks#list) | `read` | Get all webhooks. |
+| [`webhooks.update`](/plugins/cal/api/webhooks#update) | `write` | Update a webhook. |
+
+## Workflows
+
+Reference: [Workflows](/plugins/cal/api/workflows)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`workflows.create`](/plugins/cal/api/workflows#create) | `write` | Create a workflow. |
+| [`workflows.delete`](/plugins/cal/api/workflows#delete) | `destructive` · irreversible | Delete your workflow. |
+| [`workflows.get`](/plugins/cal/api/workflows#get) | `read` | Get your workflow. |
+| [`workflows.getConditionFields`](/plugins/cal/api/workflows#getconditionfields) | `read` | Get the fields a workflow's conditions can read. |
+| [`workflows.list`](/plugins/cal/api/workflows#list) | `read` | Get your workflows. |
+| [`workflows.update`](/plugins/cal/api/workflows#update) | `write` | Update your workflow. |

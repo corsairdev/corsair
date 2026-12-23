@@ -1,0 +1,2006 @@
+---
+title: "Pinata API reference"
+sidebarTitle: "API"
+description: "API reference for the Pinata plugin in Corsair: every `pinata.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Files
+
+### createDownloadUrl
+
+`files.createDownloadUrl`
+
+Create Download Link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.files.createDownloadUrl({"url": "https://dweb.mypinata.cloud/files/bafybeigdyrzt", "date": Math.floor(Date.now() / 1000), "expires": 60, "method": "GET"});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The full URL of your file in the format of `https://{yourgatewaydomain}.mypinata.cloud/files/{cid}` |
+| `date` | `number` | Yes | The unix timestamp that the URL is signed, ie time of request |
+| `expires` | `number` | Yes | How long the URL is valid for in sconds after signing based on the date parameter |
+| `method` | `string` | Yes | The URL method, ie `GET` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string \| null` | No | The signed URL |
+
+
+
+---
+
+### createUploadUrl
+
+`files.createUploadUrl`
+
+Create Signed Upload URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.files.createUploadUrl({"date": Math.floor(Date.now() / 1000), "expires": 60, "filename": "hello.txt"});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `number` | Yes | The unix timestamp that the URL is signed, ie time of request |
+| `expires` | `number` | Yes | How long the URL is valid for in sconds after signing based on the date parameter |
+| `max_file_size` | `number` | No | Restrict the max size of a file upload in `bytes` |
+| `allow_mime_types` | `string[]` | No | Array of allowed mime types for a file upload, includes wildcards `"image/*"` |
+| `group_id` | `string` | No | ID of the group that the file will be uploaded to |
+| `keyvalues` | `Record<string, string>` | No | Add additional key value metadata to files upon upload |
+| `filename` | `string` | No | Name of the file that will be uploaded |
+| `cid_version` | `v0 \| v1 \| unixfs-v1-2025` | No | UnixFS import profile used to hash the upload made with this URL. See the `cid_version` option on `POST /files`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`files.delete`
+
+Delete File by ID from Pinata.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.files.delete({ network: 'public', id: '01919461-6d4c-7456-870d-0d1faeb90f46' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `public \| private` | Yes | Target a file on either the public or private IPFS network |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pinata accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`files.get`
+
+Get File by ID from Pinata.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinata.api.files.get({ network: 'public', id: '01919457-c2c6-770e-9391-8c72c4f41f64' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `public \| private` | Yes | Target either the public or private IPFS network |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  cid?: string | null,
+  size?: number | null,
+  number_of_files?: number | null,
+  mime_type?: string | null,
+  group_id?: string | null,
+  keyvalues?: {
+  } | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getUploadLimits
+
+`files.getUploadLimits`
+
+Get file upload limits for the connected workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinata.api.files.getUploadLimits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  folder_max_files?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`files.list`
+
+List Files from Pinata.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinata.api.files.list({ network: 'public', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `public \| private` | Yes | Target either the public or private IPFS network |
+| `name` | `string` | No | Filter files by name |
+| `group` | `string` | No | Filter files by group ID, or pass the string "null" to list ungrouped files. |
+| `mimeType` | `string` | No | Filter files by mime_type |
+| `cid` | `string` | No | Filter files by CID |
+| `cidPending` | `boolean` | No | Return only files that are still waiting for a CID |
+| `metadata` | `object` | No | Filter by key values in file metadata |
+| `limit` | `number` | No | Limit the number of results |
+| `order` | `ASC \| DESC` | No | Sort results by creation date with with ASC or DESC |
+| `pageToken` | `string` | No | Paginate using the nextPageToken |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  files?: {
+    id?: string | null,
+    name?: string | null,
+    cid?: string | null,
+    size?: number | null,
+    number_of_files?: number | null,
+    mime_type?: string | null,
+    group_id?: string | null,
+    keyvalues?: {
+    } | null,
+    created_at?: string | null
+  }[] | null,
+  next_page_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`files.update`
+
+Update File from Pinata.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinata.api.files.update({ name: 'inventory.json', network: 'public', id: '01919457-c2c6-770e-9391-8c72c4f41f64' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `public \| private` | Yes | Target a file on either the public or private IPFS network |
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | The updated name for a file |
+| `keyvalues` | `object` | No | Stringified key/values metadata |
+
+<AccordionGroup>
+<Accordion title="keyvalues full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  cid?: string | null,
+  size?: number | null,
+  number_of_files?: number | null,
+  mime_type?: string | null,
+  group_id?: string | null,
+  keyvalues?: {
+  } | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`files.upload`
+
+Upload a File from Pinata.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinata.api.files.upload({
+	network: 'private',
+	file: { base64: 'aGVsbG8=', filename: 'hello.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `public \| private` | No | Determine if the file should be uploaded to either the public or private IPFS network. If not designated it will default to private. |
+| `file` | `string \| object \| custom` | Yes | File to upload, up to 50 MiB through Corsair. For larger files, create a signed upload URL with files.createUploadUrl and upload directly to Pinata. |
+| `name` | `string` | No | Add a custom name for the file |
+| `group_id` | `string` | No | ID of the group you would like to upload |
+| `keyvalues` | `Record<string, string>` | No | Add additional key value metadata to files upon upload |
+| `car` | `boolean` | No | Upload a file as a raw CAR file (only supported for public network) |
+| `cid_version` | `v0 \| v1 \| unixfs-v1-2025` | No | UnixFS import profile used to hash the upload. `v1` (default) produces a CIDv1 (`bafy…`) with raw leaves, 256 KiB chunks and up to 174 links per node, matching `ipfs add --cid-version=1`. `v0` produces a legacy CIDv0 (`Qm…`) with dag-pb leaves, matching `ipfs add --cid-version=0`. `unixfs-v1-2025` produces a CIDv1 using the [IPIP-499](https://github.com/ipfs/specs/pull/499) profile — 1 MiB chunks and up to 1024 links per node — matching kubo's `test-cid-v1-wide` config profile. The profile is fixed when the upload is created and cannot be changed while resuming it. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  cid?: string | null,
+  created_at?: string | null,
+  size?: number | null,
+  number_of_files?: number | null,
+  mime_type?: string | null,
+  user_id?: string | null,
+  group_id?: string | null,
+  is_duplicate?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Gateway Analytics
+
+### getTimeSeries
+
+`gatewayAnalytics.getTimeSeries`
+
+Time Interval Gateway Analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinata.api.gatewayAnalytics.getTimeSeries({
+	gateway_domain: 'dweb.mypinata.cloud',
+	start_date: '2024-08-01',
+	end_date: '2024-08-15',
+	date_interval: 'day',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gateway_domain` | `string` | Yes | Gateway domain to filter by |
+| `start_date` | `string` | Yes | Start date of aggregation in the format `YYYY-MM-DD` |
+| `end_date` | `string` | Yes | End date of aggregation in the format `YYYY-MM-DD` |
+| `date_interval` | `day \| week` | Yes | Date interval to view gateway usage by. Must be either `day` or `week.` |
+| `sort_by` | `requests \| bandwidth` | No | Sort data by either `requests` or `bandwidth` |
+| `cid` | `string` | No | Filter by CID |
+| `file_name` | `string` | No | Filter by file name |
+| `user_agent` | `string` | No | Filter by user agent |
+| `country` | `string` | No | Filter by country |
+| `region` | `string` | No | Filter by region |
+| `referer` | `string` | No | Filter by referer |
+| `http_status_code` | `200 \| 206 \| 301 \| 302 \| 304 \| 307 \| 308 \| 404 \| 499` | No | Filter results by HTTP status code |
+| `limit` | `number` | No | Limit the number of results returned, default is 100 |
+| `sort_order` | `string` | No | Sort results by either `asc` or `desc` |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### listTop
+
+`gatewayAnalytics.listTop`
+
+Top Gateway Analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinata.api.gatewayAnalytics.listTop({
+	gateway_domain: 'dweb.mypinata.cloud',
+	start_date: '2024-07-01',
+	end_date: '2024-08-15',
+	by: 'cid',
+	sort_by: 'requests',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gateway_domain` | `string` | Yes | Gateway domain to filter by |
+| `start_date` | `string` | Yes | Start date of aggregation in the format `YYYY-MM-DD` |
+| `end_date` | `string` | Yes | End date of aggregation in the format `YYYY-MM-DD` |
+| `by` | `cid \| country \| region \| user_agent \| referer \| file_name` | Yes | Attribute to aggregate by: cid, country, region, user_agent, referer, or file_name. |
+| `sort_by` | `requests \| bandwidth` | Yes | Sort data by either `requests` or `bandwidth` |
+| `cid` | `string` | No | Filter by CID |
+| `file_name` | `string` | No | Filter by file name |
+| `user_agent` | `string` | No | Filter by user agent |
+| `country` | `string` | No | Filter by country |
+| `region` | `string` | No | Filter by region |
+| `referer` | `string` | No | Filter by referer |
+| `http_status_code` | `200 \| 206 \| 301 \| 302 \| 304 \| 307 \| 308 \| 404 \| 499` | No | Filter results by HTTP status code |
+| `limit` | `number` | No | Limit the number of results returned, default is 100 |
+| `sort_order` | `asc \| desc` | No | Sort results by either `asc` or `desc` |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Gateway Domains
+
+### checkAvailability
+
+`gatewayDomains.checkAvailability`
+
+Gateway Domain Available.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinata.api.gatewayDomains.checkAvailability({ domain: 'dweb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### create
+
+`gatewayDomains.create`
+
+Create Custom Domain for Gateway.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinata.api.gatewayDomains.create({ domain: 'dweb.mypinata.cloud', id: '5eb8b151-77b3-4e46-8243-5b6282131a9e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the target Gateway |
+| `domain` | `string` | Yes | Custom domain for the target Gateway |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### delete
+
+`gatewayDomains.delete`
+
+Delete Gateway Custom Domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.gatewayDomains.delete({ id: '5eb8b151-77b3-4e46-8243-5b6282131a9e', custom_domain_id: '81bc0135-346d-4d81-ad81-1e313297702f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the target Gateway |
+| `custom_domain_id` | `string` | Yes | ID of the target Custom Domain |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`gatewayDomains.get`
+
+Gateway Custom Domain Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinata.api.gatewayDomains.get({ id: '92c4666c-f9ec-4c72-ad47-7cef48440eaf', custom_domain_id: '87980e39-fe71-4dba-9b05-3dfc66593539' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the target Gateway |
+| `custom_domain_id` | `string` | Yes | Custom domain ID of the target Gateway |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Gateway Keys
+
+### create
+
+`gatewayKeys.create`
+
+Create Gateway Key Restriction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.gatewayKeys.create({ id: '5eb8b151-77b3-4e46-8243-5b6282131a9e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the target Gateway |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### revoke
+
+`gatewayKeys.revoke`
+
+`org:gateways:write`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.gatewayKeys.revoke({ id: '5eb8b151-77b3-4e46-8243-5b6282131a9e', access_token_id: '5cfe30af-1de5-409e-be09-f261445a2df6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the target Gateway |
+| `access_token_id` | `string` | Yes | ID of the target Gateway Key |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Gateway Plugins
+
+### getMarketplace
+
+`gatewayPlugins.getMarketplace`
+
+Get Marketplace Plugin Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinata.api.gatewayPlugins.getMarketplace({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  image?: string | null,
+  tags?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### install
+
+`gatewayPlugins.install`
+
+Install Gateway Plugin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.gatewayPlugins.install({ plugin_id: 1, gateway_id: '58516d3b-a882-438c-8951-aef528ab7114' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gateway_id` | `string` | Yes | — |
+| `plugin_id` | `number` | Yes | ID of the plugin to install to target gateway |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  gateway_id?: string | null,
+  plugin_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`gatewayPlugins.list`
+
+List Gateway Plugins.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinata.api.gatewayPlugins.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  gateway_id?: string | null,
+  plugin_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listInstalled
+
+`gatewayPlugins.listInstalled`
+
+List Installed Plugins for Gateway.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinata.api.gatewayPlugins.listInstalled({ gateway_id: '2bfaa2ae-b590-4cb4-bb9c-5af43c2c9541' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gateway_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  gateway_id?: string | null,
+  plugin_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listMarketplace
+
+`gatewayPlugins.listMarketplace`
+
+List Marketplace Plugins.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinata.api.gatewayPlugins.listMarketplace({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  image?: string | null,
+  tags?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### uninstall
+
+`gatewayPlugins.uninstall`
+
+Uninstall Gateway Plugin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.gatewayPlugins.uninstall({ gateway_id: '3ced949f-2013-47a0-8f4a-f8d8e8ee14ac', plugin_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gateway_id` | `string` | Yes | — |
+| `plugin_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Gateway Restrictions
+
+### addHost
+
+`gatewayRestrictions.addHost`
+
+Create Gateway Host Origin Restriction.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinata.api.gatewayRestrictions.addHost({ host: 'https://pinata.cloud', id: '5eb8b151-77b3-4e46-8243-5b6282131a9e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the target Gateway |
+| `host` | `string` | Yes | Host for target Gateway |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### addIp
+
+`gatewayRestrictions.addIp`
+
+Create Gateway IP Address Restriction.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinata.api.gatewayRestrictions.addIp({ ip: '192.0.2.22', id: '5eb8b151-77b3-4e46-8243-5b6282131a9e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the target Gateway |
+| `ip` | `string` | Yes | IP for the target Gateway |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### removeHost
+
+`gatewayRestrictions.removeHost`
+
+Revoke Host Origin Restriction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.gatewayRestrictions.removeHost({ id: '5eb8b151-77b3-4e46-8243-5b6282131a9e', host_id: 'b0165cb6-59e2-476e-aa60-b63b9326bcc6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the target Gateway |
+| `host_id` | `string` | Yes | ID of the target host restriction |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### removeIp
+
+`gatewayRestrictions.removeIp`
+
+Revoke IP Address Restricton.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.gatewayRestrictions.removeIp({ id: '5eb8b151-77b3-4e46-8243-5b6282131a9e', ip_id: '66b6f3c5-2733-442b-a558-960be4b5a921' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the target Gateway |
+| `ip_id` | `string` | Yes | ID of the IP address entry |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Gateways
+
+### create
+
+`gateways.create`
+
+`org:gateways:write`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.gateways.create({ domain: 'warehouse-files' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Desired name for Gateway subdomain |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### delete
+
+`gateways.delete`
+
+`org:gateways:write`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.gateways.delete({ id: '50b7716a-3279-4b2e-a5c4-34a4af704823' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the target Gateway |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`gateways.get`
+
+Gateway Details from Pinata.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinata.api.gateways.get({ id: '01dae16b-699c-472a-a61e-975a7b9777bd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the target Gateway |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`gateways.list`
+
+List Gateways from Pinata.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinata.api.gateways.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Limits the number of results |
+| `page` | `number` | No | Paginates through results by offsetting the results |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Groups
+
+### addFile
+
+`groups.addFile`
+
+Add File To Group from Pinata.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinata.api.groups.addFile({ network: 'public', id: '01919ac8-a6f5-7e8e-a8a2-6cfe00122b90', file_id: 'bc2aad39-2594-4353-9404-f59bc4118e2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `public \| private` | Yes | Target either the public or private IPFS network |
+| `id` | `string` | Yes | The ID of the target group |
+| `file_id` | `string` | Yes | The ID of the tart file to add to the group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`groups.create`
+
+Create Group from Pinata.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinata.api.groups.create({ network: 'public', name: 'Test Group 3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `public \| private` | Yes | Target either the public or private IPFS network |
+| `name` | `string` | Yes | The name of the group you want to create |
+| `is_public` | `boolean` | No | Flag if group is public or not |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  is_public?: boolean | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`groups.delete`
+
+Delete Group from Pinata.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.groups.delete({ network: 'public', id: '01919eba-b4e4-7cc6-8a72-c01358ec8f8d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `public \| private` | Yes | Target either the public or private IPFS network |
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`groups.get`
+
+Get Group from Pinata.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinata.api.groups.get({ network: 'public', id: '01919976-955f-7d06-bd59-72e80743fb95' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `public \| private` | Yes | Target either the public or private IPFS network |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  is_public?: boolean | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`groups.list`
+
+List Groups from Pinata.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinata.api.groups.list({ network: 'public' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Filter groups by name |
+| `isPublic` | `boolean` | No | Filters groups by is_public set to true or false |
+| `limit` | `number` | No | Limit the number of results |
+| `pageToken` | `string` | No | Paginate using the nextPageToken |
+| `network` | `public \| private` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  groups?: {
+    id?: string | null,
+    name?: string | null,
+    is_public?: boolean | null,
+    created_at?: string | null
+  }[] | null,
+  next_page_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### removeFile
+
+`groups.removeFile`
+
+Remove File From Group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.groups.removeFile({ network: 'public', id: '01919ac8-a6f5-7e8e-a8a2-6cfe00122b90', file_id: 'bc2aad39-2594-4353-9404-f59bc4118e2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `public \| private` | Yes | Target either the public or private IPFS network |
+| `id` | `string` | Yes | The ID of the target group |
+| `file_id` | `string` | Yes | The ID of the tart file to remove from the group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`groups.update`
+
+Update Group from Pinata.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinata.api.groups.update({ name: 'Inventory', network: 'public', id: '01919ac8-a6f5-7e8e-a8a2-6cfe00122b90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `public \| private` | Yes | Target either the public or private IPFS network |
+| `id` | `string` | Yes | The ID of the target group |
+| `name` | `string` | No | Updated name for target group |
+| `is_public` | `boolean` | No | Toggle if group is public or not |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  is_public?: boolean | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Keys
+
+### create
+
+`keys.create`
+
+Create API Key from Pinata.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.keys.create({
+	keyName: 'Read inventory',
+	permissions: {
+		resources: ['org:files:read'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyName` | `string` | Yes | Name of the API key |
+| `permissions` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  admin?: boolean,
+  resources?: string[],
+  endpoints?: {
+    data?: {
+      pinList?: boolean,
+      userPinnedDataTotal?: boolean
+    },
+    pinning?: {
+      hashMetadata?: boolean,
+      hashPinPolicy?: boolean,
+      pinByHash?: boolean,
+      pinFileToIPFS?: boolean,
+      pinJSONToIPFS?: boolean,
+      pinJobs?: boolean,
+      unpin?: boolean,
+      userPinPolicy?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JWT` | `string \| null` | No | — |
+| `pinata_api_key` | `string \| null` | No | — |
+| `pinata_api_secret` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`keys.list`
+
+List API Keys from Pinata.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinata.api.keys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revoked` | `boolean` | No | Returns only API keys that have been revoked |
+| `limitedUse` | `boolean` | No | Returns only API keys with a max_uses value set |
+| `exhausted` | `boolean` | No | Can only be used in conjunction with limitedUse query set to true. Returns only API keys with max_uses that have hit their use limit. |
+| `name` | `string` | No | Returns API keys that match ilike on the API keys name column |
+| `offset` | `number` | No | Paginate through list of keys by offsetting number of results |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### revoke
+
+`keys.revoke`
+
+Revoke API Key from Pinata.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.keys.revoke({ key: 'key-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Pins
+
+### cancel
+
+`pins.cancel`
+
+Cancel Request from Pinata.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.pins.cancel({ id: '01919461-6d4c-7456-870d-0d1faeb90f46' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the pin_by_cid request |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### create
+
+`pins.create`
+
+Pin by CID from Pinata.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinata.api.pins.create({ cid: 'QmXGeVy9dVwfuFJmvbzz8y4dYK1TdxXbDGzwbNuyZ5xXSU' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cid` | `string` | Yes | CID of the file you want to pin |
+| `name` | `string` | No | Add a custom name for the file |
+| `group_id` | `string` | No | ID of the group you would like to upload |
+| `keyvalues` | `Record<string, string>` | No | Add additional key value metadata to files upon upload |
+| `host_nodes` | `string[]` | No | An optional array of host node IDs, use `ipfs id` in Kubo to get these |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  cid?: string | null,
+  keyvalues?: {
+  } | null,
+  group_id?: string | null,
+  status?: string | null,
+  date_queued?: string | null,
+  hose_nodes?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`pins.list`
+
+Query Pin Requests from Pinata.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinata.api.pins.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `ASC \| DESC` | No | Change the order of the results by date_queued |
+| `status` | `prechecking \| backfilled \| retreiving \| expired \| searching \| over_free_limit \| over_max_size \| invalid_object \| bad_host_node` | No | Filter pin by CID status |
+| `cid` | `string` | No | Filter queue by CID |
+| `limit` | `string` | No | Limit the number of results returned when querying the queue |
+| `pageToken` | `string` | No | Paginate through pin by cid request results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobs?: {
+    id?: string | null,
+    cid?: string | null,
+    name?: string | null,
+    status?: string | null,
+    keyvalues?: {
+    } | null,
+    host_nodes?: string[] | null,
+    group_id?: string | null,
+    date_queued?: string | null
+  }[] | null,
+  next_page_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Signatures
+
+### create
+
+`signatures.create`
+
+Add Signature to CId.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinata.api.signatures.create({
+	address: '0x0000000000000000000000000000000000000001',
+	signature: '0x1234',
+	cid: 'QmXGeVy9dVwfuFJmvbzz8y4dYK1TdxXbDGzwbNuyZ5xXSU',
+	network: 'public',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cid` | `string` | Yes | Target CID to add a signature to |
+| `network` | `public \| private` | Yes | Target either the public or private IPFS network |
+| `signature` | `string` | Yes | Signature for the target CID |
+| `address` | `string` | Yes | Wallet address that made the signature |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cid?: string | null,
+  signature?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`signatures.delete`
+
+Remove Signature from CID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.signatures.delete({ network: 'public', cid: 'bafybeidzbfkjjz3ksfvxn7mcj3nuyprx4mhna5jsnfwrncoqbtppi45spe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `public \| private` | Yes | Target either the public or private IPFS network |
+| `cid` | `string` | Yes | Target CID |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`signatures.get`
+
+Get Signature for a CID.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinata.api.signatures.get({ network: 'public', cid: 'bafkreigbicehros5mydclprafp7jxkcxprzkmthdz5aldofqnir4s24efa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `public \| private` | Yes | Target either the public or private IPFS network |
+| `cid` | `string` | Yes | Target CID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cid?: string | null,
+  signature?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Swaps
+
+### create
+
+`swaps.create`
+
+Add Swap from Pinata.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.swaps.create({ swapCid: 'QmXGeVy9dVwfuFJmvbzz8y4dYK1TdxXbDGzwbNuyZ5xXSU', network: 'public', cid: 'bafkreiccqfcxwp52uqwd7r5g7kdukgz7jvs6jcusetfnznj5jfch3r6wlm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `public \| private` | Yes | Target either the public or private IPFS network |
+| `cid` | `string` | Yes | The target original CID |
+| `swapCid` | `string` | Yes | The CID you want to redirect to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  mapped_cid?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`swaps.delete`
+
+Remove Swap from Pinata.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.swaps.delete({ network: 'public', cid: 'bafkreiccqfcxwp52uqwd7r5g7kdukgz7jvs6jcusetfnznj5jfch3r6wlm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `public \| private` | Yes | Target either the public or private IPFS network |
+| `cid` | `string` | Yes | Target CID to remove swap |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### listHistory
+
+`swaps.listHistory`
+
+Get Swap History from Pinata.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinata.api.swaps.listHistory({ network: 'public', domain: 'discordpinnie.mypinata.cloud', cid: 'bafkreiccqfcxwp52uqwd7r5g7kdukgz7jvs6jcusetfnznj5jfch3r6wlm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `public \| private` | Yes | Target either the public or private IPFS network |
+| `domain` | `string` | Yes | The domain of the gateway that has the Hot Swaps plugin installed |
+| `cid` | `string` | Yes | The original CID that is in the Gateway path |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  mapped_cid?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Vectors
+
+### create
+
+`vectors.create`
+
+Vectorize a File from Pinata.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.vectors.create({ file_id: '01919461-6d4c-7456-870d-0d1faeb90f46' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`vectors.delete`
+
+Delete File Vectors from Pinata.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinata.api.vectors.delete({ file_id: '01919461-6d4c-7456-870d-0d1faeb90f46' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+### search
+
+`vectors.search`
+
+Query File Vectors from Pinata.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinata.api.vectors.search({ text: 'inventory report', group_id: '01919461-6d4c-7456-870d-0d1faeb90f46' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | ID of the target group |
+| `text` | `string` | Yes | Query string |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count?: number | null,
+  matches?: {
+    file_id?: string | null,
+    cid?: string | null,
+    score?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

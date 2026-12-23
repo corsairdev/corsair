@@ -21,21 +21,21 @@ export const WINDOW_SLICE_FRAME: Record<
 	{ default: string; github: string }
 > = {
 	left: {
-		default: 'rounded-tl-[6px] border border-[#ebebeb] border-b-0 border-r-0',
-		github: 'rounded-tl-[6px] border border-[#d0d7de] border-b-0 border-r-0',
+		default: 'rounded-tl-[6px] border border-border border-b-0 border-r-0',
+		github: 'rounded-tl-[6px] border border-border border-b-0 border-r-0',
 	},
 	center: {
-		default: 'rounded-none border border-[#ebebeb] border-b-0 border-x-0',
-		github: 'rounded-none border border-[#d0d7de] border-b-0 border-x-0',
+		default: 'rounded-none border border-border border-b-0 border-x-0',
+		github: 'rounded-none border border-border border-b-0 border-x-0',
 	},
 	right: {
-		default: 'rounded-tr-[6px] border border-[#ebebeb] border-b-0 border-l-0',
-		github: 'rounded-tr-[6px] border border-[#d0d7de] border-b-0 border-l-0',
+		default: 'rounded-tr-[6px] border border-border border-b-0 border-l-0',
+		github: 'rounded-tr-[6px] border border-border border-b-0 border-l-0',
 	},
 };
 
 export const FEATURE_SCENE_CLASS =
-	'group/scene relative h-[320px] w-full shrink-0 overflow-hidden rounded-sm border border-[#1c1c1c1a] bg-[#111111]';
+	'group/scene relative h-[320px] w-full shrink-0 overflow-hidden rounded-sm border border-border bg-muted';
 
 export function FeatureScene({
 	children,
@@ -46,7 +46,7 @@ export function FeatureScene({
 }) {
 	return (
 		<div className={FEATURE_SCENE_CLASS} aria-hidden>
-			<div className="pointer-events-none absolute inset-0 bg-[linear-gradient(145deg,#1a1a1a_0%,#111111_45%,#0a0a0a_100%)]" />
+			<div className="pointer-events-none absolute inset-0 bg-muted" />
 			<div
 				className="pointer-events-none absolute inset-0 opacity-[0.35]"
 				style={{

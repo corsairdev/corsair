@@ -1,0 +1,197 @@
+---
+title: "Modal API reference"
+sidebarTitle: "API"
+description: "API reference for the Modal plugin in Corsair: every `modal.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Modal has 95 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Apps
+
+Reference: [Apps](/plugins/modal/api/apps)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`apps.create`](/plugins/modal/api/apps#create) | `write` | Get a Modal App by name, creating an empty one if it does not exist. |
+| [`apps.get`](/plugins/modal/api/apps#get) | `read` | Look up a Modal App by name and return its id. |
+| [`apps.info`](/plugins/modal/api/apps#info) | `read` | An App's description, lifecycle (state, deploys, who and when) and the ids of its functions and servers. |
+| [`apps.list`](/plugins/modal/api/apps#list) | `read` | List the live Apps in an environment (stopped and disabled Apps are left out). |
+| [`apps.sandboxStats`](/plugins/modal/api/apps#sandboxstats) | `read` | Cost in USD of an App's sandboxes over a time range (at most 7 days, on UTC hour boundaries), optionally grouped by tag values. |
+| [`apps.stats`](/plugins/modal/api/apps#stats) | `read` | Call, request, container and sandbox counts for an App over a time window (default the last hour; at most 7 days, starting within the last… |
+| [`apps.stop`](/plugins/modal/api/apps#stop) | `destructive` · irreversible | Stop an App: terminates all its running containers and sandboxes and stops it taking new inputs. |
+
+## Classes
+
+Reference: [Classes](/plugins/modal/api/classes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`classes.call`](/plugins/modal/api/classes#call) | `destructive` | Run a method of a deployed class and wait for its result (billed for the compute it uses). |
+| [`classes.spawn`](/plugins/modal/api/classes#spawn) | `destructive` | Start a method of a deployed class without waiting; returns a function call id. |
+
+## Dicts
+
+Reference: [Dicts](/plugins/modal/api/dicts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`dicts.clear`](/plugins/modal/api/dicts#clear) | `destructive` · irreversible | Remove every entry from the Dict. |
+| [`dicts.contains`](/plugins/modal/api/dicts#contains) | `read` | Whether a key is in the Dict. |
+| [`dicts.create`](/plugins/modal/api/dicts#create) | `write` | Get a named Dict (a key/value store shared by sandboxes and functions), creating it if it does not exist. |
+| [`dicts.delete`](/plugins/modal/api/dicts#delete) | `destructive` · irreversible | Delete a Dict and all its entries. |
+| [`dicts.get`](/plugins/modal/api/dicts#get) | `read` | Read the value stored under a key. |
+| [`dicts.items`](/plugins/modal/api/dicts#items) | `read` | Keys and values in the Dict, decoded as in dicts.get (a tuple key comes back as an array). |
+| [`dicts.len`](/plugins/modal/api/dicts#len) | `read` | Number of entries in the Dict. |
+| [`dicts.list`](/plugins/modal/api/dicts#list) | `read` | List the named Dicts in an environment, newest first. |
+| [`dicts.pop`](/plugins/modal/api/dicts#pop) | `write` | Remove a key and return its value. |
+| [`dicts.put`](/plugins/modal/api/dicts#put) | `write` | Store a JSON value under a key. |
+| [`dicts.update`](/plugins/modal/api/dicts#update) | `write` | Store several key/value pairs at once. |
+
+## Environments
+
+Reference: [Environments](/plugins/modal/api/environments)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`environments.create`](/plugins/modal/api/environments#create) | `write` | Create an environment in the workspace. |
+| [`environments.delete`](/plugins/modal/api/environments#delete) | `destructive` · irreversible | Delete an environment and every App, Volume, Secret, Queue and Dict in it. |
+| [`environments.get`](/plugins/modal/api/environments#get) | `read` | Look up a Modal environment by name and return its id. |
+| [`environments.getDefault`](/plugins/modal/api/environments#getdefault) | `read` | The environment calls run in: the account's configured environment, else the workspace default. |
+| [`environments.list`](/plugins/modal/api/environments#list) | `read` | List the environments in the workspace. |
+
+## Files
+
+Reference: [Files](/plugins/modal/api/files)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`files.list`](/plugins/modal/api/files#list) | `read` | List the entries of a directory in a running sandbox. |
+| [`files.makeDirectory`](/plugins/modal/api/files#makedirectory) | `write` | Create a directory in a running sandbox. |
+| [`files.read`](/plugins/modal/api/files#read) | `read` | Read a file from a running sandbox, as UTF-8 text or base64 for binary files. |
+| [`files.remove`](/plugins/modal/api/files#remove) | `destructive` · irreversible | Delete a file or directory in a running sandbox (recursive for non-empty directories). |
+| [`files.stat`](/plugins/modal/api/files#stat) | `read` | Type, size, owner, permissions and modified time of a path in a running sandbox. |
+| [`files.write`](/plugins/modal/api/files#write) | `write` | Write a file in a running sandbox, replacing it if it exists. |
+
+## Function Calls
+
+Reference: [Function Calls](/plugins/modal/api/function-calls)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`functionCalls.cancel`](/plugins/modal/api/function-calls#cancel) | `destructive` · irreversible | Cancel a spawned call. |
+| [`functionCalls.get`](/plugins/modal/api/function-calls#get) | `read` | The result of a spawned call, waiting up to waitMs; status "pending" if it is still running. |
+| [`functionCalls.logs`](/plugins/modal/api/function-calls#logs) | `read` | The most recent log lines of one function call. |
+
+## Functions
+
+Reference: [Functions](/plugins/modal/api/functions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`functions.call`](/plugins/modal/api/functions#call) | `destructive` | Run a deployed function with arguments and wait for its result (billed for the compute it uses). |
+| [`functions.currentStats`](/plugins/modal/api/functions#currentstats) | `read` | Current backlog (queued inputs) and number of running containers. |
+| [`functions.fetchLogs`](/plugins/modal/api/functions#fetchlogs) | `read` | A function's logs over a time range, with optional text search. |
+| [`functions.get`](/plugins/modal/api/functions#get) | `read` | Look up a deployed function by App and name (or by id) and return its id and web URL, if it has one. |
+| [`functions.info`](/plugins/modal/api/functions#info) | `read` | A deployed function's configuration: CPU, memory, GPUs, image, timeouts, retries, regions, schedule, volumes, secrets, web endpoint and… |
+| [`functions.logs`](/plugins/modal/api/functions#logs) | `read` | The most recent log lines of a function. |
+| [`functions.metrics`](/plugins/modal/api/functions#metrics) | `read` | Time series metrics for a function (see functions.metricsSchema for the available groups and names). |
+| [`functions.metricsSchema`](/plugins/modal/api/functions#metricsschema) | `read` | The metric groups and definitions functions.metrics can export. |
+| [`functions.spawn`](/plugins/modal/api/functions#spawn) | `destructive` | Start a deployed function without waiting; returns a function call id for functionCalls.get or functionCalls.cancel. |
+| [`functions.stats`](/plugins/modal/api/functions#stats) | `read` | Input and container counts and latency percentiles for a function over a time window. |
+| [`functions.updateAutoscaler`](/plugins/modal/api/functions#updateautoscaler) | `destructive` | Change min/max/buffer containers and the scale-down window of a deployed function. |
+
+## Images
+
+Reference: [Images](/plugins/modal/api/images)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`images.build`](/plugins/modal/api/images#build) | `destructive` | Build an image (registry base plus optional Dockerfile commands) on Modal and return its id. |
+| [`images.delete`](/plugins/modal/api/images#delete) | `destructive` · irreversible | Delete an image. |
+| [`images.get`](/plugins/modal/api/images#get) | `read` | Check that an image id exists and return it. |
+| [`images.getByName`](/plugins/modal/api/images#getbyname) | `read` | Look up an image published with images.publish by its name. |
+| [`images.publish`](/plugins/modal/api/images#publish) | `write` | Give a built image a name in the environment, so images.getByName and sandboxes.create (publishedName) can use it. |
+
+## Proxies
+
+Reference: [Proxies](/plugins/modal/api/proxies)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`proxies.get`](/plugins/modal/api/proxies#get) | `read` | Look up a Modal Proxy (static outbound IP, set up in the dashboard) by name; pass its name as proxyName to sandboxes.create. |
+
+## Queues
+
+Reference: [Queues](/plugins/modal/api/queues)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`queues.clear`](/plugins/modal/api/queues#clear) | `destructive` · irreversible | Remove every value from a Queue partition, or from all partitions with all. |
+| [`queues.create`](/plugins/modal/api/queues#create) | `write` | Get a named Queue, creating it if it does not exist. |
+| [`queues.delete`](/plugins/modal/api/queues#delete) | `destructive` · irreversible | Delete a Queue and everything in it. |
+| [`queues.get`](/plugins/modal/api/queues#get) | `write` | Remove and return up to `count` values from the front of a Queue, waiting up to timeoutMs for one to arrive. |
+| [`queues.len`](/plugins/modal/api/queues#len) | `read` | Number of values in a Queue partition, or in all partitions with total. |
+| [`queues.list`](/plugins/modal/api/queues#list) | `read` | List the named Queues in an environment with their partition count and size. |
+| [`queues.peek`](/plugins/modal/api/queues#peek) | `read` | Read values from a Queue in order without removing them (decoded as in queues.get). |
+| [`queues.put`](/plugins/modal/api/queues#put) | `write` | Add values (JSON) to the end of a Queue. |
+
+## Sandboxes
+
+Reference: [Sandboxes](/plugins/modal/api/sandboxes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`sandboxes.create`](/plugins/modal/api/sandboxes#create) | `destructive` | Start a Modal Sandbox (a container billed per second for CPU, memory and any GPU) from a registry image, a built image or a published one. |
+| [`sandboxes.createConnectToken`](/plugins/modal/api/sandboxes#createconnecttoken) | `write` | Create a URL and bearer token for HTTP requests into a sandbox port (default 8080). |
+| [`sandboxes.exec`](/plugins/modal/api/sandboxes#exec) | `destructive` | Run a command in a running sandbox and wait for it: returns exit code, stdout and stderr. |
+| [`sandboxes.fetchLogs`](/plugins/modal/api/sandboxes#fetchlogs) | `read` | A sandbox's entrypoint logs over a time range, with optional text search. |
+| [`sandboxes.get`](/plugins/modal/api/sandboxes#get) | `read` | Whether a sandbox is still running, and its exit code once it has finished. |
+| [`sandboxes.getByName`](/plugins/modal/api/sandboxes#getbyname) | `read` | Find a running sandbox by the name it was created with, inside a deployed App. |
+| [`sandboxes.getExitSnapshot`](/plugins/modal/api/sandboxes#getexitsnapshot) | `read` | The filesystem Image captured when a sandbox created with enableExitSnapshot exited. |
+| [`sandboxes.getTags`](/plugins/modal/api/sandboxes#gettags) | `read` | The tags on a sandbox. |
+| [`sandboxes.list`](/plugins/modal/api/sandboxes#list) | `read` | List running sandboxes in the environment, or in one App, optionally filtered by tags. |
+| [`sandboxes.logs`](/plugins/modal/api/sandboxes#logs) | `read` | The most recent entrypoint log lines of a sandbox (not the output of sandboxes.exec commands). |
+| [`sandboxes.mountImage`](/plugins/modal/api/sandboxes#mountimage) | `write` | Mount an Image (e.g. |
+| [`sandboxes.pause`](/plugins/modal/api/sandboxes#pause) | `write` | Stop the container of a persistent sandbox, keeping its state for sandboxes.resume. |
+| [`sandboxes.reloadVolumes`](/plugins/modal/api/sandboxes#reloadvolumes) | `write` | Reload the Volumes mounted in a sandbox to see changes committed elsewhere. |
+| [`sandboxes.restoreSnapshot`](/plugins/modal/api/sandboxes#restoresnapshot) | `destructive` | Start a new sandbox from a memory snapshot (billed like any sandbox). |
+| [`sandboxes.resume`](/plugins/modal/api/sandboxes#resume) | `destructive` | Start a paused persistent sandbox again from its saved state (billed while running). |
+| [`sandboxes.setName`](/plugins/modal/api/sandboxes#setname) | `write` | Name a running V2 sandbox that has none (once only), so sandboxes.getByName can find it. |
+| [`sandboxes.setTags`](/plugins/modal/api/sandboxes#settags) | `write` | Replace all tags on a sandbox (an empty object clears them). |
+| [`sandboxes.snapshotDirectory`](/plugins/modal/api/sandboxes#snapshotdirectory) | `write` | Save one directory of a running sandbox as an Image (mount it elsewhere with sandboxes.mountImage). |
+| [`sandboxes.snapshotFilesystem`](/plugins/modal/api/sandboxes#snapshotfilesystem) | `write` | Save a sandbox's filesystem as an Image; pass its id to sandboxes.create to start a copy. |
+| [`sandboxes.snapshotMemory`](/plugins/modal/api/sandboxes#snapshotmemory) | `write` | Snapshot filesystem and memory of a sandbox created with enableMemorySnapshot (and no Volumes). |
+| [`sandboxes.terminate`](/plugins/modal/api/sandboxes#terminate) | `destructive` · irreversible | Stop a sandbox and end its billing. |
+| [`sandboxes.tunnels`](/plugins/modal/api/sandboxes#tunnels) | `read` | Public URLs and TCP endpoints for the ports a sandbox exposes (encryptedPorts, h2Ports, unencryptedPorts). |
+| [`sandboxes.unmountImage`](/plugins/modal/api/sandboxes#unmountimage) | `write` | Unmount an Image mounted with sandboxes.mountImage. |
+| [`sandboxes.updateNetworkPolicy`](/plugins/modal/api/sandboxes#updatenetworkpolicy) | `write` | Replace the outbound allowlists of a running sandbox. |
+| [`sandboxes.wait`](/plugins/modal/api/sandboxes#wait) | `read` | Wait for a sandbox to finish (up to timeoutMs) and return its exit code. |
+| [`sandboxes.waitUntilReady`](/plugins/modal/api/sandboxes#waituntilready) | `read` | Wait until a sandbox is ready: its readiness probe passes, or it has started when it has none. |
+
+## Secrets
+
+Reference: [Secrets](/plugins/modal/api/secrets)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`secrets.create`](/plugins/modal/api/secrets#create) | `write` | Create a named Secret from key/value pairs (injected into sandboxes and functions as environment variables). |
+| [`secrets.delete`](/plugins/modal/api/secrets#delete) | `destructive` · irreversible | Delete a Secret. |
+| [`secrets.get`](/plugins/modal/api/secrets#get) | `read` | Look up a Secret by name and return its id (values are never returned). |
+| [`secrets.list`](/plugins/modal/api/secrets#list) | `read` | List the Secrets in an environment with their key names and last use (values are never returned). |
+
+## Volumes
+
+Reference: [Volumes](/plugins/modal/api/volumes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`volumes.create`](/plugins/modal/api/volumes#create) | `write` | Get a Volume by name, creating it if it does not exist. |
+| [`volumes.delete`](/plugins/modal/api/volumes#delete) | `destructive` · irreversible | Delete a Volume and all its files. |
+| [`volumes.get`](/plugins/modal/api/volumes#get) | `read` | Look up a Volume by name and return its id. |
+| [`volumes.list`](/plugins/modal/api/volumes#list) | `read` | List the Volumes in an environment, newest first. |
+| [`volumes.listFiles`](/plugins/modal/api/volumes#listfiles) | `read` | List files and directories in a Volume under a path. |
+| [`volumes.removeFile`](/plugins/modal/api/volumes#removefile) | `destructive` · irreversible | Delete a file, or with recursive a directory, from a Volume. |

@@ -1,0 +1,784 @@
+{
+  "id": "rapid7",
+  "displayName": "Rapid7",
+  "description": "Review InsightIDR investigations and alerts, update case triage, and read InsightVM assets, vulnerabilities, sites, scans and engine status.",
+  "npmPackageName": "@corsair-dev/rapid7",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 15,
+    "webhooks": 2,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "region"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "region": {
+        "required": true
+      }
+    },
+    "check": {
+      "op": "scans.list"
+    }
+  },
+  "api": [
+    {
+      "path": "rapid7.api.assets.get",
+      "shortPath": "assets.get",
+      "description": "Read InsightVM asset status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "host_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "risk_score",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "critical_vulnerabilities",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "assessed_for_vulnerabilities",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rapid7.api.assets.list",
+      "shortPath": "assets.list",
+      "description": "List InsightVM assets",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "asset",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, host_name?: string | null, risk_score?: number | null, critical_vulnerabilities?: number | null, assessed_for_vulnerabilities?: boolean | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cursor?: string | null, number?: number | null, size?: number | null, totalPages?: number | null, totalResources?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rapid7.api.engines.get",
+      "shortPath": "engines.get",
+      "description": "Read InsightVM engine status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_seen",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rapid7.api.engines.list",
+      "shortPath": "engines.list",
+      "description": "List InsightVM engines",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, status?: string | null, last_seen?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cursor?: string | null, number?: number | null, size?: number | null, totalPages?: number | null, totalResources?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rapid7.api.investigations.alerts",
+      "shortPath": "investigations.alerts",
+      "description": "Read alerts linked to an investigation",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "index",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, alertType?: string | null, createdTime?: string | null, alertSource?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ index: number, size: number, total_pages?: number | null, total_data?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rapid7.api.investigations.get",
+      "shortPath": "investigations.get",
+      "description": "Get an investigation",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rrn",
+            "optional": false,
+            "type": "string | { resource: string, regionCode?: string | null, organizationId?: string | null }"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "disposition",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rapid7.api.investigations.list",
+      "shortPath": "investigations.list",
+      "description": "List investigations by status, priority or date",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "index",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "priorities",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sources",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ rrn: string | { resource: string, regionCode?: string | null, organizationId?: string | null }, title: string, status: string, priority?: string | null, disposition?: string | null, created_time?: string | null, source?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ index: number, size: number, total_pages?: number | null, total_data?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rapid7.api.investigations.productAlerts",
+      "shortPath": "investigations.productAlerts",
+      "description": "Read associated Rapid7 product alert types",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ type: string }[]"
+      }
+    },
+    {
+      "path": "rapid7.api.investigations.setDisposition",
+      "shortPath": "investigations.setDisposition",
+      "description": "Change investigation disposition",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "disposition",
+            "optional": false,
+            "type": "BENIGN | MALICIOUS | NOT_APPLICABLE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rrn",
+            "optional": false,
+            "type": "string | { resource: string, regionCode?: string | null, organizationId?: string | null }"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "disposition",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rapid7.api.investigations.setPriority",
+      "shortPath": "investigations.setPriority",
+      "description": "Change investigation priority",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "priority",
+            "optional": false,
+            "type": "UNSPECIFIED | LOW | MEDIUM | HIGH | CRITICAL"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rrn",
+            "optional": false,
+            "type": "string | { resource: string, regionCode?: string | null, organizationId?: string | null }"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "disposition",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rapid7.api.investigations.setStatus",
+      "shortPath": "investigations.setStatus",
+      "description": "Change investigation status",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "OPEN | CLOSED | INVESTIGATING | WAITING"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rrn",
+            "optional": false,
+            "type": "string | { resource: string, regionCode?: string | null, organizationId?: string | null }"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "disposition",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rapid7.api.scans.get",
+      "shortPath": "scans.get",
+      "description": "Read InsightVM scan status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "started",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "finished",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rapid7.api.scans.list",
+      "shortPath": "scans.list",
+      "description": "List InsightVM scans",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, status?: string | null, started?: string | null, finished?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cursor?: string | null, number?: number | null, size?: number | null, totalPages?: number | null, totalResources?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rapid7.api.sites.list",
+      "shortPath": "sites.list",
+      "description": "List InsightVM sites",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name: string, type: string }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cursor?: string | null, number?: number | null, size?: number | null, totalPages?: number | null, totalResources?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rapid7.api.vulnerabilities.list",
+      "shortPath": "vulnerabilities.list",
+      "description": "List InsightVM vulnerabilities",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "vulnerability",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, title: string, severity?: string | null, risk_score?: number | null, cves?: string | string[] | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ cursor?: string | null, number?: number | null, size?: number | null, totalPages?: number | null, totalResources?: number | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "rapid7.webhooks.exporter.test",
+      "shortPath": "exporter.test",
+      "description": "InsightIDR exporter test, with webhook ID and timestamp.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ timestamp: string, webhook_id: string }",
+      "usageExample": "rapid7({\n    webhookHooks: {\n        exporter: {\n            test: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "rapid7.webhooks.investigations.created",
+      "shortPath": "investigations.created",
+      "description": "New InsightIDR investigation, with resource name and timestamp only.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "investigationRrn",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ timestamp: string, investigationRrn: string }",
+      "usageExample": "rapid7({\n    webhookHooks: {\n        investigations: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

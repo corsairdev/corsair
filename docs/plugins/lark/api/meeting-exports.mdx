@@ -1,0 +1,247 @@
+---
+title: "Lark API: Meeting Exports"
+sidebarTitle: "Meeting Exports"
+description: "Lark API reference for Meeting Exports: 6 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`meetingExports.download`
+
+Download export file. Scopes (any one): `vc:export`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.meetingExports.download({ file_token: '6yHu7Igp7Igy62Ez6fLr6IJz7j9i5WMe6fHq5yZeY2Jz6yLqYAMAY46fZfEz64Lr5fYyYQ==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_token` | `string` | Yes | file token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## exportMeetings
+
+`meetingExports.exportMeetings`
+
+Export meeting details. For specific permission requirements, please refer to "Resource introduction". Scopes (any one): `vc:export`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.meetingExports.exportMeetings({
+	start_time: '1655276858',
+	end_time: '1655276858',
+	meeting_no: '123456789',
+	user_id: 'ou_3ec3f6a28a0d08c45d895276e8e5e19b',
+	room_id: 'omm_eada1d61a550955240c28757e7dec3af',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `start_time` | `string` | Yes | Query start time (unix time, unit sec) |
+| `end_time` | `string` | Yes | Query end time (unix time, unit sec) |
+| `meeting_no` | `string` | No | Filter by 9-digit meeting number (up to one filter) |
+| `user_id` | `string` | No | Filter by participating Lark users (up to one filter) |
+| `room_id` | `string` | No | Filter by Rooms (maximum one filter) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| null` | No | Task id |
+
+
+
+---
+
+## exportParticipantQuality
+
+`meetingExports.exportParticipantQuality`
+
+Export participant meeting quality data. Export audio and video & share quality data of a participant in a conference , please refer to "Resource introduction" for specific permission requirements. Scopes (any one): `vc:export`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.meetingExports.exportParticipantQuality({
+	meeting_start_time: '1655276858',
+	meeting_end_time: '1655276858',
+	meeting_no: '123456789',
+	join_time: '1655276858',
+	user_id: 'ou_3ec3f6a28a0d08c45d895276e8e5e19b',
+	room_id: 'omm_eada1d61a550955240c28757e7dec3af',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `meeting_start_time` | `string` | Yes | Meeting start time (need to be accurate to the minute,unix time,unit second) |
+| `meeting_end_time` | `string` | Yes | Meeting end time (unix time, unit sec) |
+| `meeting_no` | `string` | Yes | 9-Digit conference number |
+| `join_time` | `string` | Yes | Entry time of participants (unix time, unit sec) |
+| `user_id` | `string` | No | Fill in when the participant is a Lark user, and room_id and user_id must be filled in only one |
+| `room_id` | `string` | No | Fill in when the participant is a Room, and room_id and user_id must be filled in only one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| null` | No | Task id |
+
+
+
+---
+
+## exportParticipants
+
+`meetingExports.exportParticipants`
+
+Export participant details. Export a list of participant details for a conference. For specific permission requirements, please refer to "Resource introduction". Scopes (any one): `vc:export`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.meetingExports.exportParticipants({
+	meeting_start_time: '1655276858',
+	meeting_end_time: '1655276858',
+	meeting_no: '123456789',
+	user_id: 'ou_3ec3f6a28a0d08c45d895276e8e5e19b',
+	room_id: 'omm_eada1d61a550955240c28757e7dec3af',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `meeting_start_time` | `string` | Yes | Meeting start time (need to be accurate to the minute,unix time,unit second) |
+| `meeting_end_time` | `string` | Yes | Meeting end time (unix time, unit sec) |
+| `meeting_no` | `string` | Yes | 9-Digit conference number |
+| `user_id` | `string` | No | Filter by participating Lark users (up to one filter) |
+| `room_id` | `string` | No | Filter by Rooms (maximum one filter) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| null` | No | Task id |
+
+
+
+---
+
+## exportRoomReservations
+
+`meetingExports.exportRoomReservations`
+
+Export meeting room reservation data. For specific permission requirements, please refer to "Resource introduction". Scopes (any one): `vc:export`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.meetingExports.exportRoomReservations({
+	room_level_id: 'omm_608d34d82d531b27fa993902d350a307',
+	need_topic: true,
+	start_time: '1655276858',
+	end_time: '1655276858',
+	room_ids: ['omm_eada1d61a550955240c28757e7dec3af'],
+	is_exclude: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_level_id` | `string` | Yes | room level id |
+| `need_topic` | `boolean` | No | Whether to show the conference theme |
+| `start_time` | `string` | Yes | Query start time (unix time, unit sec) |
+| `end_time` | `string` | Yes | Query end time (unix time, unit sec) |
+| `room_ids` | `string[]` | No | List of meeting room ids to filter |
+| `is_exclude` | `boolean` | No | If true, it means that the conference room outside the scope of the export room_ids, the default is false |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| null` | No | Task id |
+
+
+
+---
+
+## get
+
+`meetingExports.get`
+
+Query export task results. View the progress of asynchronous export. Scopes (any one): `vc:export`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.meetingExports.get({ task_id: '7108646852144136212' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | Task id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | Task status Values: `1`: Processing; `2`: Fail; `3`: Done |
+| `url` | `string \| null` | No | File download address |
+| `file_token` | `string \| null` | No | file token |
+| `fail_msg` | `string \| null` | No | fail message |
+
+
+
+---
+

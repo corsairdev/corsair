@@ -2,6 +2,7 @@ import { logEventFromContext } from 'corsair/core';
 import { makeYoutubeRequest } from '../client';
 import type { YoutubeEndpoints } from '../index';
 import type { YoutubeEndpointOutputs } from './types';
+import { linkOf, uploadVideo } from './video-upload';
 
 export const get: YoutubeEndpoints['videosGet'] = async (ctx, input) => {
 	const response = await makeYoutubeRequest<
@@ -85,9 +86,6 @@ export const getBatch: YoutubeEndpoints['videosGetBatch'] = async (
 
 export const list: YoutubeEndpoints['videosList'] = async (ctx, input) => {
 	const part = input.part ?? 'snippet';
-	let nextPageToken: string | undefined;
-	let prevPageToken: string | undefined;
-	let pageInfo: YoutubeEndpointOutputs['videosList']['pageInfo'] | undefined;
 	const searchResponse = await makeYoutubeRequest<{
 		items?: Array<{ id?: { videoId?: string } }>;
 		nextPageToken?: string;
@@ -108,18 +106,10 @@ export const list: YoutubeEndpoints['videosList'] = async (ctx, input) => {
 	const videoIds = (searchResponse.items ?? [])
 		.map((item) => item.id?.videoId)
 		.filter((id): id is string => Boolean(id));
-	nextPageToken = searchResponse.nextPageToken;
-	prevPageToken = searchResponse.prevPageToken;
-	pageInfo = searchResponse.pageInfo;
 
-	const response =
+	const videosResponse =
 		videoIds.length === 0
-			? {
-					items: [],
-					nextPageToken,
-					prevPageToken,
-					pageInfo,
-				}
+			? { items: [] }
 			: await makeYoutubeRequest<YoutubeEndpointOutputs['videosList']>(
 					'/videos',
 					ctx.key,
@@ -131,6 +121,13 @@ export const list: YoutubeEndpoints['videosList'] = async (ctx, input) => {
 						},
 					},
 				);
+	// videos.list by id never pages, so the cursor has to come from search.list.
+	const response = {
+		...videosResponse,
+		nextPageToken: searchResponse.nextPageToken,
+		prevPageToken: searchResponse.prevPageToken,
+		pageInfo: searchResponse.pageInfo,
+	};
 
 	if (response.items && ctx.db.videos) {
 		for (const item of response.items) {
@@ -240,25 +237,29 @@ export const update: YoutubeEndpoints['videosUpdate'] = async (ctx, input) => {
 	return response;
 };
 
+async function saveUploaded(
+	ctx: Parameters<YoutubeEndpoints['videosUpload']>[0],
+	video: YoutubeEndpointOutputs['videosUpload'],
+): Promise<void> {
+	if (!video.id || !ctx.db.videos) return;
+	try {
+		await ctx.db.videos.upsertByEntityId(video.id, {
+			...video.snippet,
+			...video.status,
+			id: video.id,
+		});
+	} catch (error) {
+		console.warn('[youtube] Failed to save uploaded video to database:', error);
+	}
+}
+
 export const upload: YoutubeEndpoints['videosUpload'] = async (ctx, input) => {
-	// YouTube resumable upload requires multipart/form-data with the actual video bytes.
-	// This endpoint passes the file reference to the API which handles the upload flow.
-	const response = await makeYoutubeRequest<
-		YoutubeEndpointOutputs['videosUpload']
-	>('/videos', ctx.key, {
-		method: 'POST',
-		query: { part: 'snippet,status', uploadType: 'resumable' },
-		upload: true,
-		body: {
-			snippet: {
-				title: input.title,
-				description: input.description,
-				...(input.tags && { tags: input.tags }),
-				...(input.categoryId && { categoryId: input.categoryId }),
-			},
-			status: { privacyStatus: input.privacyStatus },
-		},
-	});
+	const video = await uploadVideo(
+		ctx,
+		input,
+		input.file ?? linkOf(input.videoFilePath),
+	);
+	await saveUploaded(ctx, video);
 
 	await logEventFromContext(
 		ctx,
@@ -266,43 +267,17 @@ export const upload: YoutubeEndpoints['videosUpload'] = async (ctx, input) => {
 		{ title: input.title },
 		'completed',
 	);
-	return response;
+	return video;
 };
 
 export const uploadMultipart: YoutubeEndpoints['videosUploadMultipart'] =
 	async (ctx, input) => {
-		// YouTube multipart upload passes video metadata; the actual file upload is handled separately.
-		const response = await makeYoutubeRequest<
-			YoutubeEndpointOutputs['videosUploadMultipart']
-		>('/videos', ctx.key, {
-			method: 'POST',
-			query: { part: 'snippet,status', uploadType: 'multipart' },
-			upload: true,
-			body: {
-				snippet: {
-					title: input.title,
-					description: input.description,
-					...(input.tags && { tags: input.tags }),
-					...(input.categoryId && { categoryId: input.categoryId }),
-				},
-				status: { privacyStatus: input.privacyStatus },
-			},
-		});
-
-		if (response.video?.id && ctx.db.videos) {
-			try {
-				await ctx.db.videos.upsertByEntityId(response.video.id, {
-					...response.video.snippet,
-					...response.video.status,
-					id: response.video.id,
-				});
-			} catch (error) {
-				console.warn(
-					'[youtube] Failed to save uploaded video to database:',
-					error,
-				);
-			}
-		}
+		const video = await uploadVideo(
+			ctx,
+			input,
+			input.file ?? linkOf(input.videoFile),
+		);
+		await saveUploaded(ctx, video);
 
 		await logEventFromContext(
 			ctx,
@@ -310,7 +285,7 @@ export const uploadMultipart: YoutubeEndpoints['videosUploadMultipart'] =
 			{ title: input.title },
 			'completed',
 		);
-		return response;
+		return { video };
 	};
 
 export const del: YoutubeEndpoints['videosDelete'] = async (ctx, input) => {

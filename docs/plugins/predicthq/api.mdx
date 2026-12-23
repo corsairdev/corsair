@@ -1,0 +1,423 @@
+---
+title: "PredictHQ API reference"
+sidebarTitle: "API"
+description: "API reference for the PredictHQ plugin in Corsair: every `predicthq.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Broadcasts
+
+### count
+
+`broadcasts.count`
+
+Count broadcasts by status, location, time or audience.
+
+**Risk:** `read`
+
+```ts
+await corsair.predicthq.api.broadcasts.count({ 'phq_viewership.gte': 500 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start.gte` | `string` | No | — |
+| `start.lte` | `string` | No | — |
+| `start.tz` | `string` | No | — |
+| `updated.gte` | `string` | No | — |
+| `updated.lte` | `string` | No | — |
+| `broadcast_id` | `string` | No | — |
+| `broadcast_status` | `string` | No | — |
+| `record_status` | `string` | No | — |
+| `location.place_id` | `string` | No | — |
+| `location.origin` | `string` | No | — |
+| `event.event_id` | `string` | No | — |
+| `event.category` | `string` | No | — |
+| `event.label` | `string` | No | — |
+| `phq_viewership.gte` | `number` | No | — |
+| `phq_viewership.lte` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+
+
+
+---
+
+### search
+
+`broadcasts.search`
+
+List broadcasts with projected viewership and associated event details.
+
+**Risk:** `read`
+
+```ts
+await corsair.predicthq.api.broadcasts.search({ 'event.category': 'sports', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `start.gte` | `string` | No | — |
+| `start.lte` | `string` | No | — |
+| `start.tz` | `string` | No | — |
+| `updated.gte` | `string` | No | — |
+| `updated.lte` | `string` | No | — |
+| `broadcast_id` | `string` | No | — |
+| `broadcast_status` | `string` | No | — |
+| `record_status` | `string` | No | — |
+| `location.place_id` | `string` | No | — |
+| `location.origin` | `string` | No | — |
+| `event.event_id` | `string` | No | — |
+| `event.category` | `string` | No | — |
+| `event.label` | `string` | No | — |
+| `phq_viewership.gte` | `number` | No | — |
+| `phq_viewership.lte` | `number` | No | — |
+| `sort` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `overflow` | `boolean` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  broadcast_id: string,
+  updated: string,
+  first_seen: string,
+  record_status: string,
+  duplicate_of_id?: string | null,
+  broadcast_status?: string | null,
+  phq_viewership?: number | null,
+  dates?: {
+    start: string,
+    start_local?: string,
+    timezone?: string
+  } | null,
+  event?: {
+    event_id: string,
+    title: string,
+    category: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Events
+
+### count
+
+`events.count`
+
+Summarize event counts by category and label.
+
+**Risk:** `read`
+
+```ts
+await corsair.predicthq.api.events.count({ country: 'GB', category: 'concerts,festivals' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start.gte` | `string` | No | — |
+| `start.lte` | `string` | No | — |
+| `start.tz` | `string` | No | — |
+| `updated.gte` | `string` | No | — |
+| `updated.lte` | `string` | No | — |
+| `id` | `string` | No | — |
+| `category` | `string` | No | — |
+| `label` | `string` | No | — |
+| `q` | `string` | No | — |
+| `country` | `string` | No | — |
+| `state` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `place.scope` | `string` | No | — |
+| `place.exact` | `string` | No | — |
+| `active.gte` | `string` | No | — |
+| `active.lte` | `string` | No | — |
+| `active.tz` | `string` | No | — |
+| `rank.gte` | `number` | No | — |
+| `rank.lte` | `number` | No | — |
+| `within` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `top_rank` | `number \| null` | No | — |
+| `top_local_rank` | `number \| null` | No | — |
+| `top_aviation_rank` | `number \| null` | No | — |
+| `categories` | `Record<string, number> \| null` | No | — |
+| `labels` | `Record<string, number> \| null` | No | — |
+| `phq_labels` | `Record<string, number> \| null` | No | — |
+
+
+
+---
+
+### search
+
+`events.search`
+
+Filter events by place, time, rank, keyword or category.
+
+**Risk:** `read`
+
+```ts
+await corsair.predicthq.api.events.search({
+	'place.scope': '2643743',
+	'start.gte': '2026-01-01',
+	limit: 10,
+	offset: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `start.gte` | `string` | No | — |
+| `start.lte` | `string` | No | — |
+| `start.tz` | `string` | No | — |
+| `updated.gte` | `string` | No | — |
+| `updated.lte` | `string` | No | — |
+| `id` | `string` | No | — |
+| `category` | `string` | No | — |
+| `label` | `string` | No | — |
+| `q` | `string` | No | — |
+| `country` | `string` | No | — |
+| `state` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `place.scope` | `string` | No | — |
+| `place.exact` | `string` | No | — |
+| `active.gte` | `string` | No | — |
+| `active.lte` | `string` | No | — |
+| `active.tz` | `string` | No | — |
+| `rank.gte` | `number` | No | — |
+| `rank.lte` | `number` | No | — |
+| `within` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `overflow` | `boolean` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  title: string,
+  category: string,
+  country: string,
+  state: string,
+  description?: string | null,
+  rank?: number | null,
+  local_rank?: number | null,
+  phq_attendance?: number | null,
+  location?: number[] | null,
+  timezone?: string | null,
+  start: string | null,
+  end: string | null,
+  updated?: string | null,
+  labels?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Places
+
+### hierarchies
+
+`places.hierarchies`
+
+Read ordered administrative levels around a place.
+
+**Risk:** `read`
+
+```ts
+await corsair.predicthq.api.places.hierarchies({ 'location.place_id': '2643743', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `location.place_id` | `string` | No | — |
+| `country` | `string` | No | — |
+| `level` | `string` | No | — |
+| `location.origin` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `place_hierarchies` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="place_hierarchies full type">
+
+```text
+{
+  place_id: string,
+  type: string
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### radius
+
+`places.radius`
+
+Estimate an industry-specific search radius for a coordinate.
+
+**Risk:** `read`
+
+```ts
+await corsair.predicthq.api.places.radius({ 'location.origin': '37.7749,-122.4194', radius_unit: 'km', industry: 'retail' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location.origin` | `string` | Yes | — |
+| `radius_unit` | `m \| km \| ft \| mi` | No | — |
+| `industry` | `accommodation \| restaurants \| retail \| parking \| cpg \| tourism \| marketing \| transportation \| other` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `radius` | `number` | Yes | — |
+| `radius_unit` | `string` | Yes | — |
+| `location` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  lat: string | number,
+  lon: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`places.search`
+
+Search for place identifiers by name, location or country.
+
+**Risk:** `read`
+
+```ts
+await corsair.predicthq.api.places.search({ q: 'London', country: 'GB', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `id` | `string` | No | — |
+| `q` | `string` | No | — |
+| `type` | `string` | No | — |
+| `country` | `string` | No | — |
+| `location` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  type: string,
+  name: string,
+  location: number[],
+  county?: string | null,
+  region?: string | null,
+  country?: string | null,
+  country_alpha2?: string | null,
+  country_alpha3?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

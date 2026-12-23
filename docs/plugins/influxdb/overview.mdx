@@ -1,0 +1,152 @@
+---
+title: "InfluxDB plugin"
+sidebarTitle: "Overview"
+description: "Write and query time series and manage InfluxDB OSS v2 or Cloud (TSM) resources with 205 operations."
+---
+
+Use **InfluxDB** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use an API token for your instance and configure its origin with `instanceUrl`. `http://localhost:8086` works for local OSS development. Remote instances use HTTPS. With multiple tenants, store `instance_url` together with each tenant's API token on their connection.
+
+Write points as line protocol. On OSS, supply the organization name (`org`) or ID (`orgID`). Cloud TSM obtains it from the token. Submit Flux queries as JSON and read annotated CSV from the result's `text` field. Flux can write points and send HTTP requests, so executing caller-supplied Flux requires destructive permission. Analyze and parse operations do not run the query.
+
+Lists expose the paging parameters and `links` supported by the vendor. Follow the next page by passing its paging values back to the same operation.
+
+Configure an InfluxDB HTTP notification endpoint with its Bearer authentication method to receive alerts. Store its bearer token and endpoint ID on the same Corsair connection. The webhook verifies that token and routes by the native notification endpoint ID.
+
+The plugin targets InfluxDB OSS v2 and existing InfluxDB Cloud (TSM) accounts. Cloud Serverless and InfluxDB 3 have separate APIs. Session login, initial setup, internal diagnostics, and deprecated routes are outside this package.
+
+**What you get:**
+
+- 205 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/influxdb better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/influxdb better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/influxdb better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/influxdb better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { influxdb } from '@corsair-dev/influxdb';
+
+export const corsair = createCorsair({
+	plugins: [
+		influxdb(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the InfluxDB API key before the first call: `pnpm corsair setup --plugin=influxdb --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+influxdb()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'influxdb',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List buckets**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.influxdb.api.buckets.list({ limit: 10 });
+```
+
+
+**Write temperature readings**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.influxdb.api.points.write({
+	org: 'demo-org',
+	bucket: 'get-started',
+	precision: 's',
+	lineProtocol: 'home,room=Kitchen temp=21.0 1641024000',
+});
+```
+
+
+See the full list on the [API](/plugins/influxdb/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/influxdb/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/influxdb/api">
+    Every `influxdb.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/influxdb/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

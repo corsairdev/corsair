@@ -3,7 +3,8 @@ import express from 'express';
 import { corsair } from './corsair';
 
 const app = express();
-app.use(express.json());
+// The raw text, not express.json(): signatures are checked over the exact bytes sent.
+app.use(express.text({ type: () => true, limit: '5mb' }));
 
 const META_VERIFY_TOKEN = process.env.META_VERIFY_TOKEN;
 
@@ -30,18 +31,35 @@ app.get('/webhooks', (req, res) => {
 
 // Single webhook endpoint for ALL integrations
 // Corsair automatically routes to the right plugin
-app.post('/webhooks', async (req, res) => {
-	// Extract tenant ID from query params (optional)
-	const tenantId = req.query.tenantId as string | undefined;
+app.post('/webhooks', async (req, res, next) => {
+	try {
+		// Extract tenant ID from query params (optional)
+		const tenantId = req.query.tenantId as string | undefined;
 
-	// Process the webhook - one function handles everything!
-	// The list of plugins in createCorsair will subscribe to these webhooks
-	const result = await processWebhook(corsair, req.headers, req.body, {
-		tenantId,
-	});
+		// Process the webhook - one function handles everything!
+		// The list of plugins in createCorsair will subscribe to these webhooks
+		const result = await processWebhook(corsair, req.headers, req.body, {
+			tenantId,
+		});
 
-	// Return the response (or 200 OK if no response needed)
-	if (result.response) {
-		return res.json(result.response);
+		if (!result.plugin) {
+			return res.status(404).json({ success: false });
+		}
+
+		// A refusal (bad signature, wrong secret) answers with the plugin's own 4xx, or
+		// 400. A handler that threw comes back with 500, so the sender retries.
+		const status =
+			result.response?.success === false
+				? ((result.response as { statusCode?: number }).statusCode ?? 400)
+				: 200;
+
+		return res
+			.status(status)
+			.set(result.responseHeaders ?? {})
+			.json(result.response ?? { success: true });
+	} catch (error) {
+		return next(error);
 	}
 });
+
+app.listen(process.env.PORT ?? 3000);

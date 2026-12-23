@@ -1,0 +1,1818 @@
+---
+title: "Social Fetch API: Steam"
+sidebarTitle: "Steam"
+description: "Social Fetch API reference for Steam: 19 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## browseApps
+
+`steam.browseApps`
+
+List the whole Steam catalogue page by page, filtered by type, tags, price, review score and release date. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.steam.browseApps({
+	tags: [492],
+	sort: 'appid',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `game \| dlc \| demo \| software \| video \| hardware \| mod \| series \| music` | No | Only this kind of item. Without it, every kind is listed. |
+| `tags` | `number[] \| string` | No | Only apps with all of these tag ids, comma-separated, e.g. `1684,19`. |
+| `excludeTags` | `number[] \| string` | No | Leave out apps with any of these tag ids, comma-separated. |
+| `status` | `released \| coming_soon \| any` | No | `released` (default), `coming_soon` for apps not out yet, or `any`. |
+| `price` | `free \| paid` | No | Only free apps, or only apps that cost money. |
+| `minDiscount` | `number` | No | Only apps discounted by at least this many percent. |
+| `minReviewScore` | `number` | No | Only apps whose Steam review score is at least this, 1 to 9 (9 is overwhelmingly positive). Apps without reviews are left out. |
+| `releasedFrom` | `string` | No | Only apps released on or after this date (UTC). |
+| `releasedTo` | `string` | No | Only apps released on or before this date (UTC). |
+| `contentDescriptors` | `number[] \| string` | No | Only apps with all of these content descriptor ids, e.g. `3` for adult sexual content. |
+| `excludeContentDescriptors` | `number[] \| string` | No | Leave out apps with any of these content descriptor ids. |
+| `parentAppId` | `number \| string` | No | Only DLC and demos of this app. |
+| `sort` | `popular \| name \| appid` | No | `popular` (default) is Steam's popularity order; `name` is A to Z; `appid` is by app id, which is stable and lists the whole catalogue page by page. |
+| `fields` | `compact \| ids` | No | `compact` (default) returns app records; `ids` returns only app ids and allows up to 1,000 per page. |
+| `country` | `string` | No | Country the prices are shown for, as an ISO 3166-1 alpha-2 code. Default: `US`. |
+| `language` | `string` | No | Language of the text: a Steam language name or short code such as `german` or `de`. Default: `en`. |
+| `limit` | `number` | No | Results per page. 1 to 100 for `compact` (default 25); 1 to 1,000 for `ids` (default 100). |
+| `page` | `number` | No | Page number (1-based). Default: 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country?: string | null,
+  total?: number | null,
+  fields?: string | null,
+  ids?: number[] | null,
+  apps?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null,
+    url?: string | null,
+    isFree?: boolean | null,
+    releaseDate?: string | null,
+    comingSoon?: boolean | null,
+    developers?: string[] | null,
+    publishers?: string[] | null,
+    tagIds?: number[] | null,
+    reviews?: {
+      count?: number | null,
+      percentPositive?: number | null,
+      score?: number | null,
+      label?: string | null
+    } | null,
+    price?: {
+      currency?: string | null,
+      initial?: number | null,
+      final?: number | null,
+      discountPercent?: number | null,
+      initialFormatted?: string | null,
+      finalFormatted?: string | null
+    } | null,
+    imageUrl?: string | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getApp
+
+`steam.getApp`
+
+Get a Steam app's store details by app id. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.steam.getApp({ appId: 620, country: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `number \| string` | Yes | Steam app id, the number in the store URL, e.g. `570` for Dota 2. A store app URL is also accepted. |
+| `country` | `string` | No | Country the prices are shown for, as an ISO 3166-1 alpha-2 code. Default: `US`. An app not sold in this country returns `lookupStatus` `not_found` with `unavailableInCountry` true. |
+| `language` | `string` | No | Language of the text: a Steam language name or short code such as `german` or `de`. Default: `en`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  appId?: number | null,
+  country?: string | null,
+  app?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null,
+    url?: string | null,
+    isFree?: boolean | null,
+    releaseDate?: string | null,
+    comingSoon?: boolean | null,
+    developers?: string[] | null,
+    publishers?: string[] | null,
+    tagIds?: number[] | null,
+    reviews?: {
+      count?: number | null,
+      percentPositive?: number | null,
+      score?: number | null,
+      label?: string | null
+    } | null,
+    price?: {
+      currency?: string | null,
+      initial?: number | null,
+      final?: number | null,
+      discountPercent?: number | null,
+      initialFormatted?: string | null,
+      finalFormatted?: string | null
+    } | null,
+    imageUrl?: string | null,
+    shortDescription?: string | null,
+    description?: string | null,
+    descriptionText?: string | null,
+    requiredAge?: number | null,
+    website?: string | null,
+    support?: {
+      url?: string | null,
+      email?: string | null
+    } | null,
+    franchises?: string[] | null,
+    parentAppId?: number | null,
+    dlcIds?: number[] | null,
+    demoIds?: number[] | null,
+    packageIds?: number[] | null,
+    releaseDateText?: string | null,
+    earlyAccess?: boolean | null,
+    platforms?: {
+      windows?: boolean | null,
+      mac?: boolean | null,
+      linux?: boolean | null,
+      vr?: boolean | null,
+      steamDeck?: string | string | string | string | null | null,
+      steamOs?: string | string | string | string | null | null,
+      steamMachine?: string | string | string | string | null | null,
+      steamFrame?: string | string | string | string | null | null
+    } | null,
+    categories?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null,
+    genres?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null,
+    tags?: {
+      id?: number | null,
+      name?: string | null,
+      votes?: number | null
+    }[] | null,
+    languages?: {
+      language?: string | null,
+      code?: string | null,
+      interface?: boolean | null,
+      fullAudio?: boolean | null,
+      subtitles?: boolean | null
+    }[] | null,
+    controllerSupport?: string | null,
+    contentDescriptors?: {
+      ids?: number[] | null,
+      notes?: string | null
+    } | null,
+    ratings?: {
+      agency?: string | null,
+      rating?: string | null,
+      descriptors?: string | null,
+      requiredAge?: number | null,
+      generated?: boolean | null,
+      banned?: boolean | null,
+      interactiveElements?: string | null
+    }[] | null,
+    metacritic?: {
+      score?: number | null,
+      url?: string | null
+    } | null,
+    recommendationCount?: number | null,
+    achievementCount?: number | null,
+    requirements?: {
+      windows?: {
+        minimum?: string | null,
+        recommended?: string | null
+      } | null,
+      mac?: {
+        minimum?: string | null,
+        recommended?: string | null
+      } | null,
+      linux?: {
+        minimum?: string | null,
+        recommended?: string | null
+      } | null
+    } | null,
+    legal?: {
+      notice?: string | null,
+      drm?: string | null,
+      thirdPartyAccount?: string | null
+    } | null,
+    images?: {
+      header?: string | null,
+      capsule?: string | null,
+      background?: string | null,
+      library?: string | null,
+      libraryHero?: string | null
+    } | null,
+    screenshots?: {
+      thumbnailUrl?: string | null,
+      url?: string | null,
+      mature?: boolean | null
+    }[] | null,
+    trailers?: {
+      name?: string | null,
+      thumbnailUrl?: string | null,
+      mp4Url?: string | null,
+      webmUrl?: string | null,
+      hlsUrl?: string | null,
+      dashUrl?: string | null,
+      dashAv1Url?: string | null,
+      highlight?: boolean | null
+    }[] | null,
+    purchaseOptions?: {
+      packageId?: number | null,
+      bundleId?: number | null,
+      name?: string | null,
+      price?: {
+        currency?: string | null,
+        initial?: number | null,
+        final?: number | null,
+        discountPercent?: number | null,
+        initialFormatted?: string | null,
+        finalFormatted?: string | null
+      } | null,
+      canGift?: boolean | null
+    }[] | null,
+    reviewSummary?: {
+      allLanguages?: {
+        count?: number | null,
+        percentPositive?: number | null,
+        score?: number | null,
+        label?: string | null
+      } | null,
+      requestedLanguage?: {
+        count?: number | null,
+        percentPositive?: number | null,
+        score?: number | null,
+        label?: string | null
+      } | null
+    } | null,
+    antiCheat?: {
+      name?: string | null,
+      kernelMode?: boolean | null,
+      bootProtection?: string | null
+    } | null,
+    aiDisclosure?: string | null,
+    links?: {
+      type?: number | null,
+      platform?: string | null,
+      url?: string | null,
+      text?: string | null
+    }[] | null
+  } | null,
+  unavailableInCountry?: boolean | null,
+  name?: string | null,
+  incomplete?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAppAchievements
+
+`steam.getAppAchievements`
+
+List a Steam app's achievements with the share of players who earned each. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.steam.getAppAchievements({ appId: 620 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `number \| string` | Yes | Steam app id, the number in the store URL, e.g. `570` for Dota 2. A store app URL is also accepted. |
+| `language` | `string` | No | Language of the text: a Steam language name or short code such as `german` or `de`. Default: `en`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  appId?: number | null,
+  total?: number | null,
+  achievements?: {
+    name?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hidden?: boolean | null,
+    unlockedPercent?: number | null,
+    iconUrl?: string | null,
+    iconGrayUrl?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAppCommunity
+
+`steam.getAppCommunity`
+
+Get the players in game and in chat on a Steam community hub. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.steam.getAppCommunity({ appId: 570 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `number \| string` | Yes | Steam app id, the number in the store URL, e.g. `570` for Dota 2. A store app URL is also accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  appId?: number | null,
+  hubAccess?: string | string | string | string | null | null,
+  hubAppId?: number | null,
+  name?: string | null,
+  url?: string | null,
+  inGame?: number | null,
+  inGroupChat?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAppNews
+
+`steam.getAppNews`
+
+List a Steam app's news and announcements, newest first. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.steam.getAppNews({ appId: 730, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `number \| string` | Yes | Steam app id, the number in the store URL, e.g. `570` for Dota 2. A store app URL is also accepted. |
+| `limit` | `number` | No | News items per page, 1 to 100. Default: 20. |
+| `before` | `string` | No | Only items published before this date or timestamp (UTC). |
+| `feeds` | `string` | No | Only these feeds, comma-separated by feed name, e.g. `steam_community_announcements`. Each item's `feed.name` says which feed it came from. |
+| `full` | `boolean` | No | Return each item's full contents. By default contents are cut at 500 characters. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response, with the same filters, to get the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  appId?: number | null,
+  itemCount?: number | null,
+  news?: {
+    id?: string | null,
+    title?: string | null,
+    url?: string | null,
+    author?: string | null,
+    contents?: string | null,
+    publishedAt?: string | null,
+    feed?: {
+      name?: string | null,
+      label?: string | null,
+      type?: number | null
+    } | null,
+    isExternal?: boolean | null,
+    tags?: string[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAppPlayers
+
+`steam.getAppPlayers`
+
+Get how many players a Steam app has right now. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.steam.getAppPlayers({ appId: 570 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `number \| string` | Yes | Steam app id, the number in the store URL, e.g. `570` for Dota 2. A store app URL is also accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  appId?: number | null,
+  playerCount?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAppReviews
+
+`steam.getAppReviews`
+
+List the user reviews of a Steam app, filtered by language, sentiment, playtime and date. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.steam.getAppReviews({ appId: 570, language: 'english', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `number \| string` | Yes | Steam app id, the number in the store URL, e.g. `570` for Dota 2. A store app URL is also accepted. |
+| `language` | `string` | No | Language the reviews are written in, as a Steam name or short code such as `english` or `en`, or `all`. Default: `all`. |
+| `sort` | `recent \| updated \| helpful` | No | `recent` is newest first and reaches the first review; `updated` is by last edit; `helpful` is Steam's helpfulness ranking and only looks at the last `days` days. Default: `recent`. |
+| `sentiment` | `all \| positive \| negative` | No | Only reviews that recommend (`positive`) or don't recommend (`negative`) the app. Default: `all`. |
+| `purchase` | `all \| steam \| other` | No | `steam` is reviews by people who bought on Steam, `other` is activated keys and free copies. Default: `all`. |
+| `minPlaytimeHours` | `number \| null` | No | Only reviews by players with at least this many hours in the app. Must not exceed `maxPlaytimeHours`. |
+| `maxPlaytimeHours` | `number \| null` | No | Only reviews by players with at most this many hours in the app. Must be at least `minPlaytimeHours`. |
+| `from` | `string` | No | Only reviews written on or after this date (UTC). Must be on or before `to`. |
+| `to` | `string` | No | Only reviews written on or before this date (UTC). Must be on or after `from`. |
+| `days` | `number` | No | With `sort=helpful`: how many days back to rank, 1 to 365. Default: 365. |
+| `limit` | `number` | No | Reviews per page, 1 to 100. Default: 20. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response, with the same filters, to get the next page. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  appId?: number | null,
+  summary?: {
+    totalReviews?: number | null,
+    positive?: number | null,
+    negative?: number | null,
+    score?: number | null,
+    scoreLabel?: string | null
+  } | null,
+  reviews?: {
+    id?: string | null,
+    url?: string | null,
+    language?: string | null,
+    text?: string | null,
+    recommended?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    helpfulVotes?: number | null,
+    funnyVotes?: number | null,
+    helpfulScore?: number | null,
+    commentCount?: number | null,
+    steamPurchase?: boolean | null,
+    receivedForFree?: boolean | null,
+    earlyAccess?: boolean | null,
+    primarilySteamDeck?: boolean | null,
+    refunded?: boolean | null,
+    reactions?: {
+      type?: number | null,
+      count?: number | null
+    }[] | null,
+    hardware?: {
+      os?: string | null,
+      cpu?: string | null,
+      gpu?: string | null,
+      ramMb?: number | null,
+      vramMb?: number | null
+    } | null,
+    developerResponse?: {
+      text?: string | null,
+      respondedAt?: string | null
+    } | null,
+    author?: {
+      id?: string | null,
+      name?: string | null,
+      url?: string | null,
+      avatarUrl?: string | null,
+      gamesOwned?: number | null,
+      reviewCount?: number | null,
+      playtimeMinutes?: number | null,
+      playtimeAtReviewMinutes?: number | null,
+      playtimeLastTwoWeeksMinutes?: number | null,
+      deckPlaytimeAtReviewMinutes?: number | null,
+      lastPlayedAt?: string | null
+    } | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAppReviewsHistogram
+
+`steam.getAppReviewsHistogram`
+
+Get how many positive and negative reviews a Steam app received each month or week. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.steam.getAppReviewsHistogram({ appId: 570 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `number \| string` | Yes | Steam app id, the number in the store URL, e.g. `570` for Dota 2. A store app URL is also accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  appId?: number | null,
+  granularity?: string | string | null | null,
+  periods?: {
+    date?: string | null,
+    positive?: number | null,
+    negative?: number | null
+  }[] | null,
+  recentDays?: {
+    date?: string | null,
+    positive?: number | null,
+    negative?: number | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAppReviewsSummary
+
+`steam.getAppReviewsSummary`
+
+Get the review totals and Steam's score label for a Steam app. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.steam.getAppReviewsSummary({ appId: 570, language: 'all' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `number \| string` | Yes | Steam app id, the number in the store URL, e.g. `570` for Dota 2. A store app URL is also accepted. |
+| `language` | `string` | No | Language the reviews are written in, as a Steam name or short code such as `english` or `en`, or `all`. Default: `all`. |
+| `purchase` | `all \| steam \| other` | No | `steam` is reviews by people who bought on Steam, `other` is activated keys and free copies. Default: `all`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  appId?: number | null,
+  language?: string | null,
+  purchase?: string | null,
+  summary?: {
+    totalReviews?: number | null,
+    positive?: number | null,
+    negative?: number | null,
+    score?: number | null,
+    scoreLabel?: string | null,
+    percentPositive?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAppsBatch
+
+`steam.getAppsBatch`
+
+Get up to 100 Steam apps in one call, as short records or full ones. Cost: 1 credit per app id; up to 100 app ids per request; max 100 credits; an id Steam does not know is still charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.steam.getAppsBatch({
+	ids: [570, 730],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(number \| string)[] \| string` | Yes | Steam app ids, comma-separated, 1 to 100, e.g. `570,730,620`. Duplicates are dropped. |
+| `fields` | `compact \| full` | No | `compact` (default) returns the fields lists use. `full` adds a short description, franchises, platforms, category ids, tags, languages, trailers, screenshots, purchase options and images. |
+| `country` | `string` | No | Country the prices are shown for, as an ISO 3166-1 alpha-2 code. Default: `US`. An app not sold in this country returns `lookupStatus` `not_found` with `unavailableInCountry` true. |
+| `language` | `string` | No | Language of the text: a Steam language name or short code such as `german` or `de`. Default: `en`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country?: string | null,
+  fields?: string | null,
+  apps?: {
+    appId?: number | null,
+    lookupStatus?: string | null,
+    app?: {
+      id?: number | null,
+      type?: string | null,
+      name?: string | null,
+      url?: string | null,
+      isFree?: boolean | null,
+      releaseDate?: string | null,
+      comingSoon?: boolean | null,
+      developers?: string[] | null,
+      publishers?: string[] | null,
+      tagIds?: number[] | null,
+      reviews?: {
+        count?: number | null,
+        percentPositive?: number | null,
+        score?: number | null,
+        label?: string | null
+      } | null,
+      price?: {
+        currency?: string | null,
+        initial?: number | null,
+        final?: number | null,
+        discountPercent?: number | null,
+        initialFormatted?: string | null,
+        finalFormatted?: string | null
+      } | null,
+      imageUrl?: string | null,
+      shortDescription?: string | null,
+      franchises?: string[] | null,
+      platforms?: {
+        windows?: boolean | null,
+        mac?: boolean | null,
+        linux?: boolean | null,
+        vr?: boolean | null,
+        steamDeck?: string | string | string | string | null | null,
+        steamOs?: string | string | string | string | null | null,
+        steamMachine?: string | string | string | string | null | null,
+        steamFrame?: string | string | string | string | null | null
+      } | null,
+      categoryIds?: number[] | null,
+      tags?: {
+        id?: number | null,
+        name?: string | null,
+        votes?: number | null
+      }[] | null,
+      languages?: {
+        language?: string | null,
+        code?: string | null,
+        interface?: boolean | null,
+        fullAudio?: boolean | null,
+        subtitles?: boolean | null
+      }[] | null,
+      trailers?: {
+        name?: string | null,
+        thumbnailUrl?: string | null,
+        mp4Url?: string | null,
+        webmUrl?: string | null,
+        hlsUrl?: string | null,
+        dashUrl?: string | null,
+        dashAv1Url?: string | null,
+        highlight?: boolean | null
+      }[] | null,
+      screenshots?: {
+        thumbnailUrl?: string | null,
+        url?: string | null,
+        mature?: boolean | null
+      }[] | null,
+      purchaseOptions?: {
+        packageId?: number | null,
+        bundleId?: number | null,
+        name?: string | null,
+        price?: {
+          currency?: string | null,
+          initial?: number | null,
+          final?: number | null,
+          discountPercent?: number | null,
+          initialFormatted?: string | null,
+          finalFormatted?: string | null
+        } | null,
+        canGift?: boolean | null
+      }[] | null,
+      images?: {
+        header?: string | null,
+        capsule?: string | null,
+        background?: string | null,
+        library?: string | null,
+        libraryHero?: string | null
+      } | null
+    } | {
+      id?: number | null,
+      type?: string | null,
+      name?: string | null,
+      url?: string | null,
+      isFree?: boolean | null,
+      releaseDate?: string | null,
+      comingSoon?: boolean | null,
+      developers?: string[] | null,
+      publishers?: string[] | null,
+      tagIds?: number[] | null,
+      reviews?: {
+        count?: number | null,
+        percentPositive?: number | null,
+        score?: number | null,
+        label?: string | null
+      } | null,
+      price?: {
+        currency?: string | null,
+        initial?: number | null,
+        final?: number | null,
+        discountPercent?: number | null,
+        initialFormatted?: string | null,
+        finalFormatted?: string | null
+      } | null,
+      imageUrl?: string | null
+    } | any | null | null,
+    unavailableInCountry?: boolean | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCharts
+
+`steam.getCharts`
+
+List Steam's most played, daily peak and weekly top sellers charts. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.steam.getCharts({ chart: 'most_played' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chart` | `most_played \| daily_peak \| top_sellers` | No | `most_played`: top 100 by players right now; `daily_peak`: top 100 by yesterday's peak players; `top_sellers`: top 100 by sales for a week. Default: `most_played`. |
+| `country` | `string` | No | `top_sellers` uses this country's chart and prices; `most_played` and `daily_peak` ignore it and return `country` null. Must be a country Steam has a top-sellers chart for. Default: `US`. |
+| `week` | `string` | No | With `top_sellers`: any date in the week you want; Steam snaps it to the week's start. Dates after today are refused. Default: the current week. |
+| `language` | `string` | No | Language of the text: a Steam language name or short code such as `german` or `de`. Default: `en`. |
+| `limit` | `number` | No | Entries to return, 1 to 100. Default: 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  chart?: string | null,
+  country?: string | null,
+  asOf?: string | null,
+  entries?: {
+    rank?: number | null,
+    appId?: number | null,
+    name?: string | null,
+    url?: string | null,
+    isFree?: boolean | null,
+    price?: {
+      currency?: string | null,
+      initial?: number | null,
+      final?: number | null,
+      discountPercent?: number | null,
+      initialFormatted?: string | null,
+      finalFormatted?: string | null
+    } | null,
+    currentPlayers?: number | null,
+    peakPlayers?: number | null,
+    lastWeekRank?: number | null,
+    consecutiveWeeks?: number | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFeatured
+
+`steam.getFeatured`
+
+Get the specials, upcoming games, top sellers and new releases on the Steam store front page. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.steam.getFeatured({ country: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | Country the prices are shown for, as an ISO 3166-1 alpha-2 code. Default: `US`. |
+| `language` | `string` | No | Language of the text: a Steam language name or short code such as `german` or `de`. Default: `en`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country?: string | null,
+  specials?: {
+    type?: string | null,
+    id?: number | null,
+    name?: string | null,
+    url?: string | null,
+    imageUrl?: string | null,
+    capsuleUrl?: string | null,
+    discounted?: boolean | null,
+    price?: {
+      currency?: string | null,
+      initial?: number | null,
+      final?: number | null,
+      discountPercent?: number | null,
+      initialFormatted?: string | null,
+      finalFormatted?: string | null
+    } | null,
+    discountEndsAt?: string | null,
+    platforms?: {
+      windows?: boolean | null,
+      mac?: boolean | null,
+      linux?: boolean | null
+    } | null,
+    controllerSupport?: string | null
+  }[] | null,
+  comingSoon?: {
+    type?: string | null,
+    id?: number | null,
+    name?: string | null,
+    url?: string | null,
+    imageUrl?: string | null,
+    capsuleUrl?: string | null,
+    discounted?: boolean | null,
+    price?: {
+      currency?: string | null,
+      initial?: number | null,
+      final?: number | null,
+      discountPercent?: number | null,
+      initialFormatted?: string | null,
+      finalFormatted?: string | null
+    } | null,
+    discountEndsAt?: string | null,
+    platforms?: {
+      windows?: boolean | null,
+      mac?: boolean | null,
+      linux?: boolean | null
+    } | null,
+    controllerSupport?: string | null
+  }[] | null,
+  topSellers?: {
+    type?: string | null,
+    id?: number | null,
+    name?: string | null,
+    url?: string | null,
+    imageUrl?: string | null,
+    capsuleUrl?: string | null,
+    discounted?: boolean | null,
+    price?: {
+      currency?: string | null,
+      initial?: number | null,
+      final?: number | null,
+      discountPercent?: number | null,
+      initialFormatted?: string | null,
+      finalFormatted?: string | null
+    } | null,
+    discountEndsAt?: string | null,
+    platforms?: {
+      windows?: boolean | null,
+      mac?: boolean | null,
+      linux?: boolean | null
+    } | null,
+    controllerSupport?: string | null
+  }[] | null,
+  newReleases?: {
+    type?: string | null,
+    id?: number | null,
+    name?: string | null,
+    url?: string | null,
+    imageUrl?: string | null,
+    capsuleUrl?: string | null,
+    discounted?: boolean | null,
+    price?: {
+      currency?: string | null,
+      initial?: number | null,
+      final?: number | null,
+      discountPercent?: number | null,
+      initialFormatted?: string | null,
+      finalFormatted?: string | null
+    } | null,
+    discountEndsAt?: string | null,
+    platforms?: {
+      windows?: boolean | null,
+      mac?: boolean | null,
+      linux?: boolean | null
+    } | null,
+    controllerSupport?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGroup
+
+`steam.getGroup`
+
+Get a Steam group's name, description and members online. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.steam.getGroup({ name: 'SteamDB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The group's URL name, the part after `steamcommunity.com/groups/`, e.g. `SteamDB`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  name?: string | null,
+  group?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null,
+    headline?: string | null,
+    summary?: string | null,
+    avatarUrl?: string | null,
+    memberCount?: number | null,
+    online?: number | null,
+    inGame?: number | null,
+    inChat?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHardwareSurvey
+
+`steam.getHardwareSurvey`
+
+Get the monthly Steam Hardware and Software Survey. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.steam.getHardwareSurvey({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  month?: string | null,
+  categories?: {
+    id?: string | null,
+    name?: string | null,
+    top?: {
+      name?: string | null,
+      percent?: number | null,
+      change?: number | null
+    } | null,
+    items?: {
+      name?: string | null,
+      percent?: number | null,
+      change?: number | null,
+      group?: boolean | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMarketItemPrice
+
+`steam.getMarketItemPrice`
+
+Get the lowest price and daily volume of a Steam Community Market item. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.steam.getMarketItemPrice({ appId: 730, name: 'AK-47 | Redline (Field-Tested)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `number \| string` | Yes | Steam app id, the number in the store URL, e.g. `570` for Dota 2. A store app URL is also accepted. |
+| `name` | `string` | Yes | The item's market name, as `hashName` in the market search, e.g. `AK-47 \| Redline (Field-Tested)`. |
+| `currency` | `number` | No | Currency id for the prices: 1 USD (default), 2 GBP, 3 EUR, 5 RUB, 6 PLN, 7 BRL, 8 JPY, 9 NOK, 10 IDR, 11 MYR, 12 PHP, 13 SGD, 14 THB, 15 VND, 16 KRW, 17 TRY, 18 UAH, 19 MXN, 20 CAD, 21 AUD, 22 NZD, 23 CNY, 24 INR. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  appId?: number | null,
+  name?: string | null,
+  currency?: number | null,
+  lowestPrice?: string | null,
+  medianPrice?: string | null,
+  volume?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`steam.listTags`
+
+List Steam's store tags with their ids, or the most popular ones. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.steam.listTags({ popular: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string` | No | Language of the text: a Steam language name or short code such as `german` or `de`. Default: `en`. |
+| `popular` | `boolean` | No | Only the most popular tags, in popularity order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  language?: string | null,
+  popular?: boolean | null,
+  tags?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchApps
+
+`steam.searchApps`
+
+Search the Steam store by keyword and filters. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.steam.searchApps({ query: 'portal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Words to search the store for, e.g. `portal`. |
+| `category` | `games \| software \| dlc \| demos \| mods \| hardware \| videos \| soundtracks` | No | Only this kind of item. Without it, search covers everything. |
+| `tags` | `number[] \| string` | No | Only apps with all of these tag ids, comma-separated, e.g. `1684,19`. Tag ids are in the tags endpoint. |
+| `developer` | `string` | No | Only apps by this developer, by name. |
+| `publisher` | `string` | No | Only apps by this publisher, by name. |
+| `sort` | `relevance \| released \| name \| price_low \| price_high \| reviews` | No | `relevance` (default) is Steam's ranking and can reorder between requests, so a walk can repeat rows across pages. `released` (newest first) and `name` (A to Z) are stable; the others are as named. |
+| `onSale` | `boolean` | No | Only apps with a discount right now. |
+| `os` | `windows \| mac \| linux` | No | Only apps that run on this operating system. |
+| `maxPrice` | `free \| number \| null \| any \| null` | No | Highest price in whole currency units, e.g. `10`, or `free` for free apps only. |
+| `supportedLanguage` | `string` | No | Only apps with this language supported, as a short code such as `de`. |
+| `country` | `string` | No | Country the prices are shown for, as an ISO 3166-1 alpha-2 code. Default: `US`. |
+| `language` | `string` | No | Language of the text: a Steam language name or short code such as `german` or `de`. Default: `en`. |
+| `limit` | `number` | No | Results per page, 1 to 100. Default: 25. |
+| `page` | `number` | No | Page number (1-based). Default: 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country?: string | null,
+  total?: number | null,
+  results?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null,
+    url?: string | null,
+    imageUrl?: string | null,
+    releaseDateText?: string | null,
+    platforms?: {
+      windows?: boolean | null,
+      mac?: boolean | null,
+      linux?: boolean | null
+    } | null,
+    reviews?: {
+      count?: number | null,
+      percentPositive?: number | null,
+      score?: number | null,
+      label?: string | null
+    } | null,
+    isFree?: boolean | null,
+    price?: {
+      currency?: string | null,
+      initial?: number | null,
+      final?: number | null,
+      discountPercent?: number | null,
+      initialFormatted?: string | null,
+      finalFormatted?: string | null
+    } | null,
+    tagIds?: number[] | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchMarketItems
+
+`steam.searchMarketItems`
+
+Search items on the Steam Community Market with their lowest price. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.steam.searchMarketItems({ query: 'ak-47', appId: 730 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Words to search item names for, e.g. `ak-47`. |
+| `appId` | `number \| string` | No | Only items of this app, e.g. `730` for Counter-Strike 2. |
+| `page` | `number` | No | Page number (1-based). Default: 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | null,
+  items?: {
+    name?: string | null,
+    hashName?: string | null,
+    appId?: number | null,
+    appName?: string | null,
+    listings?: number | null,
+    lowestPriceCents?: number | null,
+    lowestPrice?: string | null,
+    iconUrl?: string | null,
+    type?: string | null,
+    tradable?: boolean | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggestApps
+
+`steam.suggestApps`
+
+Get the best matches the Steam search box shows for a few words. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.steam.suggestApps({ query: 'portal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Words to look up, e.g. `portal`. |
+| `country` | `string` | No | Country the prices are shown for, as an ISO 3166-1 alpha-2 code. Default: `US`. |
+| `language` | `string` | No | Language of the text: a Steam language name or short code such as `german` or `de`. Default: `en`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  query?: string | null,
+  country?: string | null,
+  results?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null,
+    url?: string | null,
+    imageUrl?: string | null,
+    price?: {
+      currency?: string | null,
+      initial?: number | null,
+      final?: number | null,
+      discountPercent?: number | null,
+      initialFormatted?: string | null,
+      finalFormatted?: string | null
+    } | null,
+    metascore?: number | null,
+    platforms?: {
+      windows?: boolean | null,
+      mac?: boolean | null,
+      linux?: boolean | null
+    } | null,
+    controllerSupport?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

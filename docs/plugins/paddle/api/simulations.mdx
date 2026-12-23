@@ -1,0 +1,758 @@
+---
+title: "Paddle API: Simulations"
+sidebarTitle: "Simulations"
+description: "Paddle API reference for Simulations: 4 `paddle.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paddle API reference](/plugins/paddle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`simulations.create`
+
+Create a simulation
+
+**Risk:** `write`
+
+```ts
+await corsair.paddle.api.simulations.create({
+	body: { notification_setting_id: 'ntfset_00000000000000000000000000', name: 'sample', type: 'address.created' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  notification_setting_id: string,
+  name: string,
+  type: address.created | address.imported | address.updated | adjustment.created | adjustment.updated | api_key.created | api_key.expired | api_key.expiring | api_key.revoked | api_key.updated | api_key_exposure.created | business.created | business.imported | business.updated | client_token.created | client_token.revoked | client_token.updated | customer.created | customer.imported | customer.updated | discount.created | discount.imported | discount.updated | discount_group.created | discount_group.updated | payment_method.saved | payment_method.deleted | payout.created | payout.paid | price.created | price.imported | price.updated | product.created | product.imported | product.updated | report.created | report.updated | subscription.activated | subscription.canceled | subscription.created | subscription.imported | subscription.past_due | subscription.paused | subscription.resumed | subscription.trialing | subscription.updated | transaction.billed | transaction.canceled | transaction.completed | transaction.created | transaction.paid | transaction.past_due | transaction.payment_failed | transaction.ready | transaction.revised | transaction.updated,
+  payload?: Record<string, JsonValue> | null
+} | {
+  notification_setting_id: string,
+  name: string,
+  type: subscription_creation | subscription_renewal | subscription_pause | subscription_resume | subscription_cancellation,
+  config?: {
+    subscription_cancellation?: {
+      entities?: {
+        subscription_id?: string | null
+      },
+      options?: {
+        effective_from?: next_billing_period | immediately,
+        has_past_due_transaction?: boolean
+      }
+    }
+  } | {
+    subscription_creation?: {
+      entities?: {
+        customer_id?: string | null,
+        address_id?: string | null,
+        business_id?: string | null,
+        payment_method_id?: string | null,
+        discount_id?: string | null,
+        items?: null,
+        transaction_id?: null
+      } | {
+        customer_id?: string | null,
+        address_id?: string | null,
+        business_id?: string | null,
+        payment_method_id?: string | null,
+        discount_id?: string | null,
+        items?: {
+          quantity: number,
+          price_id: string
+        }[],
+        transaction_id?: null
+      } | {
+        customer_id?: string | null,
+        address_id?: string | null,
+        business_id?: string | null,
+        payment_method_id?: string | null,
+        discount_id?: string | null,
+        transaction_id?: string,
+        items?: null
+      },
+      options?: {
+        customer_simulated_as?: new | existing_email_matched | existing_details_prefilled,
+        business_simulated_as?: not_provided | new | existing_details_prefilled,
+        discount_simulated_as?: not_provided | prefilled | entered_by_customer
+      }
+    }
+  } | {
+    subscription_pause?: {
+      entities?: {
+        subscription_id?: string | null
+      },
+      options?: {
+        effective_from?: next_billing_period | immediately,
+        has_past_due_transaction?: boolean
+      }
+    }
+  } | {
+    subscription_renewal?: {
+      entities?: {
+        subscription_id?: string | null
+      },
+      options?: {
+        payment_outcome?: success,
+        dunning_exhausted_action?: null
+      } | {
+        payment_outcome?: failed,
+        dunning_exhausted_action?: subscription_paused | subscription_canceled
+      } | {
+        payment_outcome?: recovered_existing_payment_method,
+        dunning_exhausted_action?: null
+      } | {
+        payment_outcome?: recovered_updated_payment_method,
+        dunning_exhausted_action?: null
+      }
+    }
+  } | {
+    subscription_resume?: {
+      entities?: {
+        subscription_id?: string | null
+      },
+      options?: {
+        payment_outcome?: success,
+        dunning_exhausted_action?: null
+      } | {
+        payment_outcome?: failed,
+        dunning_exhausted_action?: subscription_paused | subscription_canceled
+      } | {
+        payment_outcome?: recovered_existing_payment_method,
+        dunning_exhausted_action?: null
+      } | {
+        payment_outcome?: recovered_updated_payment_method,
+        dunning_exhausted_action?: null
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: active | archived,
+  notification_setting_id: string,
+  name: string,
+  type: address.created | address.imported | address.updated | adjustment.created | adjustment.updated | api_key.created | api_key.expired | api_key.expiring | api_key.revoked | api_key.updated | api_key_exposure.created | business.created | business.imported | business.updated | client_token.created | client_token.revoked | client_token.updated | customer.created | customer.imported | customer.updated | discount.created | discount.imported | discount.updated | discount_group.created | discount_group.updated | payment_method.saved | payment_method.deleted | payout.created | payout.paid | price.created | price.imported | price.updated | product.created | product.imported | product.updated | report.created | report.updated | subscription.activated | subscription.canceled | subscription.created | subscription.imported | subscription.past_due | subscription.paused | subscription.resumed | subscription.trialing | subscription.updated | transaction.billed | transaction.canceled | transaction.completed | transaction.created | transaction.paid | transaction.past_due | transaction.payment_failed | transaction.ready | transaction.revised | transaction.updated,
+  config: null,
+  last_run_at: string | null,
+  created_at: string,
+  updated_at: string
+} | {
+  id: string,
+  status: active | archived,
+  notification_setting_id: string,
+  name: string,
+  type: subscription_creation | subscription_renewal | subscription_pause | subscription_resume | subscription_cancellation,
+  config: {
+    subscription_cancellation: {
+      entities: {
+        subscription_id: string | null
+      },
+      options: {
+        effective_from: next_billing_period | immediately,
+        has_past_due_transaction: boolean
+      }
+    } | null,
+    subscription_creation: {
+      entities: {
+        customer_id: string | null,
+        address_id: string | null,
+        business_id: string | null,
+        payment_method_id: string | null,
+        discount_id: string | null,
+        transaction_id: string | null,
+        items: {
+          quantity: number,
+          price_id: string
+        }[] | null
+      },
+      options: {
+        customer_simulated_as: new | existing_email_matched | existing_details_prefilled,
+        business_simulated_as: not_provided | new | existing_details_prefilled,
+        discount_simulated_as: not_provided | prefilled | entered_by_customer
+      }
+    } | null,
+    subscription_pause: {
+      entities: {
+        subscription_id: string | null
+      },
+      options: {
+        effective_from: next_billing_period | immediately,
+        has_past_due_transaction: boolean
+      }
+    } | null,
+    subscription_renewal: {
+      entities: {
+        subscription_id: string | null
+      },
+      options: {
+        payment_outcome: success | recovered_existing_payment_method | recovered_updated_payment_method | failed,
+        dunning_exhausted_action: subscription_paused | subscription_canceled | null
+      }
+    } | null,
+    subscription_resume: {
+      entities: {
+        subscription_id: string | null
+      },
+      options: {
+        payment_outcome: success | recovered_existing_payment_method | recovered_updated_payment_method | failed,
+        dunning_exhausted_action: subscription_paused | subscription_canceled | null
+      }
+    } | null
+  } | null,
+  last_run_at: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`simulations.get`
+
+Get a simulation
+
+**Risk:** `read`
+
+```ts
+await corsair.paddle.api.simulations.get({ simulation_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `simulation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: active | archived,
+  notification_setting_id: string,
+  name: string,
+  type: address.created | address.imported | address.updated | adjustment.created | adjustment.updated | api_key.created | api_key.expired | api_key.expiring | api_key.revoked | api_key.updated | api_key_exposure.created | business.created | business.imported | business.updated | client_token.created | client_token.revoked | client_token.updated | customer.created | customer.imported | customer.updated | discount.created | discount.imported | discount.updated | discount_group.created | discount_group.updated | payment_method.saved | payment_method.deleted | payout.created | payout.paid | price.created | price.imported | price.updated | product.created | product.imported | product.updated | report.created | report.updated | subscription.activated | subscription.canceled | subscription.created | subscription.imported | subscription.past_due | subscription.paused | subscription.resumed | subscription.trialing | subscription.updated | transaction.billed | transaction.canceled | transaction.completed | transaction.created | transaction.paid | transaction.past_due | transaction.payment_failed | transaction.ready | transaction.revised | transaction.updated,
+  config: null,
+  last_run_at: string | null,
+  created_at: string,
+  updated_at: string
+} | {
+  id: string,
+  status: active | archived,
+  notification_setting_id: string,
+  name: string,
+  type: subscription_creation | subscription_renewal | subscription_pause | subscription_resume | subscription_cancellation,
+  config: {
+    subscription_cancellation: {
+      entities: {
+        subscription_id: string | null
+      },
+      options: {
+        effective_from: next_billing_period | immediately,
+        has_past_due_transaction: boolean
+      }
+    } | null,
+    subscription_creation: {
+      entities: {
+        customer_id: string | null,
+        address_id: string | null,
+        business_id: string | null,
+        payment_method_id: string | null,
+        discount_id: string | null,
+        transaction_id: string | null,
+        items: {
+          quantity: number,
+          price_id: string
+        }[] | null
+      },
+      options: {
+        customer_simulated_as: new | existing_email_matched | existing_details_prefilled,
+        business_simulated_as: not_provided | new | existing_details_prefilled,
+        discount_simulated_as: not_provided | prefilled | entered_by_customer
+      }
+    } | null,
+    subscription_pause: {
+      entities: {
+        subscription_id: string | null
+      },
+      options: {
+        effective_from: next_billing_period | immediately,
+        has_past_due_transaction: boolean
+      }
+    } | null,
+    subscription_renewal: {
+      entities: {
+        subscription_id: string | null
+      },
+      options: {
+        payment_outcome: success | recovered_existing_payment_method | recovered_updated_payment_method | failed,
+        dunning_exhausted_action: subscription_paused | subscription_canceled | null
+      }
+    } | null,
+    subscription_resume: {
+      entities: {
+        subscription_id: string | null
+      },
+      options: {
+        payment_outcome: success | recovered_existing_payment_method | recovered_updated_payment_method | failed,
+        dunning_exhausted_action: subscription_paused | subscription_canceled | null
+      }
+    } | null
+  } | null,
+  last_run_at: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`simulations.list`
+
+List simulations
+
+**Risk:** `read`
+
+```ts
+await corsair.paddle.api.simulations.list({ per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string[]` | No | — |
+| `after` | `string` | No | — |
+| `per_page` | `number` | No | — |
+| `notification_setting_id` | `string[]` | No | — |
+| `order_by` | `string` | No | — |
+| `status` | `(active \| archived)[]` | No | — |
+| `Skip-Count` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id: string,
+    status: active | archived,
+    notification_setting_id: string,
+    name: string,
+    type: address.created | address.imported | address.updated | adjustment.created | adjustment.updated | api_key.created | api_key.expired | api_key.expiring | api_key.revoked | api_key.updated | api_key_exposure.created | business.created | business.imported | business.updated | client_token.created | client_token.revoked | client_token.updated | customer.created | customer.imported | customer.updated | discount.created | discount.imported | discount.updated | discount_group.created | discount_group.updated | payment_method.saved | payment_method.deleted | payout.created | payout.paid | price.created | price.imported | price.updated | product.created | product.imported | product.updated | report.created | report.updated | subscription.activated | subscription.canceled | subscription.created | subscription.imported | subscription.past_due | subscription.paused | subscription.resumed | subscription.trialing | subscription.updated | transaction.billed | transaction.canceled | transaction.completed | transaction.created | transaction.paid | transaction.past_due | transaction.payment_failed | transaction.ready | transaction.revised | transaction.updated,
+    config: null,
+    last_run_at: string | null,
+    created_at: string,
+    updated_at: string
+  } | {
+    id: string,
+    status: active | archived,
+    notification_setting_id: string,
+    name: string,
+    type: subscription_creation | subscription_renewal | subscription_pause | subscription_resume | subscription_cancellation,
+    config: {
+      subscription_cancellation: {
+        entities: {
+          subscription_id: string | null
+        },
+        options: {
+          effective_from: next_billing_period | immediately,
+          has_past_due_transaction: boolean
+        }
+      } | null,
+      subscription_creation: {
+        entities: {
+          customer_id: string | null,
+          address_id: string | null,
+          business_id: string | null,
+          payment_method_id: string | null,
+          discount_id: string | null,
+          transaction_id: string | null,
+          items: {
+            quantity: number,
+            price_id: string
+          }[] | null
+        },
+        options: {
+          customer_simulated_as: new | existing_email_matched | existing_details_prefilled,
+          business_simulated_as: not_provided | new | existing_details_prefilled,
+          discount_simulated_as: not_provided | prefilled | entered_by_customer
+        }
+      } | null,
+      subscription_pause: {
+        entities: {
+          subscription_id: string | null
+        },
+        options: {
+          effective_from: next_billing_period | immediately,
+          has_past_due_transaction: boolean
+        }
+      } | null,
+      subscription_renewal: {
+        entities: {
+          subscription_id: string | null
+        },
+        options: {
+          payment_outcome: success | recovered_existing_payment_method | recovered_updated_payment_method | failed,
+          dunning_exhausted_action: subscription_paused | subscription_canceled | null
+        }
+      } | null,
+      subscription_resume: {
+        entities: {
+          subscription_id: string | null
+        },
+        options: {
+          payment_outcome: success | recovered_existing_payment_method | recovered_updated_payment_method | failed,
+          dunning_exhausted_action: subscription_paused | subscription_canceled | null
+        }
+      } | null
+    } | null,
+    last_run_at: string | null,
+    created_at: string,
+    updated_at: string
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string,
+  pagination: {
+    per_page: number,
+    next: string,
+    has_more: boolean,
+    estimated_total?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`simulations.update`
+
+Update a simulation
+
+**Risk:** `write`
+
+```ts
+await corsair.paddle.api.simulations.update({
+	simulation_id: 'sample',
+	body: { notification_setting_id: 'ntfset_00000000000000000000000000' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `simulation_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  notification_setting_id?: string,
+  name?: string,
+  status?: active | archived,
+  type?: address.created | address.imported | address.updated | adjustment.created | adjustment.updated | api_key.created | api_key.expired | api_key.expiring | api_key.revoked | api_key.updated | api_key_exposure.created | business.created | business.imported | business.updated | client_token.created | client_token.revoked | client_token.updated | customer.created | customer.imported | customer.updated | discount.created | discount.imported | discount.updated | discount_group.created | discount_group.updated | payment_method.saved | payment_method.deleted | payout.created | payout.paid | price.created | price.imported | price.updated | product.created | product.imported | product.updated | report.created | report.updated | subscription.activated | subscription.canceled | subscription.created | subscription.imported | subscription.past_due | subscription.paused | subscription.resumed | subscription.trialing | subscription.updated | transaction.billed | transaction.canceled | transaction.completed | transaction.created | transaction.paid | transaction.past_due | transaction.payment_failed | transaction.ready | transaction.revised | transaction.updated,
+  payload?: Record<string, JsonValue> | null
+} | {
+  notification_setting_id?: string,
+  name?: string,
+  status?: active | archived,
+  type?: subscription_creation | subscription_renewal | subscription_pause | subscription_resume | subscription_cancellation,
+  config?: {
+    subscription_cancellation?: {
+      entities?: {
+        subscription_id?: string | null
+      },
+      options?: {
+        effective_from?: next_billing_period | immediately,
+        has_past_due_transaction?: boolean
+      }
+    }
+  } | {
+    subscription_creation?: {
+      entities?: {
+        customer_id?: string | null,
+        address_id?: string | null,
+        business_id?: string | null,
+        payment_method_id?: string | null,
+        discount_id?: string | null,
+        items?: null,
+        transaction_id?: null
+      } | {
+        customer_id?: string | null,
+        address_id?: string | null,
+        business_id?: string | null,
+        payment_method_id?: string | null,
+        discount_id?: string | null,
+        items?: {
+          quantity: number,
+          price_id: string
+        }[],
+        transaction_id?: null
+      } | {
+        customer_id?: string | null,
+        address_id?: string | null,
+        business_id?: string | null,
+        payment_method_id?: string | null,
+        discount_id?: string | null,
+        transaction_id?: string,
+        items?: null
+      },
+      options?: {
+        customer_simulated_as?: new | existing_email_matched | existing_details_prefilled,
+        business_simulated_as?: not_provided | new | existing_details_prefilled,
+        discount_simulated_as?: not_provided | prefilled | entered_by_customer
+      }
+    }
+  } | {
+    subscription_pause?: {
+      entities?: {
+        subscription_id?: string | null
+      },
+      options?: {
+        effective_from?: next_billing_period | immediately,
+        has_past_due_transaction?: boolean
+      }
+    }
+  } | {
+    subscription_renewal?: {
+      entities?: {
+        subscription_id?: string | null
+      },
+      options?: {
+        payment_outcome?: success,
+        dunning_exhausted_action?: null
+      } | {
+        payment_outcome?: failed,
+        dunning_exhausted_action?: subscription_paused | subscription_canceled
+      } | {
+        payment_outcome?: recovered_existing_payment_method,
+        dunning_exhausted_action?: null
+      } | {
+        payment_outcome?: recovered_updated_payment_method,
+        dunning_exhausted_action?: null
+      }
+    }
+  } | {
+    subscription_resume?: {
+      entities?: {
+        subscription_id?: string | null
+      },
+      options?: {
+        payment_outcome?: success,
+        dunning_exhausted_action?: null
+      } | {
+        payment_outcome?: failed,
+        dunning_exhausted_action?: subscription_paused | subscription_canceled
+      } | {
+        payment_outcome?: recovered_existing_payment_method,
+        dunning_exhausted_action?: null
+      } | {
+        payment_outcome?: recovered_updated_payment_method,
+        dunning_exhausted_action?: null
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: active | archived,
+  notification_setting_id: string,
+  name: string,
+  type: address.created | address.imported | address.updated | adjustment.created | adjustment.updated | api_key.created | api_key.expired | api_key.expiring | api_key.revoked | api_key.updated | api_key_exposure.created | business.created | business.imported | business.updated | client_token.created | client_token.revoked | client_token.updated | customer.created | customer.imported | customer.updated | discount.created | discount.imported | discount.updated | discount_group.created | discount_group.updated | payment_method.saved | payment_method.deleted | payout.created | payout.paid | price.created | price.imported | price.updated | product.created | product.imported | product.updated | report.created | report.updated | subscription.activated | subscription.canceled | subscription.created | subscription.imported | subscription.past_due | subscription.paused | subscription.resumed | subscription.trialing | subscription.updated | transaction.billed | transaction.canceled | transaction.completed | transaction.created | transaction.paid | transaction.past_due | transaction.payment_failed | transaction.ready | transaction.revised | transaction.updated,
+  config: null,
+  last_run_at: string | null,
+  created_at: string,
+  updated_at: string
+} | {
+  id: string,
+  status: active | archived,
+  notification_setting_id: string,
+  name: string,
+  type: subscription_creation | subscription_renewal | subscription_pause | subscription_resume | subscription_cancellation,
+  config: {
+    subscription_cancellation: {
+      entities: {
+        subscription_id: string | null
+      },
+      options: {
+        effective_from: next_billing_period | immediately,
+        has_past_due_transaction: boolean
+      }
+    } | null,
+    subscription_creation: {
+      entities: {
+        customer_id: string | null,
+        address_id: string | null,
+        business_id: string | null,
+        payment_method_id: string | null,
+        discount_id: string | null,
+        transaction_id: string | null,
+        items: {
+          quantity: number,
+          price_id: string
+        }[] | null
+      },
+      options: {
+        customer_simulated_as: new | existing_email_matched | existing_details_prefilled,
+        business_simulated_as: not_provided | new | existing_details_prefilled,
+        discount_simulated_as: not_provided | prefilled | entered_by_customer
+      }
+    } | null,
+    subscription_pause: {
+      entities: {
+        subscription_id: string | null
+      },
+      options: {
+        effective_from: next_billing_period | immediately,
+        has_past_due_transaction: boolean
+      }
+    } | null,
+    subscription_renewal: {
+      entities: {
+        subscription_id: string | null
+      },
+      options: {
+        payment_outcome: success | recovered_existing_payment_method | recovered_updated_payment_method | failed,
+        dunning_exhausted_action: subscription_paused | subscription_canceled | null
+      }
+    } | null,
+    subscription_resume: {
+      entities: {
+        subscription_id: string | null
+      },
+      options: {
+        payment_outcome: success | recovered_existing_payment_method | recovered_updated_payment_method | failed,
+        dunning_exhausted_action: subscription_paused | subscription_canceled | null
+      }
+    } | null
+  } | null,
+  last_run_at: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

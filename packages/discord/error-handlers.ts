@@ -1,149 +1,85 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import {
+	DiscordAPIError,
+	discordRetryAfterMs,
+	isGlobalRateLimit,
+} from './client';
+
+const statusOf = (error: Error): number | undefined =>
+	error instanceof ApiError || error instanceof DiscordAPIError
+		? error.status
+		: undefined;
 
 /**
- * Error Handlers Configuration
- *
- * CONFIGURATION:
- * Customize these error handlers to match your provider's error patterns.
- *
- * Each handler has two parts:
- * 1. match: Function that determines if an error matches this handler
- * 2. handler: Function that returns retry configuration
- *
- * You can:
- * - Add more error patterns to match() functions
- * - Adjust maxRetries based on error type
- * - Add provider-specific error codes
- * - Remove handlers you don't need
- * - Add custom handlers for provider-specific errors
+ * Errors from Discord arrive as core `ApiError`s in both modes (with your own
+ * bot, and through Corsair Hub with the shared bot), so these match on status.
+ * A refusal from Hub itself is a `DiscordAPIError` with code `hub_refused`.
  */
 export const errorHandlers = {
 	/**
-	 * Rate Limit Error Handler
-	 *
-	 * CONFIGURATION:
-	 * - Update match() to check for your provider's rate limit error patterns
-	 * - Adjust maxRetries (default: 5)
-	 * - The handler will respect Retry-After headers if available
+	 * Discord 429. The client has already waited and retried (up to 3 times,
+	 * when Discord asks for 30 seconds or less), so nothing retries here again.
+	 * The wait Discord asked for is on `error.retryAfter` (ms).
 	 */
 	RATE_LIMIT_ERROR: {
-		match: (error, context) => {
-			// Check for HTTP 429 status code
-			if (error instanceof ApiError && error.status === 429) {
-				return true;
-			}
-			// Check error message for rate limit indicators
-			const errorMessage = error.message.toLowerCase();
-			return (
-				errorMessage.includes('rate_limited') ||
-				errorMessage.includes('ratelimited') ||
-				error.message.includes('429')
-				// TODO: Add provider-specific rate limit error patterns
-				// Example: errorMessage.includes('too_many_requests')
-			);
-		},
+		match: (error) => statusOf(error) === 429,
 		handler: async (error, context) => {
-			// Extract Retry-After from headers if available
-			let retryAfterMs: number | undefined;
-			if (error instanceof ApiError && error.retryAfter !== undefined) {
-				retryAfterMs = error.retryAfter;
-			}
-
+			const retryAfterMs = discordRetryAfterMs(error);
+			console.warn(
+				`[DISCORD:${context.operation}] Rate limited${isGlobalRateLimit(error) ? ' (global limit)' : ''}${retryAfterMs !== undefined ? `; Discord asks to wait ${Math.ceil(retryAfterMs / 1000)}s` : ''}`,
+			);
 			return {
-				maxRetries: 5, // TODO: Adjust based on your provider's rate limits
+				maxRetries: 0,
 				headersRetryAfterMs: retryAfterMs,
 			};
 		},
 	},
 	/**
-	 * Authentication Error Handler
-	 *
-	 * CONFIGURATION:
-	 * - Update match() to check for your provider's auth error patterns
-	 * - maxRetries: 0 (no retries for auth errors - they won't succeed)
-	 * - Add provider-specific auth error codes/messages
+	 * 401 from Discord: the bot token is wrong or was reset. 401 from Hub
+	 * (managed mode): Hub did not accept the Corsair project key.
 	 */
 	AUTH_ERROR: {
-		match: (error, context) => {
-			// Check for HTTP 401 status code
-			if (error instanceof ApiError && error.status === 401) {
-				return true;
-			}
-			// Check error message for auth failure indicators
-			const errorMessage = error.message.toLowerCase();
-			return (
-				errorMessage.includes('invalid_auth') ||
-				errorMessage.includes('unauthorized') ||
-				errorMessage.includes('authentication failed')
-				// TODO: Add provider-specific auth error patterns
-				// Example: errorMessage.includes('invalid_token')
-			);
-		},
+		match: (error) => statusOf(error) === 401,
 		handler: async (error, context) => {
-			console.log(
-				`[DISCORD:${context.operation}] Authentication failed - check your API key`,
+			console.warn(
+				error instanceof DiscordAPIError && error.code === 'hub_refused'
+					? `[DISCORD:${context.operation}] Corsair Hub refused the project key: check hub.projectApiKey (and hub.apiUrl) in createCorsair()`
+					: `[DISCORD:${context.operation}] Authentication failed: check the bot token, or reconnect Discord`,
 			);
-
-			return {
-				maxRetries: 0, // No retries for auth errors
-			};
+			return { maxRetries: 0 };
 		},
 	},
 	/**
-	 * Permission Error Handler
-	 *
-	 * CONFIGURATION:
-	 * - Update match() to check for your provider's permission error patterns
-	 * - maxRetries: 0 (no retries for permission errors)
-	 * - Add provider-specific permission error codes/messages
+	 * 403: the bot lacks a permission in that server or channel (Discord), or
+	 * the server is not one of this tenant's (Hub, managed mode).
 	 */
 	PERMISSION_ERROR: {
-		match: (error, context) => {
-			// Check for HTTP 403 status code
-			if (error instanceof ApiError && error.status === 403) {
-				return true;
-			}
-			// Check error message for permission denial indicators
-			const errorMessage = error.message.toLowerCase();
-			return (
-				errorMessage.includes('permission_denied') ||
-				errorMessage.includes('forbidden') ||
-				errorMessage.includes('access_denied')
-				// TODO: Add provider-specific permission error patterns
-				// Example: errorMessage.includes('insufficient_permissions')
-			);
-		},
+		match: (error) => statusOf(error) === 403,
 		handler: async (error, context) => {
 			console.warn(
 				`[DISCORD:${context.operation}] Permission denied: ${error.message}`,
 			);
-
-			return {
-				maxRetries: 0, // No retries for permission errors
-			};
+			return { maxRetries: 0 };
 		},
 	},
-	/**
-	 * Default Error Handler
-	 *
-	 * CONFIGURATION:
-	 * - This catches all errors not matched by other handlers
-	 * - maxRetries: 0 (default - change if you want to retry unknown errors)
-	 * - Consider adding more specific handlers before this one
-	 */
-	DEFAULT: {
-		match: (error, context) => {
-			return true; // Matches all errors
+	/** 404: unknown channel, message, member or server. */
+	NOT_FOUND_ERROR: {
+		match: (error) => statusOf(error) === 404,
+		handler: async (_error, context) => {
+			console.warn(
+				`[DISCORD:${context.operation}] Not found: check the ids, and that the bot can see the channel`,
+			);
+			return { maxRetries: 0 };
 		},
+	},
+	DEFAULT: {
+		match: () => true,
 		handler: async (error, context) => {
 			console.error(
 				`[DISCORD:${context.operation}] Unhandled error: ${error.message}`,
 			);
-
-			return {
-				maxRetries: 0, // TODO: Consider if unknown errors should be retried
-			};
+			return { maxRetries: 0 };
 		},
 	},
 } satisfies CorsairErrorHandler;

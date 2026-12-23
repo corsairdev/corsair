@@ -1,0 +1,198 @@
+{
+  "id": "deepimage",
+  "displayName": "DeepImage",
+  "description": "Check Deep Image credits, enhance an image and retrieve the processed file URL.",
+  "npmPackageName": "@corsair-dev/deepimage",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 4,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "none": "the app does not say whether a key is wrong"
+    }
+  },
+  "api": [
+    {
+      "path": "deepimage.api.account.credits",
+      "shortPath": "account.credits",
+      "description": "Read the credit balance without returning billing or credential fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepimage.api.images.process",
+      "shortPath": "images.process",
+      "description": "Wait up to 25 seconds for processing. Poll with the job ID if still pending.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "enhancements",
+            "optional": true,
+            "type": "(deblur | denoise | light | color | white_balance)[]"
+          },
+          {
+            "key": "background",
+            "optional": true,
+            "type": "{ remove: auto | v2 | human | item | auto_v2 }"
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "jpeg | png | webp"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "received | not_started | in_progress | complete"
+          },
+          {
+            "key": "result_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepimage.api.images.result",
+      "shortPath": "images.result",
+      "description": "Check a job and retrieve the output URL when complete.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "received | not_started | in_progress | complete"
+          },
+          {
+            "key": "result_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepimage.api.images.submit",
+      "shortPath": "images.submit",
+      "description": "Queue an image enhancement or background removal and return a job ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "enhancements",
+            "optional": true,
+            "type": "(deblur | denoise | light | color | white_balance)[]"
+          },
+          {
+            "key": "background",
+            "optional": true,
+            "type": "{ remove: auto | v2 | human | item | auto_v2 }"
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "jpeg | png | webp"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

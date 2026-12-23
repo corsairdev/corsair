@@ -1,0 +1,141 @@
+---
+title: "Miru plugin"
+sidebarTitle: "Overview"
+description: "Manage Miru Robotics devices, configuration schemas, releases and deployments."
+---
+
+Use **Miru** through Corsair: one client, typed API calls.
+
+Create a scoped [Miru Platform API key](https://docs.mirurobotics.com/developers/platform-api/authn) with only the resource permissions you need. Requests pin [2026-11-16.lassen](https://docs.mirurobotics.com/references/platform-api/2026-11-16.yaml). This integration uses the hosted platform API.
+On operations that accept offset and limit, add the returned limit to offset while has_more is true. Where supported, use expand to request total_count. The drift history endpoint returns list metadata but the pinned API has no offset, limit or continuation parameter for deployments.listDrifts. Resource reads omit raw configuration and file contents, device hostnames and user emails. To deploy safely, create a staged deployment with an explicit parent_id. Use null to check that the device has no current target, or supply the expected deployment ID. An omitted parent_id skips that check. Review the result before calling deploy.
+Store credentials on each account. Direct options apply only to an unselected account on the default tenant. Set `permissions: { mode: "readonly" }` to disable changes.
+
+**What you get:**
+
+- 48 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/miru better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/miru better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/miru better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/miru better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { miru } from '@corsair-dev/miru';
+
+export const corsair = createCorsair({
+	plugins: [
+		miru({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Miru API key before the first call: `pnpm corsair setup --plugin=miru --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+miru({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'miru',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List devices**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.miru.api.devices.list({
+	offset: 0,
+	limit: 10,
+	status: ['online', 'offline'],
+});
+```
+
+
+**`groups.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.miru.api.groups.create({
+	body: { name: 'Test fleet' },
+});
+```
+
+
+See the full list on the [API](/plugins/miru/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/miru/api">
+    Every `miru.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

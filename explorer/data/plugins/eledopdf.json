@@ -1,0 +1,204 @@
+{
+  "id": "eledopdf",
+  "displayName": "Eledo",
+  "description": "Find Eledo templates, inspect their fields and generate PDF documents.",
+  "npmPackageName": "@corsair-dev/eledopdf",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 5,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "files",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "profile.get"
+    }
+  },
+  "api": [
+    {
+      "path": "eledopdf.api.documents.createFile",
+      "shortPath": "documents.createFile",
+      "description": "Store a file for later PDF generation. Set temporary to delete after first download.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "templateVersion",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "temporary",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eledopdf.api.documents.generate",
+      "shortPath": "documents.generate",
+      "description": "Render one PDF and return base64. This can consume quota.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "templateVersion",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base64",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eledopdf.api.profile.get",
+      "shortPath": "profile.get",
+      "description": "Identify the Eledo account for the stored key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eledopdf.api.templates.getSchema",
+      "shortPath": "templates.getSchema",
+      "description": "Read native field definitions for a template version or omit the version for the latest.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "template_version",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schema",
+            "optional": false,
+            "type": "{ key: string, type: string, list?: boolean | null, children?: JsonValue[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eledopdf.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List private or public templates by page and limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "Mine | Public"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templates",
+            "optional": false,
+            "type": "{ id: string, name: string, version: number, bulk?: boolean | null, date?: number | null, thumbnailUrl?: string | null, type?: number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

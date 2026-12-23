@@ -1,0 +1,1244 @@
+{
+  "id": "jiminny",
+  "displayName": "Jiminny",
+  "description": "Read and import Jiminny conversations, transcripts, and coaching results.",
+  "npmPackageName": "@corsair-dev/jiminny",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 27,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://jiminny.github.io/customer-api-docs/",
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "region"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "users.list"
+    }
+  },
+  "api": [
+    {
+      "path": "jiminny.api.actionItems.get",
+      "shortPath": "actionItems.get",
+      "description": "Get action items for a given activity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activityId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ actionItems?: { content?: string[] | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "jiminny.api.activities.downloadTrack",
+      "shortPath": "activities.downloadTrack",
+      "description": "Download one recorded media track using its activity and track IDs. The file must fit within 25 MiB.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activityId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "trackId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiminny.api.activities.get",
+      "shortPath": "activities.get",
+      "description": "Same representation as one item of /getActivities (fixed include set — tracks, comments, coaching feedback, notes, participants, stats, topic triggers, CRM data).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activityId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "activityType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "externalProviderId",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "providerDisplayName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "formattedValue",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "durationForHumans",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sentAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "receivedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "actualEndTimeForHumans",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scheduledStartTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scheduledEndTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "actualStartTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "actualEndTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "averageScore",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "participantCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "fromParticipantId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "toParticipantId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "{ favorites?: number | null, plays?: number | null, comments?: number | null, shares?: number | null, duration?: number | null, talkDuration?: number | null, customerTalkDuration?: number | null, longestUserMonologue?: number | null, longestCustomerMonologue?: number | null, interactions?: number | null, patienceTime?: number | null, talkingSpeed?: number | null, talkTimeRatio?: number | null, conversationSwitch?: number | null, userQuestionsCount?: number | null, customerQuestionsCount?: number | null, engagingQuestionsCount?: number | null, insightfulQuestionsCount?: number | null, participantStats?: { talkTimeRatio?: {} | null } | null } | null"
+          },
+          {
+            "key": "isLogged",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "crmUrl",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "account",
+            "optional": true,
+            "type": "{ id?: string | null, crmId?: string | null, photoUrl?: string | null, name?: string | null, phone?: string | null, formattedPhone?: string | null, countryCode?: string | null, type?: string | null, crmUrl?: string | null } | null"
+          },
+          {
+            "key": "opportunity",
+            "optional": true,
+            "type": "{ id?: string | null, crmId?: string | null, value?: number | null, name?: string | null, currency?: string | null, formattedCurrency?: string | null, won?: boolean | null, closed?: boolean | null, closeDate?: string | null, stageUpdatedAt?: string | null } | null"
+          },
+          {
+            "key": "stage",
+            "optional": true,
+            "type": "{ id?: string | null, label?: string | null, name?: string | null, type?: string | null } | null"
+          },
+          {
+            "key": "tracks",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, format?: string | null, size?: number | null, resolution?: number | null | null, startTime?: string | null, endTime?: string | null, duration?: number | null, file?: { downloadUrl?: string | null, urlValidUntil?: string | null } | null }[] | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ id?: string | null, createdAt?: string | null, message?: string | null, startTime?: number | null, user?: { id?: string | null, name?: string | null, email?: string | null, title?: string | null, teamName?: string | null } | null, endTime?: number | null, children?: {}[] | null }[] | null"
+          },
+          {
+            "key": "organizer",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, email?: string | null, title?: string | null, teamName?: string | null } | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "{ summary?: string | null | null, coaching?: { message?: string | null, isPrivate?: boolean | null, time?: number | null, timeForHumans?: string | null }[] | null, meeting?: { message?: string | null, isPrivate?: boolean | null, time?: number | null, timeForHumans?: string | null }[] | null } | null"
+          },
+          {
+            "key": "coachingFeedback",
+            "optional": true,
+            "type": "{ id?: string | null, frameworkName?: string | null, averageScore?: number | null, createdAt?: string | null, updatedAt?: string | null, sectionFeedbacks?: { id?: any | null, sectionDefinition?: any | null, score?: any | null, summary?: any | null, createdAt?: any | null, updatedAt?: any | null, sectionCriteriaFeedback?: any | null }[] | null, coach?: { id?: string | null, name?: string | null, email?: string | null, title?: string | null, teamName?: string | null } | null, coachee?: { id?: string | null, name?: string | null, email?: string | null, title?: string | null, teamName?: string | null } | null }[] | null"
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "{ id?: string | null, transcriptionId?: number | null, providerId?: string | null | null, name?: string | null, phone?: string | null, email?: string | null, enterTime?: string | null, exitTime?: string | null, user?: { id?: string | null, name?: string | null, email?: string | null, title?: string | null, teamName?: string | null } | null, contact?: { id?: string | null, crmId?: string | null | null, title?: string | null, email?: string | null, phone?: string | null, mobile?: string | null, countryCode?: string | null | null } | null | null, lead?: { id?: string | null, crmId?: string | null, name?: string | null, company?: string | null, title?: string | null, email?: string | null, formattedPhone?: string | null, formattedMobile?: string | null, countryCode?: string | null | null, stageUpdatedAt?: string | null, crmUrl?: string | null, stage?: { id?: any | null, name?: any | null, label?: any | null, type?: any | null, sequence?: any | null, probability?: any | null } | null } | null, isOrganizer?: boolean | null, durationForHumans?: string | null }[] | null"
+          },
+          {
+            "key": "topicTriggers",
+            "optional": true,
+            "type": "{ theme?: string | null, topic?: string | null, word?: string | null, count?: number | null }[] | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null } | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiminny.api.activities.import",
+      "shortPath": "activities.import",
+      "description": "Unlike /uploadActivity this takes no file — the recording is fetched from a publicly reachable recordingUrl. Full analysis is always skipped for this variant. Idempotent on externalId — re-sending the same externalId for the same host returns the existing activityId with HTTP 200 (whereas /uploadActivity rejects externalId reuse with a 422).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ recordingUrl: string, hostUserEmail: string, language: string, title: string, completedAt?: string, opportunityId?: string, accountId?: string, leadId?: string, externalId?: string, notifyForUploadCompletionByEmail?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ activityId?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "jiminny.api.activities.list",
+      "shortPath": "activities.list",
+      "description": "Get activities data based on filters. Returns only completed and processed activities. All date-time values are UTC. Time range shall be less than six months. You must provide either from & to date range or updated date range. updatedFrom default to current time if not provided.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fromDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "toDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updatedFrom",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updatedTo",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "received | sent | delivered | in-progress | completed"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "opportunityId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, activityType?: string | null, externalProviderId?: string | null | null, providerDisplayName?: string | null, title?: string | null, value?: number | null | null, formattedValue?: string | null | null, duration?: number | null, durationForHumans?: string | null, createdAt?: string | null, sentAt?: string | null, receivedAt?: string | null, actualEndTimeForHumans?: string | null, scheduledStartTime?: string | null, scheduledEndTime?: string | null, actualStartTime?: string | null, actualEndTime?: string | null, updatedAt?: string | null, status?: string | null, averageScore?: number | null | null, participantCount?: number | null, fromParticipantId?: string | null, toParticipantId?: string | null, stats?: { favorites?: any | null, plays?: any | null, comments?: any | null, shares?: any | null, duration?: any | null, talkDuration?: any | null, customerTalkDuration?: any | null, longestUserMonologue?: any | null, longestCustomerMonologue?: any | null, interactions?: any | null, patienceTime?: any | null, talkingSpeed?: any | null, talkTimeRatio?: any | null, conversationSwitch?: any | null, userQuestionsCount?: any | null, customerQuestionsCount?: any | null, engagingQuestionsCount?: any | null, insightfulQuestionsCount?: any | null, participantStats?: any | null } | null, isLogged?: boolean | null, crmUrl?: string | null | null, account?: { id?: any | null, crmId?: any | null, photoUrl?: any | null, name?: any | null, phone?: any | null, formattedPhone?: any | null, countryCode?: any | null, type?: any | null, crmUrl?: any | null } | null, opportunity?: { id?: any | null, crmId?: any | null, value?: any | null, name?: any | null, currency?: any | null, formattedCurrency?: any | null, won?: any | null, closed?: any | null, closeDate?: any | null, stageUpdatedAt?: any | null } | null, stage?: { id?: any | null, label?: any | null, name?: any | null, type?: any | null } | null, tracks?: any[] | null, comments?: any[] | null, organizer?: { id?: any | null, name?: any | null, email?: any | null, title?: any | null, teamName?: any | null } | null, notes?: { summary?: any | null, coaching?: any | null, meeting?: any | null } | null, coachingFeedback?: any[] | null, participants?: any[] | null, topicTriggers?: any[] | null, category?: { id?: any | null, name?: any | null } | null | null }[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ page?: number | null, pageSize?: number | null, maxPage?: number | null, nextPage?: string | null } | null"
+          },
+          {
+            "key": "failed",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiminny.api.activities.upload",
+      "shortPath": "activities.upload",
+      "description": "Upload an audio or video file for a conversation. The plugin accepts files up to 25 MiB. Jiminny may analyze the recording and notify the host.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, hostUserEmail: string, language: string, notifyForUploadCompletionByEmail?: boolean, skipFullAnalysis?: boolean, title: string, completedAt?: string, opportunityId?: string, accountId?: string, leadId?: string, externalId?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ activityId?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "jiminny.api.callScoring.list",
+      "shortPath": "callScoring.list",
+      "description": "Gets automated call scoring data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fromDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "toDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ activityId?: string | null, activityType?: string | null, score?: number | null, date?: string | null, userId?: string | null, userName?: string | null }[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ page?: number | null, pageSize?: number | null, maxPage?: number | null } | null"
+          },
+          {
+            "key": "failed",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiminny.api.coaching.list",
+      "shortPath": "coaching.list",
+      "description": "Gets coaching feedback bulk data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fromDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "toDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "coachId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "coacheeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ id?: string | null, activityId?: string | null, coachId?: string | null, coacheeId?: string | null, averageScore?: number | null, createdAt?: string | null }[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ page?: number | null, pageSize?: number | null, maxPage?: number | null, nextPage?: string | null } | null"
+          },
+          {
+            "key": "failed",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiminny.api.comments.list",
+      "shortPath": "comments.list",
+      "description": "Gets comment data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fromDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "toDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ id?: string | null, activityId?: string | null, userId?: string | null, createdAt?: string | null }[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ page?: number | null, pageSize?: number | null, maxPage?: number | null } | null"
+          },
+          {
+            "key": "failed",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiminny.api.listens.list",
+      "shortPath": "listens.list",
+      "description": "Gets listened activities data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fromDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "toDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ activityId?: string | null, userId?: string | null, listenedAt?: string | null }[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ page?: number | null, pageSize?: number | null, maxPage?: number | null, nextPage?: string | null } | null"
+          },
+          {
+            "key": "failed",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiminny.api.organizations.get",
+      "shortPath": "organizations.get",
+      "description": "Return the current authenticated Organization",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "photoUrl",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "transparentPhotoUrl",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "hasApiKey",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "calendarProvider",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "currencyCode",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "ownerId",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiminny.api.questions.list",
+      "shortPath": "questions.list",
+      "description": "Gets questions based on activityId.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activityId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ startsAt?: number | null, endsAt?: number | null, participantId?: string | null, text?: string | null, isEngaging?: boolean | null, isInsightful?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "jiminny.api.reports.download",
+      "shortPath": "reports.download",
+      "description": "Download the requested report artifact as a file. The report can include private conversations available to its creator.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "pdf | audio"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiminny.api.reports.get",
+      "shortPath": "reports.get",
+      "description": "Returns 404 for reports outside your organization, soft-deleted reports, or reports not shared with any team. Report results can include private conversations visible to the report creator.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateFrom",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "dateTo",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "latestResult",
+            "optional": true,
+            "type": "{ id?: string | null, status?: string | null, requestedAt?: string | null | null, generatedAt?: string | null | null, sentAt?: string | null | null, formats?: { format?: any | null, available?: any | null }[] | null } | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiminny.api.reports.getStatus",
+      "shortPath": "reports.getStatus",
+      "description": "Return the generation status of a report's latest result (poll endpoint)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reportId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "generatedAt",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiminny.api.reports.list",
+      "shortPath": "reports.list",
+      "description": "Only reports shared with at least one TEAM are exposed — reports shared solely with individual team members, or not shared at all, are never returned. Each item includes the latest generation result. Report results can include private conversations visible to the report creator.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "reportType",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "daily | weekly | twice_monthly | monthly | quarterly | one_off"
+          },
+          {
+            "key": "fromDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "toDate",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null | null, type?: string | null, frequency?: string | null, dateFrom?: string | null | null, dateTo?: string | null | null, teamId?: string | null, active?: boolean | null, createdAt?: string | null, updatedAt?: string | null, latestResult?: { id?: any | null, status?: any | null, requestedAt?: any | null, generatedAt?: any | null, sentAt?: any | null, formats?: any | null } | null | null }[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ page?: number | null, pageSize?: number | null, maxPage?: number | null } | null"
+          },
+          {
+            "key": "failed",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiminny.api.scorecards.get",
+      "shortPath": "scorecards.get",
+      "description": "Return the AI scorecards for one activity",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activityId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ activity?: { id?: string | null, title?: string | null, type?: string | null, activityType?: string | null | null, startTime?: string | null | null, organizer?: { id?: string | null, name?: string | null, email?: string | null } | null | null } | null, scorecards?: { name?: string | null, totalScore?: number | null, scoredAt?: string | null, aiScorecardRuleRuns?: { title?: any | null, score?: any | null, justification?: any | null, justificationTimestamps?: any | null }[] | null }[] | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "jiminny.api.scorecards.list",
+      "shortPath": "scorecards.list",
+      "description": "Filtered by the date the scoring was completed (`created_at`), not the call date. `fromDate` and `toDate` are both required.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fromDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "toDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ activity?: { id?: string | null, title?: string | null, type?: string | null, activityType?: string | null | null, startTime?: string | null | null, organizer?: { id?: any | null, name?: any | null, email?: any | null } | null | null } | null, scorecards?: { name?: any | null, totalScore?: any | null, scoredAt?: any | null, aiScorecardRuleRuns?: any | null }[] | null }[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ page?: number | null, pageSize?: number | null, maxPage?: number | null } | null"
+          },
+          {
+            "key": "failed",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiminny.api.summaries.get",
+      "shortPath": "summaries.get",
+      "description": "Gets summary data based on activityId. In the `text` format an ampersand surrounded by spaces is returned as the word \"and\", so that consumers which HTML-escape the text before displaying it do not show \"&amp;\". Ampersands inside abbreviations such as \"R&D\" are returned unchanged.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activityId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "text | html"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ summary?: { content?: string | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "jiminny.api.transcripts.get",
+      "shortPath": "transcripts.get",
+      "description": "Get transcription segments for a given activity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activityId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ startsAt?: number | null, endsAt?: number | null, transcript?: string | null, participantId?: string | null | null, username?: string | null | null }[]"
+      }
+    },
+    {
+      "path": "jiminny.api.triggers.list",
+      "shortPath": "triggers.list",
+      "description": "Gets topic triggers data based on team. Team is taken from authentication.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ title?: string | null, uuid?: string | null, color?: string | null, orderIndex?: number | null, children?: { title?: string | null, uuid?: string | null, orderIndex?: number | null, children?: any[] | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "jiminny.api.triggers.listMatches",
+      "shortPath": "triggers.listMatches",
+      "description": "Gets topic triggers data based on activity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activityId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ theme?: { id?: string | null, color?: string | null, title?: string | null } | null, topic?: { id?: string | null, title?: string | null } | null, trigger?: { id?: string | null, title?: string | null } | null, startsAt?: number | null, endsAt?: number | null, participantId?: string | null, text?: string | null }[]"
+      }
+    },
+    {
+      "path": "jiminny.api.users.list",
+      "shortPath": "users.list",
+      "description": "Gets users data based on team. Responses are cached for up to one hour — very recent user or team changes may take up to an hour to appear. Team is taken from authentication.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, email?: string | null, status?: number | null, teamName?: string | null, teamID?: string | null, crmID?: string | null | null, roles?: string[] | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ self?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jiminny.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "No webhook is sent about a private conversation, whatever the trigger.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ trigger: ai_scorecard_completed | coaching_feedback_completed | conversation_shared | conversation_exported | conversation_processed | conversation_played | crm_tasks_created, url: string, external_id?: string | null, origin?: jiminny | zapier | customer, configuration?: Record<string, JsonValue> | JsonValue[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "jiminny.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete a webhook",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "never | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "jiminny.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List the webhooks registered for your team",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, url?: string | null, trigger?: string | null, origin?: string | null, externalId?: string | null | null, configuration?: Record<string, JsonValue> | null | null, createdAt?: string | null }[]"
+      }
+    },
+    {
+      "path": "jiminny.api.webhooks.sample",
+      "shortPath": "webhooks.sample",
+      "description": "Built from your organization's most recent public conversation; a private one is never used.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trigger",
+            "optional": false,
+            "type": "ai_scorecard_completed | coaching_feedback_completed | conversation_shared | conversation_exported | conversation_processed | conversation_played | crm_tasks_created"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

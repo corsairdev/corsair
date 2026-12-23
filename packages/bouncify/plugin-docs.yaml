@@ -1,0 +1,34 @@
+displayName: Bouncify
+domain: bouncify.io
+category: email
+description: "Verify individual addresses and manage Bouncify bulk email jobs from upload through CSV download."
+recommendedAuth: api_key
+connect:
+  check:
+    op: account.getBalance
+overviewNote: |
+  Copy the key from the API page. Disable URL logging because Bouncify requires query authentication. Upload JSON rows, start verification unless auto_verify was enabled, poll for completion and download the CSV. If a job is ready with success false and credit_error, add credits before starting verification. Starting a job spends credits and cannot be cancelled. With cautious permissions, lists.upload, lists.start and lists.delete require approval. Without a permission mode, they run without prompting. Store the API key on the account. The key option works only when the SDK confirms default tenant scope with no account selected. Older SDKs require a stored key.
+examples:
+  read:
+    path: account.getBalance
+    title: "Read remaining verification credits"
+    args: {}
+  write:
+    path: lists.upload
+    title: "Upload a list without starting verification"
+    args: {"auto_verify": "false", "emails": [{"email": "reader@example.org"}]}
+apiExamples:
+  account.getBalance:
+    args: {}
+  email.verify:
+    args: {"email": "reader@example.org", "timeout": 60000}
+  lists.upload:
+    args: {"auto_verify": "true", "emails": [{"email": "reader@example.org", "firstname": "River"}]}
+  lists.start:
+    args: {"job_id": "batch123"}
+  lists.getStatus:
+    args: {"job_id": "batch123"}
+  lists.download:
+    args: {"jobId": "batch123", "filterResult": ["deliverable"]}
+  lists.delete:
+    args: {"job_id": "batch123"}

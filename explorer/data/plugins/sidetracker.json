@@ -1,0 +1,666 @@
+{
+  "id": "sidetracker",
+  "displayName": "Sidetracker",
+  "description": "Manage Sidetracker lists and rows, review sessions and conversions, add notes, and run saved triggers.",
+  "npmPackageName": "@corsair-dev/sidetracker",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 22,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "marketing",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key from Sidetracker Settings → API"
+      }
+    },
+    "check": {
+      "op": "lists.list",
+      "args": {
+        "page": 1,
+        "page_size": 10
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "sidetracker.api.lists.create",
+      "shortPath": "lists.create",
+      "description": "Create a list.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "preset",
+            "optional": false,
+            "type": "tracking | checks"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, preset: tracking | checks, columns: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preset",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sidetracker.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "Delete list by id.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "unique_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "sidetracker.api.lists.get",
+      "shortPath": "lists.get",
+      "description": "Retrieve list by id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "unique_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | any[]"
+      }
+    },
+    {
+      "path": "sidetracker.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "Retrieve all lists.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | any[]"
+      }
+    },
+    {
+      "path": "sidetracker.api.notes.add",
+      "shortPath": "notes.add",
+      "description": "Add a note.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ content: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | any[] | null"
+      }
+    },
+    {
+      "path": "sidetracker.api.notes.delete",
+      "shortPath": "notes.delete",
+      "description": "Delete a note.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "sidetracker.api.notes.get",
+      "shortPath": "notes.get",
+      "description": "Retrieve tracker note by id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | any[]"
+      }
+    },
+    {
+      "path": "sidetracker.api.notes.list",
+      "shortPath": "notes.list",
+      "description": "Retrieve all notes for tracker.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | any[]"
+      }
+    },
+    {
+      "path": "sidetracker.api.rows.add",
+      "shortPath": "rows.add",
+      "description": "Add row to list.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "unique_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ SessionID?: string | number, Name?: string, Description?: string, DomainName?: string, IpAddress?: string, Browser?: string, Device?: string, Referrer?: string, ReferrerParams?: string | Record<string, any>, TrackData?: Record<string, any>, MetaData?: Record<string, any>, Message?: string, TriggerID?: string | number, EventID?: string | number, EventKey?: string, EventValue?: string | number | boolean, EventElementType?: string, EventDescription?: string, Country?: string, DomainID?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | any[] | null"
+      }
+    },
+    {
+      "path": "sidetracker.api.rows.delete",
+      "shortPath": "rows.delete",
+      "description": "Delete row from list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "row_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "unique_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "sidetracker.api.rows.deleteBySession",
+      "shortPath": "rows.deleteBySession",
+      "description": "Delete row from list by session id.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "unique_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "sidetracker.api.rows.get",
+      "shortPath": "rows.get",
+      "description": "Get row from list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "row_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "unique_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | any[]"
+      }
+    },
+    {
+      "path": "sidetracker.api.rows.update",
+      "shortPath": "rows.update",
+      "description": "Update the selected columns in an existing list row. The supplied values overwrite saved data.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "row_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "unique_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ SessionID?: string | number, Name?: string, Description?: string, DomainName?: string, IpAddress?: string, Browser?: string, Device?: string, Referrer?: string, ReferrerParams?: string | Record<string, any>, TrackData?: Record<string, any>, MetaData?: Record<string, any>, Message?: string, TriggerID?: string | number, EventID?: string | number, EventKey?: string, EventValue?: string | number | boolean, EventElementType?: string, EventDescription?: string, Country?: string, DomainID?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | any[] | null"
+      }
+    },
+    {
+      "path": "sidetracker.api.sessions.delete",
+      "shortPath": "sessions.delete",
+      "description": "Delete tracker session by id.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "sidetracker.api.sessions.get",
+      "shortPath": "sessions.get",
+      "description": "Retrieve tracker session by id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | any[]"
+      }
+    },
+    {
+      "path": "sidetracker.api.sessions.list",
+      "shortPath": "sessions.list",
+      "description": "Retrieve all sessions for domain tracker.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | any[]"
+      }
+    },
+    {
+      "path": "sidetracker.api.sessions.listConversions",
+      "shortPath": "sessions.listConversions",
+      "description": "List converted sessions. Page size is capped at 100 with attribution (default), or 500 with attribution set to 0.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attribution",
+            "optional": true,
+            "type": "0 | 1"
+          },
+          {
+            "key": "converted",
+            "optional": true,
+            "type": "yes | no"
+          },
+          {
+            "key": "daterange",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "domain_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include_hidden",
+            "optional": true,
+            "type": "1"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "lookback",
+            "optional": true,
+            "type": "30 | 60 | 90 | all"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "last_click | first_click | linear | position_based | time_decay"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "converted_at | id"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sales_status",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tab",
+            "optional": true,
+            "type": "all | inbox | archived"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "updated_since",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | any[]"
+      }
+    },
+    {
+      "path": "sidetracker.api.sessions.update",
+      "shortPath": "sessions.update",
+      "description": "Change the name, description or metadata of a session. Send the complete metadata map to avoid losing existing fields.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string, metadata?: Record<string, any> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | any[] | null"
+      }
+    },
+    {
+      "path": "sidetracker.api.triggers.execute",
+      "shortPath": "triggers.execute",
+      "description": "Run a configured trigger for a session. This can send messages or start external workflows.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "unique_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | any[] | null"
+      }
+    },
+    {
+      "path": "sidetracker.api.visits.delete",
+      "shortPath": "visits.delete",
+      "description": "Delete session visit by id.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "unique_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "sidetracker.api.visits.get",
+      "shortPath": "visits.get",
+      "description": "Retrieve session visit by id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "unique_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | any[]"
+      }
+    },
+    {
+      "path": "sidetracker.api.visits.list",
+      "shortPath": "visits.list",
+      "description": "Retrieve all visits for a session.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | any[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

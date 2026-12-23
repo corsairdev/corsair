@@ -1,0 +1,224 @@
+displayName: Trakt
+domain: trakt.tv
+category: entertainment
+description: "Discover movies, series and people. Manage Trakt watchlists, ratings, viewing history, collections and personal lists."
+recommendedAuth: oauth_2
+connect:
+  fields:
+    api_key: { label: Trakt client ID, required: true }
+    user_token: { label: Authorized access token, needed_for: personal data and changes }
+  check:
+    op: catalog.genres
+    args: { type: movies }
+overviewNote: |
+  Register an application in the [Trakt developer portal](https://developer.trakt.tv/). Supply the client ID as the API key for public catalog calls. For personal data and changes select `oauth_2`, store the client ID and client secret on your server and save the registered redirect URL. When Hub handles the exchange, it supplies the client ID on the account as `app_id` and retains the client secret. Trakt uses PKCE, a separate authorization host and single-use refresh tokens. Corsair stores the replacement token after each refresh. A self-hosted client can instead pair the same client ID with an already authorized user token using `accessToken`. Replace that token yourself on expiry.
+
+  Look up titles with `search.text` or `search.byId`. Use the returned Trakt ID or slug for summaries. Set `extended` to `full` for details. When pagination headers are available, advance `page` up to `pageCount` and keep the same `limit`. Episode lookups without a next or previous episode return a status marker of 204.
+
+  Before changing collection metadata, call `sync.collection` with `extended: "metadata"`. Read `metadata` on each movie or each episode in `seasons`. Include all values you want to retain in `sync.addCollection` because Trakt clears omitted fields.
+
+  Check `sync.activities` before requesting changes. Batch writes report missing entries in `result.not_found`. Inspect that field before considering a change complete. Removing history by title can remove multiple plays. Use individual history IDs to target specific plays. The API has no documented signed webhooks.
+
+  Follow the [API use policy](https://developer.trakt.tv/docs/api-use-policy). Use personal data only as authorized. Avoid bulk harvesting, cache displayed images, respect endpoint restrictions and display attribution as required. Some operations can require access beyond the standard tier.
+examples:
+  read:
+    path: movies.get
+    title: "Look up a movie by slug"
+    args: {"id": "tron-legacy-2010"}
+  write:
+    path: sync.addWatchlist
+    title: "Save a movie to your watchlist"
+    args: {"data": {"movies": [{"ids": {"trakt": 1}}]}}
+apiExamples:
+  catalog.genres:
+    args: {"type": "movies"}
+  catalog.languages:
+    args: {"type": "movies"}
+  catalog.countries:
+    args: {"type": "movies"}
+  search.text:
+    args: {"type": "movie", "query": "Tron", "limit": 2}
+  search.byId:
+    args: {"id_type": "tvdb", "id": "81189", "limit": 2}
+  movies.get:
+    args: {"id": "tron-legacy-2010"}
+  movies.ratings:
+    args: {"id": "tron-legacy-2010"}
+  movies.stats:
+    args: {"id": "tron-legacy-2010"}
+  movies.aliases:
+    args: {"id": "tron-legacy-2010"}
+  movies.translations:
+    args: {"id": "tron-legacy-2010"}
+  movies.videos:
+    args: {"id": "tron-legacy-2010"}
+  movies.people:
+    args: {"id": "tron-legacy-2010"}
+  movies.related:
+    args: {"id": "tron-legacy-2010", "limit": 2}
+  movies.popular:
+    args: {"limit": 2}
+  movies.trending:
+    args: {"limit": 2}
+  movies.anticipated:
+    args: {"limit": 2}
+  movies.watched:
+    args: {"period": "weekly", "limit": 2}
+  movies.played:
+    args: {"period": "weekly", "limit": 2}
+  movies.collected:
+    args: {"period": "weekly", "limit": 2}
+  movies.favorited:
+    args: {"period": "weekly", "limit": 2}
+  recommendations.movies:
+    args: {"limit": 2}
+  shows.get:
+    args: {"id": "breaking-bad"}
+  shows.ratings:
+    args: {"id": "breaking-bad"}
+  shows.stats:
+    args: {"id": "breaking-bad"}
+  shows.aliases:
+    args: {"id": "breaking-bad"}
+  shows.translations:
+    args: {"id": "breaking-bad"}
+  shows.videos:
+    args: {"id": "breaking-bad"}
+  shows.people:
+    args: {"id": "breaking-bad"}
+  shows.related:
+    args: {"id": "breaking-bad", "limit": 2}
+  shows.popular:
+    args: {"limit": 2}
+  shows.trending:
+    args: {"limit": 2}
+  shows.anticipated:
+    args: {"limit": 2}
+  shows.watched:
+    args: {"period": "weekly", "limit": 2}
+  shows.played:
+    args: {"period": "weekly", "limit": 2}
+  shows.collected:
+    args: {"period": "weekly", "limit": 2}
+  shows.favorited:
+    args: {"period": "weekly", "limit": 2}
+  recommendations.shows:
+    args: {"limit": 2}
+  movies.boxOffice:
+    args: {}
+  movies.releases:
+    args: {"id": "tron-legacy-2010", "country": "us"}
+  shows.nextEpisode:
+    args: {"id": "breaking-bad"}
+  shows.lastEpisode:
+    args: {"id": "breaking-bad"}
+  shows.watchProgress:
+    args: {"id": "breaking-bad"}
+  shows.collectionProgress:
+    args: {"id": "breaking-bad"}
+  seasons.list:
+    args: {"id": "breaking-bad"}
+  seasons.episodes:
+    args: {"id": "breaking-bad", "season": 1}
+  seasons.get:
+    args: {"id": "breaking-bad", "season": 1}
+  seasons.ratings:
+    args: {"id": "breaking-bad", "season": 1}
+  seasons.stats:
+    args: {"id": "breaking-bad", "season": 1}
+  seasons.translations:
+    args: {"id": "breaking-bad", "season": 1}
+  seasons.people:
+    args: {"id": "breaking-bad", "season": 1}
+  episodes.get:
+    args: {"id": "breaking-bad", "season": 1, "episode": 1}
+  episodes.ratings:
+    args: {"id": "breaking-bad", "season": 1, "episode": 1}
+  episodes.stats:
+    args: {"id": "breaking-bad", "season": 1, "episode": 1}
+  episodes.translations:
+    args: {"id": "breaking-bad", "season": 1, "episode": 1}
+  episodes.people:
+    args: {"id": "breaking-bad", "season": 1, "episode": 1}
+  people.get:
+    args: {"id": "bryan-cranston"}
+  people.shows:
+    args: {"id": "bryan-cranston"}
+  people.movies:
+    args: {"id": "bryan-cranston"}
+  calendars.movies:
+    args: {"target": "all", "start_date": "2026-01-01", "days": 7}
+  calendars.dvd:
+    args: {"target": "all", "start_date": "2026-01-01", "days": 7}
+  calendars.shows:
+    args: {"target": "all", "start_date": "2026-01-01", "days": 7}
+  calendars.newShows:
+    args: {"target": "all", "start_date": "2026-01-01", "days": 7}
+  calendars.premieres:
+    args: {"target": "all", "start_date": "2026-01-01", "days": 7}
+  calendars.finales:
+    args: {"target": "all", "start_date": "2026-01-01", "days": 7}
+  users.me:
+    args: {}
+  users.get:
+    args: {"id": "justin"}
+  users.stats:
+    args: {"id": "justin"}
+  sync.activities:
+    args: {}
+  sync.history:
+    args: {"type": "movies", "id": 1, "limit": 2}
+  sync.ratings:
+    args: {"type": "movies", "rating": 8, "limit": 2}
+  sync.watchlist:
+    args: {"type": "movies", "sort_by": "rank", "sort_how": "asc", "limit": 2}
+  sync.favorites:
+    args: {"type": "movies", "sort_by": "rank", "sort_how": "asc", "limit": 2}
+  sync.watched:
+    args: {"type": "movies"}
+  sync.collection:
+    args: {"type": "movies", "limit": 2}
+  sync.playback:
+    args: {"limit": 2}
+  sync.removePlayback:
+    args: {"id": 123}
+  sync.addWatchlist:
+    args: {"data": {"movies": [{"ids": {"trakt": 1}}]}}
+  sync.removeWatchlist:
+    args: {"data": {"movies": [{"ids": {"trakt": 1}}]}}
+  sync.addFavorites:
+    args: {"data": {"movies": [{"ids": {"trakt": 1}}]}}
+  sync.removeFavorites:
+    args: {"data": {"movies": [{"ids": {"trakt": 1}}]}}
+  sync.addHistory:
+    args: {"data": {"movies": [{"ids": {"trakt": 1}, "watched_at": "2024-03-12T00:00:00.000Z"}]}}
+  sync.removeHistory:
+    args: {"data": {"movies": [{"ids": {"trakt": 1}}]}}
+  sync.addCollection:
+    args: {"data": {"movies": [{"ids": {"trakt": 1}}]}}
+  sync.removeCollection:
+    args: {"data": {"movies": [{"ids": {"trakt": 1}}]}}
+  sync.addRatings:
+    args: {"data": {"movies": [{"ids": {"trakt": 1}, "rating": 9}]}}
+  sync.removeRatings:
+    args: {"data": {"movies": [{"ids": {"trakt": 1}}]}}
+  lists.mine:
+    args: {"limit": 2}
+  lists.get:
+    args: {"list_id": "weekend"}
+  lists.items:
+    args: {"list_id": "weekend", "type": "movie", "sort_by": "rank", "sort_how": "asc", "limit": 2}
+  lists.create:
+    args: {"data": {"name": "Weekend", "privacy": "private"}}
+  lists.update:
+    args: {"list_id": "weekend", "data": {"name": "Weekend", "privacy": "private"}}
+  lists.delete:
+    args: {"list_id": "weekend"}
+  lists.addItems:
+    args: {"list_id": "weekend", "data": {"movies": [{"ids": {"trakt": 1}}]}}
+  lists.removeItems:
+    args: {"list_id": "weekend", "data": {"movies": [{"ids": {"trakt": 1}}]}}
+  sync.recent:
+    args: {"limit": 2}
+  sync.allRatings:
+    args: {"limit": 2}

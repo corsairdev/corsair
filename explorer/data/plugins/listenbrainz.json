@@ -1,0 +1,2909 @@
+{
+  "id": "listenbrainz",
+  "displayName": "ListenBrainz",
+  "description": "Explore listening history, charts, recording metadata and recommendations. Submit listens, manage playlists, follow listeners and record feedback.",
+  "npmPackageName": "@corsair-dev/listenbrainz",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 70,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "entertainment",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "ListenBrainz user token",
+        "needed_for": "authenticated reads and writes"
+      }
+    },
+    "check": {
+      "op": "account.verify"
+    }
+  },
+  "api": [
+    {
+      "path": "listenbrainz.api.account.verify",
+      "shortPath": "account.verify",
+      "description": "Verify the connected listener without returning the token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ valid: true, code: 200, user_name: string }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.charts.activity",
+      "shortPath": "charts.activity",
+      "description": "Read sitewide listening activity for a time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, listening_activity: { time_range: string, from_ts: number | string, to_ts: number | string, listen_count: number | string }[] } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.charts.artistActivity",
+      "shortPath": "charts.artistActivity",
+      "description": "Read sitewide artist activity for a time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, artist_activity: { name?: string, artist_name?: string | null, artist_mbid?: string | null, listen_count: number | string, albums?: { name?: string | null, listen_count: number | string }[] }[] } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.charts.artistMap",
+      "shortPath": "charts.artistMap",
+      "description": "Read sitewide artist map for a time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, artist_map: { country: string, artist_count: number | string }[] } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.charts.artists",
+      "shortPath": "charts.artists",
+      "description": "Read sitewide artists for a time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, artists: { artist_name: string, artist_mbid?: string | null, listen_count: number | string }[], total_artist_count?: number | string } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.charts.eraActivity",
+      "shortPath": "charts.eraActivity",
+      "description": "Read sitewide era activity for a time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, era_activity: { year: number | string, listen_count: number | string }[] } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.charts.evolution",
+      "shortPath": "charts.evolution",
+      "description": "Read sitewide artist evolution activity for a time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, artist_evolution_activity: { time_unit: string, artist_name?: string | null, artist_mbid?: string | null, listen_count: number | string }[] } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.charts.recordings",
+      "shortPath": "charts.recordings",
+      "description": "Read sitewide recordings for a time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, recordings: { listen_count: number | string, artist_name: string, artist_mbids?: string[] | null, release_mbid?: string | null, track_name: string, recording_mbid?: string | null, release_name?: string | null }[], total_recording_count?: number | string } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.charts.releaseGroups",
+      "shortPath": "charts.releaseGroups",
+      "description": "Read sitewide release groups for a time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, release_groups: { listen_count: number | string, artist_name: string, artist_mbids?: string[] | null, release_mbid?: string | null, release_group_name: string, release_group_mbid?: string | null }[], total_release_group_count?: number | string } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.charts.releases",
+      "shortPath": "charts.releases",
+      "description": "Read sitewide releases for a time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, releases: { listen_count: number | string, artist_name: string, artist_mbids?: string[] | null, release_mbid?: string | null, release_name?: string | null }[], total_release_count?: number | string } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.feedback.forRecordings",
+      "shortPath": "feedback.forRecordings",
+      "description": "Look up feedback for a batch of MusicBrainz recordings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "recording_mbids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ feedback: { score: number | string, user_id?: number | string, recording_mbid?: string | null, recording_msid?: string | null, created?: number | string, track_metadata?: { artist_name: string, track_name: string, release_name?: string | null, additional_info?: { recording_mbid?: string | null, release_mbid?: string | null, artist_mbids?: string[] | null, duration_ms?: number | string | null }, mbid_mapping?: { recording_mbid?: string | null, artist_mbids?: string[] | null } | null } | null }[], offset?: number | string, count?: number | string, total_count?: number | string }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.feedback.recording",
+      "shortPath": "feedback.recording",
+      "description": "Read love or hate feedback for a recording.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "1 | -1"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ feedback: { score: number | string, user_id?: number | string, recording_mbid?: string | null, recording_msid?: string | null, created?: number | string, track_metadata?: { artist_name: string, track_name: string, release_name?: string | null, additional_info?: { recording_mbid?: string | null, release_mbid?: string | null, artist_mbids?: string[] | null, duration_ms?: number | string | null }, mbid_mapping?: { recording_mbid?: string | null, artist_mbids?: string[] | null } | null } | null }[], offset?: number | string, count?: number | string, total_count?: number | string }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.feedback.submission",
+      "shortPath": "feedback.submission",
+      "description": "Read love or hate feedback for a submission.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "1 | -1"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ feedback: { score: number | string, user_id?: number | string, recording_mbid?: string | null, recording_msid?: string | null, created?: number | string, track_metadata?: { artist_name: string, track_name: string, release_name?: string | null, additional_info?: { recording_mbid?: string | null, release_mbid?: string | null, artist_mbids?: string[] | null, duration_ms?: number | string | null }, mbid_mapping?: { recording_mbid?: string | null, artist_mbids?: string[] | null } | null } | null }[], offset?: number | string, count?: number | string, total_count?: number | string }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.feedback.submit",
+      "shortPath": "feedback.submit",
+      "description": "Set feedback to 1 for love, -1 for hate or 0 to clear.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ recording_mbid?: string, recording_msid?: string, score: 1 | -1 | 0 }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ status: ok, recording_msid?: string | null }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.feedback.user",
+      "shortPath": "feedback.user",
+      "description": "Read love or hate feedback for a user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "1 | -1"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ feedback: { score: number | string, user_id?: number | string, recording_mbid?: string | null, recording_msid?: string | null, created?: number | string, track_metadata?: { artist_name: string, track_name: string, release_name?: string | null, additional_info?: { recording_mbid?: string | null, release_mbid?: string | null, artist_mbids?: string[] | null, duration_ms?: number | string | null }, mbid_mapping?: { recording_mbid?: string | null, artist_mbids?: string[] | null } | null } | null }[], offset?: number | string, count?: number | string, total_count?: number | string }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.listens.clearPlaying",
+      "shortPath": "listens.clearPlaying",
+      "description": "Clear the currently playing track.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ status: ok, recording_msid?: string | null }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.listens.count",
+      "shortPath": "listens.count",
+      "description": "Read a listener’s total number of submitted listens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { count: number | string } }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.listens.delete",
+      "shortPath": "listens.delete",
+      "description": "Delete a specific listen by time and recording MSID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ listened_at: number, recording_msid: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ status: ok, recording_msid?: string | null }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.listens.importListens",
+      "shortPath": "listens.importListens",
+      "description": "Import a batch of past listens with their original timestamps.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ listen_type: import, payload: { track_metadata: { artist_name: string, track_name: string, release_name?: string, additional_info?: { recording_mbid?: string, release_mbid?: string, artist_mbids?: string[], duration_ms?: number, tracknumber?: string | number, music_service?: string, submission_client?: string, submission_client_version?: string, media_player?: string, media_player_version?: string, origin_url?: string, tags?: string[], isrc?: string } }, listened_at: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ status: ok, recording_msid?: string | null }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.listens.latestImport",
+      "shortPath": "listens.latestImport",
+      "description": "Read the timestamp of the latest imported listen.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ musicbrainz_id: string, latest_import: number | string | null, status?: string | null }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.listens.list",
+      "shortPath": "listens.list",
+      "description": "Read a listener’s history in descending order. Supply either time bound in Unix seconds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "min_ts",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_ts",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { count: number | string, listens: { listened_at?: number | string, recording_msid?: string | null, track_metadata: { artist_name: string, track_name: string, release_name?: string | null, additional_info?: { recording_mbid?: string | null, release_mbid?: string | null, artist_mbids?: string[] | null, duration_ms?: number | string | null }, mbid_mapping?: { recording_mbid?: string | null, artist_mbids?: string[] | null } | null } }[], user_id?: string, playing_now?: boolean, latest_listen_ts?: number | string | null, oldest_listen_ts?: number | string | null } }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.listens.playing",
+      "shortPath": "listens.playing",
+      "description": "Mark a track as currently playing without adding a listen.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ listen_type: playing_now, payload: { track_metadata: { artist_name: string, track_name: string, release_name?: string, additional_info?: { recording_mbid?: string, release_mbid?: string, artist_mbids?: string[], duration_ms?: number, tracknumber?: string | number, music_service?: string, submission_client?: string, submission_client_version?: string, media_player?: string, media_player_version?: string, origin_url?: string, tags?: string[], isrc?: string } } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ status: ok, recording_msid?: string | null }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.listens.playingNow",
+      "shortPath": "listens.playingNow",
+      "description": "Read the current track, if present.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { count: number | string, listens: { listened_at?: number | string, recording_msid?: string | null, track_metadata: { artist_name: string, track_name: string, release_name?: string | null, additional_info?: { recording_mbid?: string | null, release_mbid?: string | null, artist_mbids?: string[] | null, duration_ms?: number | string | null }, mbid_mapping?: { recording_mbid?: string | null, artist_mbids?: string[] | null } | null } }[], user_id?: string, playing_now?: boolean, latest_listen_ts?: number | string | null, oldest_listen_ts?: number | string | null } }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.listens.submit",
+      "shortPath": "listens.submit",
+      "description": "Submit a completed listen.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ listen_type: single, payload: { track_metadata: { artist_name: string, track_name: string, release_name?: string, additional_info?: { recording_mbid?: string, release_mbid?: string, artist_mbids?: string[], duration_ms?: number, tracknumber?: string | number, music_service?: string, submission_client?: string, submission_client_version?: string, media_player?: string, media_player_version?: string, origin_url?: string, tags?: string[], isrc?: string } }, listened_at: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ status: ok, recording_msid?: string | null }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.listens.updateImport",
+      "shortPath": "listens.updateImport",
+      "description": "Record the timestamp of the newest imported listen.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ ts: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ status: ok, recording_msid?: string | null }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.metadata.artists",
+      "shortPath": "metadata.artists",
+      "description": "Read artist metadata by MusicBrainz ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "artist_mbids",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ artist_mbid: string, name: string, begin_year?: number | string | null, area?: string | null, type?: string | null }[]"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.metadata.lookup",
+      "shortPath": "metadata.lookup",
+      "description": "Match a track name and artist to a MusicBrainz recording. An empty object means no match.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "artist_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "recording_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "release_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{} | { artist_credit_name: string, artist_mbids?: string[] | null, recording_mbid: string, recording_name: string, release_name?: string | null, release_mbid?: string | null }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.metadata.recordings",
+      "shortPath": "metadata.recordings",
+      "description": "Look up recording metadata keyed by MusicBrainz ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recording_mbids",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "Record<string, { recording?: { name?: string | null, mbid?: string | null, recording_mbid?: string | null, release_mbid?: string | null, release_group_mbid?: string | null } | null, artist?: { name?: string | null, mbid?: string | null, recording_mbid?: string | null, release_mbid?: string | null, release_group_mbid?: string | null } | null, release?: { name?: string | null, mbid?: string | null, recording_mbid?: string | null, release_mbid?: string | null, release_group_mbid?: string | null } | null, release_group?: { name?: string | null, mbid?: string | null, recording_mbid?: string | null, release_mbid?: string | null, release_group_mbid?: string | null } | null, tag?: { recording?: { count: number | string, tag?: string }[] } | null } | null>"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.metadata.releaseGroups",
+      "shortPath": "metadata.releaseGroups",
+      "description": "Look up release group metadata keyed by MusicBrainz ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "release_group_mbids",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "inc",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "Record<string, { recording?: { name?: string | null, mbid?: string | null, recording_mbid?: string | null, release_mbid?: string | null, release_group_mbid?: string | null } | null, artist?: { name?: string | null, mbid?: string | null, recording_mbid?: string | null, release_mbid?: string | null, release_group_mbid?: string | null } | null, release?: { name?: string | null, mbid?: string | null, recording_mbid?: string | null, release_mbid?: string | null, release_group_mbid?: string | null } | null, release_group?: { name?: string | null, mbid?: string | null, recording_mbid?: string | null, release_mbid?: string | null, release_group_mbid?: string | null } | null, tag?: { recording?: { count: number | string, tag?: string }[] } | null } | null>"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.playlists.append",
+      "shortPath": "playlists.append",
+      "description": "Append recordings to a playlist.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlistId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ playlist: { track: { identifier: string[] }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ status: ok, recording_msid?: string | null }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.playlists.collaborations",
+      "shortPath": "playlists.collaborations",
+      "description": "Read playlists a user collaborates on.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ count: number | string, offset: number | string, playlist_count: number | string, playlists: { playlist: { title: string, creator?: string | null, identifier?: string | null, annotation?: string | null, date?: string | null, track?: { title?: string | null, identifier?: string[], creator?: string | null, album?: string | null, duration?: number | string | null }[] | null } }[] }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.playlists.copy",
+      "shortPath": "playlists.copy",
+      "description": "Copy a playlist into your account.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlistId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ status: ok, playlist_mbid: string }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.playlists.create",
+      "shortPath": "playlists.create",
+      "description": "Create a named playlist with optional recording identifiers.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ playlist: { title: string, track?: { identifier: string[] }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ status: ok, playlist_mbid: string }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.playlists.createdFor",
+      "shortPath": "playlists.createdFor",
+      "description": "Read playlists made for a user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ count: number | string, offset: number | string, playlist_count: number | string, playlists: { playlist: { title: string, creator?: string | null, identifier?: string | null, annotation?: string | null, date?: string | null, track?: { title?: string | null, identifier?: string[], creator?: string | null, album?: string | null, duration?: number | string | null }[] | null } }[] }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.playlists.delete",
+      "shortPath": "playlists.delete",
+      "description": "Permanently delete your playlist.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlistId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ status: ok, recording_msid?: string | null }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.playlists.get",
+      "shortPath": "playlists.get",
+      "description": "Read a playlist and its recordings in JSPF format.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlistId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ playlist: { title: string, creator?: string | null, identifier?: string | null, annotation?: string | null, date?: string | null, track?: { title?: string | null, identifier?: string[], creator?: string | null, album?: string | null, duration?: number | string | null }[] | null } }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.playlists.insert",
+      "shortPath": "playlists.insert",
+      "description": "Insert recordings at a specific playlist position.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlistId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ playlist: { track: { identifier: string[] }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ status: ok, recording_msid?: string | null }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.playlists.list",
+      "shortPath": "playlists.list",
+      "description": "Read playlists owned by a user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ count: number | string, offset: number | string, playlist_count: number | string, playlists: { playlist: { title: string, creator?: string | null, identifier?: string | null, annotation?: string | null, date?: string | null, track?: { title?: string | null, identifier?: string[], creator?: string | null, album?: string | null, duration?: number | string | null }[] | null } }[] }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.playlists.move",
+      "shortPath": "playlists.move",
+      "description": "Move one or more adjacent tracks.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlistId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ mbid: string, from: number, to: number, count: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ status: ok, recording_msid?: string | null }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.playlists.recommendations",
+      "shortPath": "playlists.recommendations",
+      "description": "Read playlists recommended to a user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ count: number | string, offset: number | string, playlist_count: number | string, playlists: { playlist: { title: string, creator?: string | null, identifier?: string | null, annotation?: string | null, date?: string | null, track?: { title?: string | null, identifier?: string[], creator?: string | null, album?: string | null, duration?: number | string | null }[] | null } }[] }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.playlists.remove",
+      "shortPath": "playlists.remove",
+      "description": "Delete a range of tracks from your playlist.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlistId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ index: number, count: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ status: ok, recording_msid?: string | null }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.playlists.search",
+      "shortPath": "playlists.search",
+      "description": "Search public playlist names and descriptions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ count: number | string, offset: number | string, playlist_count: number | string, playlists: { playlist: { title: string, creator?: string | null, identifier?: string | null, annotation?: string | null, date?: string | null, track?: { title?: string | null, identifier?: string[], creator?: string | null, album?: string | null, duration?: number | string | null }[] | null } }[] }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.playlists.searchUser",
+      "shortPath": "playlists.searchUser",
+      "description": "Read playlists matching a title for a user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include_global",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "collaborative | owned"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ count: number | string, offset: number | string, playlist_count: number | string, playlists: { playlist: { title: string, creator?: string | null, identifier?: string | null, annotation?: string | null, date?: string | null, track?: { title?: string | null, identifier?: string[], creator?: string | null, album?: string | null, duration?: number | string | null }[] | null } }[] }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.popularity.artists",
+      "shortPath": "popularity.artists",
+      "description": "Compare listener and listen counts for artist IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ artist_mbids: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ total_listen_count: number | string | null, total_user_count: number | string | null, artist_mbid: string }[]"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.popularity.recordings",
+      "shortPath": "popularity.recordings",
+      "description": "Compare listener and listen counts for recording IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ recording_mbids: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ total_listen_count: number | string | null, total_user_count: number | string | null, recording_mbid: string }[]"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.popularity.releaseGroups",
+      "shortPath": "popularity.releaseGroups",
+      "description": "Compare listener and listen counts for release-group IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ release_group_mbids: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ total_listen_count: number | string | null, total_user_count: number | string | null, release_group_mbid: string }[]"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.popularity.releases",
+      "shortPath": "popularity.releases",
+      "description": "Compare listener and listen counts for release IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ release_mbids: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ total_listen_count: number | string | null, total_user_count: number | string | null, release_mbid: string }[]"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.popularity.topRecordings",
+      "shortPath": "popularity.topRecordings",
+      "description": "Read an artist’s most played recordings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "artistId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ recording_mbid: string, recording_name: string, total_listen_count: number | string, artist_name?: string }[]"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.recommendations.feedback",
+      "shortPath": "recommendations.feedback",
+      "description": "Read a user’s recommendation feedback.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "rating",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ feedback: { recording_mbid: string, rating: string, created: number | string }[], count: number | string, offset: number | string, total_count: number | string }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.recommendations.recordings",
+      "shortPath": "recommendations.recordings",
+      "description": "Read generated recording recommendations and scores.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { mbids: { recording_mbid: string, score: number | string }[], count: number | string, total_mbid_count: number | string, offset: number | string } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.statistics.activity",
+      "shortPath": "statistics.activity",
+      "description": "Read a listener’s listening activity for a time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, listening_activity: { time_range: string, from_ts: number | string, to_ts: number | string, listen_count: number | string }[] } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.statistics.artistActivity",
+      "shortPath": "statistics.artistActivity",
+      "description": "Read a listener’s artist activity for a time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, artist_activity: { name?: string, artist_name?: string | null, artist_mbid?: string | null, listen_count: number | string, albums?: { name?: string | null, listen_count: number | string }[] }[] } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.statistics.artistListeners",
+      "shortPath": "statistics.artistListeners",
+      "description": "Read the most active listeners for a artist.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, listeners: { user_name: string, listen_count: number | string }[], total_listen_count?: number | string } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.statistics.artistMap",
+      "shortPath": "statistics.artistMap",
+      "description": "Read a listener’s artist map for a time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, artist_map: { country: string, artist_count: number | string }[] } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.statistics.artists",
+      "shortPath": "statistics.artists",
+      "description": "Read a listener’s artists for a time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, artists: { artist_name: string, artist_mbid?: string | null, listen_count: number | string }[], total_artist_count?: number | string } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.statistics.eraActivity",
+      "shortPath": "statistics.eraActivity",
+      "description": "Read a listener’s era activity for a time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, era_activity: { year: number | string, listen_count: number | string }[] } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.statistics.evolution",
+      "shortPath": "statistics.evolution",
+      "description": "Read a listener’s artist evolution activity for a time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, artist_evolution_activity: { time_unit: string, artist_name?: string | null, artist_mbid?: string | null, listen_count: number | string }[] } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.statistics.hourly",
+      "shortPath": "statistics.hourly",
+      "description": "Read an hourly listening profile for each day of the week.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, daily_activity: Record<string, { hour: number | string, listen_count: number | string }[]> } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.statistics.recordings",
+      "shortPath": "statistics.recordings",
+      "description": "Read a listener’s recordings for a time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, recordings: { listen_count: number | string, artist_name: string, artist_mbids?: string[] | null, release_mbid?: string | null, track_name: string, recording_mbid?: string | null, release_name?: string | null }[], total_recording_count?: number | string } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.statistics.releaseGroupListeners",
+      "shortPath": "statistics.releaseGroupListeners",
+      "description": "Read the most active listeners for a release-group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mbid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, listeners: { user_name: string, listen_count: number | string }[], total_listen_count?: number | string } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.statistics.releaseGroups",
+      "shortPath": "statistics.releaseGroups",
+      "description": "Read a listener’s release groups for a time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, release_groups: { listen_count: number | string, artist_name: string, artist_mbids?: string[] | null, release_mbid?: string | null, release_group_name: string, release_group_mbid?: string | null }[], total_release_group_count?: number | string } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.statistics.releases",
+      "shortPath": "statistics.releases",
+      "description": "Read a listener’s releases for a time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "range",
+            "optional": true,
+            "type": "this_week | this_month | this_year | week | month | quarter | year | half_yearly | all_time"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { range?: string, from_ts?: number | string | null, to_ts?: number | string | null, last_updated?: number | string | null, user_id?: string, count?: number | string, offset?: number | string, releases: { listen_count: number | string, artist_name: string, artist_mbids?: string[] | null, release_mbid?: string | null, release_name?: string | null }[], total_release_count?: number | string } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.users.compare",
+      "shortPath": "users.compare",
+      "description": "Compare two users in the precomputed similarity index.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "other",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { user_name: string, similarity: number | string } } | { status: 204 }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.users.follow",
+      "shortPath": "users.follow",
+      "description": "Follow a listener.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ status: ok, recording_msid?: string | null }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.users.followers",
+      "shortPath": "users.followers",
+      "description": "Read a user’s followers list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ user: string, followers: string[] }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.users.following",
+      "shortPath": "users.following",
+      "description": "Read a user’s following list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ user: string, following: string[] }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.users.search",
+      "shortPath": "users.search",
+      "description": "Search for listeners by MusicBrainz username.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search_term",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ users: (string | { user_name: string } | { musicbrainz_id: string })[] }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.users.services",
+      "shortPath": "users.services",
+      "description": "Read your connected music services.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ user_name: string, services: string[] }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.users.similar",
+      "shortPath": "users.similar",
+      "description": "Find listeners with similar taste.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ payload: { user_name: string, similarity: number | string }[] }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "listenbrainz.api.users.unfollow",
+      "shortPath": "users.unfollow",
+      "description": "Unfollow a listener.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ status: ok, recording_msid?: string | null }"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resetIn",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

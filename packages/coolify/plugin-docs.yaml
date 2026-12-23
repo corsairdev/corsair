@@ -1,0 +1,433 @@
+displayName: Coolify
+domain: coolify.io
+description: "Manage Coolify projects, apps, services, databases, deployments, teams and servers."
+category: cloud
+readmeAuthLine: "Create a team token under Keys & Tokens → API tokens."
+recommendedAuth: api_key
+connect:
+  fields: {"api_key": {"required": true, "label": "Coolify API token", "placeholder": "Create a team token under Keys & Tokens → API tokens"}, "base_url": {"required": true, "label": "Server URL", "placeholder": "Paste the HTTPS dashboard URL for your server domain", "example": "https://app.coolify.io/dashboard"}}
+  check: {"op": "projects.list", "args": {}}
+overviewNote: |
+  Create a team token under Keys & Tokens → API tokens. Built for Coolify 4.6.0 or later. Use an HTTPS domain for your server and paste its dashboard URL. Reading logs requires read:sensitive. Reads preserve docker_compose_raw, which can include private settings you entered. Generated compose and proxy configuration are hidden. Supply plain text for service compose files, Dockerfiles, custom labels, nginx settings and database configuration files. The client encodes them for Coolify. The client uses its HTTPS origin, with HTTP allowed only on loopback. Connect lists projects. Give the token only the read, write, deploy or delete permissions you need. Deployment and server changes can interrupt service.
+
+  See the [Coolify API reference](https://github.com/coollabsio/coolify/blob/v4.x/openapi.json).
+examples:
+  read:
+    path: projects.list
+    title: "List."
+    args: {}
+apiExamples:
+  databases.updateBackupSchedule:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "scheduled_backup_uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"enabled": true, "frequency": "0 1 * * *"}}
+  databases.update:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "inventory"}}
+  databases.createClickHouse:
+    args: {"body": {"server_uuid": "01234567-89ab-4cde-8123-456789abcdef", "project_uuid": "01234567-89ab-4cde-8123-456789abcdef", "environment_name": "production", "name": "example-db"}}
+  databases.createSQLite:
+    args: {"body": {"server_uuid": "01234567-89ab-4cde-8123-456789abcdef", "project_uuid": "01234567-89ab-4cde-8123-456789abcdef", "environment_name": "production", "name": "example-db"}}
+  databases.createDragonfly:
+    args: {"body": {"server_uuid": "01234567-89ab-4cde-8123-456789abcdef", "project_uuid": "01234567-89ab-4cde-8123-456789abcdef", "environment_name": "production", "name": "example-db"}}
+  databases.createRedis:
+    args: {"body": {"server_uuid": "01234567-89ab-4cde-8123-456789abcdef", "project_uuid": "01234567-89ab-4cde-8123-456789abcdef", "environment_name": "production", "name": "example-db"}}
+  databases.createMongoDB:
+    args: {"body": {"server_uuid": "01234567-89ab-4cde-8123-456789abcdef", "project_uuid": "01234567-89ab-4cde-8123-456789abcdef", "environment_name": "production", "name": "example-db"}}
+  databases.createKeyDB:
+    args: {"body": {"server_uuid": "01234567-89ab-4cde-8123-456789abcdef", "project_uuid": "01234567-89ab-4cde-8123-456789abcdef", "environment_name": "production", "name": "example-db"}}
+  databases.createMariaDB:
+    args: {"body": {"server_uuid": "01234567-89ab-4cde-8123-456789abcdef", "project_uuid": "01234567-89ab-4cde-8123-456789abcdef", "environment_name": "production", "name": "example-db"}}
+  databases.createMySQL:
+    args: {"body": {"server_uuid": "01234567-89ab-4cde-8123-456789abcdef", "project_uuid": "01234567-89ab-4cde-8123-456789abcdef", "environment_name": "production", "name": "example-db"}}
+  databases.createPostgreSQL:
+    args: {"body": {"server_uuid": "01234567-89ab-4cde-8123-456789abcdef", "project_uuid": "01234567-89ab-4cde-8123-456789abcdef", "environment_name": "production", "name": "example-db"}}
+  cloudTokens.list:
+    args: {}
+  sources.listGiteaApps:
+    args: {}
+  sources.listGitHubApps:
+    args: {}
+  security.listKeys:
+    args: {}
+  databases.deleteStorageBackupSchedule:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "storage_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.removeTag:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "tag_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.deleteEnv:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "env_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.updateEnvBulk:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"data": [{"key": "PORT", "value": "8080"}]}}
+  databases.updateEnv:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"key": "PORT", "value": "8080"}}
+  databases.createEnv:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"key": "PORT", "value": "8080"}}
+  databases.listEnv:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.deleteStorageBackupSchedule:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "storage_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.removeTag:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "tag_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.deleteEnv:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "env_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.updateEnvBulk:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"data": [{"key": "PORT", "value": "8080"}]}}
+  services.updateEnv:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"key": "PORT", "value": "8080"}}
+  services.createEnv:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"key": "PORT", "value": "8080"}}
+  services.listEnv:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  applications.deleteStorageBackupSchedule:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "storage_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  applications.removeTag:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "tag_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  applications.deleteEnv:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "env_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  applications.updateEnvBulk:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"data": [{"key": "PORT", "value": "8080"}]}}
+  applications.updateEnv:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"key": "PORT", "value": "8080"}}
+  applications.createEnv:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"key": "PORT", "value": "8080"}}
+  applications.listEnv:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  applications.listPreviews:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  applications.createPreview:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"pull_request_id": 1}}
+  applications.getPreview:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "pull_request_id": 1}
+  applications.deletePreview:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "pull_request_id": 1}
+  applications.list:
+    args: {}
+  applications.createPublic:
+    args: {"body": {"project_uuid": "01234567-89ab-4cde-8123-456789abcdef", "server_uuid": "01234567-89ab-4cde-8123-456789abcdef", "git_repository": "example", "git_branch": "example", "build_pack": "nixpacks", "environment_name": "production"}}
+  applications.createFromGitHub:
+    args: {"body": {"project_uuid": "01234567-89ab-4cde-8123-456789abcdef", "server_uuid": "01234567-89ab-4cde-8123-456789abcdef", "github_app_uuid": "01234567-89ab-4cde-8123-456789abcdef", "git_repository": "example", "git_branch": "example", "build_pack": "nixpacks", "environment_name": "production"}}
+  applications.createFromGitea:
+    args: {"body": {"project_uuid": "01234567-89ab-4cde-8123-456789abcdef", "server_uuid": "01234567-89ab-4cde-8123-456789abcdef", "gitea_app_uuid": "01234567-89ab-4cde-8123-456789abcdef", "git_repository": "example", "git_branch": "example", "build_pack": "nixpacks", "environment_name": "production"}}
+  applications.createWithDeployKey:
+    args: {"body": {"project_uuid": "01234567-89ab-4cde-8123-456789abcdef", "server_uuid": "01234567-89ab-4cde-8123-456789abcdef", "private_key_uuid": "01234567-89ab-4cde-8123-456789abcdef", "git_repository": "example", "git_branch": "example", "build_pack": "nixpacks", "environment_name": "production"}}
+  applications.createFromDockerfile:
+    args: {"body": {"project_uuid": "01234567-89ab-4cde-8123-456789abcdef", "server_uuid": "01234567-89ab-4cde-8123-456789abcdef", "dockerfile": "example", "environment_name": "production"}}
+  applications.createFromDockerImage:
+    args: {"body": {"project_uuid": "01234567-89ab-4cde-8123-456789abcdef", "server_uuid": "01234567-89ab-4cde-8123-456789abcdef", "docker_registry_image_name": "example", "environment_name": "production"}}
+  applications.get:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  applications.delete:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  applications.update:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"git_branch": "main"}}
+  applications.getLogs:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  applications.getPreviewLogs:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "pull_request_id": 1}
+  applications.start:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  applications.stop:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  applications.restart:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  applications.move:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"environment_uuid": "01234567-89ab-4cde-8123-456789abcdef"}}
+  applications.listStorage:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  applications.createStorage:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"type": "persistent", "mount_path": "/data", "name": "app-data"}}
+  applications.updateStorage:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"type": "persistent", "is_preview_suffix_enabled": true, "uuid": "01234567-89ab-4cde-8123-456789abcdef"}}
+  applications.deleteStorage:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "storage_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  applications.listTags:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  applications.addTag:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"tag_name": "stable"}}
+  applications.clone:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"destination_uuid": "01234567-89ab-4cde-8123-456789abcdef"}}
+  applications.listRollbackImages:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  applications.rollBack:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"commit": "example"}}
+  databases.list:
+    args: {}
+  databases.listBackups:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.scheduleBackup:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"frequency": "example"}}
+  databases.get:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.delete:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.deleteBackupSchedule:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "scheduled_backup_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.getLogs:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.deleteBackupExecution:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "scheduled_backup_uuid": "01234567-89ab-4cde-8123-456789abcdef", "execution_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.listBackupExecutions:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "scheduled_backup_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.move:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"environment_uuid": "01234567-89ab-4cde-8123-456789abcdef"}}
+  databases.start:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.stop:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.restart:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.listStorage:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.createStorage:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"type": "persistent", "mount_path": "/data", "name": "app-data"}}
+  databases.updateStorage:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"type": "persistent", "is_preview_suffix_enabled": true, "uuid": "01234567-89ab-4cde-8123-456789abcdef"}}
+  databases.deleteStorage:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "storage_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.listTags:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.addTag:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"tag_name": "stable"}}
+  deployments.list:
+    args: {}
+  deployments.get:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  deployments.cancel:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  deployments.trigger:
+    args: {"uuid": "example"}
+  deployments.listByApp:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  destinations.list:
+    args: {}
+  servers.listDestinations:
+    args: {"server_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  servers.createDestination:
+    args: {"server_uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"network": "example"}}
+  destinations.get:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  destinations.delete:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  destinations.update:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "production"}}
+  dns.listZones:
+    args: {}
+  applications.getDns:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  applications.createDnsRecord:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"hostname": "example.com"}}
+  services.getDns:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.createDnsRecord:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"hostname": "example.com"}}
+  applications.replaceDnsRecord:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"hostname": "example.com", "record_id": "01234567-89ab-4cde-8123-456789abcdef", "current": "example"}}
+  services.replaceDnsRecord:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"hostname": "example.com", "record_id": "01234567-89ab-4cde-8123-456789abcdef", "current": "example"}}
+  applications.releaseDnsRecord:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "hostname": "example.com"}
+  services.releaseDnsRecord:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "hostname": "example.com"}
+  hetzner.listLocations:
+    args: {"cloud_provider_token_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  hetzner.listServerTypes:
+    args: {"cloud_provider_token_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  hetzner.listImages:
+    args: {"cloud_provider_token_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  hetzner.listSshKeys:
+    args: {"cloud_provider_token_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  hetzner.listFirewalls:
+    args: {"cloud_provider_token_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  hetzner.listNetworks:
+    args: {"cloud_provider_token_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  servers.createHetzner:
+    args: {"body": {"location": "example", "server_type": "example", "image": 1, "private_key_uuid": "01234567-89ab-4cde-8123-456789abcdef", "cloud_provider_token_uuid": "01234567-89ab-4cde-8123-456789abcdef"}}
+  api.disable:
+    args: {}
+  mcp.enable:
+    args: {}
+  mcp.disable:
+    args: {}
+  projects.list:
+    args: {}
+  projects.create:
+    args: {"body": {}}
+  projects.get:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  projects.delete:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  projects.update:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"description": "Production services"}}
+  projects.getEnvironment:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "environment_name_or_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  projects.listEnvironments:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  projects.createEnvironment:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  projects.deleteEnvironment:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "environment_name_or_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  projects.updateEnvironment:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "environment_name_or_uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  resources.list:
+    args: {}
+  applications.listScheduledTasks:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  applications.createScheduledTask:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "example", "command": "example", "frequency": "example"}}
+  applications.deleteScheduledTask:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "task_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  applications.updateScheduledTask:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "task_uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  applications.listTaskExecutions:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "task_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.listScheduledTasks:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.createScheduledTask:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "example", "command": "example", "frequency": "example"}}
+  services.deleteScheduledTask:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "task_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.updateScheduledTask:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "task_uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  services.listTaskExecutions:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "task_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  resources.getSecretSource:
+    args: {"resource_type": "applications", "uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  resources.listSecretKeys:
+    args: {"resource_type": "applications", "uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  servers.getDockerCleanup:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  servers.updateDockerCleanup:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  servers.runDockerCleanup:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  servers.listCleanupExecutions:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  servers.getProxy:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  servers.updateProxy:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  servers.restartProxy:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  servers.getSentinel:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  servers.list:
+    args: {}
+  servers.create:
+    args: {"body": {"ip": "192.0.2.7", "private_key_uuid": "01234567-89ab-4cde-8123-456789abcdef"}}
+  servers.get:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  servers.delete:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  servers.update:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "production"}}
+  servers.listResources:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  servers.listDomains:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  servers.validateOrInstall:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  servers.resetHostKey:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  services.listApps:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.getApp:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "app_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.updateApp:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "app_uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  services.getAppLogs:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "app_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.startApp:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "app_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.restartApp:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "app_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.stopApp:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "app_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.listDatabases:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.getDatabase:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "database_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.updateDatabase:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "database_uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  services.getDatabaseLogs:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "database_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.startDatabase:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "database_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.restartDatabase:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "database_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.stopDatabase:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "database_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.list:
+    args: {}
+  services.create:
+    args: {"body": {"project_uuid": "01234567-89ab-4cde-8123-456789abcdef", "server_uuid": "01234567-89ab-4cde-8123-456789abcdef", "type": "wordpress", "environment_name": "production"}}
+  services.get:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.delete:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.update:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "web"}}
+  services.getLogs:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "sub_service_name": "example"}
+  services.move:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"environment_uuid": "01234567-89ab-4cde-8123-456789abcdef"}}
+  services.start:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.stop:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.restart:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.listStorage:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.createStorage:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"type": "persistent", "resource_uuid": "01234567-89ab-4cde-8123-456789abcdef", "mount_path": "/data", "name":"app-data"}}
+  services.updateStorage:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"type": "persistent", "is_preview_suffix_enabled": true, "uuid": "01234567-89ab-4cde-8123-456789abcdef"}}
+  services.deleteStorage:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "storage_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.listTags:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.addTag:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"tag_name": "stable"}}
+  tags.list:
+    args: {}
+  tags.create:
+    args: {"body": {"name": "example"}}
+  tags.delete:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  tags.update:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "example"}}
+  teams.list:
+    args: {}
+  teams.get:
+    args: {"id": 1}
+  teams.listMembers:
+    args: {"id": 1}
+  teams.getCurrent:
+    args: {}
+  teams.updateCurrent:
+    args: {"body": {}}
+  teams.listCurrentMembers:
+    args: {}
+  applications.setBackupSchedule:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "storage_uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"frequency": "example"}}
+  databases.setBackupSchedule:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "storage_uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"frequency": "example"}}
+  services.setBackupSchedule:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "storage_uuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"frequency": "example"}}
+  applications.listStorageBackups:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "storage_uuid": "01234567-89ab-4cde-8123-456789abcdef", "page": 1, "per_page": 1}
+  databases.listStorageBackups:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "storage_uuid": "01234567-89ab-4cde-8123-456789abcdef", "page": 1, "per_page": 1}
+  services.listStorageBackups:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "storage_uuid": "01234567-89ab-4cde-8123-456789abcdef", "page": 1, "per_page": 1}
+  applications.runStorageBackup:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "storage_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  databases.runStorageBackup:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "storage_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  services.runStorageBackup:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "storage_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  vulnerabilities.list:
+    args: {}
+  applications.listVulnerabilities:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "page": 1, "per_page": 1}
+  services.listVulnerabilities:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "page": 1, "per_page": 1}
+  databases.listVulnerabilities:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef", "page": 1, "per_page": 1}

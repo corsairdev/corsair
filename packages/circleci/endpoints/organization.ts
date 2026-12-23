@@ -1,24 +1,21 @@
 import { logEventFromContext } from 'corsair/core';
 import type { CircleCIEndpoints } from '../index';
 import { auditPayload } from './logging';
-import { circleCIGraphQLCall } from './shared';
-import type { CircleCIEndpointOutputs } from './types';
+import { circleCIV3Call } from './shared';
+import { OrganizationEntity, parseV3 } from './v3-entities';
 
 /**
- * Reads an organization by id via GraphQL.
+ * Reads an organization by id.
  *
- * Only the `id` form is exposed as input, not `name`+`vcsType`: confirmed
- * live that `organization(name:,vcsType:)` fails against this account's own
- * personal GitHub org, while `organization(id:)` succeeds for it and for a
- * standalone CircleCI org. Resolve the id from `GET /me/collaborations`
- * first (`userListCollaborations` in this plugin) rather than a name lookup.
+ * v3 addresses an organization by UUID only, never by slug or name. Resolve
+ * the id from `userListCollaborations` in this plugin first.
  */
 export const get: CircleCIEndpoints['organizationGet'] = async (ctx, input) => {
-	const result = await circleCIGraphQLCall<{
-		organization: CircleCIEndpointOutputs['organizationGet'];
-	}>(ctx, `query($id: ID!) { organization(id: $id) { id name } }`, {
-		id: input.id,
-	});
+	const { id, attributes } = parseV3(
+		OrganizationEntity,
+		await circleCIV3Call<unknown>(ctx, `orgs/${encodeURIComponent(input.id)}`),
+		'an organization',
+	);
 
 	await logEventFromContext(
 		ctx,
@@ -26,5 +23,5 @@ export const get: CircleCIEndpoints['organizationGet'] = async (ctx, input) => {
 		auditPayload(input, ['id']),
 		'completed',
 	);
-	return result.organization;
+	return { id, name: attributes.name };
 };

@@ -1,0 +1,2912 @@
+---
+title: "Listmonk API reference"
+sidebarTitle: "API"
+description: "API reference for the Listmonk plugin in Corsair: every `listmonk.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Bounces
+
+### delete
+
+`bounces.delete`
+
+handles bounce deletion, either a single one (ID in the URI), or a list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.bounces.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+### deleteMany
+
+`bounces.deleteMany`
+
+handles deletion of bounce records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.bounces.deleteMany({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `all` | `boolean` | No | — |
+| `id` | `string \| number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`bounces.get`
+
+handles retrieval of bounce record by id
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.bounces.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  type?: string,
+  source?: string,
+  meta?: Record<string, JsonValue>,
+  created_at?: string,
+  email?: string,
+  subscriber_uuid?: string,
+  subscriber_id?: number,
+  campaign?: {
+    id?: number,
+    name?: string
+  },
+  campaign_uuid?: string,
+  total?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`bounces.list`
+
+handles retrieval of bounce records.
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.bounces.list({ per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number \| all` | No | — |
+| `source` | `string` | No | — |
+| `order_by` | `email \| campaign_name \| source \| created_at` | No | — |
+| `order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    id?: number,
+    type?: string,
+    source?: string,
+    meta?: Record<string, JsonValue>,
+    created_at?: string,
+    email?: string,
+    subscriber_uuid?: string,
+    subscriber_id?: number,
+    campaign?: {
+      id?: number,
+      name?: string
+    },
+    campaign_uuid?: string,
+    total?: number
+  }[],
+  query?: string,
+  total?: number,
+  per_page?: number,
+  page?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Campaigns
+
+### create
+
+`campaigns.create`
+
+handles campaign creation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.campaigns.create({
+	body: {
+		name: 'Example',
+		subject: 'subject_1',
+		lists: [1],
+		body: 'Example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  subject: string,
+  lists: number[] | null,
+  from_email?: string,
+  content_type?: string,
+  messenger?: string,
+  type?: string,
+  tags?: string[] | null,
+  send_later?: boolean,
+  send_at?: string | null,
+  headers?: Record<string, JsonValue>[],
+  body: string,
+  template_id?: number,
+  altbody?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  subject?: string,
+  lists?: (number | {
+    id?: number,
+    created_at?: string | null,
+    updated_at?: string | null,
+    uuid?: string,
+    name?: string,
+    type?: string,
+    optin?: string,
+    tags?: string[] | null,
+    subscriber_count?: number,
+    description?: string | null
+  })[] | null,
+  from_email?: string,
+  messenger?: string,
+  type?: string,
+  tags?: string[] | null,
+  send_later?: boolean,
+  send_at?: string | null,
+  headers?: Record<string, JsonValue>[] | Record<string, JsonValue> | null,
+  template_id?: number | null,
+  content_type?: string,
+  body?: string,
+  altbody?: string | null,
+  archive?: boolean,
+  archive_template_id?: number | null,
+  archive_meta?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createCampaignContentById
+
+`campaigns.createCampaignContentById`
+
+handles campaign content (body) format conversions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.campaigns.createCampaignContentById({
+	id: 1,
+	body: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number,
+  created_at?: string | null,
+  updated_at?: string | null,
+  CampaignID?: number,
+  views?: number,
+  clicks?: number,
+  lists?: {
+    id?: number,
+    name?: string
+  }[] | null,
+  started_at?: string | null,
+  to_send?: number,
+  sent?: number,
+  uuid?: string,
+  type?: regular | optin,
+  name?: string,
+  subject?: string,
+  from_email?: string,
+  body?: string,
+  send_at?: string | null,
+  status?: string,
+  content_type?: richtext | html | markdown | plain | visual,
+  tags?: string[] | null,
+  template_id?: number | null,
+  messenger?: string,
+  from?: string,
+  to?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string` | Yes | — |
+
+
+
+---
+
+### delete
+
+`campaigns.delete`
+
+deletes specified campaign
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.campaigns.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`campaigns.get`
+
+handles retrieval of campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.campaigns.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `no_body` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  created_at?: string | null,
+  updated_at?: string | null,
+  CampaignID?: number,
+  views?: number,
+  clicks?: number,
+  lists?: {
+    id?: number,
+    name?: string
+  }[] | null,
+  started_at?: string | null,
+  to_send?: number,
+  sent?: number,
+  uuid?: string,
+  type?: regular | optin,
+  name?: string,
+  subject?: string,
+  from_email?: string,
+  body?: string,
+  send_at?: string | null,
+  status?: string,
+  content_type?: richtext | html | markdown | plain | visual,
+  tags?: string[] | null,
+  template_id?: number | null,
+  messenger?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getCampaignAnalytics
+
+`campaigns.getCampaignAnalytics`
+
+retrieves view counts for a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.campaigns.getCampaignAnalytics({
+	type: 'links',
+	from: '2026-01-01',
+	to: '2026-01-31',
+	id: '1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `links \| views \| clicks \| bounces` | Yes | — |
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `id` | `string \| number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string,
+  campaign_id?: number | null,
+  count?: number,
+  timestamp?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getRunningCampaignStats
+
+`campaigns.getRunningCampaignStats`
+
+returns stats of a given set of campaign IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.campaigns.getRunningCampaignStats({ campaign_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  status?: string,
+  to_send?: number,
+  sent?: number,
+  started_at?: string | null,
+  updated_at?: string | null,
+  rate?: number,
+  net_rate?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`campaigns.list`
+
+handles retrieval of campaigns
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.campaigns.list({ per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `(scheduled \| running \| paused \| cancelled)[]` | No | — |
+| `no_body` | `boolean` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number \| all` | No | — |
+| `tags` | `string[]` | No | — |
+| `order` | `ASC \| DESC` | No | — |
+| `order_by` | `name \| status \| created_at \| updated_at` | No | — |
+| `query` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    id?: number,
+    created_at?: string | null,
+    updated_at?: string | null,
+    CampaignID?: number,
+    views?: number,
+    clicks?: number,
+    lists?: {
+      id?: number,
+      name?: string
+    }[] | null,
+    started_at?: string | null,
+    to_send?: number,
+    sent?: number,
+    uuid?: string,
+    type?: regular | optin,
+    name?: string,
+    subject?: string,
+    from_email?: string,
+    body?: string,
+    send_at?: string | null,
+    status?: string,
+    content_type?: richtext | html | markdown | plain | visual,
+    tags?: string[] | null,
+    template_id?: number | null,
+    messenger?: string
+  }[],
+  query?: string,
+  total?: number,
+  per_page?: number,
+  page?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### testCampaignById
+
+`campaigns.testCampaignById`
+
+handles sending of campaign message to arbitrary subscribers for testing
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.campaigns.testCampaignById({
+	id: 1,
+	body: {
+		name: 'Test',
+		subject: 'Test',
+		body: 'Hello',
+		lists: [1],
+		subscribers: ['reader@example.org'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  subject: string,
+  lists: number[] | null,
+  from_email?: string,
+  content_type?: string,
+  messenger?: string,
+  type?: string,
+  tags?: string[] | null,
+  send_later?: boolean,
+  send_at?: string | null,
+  headers?: Record<string, JsonValue>[],
+  body: string,
+  template_id?: number,
+  altbody?: string,
+  subscribers: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+### update
+
+`campaigns.update`
+
+handle updation of campaign
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.campaigns.update({
+	id: 1,
+	body: {
+		name: 'Example',
+		subject: 'subject_1',
+		lists: [1],
+		body: 'Example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  subject: string,
+  lists: number[] | null,
+  from_email?: string,
+  content_type?: string,
+  messenger?: string,
+  type?: string,
+  tags?: string[] | null,
+  send_later?: boolean,
+  send_at?: string | null,
+  headers?: Record<string, JsonValue>[],
+  body: string,
+  template_id?: number,
+  altbody?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  subject?: string,
+  lists?: (number | {
+    id?: number,
+    created_at?: string | null,
+    updated_at?: string | null,
+    uuid?: string,
+    name?: string,
+    type?: string,
+    optin?: string,
+    tags?: string[] | null,
+    subscriber_count?: number,
+    description?: string | null
+  })[] | null,
+  from_email?: string,
+  messenger?: string,
+  type?: string,
+  tags?: string[] | null,
+  send_later?: boolean,
+  send_at?: string | null,
+  headers?: Record<string, JsonValue>[] | Record<string, JsonValue> | null,
+  template_id?: number | null,
+  content_type?: string,
+  body?: string,
+  altbody?: string | null,
+  archive?: boolean,
+  archive_template_id?: number | null,
+  archive_meta?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateCampaignArchiveById
+
+`campaigns.updateCampaignArchiveById`
+
+handles campaign status modification
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.campaigns.updateCampaignArchiveById({
+	id: 1,
+	body: { archive: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  archive?: boolean,
+  archive_template_id?: number,
+  archive_meta?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  archive: boolean,
+  archive_template_id?: number | null,
+  archive_meta?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateCampaignStatusById
+
+`campaigns.updateCampaignStatusById`
+
+handles campaign status modification
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.campaigns.updateCampaignStatusById({
+	id: 1,
+	body: { status: 'scheduled' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: scheduled | running | paused | cancelled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  created_at?: string | null,
+  updated_at?: string | null,
+  CampaignID?: number,
+  views?: number,
+  clicks?: number,
+  lists?: {
+    id?: number,
+    name?: string
+  }[] | null,
+  started_at?: string | null,
+  to_send?: number,
+  sent?: number,
+  uuid?: string,
+  type?: regular | optin,
+  name?: string,
+  subject?: string,
+  from_email?: string,
+  body?: string,
+  send_at?: string | null,
+  status?: string,
+  content_type?: richtext | html | markdown | plain | visual,
+  tags?: string[] | null,
+  template_id?: number | null,
+  messenger?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Dashboard
+
+### getDashboardCharts
+
+`dashboard.getDashboardCharts`
+
+returns chart data points to render on the dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.dashboard.getDashboardCharts({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  link_clicks?: {
+    count?: number,
+    date?: string
+  }[],
+  campaign_views?: {
+    count?: number,
+    date?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getDashboardCounts
+
+`dashboard.getDashboardCounts`
+
+returns stats counts to show on the dashboard
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.dashboard.getDashboardCounts({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    subscribers?: {
+      total?: number,
+      blocklisted?: Record<string, JsonValue>,
+      orphans?: number
+    },
+    lists?: {
+      total?: number,
+      private?: number,
+      public?: number,
+      optin_single?: number,
+      optin_double?: number
+    },
+    campaigns?: {
+      total?: number,
+      by_status?: {
+        draft?: number
+      }
+    },
+    messages?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Health
+
+### getHealthCheck
+
+`health.getHealthCheck`
+
+healthcheck endpoint
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.health.getHealthCheck({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+## Imports
+
+### getImportSubscribers
+
+`imports.getImportSubscribers`
+
+returns import status.
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.imports.getImportSubscribers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  total?: number,
+  imported?: number,
+  status?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### stopImportSubscribers
+
+`imports.stopImportSubscribers`
+
+sends a stop signal to the importer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.imports.stopImportSubscribers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  total?: number,
+  imported?: number,
+  status?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Lists
+
+### create
+
+`lists.create`
+
+handles list creation
+
+**Risk:** `write`
+
+```ts
+await corsair.listmonk.api.lists.create({
+	body: { name: 'Example', type: 'public', optin: 'single' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: public | private,
+  optin: single | double,
+  tags?: string[] | null,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  created_at?: string | null,
+  updated_at?: string | null,
+  uuid?: string,
+  name?: string,
+  type?: string,
+  optin?: string,
+  tags?: string[] | null,
+  subscriber_count?: number,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`lists.delete`
+
+handles list deletion, either a single one (ID in the URI), or a list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.lists.delete({ list_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`lists.get`
+
+retrieves lists with additional metadata like subscriber counts. This may be slow.
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.lists.get({ list_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  created_at?: string | null,
+  updated_at?: string | null,
+  uuid?: string,
+  name?: string,
+  type?: string,
+  optin?: string,
+  tags?: string[] | null,
+  subscriber_count?: number,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`lists.list`
+
+retrieves lists with additional metadata like subscriber counts. This may be slow.
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.lists.list({ per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number \| all` | No | — |
+| `query` | `string` | No | — |
+| `order_by` | `name \| status \| created_at \| updated_at` | No | — |
+| `order` | `ASC \| DESC` | No | — |
+| `type` | `public \| private` | No | — |
+| `optin` | `single \| double` | No | — |
+| `minimal` | `boolean` | No | — |
+| `tag` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  created_at?: string | null,
+  updated_at?: string | null,
+  uuid?: string,
+  name?: string,
+  type?: string,
+  optin?: string,
+  tags?: string[] | null,
+  subscriber_count?: number,
+  description?: string | null
+}[] | {
+  results?: {
+    id?: number,
+    created_at?: string | null,
+    updated_at?: string | null,
+    uuid?: string,
+    name?: string,
+    type?: string,
+    optin?: string,
+    tags?: string[] | null,
+    subscriber_count?: number,
+    description?: string | null
+  }[],
+  total?: number,
+  per_page?: number,
+  page?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`lists.update`
+
+handles list modification
+
+**Risk:** `write`
+
+```ts
+await corsair.listmonk.api.lists.update({
+	list_id: 1,
+	body: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number,
+  created_at?: string | null,
+  updated_at?: string | null,
+  uuid?: string,
+  name?: string,
+  type?: string,
+  optin?: string,
+  tags?: string[] | null,
+  subscriber_count?: number,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  created_at?: string | null,
+  updated_at?: string | null,
+  uuid?: string,
+  name?: string,
+  type?: string,
+  optin?: string,
+  tags?: string[] | null,
+  subscriber_count?: number,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Media
+
+### delete
+
+`media.delete`
+
+handles deletion of uploaded media.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.media.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`media.get`
+
+handles retrieval of uploaded media.
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.media.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  uuid?: string,
+  filename?: string,
+  content_type?: string,
+  created_at?: string | null,
+  thumb_url?: string | null,
+  thumb_uri?: string,
+  provider?: string,
+  meta?: Record<string, JsonValue>,
+  url?: string,
+  uri?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`media.list`
+
+handles retrieval of uploaded media.
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.media.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  uuid?: string,
+  filename?: string,
+  content_type?: string,
+  created_at?: string | null,
+  thumb_url?: string | null,
+  thumb_uri?: string,
+  provider?: string,
+  meta?: Record<string, JsonValue>,
+  url?: string,
+  uri?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Public
+
+### getPublicLists
+
+`public.getPublicLists`
+
+returns the list of public lists with minimal fields
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.public.getPublicLists({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### handlePublicSubscription
+
+`public.handlePublicSubscription`
+
+Requires app.enable_public_subscription_api (disabled by default). Independent of the public subscription page and does not enforce CAPTCHA. Configure rate limits or access restrictions at your reverse proxy as needed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.public.handlePublicSubscription({
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  email?: string,
+  list_uuids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean \| object` | No | — |
+| `has_optin` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+boolean | {
+  has_optin: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Subscribers
+
+### blocklistSubscribersQuery
+
+`subscribers.blocklistSubscribersQuery`
+
+bulk blocklists subscribers based on an arbitrary SQL expression.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.subscribers.blocklistSubscribersQuery({
+	body: { query: 'subscribers.id = 1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+### create
+
+`subscribers.create`
+
+handles creation of new subscriber
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.subscribers.create({
+	body: { email: 'member@example.com', status: 'enabled' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  name?: string,
+  status: string,
+  lists?: number[] | null,
+  list_uuids?: string[],
+  preconfirm_subscriptions?: boolean,
+  attribs?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  created_at?: string | null,
+  updated_at?: string | null,
+  uuid?: string,
+  email?: string,
+  name?: string,
+  attribs?: Record<string, JsonValue> | null,
+  status?: string,
+  lists?: (number | {
+    subscription_status?: string,
+    id?: number,
+    uuid?: string,
+    name?: string,
+    type?: string,
+    tags?: string[],
+    created_at?: string,
+    updated_at?: string
+  })[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`subscribers.delete`
+
+handles subscriber deletion based on id
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.subscribers.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+### deleteMany
+
+`subscribers.deleteMany`
+
+handles subscribers deletion
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.subscribers.deleteMany({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+### deleteSubscriberBouncesById
+
+`subscribers.deleteSubscriberBouncesById`
+
+deletes a subscriber's bounce records
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.subscribers.deleteSubscriberBouncesById({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+### deleteSubscriberByQuery
+
+`subscribers.deleteSubscriberByQuery`
+
+bulk deletes based on an arbitrary SQL expression.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.subscribers.deleteSubscriberByQuery({
+	body: { query: 'subscribers.id = 1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+### exportSubscriberDataByID
+
+`subscribers.exportSubscriberDataByID`
+
+retrieves a subscriber's profile
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.subscribers.exportSubscriberDataByID({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `profile` | `object[]` | No | — |
+| `subscriptions` | `object[]` | No | — |
+| `campaign_views` | `Record<string, JsonValue>[]` | No | — |
+| `link_clicks` | `Record<string, JsonValue>[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  id?: number,
+  uuid?: string,
+  email?: string,
+  name?: string,
+  attribs?: Record<string, JsonValue> | null,
+  status?: string,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```text
+{
+  subscription_status?: string,
+  name?: string,
+  type?: string,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`subscribers.get`
+
+handles the retrieval of a single subscriber by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.subscribers.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  created_at?: string | null,
+  updated_at?: string | null,
+  uuid?: string,
+  email?: string,
+  name?: string,
+  attribs?: Record<string, JsonValue> | null,
+  status?: string,
+  lists?: (number | {
+    subscription_status?: string,
+    id?: number,
+    uuid?: string,
+    name?: string,
+    type?: string,
+    tags?: string[],
+    created_at?: string,
+    updated_at?: string
+  })[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getSubscriberBouncesById
+
+`subscribers.getSubscriberBouncesById`
+
+retrieves a subscriber's bounce records
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.subscribers.getSubscriberBouncesById({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  type?: string,
+  source?: string,
+  meta?: Record<string, JsonValue>,
+  created_at?: string,
+  email?: string,
+  subscriber_uuid?: string,
+  subscriber_id?: number,
+  campaign?: {
+    id?: number,
+    name?: string
+  },
+  campaign_uuid?: string,
+  total?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`subscribers.list`
+
+returns all subscribers.
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.subscribers.list({ per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number \| all` | No | — |
+| `query` | `string` | No | — |
+| `order_by` | `name \| status \| created_at \| updated_at` | No | — |
+| `order` | `ASC \| DESC` | No | — |
+| `subscription_status` | `string` | No | — |
+| `list_id` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    id?: number,
+    created_at?: string | null,
+    updated_at?: string | null,
+    uuid?: string,
+    email?: string,
+    name?: string,
+    attribs?: Record<string, JsonValue> | null,
+    status?: string,
+    lists?: (number | {
+      subscription_status?: string,
+      id?: number,
+      uuid?: string,
+      name?: string,
+      type?: string,
+      tags?: string[],
+      created_at?: string,
+      updated_at?: string
+    })[] | null
+  }[],
+  query?: string,
+  total?: number,
+  per_page?: number,
+  page?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### manageBlocklistBySubscriberList
+
+`subscribers.manageBlocklistBySubscriberList`
+
+handles blocklisting of subscriber list
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.subscribers.manageBlocklistBySubscriberList({
+	body: { status: 'confirmed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query?: string,
+  ids?: number[],
+  action?: add | remove | unsubscribe,
+  target_list_ids?: number[],
+  status?: confirmed | unconfirmed | unsubscribed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+### manageBlocklistSubscribersById
+
+`subscribers.manageBlocklistSubscribersById`
+
+handles the blocklisting of one or more subscribers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.subscribers.manageBlocklistSubscribersById({
+	id: 1,
+	body: { status: 'confirmed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query?: string,
+  ids?: number[],
+  action?: add | remove | unsubscribe,
+  target_list_ids?: number[],
+  status?: confirmed | unconfirmed | unsubscribed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+### manageSubscriberListById
+
+`subscribers.manageSubscriberListById`
+
+handles bulk addition or removal of subscribers for a specified list id
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.subscribers.manageSubscriberListById({
+	id: 1,
+	body: {
+		action: 'add',
+		target_list_ids: [4, 9],
+	},
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  id: number,
+  body: {
+    query?: string,
+    ids?: number[],
+    action: nonoptional,
+    target_list_ids: nonoptional,
+    status?: confirmed | unconfirmed | unsubscribed
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+### manageSubscriberLists
+
+`subscribers.manageSubscriberLists`
+
+handles bulk addition or removal of subscribers
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.subscribers.manageSubscriberLists({
+	body: {
+		action: 'add',
+		ids: [1],
+		target_list_ids: [4, 9],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query?: string,
+  ids: nonoptional,
+  action: nonoptional,
+  target_list_ids: nonoptional,
+  status?: confirmed | unconfirmed | unsubscribed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+### manageSubscriberListsByQuery
+
+`subscribers.manageSubscriberListsByQuery`
+
+bulk adds/removes/unsubscribes subscribers from one or more lists based on an arbitrary SQL expression.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.subscribers.manageSubscriberListsByQuery({
+	body: {
+		query: 'subscribers.id = 1',
+		action: 'add',
+		target_list_ids: [4, 9],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query: string,
+  ids?: number[],
+  action: nonoptional,
+  target_list_ids: nonoptional,
+  status?: confirmed | unconfirmed | unsubscribed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+### subscriberSendOptinById
+
+`subscribers.subscriberSendOptinById`
+
+sends an optin confirmation e-mail to a subscriber.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.subscribers.subscriberSendOptinById({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+### update
+
+`subscribers.update`
+
+modify subscriber data
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.subscribers.update({
+	id: 1,
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  name?: string,
+  status?: string,
+  lists?: number[] | null,
+  list_uuids?: string[],
+  preconfirm_subscriptions?: boolean,
+  attribs?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  created_at?: string | null,
+  updated_at?: string | null,
+  uuid?: string,
+  email?: string,
+  name?: string,
+  attribs?: Record<string, JsonValue> | null,
+  status?: string,
+  lists?: (number | {
+    subscription_status?: string,
+    id?: number,
+    uuid?: string,
+    name?: string,
+    type?: string,
+    tags?: string[],
+    created_at?: string,
+    updated_at?: string
+  })[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Templates
+
+### create
+
+`templates.create`
+
+handles template creation
+
+**Risk:** `write`
+
+```ts
+await corsair.listmonk.api.templates.create({
+	body: { name: 'Example', type: 'campaign', body: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: campaign | campaign_visual | tx,
+  subject?: string,
+  body_source?: string | null,
+  body: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string,
+  body?: string,
+  body_source?: string | null,
+  subject?: string,
+  type?: string,
+  is_default?: boolean
+} | {
+  id?: number,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string,
+  body?: string,
+  body_source?: string | null,
+  subject?: string,
+  type?: string,
+  is_default?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`templates.delete`
+
+handles deletion of templates
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.templates.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`templates.get`
+
+handles retrieval of templates
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.templates.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `no_body` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string,
+  body?: string,
+  body_source?: string | null,
+  subject?: string,
+  type?: string,
+  is_default?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`templates.list`
+
+handles retrieval of templates
+
+**Risk:** `read`
+
+```ts
+await corsair.listmonk.api.templates.list({ no_body: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `no_body` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string,
+  body?: string,
+  body_source?: string | null,
+  subject?: string,
+  type?: string,
+  is_default?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setDefaultTemplateById
+
+`templates.setDefaultTemplateById`
+
+handles template modification.
+
+**Risk:** `write`
+
+```ts
+await corsair.listmonk.api.templates.setDefaultTemplateById({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string,
+  body?: string,
+  body_source?: string | null,
+  subject?: string,
+  type?: string,
+  is_default?: boolean
+} | {
+  id?: number,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string,
+  body?: string,
+  body_source?: string | null,
+  subject?: string,
+  type?: string,
+  is_default?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`templates.update`
+
+handles template modification
+
+**Risk:** `write`
+
+```ts
+await corsair.listmonk.api.templates.update({
+	id: 1,
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  type?: campaign | campaign_visual | tx,
+  subject?: string,
+  body_source?: string | null,
+  body?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string,
+  body?: string,
+  body_source?: string | null,
+  subject?: string,
+  type?: string,
+  is_default?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Transactional
+
+### send
+
+`transactional.send`
+
+send message to a subscriber
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listmonk.api.transactional.send({
+	body: { subscriber_email: 'reader@example.com', template_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subscriber_email?: string,
+  subscriber_id?: number | null,
+  template_id: number | null,
+  from_email?: string,
+  data?: Record<string, JsonValue>,
+  headers?: Record<string, JsonValue>[] | null,
+  messenger?: string,
+  content_type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+

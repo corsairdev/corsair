@@ -1,0 +1,499 @@
+{
+  "id": "meetgeek",
+  "displayName": "MeetGeek",
+  "description": "Read MeetGeek meetings, transcripts, highlights, and recording jobs.",
+  "npmPackageName": "@corsair-dev/meetgeek",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 11,
+    "webhooks": 2,
+    "db": 0
+  },
+  "docsUrl": "https://docs.meetgeek.ai/",
+  "category": "calendar",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "region",
+        "webhook_secret",
+        "webhook_routing_id"
+      ]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "teams.list"
+    }
+  },
+  "api": [
+    {
+      "path": "meetgeek.api.meetings.delete",
+      "shortPath": "meetings.delete",
+      "description": "Deletes a meeting given a meeting id",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meetingId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "never | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "meetgeek.api.meetings.downloadRecording",
+      "shortPath": "meetings.downloadRecording",
+      "description": "Download meeting media as a file. The plugin fetches the temporary URL internally. The file must fit within 25 MiB.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meetingId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "meetgeek.api.meetings.get",
+      "shortPath": "meetings.get",
+      "description": "Get meeting details given a meeting id",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meetingId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "meeting_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "participant_emails",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "join_link",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timestamp_end_utc",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timestamp_start_utc",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null } | null"
+          },
+          {
+            "key": "team_ids",
+            "optional": true,
+            "type": "number[] | null"
+          },
+          {
+            "key": "event_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "meetgeek.api.meetings.getHighlights",
+      "shortPath": "meetings.getHighlights",
+      "description": "Get all highlights by meeting id",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meetingId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meeting_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "highlights",
+            "optional": true,
+            "type": "{ highlightText?: string | null, label?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "meetgeek.api.meetings.getInsights",
+      "shortPath": "meetings.getInsights",
+      "description": "Get all insights by meeting id",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meetingId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ kpi_meeting?: { meeting_id?: string | null, title?: string | null, score?: number | null, interpretation?: string | null, details?: { name?: any | null, talk_time?: any | null, words_min?: any | null, longest_talk?: any | null }[] | null, type?: string | null, created_at?: string | null, updated_at?: string | null }[] | null, kpi_popular_themes?: { id?: number | null, meeting_id?: string | null, popular_list?: { id?: number | null, name?: string | null, times?: number | null }[] | null, created_at?: string | null, updated_at?: string | null } | null, kpi_improvement?: { id?: number | null, meeting_id?: string | null, keep_doing?: { id?: number | null, text?: string | null, title?: string | null }[] | null, top_suggestions?: { id?: number | null, text?: string | null, title?: string | null }[] | null, created_at?: string | null, updated_at?: string | null } | null, old_view?: boolean | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "meetgeek.api.meetings.getSummary",
+      "shortPath": "meetings.getSummary",
+      "description": "Get summary given the meeting id",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meetingId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meeting_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ai_insights",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "meetgeek.api.meetings.getTranscript",
+      "shortPath": "meetings.getTranscript",
+      "description": "Get all transcript sentences by meeting id",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meetingId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meeting_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_cursor?: string | null, previous_cursor?: string | null } | null"
+          },
+          {
+            "key": "sentences",
+            "optional": true,
+            "type": "{ id?: number | null, speaker?: string | null, timestamp?: string | null, transcript?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "meetgeek.api.meetings.list",
+      "shortPath": "meetings.list",
+      "description": "Retrieves paginated past meetings of a user",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meetings",
+            "optional": true,
+            "type": "{ meeting_id?: string | null, timestamp_end_utc?: string | null, timestamp_start_utc?: string | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_cursor?: string | null, previous_cursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "meetgeek.api.recordings.submit",
+      "shortPath": "recordings.submit",
+      "description": "Submit a publicly downloadable recording for analysis. MeetGeek acknowledges submission and sends the result later via a webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ download_url: string, language_code?: string, template_name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ message?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "meetgeek.api.teams.list",
+      "shortPath": "teams.list",
+      "description": "Get teams of user",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "share_access",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "view_access",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "meetgeek.api.teams.listMeetings",
+      "shortPath": "teams.listMeetings",
+      "description": "Retrieves paginated past meetings of a user",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meetings",
+            "optional": true,
+            "type": "{ meeting_id?: string | null, timestamp_end_utc?: string | null, timestamp_start_utc?: string | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_cursor?: string | null, previous_cursor?: string | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "meetgeek.webhooks.analysis.failed",
+      "shortPath": "analysis.failed",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ message: File analyzed failed }",
+      "usageExample": "meetgeek({\n    webhookHooks: {\n        analysis: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "meetgeek.webhooks.analysis.succeeded",
+      "shortPath": "analysis.succeeded",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ message: File analyzed successfully, meeting_id: string }",
+      "usageExample": "meetgeek({\n    webhookHooks: {\n        analysis: {\n            succeeded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

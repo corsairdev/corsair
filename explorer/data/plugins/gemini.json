@@ -10,6 +10,8 @@
     "webhooks": 0,
     "db": 0
   },
+  "docsUrl": "https://ai.google.dev/gemini-api/docs",
+  "category": "ai",
   "auth": [
     {
       "authType": "api_key",
@@ -17,6 +19,11 @@
       "accountFields": ["api_key", "webhook_signature"]
     }
   ],
+  "connect": {
+    "check": {
+      "op": "models.listModels"
+    }
+  },
   "api": [
     {
       "path": "gemini.api.content.countTokens",
@@ -28,14 +35,14 @@
         "fields": [
           {
             "key": "model",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "Gemini model to count tokens against, e.g. gemini-2.5-flash, gemini-2.5-pro"
+            "description": "Gemini model to count tokens against, e.g. gemini-2.5-flash, gemini-2.5-pro. Defaults to \"gemini-2.5-flash\"."
           },
           {
             "key": "contents",
             "optional": false,
-            "type": "{ role?: user | model, parts: { text?: string, inlineData?: { mimeType: string, data: string } }[] }[]",
+            "type": "{ role?: user | model, parts: { text?: string, thought?: boolean, inlineData?: { mimeType: string, data: string } }[] }[]",
             "description": "The content to count tokens for"
           }
         ]
@@ -66,14 +73,14 @@
         "fields": [
           {
             "key": "model",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "Gemini embedding model, e.g. gemini-embedding-001"
+            "description": "Gemini embedding model, e.g. gemini-embedding-001. Defaults to \"gemini-embedding-001\"."
           },
           {
             "key": "content",
             "optional": false,
-            "type": "{ role?: user | model, parts: { text?: string, inlineData?: { mimeType: string, data: string } }[] }",
+            "type": "{ role?: user | model, parts: { text?: string, thought?: boolean, inlineData?: { mimeType: string, data: string } }[] }",
             "description": "The content to embed"
           },
           {
@@ -111,20 +118,26 @@
         "fields": [
           {
             "key": "model",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "Gemini model to generate with, e.g. gemini-2.5-flash, gemini-2.5-pro"
+            "description": "Gemini model to generate with, e.g. gemini-2.5-flash, gemini-2.5-pro. Defaults to \"gemini-2.5-flash\"."
           },
           {
             "key": "contents",
             "optional": false,
-            "type": "{ role?: user | model, parts: { text?: string, inlineData?: { mimeType: string, data: string } }[] }[]",
+            "type": "{ role?: user | model, parts: { text?: string, thought?: boolean, inlineData?: { mimeType: string, data: string } }[] }[]",
             "description": "Conversation contents to generate a response for"
+          },
+          {
+            "key": "stripFences",
+            "optional": true,
+            "type": "boolean",
+            "description": "Strip markdown code fences from the convenience text field"
           },
           {
             "key": "generationConfig",
             "optional": true,
-            "type": "{ temperature?: number, topP?: number, topK?: number, candidateCount?: number, maxOutputTokens?: number, stopSequences?: string[], responseModalities?: TEXT | IMAGE | AUDIO[] }"
+            "type": "{ temperature?: number, topP?: number, topK?: number, candidateCount?: number, maxOutputTokens?: number, stopSequences?: string[], responseModalities?: (TEXT | IMAGE | AUDIO)[] }"
           },
           {
             "key": "safetySettings",
@@ -134,7 +147,7 @@
           {
             "key": "systemInstruction",
             "optional": true,
-            "type": "{ role?: user | model, parts: { text?: string, inlineData?: { mimeType: string, data: string } }[] }"
+            "type": "{ role?: user | model, parts: { text?: string, thought?: boolean, inlineData?: { mimeType: string, data: string } }[] }"
           }
         ]
       },
@@ -144,7 +157,7 @@
           {
             "key": "candidates",
             "optional": true,
-            "type": "{ content?: { role?: user | model, parts: { text?: string, inlineData?: { mimeType: string, data: string } }[] }, finishReason?: string, index?: number, safetyRatings?: any[] }[]"
+            "type": "{ content?: { role?: user | model, parts: { text?: string, thought?: boolean, inlineData?: { mimeType: string, data: string } }[] }, finishReason?: string, index?: number, safetyRatings?: any[] }[]"
           },
           {
             "key": "usageMetadata",
@@ -155,7 +168,7 @@
             "key": "text",
             "optional": true,
             "type": "string",
-            "description": "Convenience field: first candidate text with markdown code fences stripped"
+            "description": "Convenience field: concatenated non-thought text from the first candidate"
           }
         ]
       }
@@ -170,9 +183,9 @@
         "fields": [
           {
             "key": "model",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "Nano Banana image model, e.g. gemini-2.5-flash-image, gemini-3-pro-image-preview, gemini-2.0-flash-exp-image-generation"
+            "description": "Nano Banana image model, e.g. gemini-2.5-flash-image, gemini-3-pro-image-preview, gemini-2.0-flash-exp-image-generation. Defaults to \"gemini-2.5-flash-image\"."
           },
           {
             "key": "prompt",
@@ -189,7 +202,7 @@
           {
             "key": "generationConfig",
             "optional": true,
-            "type": "{ temperature?: number, topP?: number, topK?: number, candidateCount?: number, maxOutputTokens?: number, stopSequences?: string[], responseModalities?: TEXT | IMAGE | AUDIO[] }"
+            "type": "{ temperature?: number, topP?: number, topK?: number, candidateCount?: number, maxOutputTokens?: number, stopSequences?: string[], responseModalities?: (TEXT | IMAGE | AUDIO)[] }"
           }
         ]
       },
@@ -204,7 +217,7 @@
           {
             "key": "candidates",
             "optional": true,
-            "type": "{ content?: { role?: user | model, parts: { text?: string, inlineData?: { mimeType: string, data: string } }[] }, finishReason?: string, index?: number, safetyRatings?: any[] }[]"
+            "type": "{ content?: { role?: user | model, parts: { text?: string, thought?: boolean, inlineData?: { mimeType: string, data: string } }[] }, finishReason?: string, index?: number, safetyRatings?: any[] }[]"
           },
           {
             "key": "usageMetadata",
@@ -255,14 +268,24 @@
       "shortPath": "videos.generateVideos",
       "description": "Generate a text-to-video clip using a Veo model; returns an operation name for status tracking",
       "riskLevel": "write",
+      "job": {
+        "idPath": "operationName",
+        "status": {
+          "op": "videos.getVideosOperation",
+          "idArg": "operationName",
+          "statusPath": "state",
+          "done": ["SUCCEEDED"],
+          "failed": ["FAILED"]
+        }
+      },
       "input": {
         "kind": "object",
         "fields": [
           {
             "key": "model",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "Veo video model, e.g. veo-2.0-generate-001"
+            "description": "Veo video model, e.g. veo-2.0-generate-001. Defaults to \"veo-2.0-generate-001\"."
           },
           {
             "key": "prompt",
@@ -302,7 +325,7 @@
     {
       "path": "gemini.api.videos.getVideosOperation",
       "shortPath": "videos.getVideosOperation",
-      "description": "(Deprecated — use videos.waitForVideo) Check the status of a Veo video generation operation",
+      "description": "Where a Veo video generation stands: state RUNNING, SUCCEEDED or FAILED. videos.waitForVideo waits for it and returns the file",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -342,6 +365,12 @@
             "key": "response",
             "optional": true,
             "type": "{ generateVideoResponse?: { generatedSamples?: { video?: { uri?: string } }[] } }"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "RUNNING | SUCCEEDED | FAILED",
+            "description": "RUNNING until the operation is done; then SUCCEEDED with a generated video, or FAILED with an error or no video"
           }
         ]
       }
@@ -349,7 +378,7 @@
     {
       "path": "gemini.api.videos.waitForVideo",
       "shortPath": "videos.waitForVideo",
-      "description": "Poll a Veo video generation operation until it completes and return the generated video",
+      "description": "Poll a Veo video generation operation until it completes and return the generated video. On Corsair up to about 700 KB comes back inline and a larger video comes back as fileId, a Files id; without a host that keeps files the video comes back inline up to 100 MB, or contentOmitted.",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -362,15 +391,15 @@
           },
           {
             "key": "pollIntervalMs",
-            "optional": false,
+            "optional": true,
             "type": "number",
-            "description": "Delay between status checks"
+            "description": "Delay between status checks. Defaults to 10000."
           },
           {
             "key": "timeoutMs",
-            "optional": false,
+            "optional": true,
             "type": "number",
-            "description": "Give up and return done=false after this long"
+            "description": "Give up and return done=false after this long. Defaults to 300000."
           }
         ]
       },
@@ -390,7 +419,7 @@
           {
             "key": "data",
             "optional": true,
-            "type": "{ video_file?: { mimeType: string, contentBase64: string } }"
+            "type": "{ video_file?: { contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string, mimeType: string } }"
           },
           {
             "key": "error",

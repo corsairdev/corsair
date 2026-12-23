@@ -1,0 +1,153 @@
+---
+title: "Amazon Selling Partner plugin"
+sidebarTitle: "Overview"
+description: "Run Amazon seller and vendor accounts through the Selling Partner API: orders, listings, inventory, FBA, reports, feeds, pricing, shipping, finances and messaging (360 operations)."
+---
+
+Use **Amazon Selling Partner** through Corsair: one client, typed API calls.
+
+Amazon SP-API authenticates with **Login with Amazon (LWA)**. The integration holds your SP-API app's LWA client id and secret (Solution Provider Portal &gt; Developer Central &gt; your app); each account holds one seller's refresh token (`Atzr|…`) and the `region` that seller authorized the app in. The plugin refreshes the hour-long access token itself and sends it in `x-amz-access-token`. It doesn't run Amazon's website authorization workflow (its consent page takes `application_id` and answers `spapi_oauth_code`, not standard OAuth parameters): store the refresh token from self-authorization in Seller Central or Vendor Central (Apps and Services &gt; Develop Apps &gt; Authorize), or the one your own authorization flow got. Amazon expires an app's LWA client secret on a schedule and asks you to rotate it: update the integration's `client_secret` when you do (the plugin leaves out `rotateApplicationClientSecret`, see below). Amazon answers a revoked or invalid access token with 403 `Unauthorized`, not 401: the plugin then refreshes the token once and sends the call again.
+
+You need an SP-API developer profile with the roles your calls use (Product Listing, Pricing, Inventory and Order Tracking, Amazon Fulfillment, Finance and Accounting, Selling Partner Insights, Brand Analytics, Buyer Communication, Buyer Solicitation and the others on Amazon's roles page) and an app registered with those roles. Seller operations need a Seller Central account and the vendor groups (`vendor*`) a Vendor Central account.
+
+**Region.** Each region has its own host: `na` (North America and Brazil), `eu` (Europe, India, the Middle East, Turkey and South Africa) and `fe` (Japan, Australia and Singapore). A seller authorizes an app per region, so each account stores its `region`; only the default tenant may fall back to the `region` plugin option, and a call without one fails rather than guess.
+
+**Sandbox.** `environment: 'sandbox'` (or `environment` stored on the integration; the two must agree) sends every call to Amazon's static sandbox host for the region, which answers the documented example requests with canned data and changes nothing. The operations Amazon serves only in the sandbox (FBA inventory test items, Multi-Channel Fulfillment order status simulations, external fulfillment test locations and shipments, Vendor Direct Fulfillment test orders) are refused in production.
+
+**Restricted operations.** The 14 operations Amazon lists as restricted (Merchant Fulfillment shipments, Easy Ship bulk scheduling, an order's regulated information, Brazil shipment invoicing details, Shipping v1 shipments, Vendor Direct Fulfillment orders, shipping labels, packing slips and customer invoices) answer buyer personal data, so each call first mints a Restricted Data Token for its own method and path and sends that instead; the token is never returned. The app needs the matching restricted role (such as Direct-to-Consumer Shipping or Tax Invoicing), which Amazon grants after a data protection review. Orders v2026-01-01 needs no token: the app's roles decide which `includedData` sets (`BUYER`, `RECIPIENT`) come back. Report documents of restricted report types (order reports with buyer data, such as `GET_FLAT_FILE_ACTIONABLE_ORDER_DATA_SHIPPING`) take a token too: pass `restricted: true` to `reports.getReportDocument` or `reports.downloadReportDocument` (without it Amazon answers 403 for them).
+
+**Grantless operations.** The operations on Amazon's grantless list act for the app, not one seller: notification destinations, `notifications.getSubscriptionById`, `notifications.deleteSubscriptionById` and `notifications.sendTestNotification` (scope `sellingpartnerapi::notifications`), and `tracking.getShipmentTracking` (scope `sellingpartnerapi::shipments:track`). They take an app token (LWA client credentials) made from the integration's client id and secret, kept per integration and scope until it expires. A destination is shared by every seller that authorized the app.
+
+**Notifications.** Amazon delivers SP-API notifications to an Amazon SQS queue or an EventBridge event bus in your AWS account, never to an HTTP URL, so this plugin has no webhooks: create the destination and subscriptions here, then read the queue or bus with AWS tools.
+
+**Rate limits.** Every operation's description gives Amazon's default usage plan (calls a second and burst). A 429 is retried up to three times, waiting at least the route's documented interval, and the waits of one call never add up to more than 60 seconds: a route slower than one call a minute (`orders.searchOrders`, `feeds.createFeed`), a `Retry-After` past that, or a retry that would pass the 60 seconds fails at once with the 429 and how long to wait. Amazon's error code, message and details stay in the error message.
+
+Purchases and payouts (shipping labels and shipments in Merchant Fulfillment, Shipping v1 and v2 and Easy Ship, `transfers.initiatePayout`), orders and fulfillment (Multi-Channel Fulfillment orders and returns, cancellations, shipment confirmations and status updates, inbound plan confirmations, AWD inbound, outbound and replenishment orders, vendor acknowledgements, shipments and invoices, service jobs and the technicians assigned to an appointment), listings and inventory (listings items, feeds, A+ content submissions, external fulfillment inventory, archiving, deactivating or changing a supply source), report schedules, buyer messages and review requests, app-wide notification destinations, subscriptions and test notifications, and every operation whose answer is a presigned document or upload link (report, feed and Data Kiosk documents, labels, invoices, upload destinations) need approval. Three links are left out of answers: a support case attachment's 15-minute download link (`support.listContacts`), a Multi-Channel Fulfillment package's one-hour delivery image link (`fulfillmentOutbound.getFulfillmentOrder`) and the 2026-07-04 proof-of-delivery photo link (`fulfillmentOutbound.getOrder`, `listOrders`, `createOrder`); `support.downloadAttachment`, `fulfillmentOutbound.downloadDeliveryImage` and `fulfillmentOutbound.downloadOrderDeliveryPhoto` fetch those files on the server and return their bytes. A return's one-time password (`externalFulfillmentReturns.getReturn`, `listReturns`) is left out too. Every other link in an answer loses its signing parameters (`X-Amz-*`, `Signature`, keys and tokens); only the approval operations above return signed links. Server-side reads return documents without needing approval: `reports.downloadReportDocument`, `feeds.downloadFeedDocument` and `dataKiosk.downloadDocument` (decompressed, as text when it is text), `invoices.downloadInvoicesDocument` and `invoices.downloadGovernmentInvoiceDocument` (Amazon's invoice links expire after 30 seconds, too soon for an agent to fetch them) and `productTypeDefinitions.getSchema` (the product type's JSON Schema, which the listings operations need for `attributes`). Each download fetches the presigned link without Amazon's token, at most 25 MB (core's download limit) within 60 seconds, and reports a refused, expired, missing, oversized or timed-out file as such. A feed upload is two calls and a PUT: `feeds.createFeedDocument`, an HTTP PUT of the feed to its url, then `feeds.createFeed`.
+
+Left out (43 routes; the plugin has 351 of Amazon's routes plus 7 server-side downloads): Seller Wallet (12, partner-gated: every route needs the Account Information Service Provider role and transfers the Payment Initiation Service Provider role, roles for licensed payment providers), the Tokens API (1: the plugin mints Restricted Data Tokens itself and never returns one), Application Management (1: `rotateApplicationClientSecret` replaces the app's LWA secret that every account shares, unsafe from one tenant), Catalog Items v0 (1, removed by Amazon), Orders v0 (6) and Finances v0 (3), deprecated with Orders v2026-01-01 and Finances v2024-06-19 replacing them, a second route for `shipping.linkCarrierAccount`, and 18 routes of older API versions whose newer version is here (Catalog Items 2020-12-01, Listings Items 2020-09-01, Vendor Direct Fulfillment v1).
+
+**What you get:**
+
+- 360 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/amazonsellingpartner better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/amazonsellingpartner better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/amazonsellingpartner better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/amazonsellingpartner better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { amazonsellingpartner } from '@corsair-dev/amazonsellingpartner';
+
+export const corsair = createCorsair({
+	plugins: [
+		amazonsellingpartner(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Amazon Selling Partner OAuth app.
+
+```ts
+amazonsellingpartner()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'amazonsellingpartner',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find recent orders**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.amazonsellingpartner.api.orders.searchOrders({
+	marketplaceIds: ['ATVPDKIKX0DER'],
+	createdAfter: '2026-11-01T00:00:00Z',
+});
+```
+
+
+**Request a report**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.amazonsellingpartner.api.reports.createReport({
+	reportType: 'GET_MERCHANT_LISTINGS_ALL_DATA',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+
+See the full list on the [API](/plugins/amazonsellingpartner/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/amazonsellingpartner/api">
+    Every `amazonsellingpartner.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

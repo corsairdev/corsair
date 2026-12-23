@@ -168,10 +168,11 @@ describe('exist plugin shape', () => {
 		]);
 	});
 
-	it('exposes only OAuth2 auth, scoped by tenant external id', () => {
+	it('exposes OAuth2 and managed auth, scoped by tenant external id', () => {
 		const plugin = exist();
 		expect(plugin.authConfig).toEqual({
 			oauth_2: { account: ['tenant_external_id'] },
+			managed: { account: ['tenant_external_id'] },
 		});
 	});
 
@@ -187,7 +188,8 @@ describe('exist plugin shape', () => {
 		// Exist only accepts pre-registered HTTPS redirect URIs.
 		expect(plugin.oauthConfig?.requiresRegisteredRedirect).toBe(true);
 		expect(plugin.oauthConfig?.scopes).toEqual(EXIST_DEFAULT_SCOPES);
-		expect(plugin.oauthConfig?.scopes).toHaveLength(34);
+		// Every read and write scope but weather_write (see EXIST_DEFAULT_SCOPES).
+		expect(plugin.oauthConfig?.scopes).toHaveLength(33);
 	});
 
 	it('honours a narrowed scope list', () => {

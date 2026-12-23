@@ -1,0 +1,702 @@
+{
+  "id": "predicthq",
+  "displayName": "PredictHQ",
+  "description": "Find places, estimate a search radius, and explore local events and broadcast audiences in PredictHQ.",
+  "npmPackageName": "@corsair-dev/predicthq",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 7,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "events.count"
+    }
+  },
+  "api": [
+    {
+      "path": "predicthq.api.broadcasts.count",
+      "shortPath": "broadcasts.count",
+      "description": "Count broadcasts by status, location, time or audience.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start.gte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start.lte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start.tz",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated.gte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated.lte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "broadcast_status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "record_status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "location.place_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "location.origin",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event.event_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event.category",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event.label",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phq_viewership.gte",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "phq_viewership.lte",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "predicthq.api.broadcasts.search",
+      "shortPath": "broadcasts.search",
+      "description": "List broadcasts with projected viewership and associated event details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "start.gte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start.lte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start.tz",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated.gte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated.lte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "broadcast_status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "record_status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "location.place_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "location.origin",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event.event_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event.category",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event.label",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phq_viewership.gte",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "phq_viewership.lte",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "overflow",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ broadcast_id: string, updated: string, first_seen: string, record_status: string, duplicate_of_id?: string | null, broadcast_status?: string | null, phq_viewership?: number | null, dates?: { start: string, start_local?: string, timezone?: string } | null, event?: { event_id: string, title: string, category: string } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "predicthq.api.events.count",
+      "shortPath": "events.count",
+      "description": "Summarize event counts by category and label.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start.gte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start.lte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start.tz",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated.gte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated.lte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "place.scope",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "place.exact",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "active.gte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "active.lte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "active.tz",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "rank.gte",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "rank.lte",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "within",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "top_rank",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "top_local_rank",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "top_aviation_rank",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "Record<string, number> | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "Record<string, number> | null"
+          },
+          {
+            "key": "phq_labels",
+            "optional": true,
+            "type": "Record<string, number> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "predicthq.api.events.search",
+      "shortPath": "events.search",
+      "description": "Filter events by place, time, rank, keyword or category.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "start.gte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start.lte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start.tz",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated.gte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated.lte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "place.scope",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "place.exact",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "active.gte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "active.lte",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "active.tz",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "rank.gte",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "rank.lte",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "within",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "overflow",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, title: string, category: string, country: string, state: string, description?: string | null, rank?: number | null, local_rank?: number | null, phq_attendance?: number | null, location?: number[] | null, timezone?: string | null, start: string | null, end: string | null, updated?: string | null, labels?: string[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "predicthq.api.places.hierarchies",
+      "shortPath": "places.hierarchies",
+      "description": "Read ordered administrative levels around a place.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "location.place_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "level",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "location.origin",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "place_hierarchies",
+            "optional": false,
+            "type": "{ place_id: string, type: string }[][]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "predicthq.api.places.radius",
+      "shortPath": "places.radius",
+      "description": "Estimate an industry-specific search radius for a coordinate.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location.origin",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "radius_unit",
+            "optional": true,
+            "type": "m | km | ft | mi"
+          },
+          {
+            "key": "industry",
+            "optional": true,
+            "type": "accommodation | restaurants | retail | parking | cpg | tourism | marketing | transportation | other"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "radius",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "radius_unit",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "location",
+            "optional": false,
+            "type": "{ lat: string | number, lon: string | number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "predicthq.api.places.search",
+      "shortPath": "places.search",
+      "description": "Search for place identifiers by name, location or country.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, type: string, name: string, location: number[], county?: string | null, region?: string | null, country?: string | null, country_alpha2?: string | null, country_alpha3?: string | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

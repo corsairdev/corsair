@@ -1,0 +1,3084 @@
+---
+title: "Apiframe API reference"
+sidebarTitle: "API"
+description: "API reference for the Apiframe plugin in Corsair: every `apiframe.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read team credits, plan, and concurrency limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.apiframe.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user?: any,
+  team?: any,
+  apiKey?: any
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Assets
+
+### create
+
+`assets.create`
+
+Ingest a media URL as a reusable team asset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apiframe.api.assets.create({
+	body: { url: 'https://example.com/media/mountain-lake.png', type: 'image' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string,
+  type: image | video | audio
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  assetId?: string | null,
+  status?: string | null,
+  url?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`assets.get`
+
+Read an asset status and its media URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.apiframe.api.assets.get({ assetId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  url?: string | null,
+  errorMsg?: null | null,
+  type?: string | null,
+  contentType?: string | null,
+  byteSize?: number | null,
+  createdAt?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Images
+
+### edit
+
+`images.edit`
+
+Queue an image edit with a mask or outpainting settings. This operation consumes credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apiframe.api.images.edit({
+	body: {
+		model: 'flux-fill-pro',
+		fluxFillParams: {
+			image: 'https://example.com/media/mountain-lake.png',
+			prompt: 'A mountain landscape at dawn',
+			mode: 'inpaint',
+			mask: 'https://example.com/media/mountain-mask.png',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  model: flux-fill-pro,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  fluxFillParams: {
+    image: string,
+    prompt: string,
+    mode: inpaint | outpaint,
+    mask?: string,
+    outpaint?: Zoom out 1.5x | Zoom out 2x | Make square | Left outpaint | Right outpaint | Top outpaint | Bottom outpaint,
+    steps?: number,
+    guidance?: number,
+    safety_tolerance?: number,
+    output_format?: jpg | png,
+    seed?: number,
+    prompt_upsampling?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### generate
+
+`images.generate`
+
+Queue an image generation. The selected model and settings determine the credit cost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apiframe.api.images.generate({
+	body: { prompt: 'A mountain landscape at dawn', model: 'nano-banana' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prompt: string,
+  model: nano-banana,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  nanoBananaParams?: {
+    aspect_ratio?: string,
+    output_format?: jpg | png | webp,
+    image_input?: string[],
+    resolution?: 512px | 1K | 2K | 4K,
+    google_search?: boolean,
+    image_search?: boolean
+  }
+} | {
+  prompt: string,
+  model: nano-banana-pro,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  nanoBananaParams?: {
+    aspect_ratio?: string,
+    output_format?: jpg | png | webp,
+    image_input?: string[],
+    resolution?: 512px | 1K | 2K | 4K,
+    google_search?: boolean,
+    image_search?: boolean
+  }
+} | {
+  prompt: string,
+  model: nano-banana-2,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  nanoBananaParams?: {
+    aspect_ratio?: string,
+    output_format?: jpg | png | webp,
+    image_input?: string[],
+    resolution?: 512px | 1K | 2K | 4K,
+    google_search?: boolean,
+    image_search?: boolean
+  }
+} | {
+  prompt: string,
+  model: nano-banana-2-lite,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  nanoBananaParams?: {
+    aspect_ratio?: string,
+    output_format?: jpg | png | webp,
+    image_input?: string[],
+    resolution?: 512px | 1K | 2K | 4K,
+    google_search?: boolean,
+    image_search?: boolean
+  }
+} | {
+  prompt: string,
+  model: flux-1.1-pro,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  fluxParams?: {
+    aspect_ratio?: string,
+    output_format?: jpg | png | webp,
+    output_quality?: number,
+    seed?: number,
+    width?: number,
+    height?: number,
+    image_prompt?: string,
+    image_prompt_strength?: number,
+    raw?: boolean,
+    input_images?: string[],
+    resolution?: string,
+    steps?: number,
+    guidance?: number,
+    go_fast?: boolean,
+    prompt_upsampling?: boolean
+  }
+} | {
+  prompt: string,
+  model: flux-1.1-pro-ultra,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  fluxParams?: {
+    aspect_ratio?: string,
+    output_format?: jpg | png | webp,
+    output_quality?: number,
+    seed?: number,
+    width?: number,
+    height?: number,
+    image_prompt?: string,
+    image_prompt_strength?: number,
+    raw?: boolean,
+    input_images?: string[],
+    resolution?: string,
+    steps?: number,
+    guidance?: number,
+    go_fast?: boolean,
+    prompt_upsampling?: boolean
+  }
+} | {
+  prompt: string,
+  model: flux-2-pro,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  fluxParams?: {
+    aspect_ratio?: string,
+    output_format?: jpg | png | webp,
+    output_quality?: number,
+    seed?: number,
+    width?: number,
+    height?: number,
+    image_prompt?: string,
+    image_prompt_strength?: number,
+    raw?: boolean,
+    input_images?: string[],
+    steps?: number,
+    guidance?: number,
+    go_fast?: boolean,
+    prompt_upsampling?: boolean,
+    resolution?: 0.5MP | 1MP | 2MP | 4MP | match_input_image
+  }
+} | {
+  prompt: string,
+  model: flux-2-dev,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  fluxParams?: {
+    aspect_ratio?: string,
+    output_format?: jpg | png | webp,
+    output_quality?: number,
+    seed?: number,
+    image_prompt?: string,
+    image_prompt_strength?: number,
+    raw?: boolean,
+    input_images?: string[],
+    steps?: number,
+    guidance?: number,
+    go_fast?: boolean,
+    prompt_upsampling?: boolean,
+    width?: number,
+    height?: number
+  }
+} | {
+  prompt: string,
+  model: flux-2-flex,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  fluxParams?: {
+    aspect_ratio?: string,
+    output_format?: jpg | png | webp,
+    output_quality?: number,
+    seed?: number,
+    width?: number,
+    height?: number,
+    image_prompt?: string,
+    image_prompt_strength?: number,
+    raw?: boolean,
+    input_images?: string[],
+    steps?: number,
+    guidance?: number,
+    go_fast?: boolean,
+    prompt_upsampling?: boolean,
+    resolution?: 0.5MP | 1MP | 2MP | 4MP | match_input_image
+  }
+} | {
+  prompt: string,
+  model: flux-2-max,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  fluxParams?: {
+    aspect_ratio?: string,
+    output_format?: jpg | png | webp,
+    output_quality?: number,
+    seed?: number,
+    width?: number,
+    height?: number,
+    image_prompt?: string,
+    image_prompt_strength?: number,
+    raw?: boolean,
+    input_images?: string[],
+    steps?: number,
+    guidance?: number,
+    go_fast?: boolean,
+    prompt_upsampling?: boolean,
+    resolution?: 0.5MP | 1MP | 2MP | 4MP | match_input_image
+  }
+} | {
+  prompt: string,
+  model: seedream-3,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  seedreamParams?: {
+    aspect_ratio?: string,
+    seed?: number,
+    size?: string,
+    width?: number,
+    height?: number,
+    guidance_scale?: number,
+    resolution?: string,
+    use_pre_llm?: boolean,
+    enhance_prompt?: boolean,
+    image_input?: string[],
+    output_format?: jpg | png
+  }
+} | {
+  prompt: string,
+  model: seedream-3.1,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  seedreamParams?: {
+    aspect_ratio?: string,
+    seed?: number,
+    size?: string,
+    width?: number,
+    height?: number,
+    guidance_scale?: number,
+    resolution?: string,
+    use_pre_llm?: boolean,
+    enhance_prompt?: boolean,
+    image_input?: string[],
+    output_format?: jpg | png
+  }
+} | {
+  prompt: string,
+  model: seedream-4,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  seedreamParams?: {
+    aspect_ratio?: string,
+    seed?: number,
+    size?: string,
+    width?: number,
+    height?: number,
+    guidance_scale?: number,
+    resolution?: string,
+    use_pre_llm?: boolean,
+    enhance_prompt?: boolean,
+    image_input?: string[],
+    output_format?: jpg | png
+  }
+} | {
+  prompt: string,
+  model: seedream-4.5,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  seedreamParams?: {
+    aspect_ratio?: string,
+    seed?: number,
+    size?: string,
+    width?: number,
+    height?: number,
+    guidance_scale?: number,
+    resolution?: string,
+    use_pre_llm?: boolean,
+    enhance_prompt?: boolean,
+    image_input?: string[],
+    output_format?: jpg | png
+  }
+} | {
+  prompt: string,
+  model: seedream-5-lite,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  seedreamParams?: {
+    aspect_ratio?: string,
+    seed?: number,
+    size?: string,
+    width?: number,
+    height?: number,
+    guidance_scale?: number,
+    resolution?: string,
+    use_pre_llm?: boolean,
+    enhance_prompt?: boolean,
+    image_input?: string[],
+    output_format?: jpg | png
+  }
+} | {
+  prompt: string,
+  model: seedream-5-pro,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  seedreamParams?: {
+    aspect_ratio?: string,
+    seed?: number,
+    size?: string,
+    width?: number,
+    height?: number,
+    guidance_scale?: number,
+    resolution?: string,
+    use_pre_llm?: boolean,
+    enhance_prompt?: boolean,
+    image_input?: string[],
+    output_format?: jpg | png
+  }
+} | {
+  prompt: string,
+  model: ideogram-v2,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  ideogramParams?: {
+    aspect_ratio?: string,
+    resolution?: string,
+    seed?: number,
+    style_type?: string,
+    magic_prompt_option?: Auto | On | Off,
+    negative_prompt?: string,
+    image?: string,
+    mask?: string,
+    style_preset?: string,
+    style_reference_images?: string[],
+    rendering_speed?: default | turbo | quality,
+    character_reference_image?: string
+  }
+} | {
+  prompt: string,
+  model: ideogram-v2-turbo,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  ideogramParams?: {
+    aspect_ratio?: string,
+    resolution?: string,
+    seed?: number,
+    style_type?: string,
+    magic_prompt_option?: Auto | On | Off,
+    negative_prompt?: string,
+    image?: string,
+    mask?: string,
+    style_preset?: string,
+    style_reference_images?: string[],
+    rendering_speed?: default | turbo | quality,
+    character_reference_image?: string
+  }
+} | {
+  prompt: string,
+  model: ideogram-v2a,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  ideogramParams?: {
+    aspect_ratio?: string,
+    resolution?: string,
+    seed?: number,
+    style_type?: string,
+    magic_prompt_option?: Auto | On | Off,
+    negative_prompt?: string,
+    image?: string,
+    mask?: string,
+    style_preset?: string,
+    style_reference_images?: string[],
+    rendering_speed?: default | turbo | quality,
+    character_reference_image?: string
+  }
+} | {
+  prompt: string,
+  model: ideogram-v2a-turbo,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  ideogramParams?: {
+    aspect_ratio?: string,
+    resolution?: string,
+    seed?: number,
+    style_type?: string,
+    magic_prompt_option?: Auto | On | Off,
+    negative_prompt?: string,
+    image?: string,
+    mask?: string,
+    style_preset?: string,
+    style_reference_images?: string[],
+    rendering_speed?: default | turbo | quality,
+    character_reference_image?: string
+  }
+} | {
+  prompt: string,
+  model: ideogram-v3-balanced,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  ideogramParams?: {
+    aspect_ratio?: string,
+    resolution?: string,
+    seed?: number,
+    style_type?: string,
+    magic_prompt_option?: Auto | On | Off,
+    negative_prompt?: string,
+    image?: string,
+    mask?: string,
+    style_preset?: string,
+    style_reference_images?: string[],
+    rendering_speed?: default | turbo | quality,
+    character_reference_image?: string
+  }
+} | {
+  prompt: string,
+  model: ideogram-v3-turbo,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  ideogramParams?: {
+    aspect_ratio?: string,
+    resolution?: string,
+    seed?: number,
+    style_type?: string,
+    magic_prompt_option?: Auto | On | Off,
+    negative_prompt?: string,
+    image?: string,
+    mask?: string,
+    style_preset?: string,
+    style_reference_images?: string[],
+    rendering_speed?: default | turbo | quality,
+    character_reference_image?: string
+  }
+} | {
+  prompt: string,
+  model: ideogram-v3-quality,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  ideogramParams?: {
+    aspect_ratio?: string,
+    resolution?: string,
+    seed?: number,
+    style_type?: string,
+    magic_prompt_option?: Auto | On | Off,
+    negative_prompt?: string,
+    image?: string,
+    mask?: string,
+    style_preset?: string,
+    style_reference_images?: string[],
+    rendering_speed?: default | turbo | quality,
+    character_reference_image?: string
+  }
+} | {
+  prompt: string,
+  model: ideogram-v4-balanced,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  ideogramParams?: {
+    aspect_ratio?: string,
+    resolution?: string,
+    seed?: number,
+    style_type?: string,
+    magic_prompt_option?: Auto | On | Off,
+    negative_prompt?: string,
+    image?: string,
+    mask?: string,
+    style_preset?: string,
+    style_reference_images?: string[],
+    rendering_speed?: default | turbo | quality,
+    character_reference_image?: string
+  }
+} | {
+  prompt: string,
+  model: ideogram-v4-turbo,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  ideogramParams?: {
+    aspect_ratio?: string,
+    resolution?: string,
+    seed?: number,
+    style_type?: string,
+    magic_prompt_option?: Auto | On | Off,
+    negative_prompt?: string,
+    image?: string,
+    mask?: string,
+    style_preset?: string,
+    style_reference_images?: string[],
+    rendering_speed?: default | turbo | quality,
+    character_reference_image?: string
+  }
+} | {
+  prompt: string,
+  model: ideogram-v4-quality,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  ideogramParams?: {
+    aspect_ratio?: string,
+    resolution?: string,
+    seed?: number,
+    style_type?: string,
+    magic_prompt_option?: Auto | On | Off,
+    negative_prompt?: string,
+    image?: string,
+    mask?: string,
+    style_preset?: string,
+    style_reference_images?: string[],
+    rendering_speed?: default | turbo | quality,
+    character_reference_image?: string
+  }
+} | {
+  prompt: string,
+  model: ideogram-character,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  ideogramParams: {
+    aspect_ratio?: string,
+    resolution?: string,
+    seed?: number,
+    style_type?: string,
+    magic_prompt_option?: Auto | On | Off,
+    negative_prompt?: string,
+    image?: string,
+    mask?: string,
+    style_preset?: string,
+    style_reference_images?: string[],
+    rendering_speed?: default | turbo | quality,
+    character_reference_image: string
+  }
+} | {
+  prompt: string,
+  model: stable-diffusion-3.5-large,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  stableDiffusionParams?: {
+    aspect_ratio?: 1:1 | 16:9 | 21:9 | 3:2 | 2:3 | 4:5 | 5:4 | 9:16 | 9:21,
+    cfg?: number,
+    steps?: number,
+    seed?: number,
+    negative_prompt?: string,
+    image?: string,
+    prompt_strength?: number,
+    output_format?: webp | jpg | png,
+    output_quality?: number
+  }
+} | {
+  prompt: string,
+  model: stable-diffusion-3.5-large-turbo,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  stableDiffusionParams?: {
+    aspect_ratio?: 1:1 | 16:9 | 21:9 | 3:2 | 2:3 | 4:5 | 5:4 | 9:16 | 9:21,
+    cfg?: number,
+    steps?: number,
+    seed?: number,
+    negative_prompt?: string,
+    image?: string,
+    prompt_strength?: number,
+    output_format?: webp | jpg | png,
+    output_quality?: number
+  }
+} | {
+  prompt: string,
+  model: stable-diffusion-3.5-medium,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  stableDiffusionParams?: {
+    aspect_ratio?: 1:1 | 16:9 | 21:9 | 3:2 | 2:3 | 4:5 | 5:4 | 9:16 | 9:21,
+    cfg?: number,
+    steps?: number,
+    seed?: number,
+    negative_prompt?: string,
+    image?: string,
+    prompt_strength?: number,
+    output_format?: webp | jpg | png,
+    output_quality?: number
+  }
+} | {
+  prompt: string,
+  model: stable-diffusion-3,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  stableDiffusionParams?: {
+    aspect_ratio?: 1:1 | 16:9 | 21:9 | 3:2 | 2:3 | 4:5 | 5:4 | 9:16 | 9:21,
+    cfg?: number,
+    steps?: number,
+    seed?: number,
+    negative_prompt?: string,
+    image?: string,
+    prompt_strength?: number,
+    output_format?: webp | jpg | png,
+    output_quality?: number
+  }
+} | {
+  prompt: string,
+  model: imagen-3,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  imagenParams?: {
+    aspect_ratio?: 1:1 | 9:16 | 16:9 | 3:4 | 4:3,
+    output_format?: jpg | png,
+    image_size?: 1K | 2K
+  }
+} | {
+  prompt: string,
+  model: imagen-3-fast,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  imagenParams?: {
+    aspect_ratio?: 1:1 | 9:16 | 16:9 | 3:4 | 4:3,
+    output_format?: jpg | png,
+    image_size?: 1K | 2K
+  }
+} | {
+  prompt: string,
+  model: imagen-4,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  imagenParams?: {
+    aspect_ratio?: 1:1 | 9:16 | 16:9 | 3:4 | 4:3,
+    output_format?: jpg | png,
+    image_size?: 1K | 2K
+  }
+} | {
+  prompt: string,
+  model: imagen-4-ultra,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  imagenParams?: {
+    aspect_ratio?: 1:1 | 9:16 | 16:9 | 3:4 | 4:3,
+    output_format?: jpg | png,
+    image_size?: 1K | 2K
+  }
+} | {
+  prompt: string,
+  model: imagen-4-fast,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  imagenParams?: {
+    aspect_ratio?: 1:1 | 9:16 | 16:9 | 3:4 | 4:3,
+    output_format?: jpg | png,
+    image_size?: 1K | 2K
+  }
+} | {
+  prompt: string,
+  model: dall-e-3,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  dalleParams?: {
+    aspect_ratio?: 1:1 | 3:2 | 2:3,
+    style?: vivid | natural
+  }
+} | {
+  prompt: string,
+  model: dall-e-2,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  dalleParams?: {
+    aspect_ratio?: 1:1 | 3:2 | 2:3,
+    style?: vivid | natural
+  }
+} | {
+  prompt: string,
+  model: gpt-image-1.5,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  gptImageParams?: {
+    quality?: low | medium | high | auto,
+    aspect_ratio?: 1:1 | 3:2 | 2:3,
+    output_format?: png | jpeg | webp,
+    background?: auto | transparent | opaque,
+    input_images?: string[] | null,
+    input_fidelity?: low | high,
+    number_of_images?: number
+  }
+} | {
+  prompt: string,
+  model: gpt-image-2,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  gptImage2Params?: {
+    quality?: low | medium | high | auto,
+    aspect_ratio?: 1:1 | 3:2 | 2:3,
+    output_format?: png | jpeg | webp,
+    background?: auto | opaque,
+    moderation?: auto | low,
+    input_images?: string[] | null,
+    number_of_images?: number
+  }
+} | {
+  prompt: string,
+  model: kling-image,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  klingImageParams?: {
+    model_name?: kling-v1 | kling-v1-5 | kling-v2,
+    negative_prompt?: string,
+    image?: string,
+    image_fidelity?: number,
+    n?: number,
+    aspect_ratio?: 16:9 | 9:16 | 1:1 | 4:3 | 3:4 | 3:2 | 2:3
+  }
+} | {
+  prompt: string,
+  model: qwen-image,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  qwenImageParams?: {
+    task_type?: text-to-image | image-to-image | image-edit,
+    image_url?: string,
+    image_size?: square | square_hd | portrait_4_3 | portrait_16_9 | landscape_4_3 | landscape_16_9,
+    negative_prompt?: string,
+    output_format?: png | jpeg,
+    seed?: number,
+    num_inference_steps?: number,
+    guidance_scale?: number,
+    acceleration?: none | regular | high,
+    strength?: number,
+    num_images?: number
+  }
+} | {
+  prompt: string,
+  model: qwen-image-2,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  qwenImage2Params?: {
+    image?: string,
+    aspect_ratio?: 1:1 | 2:3 | 3:2 | 3:4 | 4:3 | 9:16 | 16:9 | 21:9 | 2:1 | 1:2,
+    negative_prompt?: string,
+    seed?: number
+  }
+} | {
+  prompt: string,
+  model: qwen-image-2-pro,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  qwenImage2Params?: {
+    image?: string,
+    aspect_ratio?: 1:1 | 2:3 | 3:2 | 3:4 | 4:3 | 9:16 | 16:9 | 21:9 | 2:1 | 1:2,
+    negative_prompt?: string,
+    seed?: number
+  }
+} | {
+  prompt: string,
+  model: wan-image-2.6,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  wanImageParams?: {
+    image?: string,
+    aspect_ratio?: 1:1 | 2:3 | 3:2 | 3:4 | 4:3 | 9:16 | 16:9 | 21:9,
+    negative_prompt?: string,
+    seed?: number,
+    prompt_extend?: boolean
+  }
+} | {
+  prompt: string,
+  model: wan-image-2.7,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  wanImage27Params?: {
+    image?: string,
+    aspect_ratio?: 1:1 | 2:3 | 3:2 | 3:4 | 4:3 | 9:16 | 16:9 | 21:9,
+    seed?: number,
+    thinking_mode?: boolean
+  }
+} | {
+  prompt: string,
+  model: wan-image-2.7-pro,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  wanImage27Params?: {
+    image?: string,
+    aspect_ratio?: 1:1 | 2:3 | 3:2 | 3:4 | 4:3 | 9:16 | 16:9 | 21:9,
+    seed?: number,
+    thinking_mode?: boolean
+  }
+} | {
+  prompt: string,
+  model: grok-imagine-image,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  grokImagineParams?: {
+    image?: string,
+    aspect_ratio?: 1:1 | 2:3 | 3:2 | 16:9 | 9:16
+  }
+} | {
+  prompt: string,
+  model: grok-image,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  grokImageParams?: {
+    image?: string,
+    aspect_ratio?: auto | 1:1 | 16:9 | 9:16 | 4:3 | 3:4 | 3:2 | 2:3 | 2:1 | 1:2 | 19.5:9 | 9:19.5 | 20:9 | 9:20,
+    resolution?: 1k | 2k,
+    quality?: low | medium
+  }
+} | {
+  prompt: string,
+  model: reve-create,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  reveParams?: {
+    aspect_ratio?: 16:9 | 9:16 | 3:2 | 2:3 | 4:3 | 3:4 | 1:1,
+    seed?: number,
+    version?: string
+  }
+} | {
+  prompt: string,
+  model: flux-lora,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  fluxLoraParams: {
+    loraId: string,
+    num_outputs?: number,
+    aspect_ratio?: 1:1 | 16:9 | 9:16 | 4:3 | 3:4 | 3:2 | 2:3,
+    output_format?: png | jpg | webp,
+    lora_strength?: number,
+    guidance_scale?: number,
+    num_inference_steps?: number,
+    seed?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### removeBackground
+
+`images.removeBackground`
+
+Queue background removal. The selected model determines the credit cost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apiframe.api.images.removeBackground({
+	body: {
+		model: 'bria-bg-remove',
+		briaBgRemoveParams: { image: 'https://example.com/media/mountain-lake.png' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  model: bria-bg-remove,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  briaBgRemoveParams: {
+    image: string,
+    content_moderation?: boolean
+  }
+} | {
+  model: 851-bg-remove,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  lab851BgRemoveParams: {
+    image: string,
+    format?: png | jpg,
+    threshold?: number,
+    reverse?: boolean,
+    background_type?: rgba | map | green | white | blur | overlay
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### upscale
+
+`images.upscale`
+
+Queue image upscaling with Clarity. This operation consumes credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apiframe.api.images.upscale({
+	body: {
+		model: 'clarity-upscale',
+		clarityUpscaleParams: { image: 'https://example.com/media/mountain-lake.png' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  model: clarity-upscale,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  clarityUpscaleParams: {
+    image: string,
+    prompt?: string,
+    negative_prompt?: string,
+    scale_factor?: 1 | 2 | 4 | 8,
+    creativity?: number,
+    resemblance?: number,
+    dynamic?: number,
+    num_inference_steps?: number,
+    seed?: number,
+    output_format?: png | jpg | webp,
+    sharpen?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Jobs
+
+### download
+
+`jobs.download`
+
+Download an Apiframe CDN file from a completed job result. Pass the path relative to result, such as [images, 0] or [video].
+
+**Risk:** `read`
+
+```ts
+await corsair.apiframe.api.jobs.download({
+	id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	resultPath: ['images', 0],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `resultPath` | `(string \| number)[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`jobs.get`
+
+Get job progress, status and available CDN results.
+
+**Risk:** `read`
+
+```ts
+await corsair.apiframe.api.jobs.get({ id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  model?: string | null,
+  progress?: number | null | null,
+  input?: Record<string, any> | null | null,
+  result?: any | null,
+  error?: string | null | null,
+  creditCost?: number | null | null,
+  webhookStatus?: string | null | null,
+  createdAt?: string | null,
+  completedAt?: string | null | null,
+  expired?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`jobs.list`
+
+List jobs and return a cursor for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.apiframe.api.jobs.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `QUEUED \| PROCESSING \| COMPLETED \| FAILED \| CANCELLED` | No | — |
+| `model` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `scope` | `user \| team` | No | — |
+| `search` | `string` | No | — |
+| `include_models` | `true \| false` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobs?: {
+    id?: string | null,
+    status?: string | null,
+    model?: string | null,
+    progress?: any | null,
+    result?: any | null,
+    error?: any | null,
+    creditCost?: any | null,
+    webhookStatus?: any | null,
+    createdAt?: string | null,
+    completedAt?: any | null,
+    expired?: boolean | null
+  }[] | null,
+  nextCursor?: string | null | null,
+  hasMore?: boolean | null,
+  models?: string[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Loras
+
+### delete
+
+`loras.delete`
+
+Archive a trained LoRA.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apiframe.api.loras.delete({ id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`loras.get`
+
+Get LoRA metadata and training status.
+
+**Risk:** `read`
+
+```ts
+await corsair.apiframe.api.loras.get({ id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  userId?: string | null,
+  teamId?: string | null,
+  name?: string | null,
+  subjectKind?: string | null,
+  gender?: string | null | null,
+  ethnicity?: string | null | null,
+  age?: string | null | null,
+  status?: string | null,
+  imageCount?: number | null,
+  steps?: number | null,
+  loraRank?: number | null,
+  isReady?: boolean | null,
+  error?: string | null | null,
+  createdAt?: string | null,
+  startedAt?: string | null | null,
+  completedAt?: string | null | null,
+  hasWeights?: boolean | null,
+  triggerWord?: string | null | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`loras.list`
+
+List trained LoRAs and return the cursor for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.apiframe.api.loras.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `includeArchived` | `true \| false` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    userId?: string | null,
+    teamId?: string | null,
+    name?: string | null,
+    subjectKind?: string | null,
+    gender?: any | null,
+    ethnicity?: any | null,
+    age?: any | null,
+    status?: string | null,
+    imageCount?: number | null,
+    steps?: number | null,
+    loraRank?: number | null,
+    isReady?: boolean | null,
+    error?: any | null,
+    createdAt?: string | null,
+    startedAt?: any | null,
+    completedAt?: any | null,
+    hasWeights?: boolean | null,
+    triggerWord?: any | null
+  }[] | null,
+  nextCursor?: string | null | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### train
+
+`loras.train`
+
+Train a LoRA from 15 to 30 subject images. Costs two credits up front, refunded if training fails.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apiframe.api.loras.train({
+	name: 'Mountain landscape',
+	subjectKind: 'object',
+	images: [{ url: 'https://example.com/photos/subject-1.jpg' }, { url: 'https://example.com/photos/subject-2.jpg' }, { url: 'https://example.com/photos/subject-3.jpg' }, { url: 'https://example.com/photos/subject-4.jpg' }, { url: 'https://example.com/photos/subject-5.jpg' }, { url: 'https://example.com/photos/subject-6.jpg' }, { url: 'https://example.com/photos/subject-7.jpg' }, { url: 'https://example.com/photos/subject-8.jpg' }, { url: 'https://example.com/photos/subject-9.jpg' }, { url: 'https://example.com/photos/subject-10.jpg' }, { url: 'https://example.com/photos/subject-11.jpg' }, { url: 'https://example.com/photos/subject-12.jpg' }, { url: 'https://example.com/photos/subject-13.jpg' }, { url: 'https://example.com/photos/subject-14.jpg' }, { url: 'https://example.com/photos/subject-15.jpg' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `subjectKind` | `person \| style \| object` | No | — |
+| `gender` | `female \| male \| non-binary` | No | — |
+| `ethnicity` | `string` | No | — |
+| `age` | `string` | No | — |
+| `steps` | `number` | No | — |
+| `loraRank` | `number` | No | — |
+| `webhookUrl` | `string` | No | — |
+| `webhookEvents` | `(completed \| failed)[]` | No | — |
+| `images` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  imageCount?: number | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Models
+
+### list
+
+`models.list`
+
+List the supported model catalog, modalities and model credit ranges.
+
+**Risk:** `read`
+
+```ts
+await corsair.apiframe.api.models.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modality` | `image \| video \| music` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  models?: {
+    id?: string | null,
+    label?: string | null,
+    modality?: string | null,
+    description?: string | null,
+    pricingMode?: string | null,
+    costMin?: number | null,
+    costMax?: number | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Music
+
+### generate
+
+`music.generate`
+
+Queue music generation. The model and output settings determine the credit cost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apiframe.api.music.generate({
+	body: { prompt: 'A mountain landscape at dawn', model: 'suno' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prompt: string,
+  model: suno,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  sunoParams?: {
+    custom_mode?: boolean,
+    instrumental?: boolean,
+    model_version?: V4 | V4_5 | V4_5ALL | V4_5PLUS | V5 | V5_5,
+    title?: string,
+    style?: string,
+    negative_tags?: string,
+    vocal_gender?: m | f,
+    style_weight?: number,
+    weirdness_constraint?: number,
+    auto_lyrics?: boolean
+  }
+} | {
+  prompt?: string,
+  model: udio,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  udioParams?: {
+    lyrics_type?: generate | user | instrumental,
+    negative_tags?: string,
+    seed?: number,
+    title?: string,
+    style?: string,
+    lyrics?: string,
+    model?: udio32-v1.5 | udio32-v1 | udio32-v2 | udio130-v1.5 | udio130-v1,
+    duration?: 32 | 65 | 97 | 130,
+    lyrics_prompt?: string,
+    manual_mode?: boolean,
+    prompt_strength?: number,
+    lyrics_strength?: number,
+    clarity_strength?: number,
+    generation_quality?: number,
+    bpm?: number,
+    voice?: {
+      name?: string,
+      id?: string,
+      file?: string,
+      song?: string,
+      similarity?: number,
+      cropStart?: number
+    },
+    style_ref?: {
+      name?: string,
+      id?: string,
+      file?: string,
+      song?: string,
+      similarity?: number,
+      cropStart?: number
+    }
+  }
+} | {
+  prompt: string,
+  model: producer,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  producerParams?: {
+    model_version?: FUZZ_2_PRO | FUZZ_2 | FUZZ_2_RAW | FUZZ_1_1_PRO | FUZZ_1_PRO | FUZZ_1,
+    lyrics?: string,
+    instrumental?: boolean,
+    title?: string,
+    seed?: string,
+    lyrics_strength?: number,
+    sound_strength?: number,
+    weirdness?: number
+  }
+} | {
+  prompt: string,
+  model: lyria-3-clip,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  lyriaParams?: {
+    reference_images?: string[]
+  }
+} | {
+  prompt: string,
+  model: lyria-3-pro,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  lyriaParams?: {
+    reference_images?: string[]
+  }
+} | {
+  prompt: string,
+  model: elevenlabs-music,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  elevenlabsParams?: {
+    music_length_ms?: number,
+    force_instrumental?: boolean,
+    output_format?: mp3_standard | mp3_high_quality | wav_16khz | wav_22khz | wav_24khz | wav_cd_quality
+  }
+} | {
+  prompt: string,
+  model: mureka,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  murekaParams?: {
+    model_version?: auto | mureka-7.6 | mureka-o2 | mureka-8 | mureka-9,
+    lyrics?: string,
+    instrumental?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### generateLyrics
+
+`music.generateLyrics`
+
+Queue Udio lyric generation. This operation consumes credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apiframe.api.music.generateLyrics({
+	body: { prompt: 'A mountain landscape at dawn' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prompt: string,
+  duration?: 32 | 65 | 97 | 130,
+  lyrics?: string,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### importAudio
+
+`music.importAudio`
+
+Import an audio URL into Udio for use in subsequent music actions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apiframe.api.music.importAudio({
+	body: { audioUrl: 'https://example.com/media/lake-theme.mp3' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  audioUrl: string,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### runSunoAction
+
+`music.runSunoAction`
+
+Extend, cover, add vocals or split stems from a Suno job. Each action consumes credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apiframe.api.music.runSunoAction({
+	body: { action: 'extend', parentJobId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: extend,
+  continueAt?: number,
+  prompt?: string,
+  title?: string,
+  style?: string,
+  negative_tags?: string,
+  parentJobId: string,
+  index?: 1 | 2,
+  trackId?: string,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[]
+} | {
+  action: cover,
+  prompt?: string,
+  title?: string,
+  style?: string,
+  negative_tags?: string,
+  audio_weight?: number,
+  parentJobId: string,
+  index?: 1 | 2,
+  trackId?: string,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[]
+} | {
+  action: add_vocals,
+  prompt: string,
+  title?: string,
+  style?: string,
+  negative_tags?: string,
+  parentJobId: string,
+  index?: 1 | 2,
+  trackId?: string,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[]
+} | {
+  action: stems,
+  parentJobId: string,
+  index?: 1 | 2,
+  trackId?: string,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### runUdioAction
+
+`music.runUdioAction`
+
+Queue an extension or remix of an existing Udio job. This operation consumes credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apiframe.api.music.runUdioAction({
+	body: { action: 'extend', parentJobId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: extend,
+  placement?: after-add-section | after-add-outro | before-add-section | before-add-intro,
+  output_length?: number,
+  prompt?: string,
+  lyrics?: string,
+  lyrics_prompt?: string,
+  lyrics_type?: generate | user | instrumental,
+  negative_tags?: string,
+  model?: udio32-v1.5 | udio32-v1 | udio32-v2 | udio130-v1.5 | udio130-v1,
+  seed?: number,
+  prompt_strength?: number,
+  lyrics_strength?: number,
+  clarity_strength?: number,
+  generation_quality?: number,
+  bpm?: number,
+  voice?: {
+    name?: string,
+    id?: string,
+    file?: string,
+    song?: string,
+    similarity?: number,
+    cropStart?: number
+  },
+  style_ref?: {
+    name?: string,
+    id?: string,
+    file?: string,
+    song?: string,
+    similarity?: number,
+    cropStart?: number
+  },
+  parentJobId: string,
+  index?: 1 | 2,
+  trackId?: string,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[]
+} | {
+  action: remix,
+  remix_strength?: number,
+  crop_range?: JsonValue[],
+  prompt?: string,
+  lyrics?: string,
+  lyrics_prompt?: string,
+  lyrics_type?: generate | user | instrumental,
+  negative_tags?: string,
+  model?: udio32-v1.5 | udio32-v1 | udio32-v2 | udio130-v1.5 | udio130-v1,
+  seed?: number,
+  prompt_strength?: number,
+  lyrics_strength?: number,
+  clarity_strength?: number,
+  generation_quality?: number,
+  bpm?: number,
+  voice?: {
+    name?: string,
+    id?: string,
+    file?: string,
+    song?: string,
+    similarity?: number,
+    cropStart?: number
+  },
+  style_ref?: {
+    name?: string,
+    id?: string,
+    file?: string,
+    song?: string,
+    similarity?: number,
+    cropStart?: number
+  },
+  parentJobId: string,
+  index?: 1 | 2,
+  trackId?: string,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Uploads
+
+### create
+
+`uploads.create`
+
+Upload one image, video or audio file and return its short-lived CDN URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apiframe.api.uploads.create({
+	file: { url: 'https://example.com/media/mountain-lake.png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  kind?: string | null,
+  contentType?: string | null,
+  byteSize?: number | null,
+  expiresAt?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Videos
+
+### edit
+
+`videos.edit`
+
+Queue a video transformation with a prompt. This operation consumes credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apiframe.api.videos.edit({
+	body: {
+		prompt: 'A mountain landscape at dawn',
+		model: 'wan-2.7-videoedit',
+		wan27VideoeditParams: { video: 'https://example.com/media/mountain-lake.mp4' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prompt: string,
+  model: wan-2.7-videoedit,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  wan27VideoeditParams: {
+    video: string,
+    reference_image?: string,
+    negative_prompt?: string,
+    resolution?: 720p | 1080p,
+    aspect_ratio?: auto | 16:9 | 9:16 | 1:1 | 4:3 | 3:4,
+    audio_setting?: auto | origin,
+    duration?: number,
+    seed?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### generate
+
+`videos.generate`
+
+Queue video generation. Duration, audio, resolution and model determine the credit cost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apiframe.api.videos.generate({
+	body: { prompt: 'A mountain landscape at dawn', model: 'kling-2.1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prompt: string,
+  model: kling-2.1,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  klingParams?: {
+    start_image?: string,
+    end_image?: string,
+    negative_prompt?: string,
+    mode?: standard | pro,
+    duration?: 5 | 10
+  }
+} | {
+  prompt: string,
+  model: kling-2.1-master,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  klingParams?: {
+    start_image?: string,
+    negative_prompt?: string,
+    aspect_ratio?: 16:9 | 9:16 | 1:1,
+    duration?: 5 | 10
+  }
+} | {
+  prompt: string,
+  model: kling-2.5-turbo-pro,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  klingParams?: {
+    start_image?: string,
+    end_image?: string,
+    negative_prompt?: string,
+    aspect_ratio?: 16:9 | 9:16 | 1:1,
+    duration?: 5 | 10,
+    guidance_scale?: number
+  }
+} | {
+  prompt: string,
+  model: kling-2.6,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  klingParams?: {
+    start_image?: string,
+    negative_prompt?: string,
+    aspect_ratio?: 16:9 | 9:16 | 1:1,
+    duration?: 5 | 10,
+    generate_audio?: boolean
+  }
+} | {
+  prompt: string,
+  model: kling-3.0,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  klingParams?: {
+    start_image?: string,
+    end_image?: string,
+    negative_prompt?: string,
+    aspect_ratio?: 16:9 | 9:16 | 1:1,
+    duration?: number,
+    mode?: standard | pro | 4k,
+    generate_audio?: boolean,
+    multi_prompt?: string
+  }
+} | {
+  prompt: string,
+  model: kling-3.0-omni,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  klingParams?: {
+    start_image?: string,
+    end_image?: string,
+    negative_prompt?: string,
+    aspect_ratio?: 16:9 | 9:16 | 1:1,
+    duration?: number,
+    mode?: standard | pro | 4k,
+    generate_audio?: boolean,
+    keep_original_sound?: boolean,
+    reference_images?: string[],
+    reference_video?: string,
+    video_reference_type?: feature | base,
+    multi_prompt?: {
+      prompt: string,
+      duration: number
+    }[]
+  }
+} | {
+  prompt: string,
+  model: kling-3.0-motion-control,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  klingParams: {
+    image: string,
+    video: string,
+    mode?: std | pro,
+    character_orientation?: image | video,
+    keep_original_sound?: boolean
+  }
+} | {
+  prompt: string,
+  model: kling-4.0,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  klingParams?: {
+    start_image?: string,
+    middle_images?: string[],
+    end_image?: string,
+    reference_images?: string[],
+    reference_videos?: string[],
+    base_video?: string,
+    keep_original_sound?: boolean,
+    aspect_ratio?: 21:9 | 16:9 | 9:16 | 1:1,
+    resolution?: 720p | 1080p,
+    duration?: number
+  }
+} | {
+  prompt: string,
+  model: kling-4.0-flash,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  klingParams?: {
+    start_image?: string,
+    reference_images?: string[],
+    reference_videos?: string[],
+    base_video?: string,
+    keep_original_sound?: boolean,
+    aspect_ratio?: 21:9 | 16:9 | 9:16 | 1:1,
+    duration?: number
+  }
+} | {
+  prompt: string,
+  model: sora-2,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  soraParams?: {
+    duration?: 4 | 8 | 10 | 12 | 15,
+    aspect_ratio?: 16:9 | 9:16,
+    resolution?: standard | high,
+    start_image?: string
+  }
+} | {
+  prompt: string,
+  model: sora-2-pro,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  soraParams?: {
+    duration?: 4 | 8 | 10 | 12 | 15,
+    aspect_ratio?: 16:9 | 9:16,
+    resolution?: standard | high,
+    start_image?: string
+  }
+} | {
+  prompt: string,
+  model: seedance-1-lite,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  seedanceParams?: {
+    duration?: 5 | 10,
+    aspect_ratio?: 21:9 | 16:9 | 4:3 | 1:1 | 3:4 | 9:16 | 9:21,
+    resolution?: 480p | 720p | 1080p,
+    start_image?: string,
+    end_image?: string,
+    seed?: number,
+    camera_fixed?: boolean,
+    generate_audio?: boolean
+  }
+} | {
+  prompt: string,
+  model: seedance-1-pro,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  seedanceParams?: {
+    duration?: 5 | 10,
+    aspect_ratio?: 21:9 | 16:9 | 4:3 | 1:1 | 3:4 | 9:16 | 9:21,
+    resolution?: 480p | 720p | 1080p,
+    start_image?: string,
+    end_image?: string,
+    seed?: number,
+    camera_fixed?: boolean,
+    generate_audio?: boolean
+  }
+} | {
+  prompt: string,
+  model: seedance-1-pro-fast,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  seedanceParams?: {
+    duration?: 5 | 10,
+    aspect_ratio?: 21:9 | 16:9 | 4:3 | 1:1 | 3:4 | 9:16 | 9:21,
+    resolution?: 480p | 720p | 1080p,
+    start_image?: string,
+    end_image?: string,
+    seed?: number,
+    camera_fixed?: boolean,
+    generate_audio?: boolean
+  }
+} | {
+  prompt: string,
+  model: seedance-1.5-pro,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  seedanceParams?: {
+    duration?: 4 | 8 | 12,
+    aspect_ratio?: 21:9 | 16:9 | 4:3 | 1:1 | 3:4 | 9:16,
+    resolution?: 480p | 720p | 1080p,
+    start_image?: string,
+    end_image?: string,
+    seed?: number,
+    camera_fixed?: boolean,
+    generate_audio?: boolean
+  }
+} | {
+  prompt: string,
+  model: seedance-2,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  seedanceParams?: {
+    duration?: number,
+    aspect_ratio?: 21:9 | 16:9 | 4:3 | 1:1 | 3:4 | 9:16 | adaptive,
+    start_image?: string,
+    end_image?: string,
+    reference_image_urls?: string[],
+    reference_video_urls?: string[],
+    reference_audio_urls?: string[],
+    generate_audio?: boolean,
+    return_last_frame?: boolean,
+    web_search?: boolean,
+    seed?: number,
+    camera_fixed?: boolean,
+    resolution?: 480p | 720p | 1080p | 4k
+  }
+} | {
+  prompt: string,
+  model: seedance-2-fast,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  seedanceParams?: {
+    duration?: number,
+    aspect_ratio?: 21:9 | 16:9 | 4:3 | 1:1 | 3:4 | 9:16 | adaptive,
+    start_image?: string,
+    end_image?: string,
+    reference_image_urls?: string[],
+    reference_video_urls?: string[],
+    reference_audio_urls?: string[],
+    generate_audio?: boolean,
+    return_last_frame?: boolean,
+    web_search?: boolean,
+    seed?: number,
+    camera_fixed?: boolean,
+    resolution?: 480p | 720p
+  }
+} | {
+  prompt: string,
+  model: seedance-2-mini,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  seedanceParams?: {
+    duration?: number,
+    aspect_ratio?: 21:9 | 16:9 | 4:3 | 1:1 | 3:4 | 9:16 | adaptive,
+    start_image?: string,
+    end_image?: string,
+    reference_image_urls?: string[],
+    reference_video_urls?: string[],
+    reference_audio_urls?: string[],
+    generate_audio?: boolean,
+    return_last_frame?: boolean,
+    web_search?: boolean,
+    seed?: number,
+    camera_fixed?: boolean,
+    resolution?: 480p | 720p
+  }
+} | {
+  prompt: string,
+  model: seedance-2.5,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  seedanceParams?: {
+    duration?: number,
+    aspect_ratio?: 21:9 | 16:9 | 4:3 | 1:1 | 3:4 | 9:16 | adaptive,
+    resolution?: 480p | 720p,
+    start_image?: string,
+    end_image?: string,
+    reference_image_urls?: string[],
+    reference_video_urls?: string[],
+    reference_audio_urls?: string[],
+    generate_audio?: boolean,
+    return_last_frame?: boolean,
+    seed?: number
+  }
+} | {
+  prompt: string,
+  model: veo-2,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  veoParams?: {
+    duration?: 5 | 6 | 7 | 8,
+    aspect_ratio?: string,
+    seed?: number,
+    image?: string,
+    resolution?: 720p | 1080p,
+    generate_audio?: boolean,
+    negative_prompt?: string,
+    last_frame?: string,
+    reference_images?: string[]
+  }
+} | {
+  prompt: string,
+  model: veo-3,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  veoParams?: {
+    duration?: 4 | 6 | 8,
+    aspect_ratio?: string,
+    seed?: number,
+    image?: string,
+    resolution?: 720p | 1080p,
+    generate_audio?: boolean,
+    negative_prompt?: string,
+    last_frame?: string,
+    reference_images?: string[]
+  }
+} | {
+  prompt: string,
+  model: veo-3-fast,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  veoParams?: {
+    duration?: 4 | 6 | 8,
+    aspect_ratio?: string,
+    seed?: number,
+    image?: string,
+    resolution?: 720p | 1080p,
+    generate_audio?: boolean,
+    negative_prompt?: string,
+    last_frame?: string,
+    reference_images?: string[]
+  }
+} | {
+  prompt: string,
+  model: veo-3.1,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  veoParams?: {
+    duration?: 4 | 6 | 8,
+    aspect_ratio?: string,
+    seed?: number,
+    image?: string,
+    resolution?: 720p | 1080p,
+    generate_audio?: boolean,
+    negative_prompt?: string,
+    last_frame?: string,
+    reference_images?: string[]
+  }
+} | {
+  prompt: string,
+  model: veo-3.1-fast,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  veoParams?: {
+    duration?: 4 | 6 | 8,
+    aspect_ratio?: string,
+    seed?: number,
+    image?: string,
+    resolution?: 720p | 1080p,
+    generate_audio?: boolean,
+    negative_prompt?: string,
+    last_frame?: string,
+    reference_images?: string[]
+  }
+} | {
+  prompt: string,
+  model: veo-3.1-lite,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  veoParams?: {
+    duration?: 4 | 6 | 8,
+    aspect_ratio?: string,
+    seed?: number,
+    image?: string,
+    resolution?: 720p | 1080p,
+    negative_prompt?: string,
+    last_frame?: string
+  }
+} | {
+  prompt: string,
+  model: grok-imagine-video,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  grokImagineVideoParams?: {
+    duration?: 6 | 10 | 15,
+    aspect_ratio?: 1:1 | 16:9 | 9:16 | 4:3 | 3:4 | 3:2 | 2:3,
+    reference_images?: string[]
+  }
+} | {
+  prompt: string,
+  model: grok-imagine-video-1.5,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  grokImagineVideo15Params: {
+    image: string,
+    duration?: 6 | 10 | 15,
+    aspect_ratio?: auto | 1:1 | 16:9 | 9:16 | 4:3 | 3:4 | 3:2 | 2:3
+  }
+} | {
+  prompt: string,
+  model: hailuo-02,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  hailuoParams?: {
+    duration?: 6 | 10,
+    resolution?: 768p | 1080p,
+    image?: string,
+    prompt_optimizer?: boolean,
+    end_image?: string
+  }
+} | {
+  prompt: string,
+  model: hailuo-2.3,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  hailuoParams?: {
+    duration?: 6 | 10,
+    resolution?: 768p | 1080p,
+    image?: string,
+    prompt_optimizer?: boolean
+  }
+} | {
+  prompt: string,
+  model: hailuo-2.3-fast,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  hailuoParams?: {
+    duration?: 6 | 10,
+    resolution?: 768p | 1080p,
+    image?: string,
+    prompt_optimizer?: boolean
+  }
+} | {
+  prompt: string,
+  model: hailuo-03,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  hailuoParams?: {
+    duration?: number,
+    resolution?: 768p | 2K,
+    aspect_ratio?: auto | 21:9 | 16:9 | 4:3 | 1:1 | 3:4 | 9:16,
+    image?: string,
+    end_image?: string,
+    base_video?: string,
+    reference_images?: string[],
+    reference_videos?: string[],
+    reference_audios?: string[]
+  }
+} | {
+  prompt: string,
+  model: luma-ray-2,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  lumaParams?: {
+    duration?: 5 | 9,
+    aspect_ratio?: 16:9 | 9:16 | 1:1 | 4:3 | 3:4 | 21:9,
+    start_image?: string,
+    end_image?: string,
+    loop?: boolean,
+    concepts?: (truck_left | truck_right | pan_left | pan_right | pedestal_up | pedestal_down | tilt_up | tilt_down | roll_left | roll_right | zoom_in | zoom_out | push_in | pull_out | dolly_zoom | orbit_left | orbit_right | crane_up | crane_down | aerial | aerial_drone | low_angle | high_angle | eye_level | ground_level | over_the_shoulder | pov | selfie | handheld | static | bolt_cam | overhead | elevator_doors | tiny_planet)[]
+  }
+} | {
+  prompt: string,
+  model: luma-ray-flash-2,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  lumaParams?: {
+    duration?: 5 | 9,
+    aspect_ratio?: 16:9 | 9:16 | 1:1 | 4:3 | 3:4 | 21:9,
+    start_image?: string,
+    end_image?: string,
+    loop?: boolean,
+    concepts?: (truck_left | truck_right | pan_left | pan_right | pedestal_up | pedestal_down | tilt_up | tilt_down | roll_left | roll_right | zoom_in | zoom_out | push_in | pull_out | dolly_zoom | orbit_left | orbit_right | crane_up | crane_down | aerial | aerial_drone | low_angle | high_angle | eye_level | ground_level | over_the_shoulder | pov | selfie | handheld | static | bolt_cam | overhead | elevator_doors | tiny_planet)[]
+  }
+} | {
+  prompt: string,
+  model: wan-2.5,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  wanParams?: {
+    duration?: 5 | 10,
+    image?: string,
+    negative_prompt?: string,
+    resolution?: 480p | 720p | 1080p,
+    audio?: string,
+    seed?: number,
+    enable_prompt_expansion?: boolean
+  }
+} | {
+  prompt: string,
+  model: wan-2.5-fast,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  wanParams?: {
+    duration?: 5 | 10,
+    image?: string,
+    negative_prompt?: string,
+    resolution?: 720p | 1080p,
+    audio?: string,
+    seed?: number,
+    enable_prompt_expansion?: boolean
+  }
+} | {
+  prompt: string,
+  model: wan-2.6,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  wanParams?: {
+    duration?: 5 | 10 | 15,
+    multi_shots?: boolean,
+    image?: string,
+    negative_prompt?: string,
+    resolution?: 720p | 1080p,
+    audio?: string,
+    seed?: number,
+    enable_prompt_expansion?: boolean
+  }
+} | {
+  prompt: string,
+  model: wan-2.6-flash,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  wanParams?: {
+    duration?: 5 | 10 | 15,
+    multi_shots?: boolean,
+    audio_enabled?: boolean,
+    image?: string,
+    negative_prompt?: string,
+    resolution?: 720p | 1080p,
+    audio?: string,
+    seed?: number,
+    enable_prompt_expansion?: boolean
+  }
+} | {
+  prompt: string,
+  model: wan-2.7,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  wan27Params?: {
+    image?: string,
+    last_frame?: string,
+    first_clip?: string,
+    audio?: string,
+    negative_prompt?: string,
+    resolution?: 720p | 1080p,
+    aspect_ratio?: 16:9 | 9:16 | 1:1 | 4:3 | 3:4,
+    duration?: number,
+    enable_prompt_expansion?: boolean,
+    seed?: number
+  }
+} | {
+  prompt: string,
+  model: wan-2.7-r2v,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  wan27R2vParams: {
+    reference_images?: string[],
+    reference_videos?: string[],
+    negative_prompt?: string,
+    resolution?: 720p | 1080p,
+    aspect_ratio?: 16:9 | 9:16 | 1:1 | 4:3 | 3:4,
+    duration?: number,
+    shot_type?: single | multi,
+    seed?: number
+  }
+} | {
+  prompt?: string,
+  model: wan-3.0,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  wan30Params?: {
+    image?: string,
+    last_frame?: string,
+    reference_images?: string[],
+    reference_videos?: string[],
+    reference_audios?: string[],
+    document?: string,
+    webpage?: string,
+    negative_prompt?: string,
+    resolution?: 480p | 720p | 1080p,
+    aspect_ratio?: adaptive | 16:9 | 4:3 | 1:1 | 3:4 | 9:16,
+    duration?: number,
+    audio_enabled?: boolean,
+    enable_prompt_expansion?: boolean,
+    seed?: number
+  }
+} | {
+  prompt: string,
+  model: happyhorse-1.0,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  happyhorse10Params?: {
+    image?: string,
+    resolution?: 720p | 1080p,
+    aspect_ratio?: 16:9 | 9:16 | 1:1 | 4:3 | 3:4,
+    duration?: number,
+    seed?: number
+  }
+} | {
+  prompt: string,
+  model: happyhorse-1.1,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  happyhorse11Params?: {
+    images?: string[],
+    resolution?: 720p | 1080p,
+    aspect_ratio?: 16:9 | 9:16 | 1:1 | 4:3 | 3:4,
+    duration?: number,
+    seed?: number
+  }
+} | {
+  prompt: string,
+  model: runway-gen4-turbo,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  runwayParams?: {
+    duration?: 5 | 10,
+    image?: string,
+    aspect_ratio?: 16:9 | 9:16 | 1:1 | 4:3 | 3:4 | 21:9,
+    seed?: number
+  }
+} | {
+  prompt: string,
+  model: runway-gen4.5,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  runwayParams?: {
+    duration?: 5 | 10,
+    image?: string,
+    aspect_ratio?: 16:9 | 9:16 | 1:1 | 4:3 | 3:4 | 21:9,
+    seed?: number
+  }
+} | {
+  prompt: string,
+  model: flux-3,
+  webhookUrl?: string,
+  webhookEvents?: (progress | completed | failed)[],
+  flux3Params?: {
+    images?: string[],
+    start_video?: string,
+    aspect_ratio?: auto | 21:9 | 2:1 | 16:9 | 4:3 | 1:1 | 3:4 | 9:16,
+    resolution?: 720p | 1080p,
+    duration?: number,
+    generate_audio?: boolean,
+    draft?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

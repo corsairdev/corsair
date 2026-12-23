@@ -1,0 +1,167 @@
+---
+title: "Jira Service Management API: Approvals"
+sidebarTitle: "Approvals"
+description: "Jira Service Management API reference for Approvals: 3 `jiraservicemanagement.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jira Service Management API reference](/plugins/jiraservicemanagement/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## answer
+
+`approvals.answer`
+
+Answer approval. Requires write:servicedesk-request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiraservicemanagement.api.approvals.answer({
+	target: { cloudId: '12345678-1234-4234-8234-123456789012', accountId: 'acme-service-desk' },
+	issueIdOrKey: 'IT-10',
+	approvalId: '12',
+	body: { decision: 'approve' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `object` | Yes | — |
+| `issueIdOrKey` | `string` | Yes | — |
+| `approvalId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  cloudId: string,
+  accountId: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  decision: approve | decline
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `finalDecision` | `string \| null` | No | — |
+| `canAnswerApproval` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`approvals.get`
+
+Get approval by id. Requires read:servicedesk-request.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiraservicemanagement.api.approvals.get({ issueIdOrKey: 'IT-10', approvalId: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueIdOrKey` | `string` | Yes | — |
+| `approvalId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `finalDecision` | `string \| null` | No | — |
+| `canAnswerApproval` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`approvals.list`
+
+Get approvals. Requires read:servicedesk-request.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiraservicemanagement.api.approvals.list({ start: 0, limit: 10, issueIdOrKey: 'IT-10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `issueIdOrKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[]` | Yes | — |
+| `isLastPage` | `boolean` | Yes | — |
+| `start` | `number \| string` | Yes | — |
+| `limit` | `number \| string` | Yes | — |
+| `size` | `number \| string` | Yes | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  id: number | string,
+  name?: string | null,
+  finalDecision?: string | null,
+  canAnswerApproval?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

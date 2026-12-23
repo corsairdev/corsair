@@ -3,31 +3,37 @@
   "displayName": "Telegram",
   "description": "Messaging platform for bots, channels, groups, and programmatic chat automation.",
   "npmPackageName": "@corsair-dev/telegram",
-  "authTypes": ["api_key", "oauth_2"],
+  "authTypes": ["bot_token"],
   "defaultAuthType": "bot_token",
   "counts": {
     "api": 24,
     "webhooks": 9,
     "db": 5
   },
+  "docsUrl": "https://core.telegram.org/bots/api",
+  "category": "chat",
   "auth": [
     {
-      "authType": "api_key",
+      "authType": "bot_token",
       "integrationFields": [],
-      "accountFields": ["api_key", "webhook_signature"]
-    },
-    {
-      "authType": "oauth_2",
-      "integrationFields": ["client_id", "client_secret", "redirect_url"],
-      "accountFields": [
-        "access_token",
-        "refresh_token",
-        "expires_at",
-        "scope",
-        "webhook_signature"
-      ]
+      "accountFields": ["bot_token", "webhook_signature", "bot_id"]
     }
   ],
+  "connect": {
+    "fields": {
+      "bot_token": {
+        "label": "Bot token",
+        "placeholder": "123456789:AA…"
+      }
+    },
+    "check": {
+      "op": "me.getMe",
+      "refused": {
+        "status": 404,
+        "says": "not found"
+      }
+    }
+  },
   "api": [
     {
       "path": "telegram.api.callback.answerCallbackQuery",
@@ -468,6 +474,11 @@
           "field": "chat_id",
           "type": "number",
           "operators": ["equals", "gt", "gte", "lt", "lte", "in"]
+        },
+        {
+          "field": "type",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
         },
         {
           "field": "title",

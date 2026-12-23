@@ -1,0 +1,339 @@
+---
+title: "IT Glue API: Locations"
+sidebarTitle: "Locations"
+description: "IT Glue API reference for Locations: 5 `itglue.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [IT Glue API reference](/plugins/itglue/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`locations.create`
+
+Creates a new location under the specified organization. The :organization_id is specified in the URL or in the request body for `/locations` route. Returns a 201 status on success; the created object is returned the response body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.itglue.api.locations.create({
+	data: {
+		type: 'locations',
+		attributes: { 'organization-id': 795, name: 'Main' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: locations,
+  attributes: {
+    organization-id: number,
+    name: string,
+    primary?: boolean | 0 | 1 | null,
+    address-1?: string | null,
+    address-2?: string | null,
+    city?: string | null,
+    postal-code?: string | null,
+    region-id?: number | null,
+    country-id?: number | null,
+    phone?: string | null,
+    fax?: string | null,
+    notes?: string | null,
+    restricted?: boolean | 0 | 1 | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string | number | null,
+    type?: string | null,
+    attributes?: {
+    } | null
+  }
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMany
+
+`locations.deleteMany`
+
+Deletes one or more specified locations. Returns the deleted locations and a 200 status code if successful. Select up to 100 records by explicit ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.itglue.api.locations.deleteMany({
+	ids: [2, 4],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string | number | null,
+    type?: string | null,
+    attributes?: {
+    } | null
+  }[],
+  links?: {
+    first?: string | null,
+    prev?: string | null,
+    next?: string | null,
+    last?: string | null
+  } | null,
+  meta?: {
+    total-count?: number | null,
+    total-pages?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`locations.get`
+
+Returns the details of an existing location.
+
+**Risk:** `read`
+
+```ts
+await corsair.itglue.api.locations.get({ id: 795 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `include` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string | number | null,
+    type?: string | null,
+    attributes?: {
+    } | null
+  }
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`locations.list`
+
+Returns a list of locations across the account. Use filter[organization_id] to select one organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.itglue.api.locations.list({ 'page[number]': 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter[id]` | `number` | No | — |
+| `filter[name]` | `string` | No | — |
+| `filter[city]` | `string` | No | — |
+| `filter[region_id]` | `number` | No | — |
+| `filter[country_id]` | `number` | No | — |
+| `filter[organization_id]` | `number` | No | — |
+| `filter[psa_id]` | `string` | No | — |
+| `filter[psa_integration_type]` | `manage \| autotask \| tigerpaw \| kaseya-bms \| pulseway-psa \| vorex` | No | — |
+| `sort` | `string` | No | — |
+| `page[number]` | `number` | No | — |
+| `page[size]` | `number` | No | — |
+| `include` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string | number | null,
+    type?: string | null,
+    attributes?: {
+    } | null
+  }[],
+  links?: {
+    first?: string | null,
+    prev?: string | null,
+    next?: string | null,
+    last?: string | null
+  } | null,
+  meta?: {
+    total-count?: number | null,
+    total-pages?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`locations.update`
+
+Updates the details of an existing location. Returns 422 Bad Request error if trying to update an externally synced record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.itglue.api.locations.update({
+	id: 795,
+	data: {
+		type: 'locations',
+		attributes: { name: 'Downtown San Francisco' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: locations,
+  attributes: {
+    organization-id?: number,
+    name?: string,
+    primary?: boolean | 0 | 1 | null,
+    address-1?: string | null,
+    address-2?: string | null,
+    city?: string | null,
+    postal-code?: string | null,
+    region-id?: number | null,
+    country-id?: number | null,
+    phone?: string | null,
+    fax?: string | null,
+    notes?: string | null,
+    restricted?: boolean | 0 | 1 | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string | number | null,
+    type?: string | null,
+    attributes?: {
+    } | null
+  }
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

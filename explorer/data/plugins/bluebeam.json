@@ -1,0 +1,4232 @@
+{
+  "id": "bluebeam",
+  "displayName": "Bluebeam",
+  "description": "Manage Bluebeam Studio projects, sessions, markups, and document jobs.",
+  "npmPackageName": "@corsair-dev/bluebeam",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "recommendedAuth": "oauth_2",
+  "counts": {
+    "api": 95,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "files",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "region"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "bluebeam.api.folderPermissions.get",
+      "shortPath": "folderPermissions.get",
+      "description": "Read permissions for the specified Studio project folder.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "folderId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "FolderId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Permission",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ProjectId",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.folderPermissions.update",
+      "shortPath": "folderPermissions.update",
+      "description": "Update project folder permissions. Permission types: Hidden, Read, ReadWrite, ReadWriteDelete. Set Permission to null to inherit permission from parent folder.. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "folderId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "Permission",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "UserId",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.jobs.cancel",
+      "shortPath": "jobs.cancel",
+      "description": "Requests cancellation of a job. Cancellation is cooperative and asynchronous: a 202 records the request, it does not stop the job. Poll GET /publicapi/v2/jobs/{jobId}/status to observe the terminal state. The call is idempotent, and a job that has already finished cannot be cancelled.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string",
+            "description": "Job identifier (UUID)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.jobs.checkin",
+      "shortPath": "jobs.checkin",
+      "description": "Starts a job that checks the session file in to the project file projectItemId as a new revision. The job has no result file; poll GET /publicapi/v2/jobs/{jobId} for completion. Field names are case-sensitive; fields other than those documented, including jobType, sessionId, fileId, callback and parameters, are rejected. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string",
+            "description": "Studio session ID: three groups of three digits (NNN-NNN-NNN)"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number",
+            "description": "Studio file ID of the session file"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "Comment is the revision comment."
+          },
+          {
+            "key": "isMajor",
+            "optional": true,
+            "type": "boolean",
+            "description": "IsMajor marks the revision as a major revision."
+          },
+          {
+            "key": "projectItemId",
+            "optional": false,
+            "type": "number",
+            "description": "ProjectItemID is the project file the session file is checked in to, as a new revision. Required."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null",
+            "description": "JobID is the job identifier."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.jobs.countPages",
+      "shortPath": "jobs.countPages",
+      "description": "Starts a job that counts the file's pages. Poll GET /publicapi/v2/jobs/{jobId} and download the count, as JSON, from GET /publicapi/v2/jobs/{jobId}/results. When there are no parameters, send {}. Top-level and parameters field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback, parameters.pageRange and parameters.options, are rejected. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number",
+            "description": "Studio file ID"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "{ currentPassword?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null",
+            "description": "JobID is the job identifier."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.jobs.deletePages",
+      "shortPath": "jobs.deletePages",
+      "description": "Starts a job that deletes pages from the file. Poll GET /publicapi/v2/jobs/{jobId} and download the PDF from GET /publicapi/v2/jobs/{jobId}/results. Top-level and parameters field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback and parameters.options, are rejected. parameters.pageRange is required and must not be -1. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number",
+            "description": "Studio file ID"
+          },
+          {
+            "key": "parameters",
+            "optional": false,
+            "type": "{ currentPassword?: string, pageRange: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null",
+            "description": "JobID is the job identifier."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.jobs.documentReport",
+      "shortPath": "jobs.documentReport",
+      "description": "Starts a job that builds a report of the session document. Poll GET /publicapi/v2/jobs/{jobId} and download the report from GET /publicapi/v2/jobs/{jobId}/results. result.data.summaryPageCount is the number of summary pages before the document, so the document's page N is page N + summaryPageCount of the report. Top-level and parameters field names are case-sensitive; fields other than those documented, including jobType, sessionId, fileId, callback, parameters.currentPassword and parameters.pageRange, are rejected. parameters.options.title is required. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string",
+            "description": "Studio session ID: three groups of three digits (NNN-NNN-NNN)"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number",
+            "description": "Studio file ID of the session file"
+          },
+          {
+            "key": "parameters",
+            "optional": false,
+            "type": "{ options: { timeZone?: string, title: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null",
+            "description": "JobID is the job identifier."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.jobs.exportSessionMarkups",
+      "shortPath": "jobs.exportSessionMarkups",
+      "description": "Starts a job that exports the session file's markups. Poll GET /publicapi/v2/jobs/{jobId} and download the export from GET /publicapi/v2/jobs/{jobId}/results. The job takes no fields: send {} or an empty parameters object. Any other field, including jobType, sessionId, fileId, callback and anything inside parameters, is rejected. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string",
+            "description": "Studio session ID: three groups of three digits (NNN-NNN-NNN)"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number",
+            "description": "Studio file ID of the session file"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null",
+            "description": "JobID is the job identifier."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.jobs.exportStatusStateModels",
+      "shortPath": "jobs.exportStatusStateModels",
+      "description": "Starts a job that exports the file's status state models as JSON. Poll GET /publicapi/v2/jobs/{jobId} and download the JSON from GET /publicapi/v2/jobs/{jobId}/results. When there are no parameters, send {}. Field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback, parameters.pageRange and parameters.options, are rejected. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number",
+            "description": "Studio file ID"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "{ currentPassword?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null",
+            "description": "JobID is the job identifier."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.jobs.extractPages",
+      "shortPath": "jobs.extractPages",
+      "description": "Starts a job that copies pages of the file into a new PDF. Poll GET /publicapi/v2/jobs/{jobId} and download the PDF from GET /publicapi/v2/jobs/{jobId}/results. Top-level, parameters and parameters.options field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId and callback, are rejected. parameters.pageRange is required. Option values are checked when the job runs; an invalid value fails the job. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number",
+            "description": "Studio file ID"
+          },
+          {
+            "key": "parameters",
+            "optional": false,
+            "type": "{ currentPassword?: string, options?: { outputFileName?: string }, pageRange: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null",
+            "description": "JobID is the job identifier."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.jobs.fileProperties",
+      "shortPath": "jobs.fileProperties",
+      "description": "Starts a job that exports the file's document properties. Poll GET /publicapi/v2/jobs/{jobId} and download them from GET /publicapi/v2/jobs/{jobId}/results. When there are no parameters, send {}. Top-level and parameters field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback, parameters.pageRange and parameters.options, are rejected. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number",
+            "description": "Studio file ID"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "{ currentPassword?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null",
+            "description": "JobID is the job identifier."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.jobs.fileProperty",
+      "shortPath": "jobs.fileProperty",
+      "description": "Starts a job that sets a custom document property on a copy of the file. Poll GET /publicapi/v2/jobs/{jobId} and download the updated PDF from GET /publicapi/v2/jobs/{jobId}/results. The project file itself is not changed. If the property already has that value, no file is written and GET /publicapi/v2/jobs/{jobId}/results returns 404. Top-level, parameters and parameters.options field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback and parameters.pageRange, are rejected. parameters.options.name and parameters.options.value are required. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number",
+            "description": "Studio file ID"
+          },
+          {
+            "key": "parameters",
+            "optional": false,
+            "type": "{ currentPassword?: string, options: { name: string, value: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null",
+            "description": "JobID is the job identifier."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.jobs.filePropertyValue",
+      "shortPath": "jobs.filePropertyValue",
+      "description": "Starts a job that reads one custom document property of the file. Poll GET /publicapi/v2/jobs/{jobId} and download the value, as JSON, from GET /publicapi/v2/jobs/{jobId}/results. Top-level, parameters and parameters.options field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback and parameters.pageRange, are rejected. parameters.options.name is required. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number",
+            "description": "Studio file ID"
+          },
+          {
+            "key": "parameters",
+            "optional": false,
+            "type": "{ currentPassword?: string, options: { name: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null",
+            "description": "JobID is the job identifier."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.jobs.flatten",
+      "shortPath": "jobs.flatten",
+      "description": "Starts a job that flattens the file's markups into its pages. Poll GET /publicapi/v2/jobs/{jobId} and download the flattened PDF from GET /publicapi/v2/jobs/{jobId}/results. When there are no parameters, send {}. Top-level, parameters and parameters.options field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId and callback, are rejected. Option values are checked when the job runs; an invalid value fails the job. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number",
+            "description": "Studio file ID"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "{ currentPassword?: string, options?: { layerName?: string, markupFlags?: string | number, recoverable?: boolean }, pageRange?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null",
+            "description": "JobID is the job identifier."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Returns the full state of a job, including its result once it has completed or a client-safe failure reason once it has failed. A job belonging to another integration or user is reported as not found.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string",
+            "description": "Job identifier (UUID)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null",
+            "description": "CreatedAt is when the job was created."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ category?: string | null, code?: number | null, errormessage?: string | null } | null",
+            "description": "Error holds a client-safe structured failure reason, present only once the job has failed."
+          },
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null",
+            "description": "JobID is the job identifier."
+          },
+          {
+            "key": "jobType",
+            "optional": true,
+            "type": "string | null",
+            "description": "JobType is the kind of work the job performs."
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ data?: {} | null, error?: { category?: string | null, code?: number | null, errormessage?: string | null } | null, outputFileId?: number | null, outputFileName?: string | null, outputSizeBytes?: number | null, success?: boolean | null } | null",
+            "description": "Result holds the worker's output, present only once the job has completed successfully. Mutually exclusive with Error."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Status is the job's current lifecycle state."
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null",
+            "description": "UpdatedAt is when the job last changed state."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.jobs.getStatus",
+      "shortPath": "jobs.getStatus",
+      "description": "Returns only the job's current status. Use it for polling. It always agrees with GET /publicapi/v2/jobs/{jobId} about whether a job failed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string",
+            "description": "Job identifier (UUID)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.jobs.importStatusStateModels",
+      "shortPath": "jobs.importStatusStateModels",
+      "description": "Starts a job that imports status state models into a copy of the file. The import summary is returned in result.data of GET /publicapi/v2/jobs/{jobId}, and the updated PDF can be downloaded from GET /publicapi/v2/jobs/{jobId}/results. The project file itself is not changed. Top-level and parameters field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback and parameters.pageRange, are rejected. Inside parameters.options only stateModels is accepted. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number",
+            "description": "Studio file ID"
+          },
+          {
+            "key": "parameters",
+            "optional": false,
+            "type": "{ currentPassword?: string, options: { stateModels: { models: { builtIn?: boolean, defaultState?: string, key?: string, name?: string, states?: { color?: string, comment?: string, key: string, name?: string }[] }[], schemaVersion?: 1 } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null",
+            "description": "JobID is the job identifier."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.jobs.insertPages",
+      "shortPath": "jobs.insertPages",
+      "description": "Starts a job that inserts the pages of another file in the project (parameters.options.sourceFileId) into the file. Poll GET /publicapi/v2/jobs/{jobId} and download the PDF from GET /publicapi/v2/jobs/{jobId}/results. Top-level, parameters and parameters.options field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback and parameters.pageRange, are rejected. parameters.options.sourceFileId is required: a positive integer other than fileId. Other option values are checked when the job runs; an invalid value fails the job. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number",
+            "description": "Studio file ID"
+          },
+          {
+            "key": "parameters",
+            "optional": false,
+            "type": "{ currentPassword?: string, options: { insertAttachments?: boolean, insertBookmarks?: boolean, insertLayers?: boolean, insertProperties?: boolean, pageIndex?: number, sourceFileId: number, useFileNameAsLabel?: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null",
+            "description": "JobID is the job identifier."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.jobs.markupList",
+      "shortPath": "jobs.markupList",
+      "description": "Starts a job that lists the file's markups. Poll GET /publicapi/v2/jobs/{jobId} and download the list from GET /publicapi/v2/jobs/{jobId}/results. When there are no parameters, send {}. Top-level and parameters field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback and parameters.options, are rejected. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number",
+            "description": "Studio file ID"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "{ currentPassword?: string, pageRange?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null",
+            "description": "JobID is the job identifier."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.jobs.reduceFileSize",
+      "shortPath": "jobs.reduceFileSize",
+      "description": "Starts a job that reduces the file's size. Poll GET /publicapi/v2/jobs/{jobId} and download the PDF from GET /publicapi/v2/jobs/{jobId}/results. When there are no parameters, send {}. Top-level, parameters and parameters.options field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback and parameters.pageRange, are rejected. parameters.options.imageDPI, when sent, must be from 1 to 2400. Other option values are checked when the job runs; an invalid value fails the job. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number",
+            "description": "Studio file ID"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "{ currentPassword?: string, options?: { compressAllStreams?: boolean, dropFonts?: boolean, dropMiscellaneous?: boolean, imageDPI?: number, reduceImageLevel?: low | medium | high } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null",
+            "description": "JobID is the job identifier."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.jobs.snapshot",
+      "shortPath": "jobs.snapshot",
+      "description": "Starts a job that produces a snapshot of the session file with its session markups. Poll GET /publicapi/v2/jobs/{jobId} and download the PDF from GET /publicapi/v2/jobs/{jobId}/results. The job takes no fields: send {} or an empty parameters object. Any other field, including jobType, sessionId, fileId, callback and anything inside parameters, is rejected. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string",
+            "description": "Studio session ID: three groups of three digits (NNN-NNN-NNN)"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number",
+            "description": "Studio file ID of the session file"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null",
+            "description": "JobID is the job identifier."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.jobs.unflatten",
+      "shortPath": "jobs.unflatten",
+      "description": "Starts a job that restores markups a recoverable flatten turned into page content. Poll GET /publicapi/v2/jobs/{jobId} and download the PDF from GET /publicapi/v2/jobs/{jobId}/results. When there are no parameters, send {}. Top-level and parameters field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback and parameters.options, are rejected. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number",
+            "description": "Studio file ID"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "{ currentPassword?: string, pageRange?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null",
+            "description": "JobID is the job identifier."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.markups.list",
+      "shortPath": "markups.list",
+      "description": "Returns a list of markups on the Session document.. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ comments?: string | null, conversionFactor?: number | null, created?: string | null, displayName?: string | null, documentHeight?: number | null, documentId?: number | null, documentWidth?: number | null, email?: string | null, label?: string | null, layer?: string | null, length?: string | null, lock?: boolean | null, markupId?: number | null, modified?: string | null, name?: string | null, pageNumber?: number | null, parentName?: string | null, precision?: number | null, scaleRatio?: string | null, sessionId?: string | null, status?: string | null, subject?: string | null, type?: string | null, unit?: string | null, x?: number | null, y?: number | null }[]"
+      }
+    },
+    {
+      "path": "bluebeam.api.markups.listDetails",
+      "shortPath": "markups.listDetails",
+      "description": "Returns a detailed list of markups on the Session document.. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ alignOnSegment?: boolean | null, alignment?: number | null, angle1?: number | null, angle2?: number | null, ap?: string | null, arrowBegin?: string | null, arrowBeginScale?: number | null, arrowEnd?: string | null, arrowEndScale?: number | null, attachIcon?: string | null, attachments?: string[] | null, author?: string | null, autosize?: boolean | null, blendMode?: string | null, borderEffectIntensity?: number | null, borderEffectInvert?: boolean | null, borderEffectStyle?: string | null, callout?: number[] | null, calloutMulti?: number[] | null, captionOffset?: number[] | null, captionRotation?: number | null, caretSymbol?: string | null, contents?: string | null, creationDate?: string | null, cutouts?: number[][][] | null, cutoutsPaths?: number[][][] | null, dash?: number[] | null, doCaption?: boolean | null, doCaptionLeader?: boolean | null, doSegments?: boolean | null, file?: string | null, fillColor?: {}[] | null, fillOpacity?: number | null, flag?: {} | null, flipCaption?: boolean | null, gestures?: number[][] | null, hidden?: boolean | null, image?: string | null, intent?: string | null, leaderExtend?: number | null, leaderLength?: number | null, lineEnding?: string | null, lineEndingFillColor?: {}[] | null, lineEndingScale?: number | null, lineStyle?: {} | null, lock?: boolean | null, mask?: number[] | null, maskTolerance?: number | null, measure?: {} | null, mirrorHorizontal?: boolean | null, mirrorVertical?: boolean | null, modDate?: string | null, name?: string | null, noRotate?: boolean | null, noView?: boolean | null, noZoom?: boolean | null, noteIcon?: string | null, opacity?: number | null, parentName?: string | null, path?: number[][] | null, pattern?: {} | null, point?: number[] | null, points?: number[][] | null, popupOpen?: boolean | null, popupRect?: number[] | null, pressureLevels?: number | null, pressureList?: number[][] | null, print?: boolean | null, quads?: number[] | null, readOnly?: boolean | null, rect?: number[] | null, rectDiff?: number[] | null, richContents?: {}[] | null, richDefaults?: {} | null, rotate?: number | null, rotation?: number | null, rotationBox?: number[] | null, shape?: string | null, showFileName?: boolean | null, snapshot?: {} | null, state?: string | null, stateModel?: string | null, strokeColor?: {}[] | null, style?: string | null, subject?: string | null, textFont?: string | null, textSize?: string | null, toggleNoView?: boolean | null, type?: string | null, vertices?: number[][] | null, width?: number | null }[]"
+      }
+    },
+    {
+      "path": "bluebeam.api.markups.listStatuses",
+      "shortPath": "markups.listStatuses",
+      "description": "Returns a list of valid statuses for markups on a document.. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ Model?: string | null, State?: string | null }[]"
+      }
+    },
+    {
+      "path": "bluebeam.api.markups.updateStatus",
+      "shortPath": "markups.updateStatus",
+      "description": "For valid statuses, call GET /sessions/{sessionId}/files/{fileId}/statuses.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "markupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Model",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "State",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "State",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.meta.getHealth",
+      "shortPath": "meta.getHealth",
+      "description": "Healthcheck. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "bluebeam.api.meta.getVersion",
+      "shortPath": "meta.getVersion",
+      "description": "Get Current Version. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "bluebeam.api.projectFiles.checkout",
+      "shortPath": "projectFiles.checkout",
+      "description": "Checkout file for modification. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectFiles.checkoutToSession",
+      "shortPath": "projectFiles.checkoutToSession",
+      "description": "Session must exist and not be linked to any other Project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "SessionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ Id?: number | null, SessionId?: string | null } | { success: true }"
+      }
+    },
+    {
+      "path": "bluebeam.api.projectFiles.copy",
+      "shortPath": "projectFiles.copy",
+      "description": "Copy a file. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ParentFolderId",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectFiles.delete",
+      "shortPath": "projectFiles.delete",
+      "description": "Delete a project file. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectFiles.get",
+      "shortPath": "projectFiles.get",
+      "description": "The \"LockOwner\" is the user who has the file checked out. DownloadUrl is valid for 10 minutes to begin download.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "CRC",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "DownloadUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "InSession",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "IsLocked",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "LockOwnerEmail",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "LockOwnerName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ParentFolderId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Path",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Permission",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "RevisionID",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "SessionId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "SessionName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Size",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectFiles.getByPath",
+      "shortPath": "projectFiles.getByPath",
+      "description": "The \"LockOwner\" is the user who has the file checked out. DownloadUrl is valid for 10 minutes to begin download.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "CRC",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "DownloadUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "InSession",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "IsLocked",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "LockOwnerEmail",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "LockOwnerName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ParentFolderId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Path",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Permission",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "RevisionID",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "SessionId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "SessionName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Size",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectFiles.list",
+      "shortPath": "projectFiles.list",
+      "description": "This method is recursive. The \"LockOwner\" is the user who has the file checked out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ProjectFiles",
+            "optional": true,
+            "type": "{ CRC?: string | null, Created?: string | null, Id?: number | null, InSession?: boolean | null, IsLocked?: boolean | null, LockOwnerEmail?: string | null, LockOwnerName?: string | null, Name?: string | null, ParentFolderId?: number | null, Path?: string | null, Permission?: string | null, RevisionID?: number | null, SessionId?: string | null, SessionName?: string | null, Size?: number | null }[] | null"
+          },
+          {
+            "key": "TotalCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectFiles.undoCheckout",
+      "shortPath": "projectFiles.undoCheckout",
+      "description": "Revoke file checkout. This will put the file in a conflicted state in Revu if there are local changes.. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectFiles.update",
+      "shortPath": "projectFiles.update",
+      "description": "Update project file. To move the file, change its parent folder id.. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ParentFolderId",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectFolders.create",
+      "shortPath": "projectFolders.create",
+      "description": "Create a new empty project folder. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Comment",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "Name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ParentFolderId",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectFolders.delete",
+      "shortPath": "projectFolders.delete",
+      "description": "Deletes specified folder and all its contents.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectFolders.get",
+      "shortPath": "projectFolders.get",
+      "description": "Get project folder metadata. Use 0 to get the project's root folder. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "IdPath",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ParentFolderId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Path",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Permission",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectFolders.getItems",
+      "shortPath": "projectFolders.getItems",
+      "description": "This method is not recursive.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ProjectFiles",
+            "optional": true,
+            "type": "{ CRC?: string | null, Created?: string | null, Id?: number | null, InSession?: boolean | null, IsLocked?: boolean | null, LockOwnerEmail?: string | null, LockOwnerName?: string | null, Name?: string | null, ParentFolderId?: number | null, Path?: string | null, Permission?: string | null, RevisionID?: number | null, SessionId?: string | null, SessionName?: string | null, Size?: number | null }[] | null"
+          },
+          {
+            "key": "ProjectFolders",
+            "optional": true,
+            "type": "{ Created?: string | null, Id?: number | null, Name?: string | null, ParentFolderId?: number | null, Path?: string | null, Permission?: string | null }[] | null"
+          },
+          {
+            "key": "TotalCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectFolders.list",
+      "shortPath": "projectFolders.list",
+      "description": "This method is recursive.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ProjectFolders",
+            "optional": true,
+            "type": "{ Created?: string | null, Id?: number | null, Name?: string | null, ParentFolderId?: number | null, Path?: string | null, Permission?: string | null }[] | null"
+          },
+          {
+            "key": "TotalCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectFolders.update",
+      "shortPath": "projectFolders.update",
+      "description": "Update project folder. To move the folder, change its parent folder id.. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ParentFolderId",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectMemberPermissions.get",
+      "shortPath": "projectMemberPermissions.get",
+      "description": "Get project user permissions. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ProjectPermissions",
+            "optional": true,
+            "type": "{ Allow?: string | null, Type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectMemberPermissions.update",
+      "shortPath": "projectMemberPermissions.update",
+      "description": "Update project user permissions. Permission types: CreateSessions, UndoCheckouts, Invite, ManageParticipants, ManagePermissions, FullControl, ShareItems. Set value to allow, deny, or default. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "Allow",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Type",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectMembers.create",
+      "shortPath": "projectMembers.create",
+      "description": "Add user to a project. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "SendEmail",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectMembers.delete",
+      "shortPath": "projectMembers.delete",
+      "description": "Removing user from project will not prevent them from re-joining again if project has open access.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectMembers.get",
+      "shortPath": "projectMembers.get",
+      "description": "Get a single user in a project. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "IsProjectOwner",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "RestrictedStatus",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectMembers.invite",
+      "shortPath": "projectMembers.invite",
+      "description": "Invite user to project by email. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectMembers.list",
+      "shortPath": "projectMembers.list",
+      "description": "Get all users in a project. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "showPendingInvite",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ProjectUsers",
+            "optional": true,
+            "type": "{ Email?: string | null, Id?: number | null, IsProjectOwner?: boolean | null, Name?: string | null, RestrictedStatus?: string | null }[] | null"
+          },
+          {
+            "key": "TotalCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectMembers.update",
+      "shortPath": "projectMembers.update",
+      "description": "Pending status will ask the project owner to decide on their next login.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "RestrictedStatus",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectPermissions.get",
+      "shortPath": "projectPermissions.get",
+      "description": "Get project permissions. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ProjectPermissions",
+            "optional": true,
+            "type": "{ Allow?: string | null, Type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectPermissions.update",
+      "shortPath": "projectPermissions.update",
+      "description": "Update project permissions. Set value to allow, deny, or default. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Allow",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Type",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectRevisions.get",
+      "shortPath": "projectRevisions.get",
+      "description": "DownloadUrl is valid for 10 minutes to begin download.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "CRC",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Comment",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "DownloadUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "OperationType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "RevisionNumber",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "RevisionRestorable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "Size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "UserEmail",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "UserName",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectRevisions.list",
+      "shortPath": "projectRevisions.list",
+      "description": "Get all file revisions. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ProjectFileRevisions",
+            "optional": true,
+            "type": "{ CRC?: string | null, Comment?: string | null, Id?: number | null, OperationType?: string | null, RevisionNumber?: number | null, RevisionRestorable?: boolean | null, Size?: number | null, Timestamp?: string | null, UserEmail?: string | null, UserName?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projectRevisions.restore",
+      "shortPath": "projectRevisions.restore",
+      "description": "Restore file revision. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projects.create",
+      "shortPath": "projects.create",
+      "description": "Current user will be automatically added to projects's users. <br />Notification boolean is used to subscribe to email notifications about changes to this project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Notification",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "Restricted",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projects.delete",
+      "shortPath": "projects.delete",
+      "description": "Delete a project. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Get a single project. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Guid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "InviteUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OwnerEmail",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OwnerNameIdentifier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PrimeId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Restricted",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "Get all projects. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderby",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "ownedOrAttending",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "searchTerm",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Projects",
+            "optional": true,
+            "type": "{ Created?: string | null, Guid?: string | null, Id?: string | null, InviteUrl?: string | null, Name?: string | null, OwnerEmail?: string | null, OwnerNameIdentifier?: string | null, PrimeId?: number | null, Restricted?: boolean | null }[] | null"
+          },
+          {
+            "key": "TotalCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Update project ownership by setting OwnerEmailOrId. <br />Notification boolean is used to subscribe to email notifications about changes to this project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "Notification",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "OwnerEmailOrId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "Restricted",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ Created?: string | null, Guid?: string | null, Id?: string | null, InviteUrl?: string | null, Name?: string | null, OwnerEmail?: string | null, OwnerNameIdentifier?: string | null, PrimeId?: number | null, Restricted?: boolean | null } | { success: true }"
+      }
+    },
+    {
+      "path": "bluebeam.api.sessionActivities.create",
+      "shortPath": "sessionActivities.create",
+      "description": "Currently only 'chat' operation is supported.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Message",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ Id?: number | null } | { success: true }"
+      }
+    },
+    {
+      "path": "bluebeam.api.sessionActivities.get",
+      "shortPath": "sessionActivities.get",
+      "description": "Get a Studio Session activity. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "DocumentId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "UserId",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessionActivities.list",
+      "shortPath": "sessionActivities.list",
+      "description": "You cannot specify both an offset and an afterId at the same time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "reverse",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "afterId",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "SessionActivities",
+            "optional": true,
+            "type": "{ Created?: string | null, DocumentId?: number | null, Id?: number | null, Message?: string | null, UserId?: number | null }[] | null"
+          },
+          {
+            "key": "TotalCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessionFiles.checkin",
+      "shortPath": "sessionFiles.checkin",
+      "description": "If you checked a file out from a Studio Project and added that file into a Studio Session, you can use this endpoint to update the Studio Project copy with any changes made in the Studio Session. This call will only work on a file that has been checked out from the Studio Project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "Comment",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessionFiles.delete",
+      "shortPath": "sessionFiles.delete",
+      "description": "Delete a Studio Session file. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessionFiles.get",
+      "shortPath": "sessionFiles.get",
+      "description": "Includes DownloadUrl which can be used to download file content. DownloadUrl is valid for 10 minutes to begin download.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "includeFinalized",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "CRC",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "DownloadUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "SnapshotCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "SnapshotDownloadUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "SnapshotModified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessionFiles.getSnapshot",
+      "shortPath": "sessionFiles.getSnapshot",
+      "description": "Returns Status and possible extended message on snapshot jobs as they are processed. <br />Statuses begin with \"NoSnapshot\", \"Requested\", \"InProgress\", \"Complete\", and \"Error\", and may be followed by additional information. For Example: <br /> Complete <br /> Error - An unknown error occurred; please try again or contact Bluebeam Support if this continues <br /> Returns a download link to the last completed snapshot, and the time the snapshot was completed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "DownloadUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "LastSnapshotTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "StatusTime",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessionFiles.list",
+      "shortPath": "sessionFiles.list",
+      "description": "Get all files in a Studio Session. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "includeDeleted",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Files",
+            "optional": true,
+            "type": "{ CRC?: string | null, Created?: string | null, Id?: number | null, Name?: string | null, Size?: number | null, Source?: string | null, Status?: string | null }[] | null"
+          },
+          {
+            "key": "TotalCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessionFiles.startSnapshot",
+      "shortPath": "sessionFiles.startSnapshot",
+      "description": "sessionFiles.getSnapshot will contain info of the last successful snapshot. Password protected documents, documents with complex javascript, or documents with errors in them may not work.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessionMemberPermissions.get",
+      "shortPath": "sessionMemberPermissions.get",
+      "description": "Get Studio Session user permissions. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "SessionPermissions",
+            "optional": true,
+            "type": "{ Allow?: string | null, Type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessionMemberPermissions.update",
+      "shortPath": "sessionMemberPermissions.update",
+      "description": "Update Studio Session user permissions.. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "Allow",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Type",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessionMembers.add",
+      "shortPath": "sessionMembers.add",
+      "description": "Add user to a Studio Session. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "SendEmail",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessionMembers.get",
+      "shortPath": "sessionMembers.get",
+      "description": "Get a single user in a Studio Session. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "IsSessionOwner",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "RestrictedStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "StatusMessage",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessionMembers.invite",
+      "shortPath": "sessionMembers.invite",
+      "description": "Invite user to Studio Session by email. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessionMembers.list",
+      "shortPath": "sessionMembers.list",
+      "description": "Get all users in a Studio Session. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "SessionUsers",
+            "optional": true,
+            "type": "{ Email?: string | null, Id?: number | null, IsSessionOwner?: boolean | null, Name?: string | null, RestrictedStatus?: string | null, Status?: string | null, StatusMessage?: string | null }[] | null"
+          },
+          {
+            "key": "TotalCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessionMembers.update",
+      "shortPath": "sessionMembers.update",
+      "description": "Pending status will ask the Session owner to decide on their next login.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "To update current user, specify id 0"
+          },
+          {
+            "key": "RestrictedStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "StatusMessage",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessionPermissions.get",
+      "shortPath": "sessionPermissions.get",
+      "description": "Get Studio Session permissions. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "SessionPermissions",
+            "optional": true,
+            "type": "{ Allow?: string | null, Type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessionPermissions.update",
+      "shortPath": "sessionPermissions.update",
+      "description": "Update Studio Session permissions.. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Allow",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Type",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessions.create",
+      "shortPath": "sessions.create",
+      "description": "Current user will be automatically added to Session's users. <br />Notification boolean is used to subscribe to email notifications about changes to this Session. <br />If permissions are not specified, they will be set to Deny.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "DefaultPermissions",
+            "optional": true,
+            "type": "{ Allow: string, Type: string }[]"
+          },
+          {
+            "key": "Name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Notification",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "Restricted",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "SessionEndDate",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessions.delete",
+      "shortPath": "sessions.delete",
+      "description": "Delete a Studio Session. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessions.get",
+      "shortPath": "sessions.get",
+      "description": "Get a single Studio Session metadata. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ExpirationDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "InviteUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OwnerEmail",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Restricted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "SessionEndDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Version",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessions.list",
+      "shortPath": "sessions.list",
+      "description": "Get all Studio Sessions. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderby",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "includeDeleted",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "ownedOrAttending",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Sessions",
+            "optional": true,
+            "type": "{ Created?: string | null, ExpirationDate?: string | null, Id?: string | null, InviteUrl?: string | null, Name?: string | null, OwnerEmail?: string | null, Restricted?: boolean | null, SessionEndDate?: string | null, Status?: string | null, Version?: number | null }[] | null"
+          },
+          {
+            "key": "TotalCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sessions.update",
+      "shortPath": "sessions.update",
+      "description": "Status options: Active, Archived, Finalizing . <br />Archived Sessions may be deleted after a period of inactivity, and only the Session Owner or a user with FullControl can restore the Session to Active. <br />Finalizing status will kick out users who are currently in the Session, and prevent changes from being made to Session Files or Markups. Read-only operations can still be used (such as downloading files or creating a Session File Snapshot). <br />Notification boolean is used to subscribe to email notifications about changes to this Session. <response code=\"204\">Success</response><param name=\"value\">Status possible values: Active, Archived, Finalizing</param>.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "Notification",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "OwnerEmailOrId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "Restricted",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "SessionEndDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "Status",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ Created?: string | null, ExpirationDate?: string | null, Id?: string | null, InviteUrl?: string | null, Name?: string | null, OwnerEmail?: string | null, Restricted?: boolean | null, SessionEndDate?: string | null, Status?: string | null, Version?: number | null } | { success: true }"
+      }
+    },
+    {
+      "path": "bluebeam.api.sharedLinks.delete",
+      "shortPath": "sharedLinks.delete",
+      "description": "Delete shared link. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sharedLinks.get",
+      "shortPath": "sharedLinks.get",
+      "description": "Get shared link metadata. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ClickCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "DownloadCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "Expired",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "Expires",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Filename",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "FlattenPending",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "Flattened",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "Hidden",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "Id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "LastClicked",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "LastDownloaded",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PasswordProtected",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ProjectItemId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "PublicProjectId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ShareLink",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "SharingUserId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "SharingUserName",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sharedLinks.list",
+      "shortPath": "sharedLinks.list",
+      "description": "Get all shared links in a project. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "SharedLinks",
+            "optional": true,
+            "type": "{ ClickCount?: number | null, Created?: string | null, DownloadCount?: number | null, Enabled?: boolean | null, Expired?: boolean | null, Expires?: string | null, Filename?: string | null, FlattenPending?: boolean | null, Flattened?: boolean | null, Hidden?: boolean | null, Id?: number | null, LastClicked?: string | null, LastDownloaded?: string | null, PasswordProtected?: boolean | null, ProjectItemId?: number | null, PublicProjectId?: string | null, ShareLink?: string | null, SharingUserId?: number | null, SharingUserName?: string | null }[] | null"
+          },
+          {
+            "key": "TotalCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.sharedLinks.update",
+      "shortPath": "sharedLinks.update",
+      "description": "Update shared link. Can be used to disable or hide shared link. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "Enabled",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "Hidden",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.subscriptions.create",
+      "shortPath": "subscriptions.create",
+      "description": "Creates a webhook that sends callbacks to callbackURI. Set sourceType to session or project. The client_id header comes from the integration credentials. Store client_id on the integration for named tenants. The default tenant can also use the clientId plugin option.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "callbackURI",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resourceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sourceType",
+            "optional": false,
+            "type": "project | session"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "callbackURI",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "clientId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creatorEmail",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "resourceId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sourceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.subscriptions.delete",
+      "shortPath": "subscriptions.delete",
+      "description": "Deletes a subscription. Select the relevant Studio region on the connection before sending this request. The client_id header comes from the integration credentials. Store client_id on the integration for named tenants. The default tenant can also use the clientId plugin option.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Bluebeam accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.subscriptions.get",
+      "shortPath": "subscriptions.get",
+      "description": "Returns a single subscription. Select the relevant Studio region on the connection before sending this request. The client_id header comes from the integration credentials. Store client_id on the integration for named tenants. The default tenant can also use the clientId plugin option.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "callbackURI",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "clientId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creatorEmail",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "resourceId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sourceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "Returns a list of subscriptions the user has access to. Select the relevant Studio region on the connection before sending this request. The client_id header comes from the integration credentials. Store client_id on the integration for named tenants. The default tenant can also use the clientId plugin option.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptions",
+            "optional": true,
+            "type": "{ callbackURI?: string | null, clientId?: string | null, created?: string | null, creatorEmail?: string | null, resourceId?: string | null, sourceType?: string | null, subscriptionId?: string | null, subscriptionStatus?: string | null, updated?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.subscriptions.update",
+      "shortPath": "subscriptions.update",
+      "description": "Updates a subscription. Select the relevant Studio region on the connection before sending this request. The client_id header comes from the integration credentials. Store client_id on the integration for named tenants. The default tenant can also use the clientId plugin option.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "callbackURI",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "callbackURI",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "clientId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creatorEmail",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "resourceId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sourceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.users.getCurrent",
+      "shortPath": "users.getCurrent",
+      "description": "Get info about currently authenticated user. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "DisplayName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PrimeMemberRole",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "UserId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "UserRole",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bluebeam.api.users.updateDisplayName",
+      "shortPath": "users.updateDisplayName",
+      "description": "Updates the authenticated user’s display name. Select the relevant Studio region on the connection before sending this request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "DisplayName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "DisplayName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PrimeMemberRole",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "UserId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "UserRole",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

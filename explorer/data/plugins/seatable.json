@@ -1,0 +1,256 @@
+{
+  "id": "seatable",
+  "displayName": "SeaTable",
+  "description": "Inspect SeaTable Cloud tables and views, read paginated rows and receive signed base updates.",
+  "npmPackageName": "@corsair-dev/seatable",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 6,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "databases",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_id",
+        "webhook_secret"
+      ]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "base.get"
+    }
+  },
+  "api": [
+    {
+      "path": "seatable.api.base.get",
+      "shortPath": "base.get",
+      "description": "Identify the connected base without returning the temporary token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dtable_uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dtable_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "app_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seatable.api.base.getMetadata",
+      "shortPath": "base.getMetadata",
+      "description": "Discover tables, columns and views in the connected base.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ tables: { _id: string, name: string, columns?: { key: string, name: string, type: string, editable?: boolean | null }[] | null, views?: { _id: string, name: string, type?: string | null, is_locked?: boolean | null }[] | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seatable.api.columns.list",
+      "shortPath": "columns.list",
+      "description": "List columns with an optional view filter.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "view_name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "columns",
+            "optional": false,
+            "type": "{ key: string, name: string, type: string, editable?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seatable.api.rows.get",
+      "shortPath": "rows.get",
+      "description": "Read a row by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "row_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "convert_keys",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "_mtime",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seatable.api.rows.list",
+      "shortPath": "rows.list",
+      "description": "Read rows by offset, optionally using column names as keys.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "view_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "convert_keys",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "{ _id: string, _mtime?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seatable.api.views.list",
+      "shortPath": "views.list",
+      "description": "List views in a table.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "views",
+            "optional": false,
+            "type": "{ _id: string, name: string, type?: string | null, is_locked?: boolean | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "seatable.webhooks.events.received",
+      "shortPath": "events.received",
+      "description": "Receive signed row and link changes for a connected SeaTable base.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "update"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ dtable_uuid: string, op_time: number, row_count?: number, op_type: insert_row | modify_row | delete_row, row_id: string, table_id: string } | { dtable_uuid: string, op_time: number, row_count?: number, op_type: add_link | remove_link | update_links | update_rows_links, link_id?: string, table1_id?: string, table2_id?: string, table1_row_id?: string, table2_row_id?: string }"
+          }
+        ]
+      },
+      "usageExample": "seatable({\n    webhookHooks: {\n        events: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

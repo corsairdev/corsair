@@ -1,0 +1,2253 @@
+{
+  "source": "https://www.zoho.com/campaigns/help/developers/",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "campaigns.clone",
+      "method": "GET",
+      "path": "/api/v1.1/json/clonecampaign",
+      "tag": "campaigns",
+      "summary": "Create a new draft from an existing campaign",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "campaigninfo": {
+            "type": "object",
+            "properties": {
+              "campaignname": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subject": {
+                "type": "string"
+              },
+              "from_name": {
+                "type": "string"
+              },
+              "from_add": {
+                "type": "string"
+              },
+              "reply_to": {
+                "type": "string"
+              },
+              "oldcampaignkey": {
+                "type": "string",
+                "minLength": 1
+              },
+              "encode_type": {
+                "type": "string"
+              }
+            },
+            "required": ["oldcampaignkey", "campaignname"],
+            "additionalProperties": false,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["campaigninfo"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "campaign-details": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "campaigns.create",
+      "method": "POST",
+      "path": "/api/v1.1/createCampaign",
+      "tag": "campaigns",
+      "summary": "Create a campaign draft with a sender and target audience",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "campaignname": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from_email": {
+            "type": "string"
+          },
+          "from_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1
+          },
+          "content_url": {
+            "type": "string",
+            "pattern": "^https?://"
+          },
+          "topicId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "list_details": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                ]
+              }
+            }
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              ]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["campaignname", "from_email", "subject"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "campaignKey": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "campaigns.delete",
+      "method": "GET",
+      "path": "/api/v1.1/deletecampaign",
+      "tag": "campaigns",
+      "summary": "Delete an existing campaign",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "campaignkey": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["campaignkey"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "campaigns.get",
+      "method": "GET",
+      "path": "/api/v1.1/getcampaigndetails",
+      "tag": "campaigns",
+      "summary": "Get the details and status of a campaign",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "campaignkey": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "campaigntype": {
+            "type": "string",
+            "enum": ["normal", "abtesting"],
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["campaignkey"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "associated_mailing_lists": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "listkey": {
+                  "type": "string"
+                },
+                "liststatus": {
+                  "type": "string"
+                },
+                "contactscount": {
+                  "type": "string"
+                },
+                "listname": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "segments_info": {
+            "type": "object",
+            "properties": {}
+          },
+          "total_contacts_count": {
+            "type": "integer"
+          },
+          "campaign-by-loaction": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "campaign-reports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "forward_percent": {
+                  "type": "string"
+                },
+                "hardbounce_count": {
+                  "type": "string"
+                },
+                "unsent_count": {
+                  "type": "string"
+                },
+                "bounce_percent": {
+                  "type": "string"
+                },
+                "unique_clicked_percent": {
+                  "type": "string"
+                },
+                "unopened": {
+                  "type": "string"
+                },
+                "unsubscribe_percent": {
+                  "type": "string"
+                },
+                "spams_count": {
+                  "type": "string"
+                },
+                "spam_percent": {
+                  "type": "string"
+                },
+                "delivered_percent": {
+                  "type": "string"
+                },
+                "delivered_count": {
+                  "type": "string"
+                },
+                "complaints_count": {
+                  "type": "string"
+                },
+                "unopened_percent": {
+                  "type": "string"
+                },
+                "autoreply_count": {
+                  "type": "string"
+                },
+                "softbounce_count": {
+                  "type": "string"
+                },
+                "opens_count": {
+                  "type": "string"
+                },
+                "unique_clicks_count": {
+                  "type": "string"
+                },
+                "unsub_count": {
+                  "type": "string"
+                },
+                "complaints_percent": {
+                  "type": "string"
+                },
+                "bounces_count": {
+                  "type": "string"
+                },
+                "unsent_percent": {
+                  "type": "string"
+                },
+                "open_percent": {
+                  "type": "string"
+                },
+                "clicksperopenrate": {
+                  "type": "string"
+                },
+                "forwards_count": {
+                  "type": "string"
+                },
+                "emails_sent_count": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "campaign_status": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "campaign-details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "email_type": {
+                  "type": "string"
+                },
+                "reply_to": {
+                  "type": "string"
+                },
+                "campaign_name": {
+                  "type": "string"
+                },
+                "sent_time": {
+                  "type": "string"
+                },
+                "email_subject": {
+                  "type": "string"
+                },
+                "email_options": {
+                  "type": "string"
+                },
+                "email_from": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "campaign-reach": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "total": {
+                  "type": "string"
+                },
+                "twitter": {
+                  "type": "string"
+                },
+                "other": {
+                  "type": "string"
+                },
+                "linkedin": {
+                  "type": "string"
+                },
+                "facebook": {
+                  "type": "string"
+                },
+                "emails": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "campaigns.list",
+      "method": "GET",
+      "path": "/api/v1.1/recentcampaigns",
+      "tag": "campaigns",
+      "summary": "List recent campaigns, optionally filtered by status",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "sort": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "all",
+              "all campaigns",
+              "drafts",
+              "scheduled",
+              "inprogress",
+              "sent",
+              "stopped",
+              "canceled",
+              "tobereviewed",
+              "reviewed",
+              "paused",
+              "intesting"
+            ],
+            "x-corsair-in": "query"
+          },
+          "fromindex": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "range": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "requestdetails": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "recent_campaigns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "campaign_key": {
+                  "type": "string"
+                },
+                "campaign_name": {
+                  "type": "string"
+                },
+                "created_date_string": {
+                  "type": "string"
+                },
+                "campaign_status": {
+                  "type": "string"
+                },
+                "created_time": {
+                  "type": "string"
+                },
+                "campaign_preview": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "code": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "campaigns.listSent",
+      "method": "GET",
+      "path": "/api/v1.1/recentsentcampaigns",
+      "tag": "campaigns",
+      "summary": "List the most recently sent campaigns",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["limit"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "recent_sent_campaigns": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "campaigns.send",
+      "method": "POST",
+      "path": "/api/v1.1/sendcampaign",
+      "tag": "campaigns",
+      "summary": "Send a campaign now, or schedule it with all four scheduledate, schedulehour, scheduleminute, and am_pm fields",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "campaignkey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scheduledate": {
+            "type": "string",
+            "pattern": "^[0-9]{2}/[0-9]{2}/[0-9]{4}$"
+          },
+          "schedulehour": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "scheduleminute": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 55
+          },
+          "am_pm": {
+            "type": "string",
+            "enum": ["am", "pm"]
+          },
+          "istimewarp": {
+            "type": "boolean"
+          },
+          "sendingTZ": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": ["campaignkey"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "uri": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "campaign_status": {
+                "type": "string"
+              }
+            }
+          },
+          "message": {
+            "type": "string"
+          },
+          "campaign_status": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "contacts.markDoNotMail",
+      "method": "POST",
+      "path": "/api/v1.1/json/contactdonotmail",
+      "tag": "contacts",
+      "summary": "Put a contact on the do-not-mail registry",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "contactinfo": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["contactinfo"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "contacts.subscribe",
+      "method": "POST",
+      "path": "/api/v1.1/json/listsubscribe",
+      "tag": "contacts",
+      "summary": "Subscribe or update a contact on a mailing list",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "listkey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contactinfo": {
+            "type": "object",
+            "properties": {
+              "Contact Email": {
+                "type": "string"
+              }
+            },
+            "required": ["Contact Email"],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "source": {
+            "type": "string"
+          },
+          "topic_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": ["listkey", "contactinfo"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "contacts.unsubscribe",
+      "method": "POST",
+      "path": "/api/v1.1/json/listunsubscribe",
+      "tag": "contacts",
+      "summary": "Unsubscribe a contact from a mailing list",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "listkey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contactinfo": {
+            "type": "object",
+            "properties": {
+              "Contact Email": {
+                "type": "string"
+              }
+            },
+            "required": ["Contact Email"],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "topic_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": ["listkey", "contactinfo"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "coupons.get",
+      "method": "POST",
+      "path": "/api/v1.1/coupon/coupondetails",
+      "tag": "coupons",
+      "summary": "Get the details for a campaign coupon",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "couponCode": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": ["couponCode"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "CouponDetails": {
+                "type": "object",
+                "properties": {
+                  "usedon": {
+                    "type": "string"
+                  },
+                  "campaignname": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "expireon": {
+                    "type": "string"
+                  },
+                  "senton": {
+                    "type": "string"
+                  },
+                  "couponprefix": {
+                    "type": "string"
+                  },
+                  "coupon": {
+                    "type": "string"
+                  },
+                  "couponid": {
+                    "type": "string"
+                  },
+                  "recipient": {
+                    "type": "string"
+                  }
+                }
+              },
+              "uri": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "coupons.markUsed",
+      "method": "GET",
+      "path": "/api/v1.1/coupon/changestatus",
+      "tag": "coupons",
+      "summary": "Mark an existing campaign coupon as used",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "couponCode": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "changeStatus": {
+            "type": "string",
+            "enum": ["used"],
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["couponCode", "changeStatus"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "uri": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "fields.create",
+      "method": "POST",
+      "path": "/api/v1.1/custom/add",
+      "tag": "fields",
+      "summary": "Create a custom contact field",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "fieldname": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fieldtype": {
+            "type": "string",
+            "enum": [
+              "Text",
+              "Integer",
+              "Phone",
+              "Date",
+              "Picklist",
+              "Email",
+              "Checkbox",
+              "LongInteger",
+              "URL",
+              "textarea",
+              "RadioOption",
+              "Multiselect",
+              "DateTime",
+              "Decimal",
+              "Percent"
+            ]
+          },
+          "fieldlength": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": ["fieldname", "fieldtype"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              },
+              "fieldtype": {
+                "type": "string"
+              },
+              "mandatory_check": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "uri": {
+                "type": "string"
+              },
+              "fieldname": {
+                "type": "string"
+              },
+              "fieldlength": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "fields.list",
+      "method": "GET",
+      "path": "/api/v1.1/contact/allfields",
+      "tag": "fields",
+      "summary": "List fields available on contacts",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "fieldname": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "DISPLAY_NAME": {
+                      "type": "string"
+                    },
+                    "FIELD_NAME": {
+                      "type": "string"
+                    },
+                    "no": {
+                      "type": "string"
+                    },
+                    "FIELD_ID": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "lists.addContacts",
+      "method": "POST",
+      "path": "/api/v1.1/addlistsubscribersinbulk",
+      "tag": "lists",
+      "summary": "Add contacts to an existing mailing list in bulk",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "listkey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "emailids": {
+            "type": "string",
+            "description": "Up to ten comma-separated email addresses.",
+            "pattern": "^[^,\\s@]+@[^,\\s@]+(?:,[^,\\s@]+@[^,\\s@]+){0,9}$"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["listkey", "emailids"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "listkey": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "listname": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "lists.countSubscribers",
+      "method": "GET",
+      "path": "/api/v1.1/listsubscriberscount",
+      "tag": "lists",
+      "summary": "Count mailing list subscribers by status",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "listkey": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["active", "unsub", "bounce", "spam"],
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["listkey"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "no_of_contacts": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "lists.createWithContacts",
+      "method": "POST",
+      "path": "/api/v1.1/addlistandcontacts",
+      "tag": "lists",
+      "summary": "Create a mailing list and add its first contacts",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "listname": {
+            "type": "string",
+            "minLength": 1
+          },
+          "signupform": {
+            "type": "string",
+            "enum": ["public", "private"]
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["newlist"]
+          },
+          "listdescription": {
+            "type": "string"
+          },
+          "emailids": {
+            "type": "string",
+            "description": "Up to ten comma-separated email addresses.",
+            "pattern": "^[^,\\s@]+@[^,\\s@]+(?:,[^,\\s@]+@[^,\\s@]+){0,9}$"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["listname", "signupform", "mode", "emailids"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "listkey": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "listname": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "lists.delete",
+      "method": "GET",
+      "path": "/api/v1.1/deletemailinglist",
+      "tag": "lists",
+      "summary": "Delete a mailing list and optionally delete its contacts",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "listkey": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "deletecontacts": {
+            "type": "string",
+            "enum": ["on", "off"],
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["listkey"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "lists.getDetails",
+      "method": "GET",
+      "path": "/api/v1.1/getlistadvanceddetails",
+      "tag": "lists",
+      "summary": "Get contact and campaign details for a mailing list",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "listkey": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "filtertype": {
+            "type": "string",
+            "enum": ["sentcampaigns", "scheduledcampaigns", "recentcampaigns"],
+            "x-corsair-in": "query"
+          },
+          "fromindex": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "range": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["listkey"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "contact_stats": {
+            "type": "string"
+          },
+          "localsubscribers": {
+            "type": "string"
+          },
+          "email_client": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "tablet_devices": {
+            "type": "string"
+          },
+          "campaign_details": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "requestdetails": {
+            "type": "string"
+          },
+          "web_client": {
+            "type": "string"
+          },
+          "brower_type": {
+            "type": "string"
+          },
+          "mobile_devices": {
+            "type": "string"
+          },
+          "operating_system": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "lists.list",
+      "method": "GET",
+      "path": "/api/v1.1/getmailinglists",
+      "tag": "lists",
+      "summary": "List mailing lists with pagination",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "sort": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "x-corsair-in": "query"
+          },
+          "fromindex": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "range": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "requestdetails": {
+            "type": "object",
+            "properties": {
+              "sort": {
+                "type": "string"
+              },
+              "range": {
+                "type": "integer"
+              },
+              "fromindex": {
+                "type": "integer"
+              }
+            }
+          },
+          "status": {
+            "type": "string"
+          },
+          "list_of_details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "created_date": {
+                  "type": "string"
+                },
+                "segments": {
+                  "type": "string"
+                },
+                "lockstatus": {
+                  "type": "string"
+                },
+                "listunino": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "noofcontacts": {
+                  "type": "string"
+                },
+                "listname": {
+                  "type": "string"
+                },
+                "zuid": {
+                  "type": "string"
+                },
+                "noofunsubcnt": {
+                  "type": "string"
+                },
+                "is_public": {
+                  "type": "string"
+                },
+                "noofbouncecnt": {
+                  "type": "string"
+                },
+                "owner": {
+                  "type": "string"
+                },
+                "listkey": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "code": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "lists.listSubscribers",
+      "method": "GET",
+      "path": "/api/v1.1/getlistsubscribers",
+      "tag": "lists",
+      "summary": "List the subscribers on a mailing list",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "listkey": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "sort": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["active", "recent", "most recent", "unsub", "bounce"],
+            "x-corsair-in": "query"
+          },
+          "fromindex": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "range": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["listkey"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "requestdetails": {
+            "type": "object",
+            "properties": {
+              "sort": {
+                "type": "string"
+              },
+              "range": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "string"
+              },
+              "fromindex": {
+                "type": "integer"
+              }
+            }
+          },
+          "status": {
+            "type": "string"
+          },
+          "list_of_details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "phone": {
+                  "type": "string"
+                },
+                "zuid": {
+                  "type": "string"
+                },
+                "contact_email": {
+                  "type": "string"
+                },
+                "lastname": {
+                  "type": "string"
+                },
+                "firstname": {
+                  "type": "string"
+                },
+                "companyname": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "code": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "lists.update",
+      "method": "POST",
+      "path": "/api/v1.1/updatelistdetails",
+      "tag": "lists",
+      "summary": "Rename a mailing list and set its signup form availability",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "listkey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "newlistname": {
+            "type": "string",
+            "minLength": 1
+          },
+          "signupform": {
+            "type": "string",
+            "enum": ["public", "private"]
+          }
+        },
+        "additionalProperties": false,
+        "required": ["listkey", "newlistname", "signupform"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "mergeTags.create",
+      "method": "GET",
+      "path": "/api/v1.1/merge/create",
+      "tag": "mergeTags",
+      "summary": "Create a custom merge tag for campaign content",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "fieldname": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "tagtype": {
+            "type": "string",
+            "enum": ["Custom"],
+            "x-corsair-in": "query"
+          },
+          "fieldtype": {
+            "type": "string",
+            "enum": [
+              "Text",
+              "Integer",
+              "Phone",
+              "Date",
+              "Picklist",
+              "Email",
+              "Checkbox",
+              "LongInteger",
+              "URL",
+              "textarea",
+              "RadioOption",
+              "Multiselect",
+              "DateTime",
+              "Decimal",
+              "Percent"
+            ],
+            "x-corsair-in": "query"
+          },
+          "mailvalue": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "socialvalue": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["fieldname", "tagtype", "fieldtype"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "fieldtype": {
+                "type": "string"
+              },
+              "mandatory_check": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "ta gtype": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "mailval": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "uri": {
+                "type": "string"
+              },
+              "fieldname": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "authtoken": {
+                "type": "string"
+              },
+              "mergename": {
+                "type": "string"
+              },
+              "socialval": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "reports.get",
+      "method": "GET",
+      "path": "/api/v1.1/campaignreports",
+      "tag": "reports",
+      "summary": "Get the report for a campaign",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "campaignkey": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["campaignkey"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "campaign-by-loaction": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "campaign-reports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "forward_percent": {
+                  "type": "string"
+                },
+                "hardbounce_count": {
+                  "type": "string"
+                },
+                "unsent_count": {
+                  "type": "string"
+                },
+                "bounce_percent": {
+                  "type": "string"
+                },
+                "unique_clicked_percent": {
+                  "type": "string"
+                },
+                "unopened": {
+                  "type": "string"
+                },
+                "unsubscribe_percent": {
+                  "type": "string"
+                },
+                "spams_count": {
+                  "type": "string"
+                },
+                "spam_percent": {
+                  "type": "string"
+                },
+                "delivered_percent": {
+                  "type": "string"
+                },
+                "delivered_count": {
+                  "type": "string"
+                },
+                "complaints_count": {
+                  "type": "string"
+                },
+                "unopened_percent": {
+                  "type": "string"
+                },
+                "autoreply_count": {
+                  "type": "string"
+                },
+                "softbounce_count": {
+                  "type": "string"
+                },
+                "opens_count": {
+                  "type": "string"
+                },
+                "campaign_name": {
+                  "type": "string"
+                },
+                "unique_clicks_count": {
+                  "type": "string"
+                },
+                "unsub_count": {
+                  "type": "string"
+                },
+                "complaints_percent": {
+                  "type": "string"
+                },
+                "unsent_percent": {
+                  "type": "string"
+                },
+                "bounces_count": {
+                  "type": "string"
+                },
+                "open_percent": {
+                  "type": "string"
+                },
+                "clicksperopenrate": {
+                  "type": "string"
+                },
+                "forwards_count": {
+                  "type": "string"
+                },
+                "emails_sent_count": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "code": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "campaign-details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "email_type": {
+                  "type": "string"
+                },
+                "campaign_key": {
+                  "type": "string"
+                },
+                "reply_to": {
+                  "type": "string"
+                },
+                "campaign_name": {
+                  "type": "string"
+                },
+                "sent_time": {
+                  "type": "string"
+                },
+                "email_subject": {
+                  "type": "string"
+                },
+                "email_options": {
+                  "type": "string"
+                },
+                "created_time": {
+                  "type": "string"
+                },
+                "email_from": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "campaign-reach": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "total": {
+                  "type": "string"
+                },
+                "twitter": {
+                  "type": "string"
+                },
+                "other": {
+                  "type": "string"
+                },
+                "linkedin": {
+                  "type": "string"
+                },
+                "facebook": {
+                  "type": "string"
+                },
+                "emails": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "reports.getLast",
+      "method": "POST",
+      "path": "/api/v1.1/getlastcampaignreport",
+      "tag": "reports",
+      "summary": "Get the most recent campaign report",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "campaign-by-loaction": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "campaign-reports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "forward_percent": {
+                  "type": "string"
+                },
+                "hardbounce_count": {
+                  "type": "string"
+                },
+                "unsent_count": {
+                  "type": "string"
+                },
+                "bounce_percent": {
+                  "type": "string"
+                },
+                "unique_clicked_percent": {
+                  "type": "string"
+                },
+                "unopened": {
+                  "type": "string"
+                },
+                "unsubscribe_percent": {
+                  "type": "string"
+                },
+                "spams_count": {
+                  "type": "string"
+                },
+                "spam_percent": {
+                  "type": "string"
+                },
+                "delivered_percent": {
+                  "type": "string"
+                },
+                "delivered_count": {
+                  "type": "string"
+                },
+                "complaints_count": {
+                  "type": "string"
+                },
+                "unopened_percent": {
+                  "type": "string"
+                },
+                "autoreply_count": {
+                  "type": "string"
+                },
+                "softbounce_count": {
+                  "type": "string"
+                },
+                "opens_count": {
+                  "type": "string"
+                },
+                "campaign_name": {
+                  "type": "string"
+                },
+                "unique_clicks_count": {
+                  "type": "string"
+                },
+                "unsub_count": {
+                  "type": "string"
+                },
+                "complaints_percent": {
+                  "type": "string"
+                },
+                "unsent_percent": {
+                  "type": "string"
+                },
+                "bounces_count": {
+                  "type": "string"
+                },
+                "open_percent": {
+                  "type": "string"
+                },
+                "clicksperopenrate": {
+                  "type": "string"
+                },
+                "forwards_count": {
+                  "type": "string"
+                },
+                "emails_sent_count": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "code": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "campaign-details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "email_type": {
+                  "type": "string"
+                },
+                "campaign_key": {
+                  "type": "string"
+                },
+                "reply_to": {
+                  "type": "string"
+                },
+                "campaign_name": {
+                  "type": "string"
+                },
+                "sent_time": {
+                  "type": "string"
+                },
+                "email_subject": {
+                  "type": "string"
+                },
+                "email_options": {
+                  "type": "string"
+                },
+                "created_time": {
+                  "type": "string"
+                },
+                "email_from": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "campaign-reach": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "total": {
+                  "type": "string"
+                },
+                "twitter": {
+                  "type": "string"
+                },
+                "other": {
+                  "type": "string"
+                },
+                "linkedin": {
+                  "type": "string"
+                },
+                "facebook": {
+                  "type": "string"
+                },
+                "emails": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "reports.listRecipients",
+      "method": "POST",
+      "path": "/api/v1.1/getcampaignrecipientsdata",
+      "tag": "reports",
+      "summary": "List campaign recipients for a selected delivery or engagement action",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "campaignkey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "sentcontacts",
+              "openedcontacts",
+              "optoutcontacts",
+              "spamcontacts",
+              "unopenedcontacts",
+              "clickedcontacts",
+              "senthardbounce",
+              "sentsoftbounce",
+              "unsentcontacts"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": ["campaignkey", "action"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "requestdetails": {
+            "type": "object",
+            "properties": {
+              "range": {
+                "type": "integer"
+              },
+              "action": {
+                "type": "string"
+              },
+              "fromindex": {
+                "type": "integer"
+              }
+            }
+          },
+          "status": {
+            "type": "string"
+          },
+          "list_of_details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "phone": {
+                  "type": "string"
+                },
+                "timezone": {
+                  "type": "string"
+                },
+                "contactstatus": {
+                  "type": "string"
+                },
+                "contactemailaddress": {
+                  "type": "string"
+                },
+                "sent_time": {
+                  "type": "string"
+                },
+                "lastname": {
+                  "type": "string"
+                },
+                "sentdate": {
+                  "type": "string"
+                },
+                "firstname": {
+                  "type": "string"
+                },
+                "contactid": {
+                  "type": "string"
+                },
+                "companyname": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "code": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "segments.get",
+      "method": "GET",
+      "path": "/api/v1.1/getsegmentdetails",
+      "tag": "segments",
+      "summary": "Get details for a mailing list segment",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "listkey": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "cvid": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["listkey", "cvid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "segments_details": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "segments.listContacts",
+      "method": "GET",
+      "path": "/api/v1.1/getsegmentcontacts",
+      "tag": "segments",
+      "summary": "List contacts in a mailing list segment",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "cvid": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["cvid"]
+      },
+      "output": {
+        "type": "object"
+      }
+    }
+  ],
+  "definitions": {}
+}
