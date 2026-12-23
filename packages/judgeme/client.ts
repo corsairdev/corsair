@@ -10,7 +10,7 @@ import type { JudgeMeAuthOptions, JudgeMeStoredKeys } from './auth';
 import { resolveJudgeMeTarget } from './auth';
 
 /**
- * JudgeMe's HTTP API (https://judge.me/api/docs). Use the private shop API token with the shop domain. The API base and the
+ * JudgeMe's HTTP API (https://judge.me/api/docs). It takes a private shop API token with the shop domain, or an OAuth token. The API base and the
  * credential headers come from `resolveJudgeMeTarget` (auth.ts).
  */
 

@@ -10,10 +10,13 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import type { JudgeMeAuthOptions } from './auth';
 import {
 	checkJudgeMeStoredPairing,
+	JUDGEME_AUTH_URL,
+	JUDGEME_TOKEN_URL,
 	judgemeAccountFields,
 	resolveJudgeMeTarget,
 } from './auth';
@@ -38,9 +41,11 @@ import {
 } from './webhooks';
 
 export type JudgeMePluginOptions = JudgeMeAuthOptions & {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/** Private Judge.me store token. */
 	key?: string;
+	/** Scopes for your own OAuth app. Hub sets the managed scopes. */
+	scopes?: readonly string[];
 	hooks?: InternalJudgeMePlugin['hooks'];
 	webhookHooks?: InternalJudgeMePlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -48,13 +53,16 @@ export type JudgeMePluginOptions = JudgeMeAuthOptions & {
 };
 
 /**
- * One API key per connected account. The shop domain identifies the store associated with the token, so the account stores it
+ * A private token per connected account, or a sign-in with your own Judge.me
+ * app (`oauth_2`) or Corsair's (`managed`). For a private token, the shop domain identifies the store associated with the token, so the account stores it
  * beside the key (auth.ts reads it).
  */
 export const judgemeAuthConfig = {
 	api_key: {
 		account: judgemeAccountFields,
 	},
+	oauth_2: { account: judgemeAccountFields },
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type JudgeMeContext = CorsairPluginContext<
@@ -91,6 +99,20 @@ const judgemeEndpointMeta =
 
 const defaultAuthType = 'api_key' as const;
 
+/** Every scope an operation needs, from Judge.me's OpenAPI document. */
+const OAUTH_SCOPES = [
+	'read_shops',
+	'write_shops',
+	'read_settings',
+	'read_widgets',
+	'read_reviews',
+	'write_reviews',
+	'read_reviewers',
+	'write_reviewers',
+	'write_replies',
+	'write_private_replies',
+];
+
 export type BaseJudgeMePlugin<T extends JudgeMePluginOptions> = CorsairPlugin<
 	'judgeme',
 	typeof JudgeMeSchema,
@@ -123,6 +145,17 @@ export function judgeme<const T extends JudgeMePluginOptions>(
 		webhooks: judgemeWebhooks,
 		webhookSchemas: judgemeWebhookSchemas,
 		webhookHooks: protectJudgeMeWebhookHooks(options.webhookHooks),
+		oauthConfig: {
+			providerName: 'Judge.me',
+			authUrl: JUDGEME_AUTH_URL,
+			tokenUrl: JUDGEME_TOKEN_URL,
+			tokenAuthMethod: 'body',
+			scopes: [
+				...(options.authType === 'managed'
+					? OAUTH_SCOPES
+					: (options.scopes ?? OAUTH_SCOPES)),
+			],
+		},
 		authConfig: judgemeAuthConfig,
 		endpointMeta: judgemeEndpointMeta,
 		endpointSchemas: judgemeEndpointSchemas,
@@ -144,12 +177,47 @@ export function judgeme<const T extends JudgeMePluginOptions>(
 		keyBuilder: async (ctx: JudgeMeKeyBuilderContext, source) => {
 			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			const localOptions = isDefaultTenant ? options : {};
+			// Judge.me tokens have no expiry and come without a refresh token. A
+			// sign-in never falls back to a private token from the options.
+			const authType = ctx.authType ?? options.authType;
+			if (authType === 'managed') {
+				// Only Hub holds the app's secret, so nothing here can check a
+				// webhook Hub didn't.
+				if (source === 'webhook') return '';
+				if (ctx.authType !== 'managed' || !ctx.keys)
+					throw new AuthMissingError('judgeme', 'managed');
+				return resolveManagedAccessToken(ctx, 'judgeme');
+			}
+			if (authType === 'oauth_2') {
+				if (ctx.authType !== 'oauth_2' || !ctx.keys)
+					throw new AuthMissingError('judgeme', 'oauth_2');
+				const { keys } = ctx;
+				if (source === 'webhook') {
+					// Judge.me signs an app's webhooks with the app's secret.
+					const secret = await tryGetStoredKey(
+						async () =>
+							(await keys.get_integration_credentials()).client_secret,
+					);
+					if (!secret)
+						throw new AuthMissingError('judgeme', 'webhook_signature');
+					return secret;
+				}
+				return getOAuthAccessToken(ctx, {
+					plugin: 'judgeme',
+					tokenUrl: JUDGEME_TOKEN_URL,
+					tokenAuthMethod: 'body',
+				});
+			}
+			const keys =
+				ctx.authType === 'oauth_2' || ctx.authType === 'managed'
+					? undefined
+					: ctx.keys;
 			if (source === 'webhook') {
 				const signingKey =
 					(!ctx.tenantId || ctx.tenantId === 'default'
 						? options.key || undefined
 						: undefined) ??
-					(await tryGetStoredKey(() => ctx.keys?.get_api_key()));
+					(await tryGetStoredKey(async () => keys?.get_api_key()));
 				if (!signingKey)
 					throw new AuthMissingError('judgeme', 'webhook_signature');
 				return signingKey;
@@ -159,18 +227,18 @@ export function judgeme<const T extends JudgeMePluginOptions>(
 				await resolveJudgeMeTarget({
 					key: options.key,
 					options,
-					keys: ctx.keys,
+					keys,
 				});
 				return options.key;
 			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
+			const storedKey = await tryGetStoredKey(async () => keys?.get_api_key());
 			if (!storedKey) throw new AuthMissingError('judgeme', 'api_key');
 			// A stored key belongs to the stored site: a site option pointing
 			// elsewhere would hand it to another host, so that needs its own key.
-			await checkJudgeMeStoredPairing(localOptions, ctx.keys);
-			await resolveJudgeMeTarget({ key: storedKey, options, keys: ctx.keys });
+			await checkJudgeMeStoredPairing(localOptions, keys);
+			await resolveJudgeMeTarget({ key: storedKey, options, keys });
 			return storedKey;
 		},
 	} satisfies InternalJudgeMePlugin;
