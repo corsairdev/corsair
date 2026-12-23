@@ -1060,6 +1060,7 @@ export const BaseProviders = [
 	'ninox',
 	'neverbounce',
 	'newsapi',
+	'nextcloud',
 	'nextdns',
 	'nmbrs',
 	'noaa',
@@ -2788,6 +2789,7 @@ export const ProviderDisplayNames = {
 	ninox: 'Ninox',
 	neverbounce: 'NeverBounce',
 	newsapi: 'NewsAPI',
+	nextcloud: 'Nextcloud',
 	nextdns: 'NextDNS',
 	nmbrs: 'Nmbrs',
 	noaa: 'NOAA Climate Data Online',
@@ -4523,6 +4525,7 @@ export type AllProviders =
 	| 'ninox'
 	| 'neverbounce'
 	| 'newsapi'
+	| 'nextcloud'
 	| 'nextdns'
 	| 'nmbrs'
 	| 'noaa'
