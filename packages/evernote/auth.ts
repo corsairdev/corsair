@@ -1,3 +1,4 @@
+import type { AccountKeyManagerFor } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { z } from 'zod';
 
@@ -23,9 +24,12 @@ async function exchange(params: Record<string, string>) {
 			signal: AbortSignal.timeout(30000),
 		});
 		if (res.ok) return grant.parse(await res.json());
+		void res.body?.cancel().catch(() => {});
+		if (res.status === 429 || res.status >= 500)
+			throw new Error('Token service unavailable');
 	} catch {
 		throw new Error(
-			'Evernote token exchange failed. Check the client and sign in again.',
+			'Evernote token exchange failed. Check the client or retry later.',
 		);
 	}
 	throw new AuthMissingError('evernote', 'oauth_2');
@@ -45,57 +49,70 @@ export function exchangeEvernoteCode(
 		code_verifier: verifier,
 	});
 }
-type Keys = {
-	get_access_token(): Promise<string | null>;
-	get_refresh_token(): Promise<string | null>;
-	get_expires_at(): Promise<string | null>;
-	set_access_token(value: string): Promise<void>;
-	set_refresh_token(value: string): Promise<void>;
-	set_expires_at(value: string): Promise<void>;
-};
-// Public clients have no secret. Core's local exchange would require one.
-const flights = new Map<string, Promise<string>>();
-export async function localGrant(
-	keys: Keys,
 
-	client: string,
-	ctx: object,
-) {
-	const previous = await keys.get_access_token();
-	const refresh = await keys.get_refresh_token();
-	const expires = await keys.get_expires_at();
-	async function renew() {
-		if (!refresh) throw new AuthMissingError('evernote', 'refresh_token');
-		const id = JSON.stringify([client, refresh]);
-		let pending = flights.get(id);
-		if (!pending) {
-			pending = (async () => {
-				const latest = await keys.get_access_token();
-				if (latest && latest !== previous) return latest;
-				if ((await keys.get_refresh_token()) !== refresh)
-					throw new AuthMissingError('evernote', 'oauth_2');
-				const next = await exchange({
-					grant_type: 'refresh_token',
-					refresh_token: refresh,
-					client_id: client,
-				});
-				if ((await keys.get_refresh_token()) !== refresh)
-					throw new AuthMissingError('evernote', 'oauth_2');
-				if (next.refresh_token)
-					await keys.set_refresh_token(next.refresh_token);
-				await keys.set_access_token(next.access_token);
-				await keys.set_expires_at(
-					String(Math.floor(Date.now() / 1000) + next.expires_in),
-				);
-				return next.access_token;
-			})().finally(() => flights.delete(id));
-			flights.set(id, pending);
+// Public clients exchange without a secret. Reuse core's account lease and
+// compare-and-save to avoid rotating a reconnected account's credentials.
+type Keys = Pick<
+	AccountKeyManagerFor<'oauth_2'>,
+	| 'get_access_token'
+	| 'get_refresh_token'
+	| 'get_expires_at'
+	| 'getManagedAccountId'
+	| 'claimOAuthRefresh'
+	| 'saveManagedTokens'
+	| 'failOAuthRefresh'
+>;
+export async function localGrant(keys: Keys, client: string, ctx: object) {
+	const [accountId, accessToken, refreshToken, expiresAt] = await Promise.all([
+		keys.getManagedAccountId?.(),
+		keys.get_access_token(),
+		keys.get_refresh_token(),
+		keys.get_expires_at(),
+	]);
+	async function renew(access: string | null, refresh: string | null) {
+		if (!refresh || !keys.claimOAuthRefresh || !keys.saveManagedTokens)
+			throw new AuthMissingError('evernote', 'oauth_2');
+		const claim = await keys.claimOAuthRefresh({
+			accountId,
+			accessToken: access,
+			refreshToken: refresh,
+		});
+		if ('successor' in claim) return claim.successor;
+		const expected = { ...claim, accessToken: access, refreshToken: refresh };
+		try {
+			const next = await exchange({
+				grant_type: 'refresh_token',
+				refresh_token: refresh,
+				client_id: client,
+			});
+			await keys.saveManagedTokens(
+				next,
+				String(Math.floor(Date.now() / 1000) + next.expires_in),
+				expected,
+			);
+			return {
+				accessToken: next.access_token,
+				refreshToken: next.refresh_token ?? refresh,
+			};
+		} catch (error) {
+			await keys
+				.failOAuthRefresh?.(
+					expected,
+					error instanceof AuthMissingError ? 'failed' : 'unknown',
+				)
+				.catch(() => {});
+			throw error;
 		}
-		return pending;
 	}
-	if (previous && (!expires || Number(expires) > Date.now() / 1000 + 60)) {
-		Object.assign(ctx, { _refreshAuth: async () => await renew() });
-		return previous;
-	}
-	return renew();
+	const current =
+		accessToken && (!expiresAt || Number(expiresAt) > Date.now() / 1000 + 60)
+			? { accessToken, refreshToken }
+			: await renew(accessToken, refreshToken);
+	Object.assign(ctx, {
+		_refreshAuth: async () => {
+			const renewed = await renew(current.accessToken, current.refreshToken);
+			return renewed.accessToken;
+		},
+	});
+	return current.accessToken;
 }

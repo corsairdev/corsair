@@ -18,7 +18,8 @@ async function frame(res: Response, id: number) {
 	const reader = res.body?.pipeThrough(new TextDecoderStream()).getReader();
 	if (!reader) throw new Error('Missing MCP result');
 	const stream = res.headers.get('content-type')?.includes('text/event-stream');
-	let pending = '',
+	const fragments: string[] = [];
+	let tail = '',
 		size = 0;
 	try {
 		while (true) {
@@ -26,25 +27,35 @@ async function frame(res: Response, id: number) {
 			size += value?.length ?? 0;
 			if (size > 16 * 1024 * 1024)
 				throw new RangeError('Evernote response too large');
-			pending += value ?? '';
-			if (!stream && done) break;
-			if (stream) {
-				const blocks = pending.split(/\r?\n\r?\n/);
-				pending = done ? '' : (blocks.pop() ?? '');
-				for (const block of blocks) {
-					const data = block
-						.split(/\r?\n/)
-						.filter((l) => l.startsWith('data:'))
-						.map((l) => l.slice(5).trimStart())
-						.join('\n');
-					if (!data) continue;
-					const parsed = envelope.safeParse(JSON.parse(data));
-					if (parsed.success && parsed.data.id === id) return parsed.data;
-				}
-				if (done) throw new Error('No matching MCP result');
+			if (!stream) {
+				fragments.push(value ?? '');
+				if (done) break;
+				continue;
 			}
+			// Only a delimiter split across chunks needs a second scan.
+			const chunk = tail + (value ?? '');
+			const separator = /\r?\n\r?\n/g;
+			let cursor = 0;
+			for (const boundary of chunk.matchAll(separator)) {
+				fragments.push(chunk.slice(cursor, boundary.index));
+				cursor = boundary.index + boundary[0].length;
+				const block = fragments.join('');
+				fragments.length = 0;
+				const data = block
+					.split(/\r?\n/)
+					.filter((l) => l.startsWith('data:'))
+					.map((l) => l.slice(5).trimStart())
+					.join('\n');
+				if (!data) continue;
+				const parsed = envelope.safeParse(JSON.parse(data));
+				if (parsed.success && parsed.data.id === id) return parsed.data;
+			}
+			if (done) throw new Error('No matching MCP result');
+			const split = Math.max(cursor, chunk.length - 3);
+			if (split > cursor) fragments.push(chunk.slice(cursor, split));
+			tail = chunk.slice(split);
 		}
-		const parsed = envelope.parse(JSON.parse(pending));
+		const parsed = envelope.parse(JSON.parse(fragments.join('')));
 		if (parsed.id !== id) throw new Error('Mismatched MCP result');
 		return parsed;
 	} finally {
@@ -70,6 +81,7 @@ function session(access: string) {
 				signal: AbortSignal.timeout(60000),
 			});
 			if (!res.ok) {
+				void res.body?.cancel().catch(() => {});
 				const wait = res.headers.get('retry-after');
 				const ms =
 					wait && /^\d+$/.test(wait)
@@ -223,11 +235,7 @@ async function upload(args: object, rpc: ReturnType<typeof session>) {
 		true,
 	);
 }
-export async function request(
-	key: string,
-	{ tool, args }: Request,
-	changing: boolean,
-) {
+async function connect(key: string) {
 	if (!/^[!-~]+$/.test(key)) throw new AuthMissingError('evernote', 'oauth_2');
 	const rpc = session(key);
 	await rpc('initialize', {
@@ -236,6 +244,33 @@ export async function request(
 		clientInfo: { name: 'corsair', version: '1.0.0' },
 	});
 	await rpc('notifications/initialized', {});
+	return rpc;
+}
+export async function request(
+	key: string,
+	{ tool, args }: Request,
+	changing: boolean,
+	refresh?: () => Promise<string>,
+) {
+	// Core retries read-only operations. For a write, renew at most once and
+	// retry the rejected RPC only, never a completed upload or earlier tool.
+	let remaining = changing ? refresh : undefined;
+	async function reconnect(error: unknown) {
+		if (!remaining || !(error instanceof ApiError) || error.status !== 401)
+			throw error;
+		const renew = remaining;
+		remaining = undefined;
+		return connect(await renew());
+	}
+	let send = await connect(key).catch(reconnect);
+	const rpc: ReturnType<typeof session> = async (method, params, mutation) => {
+		try {
+			return await send(method, params, mutation);
+		} catch (error) {
+			send = await reconnect(error);
+			return send(method, params, mutation);
+		}
+	};
 	if (tool === 'finalize_attachment') return upload(args, rpc);
 	return rpc('tools/call', { name: tool, arguments: args }, changing);
 }

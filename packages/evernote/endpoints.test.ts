@@ -299,3 +299,92 @@ it('does not replay tool errors or forward their content', async () => {
 	).rejects.toThrow('Check the outcome before retrying');
 	expect(fetcher).toHaveBeenCalledTimes(3);
 });
+
+it('guards a refreshed account and installs a second renewal for a rejected fresh token', async () => {
+	const saved = jest.fn().mockResolvedValue(undefined);
+	const claim = jest
+		.fn()
+		.mockResolvedValue({ lease: 'lease', accountId: 'account' });
+	const ctx: { _refreshAuth?: () => Promise<string> } = {};
+	const keys = {
+		get_access_token: async () => 'old',
+		get_refresh_token: async () => 'refresh',
+		get_expires_at: async () => '1',
+		getManagedAccountId: async () => 'account',
+		saveManagedTokens: saved,
+		claimOAuthRefresh: claim,
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({
+				access_token: 'fresh',
+				refresh_token: 'rotated',
+				expires_in: 1800,
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'again', expires_in: 1800 }),
+		);
+	const { localGrant } = await import('./auth');
+	expect(await localGrant(keys, 'client', ctx)).toBe('fresh');
+	expect(saved).toHaveBeenCalledWith(
+		expect.objectContaining({
+			access_token: 'fresh',
+			refresh_token: 'rotated',
+		}),
+		expect.any(String),
+		{
+			lease: 'lease',
+			accountId: 'account',
+			accessToken: 'old',
+			refreshToken: 'refresh',
+		},
+	);
+	expect(await ctx._refreshAuth?.()).toContain('again');
+	expect(claim).toHaveBeenLastCalledWith({
+		accountId: 'account',
+		accessToken: 'fresh',
+		refreshToken: 'rotated',
+	});
+});
+it('retries only the unauthorized write RPC once after a new handshake', async () => {
+	const refresh = jest.fn().mockResolvedValue('renewed');
+	const fetcher = connection()
+		.mockResolvedValueOnce(new Response(null, { status: 401 }))
+		.mockResolvedValueOnce(init())
+		.mockResolvedValueOnce(ack())
+		.mockResolvedValueOnce(reply());
+	expect(
+		await request(
+			'initial',
+			{ tool: 'create_note', args: { title: 'test' } },
+			true,
+			refresh,
+		),
+	).toEqual(content);
+	expect(refresh).toHaveBeenCalledTimes(1);
+	expect(fetcher).toHaveBeenCalledTimes(6);
+	expect(
+		new Headers(fetcher.mock.calls[5]?.[1]?.headers).get('Authorization'),
+	).toBe('Bearer renewed');
+});
+it('handles SSE delimiters split over multiple chunks', async () => {
+	const wire =
+		'data: ' +
+		JSON.stringify({ jsonrpc: '2.0', id: 2, result: content }) +
+		'\r\n\r\n';
+	const body = new ReadableStream({
+		start(controller) {
+			for (const b of new TextEncoder().encode(wire))
+				controller.enqueue(Uint8Array.of(b));
+			controller.close();
+		},
+	});
+	connection().mockResolvedValueOnce(
+		new Response(body, { headers: { 'Content-Type': 'text/event-stream' } }),
+	);
+	expect(
+		await request('access', { tool: 'search_notes', args: {} }, false),
+	).toEqual(content);
+});
