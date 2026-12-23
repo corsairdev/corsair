@@ -1,0 +1,819 @@
+displayName: "Cisco Meraki"
+domain: meraki.com
+description: "List organizations, networks, devices and clients. Manage wireless, switching and appliance settings in Meraki Dashboard."
+category: cloud
+readmeAuthLine: "In Dashboard, enable API access under Organization > Settings. Generate a personal API key on My profile for your own scripts. For a third-party application use OAuth and register the callback URL at integrate.cisco.com."
+recommendedAuth: api_key
+connect:
+  fields: {"api_key":{"required":true,"label":"Dashboard API key","placeholder":"In Dashboard, enable API access under Organization > Settings. Generate a personal API key on My profile for your own scripts. For a third-party application use OAuth and register the callback URL at integrate.cisco.com."}}
+  check: {"op":"organizations.list","args":{}}
+overviewNote: |
+  In Dashboard, enable API access under Organization > Settings. Generate a personal API key on My profile for your own scripts. For a third-party application use OAuth and register the callback URL at integrate.cisco.com. Use the global meraki.com cloud. Start with organizations.list and pass its id to organizations.listNetworks. For paginated results, pass next as startingAfter. Review network changes before approval. Configuration changes can disconnect devices.
+
+  See the [Cisco Meraki API reference](https://developer.cisco.com/meraki/api-v1/).
+examples:
+  read:
+    path: organizations.list
+    title: "List the organizations that the user has privileges on."
+    args: {}
+apiExamples:
+  organizations.list:
+    args: {"perPage":10}
+  organizations.create:
+    args: {"body":{"name":"My organization","management":{"details":[{"name":"MSP ID","value":"123456"}]}}}
+  devices.get:
+    args: {"serial":"sample"}
+  devices.update:
+    args: {"serial":"sample","body":{"name":"My AP","tags":[" recently-added "],"lat":37.4180951010362,"lng":-122.098531723022,"address":"1600 Pennsylvania Ave","notes":"My AP's note","moveMapMarker":true,"switchProfileId":"1234","floorPlanId":"g_2176982374"}}
+  networks.get:
+    args: {"networkId":"123"}
+  networks.update:
+    args: {"networkId":"123","body":{"name":"Main Office","timeZone":"America/Los_Angeles","tags":["tag1","tag2"],"enrollmentString":"my-enrollment-string","notes":"Additional description of the network"}}
+  networks.delete:
+    args: {"networkId":"123"}
+  organizations.get:
+    args: {"organizationId":"123"}
+  organizations.update:
+    args: {"organizationId":"123","body":{"name":"My organization","management":{"details":[{"name":"MSP ID","value":"123456"}]},"api":{"enabled":true}}}
+  devices.reboot:
+    args: {"serial":"sample"}
+  devices.listClients:
+    args: {"serial":"sample"}
+  devices.listLldpCdp:
+    args: {"serial":"sample"}
+  networks.bind:
+    args: {"networkId":"123","body":{"configTemplateId":"N_23952905","autoBind":false}}
+  networks.split:
+    args: {"networkId":"123"}
+  networks.listEvents:
+    args: {"networkId":"123","includedEventTypes":["sample"],"excludedEventTypes":["sample"],"perPage":10}
+  networks.unbind:
+    args: {"networkId":"123","body":{"retainConfigs":true}}
+  networks.listClients:
+    args: {"networkId":"123","perPage":10,"statuses":["Offline"],"recentDeviceConnections":["Wired"]}
+  networks.getNetflow:
+    args: {"networkId":"123"}
+  networks.updateNetflow:
+    args: {"networkId":"123","body":{}}
+  networks.getTraffic:
+    args: {"networkId":"123"}
+  networks.getSettings:
+    args: {"networkId":"123"}
+  networks.updateSettings:
+    args: {"networkId":"123","body":{"localStatusPageEnabled":true,"remoteStatusPageEnabled":true,"localStatusPage":{"authentication":{"enabled":false,"username":"admin","password":"miles123"}},"securePort":{"enabled":false},"namedVlans":{"enabled":true}}}
+  networks.listVlanProfiles:
+    args: {"networkId":"123"}
+  networks.createVlanProfile:
+    args: {"networkId":"123","body":{"name":"My VLAN profile name","activeVlans":"1-1000","vlanNames":[{"name":"named-1","vlanId":"1","adaptivePolicyGroup":{"id":"791"}}],"vlanGroups":[{"name":"named-group-1","vlanIds":"2,5-7"}],"iname":"Profile1"}}
+  networks.listGroupPolicies:
+    args: {"networkId":"123"}
+  networks.createGroupPolicy:
+    args: {"networkId":"123","body":{"name":"No video streaming","scheduling":{"enabled":true,"monday":{"active":true,"from":"9:00","to":"17:00"},"tuesday":{"active":true,"from":"9:00","to":"17:00"},"wednesday":{"active":true,"from":"9:00","to":"17:00"},"thursday":{"active":true,"from":"9:00","to":"17:00"},"friday":{"active":true,"from":"9:00","to":"17:00"},"saturday":{"active":true,"from":"9:00","to":"17:00"},"sunday":{"active":true,"from":"9:00","to":"17:00"}},"bandwidth":{"settings":"custom","bandwidthLimits":{"limitUp":1000000,"limitDown":1000000}},"firewallAndTrafficShaping":{"settings":"custom","trafficShapingRules":[{"definitions":[{"type":"host","value":"google.com"}],"perClientBandwidthLimits":{"settings":"custom","bandwidthLimits":{"limitUp":1000000,"limitDown":1000000}},"dscpTagValue":0,"pcpTagValue":0,"priority":"normal"}],"l3FirewallRules":[{"comment":"Allow TCP traffic to subnet with HTTP servers.","policy":"allow","protocol":"tcp","destPort":"443","destCidr":"192.168.1.0/24"}],"l7FirewallRules":[{"policy":"deny","type":"host","value":"google.com"}]},"contentFiltering":{"allowedUrlPatterns":{"settings":"network default","patterns":[]},"blockedUrlPatterns":{"settings":"append","patterns":["http://www.example.com","http://www.betting.com"]},"blockedUrlCategories":{"settings":"override","categories":["meraki:contentFiltering/category/1","meraki:contentFiltering/category/7"]}},"splashAuthSettings":"bypass","vlanTagging":{"settings":"custom","vlanId":"1"},"bonjourForwarding":{"settings":"custom","rules":[{"description":"A simple bonjour rule","vlanId":"1","services":["All Services"]}]}}}
+  devices.getManagementInterface:
+    args: {"serial":"sample"}
+  devices.updateManagementInterface:
+    args: {"serial":"sample","body":{"wan1":{"wanEnabled":"not configured","usingStaticIp":true,"staticIp":"1.2.3.4","staticGatewayIp":"1.2.3.1","staticSubnetMask":"255.255.255.0","staticDns":["1.2.3.2","1.2.3.3"],"vlan":7},"wan2":{"wanEnabled":"enabled","usingStaticIp":false,"staticIp":"1.2.3.4","staticGatewayIp":"1.2.3.1","staticSubnetMask":"255.255.255.0","staticDns":["1.2.3.2","1.2.3.3"],"vlan":2}}}
+  networks.getTrafficAnalysis:
+    args: {"networkId":"123"}
+  networks.updateTrafficAnalysis:
+    args: {"networkId":"123","body":{"mode":"disabled","customPieChartItems":[{"name":"Item from hostname","type":"host","value":"example.com"}]}}
+  networks.listBluetoothClients:
+    args: {"networkId":"123","perPage":10}
+  networks.getFirmwareUpgrades:
+    args: {"networkId":"123"}
+  networks.updateFirmwareUpgrades:
+    args: {"networkId":"123","body":{"upgradeWindow":{"dayOfWeek":"sun","hourOfDay":"4:00"},"timezone":"America/Los_Angeles","products":{"wireless":{"nextUpgrade":{"strategy":"minimizeUpgradeTime","predownload":{"enabled":false},"time":"2019-03-17T17:22:52Z","toVersion":{"id":"1000"}},"participateInNextBetaRelease":false},"appliance":{"nextUpgrade":{"time":"2019-03-17T17:22:52Z","toVersion":{"id":"1001"}},"participateInNextBetaRelease":false},"switch":{"nextUpgrade":{"time":"2019-03-17T17:22:52Z","toVersion":{"id":"1002"}},"participateInNextBetaRelease":false},"camera":{"nextUpgrade":{"time":"2019-03-17T17:22:52Z","toVersion":{"id":"1003"}},"participateInNextBetaRelease":false},"cellularGateway":{"nextUpgrade":{"time":"2019-03-17T17:22:52Z","toVersion":{"id":"1004"}},"participateInNextBetaRelease":false},"sensor":{"nextUpgrade":{"time":"2019-03-17T17:22:52Z","toVersion":{"id":"1005"}},"participateInNextBetaRelease":false},"wirelessController":{"nextUpgrade":{"time":"2019-03-17T17:22:52Z","toVersion":{"id":"1006"}},"participateInNextBetaRelease":false},"campusGateway":{"nextUpgrade":{"strategy":"minimizeUpgradeTime","time":"2019-03-17T17:22:52Z","toVersion":{"id":"1007"}},"participateInNextBetaRelease":false},"secureConnect":{"nextUpgrade":{"time":"2019-03-17T17:22:52Z","toVersion":{"id":"1008"}},"participateInNextBetaRelease":false},"switchCatalyst":{"nextUpgrade":{"time":"2019-03-17T17:22:52Z","toVersion":{"id":"1234"}},"participateInNextBetaRelease":false}},"featureLossAcknowledgements":[{"networkId":"N_1234","productType":"wireless","removedFeatureCheckNames":["snmp-auth-and-privacy-check"]}]}}
+  organizations.listAdmins:
+    args: {"organizationId":"123","networkIds":["sample"]}
+  organizations.createAdmin:
+    args: {"organizationId":"123","body":{"email":"miles@meraki.com","name":"Miles Meraki","orgAccess":"none","tags":[{"tag":"west","access":"read-only"}],"networks":[{"id":"N_24329156","access":"full","packetCaptureAllowed":true,"switchPortTags":["meraki-test","cisco-test"]}],"authenticationMethod":"Email"}}
+  devices.getLossAndLatencyHistory:
+    args: {"serial":"sample","ip":"sample"}
+  organizations.listDevices:
+    args: {"organizationId":"123","perPage":10,"networkIds":["sample"],"productTypes":["appliance"],"tags":["sample"],"macs":["sample"],"serials":["sample"],"sensorMetrics":["apparentPower"],"sensorAlertProfileIds":["sample"],"models":["sample"]}
+  organizations.listNetworks:
+    args: {"organizationId":"123","tags":["sample"],"productTypes":["appliance"],"perPage":10}
+  organizations.createNetwork:
+    args: {"organizationId":"123","body":{"name":"Main Office","productTypes":["appliance"],"tags":["tag1","tag2"],"timeZone":"America/Los_Angeles","copyFromNetworkId":"N_24329156","notes":"Additional description of the network"}}
+  organizations.listConfigTemplates:
+    args: {"organizationId":"123"}
+  organizations.createConfigTemplate:
+    args: {"organizationId":"123","body":{"name":"My config template","timeZone":"America/Los_Angeles","copyFromNetworkId":"N_24329156"}}
+  devices.getCellularSims:
+    args: {"serial":"sample"}
+  devices.updateCellularSims:
+    args: {"serial":"sample","body":{"sims":[{"slot":"sim1","isPrimary":false,"apns":[{"name":"internet","allowedIpTypes":["ipv4","ipv6"],"authentication":{"type":"pap","username":"milesmeraki","password":"secret"}}],"simOrder":3}],"simOrdering":["sim1","sim2","sim3"],"simFailover":{"enabled":true,"timeout":300}}}
+  networks.claimDevices:
+    args: {"networkId":"123","body":{"serials":["Q234-ABCD-0001","Q234-ABCD-0002","Q234-ABCD-0003"],"detailsByDevice":[{"serial":"Q234-ABCD-5678","details":[{"name":"username","value":"milesmeraki"}]}],"addAtomically":true}}
+  networks.getAlertsHistory:
+    args: {"networkId":"123","perPage":10}
+  networks.removeDevices:
+    args: {"networkId":"123","body":{"serial":"Q234-ABCD-5678"}}
+  networks.getAlertsSettings:
+    args: {"networkId":"123"}
+  networks.updateAlertsSettings:
+    args: {"networkId":"123","body":{"defaultDestinations":{"emails":["miles@meraki.com"],"allAdmins":true,"snmp":true,"httpServerIds":["aHR0cHM6Ly93d3cuZXhhbXBsZS5jb20vd2ViaG9va3M="]},"alerts":[{"type":"gatewayDown","enabled":true,"alertDestinations":{"emails":["miles@meraki.com"],"smsNumbers":["+15555555555"],"allAdmins":false,"snmp":false,"httpServerIds":["aHR0cHM6Ly93d3cuZXhhbXBsZS5jb20vd2ViaG9va3M="]},"filters":{"conditions":[{"type":"temperature","unit":"celsius","duration":0,"direction":"+","threshold":72.5}],"failureType":"802.1X auth fail","lookbackWindow":360,"minDuration":60,"name":"Filter","period":1800,"priority":"","regex":"[a-z]","selector":"{\"smartSensitivity\":\"medium\",\"smartEnabled\":false,\"eventReminderPeriodSecs\":10800}","serials":["Q234-ABCD-0001","Q234-ABCD-0002","Q234-ABCD-0003"],"ssidNum":1,"tag":"tag1","threshold":30,"timeout":60}}],"muting":{"byPortSchedules":{"enabled":true}}}}
+  networks.getClientsOverview:
+    args: {"networkId":"123"}
+  networks.provisionClients:
+    args: {"networkId":"123","body":{"clients":[{"mac":"00:11:22:33:44:55","name":"Miles's phone"}],"devicePolicy":"Group policy","groupPolicyId":"101","policiesBySecurityAppliance":{"devicePolicy":"Normal"},"policiesBySsid":{"0":{"devicePolicy":"Group policy","groupPolicyId":"101"},"1":{"devicePolicy":"Group policy","groupPolicyId":"101"},"2":{"devicePolicy":"Group policy","groupPolicyId":"101"},"3":{"devicePolicy":"Group policy","groupPolicyId":"101"},"4":{"devicePolicy":"Group policy","groupPolicyId":"101"},"5":{"devicePolicy":"Group policy","groupPolicyId":"101"},"6":{"devicePolicy":"Group policy","groupPolicyId":"101"},"7":{"devicePolicy":"Group policy","groupPolicyId":"101"},"8":{"devicePolicy":"Group policy","groupPolicyId":"101"},"9":{"devicePolicy":"Group policy","groupPolicyId":"101"},"10":{"devicePolicy":"Group policy","groupPolicyId":"101"},"11":{"devicePolicy":"Group policy","groupPolicyId":"101"},"12":{"devicePolicy":"Group policy","groupPolicyId":"101"},"13":{"devicePolicy":"Group policy","groupPolicyId":"101"},"14":{"devicePolicy":"Group policy","groupPolicyId":"101"}}}}
+  networks.listEventsEventTypes:
+    args: {"networkId":"123"}
+  networks.getClient:
+    args: {"networkId":"123","clientId":"123"}
+  networks.listTopologyLinkLayer:
+    args: {"networkId":"123"}
+  networks.getVlanProfile:
+    args: {"networkId":"123","iname":"sample"}
+  networks.updateVlanProfile:
+    args: {"networkId":"123","iname":"sample","body":{"name":"My VLAN profile name","activeVlans":"1-1000","vlanNames":[{"name":"named-1","vlanId":"1","adaptivePolicyGroup":{"id":"791"}}],"vlanGroups":[{"name":"named-group-1","vlanIds":"2,5-7"}]}}
+  networks.deleteVlanProfile:
+    args: {"networkId":"123","iname":"sample"}
+  networks.getClientsUsageHistories:
+    args: {"networkId":"123","clients":"sample","perPage":10}
+  networks.getClientsApplicationUsage:
+    args: {"networkId":"123","clients":"sample","perPage":10}
+  networks.createFirmwareUpgradesRollback:
+    args: {"networkId":"123","body":{"product":"switch","time":"2020-10-21T02:00:00Z","reasons":[{"category":"performance","comment":"Network was slower with the upgrade"}],"toVersion":{"id":"7857"},"predownload":{"enabled":false}}}
+  networks.getClientsBandwidthUsageHistory:
+    args: {"networkId":"123","perPage":10}
+  networks.getGroupPolicy:
+    args: {"networkId":"123","groupPolicyId":"123"}
+  networks.updateGroupPolicy:
+    args: {"networkId":"123","groupPolicyId":"123","body":{"name":"No video streaming","scheduling":{"enabled":true,"monday":{"active":true,"from":"9:00","to":"17:00"},"tuesday":{"active":true,"from":"9:00","to":"17:00"},"wednesday":{"active":true,"from":"9:00","to":"17:00"},"thursday":{"active":true,"from":"9:00","to":"17:00"},"friday":{"active":true,"from":"9:00","to":"17:00"},"saturday":{"active":true,"from":"9:00","to":"17:00"},"sunday":{"active":true,"from":"9:00","to":"17:00"}},"bandwidth":{"settings":"custom","bandwidthLimits":{"limitUp":1000000,"limitDown":1000000}},"firewallAndTrafficShaping":{"settings":"custom","trafficShapingRules":[{"definitions":[{"type":"host","value":"google.com"}],"perClientBandwidthLimits":{"settings":"custom","bandwidthLimits":{"limitUp":1000000,"limitDown":1000000}},"dscpTagValue":0,"pcpTagValue":0,"priority":"normal"}],"l3FirewallRules":[{"comment":"Allow TCP traffic to subnet with HTTP servers.","policy":"allow","protocol":"tcp","destPort":"443","destCidr":"192.168.1.0/24"}],"l7FirewallRules":[{"policy":"deny","type":"host","value":"google.com"}]},"contentFiltering":{"allowedUrlPatterns":{"settings":"network default","patterns":[]},"blockedUrlPatterns":{"settings":"append","patterns":["http://www.example.com","http://www.betting.com"]},"blockedUrlCategories":{"settings":"override","categories":["meraki:contentFiltering/category/1","meraki:contentFiltering/category/7"]}},"splashAuthSettings":"bypass","vlanTagging":{"settings":"custom","vlanId":"1"},"bonjourForwarding":{"settings":"custom","rules":[{"description":"A simple bonjour rule","vlanId":"1","services":["All Services"]}]}}}
+  networks.deleteGroupPolicy:
+    args: {"networkId":"123","groupPolicyId":"123"}
+  networks.getNetworkHealthChannelUtilization:
+    args: {"networkId":"123","perPage":10}
+  networks.getTrafficShapingDscpTaggingOptions:
+    args: {"networkId":"123"}
+  networks.getBluetoothClient:
+    args: {"networkId":"123","bluetoothClientId":"123"}
+  networks.getTrafficShapingApplicationCategories:
+    args: {"networkId":"123"}
+  networks.vmxDevicesClaim:
+    args: {"networkId":"123","body":{"size":"small"}}
+  networks.getClientPolicy:
+    args: {"networkId":"123","clientId":"123"}
+  networks.updateClientPolicy:
+    args: {"networkId":"123","clientId":"123","body":{"devicePolicy":"Different policies by SSID","groupPolicyId":"101"}}
+  networks.getFirmwareUpgradesStagedEvents:
+    args: {"networkId":"123"}
+  networks.createFirmwareUpgradesStagedEvent:
+    args: {"networkId":"123","body":{"products":{"switch":{"nextUpgrade":{"toVersion":{"id":"1234"}}},"switchCatalyst":{"nextUpgrade":{"toVersion":{"id":"4321"}}}},"stages":[{"group":{"id":"1234"},"milestones":{"scheduledFor":"2018-02-11T00:00:00Z"}}]}}
+  networks.updateFirmwareUpgradesStagedEvents:
+    args: {"networkId":"123","body":{"products":{"switchCatalyst":{}},"stages":[{"group":{"id":"1234"},"milestones":{"scheduledFor":"2018-02-11T00:00:00Z"}}]}}
+  networks.listFirmwareUpgradesStagedGroups:
+    args: {"networkId":"123"}
+  networks.createFirmwareUpgradesStagedGroup:
+    args: {"networkId":"123","body":{"name":"My Staged Upgrade Group","description":"The description of the group","isDefault":false,"assignedDevices":{"devices":[{"serial":"Q234-ABCD-5678","name":"Device Name"}],"switchStacks":[{"id":"1234","name":"Stack Name"}]}}}
+  networks.getFirmwareUpgradesStagedStages:
+    args: {"networkId":"123"}
+  networks.updateFirmwareUpgradesStagedStages:
+    args: {"networkId":"123","body":{"_json":[{"group":{"id":"1234"}}]}}
+  networks.getClientUsageHistory:
+    args: {"networkId":"123","clientId":"123"}
+  networks.getClientTrafficHistory:
+    args: {"networkId":"123","clientId":"123","perPage":10}
+  networks.getVlanProfilesAssignmentsByDevice:
+    args: {"networkId":"123","perPage":10,"serials":["sample"],"productTypes":["switch"],"stackIds":["sample"]}
+  networks.reassignVlanProfilesAssignments:
+    args: {"networkId":"123","body":{"vlanProfile":{"iname":"Profile1"},"serials":["Q234-ABCD-5678"],"stackIds":["1234"]}}
+  devices.revokeCertificate:
+    args: {"serial":"sample","certificateSerial":"sample","body":{"reason":"unspecified"}}
+  networks.deferFirmwareUpgradesStagedEvents:
+    args: {"networkId":"123"}
+  networks.rollbacksFirmwareUpgradesStagedEvents:
+    args: {"networkId":"123","body":{"stages":[{"group":{"id":"1234"},"milestones":{"scheduledFor":"2018-02-11T00:00:00Z"}}],"reasons":[{"category":"performance","comment":"Network was slower with the upgrade"}]}}
+  networks.getFirmwareUpgradesStagedGroup:
+    args: {"networkId":"123","groupId":"123"}
+  networks.updateFirmwareUpgradesStagedGroup:
+    args: {"networkId":"123","groupId":"123","body":{"name":"My Staged Upgrade Group","description":"The description of the group","isDefault":false,"assignedDevices":{"devices":[{"serial":"Q234-ABCD-5678","name":"Device Name"}],"switchStacks":[{"id":"1234","name":"Stack Name"}]}}}
+  networks.deleteFirmwareUpgradesStagedGroup:
+    args: {"networkId":"123","groupId":"123"}
+  organizations.listPolicyObjects:
+    args: {"organizationId":"123","perPage":10}
+  organizations.createPolicyObject:
+    args: {"organizationId":"123","body":{"name":"Web Servers - Datacenter 10","category":"network","type":"cidr","cidr":"10.0.0.0/24","fqdn":"example.com","mask":"255.255.0.0","ip":"1.2.3.4"}}
+  switch.listDevicePorts:
+    args: {"serial":"sample"}
+  switch.getNetworkMtu:
+    args: {"networkId":"123"}
+  switch.updateNetworkMtu:
+    args: {"networkId":"123","body":{"defaultMtuSize":9578,"overrides":[{"switches":["Q234-ABCD-0001","Q234-ABCD-0002","Q234-ABCD-0003"],"switchProfiles":["1284392014819","2983092129865"],"mtuSize":1500}]}}
+  switch.getNetworkStp:
+    args: {"networkId":"123"}
+  switch.updateNetworkStp:
+    args: {"networkId":"123","body":{"rstpEnabled":true,"stpBridgePriority":[{"switchProfiles":["1098","1099","1100"],"switches":["Q234-ABCD-0001","Q234-ABCD-0002","Q234-ABCD-0003"],"stacks":["789102","123456","129102"],"stpPriority":4096}]}}
+  wireless.getDeviceStatus:
+    args: {"serial":"sample"}
+  switch.getDeviceWarmSpare:
+    args: {"serial":"sample"}
+  switch.updateDeviceWarmSpare:
+    args: {"serial":"sample","body":{"enabled":true,"spareSerial":"Q234-ABCD-0002"}}
+  switch.listNetworkStacks:
+    args: {"networkId":"123"}
+  switch.createNetworkStack:
+    args: {"networkId":"123","body":{"name":"A cool stack","serials":["QBZY-XWVU-TSRQ","QBAB-CDEF-GHIJ"]}}
+  wireless.listNetworkSsids:
+    args: {"networkId":"123"}
+  appliance.listNetworkPorts:
+    args: {"networkId":"123"}
+  appliance.listNetworkSsids:
+    args: {"networkId":"123"}
+  appliance.listNetworkVlans:
+    args: {"networkId":"123"}
+  appliance.createNetworkVlan:
+    args: {"networkId":"123","body":{"id":"1234","name":"My VLAN","subnet":"192.168.1.0/24","applianceIp":"192.168.1.2","groupPolicyId":"101","templateVlanType":"same","cidr":"192.168.1.0/24","mask":28,"ipv6":{"enabled":true,"prefixAssignments":[{"autonomous":false,"disabled":false,"staticPrefix":"2001:db8:3c4d:15::/64","staticApplianceIp6":"2001:db8:3c4d:15::1","origin":{"type":"internet","interfaces":["wan0"]}}]},"dhcpHandling":"Run a DHCP server","dhcpRelayServerIps":["192.168.1.0","192.168.128.0"],"dhcpLeaseTime":"30 minutes","mandatoryDhcp":{"enabled":true},"dhcpBootOptionsEnabled":true,"dhcpBootNextServer":"1.2.3.4","dhcpBootFilename":"sample.file","dhcpOptions":[{"code":"3","type":"text","value":"five"}],"sgt":{"id":1234},"vrf":{"id":"1000"},"uplinks":[{"interface":"wan1","nat":{"enabled":true}}]}}
+  switch.listNetworkQosRules:
+    args: {"networkId":"123"}
+  switch.createNetworkQosRule:
+    args: {"networkId":"123","body":{"vlan":100,"protocol":"TCP","srcPort":2000,"srcPortRange":"70-80","dstPort":3000,"dstPortRange":"3000-3100","dscp":0}}
+  switch.getNetworkSettings:
+    args: {"networkId":"123"}
+  switch.updateNetworkSettings:
+    args: {"networkId":"123","body":{}}
+  wireless.getNetworkBilling:
+    args: {"networkId":"123"}
+  wireless.updateNetworkBilling:
+    args: {"networkId":"123","body":{"currency":"USD","plans":[{"id":"1","price":5.0,"bandwidthLimits":{"limitUp":1000000,"limitDown":1000000},"timeLimit":"1 hour"}]}}
+  appliance.getDevicePerformance:
+    args: {"serial":"sample"}
+  wireless.getDeviceLatencyStats:
+    args: {"serial":"sample"}
+  wireless.getNetworkSettings:
+    args: {"networkId":"123"}
+  wireless.updateNetworkSettings:
+    args: {"networkId":"123","body":{"meshingEnabled":true,"ipv6BridgeEnabled":false,"locationAnalyticsEnabled":false,"upgradeStrategy":"minimizeUpgradeTime","upgrade":{"predownload":{"enabled":false}},"ledLightsOn":false,"multicastToUnicastConversion":{"enabled":true},"namedVlans":{"poolDhcpMonitoring":{"enabled":true,"duration":5}}}}
+  appliance.getNetworkSettings:
+    args: {"networkId":"123"}
+  appliance.updateNetworkSettings:
+    args: {"networkId":"123","body":{"clientTrackingMethod":"MAC address","deploymentMode":"routed","dynamicDns":{"prefix":"test","enabled":true}}}
+  appliance.getNetworkSingleLan:
+    args: {"networkId":"123"}
+  appliance.updateNetworkSingleLan:
+    args: {"networkId":"123","body":{"subnet":"192.168.1.0/24","applianceIp":"192.168.1.2","ipv6":{"enabled":true,"prefixAssignments":[{"autonomous":true,"disabled":true,"staticPrefix":"2001:db8:3c4d:15::/64","staticApplianceIp6":"2001:db8:3c4d:15::1","origin":{"type":"internet","interfaces":["wan0"]}}]},"mandatoryDhcp":{"enabled":true},"vrf":{"id":"1000"}}}
+  appliance.getNetworkWarmSpare:
+    args: {"networkId":"123"}
+  appliance.updateNetworkWarmSpare:
+    args: {"networkId":"123","body":{"enabled":true,"spareSerial":"Q234-ABCD-5678","uplinkMode":"virtual","virtualIp1":"1.2.3.4","virtualIp2":"1.2.3.4"}}
+  switch.getNetworkStormControl:
+    args: {"networkId":"123"}
+  switch.updateNetworkStormControl:
+    args: {"networkId":"123","body":{"broadcastThreshold":30,"multicastThreshold":30,"unknownUnicastThreshold":30,"treatTheseTrafficTypesAsOneThreshold":["broadcast","multicast"]}}
+  wireless.listNetworkAirMarshal:
+    args: {"networkId":"123"}
+  wireless.listNetworkRfProfiles:
+    args: {"networkId":"123"}
+  wireless.createNetworkRfProfile:
+    args: {"networkId":"123","body":{"name":"Main Office","clientBalancingEnabled":true,"minBitrateType":"band","bandSelectionType":"ap","apBandSettings":{"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"twoFourGhzSettings":{"maxPower":30,"minPower":5,"minBitrate":11.0,"validAutoChannels":[1,6,11],"axEnabled":true,"dot11ax":{"enabled":true},"rxsop":-95},"fiveGhzSettings":{"maxPower":30,"minPower":8,"minBitrate":12,"validAutoChannels":[36,40,44,48,52,56,60,64,100,104,108,112,116,120,124,128,132,136,140,144,149,153,157,161,165],"channelWidth":"auto","dot11ax":{"enabled":true},"rxsop":-95},"sixGhzSettings":{"maxPower":30,"minPower":8,"minBitrate":12,"validAutoChannels":[1,5,9,13,17,21,25,29,33,37,41,45,49,53,57,61,65,69,73,77,81,85,89,93,97,101,105,109,113,117,121,125,129,133,137,141,145,149,153,157,161,165,169,173,177,181,185,189,193,197,201,205,209,213,217,221,225,229,233],"channelWidth":"auto","rxsop":-95},"transmission":{"enabled":true},"perSsidSettings":{"0":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"1":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"2":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"3":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"4":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"5":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"6":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"7":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"8":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"9":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"10":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"11":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"12":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"13":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"14":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true}},"flexRadios":{"byModel":[{"model":"MR34","bands":["5"]}]},"dot11be":{"enabled":false,"mode":"all SSIDs","ssids":{"groups":{"1":{"enabled":true},"2":{"enabled":false},"3":{"enabled":true},"4":{"enabled":false}}}}}}
+  wireless.getDeviceConnectionStats:
+    args: {"serial":"sample"}
+  appliance.listNetworkRfProfiles:
+    args: {"networkId":"123"}
+  appliance.createNetworkRfProfile:
+    args: {"networkId":"123","body":{"name":"MX RF Profile","twoFourGhzSettings":{"minBitrate":12.0,"axEnabled":true},"fiveGhzSettings":{"minBitrate":48,"axEnabled":true},"perSsidSettings":{"1":{"bandOperationMode":"dual","bandSteeringEnabled":true},"2":{"bandOperationMode":"dual","bandSteeringEnabled":true},"3":{"bandOperationMode":"dual","bandSteeringEnabled":true},"4":{"bandOperationMode":"dual","bandSteeringEnabled":true}}}}
+  switch.listNetworkPortSchedules:
+    args: {"networkId":"123"}
+  switch.createNetworkPortSchedule:
+    args: {"networkId":"123","body":{"name":"Weekdays schedule","portSchedule":{"monday":{"active":true,"from":"9:00","to":"17:00"},"tuesday":{"active":true,"from":"9:00","to":"17:00"},"wednesday":{"active":true,"from":"9:00","to":"17:00"},"thursday":{"active":true,"from":"9:00","to":"17:00"},"friday":{"active":true,"from":"9:00","to":"17:00"},"saturday":{"active":false,"from":"0:00","to":"24:00"},"sunday":{"active":false,"from":"0:00","to":"24:00"}}}}
+  switch.listNetworkAccessPolicies:
+    args: {"networkId":"123"}
+  switch.createNetworkAccessPolicy:
+    args: {"networkId":"123","body":{"name":"Access policy #1","radiusServers":[{"serverId":"1","organizationRadiusServerId":"42","host":"1.2.3.4","port":22,"secret":"secret","radsec":{"enabled":false}}],"radius":{"criticalAuth":{"dataVlanId":100,"voiceVlanId":100,"suspendPortBounce":true,"dataGroupPolicyId":"1234","voiceGroupPolicyId":"1234","dataSgtId":1234,"voiceSgtId":1234},"failedAuthVlanId":100,"failedAuthGroupPolicyId":"1234","failedAuthSgtId":1284392014819,"reAuthenticationInterval":120,"cache":{"enabled":false,"timeout":24},"authentication":{"mode":"Open"},"preAuthenticationGroupPolicyId":"1234"},"guestPortBouncing":false,"radiusTestingEnabled":false,"radiusCoaSupportEnabled":false,"radiusAccountingEnabled":true,"radiusAccountingServers":[{"serverId":"2","organizationRadiusServerId":"42","host":"1.2.3.4","port":22,"secret":"secret","radsec":{"enabled":true}}],"radiusGroupAttribute":"11","hostMode":"Single-Host","accessPolicyType":"Hybrid authentication","authenticationMethod":"my RADIUS server","increaseAccessSpeed":false,"guestVlanId":100,"dot1x":{"controlDirection":"inbound"},"voiceVlanClients":true,"urlRedirectWalledGardenEnabled":true,"urlRedirectWalledGardenRanges":["192.168.1.0/24"],"guestGroupPolicyId":"1234","guestSgtId":1284392014819}}
+  wireless.getNetworkLatencyStats:
+    args: {"networkId":"123"}
+  wireless.listNetworkMeshStatuses:
+    args: {"networkId":"123","perPage":10}
+  wireless.getNetworkUsageHistory:
+    args: {"networkId":"123"}
+  appliance.listNetworkStaticRoutes:
+    args: {"networkId":"123"}
+  appliance.createNetworkStaticRoute:
+    args: {"networkId":"123","body":{"name":"My route","subnet":"192.168.1.0/24","gatewayIp":"1.2.3.5","gatewayVlanId":100,"enabled":true,"vrf":{"id":"12345"}}}
+  switch.getNetworkDhcpServerPolicy:
+    args: {"networkId":"123"}
+  switch.updateNetworkDhcpServerPolicy:
+    args: {"networkId":"123","body":{"alerts":{"email":{"enabled":true}},"defaultPolicy":"block","blockedServers":["00:50:56:00:00:03","00:50:56:00:00:04"],"allowedServers":["00:50:56:00:00:01","00:50:56:00:00:02"],"alwaysAllowedServers":["00:50:56:00:00:05","00:50:56:00:00:06"],"arpInspection":{"enabled":true}}}
+  switch.listNetworkLinkAggregations:
+    args: {"networkId":"123"}
+  switch.createNetworkLinkAggregation:
+    args: {"networkId":"123","body":{"switchPorts":[{"serial":"Q234-ABCD-0001","portId":"1"}],"switchProfilePorts":[{"profile":"1234","portId":"2"}]}}
+  wireless.getNetworkLatencyHistory:
+    args: {"networkId":"123"}
+  appliance.getNetworkTrafficShaping:
+    args: {"networkId":"123"}
+  appliance.updateNetworkTrafficShaping:
+    args: {"networkId":"123","body":{"globalBandwidthLimits":{"limitUp":2048,"limitDown":5120}}}
+  switch.getNetworkDscpToCosMappings:
+    args: {"networkId":"123"}
+  switch.updateNetworkDscpToCosMappings:
+    args: {"networkId":"123","body":{"mappings":[{"dscp":1,"cos":1,"title":"Video"}]}}
+  wireless.getNetworkConnectionStats:
+    args: {"networkId":"123"}
+  wireless.getNetworkDataRateHistory:
+    args: {"networkId":"123"}
+  organizations.getClientsSearch:
+    args: {"organizationId":"123","perPage":10,"mac":"sample"}
+  organizations.createNetworkMove:
+    args: {"organizationId":"123","body":{"network":{"id":"N_569142402909112097"},"organizations":{"target":{"id":"146308"}},"simulate":false}}
+  organizations.getNetworkMoves:
+    args: {"organizationId":"123","perPage":10,"moveIds":["sample"]}
+  wireless.getDeviceElectronicShelfLabel:
+    args: {"serial":"sample"}
+  wireless.updateDeviceElectronicShelfLabel:
+    args: {"serial":"sample","body":{"channel":"1","enabled":true}}
+  switch.getNetworkAccessControlLists:
+    args: {"networkId":"123"}
+  switch.updateNetworkAccessControlLists:
+    args: {"networkId":"123","body":{"rules":[{"comment":"Deny SSH","policy":"deny","ipVersion":"ipv4","protocol":"tcp","srcCidr":"10.1.10.0/24","srcPort":"any","dstCidr":"172.16.30/24","dstPort":"22","vlan":"10"}]}}
+  organizations.listAlertsProfiles:
+    args: {"organizationId":"123"}
+  organizations.createAlertsProfile:
+    args: {"organizationId":"123","body":{"type":"wanUtilization","alertCondition":{"duration":60,"window":600,"bit_rate_bps":10000,"loss_ratio":0.1,"latency_ms":100,"jitter_ms":100,"mos":3.5,"interface":"wan1"},"recipients":{"emails":["admin@example.org"],"httpServerIds":["aHR0cHM6Ly93d3cuZXhhbXBsZS5jb20vcGF0aA=="]},"networkTags":["tag1","tag2"],"description":"WAN 1 high utilization"}}
+  organizations.claimIntoOrganizationInventory:
+    args: {"organizationId":"123","body":{"orders":["4CXXXXXXX"],"serials":["Q234-ABCD-5678"],"licenses":[{"key":"Z2XXXXXXXXXX","mode":"addDevices"}]}}
+  organizations.listNetworksGroups:
+    args: {"organizationId":"123","groupIds":["sample"],"perPage":10}
+  organizations.createNetworksGroup:
+    args: {"organizationId":"123","body":{"name":"Main campus"}}
+  appliance.getNetworkContentFiltering:
+    args: {"networkId":"123"}
+  appliance.updateNetworkContentFiltering:
+    args: {"networkId":"123","body":{"allowedUrlPatterns":["http://www.example.org","http://help.com.au"],"blockedUrlPatterns":["http://www.example.com","http://www.betting.com"],"blockedUrlCategories":["meraki:contentFiltering/category/1","meraki:contentFiltering/category/7"],"urlCategoryListSize":"topSites"}}
+  wireless.listNetworkFailedConnections:
+    args: {"networkId":"123"}
+  organizations.updateAdmin:
+    args: {"organizationId":"123","adminId":"123","body":{"name":"Miles Meraki","orgAccess":"none","tags":[{"tag":"west","access":"read-only"}],"networks":[{"id":"N_24329156","access":"full","packetCaptureAllowed":true,"switchPortTags":["meraki-test","cisco-test"]}]}}
+  organizations.deleteAdmin:
+    args: {"organizationId":"123","adminId":"123"}
+  organizations.getClientsOverview:
+    args: {"organizationId":"123"}
+  organizations.combineNetworks:
+    args: {"organizationId":"123","body":{"name":"Long Island Office","networkIds":["N_1234","N_5678"],"enrollmentString":"my-enrollment-string"}}
+  organizations.listUplinksStatuses:
+    args: {"organizationId":"123","perPage":10,"networkIds":["sample"],"serials":["sample"],"iccids":["sample"]}
+  wireless.getNetworkClientCountHistory:
+    args: {"networkId":"123"}
+  organizations.getFirmwareUpgrades:
+    args: {"organizationId":"123","perPage":10,"status":["sample"],"productTypes":["sample"]}
+  organizations.getInventoryDevices:
+    args: {"organizationId":"123","perPage":10,"macs":["sample"],"networkIds":["sample"],"serials":["sample"],"models":["sample"],"orderNumbers":["sample"],"tags":["sample"],"productTypes":["appliance"],"eoxStatuses":["endOfSale"]}
+  organizations.releaseFromOrganizationInventory:
+    args: {"organizationId":"123","body":{"serials":["Q234-ABCD-5678"]}}
+  wireless.getNetworkElectronicShelfLabel:
+    args: {"networkId":"123"}
+  wireless.updateNetworkElectronicShelfLabel:
+    args: {"networkId":"123","body":{"hostname":"example.com","enabled":true,"mode":"high frequency"}}
+  wireless.getNetworkSignalQualityHistory:
+    args: {"networkId":"123"}
+  organizations.listEarlyAccessFeatures:
+    args: {"organizationId":"123"}
+  organizations.listPolicyObjectsGroups:
+    args: {"organizationId":"123","perPage":10}
+  organizations.createPolicyObjectsGroup:
+    args: {"organizationId":"123","body":{"name":"Web Servers - Datacenter 10","category":"NetworkObjectGroup"}}
+  organizations.listDevicesAvailabilities:
+    args: {"organizationId":"123","perPage":10,"networkIds":["sample"],"productTypes":["sample"],"serials":["sample"],"tags":["sample"],"statuses":["alerting"]}
+  wireless.getNetworkChannelUtilizationHistory:
+    args: {"networkId":"123"}
+  switch.getNetworkAlternateManagementInterface:
+    args: {"networkId":"123"}
+  switch.updateNetworkAlternateManagementInterface:
+    args: {"networkId":"123","body":{"enabled":true,"vlanId":100,"protocols":["radius","snmp","syslog"],"switches":[{"serial":"Q234-ABCD-5678","alternateManagementIp":"1.2.3.4","subnetMask":"255.255.255.0","gateway":"1.2.3.5"}]}}
+  wireless.getNetworkAlternateManagementInterface:
+    args: {"networkId":"123"}
+  wireless.updateNetworkAlternateManagementInterface:
+    args: {"networkId":"123","body":{"enabled":true,"vlanId":100,"protocols":["radius","snmp","syslog","ldap"],"accessPoints":[{"serial":"Q234-ABCD-5678","alternateManagementIp":"1.2.3.4","subnetMask":"255.255.255.0","gateway":"1.2.3.5","dns1":"8.8.8.8","dns2":"8.8.4.4"}]}}
+  organizations.getClientsBandwidthUsageHistory:
+    args: {"organizationId":"123"}
+  organizations.getDevicesUplinksLossAndLatency:
+    args: {"organizationId":"123"}
+  organizations.getPolicyObject:
+    args: {"organizationId":"123","policyObjectId":"123"}
+  organizations.updatePolicyObject:
+    args: {"organizationId":"123","policyObjectId":"123","body":{"name":"Web Servers - Datacenter 10","cidr":"10.0.0.0/24","fqdn":"example.com","mask":"255.255.0.0","ip":"1.2.3.4","groupIds":["8"]}}
+  organizations.deletePolicyObject:
+    args: {"organizationId":"123","policyObjectId":"123"}
+  appliance.getNetworkConnectivityMonitoringDestinations:
+    args: {"networkId":"123"}
+  appliance.updateNetworkConnectivityMonitoringDestinations:
+    args: {"networkId":"123","body":{"destinations":[{"ip":"1.2.3.4","description":"Google","default":false}]}}
+  organizations.getConfigTemplate:
+    args: {"organizationId":"123","configTemplateId":"123"}
+  organizations.updateConfigTemplate:
+    args: {"organizationId":"123","configTemplateId":"123","body":{"name":"My config template","timeZone":"America/Los_Angeles"}}
+  organizations.deleteConfigTemplate:
+    args: {"organizationId":"123","configTemplateId":"123"}
+  switch.getDevicePortsStatuses:
+    args: {"serial":"sample"}
+  switch.getDevicePort:
+    args: {"serial":"sample","portId":"123"}
+  switch.updateDevicePort:
+    args: {"serial":"sample","portId":"123","body":{"name":"My switch port","tags":["tag1","tag2"],"enabled":true,"poeEnabled":true,"perpetualPoe":{"enabled":true},"fastPoe":{"enabled":true},"type":"access","vlan":10,"voiceVlan":20,"allowedVlans":"1,3,5-10","isolationEnabled":false,"rstpEnabled":true,"stpGuard":"disabled","stpPortFastTrunk":false,"linkNegotiation":"Auto negotiate","portScheduleId":"1234","udld":"Alert only","accessPolicyType":"Sticky MAC allow list","accessPolicyNumber":2,"macAllowList":["34:56:fe:ce:8e:a0","34:56:fe:ce:8e:a1"],"macWhitelistLimit":10,"stickyMacAllowList":["34:56:fe:ce:8e:b0","34:56:fe:ce:8e:b1"],"stickyMacAllowListLimit":5,"stormControlEnabled":true,"adaptivePolicyGroupId":"123","peerSgtCapable":false,"flexibleStackingEnabled":true,"daiTrusted":false,"profile":{"enabled":false,"id":"1284392014819","iname":"iname"},"dot3az":{"enabled":false},"highSpeed":{"enabled":false}}}
+  appliance.getDeviceDhcpSubnets:
+    args: {"serial":"sample"}
+  wireless.updateNetworkSsidsOwe:
+    args: {"networkId":"123","body":{"transitions":[{"ssids":{"legacy":{"number":2},"encrypted":{"number":0}}}]}}
+  wireless.getDeviceRadioSettings:
+    args: {"serial":"sample"}
+  wireless.updateDeviceRadioSettings:
+    args: {"serial":"sample","body":{"rfProfileId":"1234","twoFourGhzSettings":{"channel":11,"targetPower":21},"fiveGhzSettings":{"channel":149,"channelWidth":20,"targetPower":15}}}
+  switch.getNetworkRoutingOspf:
+    args: {"networkId":"123"}
+  switch.updateNetworkRoutingOspf:
+    args: {"networkId":"123","body":{"enabled":true,"helloTimerInSeconds":10,"deadTimerInSeconds":40,"areas":[{"areaId":"1284392014819","areaName":"Backbone","areaType":"normal"}],"v3":{"enabled":true,"helloTimerInSeconds":10,"deadTimerInSeconds":40,"areas":[{"areaId":"1284392014819","areaName":"V3 Backbone","areaType":"normal"}]},"md5AuthenticationEnabled":true,"md5AuthenticationKey":{"id":1234,"passphrase":"abc1234"},"vrf":"Blue"}}
+  appliance.getDeviceRadioSettings:
+    args: {"serial":"sample"}
+  appliance.updateDeviceRadioSettings:
+    args: {"serial":"sample","body":{"rfProfileId":"1234","twoFourGhzSettings":{"channel":11,"targetPower":21},"fiveGhzSettings":{"channel":149,"channelWidth":20,"targetPower":15}}}
+  switch.listDeviceRoutingInterfaces:
+    args: {"serial":"sample"}
+  switch.createDeviceRoutingInterface:
+    args: {"serial":"sample","body":{"name":"L3 interface","mode":"vlan","subnet":"192.168.1.0/24","switchPortId":"1","interfaceIp":"192.168.1.2","mtu":1500,"multicastRouting":"disabled","vlanId":100,"defaultGateway":"192.168.1.1","ospfSettings":{"area":"0","cost":1,"isPassiveEnabled":true,"networkType":"broadcast"},"ipv6":{"assignmentMode":"static","prefix":"2001:db8::/32","address":"2001:db8::1","gateway":"2001:db8::2"},"vrf":{"name":"Blue"},"bidirectionalForwardingDetection":{"enabled":true,"intervalInterface":{"msecs":100,"minRx":75,"multiplier":5}}}}
+  switch.getNetworkQosRulesOrder:
+    args: {"networkId":"123"}
+  switch.updateNetworkQosRulesOrder:
+    args: {"networkId":"123","body":{"ruleIds":["1284392014819","2983092129865"]}}
+  appliance.getDeviceUplinksSettings:
+    args: {"serial":"sample"}
+  appliance.updateDeviceUplinksSettings:
+    args: {"serial":"sample","body":{"interfaces":{"wan1":{"enabled":true,"vlanTagging":{"enabled":true,"vlanId":1},"svis":{"ipv4":{"assignmentMode":"static","address":"9.10.11.10/16","gateway":"13.14.15.16","nameservers":{"addresses":["1.2.3.4"]}},"ipv6":{"assignmentMode":"static","address":"1:2:3::4/64","gateway":"1:2:3::5","nameservers":{"addresses":["1001:4860:4860::8888","1001:4860:4860::8844"]}}},"pppoe":{"enabled":true,"authentication":{"enabled":true,"username":"username","password":"password"}},"transition":{"enabled":true,"mode":"MAP-E","authentication":{"enabled":true,"username":"4o6ddns","password":"password"},"ipv4":{"local":{"address":null}},"ipv6":{"borderRelay":{"mode":"auto","address":null},"interfaceId":null},"isp":{"name":"OCN IPoE"},"map":{"rules":{"source":"manual","entries":[{"ipv6":{"prefix":{"address":"2001:db8:100::","length":36}},"ipv4":{"prefix":{"address":"192.0.2.0","length":18}},"borderRelay":{"address":"2001:db8:ffff::1","prefix":null},"eaBitLength":20,"psIdOffset":6}]},"draft":{"enabled":false}}}},"wan2":{"enabled":true,"vlanTagging":{"enabled":true,"vlanId":1},"svis":{"ipv4":{"assignmentMode":"static","address":"9.10.11.10/16","gateway":"13.14.15.16","nameservers":{"addresses":["1.2.3.4"]}},"ipv6":{"assignmentMode":"static","address":"1:2:3::4/64","gateway":"1:2:3::5","nameservers":{"addresses":["1001:4860:4860::8888","1001:4860:4860::8844"]}}},"pppoe":{"enabled":true,"authentication":{"enabled":true,"username":"username","password":"password"}},"transition":{"enabled":true,"mode":"MAP-E","authentication":{"enabled":true,"username":"4o6ddns","password":"password"},"ipv4":{"local":{"address":null}},"ipv6":{"borderRelay":{"mode":"auto","address":null},"interfaceId":null},"isp":{"name":"OCN IPoE"},"map":{"rules":{"source":"manual","entries":[{"ipv6":{"prefix":{"address":"2001:db8:100::","length":36}},"ipv4":{"prefix":{"address":"192.0.2.0","length":18}},"borderRelay":{"address":"2001:db8:ffff::1","prefix":null},"eaBitLength":20,"psIdOffset":6}]},"draft":{"enabled":false}}}},"wan3":{"mtu":{"limit":1500}}}}}
+  switch.listDeviceRoutingStaticRoutes:
+    args: {"serial":"sample"}
+  switch.createDeviceRoutingStaticRoute:
+    args: {"serial":"sample","body":{"name":"My route","subnet":"192.168.1.0/24","nextHopIp":"1.2.3.4","advertiseViaOspfEnabled":false,"preferOverOspfRoutesEnabled":false,"vrf":{"name":"Blue","leakRouteToDefaultVrf":false}}}
+  wireless.getDeviceBluetoothSettings:
+    args: {"serial":"sample"}
+  wireless.updateDeviceBluetoothSettings:
+    args: {"serial":"sample","body":{"uuid":"00000000-0000-0000-0000-000000000000","major":13,"minor":125}}
+  wireless.getNetworkSsid:
+    args: {"networkId":"123","number":"sample"}
+  wireless.updateNetworkSsid:
+    args: {"networkId":"123","number":"sample","body":{"name":"My SSID","enabled":true,"authMode":"8021x-radius","enterpriseAdminAccess":"access enabled","ssidAdminAccessible":false,"encryptionMode":"wpa","psk":"deadbeef","wpaEncryptionMode":"WPA2 only","dot11w":{"enabled":true,"required":false},"dot11r":{"enabled":true,"adaptive":true},"dot11k":{"enabled":true},"splashPage":"Click-through splash page","splashGuestSponsorDomains":["example.com"],"oauth":{"allowedDomains":["example.com"]},"localRadius":{"cacheTimeout":60,"passwordAuthentication":{"enabled":false},"certificateAuthentication":{"enabled":true,"useLdap":false,"useOcsp":true,"ocspResponderUrl":"http://ocsp-server.example.com","clientRootCaCertificate":{"contents":"-----BEGIN CERTIFICATE-----\nMIIEKjCCAxKgAwIBAgIRANb+lsED3eb4+6YKLFFYqEkwDQYJKoZIhvcNAQELBQAw\ngYcxCzAJBgNVBAYTAlVTMRMwEQYDVQQIDApDYWxpZm9ybmlhMREwDwYDVQQHDAhT\nYW4gSm9zZTEcMBoGA1UECgwTQ2lzY28gU3lzdGVtcywgSW5jLjESMBAGA1UECwwJ\nRE5BU3BhY2VzMR4wHAYDVQQDDBVjaXNjby5vcGVucm9hbWluZy5vcmcwHhcNMjAx\nMTA1MjEzMzM1WhcNMjExMTA1MjIzMzM1WjCBpDEcMBoGCgmSJomT8ixkAQETDGRu\nYXNwYWNlczpVUzELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMQ4wDAYDVQQKEwVD\naXNjbzEcMBoGA1UECxMTV0JBOldSSVggRW5kLUVudGl0eTE8MDoGA1UEAxMzNjQ3\nMDcwNDM4NDQ5NjQxMjAwMDAuMTg4MzQuaHMuY2lzY28ub3BlbnJvYW1pbmcub3Jn\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoqjP9QgRGyUO3p7SH9QK\nuTq6UYK7nAyjImgS4yQxeBkyZ5f2EUkX8m/AOcewpPxxPBhjPKRwxGeX3S50ksiA\nayFomUeslR0S0Z7RN9rzJa+CFyi9MwWIHMbLgXpB8tsSpgTAqwrzoTzOGq9fgC6u\npZhdZrBkg3FeJgD88goCi9mZDsY2YAoeGRLFJ2fR8iICqIVQy+Htq9pE22WBLpnS\nKjL3+mR9FArHNFtWlhKF2YHMUqyHHrnZnF/Ns7QNoMMF7/CK18iAKgnb+2wuGKM2\naEMddOeOTtz+i/rgjkp/RGMt011EdCsso0/cTo9qqX/bxOOCE4/Mne/ChMkQPnNU\nCwIDAQABo3IwcDAJBgNVHRMEAjAAMB8GA1UdIwQYMBaAFIG+4l5yiB01gP0sw4ML\nUSopqYcuMB0GA1UdDgQWBBSby1T9leYVOVVdOZXiHCSaDDEMiDAOBgNVHQ8BAf8E\nBAMCBaAwEwYDVR0lBAwwCgYIKwYBBQUHAwIwDQYJKoZIhvcNAQELBQADggEBAEyE\n1mjSUyY6uNp6W4l20w7SskALSJDRKkOeZxAgF3VMxlsCuEl70s9oEfntwIpyQtSa\njON/9yJHbwm/Az824bmk8Dc7AXIPhay+dftXb8j529gPuYB9AKoPNg0NctkyYCQh\na/3YQVdDWX7XgmEiXkL57M7G6+IdcPDONLArfjOcT9qHdkVVq1AIjlMSx3OQQmm/\nuoLb/G9q/97QA2/l8shG/Na8HjVqGLcl5TNZdbNhs2w9ogxr/GNzqdvym6RQ8vT/\nUR2n+uwH4n1MUxmHYYeyot5dnIV1IJ6hQ54JAncM9HvCLFk1WHz6RKshQUCuPBiJ\nwTw70BVktzJnb0VLeDg=\n-----END CERTIFICATE-----"}}},"ldap":{"servers":[{"host":"127.0.0.1","port":389}],"credentials":{"distinguishedName":"cn=user,dc=example,dc=com","password":"password"},"baseDistinguishedName":"dc=example,dc=com","serverCaCertificate":{"contents":"-----BEGIN CERTIFICATE-----\nMIIEKjCCAxKgAwIBAgIRANb+lsED3eb4+6YKLFFYqEkwDQYJKoZIhvcNAQELBQAw\ngYcxCzAJBgNVBAYTAlVTMRMwEQYDVQQIDApDYWxpZm9ybmlhMREwDwYDVQQHDAhT\nYW4gSm9zZTEcMBoGA1UECgwTQ2lzY28gU3lzdGVtcywgSW5jLjESMBAGA1UECwwJ\nRE5BU3BhY2VzMR4wHAYDVQQDDBVjaXNjby5vcGVucm9hbWluZy5vcmcwHhcNMjAx\nMTA1MjEzMzM1WhcNMjExMTA1MjIzMzM1WjCBpDEcMBoGCgmSJomT8ixkAQETDGRu\nYXNwYWNlczpVUzELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMQ4wDAYDVQQKEwVD\naXNjbzEcMBoGA1UECxMTV0JBOldSSVggRW5kLUVudGl0eTE8MDoGA1UEAxMzNjQ3\nMDcwNDM4NDQ5NjQxMjAwMDAuMTg4MzQuaHMuY2lzY28ub3BlbnJvYW1pbmcub3Jn\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoqjP9QgRGyUO3p7SH9QK\nuTq6UYK7nAyjImgS4yQxeBkyZ5f2EUkX8m/AOcewpPxxPBhjPKRwxGeX3S50ksiA\nayFomUeslR0S0Z7RN9rzJa+CFyi9MwWIHMbLgXpB8tsSpgTAqwrzoTzOGq9fgC6u\npZhdZrBkg3FeJgD88goCi9mZDsY2YAoeGRLFJ2fR8iICqIVQy+Htq9pE22WBLpnS\nKjL3+mR9FArHNFtWlhKF2YHMUqyHHrnZnF/Ns7QNoMMF7/CK18iAKgnb+2wuGKM2\naEMddOeOTtz+i/rgjkp/RGMt011EdCsso0/cTo9qqX/bxOOCE4/Mne/ChMkQPnNU\nCwIDAQABo3IwcDAJBgNVHRMEAjAAMB8GA1UdIwQYMBaAFIG+4l5yiB01gP0sw4ML\nUSopqYcuMB0GA1UdDgQWBBSby1T9leYVOVVdOZXiHCSaDDEMiDAOBgNVHQ8BAf8E\nBAMCBaAwEwYDVR0lBAwwCgYIKwYBBQUHAwIwDQYJKoZIhvcNAQELBQADggEBAEyE\n1mjSUyY6uNp6W4l20w7SskALSJDRKkOeZxAgF3VMxlsCuEl70s9oEfntwIpyQtSa\njON/9yJHbwm/Az824bmk8Dc7AXIPhay+dftXb8j529gPuYB9AKoPNg0NctkyYCQh\na/3YQVdDWX7XgmEiXkL57M7G6+IdcPDONLArfjOcT9qHdkVVq1AIjlMSx3OQQmm/\nuoLb/G9q/97QA2/l8shG/Na8HjVqGLcl5TNZdbNhs2w9ogxr/GNzqdvym6RQ8vT/\nUR2n+uwH4n1MUxmHYYeyot5dnIV1IJ6hQ54JAncM9HvCLFk1WHz6RKshQUCuPBiJ\nwTw70BVktzJnb0VLeDg=\n-----END CERTIFICATE-----"}},"activeDirectory":{"servers":[{"host":"127.0.0.1","port":3268}],"credentials":{"logonName":"user","password":"password"}},"radiusServers":[{"host":"0.0.0.0","port":3000,"secret":"secret-string","radsecEnabled":true,"openRoamingCertificateId":2,"caCertificate":"-----BEGIN CERTIFICATE-----\nMIIEKjCCAxKgAwIBAgIRANb+lsED3eb4+6YKLFFYqEkwDQYJKoZIhvcNAQELBQAw\ngYcxCzAJBgNVBAYTAlVTMRMwEQYDVQQIDApDYWxpZm9ybmlhMREwDwYDVQQHDAhT\nYW4gSm9zZTEcMBoGA1UECgwTQ2lzY28gU3lzdGVtcywgSW5jLjESMBAGA1UECwwJ\nRE5BU3BhY2VzMR4wHAYDVQQDDBVjaXNjby5vcGVucm9hbWluZy5vcmcwHhcNMjAx\nMTA1MjEzMzM1WhcNMjExMTA1MjIzMzM1WjCBpDEcMBoGCgmSJomT8ixkAQETDGRu\nYXNwYWNlczpVUzELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMQ4wDAYDVQQKEwVD\naXNjbzEcMBoGA1UECxMTV0JBOldSSVggRW5kLUVudGl0eTE8MDoGA1UEAxMzNjQ3\nMDcwNDM4NDQ5NjQxMjAwMDAuMTg4MzQuaHMuY2lzY28ub3BlbnJvYW1pbmcub3Jn\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoqjP9QgRGyUO3p7SH9QK\nuTq6UYK7nAyjImgS4yQxeBkyZ5f2EUkX8m/AOcewpPxxPBhjPKRwxGeX3S50ksiA\nayFomUeslR0S0Z7RN9rzJa+CFyi9MwWIHMbLgXpB8tsSpgTAqwrzoTzOGq9fgC6u\npZhdZrBkg3FeJgD88goCi9mZDsY2YAoeGRLFJ2fR8iICqIVQy+Htq9pE22WBLpnS\nKjL3+mR9FArHNFtWlhKF2YHMUqyHHrnZnF/Ns7QNoMMF7/CK18iAKgnb+2wuGKM2\naEMddOeOTtz+i/rgjkp/RGMt011EdCsso0/cTo9qqX/bxOOCE4/Mne/ChMkQPnNU\nCwIDAQABo3IwcDAJBgNVHRMEAjAAMB8GA1UdIwQYMBaAFIG+4l5yiB01gP0sw4ML\nUSopqYcuMB0GA1UdDgQWBBSby1T9leYVOVVdOZXiHCSaDDEMiDAOBgNVHQ8BAf8E\nBAMCBaAwEwYDVR0lBAwwCgYIKwYBBQUHAwIwDQYJKoZIhvcNAQELBQADggEBAEyE\n1mjSUyY6uNp6W4l20w7SskALSJDRKkOeZxAgF3VMxlsCuEl70s9oEfntwIpyQtSa\njON/9yJHbwm/Az824bmk8Dc7AXIPhay+dftXb8j529gPuYB9AKoPNg0NctkyYCQh\na/3YQVdDWX7XgmEiXkL57M7G6+IdcPDONLArfjOcT9qHdkVVq1AIjlMSx3OQQmm/\nuoLb/G9q/97QA2/l8shG/Na8HjVqGLcl5TNZdbNhs2w9ogxr/GNzqdvym6RQ8vT/\nUR2n+uwH4n1MUxmHYYeyot5dnIV1IJ6hQ54JAncM9HvCLFk1WHz6RKshQUCuPBiJ\nwTw70BVktzJnb0VLeDg=\n-----END CERTIFICATE-----"}],"radiusProxyEnabled":false,"radiusTestingEnabled":true,"radiusCalledStationId":"00-11-22-33-44-55:AP1","radiusAuthenticationNasId":"00-11-22-33-44-55:AP1","radiusServerTimeout":5,"radiusServerAttemptsLimit":5,"radiusFallbackEnabled":true,"radiusRadsec":{"tlsTunnel":{"timeout":600}},"radiusCoaEnabled":true,"radiusFailoverPolicy":"Deny access","radiusLoadBalancingPolicy":"Round robin","radiusAccountingEnabled":true,"radiusAccountingServers":[{"host":"0.0.0.0","port":3000,"secret":"secret-string","radsecEnabled":true,"caCertificate":"-----BEGIN CERTIFICATE-----\nMIIEKjCCAxKgAwIBAgIRANb+lsED3eb4+6YKLFFYqEkwDQYJKoZIhvcNAQELBQAw\ngYcxCzAJBgNVBAYTAlVTMRMwEQYDVQQIDApDYWxpZm9ybmlhMREwDwYDVQQHDAhT\nYW4gSm9zZTEcMBoGA1UECgwTQ2lzY28gU3lzdGVtcywgSW5jLjESMBAGA1UECwwJ\nRE5BU3BhY2VzMR4wHAYDVQQDDBVjaXNjby5vcGVucm9hbWluZy5vcmcwHhcNMjAx\nMTA1MjEzMzM1WhcNMjExMTA1MjIzMzM1WjCBpDEcMBoGCgmSJomT8ixkAQETDGRu\nYXNwYWNlczpVUzELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMQ4wDAYDVQQKEwVD\naXNjbzEcMBoGA1UECxMTV0JBOldSSVggRW5kLUVudGl0eTE8MDoGA1UEAxMzNjQ3\nMDcwNDM4NDQ5NjQxMjAwMDAuMTg4MzQuaHMuY2lzY28ub3BlbnJvYW1pbmcub3Jn\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoqjP9QgRGyUO3p7SH9QK\nuTq6UYK7nAyjImgS4yQxeBkyZ5f2EUkX8m/AOcewpPxxPBhjPKRwxGeX3S50ksiA\nayFomUeslR0S0Z7RN9rzJa+CFyi9MwWIHMbLgXpB8tsSpgTAqwrzoTzOGq9fgC6u\npZhdZrBkg3FeJgD88goCi9mZDsY2YAoeGRLFJ2fR8iICqIVQy+Htq9pE22WBLpnS\nKjL3+mR9FArHNFtWlhKF2YHMUqyHHrnZnF/Ns7QNoMMF7/CK18iAKgnb+2wuGKM2\naEMddOeOTtz+i/rgjkp/RGMt011EdCsso0/cTo9qqX/bxOOCE4/Mne/ChMkQPnNU\nCwIDAQABo3IwcDAJBgNVHRMEAjAAMB8GA1UdIwQYMBaAFIG+4l5yiB01gP0sw4ML\nUSopqYcuMB0GA1UdDgQWBBSby1T9leYVOVVdOZXiHCSaDDEMiDAOBgNVHQ8BAf8E\nBAMCBaAwEwYDVR0lBAwwCgYIKwYBBQUHAwIwDQYJKoZIhvcNAQELBQADggEBAEyE\n1mjSUyY6uNp6W4l20w7SskALSJDRKkOeZxAgF3VMxlsCuEl70s9oEfntwIpyQtSa\njON/9yJHbwm/Az824bmk8Dc7AXIPhay+dftXb8j529gPuYB9AKoPNg0NctkyYCQh\na/3YQVdDWX7XgmEiXkL57M7G6+IdcPDONLArfjOcT9qHdkVVq1AIjlMSx3OQQmm/\nuoLb/G9q/97QA2/l8shG/Na8HjVqGLcl5TNZdbNhs2w9ogxr/GNzqdvym6RQ8vT/\nUR2n+uwH4n1MUxmHYYeyot5dnIV1IJ6hQ54JAncM9HvCLFk1WHz6RKshQUCuPBiJ\nwTw70BVktzJnb0VLeDg=\n-----END CERTIFICATE-----"}],"radiusAccountingInterimInterval":5,"radiusAttributeForGroupPolicies":"Filter-Id","ipAssignmentMode":"NAT mode","campusGateway":{"cluster":{"id":"10"}},"useVlanTagging":false,"concentratorNetworkId":"N_24329156","secondaryConcentratorNetworkId":"disabled","disassociateClientsOnVpnFailover":false,"vlanId":10,"defaultVlanId":1,"apTagsAndVlanIds":[{"tags":["tag1","tag2"],"vlanId":100}],"walledGardenEnabled":true,"walledGardenRanges":["example.com","1.1.1.1/32"],"gre":{"concentrator":{"host":"192.168.1.1"},"key":5},"radiusOverride":false,"radiusGuestVlanEnabled":true,"radiusGuestVlanId":1,"minBitrate":5.5,"bandSelection":"5 GHz band only","perClientBandwidthLimitUp":0,"perClientBandwidthLimitDown":0,"perSsidBandwidthLimitUp":0,"perSsidBandwidthLimitDown":0,"lanIsolationEnabled":true,"visible":true,"availableOnAllAps":false,"availabilityTags":["tag1","tag2"],"adaptivePolicyGroupId":"1234","mandatoryDhcpEnabled":false,"adultContentFilteringEnabled":false,"dnsRewrite":{"enabled":true,"dnsCustomNameservers":["8.8.8.8","8.8.4.4"]},"speedBurst":{"enabled":true},"namedVlans":{"tagging":{"enabled":true,"defaultVlanName":"My VLAN","byApTags":[{"tags":["tag1","tag2"],"vlanName":"My VLAN"}]},"radius":{"guestVlan":{"enabled":true,"name":"Guest VLAN"}}},"security":{"encryption":{"ciphers":["CCMP 128"],"akms":["SAE"]}},"localAuthFallback":{"cacheTimeout":6500,"enabled":true,"serverCaCertificate":{"contents":"-----BEGIN CERTIFICATE-----\nMIIEKjCCAxKgAwIBAgIRANb+lsED3eb4+6YKLFFYqEkwDQYJKoZIhvcNAQELBQAw\ngYcxCzAJBgNVBAYTAlVTMRMwEQYDVQQIDApDYWxpZm9ybmlhMREwDwYDVQQHDAhT\nYW4gSm9zZTEcMBoGA1UECgwTQ2lzY28gU3lzdGVtcywgSW5jLjESMBAGA1UECwwJ\nRE5BU3BhY2VzMR4wHAYDVQQDDBVjaXNjby5vcGVucm9hbWluZy5vcmcwHhcNMjAx\nMTA1MjEzMzM1WhcNMjExMTA1MjIzMzM1WjCBpDEcMBoGCgmSJomT8ixkAQETDGRu\nYXNwYWNlczpVUzELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMQ4wDAYDVQQKEwVD\naXNjbzEcMBoGA1UECxMTV0JBOldSSVggRW5kLUVudGl0eTE8MDoGA1UEAxMzNjQ3\nMDcwNDM4NDQ5NjQxMjAwMDAuMTg4MzQuaHMuY2lzY28ub3BlbnJvYW1pbmcub3Jn\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoqjP9QgRGyUO3p7SH9QK\nuTq6UYK7nAyjImgS4yQxeBkyZ5f2EUkX8m/AOcewpPxxPBhjPKRwxGeX3S50ksiA\nayFomUeslR0S0Z7RN9rzJa+CFyi9MwWIHMbLgXpB8tsSpgTAqwrzoTzOGq9fgC6u\npZhdZrBkg3FeJgD88goCi9mZDsY2YAoeGRLFJ2fR8iICqIVQy+Htq9pE22WBLpnS\nKjL3+mR9FArHNFtWlhKF2YHMUqyHHrnZnF/Ns7QNoMMF7/CK18iAKgnb+2wuGKM2\naEMddOeOTtz+i/rgjkp/RGMt011EdCsso0/cTo9qqX/bxOOCE4/Mne/ChMkQPnNU\nCwIDAQABo3IwcDAJBgNVHRMEAjAAMB8GA1UdIwQYMBaAFIG+4l5yiB01gP0sw4ML\nUSopqYcuMB0GA1UdDgQWBBSby1T9leYVOVVdOZXiHCSaDDEMiDAOBgNVHQ8BAf8E\nBAMCBaAwEwYDVR0lBAwwCgYIKwYBBQUHAwIwDQYJKoZIhvcNAQELBQADggEBAEyE\n1mjSUyY6uNp6W4l20w7SskALSJDRKkOeZxAgF3VMxlsCuEl70s9oEfntwIpyQtSa\njON/9yJHbwm/Az824bmk8Dc7AXIPhay+dftXb8j529gPuYB9AKoPNg0NctkyYCQh\na/3YQVdDWX7XgmEiXkL57M7G6+IdcPDONLArfjOcT9qHdkVVq1AIjlMSx3OQQmm/\nuoLb/G9q/97QA2/l8shG/Na8HjVqGLcl5TNZdbNhs2w9ogxr/GNzqdvym6RQ8vT/\nUR2n+uwH4n1MUxmHYYeyot5dnIV1IJ6hQ54JAncM9HvCLFk1WHz6RKshQUCuPBiJ\nwTw70BVktzJnb0VLeDg=\n-----END CERTIFICATE-----"}},"radiusAccountingStartDelay":0}}
+  appliance.getDevicePrefixesDelegated:
+    args: {"serial":"sample"}
+  appliance.getNetworkPort:
+    args: {"networkId":"123","portId":"123"}
+  appliance.updateNetworkPort:
+    args: {"networkId":"123","portId":"123","body":{"enabled":true,"dropUntaggedTraffic":false,"type":"access","vlan":3,"allowedVlans":"all","accessPolicy":"open","sgt":{"id":1234,"enabled":true}}}
+  appliance.getNetworkSsid:
+    args: {"networkId":"123","number":"sample"}
+  appliance.updateNetworkSsid:
+    args: {"networkId":"123","number":"sample","body":{"name":"My SSID","enabled":true,"defaultVlanId":1,"authMode":"8021x-radius","psk":"psk","radiusServers":[{"host":"0.0.0.0","port":1000,"secret":"secret"}],"encryptionMode":"wpa","wpaEncryptionMode":"WPA2 only","visible":true,"dhcpEnforcedDeauthentication":{"enabled":true},"dot11w":{"enabled":true,"required":true}}}
+  appliance.getNetworkVlansSettings:
+    args: {"networkId":"123"}
+  appliance.updateNetworkVlansSettings:
+    args: {"networkId":"123","body":{"vlansEnabled":true}}
+  appliance.getNetworkVlan:
+    args: {"networkId":"123","vlanId":"123"}
+  appliance.updateNetworkVlan:
+    args: {"networkId":"123","vlanId":"123","body":{"network":{"id":"N_24329156","name":"Main Office"},"name":"My VLAN","applianceIp":"192.168.1.2","subnet":"192.168.1.0/24","groupPolicyId":"101","templateVlanType":"same","cidr":"192.168.1.0/24","mask":28,"fixedIpAssignments":{"22:33:44:55:66:77":{"ip":"1.2.3.4","name":"Some client name"}},"reservedIpRanges":[{"start":"192.168.1.0","end":"192.168.1.1","comment":"A reserved IP range"}],"dnsNameservers":"google_dns","dhcpHandling":"Run a DHCP server","dhcpLeaseTime":"1 day","dhcpBootOptionsEnabled":false,"dhcpBootNextServer":"1.2.3.4","dhcpBootFilename":"sample.file","dhcpOptions":[{"code":"5","type":"text","value":"five"}],"ipv6":{"enabled":true,"prefixAssignments":[{"autonomous":false,"disabled":false,"staticPrefix":"2001:db8:3c4d:15::/64","staticApplianceIp6":"2001:db8:3c4d:15::1","origin":{"type":"internet","interfaces":["wan0"]}}]},"mandatoryDhcp":{"enabled":true},"vpn":{"advertisement":{"enabled":true}},"adaptivePolicyGroupId":"1234","sgt":{"id":1234},"vrf":{"id":"1000","name":"VRF BLUE"},"uplinks":[{"interface":"wan1","nat":{"enabled":true}}],"dhcpRelayServerIps":["192.168.1.0","192.168.128.0"],"vpnNatSubnet":"192.168.1.0/24"}}
+  appliance.deleteNetworkVlan:
+    args: {"networkId":"123","vlanId":"123"}
+  appliance.swapNetworkWarmSpare:
+    args: {"networkId":"123"}
+  switch.getNetworkRoutingMulticast:
+    args: {"networkId":"123"}
+  switch.updateNetworkRoutingMulticast:
+    args: {"networkId":"123","body":{"defaultSettings":{"igmpSnoopingEnabled":true,"floodUnknownMulticastTrafficEnabled":true},"overrides":[{"switchProfiles":["1234","4567"],"switches":["Q234-ABCD-0001","Q234-ABCD-0002","Q234-ABCD-0003"],"stacks":["789102","123456","129102"],"igmpSnoopingEnabled":true,"floodUnknownMulticastTrafficEnabled":true}]}}
+  appliance.listNetworkSecurityEvents:
+    args: {"networkId":"123","perPage":10}
+  appliance.listNetworkSecurityMalware:
+    args: {"networkId":"123"}
+  appliance.updateNetworkSecurityMalware:
+    args: {"networkId":"123","body":{"mode":"enabled","allowedUrls":[{"url":"help.com.au","comment":"allow help.com.au"}],"allowedFiles":[{"sha256":"e82c5f7d75004727e1f3b94426b9a11c8bc4c312a9170ac9a73abace40aef503","comment":"allow ZIP file"}]}}
+  appliance.getNetworkFirewallSettings:
+    args: {"networkId":"123"}
+  appliance.updateNetworkFirewallSettings:
+    args: {"networkId":"123","body":{"spoofingProtection":{"ipSourceGuard":{"mode":"block"}}}}
+  switch.getNetworkQosRule:
+    args: {"networkId":"123","qosRuleId":"123"}
+  switch.deleteNetworkQosRule:
+    args: {"networkId":"123","qosRuleId":"123"}
+  switch.updateNetworkQosRule:
+    args: {"networkId":"123","qosRuleId":"123","body":{"vlan":100,"protocol":"TCP","srcPort":2000,"srcPortRange":"70-80","dstPort":3000,"dstPortRange":"3000-3100","dscp":0}}
+  wireless.getNetworkBluetoothSettings:
+    args: {"networkId":"123"}
+  wireless.updateNetworkBluetoothSettings:
+    args: {"networkId":"123","body":{"scanningEnabled":true,"advertisingEnabled":true,"uuid":"00000000-0000-0000-0000-000000000000","majorMinorAssignmentMode":"Non-unique","major":1,"minor":1}}
+  appliance.updateNetworkDevicesRedundancy:
+    args: {"networkId":"123","body":{"enabled":true,"mode":"active-active","designations":[{"serial":"Q234-ABCD-5678","priority":1}],"uplink":{"mode":"virtual","interfaces":[{"name":"wan1","addresses":[{"address":"1.2.3.4","subnet":"192.168.1.0/24"}]}],"sharing":{"enabled":true,"vlanId":"100","byInterface":[{"name":"wan1","parent":"primary"}]}}}}
+  appliance.listNetworkSecurityIntrusion:
+    args: {"networkId":"123"}
+  appliance.updateNetworkSecurityIntrusion:
+    args: {"networkId":"123","body":{"mode":"prevention","idsRulesets":"balanced","policy":{"id":"123"},"protectedNetworks":{"useDefault":false,"includedCidr":["10.0.0.0/8","127.0.0.0/8","169.254.0.0/16","172.16.0.0/12"],"excludedCidr":["10.0.0.0/8","127.0.0.0/8"]}}}
+  wireless.updateNetworkAirMarshalSettings:
+    args: {"networkId":"123","body":{"defaultPolicy":"allow"}}
+  switch.updateNetworkStack:
+    args: {"networkId":"123","switchStackId":"123","body":{"name":"A cool stack","members":[{"serial":"QBZY-XWVU-TSRQ"}]}}
+  switch.getNetworkStack:
+    args: {"networkId":"123","switchStackId":"123"}
+  switch.deleteNetworkStack:
+    args: {"networkId":"123","switchStackId":"123"}
+  wireless.getNetworkClientsLatencyStats:
+    args: {"networkId":"123"}
+  wireless.getNetworkDevicesLatencyStats:
+    args: {"networkId":"123"}
+  appliance.updateNetworkTrafficShapingRules:
+    args: {"networkId":"123","body":{"defaultRulesEnabled":true,"rules":[{"definitions":[{"type":"host","value":"google.com"}],"perClientBandwidthLimits":{"settings":"custom","bandwidthLimits":{"limitUp":1000000,"limitDown":1000000}},"dscpTagValue":0,"priority":"normal"}]}}
+  appliance.getNetworkTrafficShapingRules:
+    args: {"networkId":"123"}
+  appliance.getNetworkUplinksUsageHistory:
+    args: {"networkId":"123"}
+  switch.cloneOrganizationDevices:
+    args: {"organizationId":"123","body":{"sourceSerial":"Q234-ABCD-5678","targetSerials":["Q234-ABCD-0001","Q234-ABCD-0002","Q234-ABCD-0003"]}}
+  switch.listOrganizationPortsBy:
+    args: {"organizationId":"123","perPage":10,"macs":["sample"],"networkIds":["sample"],"portProfileIds":["sample"],"serials":["sample"]}
+  switch.getOrganizationPortsOverview:
+    args: {"organizationId":"123"}
+  appliance.updateNetworkSdwanInternetPolicies:
+    args: {"networkId":"123","body":{"wanTrafficUplinkPreferences":[{"preferredUplink":"wan1","failOverCriterion":"poorPerformance","performanceClass":{"type":"custom","builtinPerformanceClassName":"VoIP","customPerformanceClassId":"123456"},"trafficFilters":[{"type":"custom","value":{"protocol":"tcp","source":{"port":"1-1024","cidr":"192.168.1.0/24","vlan":10,"host":254},"destination":{"port":"any","cidr":"any","applications":[{"id":"meraki:layer7/application/3","name":"DNS","type":"major"}]}}}],"vrf":{"id":"12345"}}]}}
+  wireless.getNetworkClientsConnectionStats:
+    args: {"networkId":"123"}
+  wireless.getNetworkDevicesConnectionStats:
+    args: {"networkId":"123"}
+  wireless.updateNetworkRfProfile:
+    args: {"networkId":"123","rfProfileId":"123","body":{"name":"1234","isIndoorDefault":true,"isOutdoorDefault":true,"clientBalancingEnabled":true,"minBitrateType":"band","bandSelectionType":"ap","apBandSettings":{"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"twoFourGhzSettings":{"maxPower":30,"minPower":5,"minBitrate":11.0,"validAutoChannels":[1,6,11],"axEnabled":true,"dot11ax":{"enabled":true},"rxsop":-95},"fiveGhzSettings":{"maxPower":30,"minPower":8,"minBitrate":12,"validAutoChannels":[36,40,44,48,52,56,60,64,100,104,108,112,116,120,124,128,132,136,140,144,149,153,157,161,165],"channelWidth":"auto","dot11ax":{"enabled":true},"rxsop":-95},"sixGhzSettings":{"maxPower":30,"minPower":8,"minBitrate":12,"validAutoChannels":[1,5,9,13,17,21,25,29,33,37,41,45,49,53,57,61,65,69,73,77,81,85,89,93,97,101,105,109,113,117,121,125,129,133,137,141,145,149,153,157,161,165,169,173,177,181,185,189,193,197,201,205,209,213,217,221,225,229,233],"channelWidth":"auto","rxsop":-95},"transmission":{"enabled":true},"perSsidSettings":{"0":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"1":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"2":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"3":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"4":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"5":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"6":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"7":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"8":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"9":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"10":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"11":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"12":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"13":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true},"14":{"minBitrate":11.0,"bandOperationMode":"dual","bands":{"enabled":["2.4","5"]},"bandSteeringEnabled":true}},"flexRadios":{"byModel":[{"model":"MR34","bands":["5"]}]},"dot11be":{"enabled":false,"mode":"all SSIDs","ssids":{"groups":{"1":{"enabled":true},"2":{"enabled":false},"3":{"enabled":true},"4":{"enabled":false}}}}}}
+  wireless.deleteNetworkRfProfile:
+    args: {"networkId":"123","rfProfileId":"123"}
+  wireless.getNetworkRfProfile:
+    args: {"networkId":"123","rfProfileId":"123"}
+  wireless.getOrganizationSsidsProfiles:
+    args: {"organizationId":"123","profileIds":[1],"perPage":10}
+  wireless.listOrganizationZigbeeDevices:
+    args: {"organizationId":"123","perPage":10,"networkIds":["sample"]}
+  appliance.getNetworkFirewallL3FirewallRules:
+    args: {"networkId":"123"}
+  appliance.updateNetworkFirewallL3FirewallRules:
+    args: {"networkId":"123","body":{"rules":[{"comment":"Allow TCP traffic to subnet with HTTP servers.","policy":"allow","protocol":"tcp","srcPort":"Any","srcCidr":"Any","destPort":"443","destCidr":"192.168.1.0/24","syslogEnabled":false}],"syslogDefaultRule":true}}
+  appliance.listNetworkFirewallL7FirewallRules:
+    args: {"networkId":"123"}
+  appliance.updateNetworkFirewallL7FirewallRules:
+    args: {"networkId":"123","body":{"rules":[{"policy":"deny","type":"host","value":"google.com"}]}}
+  appliance.updateNetworkRfProfile:
+    args: {"networkId":"123","rfProfileId":"123","body":{"name":"MX RF Profile","twoFourGhzSettings":{"minBitrate":12.0,"axEnabled":true},"fiveGhzSettings":{"minBitrate":48,"axEnabled":true},"perSsidSettings":{"1":{"bandOperationMode":"dual","bandSteeringEnabled":true},"2":{"bandOperationMode":"dual","bandSteeringEnabled":true},"3":{"bandOperationMode":"dual","bandSteeringEnabled":true},"4":{"bandOperationMode":"dual","bandSteeringEnabled":true}}}}
+  appliance.deleteNetworkRfProfile:
+    args: {"networkId":"123","rfProfileId":"123"}
+  appliance.getNetworkRfProfile:
+    args: {"networkId":"123","rfProfileId":"123"}
+  appliance.updateNetworkSecurityHttpsInspection:
+    args: {"networkId":"123","body":{"enabled":true,"allowLists":{"l3":["192.0.2.10"],"l7":["*.example.com"],"applications":[{"id":"meraki:layer7/application/5","name":"Advertising.com"}]}}}
+  appliance.getNetworkFirewallOneToOneNatRules:
+    args: {"networkId":"123"}
+  appliance.updateNetworkFirewallOneToOneNatRules:
+    args: {"networkId":"123","body":{"rules":[{"name":"Service behind NAT","publicIp":"146.12.3.33","lanIp":"192.168.128.22","uplink":"internet1","allowedInbound":[{"protocol":"tcp","destinationPorts":["80"],"allowedIps":["10.82.112.0/24","10.82.0.0/16"]}]}]}}
+  appliance.listOrganizationSecurityEvents:
+    args: {"organizationId":"123","perPage":10}
+  appliance.httpsiOrganizationSecurity:
+    args: {"organizationId":"123"}
+  appliance.listOrganizationUplinkStatuses:
+    args: {"organizationId":"123","perPage":10,"networkIds":["sample"],"serials":["sample"],"iccids":["sample"]}
+  organizations.getDevicesStatusesOverview:
+    args: {"organizationId":"123","productTypes":["appliance"],"networkIds":["sample"]}
+  organizations.getIntegrationsXdrNetworks:
+    args: {"organizationId":"123","networkIds":["sample"],"perPage":10}
+  organizations.updateNetworksGroup:
+    args: {"organizationId":"123","groupId":"123","body":{"name":"Main campus"}}
+  organizations.deleteNetworksGroup:
+    args: {"organizationId":"123","groupId":"123"}
+  wireless.getOrganizationAirMarshalRules:
+    args: {"organizationId":"123","networkIds":["sample"],"perPage":10}
+  wireless.getOrganizationZigbeeByNetwork:
+    args: {"organizationId":"123","perPage":10,"networkIds":["sample"]}
+  wireless.getOrganizationZigbeeDoorLocks:
+    args: {"organizationId":"123","networkIds":["sample"],"perPage":10}
+  appliance.getNetworkFirewallOneToManyNatRules:
+    args: {"networkId":"123"}
+  appliance.updateNetworkFirewallOneToManyNatRules:
+    args: {"networkId":"123","body":{"rules":[{"publicIp":"146.11.11.13","uplink":"internet1","portRules":[{"name":"Rule 1","protocol":"tcp","publicPort":"9443","localIp":"192.168.128.1","localPort":"443","allowedIps":["any"]}]}]}}
+  organizations.getFirmwareUpgradesByDevice:
+    args: {"organizationId":"123","perPage":10,"networkIds":["sample"],"serials":["sample"],"macs":["sample"],"firmwareUpgradeBatchIds":["sample"],"upgradeStatuses":["canceled"]}
+  organizations.getInventoryDevice:
+    args: {"organizationId":"123","serial":"sample"}
+  appliance.listNetworkContentFilteringCategories:
+    args: {"networkId":"123"}
+  appliance.listNetworkFirewallFirewalledServices:
+    args: {"networkId":"123"}
+  switch.deleteNetworkPortSchedule:
+    args: {"networkId":"123","portScheduleId":"123"}
+  switch.updateNetworkPortSchedule:
+    args: {"networkId":"123","portScheduleId":"123","body":{"name":"Weekdays schedule","portSchedule":{"monday":{"active":true,"from":"9:00","to":"17:00"},"tuesday":{"active":true,"from":"9:00","to":"17:00"},"wednesday":{"active":true,"from":"9:00","to":"17:00"},"thursday":{"active":true,"from":"9:00","to":"17:00"},"friday":{"active":true,"from":"9:00","to":"17:00"},"saturday":{"active":false,"from":"0:00","to":"24:00"},"sunday":{"active":false,"from":"0:00","to":"24:00"}}}}
+  organizations.listEarlyAccessFeaturesOptIns:
+    args: {"organizationId":"123"}
+  organizations.createEarlyAccessFeaturesOptIn:
+    args: {"organizationId":"123","body":{"shortName":"has_beta_api","limitScopeToNetworks":["N_12345"]}}
+  switch.listOrganizationRoutingStaticRoutes:
+    args: {"organizationId":"123","networkIds":["sample"],"staticRouteIds":["sample"],"serials":["sample"],"switchStackIds":["sample"],"perPage":10}
+  wireless.updateDeviceAlternateManagementInterfaceIpv6:
+    args: {"serial":"sample","body":{"addresses":[{"protocol":"ipv6","assignmentMode":"static","address":"2001:db8:3c4d:15::1","gateway":"fe80:db8:c15:c0:d0c::10ca:1d02","prefix":"2001:db8:3c4d:15::/64","nameservers":{"addresses":["2001:db8:3c4d:15::1","2001:db8:3c4d:15::1"]}}]}}
+  appliance.updateNetworkFirewallMulticastForwarding:
+    args: {"networkId":"123","body":{"rules":[{"description":"test","address":"224.0.0.1","vlanIds":["1"]}]}}
+  appliance.getNetworkFirewallPortForwardingRules:
+    args: {"networkId":"123"}
+  appliance.updateNetworkFirewallPortForwardingRules:
+    args: {"networkId":"123","body":{"rules":[{"name":"Description of Port Forwarding Rule","lanIp":"192.168.128.1","uplink":"both","publicPort":"8100-8101","localPort":"442-443","allowedIps":["any"],"protocol":"tcp"}]}}
+  appliance.getNetworkStaticRoute:
+    args: {"networkId":"123","staticRouteId":"123"}
+  appliance.updateNetworkStaticRoute:
+    args: {"networkId":"123","staticRouteId":"123","body":{"name":"My route","subnet":"192.168.1.0/24","gatewayIp":"1.2.3.5","gatewayVlanId":100,"enabled":true,"fixedIpAssignments":{"22:33:44:55:66:77":{"ip":"1.2.3.4","name":"Some client name"}},"reservedIpRanges":[{"start":"192.168.1.0","end":"192.168.1.1","comment":"A reserved IP range"}],"vrf":{"id":"12345"}}}
+  appliance.deleteNetworkStaticRoute:
+    args: {"networkId":"123","staticRouteId":"123"}
+  appliance.listOrganizationSecurityIntrusion:
+    args: {"organizationId":"123"}
+  appliance.updateOrganizationSecurityIntrusion:
+    args: {"organizationId":"123","body":{"allowedRules":[{"ruleId":"meraki:intrusion/snort/GID/01/SID/688","message":"SQL sa login failed"}]}}
+  appliance.getNetworkFirewallInboundFirewallRules:
+    args: {"networkId":"123"}
+  organizations.listDevicesProvisioningStatuses:
+    args: {"organizationId":"123","perPage":10,"networkIds":["sample"],"productTypes":["sample"],"serials":["sample"],"tags":["sample"]}
+  appliance.getNetworkFirewallCellularFirewallRules:
+    args: {"networkId":"123"}
+  appliance.updateNetworkFirewallCellularFirewallRules:
+    args: {"networkId":"123","body":{"rules":[{"comment":"Allow TCP traffic to subnet with HTTP servers.","policy":"allow","protocol":"tcp","srcPort":"Any","srcCidr":"Any","destPort":"443","destCidr":"192.168.1.0/24","syslogEnabled":false}]}}
+  appliance.getNetworkTrafficShapingUplinkBandwidth:
+    args: {"networkId":"123"}
+  appliance.updateNetworkTrafficShapingUplinkBandwidth:
+    args: {"networkId":"123","body":{"bandwidthLimits":{"wan1":{"limitUp":1000000,"limitDown":1000000},"wan2":{"limitUp":1000000,"limitDown":1000000},"cellular":{"limitUp":1000000,"limitDown":1000000}}}}
+  appliance.getNetworkTrafficShapingUplinkSelection:
+    args: {"networkId":"123"}
+  appliance.updateNetworkTrafficShapingUplinkSelection:
+    args: {"networkId":"123","body":{"activeActiveAutoVpnEnabled":true,"defaultUplink":"wan1","loadBalancingEnabled":true,"failoverAndFailback":{"immediate":{"enabled":true}},"wanTrafficUplinkPreferences":[{"trafficFilters":[{"type":"custom","value":{"protocol":"tcp","source":{"port":"1-1024","cidr":"192.168.1.0/24","vlan":10,"host":254},"destination":{"port":"any","cidr":"any"}}}],"preferredUplink":"wan1","vrf":{"id":"12345"}}],"vpnTrafficUplinkPreferences":[{"trafficFilters":[{"type":"applicationCategory","value":{"id":"meraki:layer7/category/1","protocol":"tcp","source":{"port":"any","cidr":"192.168.1.0/24","network":"L_23456789","vlan":20,"host":200},"destination":{"port":"1-1024","cidr":"any","network":"L_12345678","vlan":10,"host":254,"fqdn":"www.google.com"}}}],"preferredUplink":"bestForVoIP","vrf":{"id":"12345"},"failOverCriterion":"poorPerformance","performanceClass":{"type":"custom","builtinPerformanceClassName":"VoIP","customPerformanceClassId":"123456"}}]}}
+  organizations.updateAlertsProfile:
+    args: {"organizationId":"123","alertConfigId":"123","body":{"enabled":true,"type":"wanUtilization","alertCondition":{"duration":60,"window":600,"bit_rate_bps":10000,"loss_ratio":0.1,"latency_ms":100,"jitter_ms":100,"mos":3.5,"interface":"wan1"},"recipients":{"emails":["admin@example.org"],"httpServerIds":["aHR0cHM6Ly93d3cuZXhhbXBsZS5jb20vcGF0aA=="]},"networkTags":["tag1","tag2"],"description":"WAN 1 high utilization"}}
+  organizations.deleteAlertsProfile:
+    args: {"organizationId":"123","alertConfigId":"123"}
+  switch.getNetworkAccessPolicy:
+    args: {"networkId":"123","accessPolicyNumber":"sample"}
+  switch.updateNetworkAccessPolicy:
+    args: {"networkId":"123","accessPolicyNumber":"sample","body":{"name":"Access policy #1","radiusServers":[{"serverId":"1","organizationRadiusServerId":"42","host":"1.2.3.4","port":22,"secret":"secret","radsec":{"enabled":false}}],"radius":{"criticalAuth":{"dataVlanId":100,"voiceVlanId":100,"suspendPortBounce":true,"dataGroupPolicyId":"1234","voiceGroupPolicyId":"1234","dataSgtId":1234,"voiceSgtId":1234},"failedAuthVlanId":100,"failedAuthGroupPolicyId":"1234","failedAuthSgtId":1284392014819,"reAuthenticationInterval":120,"cache":{"enabled":false,"timeout":24},"authentication":{"mode":"Open"},"preAuthenticationGroupPolicyId":"1234"},"guestPortBouncing":false,"radiusTestingEnabled":false,"radiusCoaSupportEnabled":false,"radiusAccountingEnabled":true,"radiusAccountingServers":[{"serverId":"2","organizationRadiusServerId":"42","host":"1.2.3.4","port":22,"secret":"secret","radsec":{"enabled":true}}],"radiusGroupAttribute":"11","hostMode":"Single-Host","accessPolicyType":"Hybrid authentication","authenticationMethod":"my RADIUS server","increaseAccessSpeed":false,"guestVlanId":100,"dot1x":{"controlDirection":"inbound"},"voiceVlanClients":true,"urlRedirectWalledGardenEnabled":true,"urlRedirectWalledGardenRanges":["192.168.1.0/24"],"guestGroupPolicyId":"1234","guestSgtId":1284392014819}}
+  switch.deleteNetworkAccessPolicy:
+    args: {"networkId":"123","accessPolicyNumber":"sample"}
+  switch.updateNetworkLinkAggregation:
+    args: {"networkId":"123","linkAggregationId":"123","body":{"switchPorts":[{"serial":"Q234-ABCD-0001","portId":"1"}],"switchProfilePorts":[{"profile":"1234","portId":"2"}]}}
+  switch.deleteNetworkLinkAggregation:
+    args: {"networkId":"123","linkAggregationId":"123"}
+  organizations.listDevicesAvailabilitiesChangeHistory:
+    args: {"organizationId":"123","perPage":10,"serials":["sample"],"productTypes":["sample"],"networkIds":["sample"],"statuses":["alerting"]}
+  appliance.getNetworkFirewallInboundCellularFirewallRules:
+    args: {"networkId":"123"}
+  appliance.updateNetworkFirewallInboundCellularFirewallRules:
+    args: {"networkId":"123","body":{"rules":[{"comment":"Allow TCP traffic to subnet with HTTP servers.","policy":"allow","protocol":"tcp","srcPort":"Any","srcCidr":"Any","destPort":"443","destCidr":"192.168.1.0/24","syslogEnabled":false}]}}
+  wireless.getNetworkElectronicShelfLabelConfiguredDevices:
+    args: {"networkId":"123"}
+  appliance.listNetworkTrafficShapingCustomPerformanceClasses:
+    args: {"networkId":"123"}
+  appliance.createNetworkTrafficShapingCustomPerformanceClass:
+    args: {"networkId":"123","body":{"name":"myCustomPerformanceClass","maxLatency":100,"maxJitter":100,"maxLossPercentage":5}}
+  organizations.getPolicyObjectsGroup:
+    args: {"organizationId":"123","policyObjectGroupId":"123"}
+  organizations.updatePolicyObjectsGroup:
+    args: {"organizationId":"123","policyObjectGroupId":"123","body":{"name":"Web Servers - Datacenter 10","objectIds":["100"]}}
+  organizations.deletePolicyObjectsGroup:
+    args: {"organizationId":"123","policyObjectGroupId":"123"}
+  switch.getDevicePortsStatusesPackets:
+    args: {"serial":"sample"}
+  wireless.listNetworkEthernetPortsProfiles:
+    args: {"networkId":"123"}
+  wireless.createNetworkEthernetPortsProfile:
+    args: {"networkId":"123","body":{"name":"name","ports":[{"name":"port","enabled":true,"ssid":1,"pskGroupId":"2"}],"usbPorts":[{"name":"usb port","enabled":true,"ssid":2}]}}
+  appliance.createNetworkDevicesRedundancySwap:
+    args: {"networkId":"123"}
+  switch.addNetworkStack:
+    args: {"networkId":"123","switchStackId":"123","body":{"serial":"QBZY-XWVU-TSRQ"}}
+  wireless.getNetworkSsidHotspot20:
+    args: {"networkId":"123","number":"sample"}
+  wireless.updateNetworkSsidHotspot20:
+    args: {"networkId":"123","number":"sample","body":{"enabled":true,"operator":{"name":"Meraki Product Management"},"venue":{"name":"SF Branch","type":"Unspecified Assembly"},"networkAccessType":"Private network","domains":["meraki.local","domain2.com"],"roamConsortOis":["ABC123","456EFG"],"mccMncs":[{"mcc":"123","mnc":"456"}],"naiRealms":[{"format":"1","realm":"Realm 1","methods":[{"id":"1","authenticationTypes":{"nonEapInnerAuthentication":["MSCHAP"],"eapInnerAuthentication":["EAP-TTLS with MSCHAPv2"],"credentials":[],"tunneledEapMethodCredentials":[]}}]}]}}
+  wireless.getNetworkSsidOverrides:
+    args: {"networkId":"123","number":"sample"}
+  wireless.updateNetworkSsidOverrides:
+    args: {"networkId":"123","number":"sample","body":{"ccxNameIeEnabled":true}}
+  wireless.listNetworkSsidSchedules:
+    args: {"networkId":"123","number":"sample"}
+  wireless.updateNetworkSsidSchedules:
+    args: {"networkId":"123","number":"sample","body":{"enabled":true,"ranges":[{"startDay":"Tuesday","startTime":"01:00","endDay":"Tuesday","endTime":"05:00"}],"rangesInSeconds":[{"start":604800,"end":0}]}}
+  switch.getDeviceRoutingInterface:
+    args: {"serial":"sample","interfaceId":"123"}
+  switch.updateDeviceRoutingInterface:
+    args: {"serial":"sample","interfaceId":"123","body":{"name":"L3 interface","subnet":"192.168.1.0/24","switchPortId":"1","interfaceIp":"192.168.1.2","mtu":1500,"multicastRouting":"disabled","vlanId":100,"defaultGateway":"192.168.1.1","ospfSettings":{"area":"0","cost":1,"isPassiveEnabled":true,"networkType":"broadcast"},"ipv6":{"assignmentMode":"static","prefix":"2001:db8::/32","address":"2001:db8::1","gateway":"2001:db8::2"},"vrf":{"name":"Blue"},"bidirectionalForwardingDetection":{"enabled":true,"intervalInterface":{"msecs":100,"minRx":75,"multiplier":5}}}}
+  switch.deleteDeviceRoutingInterface:
+    args: {"serial":"sample","interfaceId":"123"}
+  wireless.getNetworkSsidEapOverride:
+    args: {"networkId":"123","number":"sample"}
+  wireless.updateNetworkSsidEapOverride:
+    args: {"networkId":"123","number":"sample","body":{"timeout":5,"identity":{"retries":5,"timeout":5},"maxRetries":5,"eapolKey":{"retries":5,"timeoutInMs":5000}}}
+  wireless.updateNetworkSsidOpenRoaming:
+    args: {"networkId":"123","number":"sample","body":{"enabled":true,"tenantId":"12345"}}
+  organizations.getSummaryTopSsidsByUsage:
+    args: {"organizationId":"123"}
+  appliance.listNetworkPrefixesDelegatedStatics:
+    args: {"networkId":"123"}
+  appliance.createNetworkPrefixesDelegatedStatic:
+    args: {"networkId":"123","body":{"prefix":"2001:db8:3c4d:15::/64","origin":{"type":"internet","interfaces":["wan1"]},"description":"Prefix on WAN 1 of Long Island Office network"}}
+  switch.removeNetworkStack:
+    args: {"networkId":"123","switchStackId":"123","body":{"serial":"QBZY-XWVU-TSRQ"}}
+  appliance.getOrganizationDnsLocalRecords:
+    args: {"organizationId":"123","profileIds":["sample"]}
+  appliance.createOrganizationDnsLocalRecord:
+    args: {"organizationId":"123","body":{"hostname":"www.test.com","address":"10.1.1.0","profile":{"id":"1"}}}
+  organizations.getSummaryTopClientsByUsage:
+    args: {"organizationId":"123"}
+  organizations.getSummaryTopDevicesByUsage:
+    args: {"organizationId":"123"}
+  appliance.getOrganizationDnsLocalProfiles:
+    args: {"organizationId":"123","profileIds":["sample"]}
+  appliance.createOrganizationDnsLocalProfile:
+    args: {"organizationId":"123","body":{"name":"Default profile"}}
+  appliance.getOrganizationDnsSplitProfiles:
+    args: {"organizationId":"123","profileIds":["sample"]}
+  appliance.createOrganizationDnsSplitProfile:
+    args: {"organizationId":"123","body":{"name":"Default profile","hostnames":["*.test1.com","*.test2.com"],"nameservers":{"addresses":["12.1.10.1"]}}}
+  organizations.createInventoryDevicesSwapsBulk:
+    args: {"organizationId":"123","body":{"swaps":[{"devices":{"old":"Q234-ABCD-5678","new":"Q234-ABCD-5678"},"afterAction":"remove from network"}]}}
+  switch.getOrganizationSummaryPowerHistory:
+    args: {"organizationId":"123"}
+  wireless.listOrganizationRadioRrmByNetwork:
+    args: {"organizationId":"123","networkIds":["sample"],"perPage":10}
+  wireless.getOrganizationSsidsOweByNetwork:
+    args: {"organizationId":"123","perPage":10,"networkIds":["sample"]}
+  wireless.updateOrganizationSsidsProfile:
+    args: {"organizationId":"123","id":"123","body":{"name":"Guest Profile","ssid":{"name":"SSID name","advertisement":{"enabled":true},"security":{"mode":"psk","protocol":"WPA3 only","encryption":{"ciphers":["GCMP 256"],"akms":["SAE","SAE-EXT"],"passphrase":"example-passphrase","dot11w":{"enabled":true,"required":true},"dot11r":{"enabled":false,"adaptive":false}},"identityPassphrase":{"personalNetwork":{"enabled":true}}},"radius":{"servers":[{"id":"1"}],"accounting":{"enabled":true,"updateInterval":60},"policies":{"failover":{"mode":"deny"},"loadBalancing":{"mode":"priority"},"fallback":{"enabled":false},"attribute":"Filter-Id"},"proxy":{"enabled":false},"testing":{"enabled":true},"identifiers":{"calledStation":"1","nas":"some-nas-identifier"},"das":{"coa":{"enabled":true}},"eapTimers":{"timeout":5,"identity":{"maxRetries":5,"timeout":5},"maxRetries":2,"eapolKey":{"maxRetries":2,"timeoutInMs":5000}}},"addressing":{"bonjourForwarding":{"enabled":true,"rules":[{"description":"Desc","vlan":{"id":1},"services":["All Services"]}]},"mdns":{"enabled":true,"rules":[{"services":["airplay","custom_42"]}]},"radius":{"guest":{"vlan":{"enabled":true}},"overrideVlanTag":false}},"splash":{"mode":"click-through","captivePortal":{"provider":"hosted","external":{"url":"https://example.com/splash"},"hosted":{"theme":{"id":"c3ddcb4f16785ee747ab5ffc10867d6c8ea704be"},"language":{"code":"EN"},"consent":{"required":true,"message":"By continuing, you agree to our terms and conditions."}}},"redirect":{"override":{"enabled":true,"url":"https://example.com/redirect"}},"timeout":1440,"auth":{"simultaneousLogins":{"enabled":false},"oauth":{"domains":["example.com","subdomain.example.com"]}},"controllerUnreachable":{"mode":"default"},"preAccess":{"mode":"block-all","walledGarden":{"enabled":true,"ranges":["192.168.1.0/24","10.0.0.0/8"]}}}}}}
+  switch.getDeviceRoutingStaticRoute:
+    args: {"serial":"sample","staticRouteId":"123"}
+  switch.updateDeviceRoutingStaticRoute:
+    args: {"serial":"sample","staticRouteId":"123","body":{"name":"My route","subnet":"192.168.1.0/24","nextHopIp":"1.2.3.4","managementNextHop":"1.2.3.5","advertiseViaOspfEnabled":false,"preferOverOspfRoutesEnabled":false,"vrf":{"name":"Blue","leakRouteToDefaultVrf":false}}}
+  switch.deleteDeviceRoutingStaticRoute:
+    args: {"serial":"sample","staticRouteId":"123"}
+  organizations.listSummaryTopNetworksByStatus:
+    args: {"organizationId":"123","perPage":10}
+  wireless.getOrganizationClientsUsageBySsid:
+    args: {"organizationId":"123","perPage":10,"ssidNames":["sample"],"networkIds":["sample"],"networkGroupIds":["sample"],"gatewayNetworkIds":["sample"]}
+  appliance.getDevicePrefixesDelegatedVlanAssignments:
+    args: {"serial":"sample"}
+  wireless.getNetworkClientLatencyStats:
+    args: {"networkId":"123","clientId":"123"}
+  organizations.listDevicesCellularDataProfiles:
+    args: {"organizationId":"123","profileIds":["sample"],"serials":["sample"],"perPage":10}
+  organizations.getInventoryDevicesEoxOverview:
+    args: {"organizationId":"123"}
+  switch.listOrganizationPortsStatusesBy:
+    args: {"organizationId":"123","perPage":10,"macs":["sample"],"networkIds":["sample"],"portProfileIds":["sample"],"serials":["sample"]}
+  switch.listNetworkRoutingMulticastRendezvousPoints:
+    args: {"networkId":"123"}
+  switch.createNetworkRoutingMulticastRendezvousPoint:
+    args: {"networkId":"123","body":{"interfaceIp":"192.168.1.2","multicastGroup":"Any","vrf":{"name":"Blue"}}}
+  wireless.listNetworkSsidBonjourForwarding:
+    args: {"networkId":"123","number":"sample"}
+  wireless.updateNetworkSsidBonjourForwarding:
+    args: {"networkId":"123","number":"sample","body":{"enabled":true,"rules":[{"description":"A simple bonjour rule","vlanId":"1","services":["All Services"]}],"exception":{"enabled":true}}}
+  appliance.getOrganizationRoutingVrfsSettings:
+    args: {"organizationId":"123"}
+  appliance.updateOrganizationRoutingVrfsSettings:
+    args: {"organizationId":"123","body":{"enabled":false}}
+  appliance.getOrganizationUplinksNatByNetwork:
+    args: {"organizationId":"123","networkIds":["sample"],"interfaces":["sample"],"perPage":10}
+  wireless.getNetworkClientLatencyHistory:
+    args: {"networkId":"123","clientId":"123"}
+  organizations.enableIntegrationsXdrNetworks:
+    args: {"organizationId":"123","body":{"networks":[{"networkId":"N_1234567","productTypes":["appliance"]}]}}
+  organizations.listNetworksGroupsOverviewByGroup:
+    args: {"organizationId":"123","perPage":10}
+  organizations.getSummaryTopApplicationsByUsage:
+    args: {"organizationId":"123"}
+  wireless.getOrganizationClientsUsageByNetwork:
+    args: {"organizationId":"123","perPage":10,"networkIds":["sample"],"networkGroupIds":["sample"],"gatewayNetworkIds":["sample"]}
+  wireless.listOrganizationSsidsStatusesByDevice:
+    args: {"organizationId":"123","networkIds":["sample"],"serials":["sample"],"bssids":["sample"],"perPage":10}
+  wireless.getNetworkClientConnectionStats:
+    args: {"networkId":"123","clientId":"123"}
+  appliance.getOrganizationUplinksUsageByNetwork:
+    args: {"organizationId":"123"}
+  organizations.disableIntegrationsXdrNetworks:
+    args: {"organizationId":"123","body":{"networks":[{"networkId":"N_1234567","productTypes":["appliance"]}]}}
+  appliance.listOrganizationSecurityIntrusionRules:
+    args: {"organizationId":"123","perPage":10,"policyIds":["sample"],"parentRuleGroupIds":["sample"]}
+  organizations.listDevicesUplinksAddressesByDevice:
+    args: {"organizationId":"123","perPage":10,"networkIds":["sample"],"productTypes":["sample"],"serials":["sample"],"tags":["sample"]}
+  organizations.getSummaryTopSwitchesByEnergyUsage:
+    args: {"organizationId":"123"}
+  wireless.listOrganizationClientsOverviewByDevice:
+    args: {"organizationId":"123","networkIds":["sample"],"serials":["sample"],"campusGatewayClusterIds":["sample"],"perPage":10}
+  wireless.listOrganizationDevicesEthernetStatuses:
+    args: {"organizationId":"123","perPage":10,"networkIds":["sample"]}
+  appliance.getOrganizationUplinksStatusesOverview:
+    args: {"organizationId":"123","networkIds":["sample"]}
+  wireless.listOrganizationSsidsProfilesAssignments:
+    args: {"organizationId":"123","networkIds":["sample"],"ssidIds":["sample"],"profileIds":["sample"],"perPage":10}
+  wireless.createOrganizationSsidsProfilesAssignment:
+    args: {"organizationId":"123","body":{"profile":{"id":"123"},"ssid":{"id":"123","number":1},"network":{"id":"N_12345"}}}
+  wireless.deleteOrganizationSsidsProfilesAssignments:
+    args: {"organizationId":"123","body":{"ssid":{"id":"123","number":1},"network":{"id":"N_12345"}}}
+  wireless.listNetworkClientConnectivityEvents:
+    args: {"networkId":"123","clientId":"123","perPage":10,"types":["assoc"],"includedSeverities":["bad"]}
+  organizations.bulkNetworksGroupAssign:
+    args: {"organizationId":"123","groupId":"123","body":{"networkIds":["N_839506","N_17389"]}}
+  organizations.getSummaryTopAppliancesByUtilization:
+    args: {"organizationId":"123"}
+  wireless.getOrganizationDevicesPacketLossByDevice:
+    args: {"organizationId":"123","networkIds":["sample"],"serials":["sample"],"ssids":[1],"bands":["sample"],"perPage":10}
