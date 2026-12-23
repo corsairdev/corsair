@@ -10,7 +10,6 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
-import { resolveManagedAccessToken } from 'corsair/hub';
 import { serverRoot } from './client';
 import {
 	nextcloudEndpointMeta,
@@ -33,11 +32,10 @@ async function stored(
 
 export const nextcloudAuthConfig = {
 	api_key: { account: ['server', 'username'] },
-	oauth_2: { account: ['server', 'username'] },
-	managed: { account: ['server', 'username'] },
+	oauth_2: { account: ['server'] },
 } as const satisfies PluginAuthConfig;
 export type NextcloudPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	authType?: PickAuth<'api_key' | 'oauth_2'>;
 	key?: string;
 	server?: string;
 	username?: string;
@@ -118,18 +116,21 @@ export function nextcloud<const T extends NextcloudPluginOptions>(
 		) => {
 			if (source !== 'endpoint') return '';
 			const fallback =
-				ctx.tenantId === 'default' &&
-				ctx.hasExplicitAccount === false &&
-				ctx.authType !== 'managed';
+				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			const host =
 				(await stored(() => ctx.keys?.get_server?.())) ??
 				(fallback ? options.server : undefined);
 			const user =
-				(await stored(() => ctx.keys?.get_username?.())) ??
-				(fallback ? options.username : undefined);
+				ctx.authType === 'oauth_2'
+					? undefined
+					: ((await stored(() => ctx.keys?.get_username?.())) ??
+						(fallback ? options.username : undefined));
 			if (!host) throw new AuthMissingError('nextcloud', 'server');
 			const server = serverRoot(host);
-			if (!user || /[:\/\\\x00-\x1f]/.test(user))
+			if (
+				ctx.authType !== 'oauth_2' &&
+				(!user || /[:\/\\\x00-\x1f]/.test(user))
+			)
 				throw new AuthMissingError('nextcloud', 'username');
 			function pack(token: string, basic = false) {
 				if (!token || /[^!-~]/.test(token))
@@ -157,14 +158,11 @@ export function nextcloud<const T extends NextcloudPluginOptions>(
 				(!options.server || serverRoot(options.server) !== server)
 			)
 				throw new AuthMissingError('nextcloud', 'server');
-			const token =
-				ctx.authType === 'managed'
-					? await resolveManagedAccessToken(ctx, 'nextcloud')
-					: await getOAuthAccessToken(ctx, {
-							plugin: 'nextcloud',
-							tokenUrl: server + '/index.php/apps/oauth2/api/v1/token',
-							tokenAuthMethod: 'body',
-						});
+			const token = await getOAuthAccessToken(ctx, {
+				plugin: 'nextcloud',
+				tokenUrl: server + '/index.php/apps/oauth2/api/v1/token',
+				tokenAuthMethod: 'body',
+			});
 			const retry = ctx as { _refreshAuth?: () => Promise<string> };
 			const refresh = retry._refreshAuth;
 			if (refresh) retry._refreshAuth = async () => pack(await refresh());

@@ -66,7 +66,7 @@ it('renews once and stores the rotated token after a 401', async () => {
 		const { keys, api } = sdk.nextcloud;
 		await keys.issue_new_dek();
 		await keys.set_server(server);
-		await keys.set_username('alice');
+
 		await keys.set_access_token('first');
 		await keys.set_refresh_token('previous');
 		const spy = jest
@@ -103,24 +103,36 @@ it('renews once and stores the rotated token after a 401', async () => {
 		cleanup();
 	}
 });
-it('ignores options in managed mode', async () => {
-	const plugin = nextcloud({
-		authType: 'managed',
-		key: 'unused',
-		server,
-		username: 'alice',
-	});
-	const ctx = {
-		tenantId: 'default',
-		hasExplicitAccount: false,
-		authType: 'managed',
-		keys: {
-			get_server: async () => server,
-			get_username: async () => 'alice',
-			get_access_token: async () => null,
-			get_refresh_token: async () => null,
-			get_expires_at: async () => null,
-		},
-	};
-	await expect(plugin.keyBuilder!(ctx as never, 'endpoint')).rejects.toThrow();
-});
+
+it.each(['oauth_2'] as const)(
+	'uses a saved %s token when Hub holds the client credentials',
+	async (authType) => {
+		const plugin = nextcloud({
+			authType,
+			server: 'https://cloud.example.org',
+			key: 'unused',
+		});
+		const ctx = {
+			authType,
+			tenantId: 'default',
+			hasExplicitAccount: false,
+			hub: {
+				apiUrl: 'https://hub.test',
+				projectApiKey: 'example',
+				signingSecret: 'example',
+			},
+			keys: {
+				get_server: async () => 'https://cloud.example.org',
+				get_access_token: async () => 'saved-access',
+				get_refresh_token: async () => null,
+				get_expires_at: async () => String(Date.now() + 3600000),
+				get_integration_credentials: async () => ({}),
+			},
+		};
+		const spy = jest.spyOn(globalThis, 'fetch');
+		const key = await plugin.keyBuilder!(ctx as never, 'endpoint');
+		expect(key).toContain('saved-access');
+		expect(key).not.toContain('unused');
+		expect(spy).not.toHaveBeenCalled();
+	},
+);

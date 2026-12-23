@@ -58,10 +58,13 @@ it.each(Object.entries(cases))('%s', async (name, c) => {
 				},
 			),
 	);
+	const dav = c.path.startsWith('/remote.php/dav/');
+	if (dav)
+		spy.mockResolvedValueOnce(Response.json(cases['account.get']!.reply));
 	const value = await invoke(name, c.args);
 	expect(value).toEqual('expected' in c ? c.expected : c.reply);
-	expect(spy).toHaveBeenCalledTimes(1);
-	const [input, init] = spy.mock.calls[0]!;
+	expect(spy).toHaveBeenCalledTimes(dav ? 2 : 1);
+	const [input, init] = spy.mock.calls.at(-1)!;
 	const url = new URL(String(input));
 	expect(url.origin + url.pathname).toBe(
 		'https://cloud.example.org/team' + c.path,
@@ -102,12 +105,12 @@ it('preserves rate limits without exposing the response', async () => {
 		async () =>
 			new Response('private content', {
 				status: 429,
-				headers: { 'retry-after': '9' },
+				headers: { 'retry-after': '61' },
 			}),
 	);
 	const err = await invoke(check, cases[check]!.args).catch((e: Error) => e);
 	expect(err).toBeInstanceOf(ApiError);
-	expect(err).toMatchObject({ status: 429, retryAfter: 9000 });
+	expect(err).toMatchObject({ status: 429, retryAfter: 61000 });
 	expect(JSON.stringify(err)).not.toContain('private content');
 	expect(spy).toHaveBeenCalledTimes(1);
 });
@@ -116,7 +119,7 @@ it('warns about an uncertain change without repeating it', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockRejectedValue(new Error('private content'));
 	const [name, c] = Object.entries(cases).find(
-		([, item]) => item.risk === 'destructive',
+		([, item]) => item.risk === 'destructive' && item.path.startsWith('/ocs'),
 	)!;
 	await expect(invoke(name, c.args)).rejects.toThrow(/check the outcome/i);
 	expect(spy).toHaveBeenCalledTimes(1);
@@ -126,4 +129,145 @@ it('rejects malformed replies', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockImplementation(async () => Response.json({}));
 	await expect(invoke(check, cases[check]!.args)).rejects.toThrow();
+});
+
+it('retries a short throttle on a read and never on a change', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '1' } }),
+		)
+		.mockResolvedValueOnce(Response.json(cases[check]!.reply));
+	await invoke(check, cases[check]!.args);
+	expect(spy).toHaveBeenCalledTimes(2);
+	const [name, item] = Object.entries(cases).find(
+		([, v]) => v.risk === 'destructive' && v.path.startsWith('/ocs'),
+	)!;
+	spy.mockResolvedValueOnce(new Response(null, { status: 429 }));
+	await expect(invoke(name, item.args)).rejects.toMatchObject({ status: 429 });
+	expect(spy).toHaveBeenCalledTimes(3);
+});
+
+it('only advertises sign-in methods available on a customer server', () => {
+	expect(Object.keys(plugin.authConfig!)).toEqual(['api_key', 'oauth_2']);
+});
+
+it('round-trips DAV entities, decoded names and quoted validators for an email login', async () => {
+	const cloud = createCorsair({
+		plugins: [
+			nextcloud({
+				server: 'https://cloud.example.org/team/index.php/login',
+				username: 'a@example.org',
+				key: 'example',
+			}),
+		],
+	}).nextcloud.api;
+	const profile = () => Response.json(cases['account.get']!.reply);
+	const xml =
+		'<d:multistatus xmlns:d="DAV:"><d:response><d:href>/team/remote.php/dav/files/alice/My%20File.txt</d:href><d:propstat><d:prop><d:getetag>&quot;6436d084d4805&quot;</d:getetag><d:displayname>Tom &amp; Ana &#x26; Joe</d:displayname></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>';
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async (url, init) =>
+			String(url).endsWith('/cloud/user')
+				? profile()
+				: init?.method === 'PUT'
+					? new Response(null, { status: 204 })
+					: new Response(xml, { status: 207 }),
+		);
+	const got = await cloud.files.stat({ path: '/My File.txt/' });
+	const row = got.entries[0]!;
+	expect(row).toMatchObject({
+		name: 'My File.txt',
+		properties: [
+			{ prop: { getetag: '"6436d084d4805"', displayname: 'Tom & Ana & Joe' } },
+		],
+	});
+	const prop = row.properties[0]!.prop as { getetag: string };
+	await cloud.files.replace({
+		path: row.name!,
+		etag: prop.getetag,
+		file: { base64: 'SGk=' },
+	});
+	const [url, init] = spy.mock.calls.at(-1)!;
+	expect(String(url)).toBe(
+		'https://cloud.example.org/team/remote.php/dav/files/alice/My%20File.txt',
+	);
+	expect(new Headers(init?.headers).get('if-match')).toBe(prop.getetag);
+	expect(new Headers(init?.headers).get('authorization')).toBe(
+		'Basic ' + Buffer.from('a@example.org:example').toString('base64'),
+	);
+});
+it('quotes the ETag returned by Notes exactly once', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json(cases['notes.get']!.reply));
+	const note = await api.notes.get({ id: 76 });
+	for (const etag of [note.etag!, '"' + note.etag + '"']) {
+		await api.notes.update({ id: note.id, etag, content: 'New text' });
+		expect(
+			new Headers(spy.mock.calls.at(-1)?.[1]?.headers).get('if-match'),
+		).toBe('"' + note.etag + '"');
+	}
+});
+it('sends share flags as literal strings on create and update', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () =>
+			Response.json(cases['shares.create']!.reply),
+		);
+	await api.shares.create({
+		path: '/docs',
+		shareType: 3,
+		publicUpload: true,
+		sendMail: false,
+	});
+	await api.shares.update({ id: 4, publicUpload: false });
+	expect(JSON.parse(String(spy.mock.calls[0]?.[1]?.body))).toMatchObject({
+		publicUpload: 'true',
+		sendMail: 'false',
+	});
+	expect(JSON.parse(String(spy.mock.calls[1]?.[1]?.body))).toMatchObject({
+		publicUpload: 'false',
+	});
+});
+it('keeps the public URL and omits the password and token fields', async () => {
+	const record = {
+		id: 4,
+		share_type: 3,
+		url: 'https://site/s/abc',
+		password: 'private',
+		token: 'hidden',
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json({
+			ocs: { data: [record], meta: { status: 'ok', statuscode: 200 } },
+		}),
+	);
+	expect(await api.shares.list({})).toEqual([
+		{ id: 4, share_type: 3, url: record.url },
+	]);
+});
+it('queries calendar and address book resources and accepts no matches', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async (url) =>
+			String(url).endsWith('/cloud/user')
+				? Response.json(cases['account.get']!.reply)
+				: new Response('<d:multistatus xmlns:d="DAV:"/>', { status: 207 }),
+		);
+	for (const [name, args] of [
+		[
+			'calendar.query',
+			{
+				collection: 'personal',
+				start: '20260101T000000Z',
+				end: '20260108T000000Z',
+			},
+		],
+		['contacts.query', { collection: 'contacts', query: 'Tom & Ana' }],
+	] as const) {
+		expect(await invoke(name, args)).toMatchObject({ entries: [] });
+		expect(spy.mock.calls.at(-1)?.[1]?.method).toBe('REPORT');
+	}
+	expect(String(spy.mock.calls.at(-1)?.[1]?.body)).toContain('Tom &amp; Ana');
 });

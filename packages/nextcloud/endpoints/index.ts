@@ -12,6 +12,7 @@ const multi = z.object({
 		.array(
 			z.object({
 				href: text,
+				name: text.optional(),
 				status: text.optional(),
 				properties: z.array(z.looseObject({ status: text })),
 			}),
@@ -42,6 +43,8 @@ const share = z.looseObject({
 	share_type: id.nullish(),
 });
 
+const instant = z.string().regex(/^\d{8}T\d{6}Z$/);
+const report = multi.extend({ entries: multi.shape.entries.element.array() });
 export const operations = {
 	'account.get': operation(
 		'account.get',
@@ -173,6 +176,16 @@ export const operations = {
 		'List available calendars.',
 		'xml',
 	),
+	'calendar.query': operation(
+		'calendar.query',
+		'read',
+		'REPORT',
+		'/remote.php/dav/calendars/:user/:collection/',
+		z.strictObject({ collection: id, start: instant, end: instant }),
+		report,
+		'Read events overlapping a UTC interval (YYYYMMDDTHHMMSSZ). The end is exclusive.',
+		'xml',
+	),
 	'calendar.listItems': operation(
 		'calendar.listItems',
 		'read',
@@ -231,6 +244,16 @@ export const operations = {
 		z.strictObject({}),
 		multi,
 		'List available address books.',
+		'xml',
+	),
+	'contacts.query': operation(
+		'contacts.query',
+		'read',
+		'REPORT',
+		'/remote.php/dav/addressbooks/users/:user/:collection/',
+		z.strictObject({ collection: id, query: text }),
+		report,
+		'Find vCards by formatted name. The response includes address-data.',
 		'xml',
 	),
 	'contacts.listItems': operation(
@@ -536,7 +559,7 @@ export const operations = {
 			attributes: text.optional(),
 		}),
 		z.union([share, id]),
-		'Grant access. Type 3 creates a public link.',
+		'Grant access. Type 3 creates a public link. May email the recipient or allow public uploads. Prefer permissions over legacy publicUpload.',
 		'',
 	),
 	'shares.update': operation(
@@ -555,7 +578,7 @@ export const operations = {
 			attributes: text.optional(),
 		}),
 		z.union([share, receipt]),
-		'Change access or expiration for a share.',
+		'Change access, expiration or upload permissions. Prefer permissions over legacy publicUpload.',
 		'',
 	),
 };
@@ -575,6 +598,7 @@ export const nextcloudEndpoints = {
 		delete: operations['files.delete'].endpoint,
 	},
 	calendar: {
+		query: operations['calendar.query'].endpoint,
 		list: operations['calendar.list'].endpoint,
 		listItems: operations['calendar.listItems'].endpoint,
 		download: operations['calendar.download'].endpoint,
@@ -583,6 +607,7 @@ export const nextcloudEndpoints = {
 		delete: operations['calendar.delete'].endpoint,
 	},
 	contacts: {
+		query: operations['contacts.query'].endpoint,
 		list: operations['contacts.list'].endpoint,
 		listItems: operations['contacts.listItems'].endpoint,
 		download: operations['contacts.download'].endpoint,

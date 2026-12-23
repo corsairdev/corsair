@@ -43,14 +43,19 @@ it('preserves user content, encodes path segments and blocks traversal', async (
 	const api = createCorsair({ plugins: [plugin] }).nextcloud.api;
 	const spy = jest
 		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({
+				ocs: { meta: { status: 'ok', statuscode: 200 }, data: { id: 'alice' } },
+			}),
+		)
 		.mockResolvedValueOnce(new Response(null, { status: 201 }));
 	await api.files.createFolder({ path: 'one/two #?' });
-	expect(String(spy.mock.calls[0]?.[0])).toBe(
+	expect(String(spy.mock.calls[1]?.[0])).toBe(
 		server + '/remote.php/dav/files/alice/one/two%20%23%3F',
 	);
 	for (const path of ['..', 'x//y', 'a/../b', 'a\\b'])
 		await expect(api.files.delete({ path })).rejects.toThrow();
-	expect(spy).toHaveBeenCalledTimes(1);
+	expect(spy).toHaveBeenCalledTimes(2);
 	const content =
 		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
 	const data = {
@@ -67,7 +72,7 @@ it('preserves user content, encodes path segments and blocks traversal', async (
 	const note = await api.notes.get({ id: 1 });
 	expect(note).toEqual(data);
 	await api.notes.update({ id: note.id, content: note.content! });
-	expect(JSON.parse(String(spy.mock.calls[2]?.[1]?.body))).toEqual({ content });
+	expect(JSON.parse(String(spy.mock.calls[3]?.[1]?.body))).toEqual({ content });
 });
 it('rejects OCS errors inside HTTP 200', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValue(

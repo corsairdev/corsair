@@ -4,11 +4,11 @@ Manage files, calendars, contacts, notes and shares on your Nextcloud server.
 
 ## Connect
 
-Use an app password and the account ID. Each server can also register its own OAuth client. File uploads refuse overwrites unless you choose replace. Calendar writes can send invitations. Target Nextcloud 35 or newer, with Notes 6.1 for attachments. Copy your HTTPS server address, including the installation directory. Create an app password under Personal settings → Security. Use the user ID from the WebDAV URL, which can differ from your display name.
+Use an app password and its login name. Each server can also register its own OAuth client. File uploads refuse overwrites unless you choose replace. Calendar writes can send invitations. Target Nextcloud 35 or newer, with Notes 6.1 for attachments. Copy your HTTPS server address, including the installation directory. Create an app password under Personal settings → Security. Use the login name associated with that password. DAV calls look up the account ID automatically.
 
-For OAuth, configure server on the plugin and register the exact callback under Administration → Security. Save server and username with the account. Nextcloud grants broad account access without scopes. Use a separate configuration per server.
+For OAuth, configure server on the plugin and register the exact callback under Administration → Security. Save server with the OAuth account. Nextcloud grants broad account access without scopes. Use a separate configuration per server.
 
-Use files.list for the root and files.listFolder for a relative path. Supply calendar and address book IDs from the collection hrefs and resource names including .ics or .vcf. Decode each href segment once. Send complete iCalendar and vCard files. Read the ETag before replacing content. For notes, repeat chunkSize with each returned chunkCursor until null. Share links appear only on creation. Check the individual DAV statuses for partial failures.
+Use files.list for the root and files.listFolder for a relative path. Supply calendar and address book IDs from the collection hrefs and resource names including .ics or .vcf. The name field is already decoded. Use calendar.query for a UTC range and contacts.query to find a contact by name. Send complete iCalendar and vCard files. Read the ETag before replacing content. For notes, repeat chunkSize with each returned chunkCursor until null. Share reads include existing public URLs. Treat them as sensitive. Check the individual DAV statuses for partial failures.
 
 Set NEXTCLOUD_LIVE=1, NEXTCLOUD_SERVER, NEXTCLOUD_USERNAME and NEXTCLOUD_API_KEY to run the optional account check.
 
@@ -70,5 +70,9 @@ await cloud.api.files.list({})
 | `shares.accept` | destructive | Accept a federated share. |
 | `shares.decline` | destructive | Decline a federated share. |
 | `shares.sendEmail` | destructive | Email the share recipients. |
-| `shares.create` | destructive | Grant access. Type 3 creates a public link. |
-| `shares.update` | destructive | Change access or expiration for a share. |
+| `shares.create` | destructive | Grant access. Type 3 creates a public link. May email the recipient or allow public uploads. Prefer permissions over legacy publicUpload. |
+| `shares.update` | destructive | Change access, expiration or upload permissions. Prefer permissions over legacy publicUpload. |
+
+| `calendar.query` | read | Read events overlapping a UTC interval (YYYYMMDDTHHMMSSZ). The end is exclusive. |
+
+| `contacts.query` | read | Find vCards by formatted name. The response includes address-data. |

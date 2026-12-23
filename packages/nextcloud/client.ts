@@ -25,7 +25,7 @@ export function serverRoot(value: string) {
 			u.origin +
 			u.pathname
 				.replace(
-					/\/(?:index\.php\/)?(?:apps\/(?:files|dashboard|notes|calendar|contacts)|settings\/user\/security)(?:\/.*)?$|\/remote\.php\/dav(?:\/.*)?$|\/index\.php\/?$/,
+					/\/(?:index\.php\/)?(?:apps\/(?:files|dashboard|notes|calendar|contacts)|login|settings\/user\/security)(?:\/.*)?$|\/remote\.php\/dav(?:\/.*)?$|\/index\.php\/?$/,
 					'',
 				)
 				.replace(/\/+$/, '')
@@ -34,13 +34,27 @@ export function serverRoot(value: string) {
 		throw new Error('Invalid Nextcloud server URL');
 	}
 }
+function leaf(href: string) {
+	const last = href.split('?')[0]?.replace(/\/+$/, '').split('/').at(-1);
+	if (!last) return undefined;
+	try {
+		return decodeURIComponent(last);
+	} catch {
+		return last;
+	}
+}
 function segment(v: string) {
 	if (!v || v === '.' || v === '..' || /[\/\\\u0000-\u001f\u007f]/.test(v))
 		throw new Error('Invalid Nextcloud path segment');
 	return encodeURIComponent(v);
 }
-const path = (v: string) => v.split('/').map(segment).join('/');
-function cleanShare(item: unknown, created: boolean) {
+const path = (v: string) =>
+	v
+		.replace(/^\/+|\/+$/g, '')
+		.split('/')
+		.map(segment)
+		.join('/');
+function cleanShare(item: unknown) {
 	if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
 	const result = { ...item } as Record<string, unknown>;
 	if (result.share_type === 3 || result.share_type === '3')
@@ -51,17 +65,41 @@ function cleanShare(item: unknown, created: boolean) {
 		'token',
 		'share_token',
 		'password_expiration_time',
-		...(created ? [] : ['url']),
 	])
 		Reflect.deleteProperty(result, field);
 	return result;
 }
-export async function request(key: string, c: Call) {
-	const { server, user, authorization } = JSON.parse(key) as Record<
+export async function request(key: string, c: Call): Promise<unknown> {
+	const { server, authorization } = JSON.parse(key) as Record<
 		'server' | 'user' | 'authorization',
 		string
 	>;
 	const args = { ...c.args };
+	// A login can be an email alias. Only the OCS profile id names a DAV principal.
+	let user = '';
+	if (c.path.includes(':user')) {
+		if (args.path !== undefined) path(String(args.path));
+		const account = await request(key, {
+			id: c.id,
+			method: 'GET',
+			path: '/ocs/v2.php/cloud/user',
+			mode: '',
+			write: false,
+			args: {},
+		});
+		if (
+			!account ||
+			typeof account !== 'object' ||
+			!('id' in account) ||
+			!['string', 'number'].includes(typeof account.id)
+		)
+			throw new Error('Invalid Nextcloud profile ID');
+		user = String(account.id);
+	}
+	if (c.id === 'shares.create' || c.id === 'shares.update') {
+		for (const k of ['sendMail', 'publicUpload'])
+			if (typeof args[k] === 'boolean') args[k] = String(args[k]);
+	}
 	const route = c.path.replace(/:(\w+)/g, (_, field: string) => {
 		if (field === 'user') return segment(user);
 		const v = String(args[field]);
@@ -85,7 +123,11 @@ export async function request(key: string, c: Call) {
 	if (ocs) headers.set('OCS-APIRequest', 'true');
 	let body: RequestInit['body'] | undefined;
 	if (args.etag) {
-		headers.set('If-Match', String(args.etag));
+		const tag = String(args.etag);
+		headers.set(
+			'If-Match',
+			c.id === 'notes.update' && !tag.startsWith('"') ? '"' + tag + '"' : tag,
+		);
 		Reflect.deleteProperty(args, 'etag');
 	}
 	if (
@@ -105,12 +147,27 @@ export async function request(key: string, c: Call) {
 		headers.set('Overwrite', 'F');
 	} else if (xml) {
 		headers.set('Content-Type', 'application/xml; charset=utf-8');
-		if (c.method === 'PROPFIND')
-			headers.set('Depth', c.id === 'files.stat' ? '0' : '1');
-		body =
-			c.method === 'PROPPATCH'
-				? `<d:propertyupdate xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:set><d:prop><oc:favorite>${args.favorite ? 1 : 0}</oc:favorite></d:prop></d:set></d:propertyupdate>`
-				: '<d:propfind xmlns:d="DAV:"><d:allprop/></d:propfind>';
+		if (c.method === 'REPORT') {
+			headers.set('Depth', '1');
+			if (c.id === 'calendar.query') {
+				if (String(args.end) <= String(args.start))
+					throw new Error('Invalid calendar end');
+				body = `<c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><d:getetag/><c:calendar-data/></d:prop><c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT"><c:time-range start="${args.start}" end="${args.end}"/></c:comp-filter></c:comp-filter></c:filter></c:calendar-query>`;
+			} else {
+				const q = String(args.query)
+					.replaceAll('&', '&amp;')
+					.replaceAll('<', '&lt;')
+					.replaceAll('>', '&gt;');
+				body = `<c:addressbook-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:carddav"><d:prop><d:getetag/><c:address-data/></d:prop><c:filter><c:prop-filter name="FN"><c:text-match match-type="contains">${q}</c:text-match></c:prop-filter></c:filter></c:addressbook-query>`;
+			}
+		} else {
+			if (c.method === 'PROPFIND')
+				headers.set('Depth', c.id === 'files.stat' ? '0' : '1');
+			body =
+				c.method === 'PROPPATCH'
+					? `<d:propertyupdate xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:set><d:prop><oc:favorite>${args.favorite ? 1 : 0}</oc:favorite></d:prop></d:set></d:propertyupdate>`
+					: '<d:propfind xmlns:d="DAV:"><d:allprop/></d:propfind>';
+		}
 	} else if (args.file) {
 		const f = await resolveFileInput(args.file as FileInput, {
 			maxBytes: limit,
@@ -155,12 +212,16 @@ export async function request(key: string, c: Call) {
 				removeNSPrefix: true,
 				parseTagValue: false,
 				processEntities: false,
+				tagValueProcessor: (_name: string, value: string) => decodeXml(value),
 			}).parse(text);
+			if (c.method === 'REPORT' && data.multistatus === '')
+				return { entries: [], xml: text };
 			const records = data.multistatus?.response;
 			if (!records) throw new Error();
 			const entries = (Array.isArray(records) ? records : [records]).map(
 				(row) => ({
 					href: row.href,
+					name: leaf(row.href),
 					status: row.status,
 					properties: row.propstat ? [row.propstat].flat() : [],
 				}),
@@ -193,8 +254,8 @@ export async function request(key: string, c: Call) {
 			if (c.mode === 'empty') return result;
 			if (c.id.startsWith('shares.'))
 				return Array.isArray(result)
-					? result.map((v) => cleanShare(v, false))
-					: cleanShare(result, c.id === 'shares.create');
+					? result.map((v) => cleanShare(v))
+					: cleanShare(result);
 			return result;
 		}
 		if (c.id === 'notes.list')
@@ -208,4 +269,25 @@ export async function request(key: string, c: Call) {
 		if (e instanceof ApiError) throw e;
 		throw failure(c, r);
 	}
+}
+
+// Decode a single layer of XML references without enabling document entities.
+function decodeXml(value: string) {
+	const named: Record<string, string> = {
+		quot: '"',
+		apos: "'",
+		lt: '<',
+		gt: '>',
+		amp: '&',
+	};
+	return value.replace(
+		/&(quot|apos|lt|gt|amp|#x[\da-fA-F]+|#\d+);/g,
+		(_, ref: string) => {
+			if (!ref.startsWith('#')) return named[ref]!;
+			const point = ref.startsWith('#x')
+				? Number.parseInt(ref.slice(2), 16)
+				: Number(ref.slice(1));
+			return String.fromCodePoint(point);
+		},
+	);
 }

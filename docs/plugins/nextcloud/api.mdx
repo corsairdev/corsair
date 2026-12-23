@@ -180,6 +180,7 @@ await corsair.nextcloud.api.calendar.list({});
 ```text
 {
   href: string,
+  name?: string,
   status?: string,
   properties: {
     status: string
@@ -226,6 +227,56 @@ await corsair.nextcloud.api.calendar.listItems({ collection: 'personal' });
 ```text
 {
   href: string,
+  name?: string,
+  status?: string,
+  properties: {
+    status: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### query
+
+`calendar.query`
+
+Read events overlapping a UTC interval (YYYYMMDDTHHMMSSZ). The end is exclusive.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.calendar.query({ collection: 'personal', start: '20260101T000000Z', end: '20260108T000000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | — |
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `xml` | `string` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  href: string,
+  name?: string,
   status?: string,
   properties: {
     status: string
@@ -433,6 +484,7 @@ await corsair.nextcloud.api.contacts.list({});
 ```text
 {
   href: string,
+  name?: string,
   status?: string,
   properties: {
     status: string
@@ -479,6 +531,55 @@ await corsair.nextcloud.api.contacts.listItems({ collection: 'contacts' });
 ```text
 {
   href: string,
+  name?: string,
+  status?: string,
+  properties: {
+    status: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### query
+
+`contacts.query`
+
+Find vCards by formatted name. The response includes address-data.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.contacts.query({ collection: 'contacts', query: 'Ana' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | — |
+| `query` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `xml` | `string` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  href: string,
+  name?: string,
   status?: string,
   properties: {
     status: string
@@ -687,6 +788,7 @@ await corsair.nextcloud.api.files.list({});
 ```text
 {
   href: string,
+  name?: string,
   status?: string,
   properties: {
     status: string
@@ -733,6 +835,7 @@ await corsair.nextcloud.api.files.listFolder({ path: 'docs' });
 ```text
 {
   href: string,
+  name?: string,
   status?: string,
   properties: {
     status: string
@@ -854,6 +957,7 @@ await corsair.nextcloud.api.files.setFavorite({ path: 'docs/a.txt', favorite: tr
 ```text
 {
   href: string,
+  name?: string,
   status?: string,
   properties: {
     status: string
@@ -900,6 +1004,7 @@ await corsair.nextcloud.api.files.stat({ path: 'docs/a.txt' });
 ```text
 {
   href: string,
+  name?: string,
   status?: string,
   properties: {
     status: string
@@ -1391,7 +1496,7 @@ null | never[] | true | "" | {
 
 `shares.create`
 
-Grant access. Type 3 creates a public link.
+Grant access. Type 3 creates a public link. May email the recipient or allow public uploads. Prefer permissions over legacy publicUpload.
 
 **Risk:** `destructive`
 
@@ -1771,7 +1876,7 @@ null | never[] | true | "" | {
 
 `shares.update`
 
-Change access or expiration for a share.
+Change access, expiration or upload permissions. Prefer permissions over legacy publicUpload.
 
 **Risk:** `destructive`
 
