@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { getKickAppToken, KICK_TOKEN_URL } from './auth';
 import { tryGetStoredKey } from './client';
 import {
@@ -33,12 +34,12 @@ import {
 } from './webhooks';
 
 export type KickPluginOptions = {
-	authType?: PickAuth<'oauth_2' | 'api_key'>;
+	authType?: PickAuth<'oauth_2' | 'api_key' | 'managed'>;
 	/** Application ID for app-only connections. */
 	clientId?: string;
 	/** Application secret for app-only connections. */
 	clientSecret?: string;
-	/** OAuth scopes for the app's user consent. */
+	/** OAuth scopes for your own app's consent page. Hub sets the managed scopes. */
 	oauthScopes?: string[];
 	webhookHooks?: InternalKickPlugin['webhookHooks'];
 	/** Broadcaster ownership for direct deliveries to the default tenant. */
@@ -50,10 +51,14 @@ export type KickPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof kickEndpointsNested>;
 };
 
-/** One API key per connected account, sent in the `Authorization` header. */
+/**
+ * A sign-in with your own Kick app (`oauth_2`) or Corsair's (`managed`), or an
+ * app's ID and secret (`api_key`). All three send a bearer token.
+ */
 export const kickAuthConfig = {
 	api_key: { account: ['kick_client_id', 'kick_broadcaster_id'] as const },
 	oauth_2: { account: ['kick_broadcaster_id'] as const },
+	managed: { account: ['kick_broadcaster_id'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type KickContext = CorsairPluginContext<
@@ -87,6 +92,21 @@ const kickEndpointMeta =
 	>;
 
 const defaultAuthType = 'oauth_2' as const;
+
+/** What Corsair's Kick app asks for. It has no event subscriptions. */
+const MANAGED_SCOPES = [
+	'user:read',
+	'channel:read',
+	'channel:write',
+	'chat:write',
+	'channel:rewards:read',
+	'channel:rewards:write',
+	'moderation:ban',
+	'moderation:chat_message:manage',
+	'kicks:read',
+	'ads:read',
+	'ads:write',
+];
 
 export type BaseKickPlugin<T extends KickPluginOptions> = CorsairPlugin<
 	'kick',
@@ -125,20 +145,10 @@ export function kick<const T extends KickPluginOptions>(
 			tokenUrl: KICK_TOKEN_URL,
 			tokenAuthMethod: 'body',
 			pkce: true,
-			scopes: options.oauthScopes ?? [
-				'user:read',
-				'channel:read',
-				'channel:write',
-				'chat:write',
-				'events:subscribe',
-				'channel:rewards:read',
-				'channel:rewards:write',
-				'moderation:ban',
-				'moderation:chat_message:manage',
-				'kicks:read',
-				'ads:read',
-				'ads:write',
-			],
+			scopes:
+				options.authType === 'managed'
+					? MANAGED_SCOPES
+					: (options.oauthScopes ?? [...MANAGED_SCOPES, 'events:subscribe']),
 		},
 		authConfig: kickAuthConfig,
 		endpointMeta: kickEndpointMeta,
@@ -168,7 +178,18 @@ export function kick<const T extends KickPluginOptions>(
 			const tenantOptions: KickPluginOptions =
 				ctx.tenantId === 'default' ? options : {};
 			if (ctx.meteredOperationId === 'webhookKeys.get') return '';
-			if ((ctx.authType ?? options.authType) === 'api_key') {
+			const authType = ctx.authType ?? options.authType;
+			// A sign-in through Hub never falls back to a key from the options.
+			if (authType === 'managed') {
+				if (ctx.meteredOperationId?.startsWith('subscriptions.'))
+					throw new Error(
+						"Corsair's Kick app can't manage event subscriptions. Connect your own Kick app (authType 'oauth_2') to use them.",
+					);
+				if (ctx.authType !== 'managed' || !ctx.keys)
+					throw new AuthMissingError('kick', 'managed');
+				return resolveManagedAccessToken(ctx, 'kick');
+			}
+			if (authType === 'api_key') {
 				const stored = ctx.authType === 'api_key' ? ctx.keys : undefined;
 				if (tenantOptions.key) return tenantOptions.key;
 				const inline =
