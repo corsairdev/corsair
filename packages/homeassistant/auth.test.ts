@@ -150,3 +150,52 @@ it('rejects malformed keys, userinfo and remote cleartext and preserves proxy pr
 		}).homeassistant.api.system.status({}),
 	).rejects.toThrow('access_token');
 });
+
+it('guards a refreshed account and installs a second renewal for a rejected fresh token', async () => {
+	const saved = jest.fn().mockResolvedValue(undefined);
+	const claim = jest
+		.fn()
+		.mockResolvedValue({ lease: 'lease', accountId: 'account' });
+	const ctx: { _refreshAuth?: () => Promise<string> } = {};
+	const keys = {
+		get_access_token: async () => 'old',
+		get_refresh_token: async () => 'refresh',
+		get_expires_at: async () => '1',
+		getManagedAccountId: async () => 'account',
+		saveManagedTokens: saved,
+		claimOAuthRefresh: claim,
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({
+				access_token: 'fresh',
+				refresh_token: 'rotated',
+				expires_in: 1800,
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'again', expires_in: 1800 }),
+		);
+	const { localGrant } = await import('./auth');
+	expect(await localGrant(keys, baseUrl, 'client', ctx)).toBe('fresh');
+	expect(saved).toHaveBeenCalledWith(
+		expect.objectContaining({
+			access_token: 'fresh',
+			refresh_token: 'rotated',
+		}),
+		expect.any(String),
+		{
+			lease: 'lease',
+			accountId: 'account',
+			accessToken: 'old',
+			refreshToken: 'refresh',
+		},
+	);
+	expect(await ctx._refreshAuth?.()).toContain('again');
+	expect(claim).toHaveBeenLastCalledWith({
+		accountId: 'account',
+		accessToken: 'fresh',
+		refreshToken: 'rotated',
+	});
+});
