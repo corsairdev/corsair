@@ -32,21 +32,36 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 			);
 		return result.data;
 	};
+	if (riskLevel === 'write')
+		description +=
+			' A LIFX Switch relay can power equipment other than a lamp.';
 	return { input, output, description, riskLevel, endpoint };
 }
 
 const text = z.string().min(1);
-const selector = text.refine(
-	(value) =>
-		value.split(',').length <= 25 &&
-		value
-			.split(',')
-			.every((part) =>
-				/^(?:all|(?:label|id|group_id|group|location_id|location|scene_id):.+)$/.test(
-					part,
-				),
-			),
-);
+const selector = text.refine((value) => {
+	const targets = value.split(',');
+	return (
+		targets.length <= 25 &&
+		targets.every((part) => {
+			const [target, ...zones] = part.split('|');
+			if (
+				!target ||
+				!/^(?:all|(?:label|id|group_id|group|location_id|location|scene_id):.+)$/.test(
+					target,
+				)
+			)
+				return false;
+			return zones.every((zone) => {
+				if (!/^\d{1,3}(?:-\d{1,3})?$/.test(zone)) return false;
+				const [start, end = start] = zone.split('-').map(Number);
+				return (
+					start !== undefined && end !== undefined && start <= end && end <= 255
+				);
+			});
+		})
+	);
+});
 const unit = z.number().min(0).max(1);
 const power = z.enum(['on', 'off']);
 const duration = z.number().min(0).max(3155760000);
@@ -144,7 +159,7 @@ const operations = {
 			method: 'PUT',
 			body,
 		}),
-		'destructive',
+		'write',
 	),
 	'scenes.list': operation(
 		z.strictObject({}),
@@ -186,7 +201,7 @@ const operations = {
 			method: 'PUT',
 			body,
 		}),
-		'destructive',
+		'write',
 	),
 	'lights.setStates': operation(
 		z.strictObject({
@@ -197,7 +212,7 @@ const operations = {
 		batch,
 		'Set up to 50 states. Check each operation and its device results for partial failures.',
 		(body) => ({ path: 'lights/states', method: 'PUT', body }),
-		'destructive',
+		'write',
 	),
 	'lights.adjustState': operation(
 		z.strictObject({
@@ -218,7 +233,7 @@ const operations = {
 			method: 'POST',
 			body,
 		}),
-		'destructive',
+		'write',
 	),
 	'lights.cycle': operation(
 		z.strictObject({
@@ -234,7 +249,7 @@ const operations = {
 			method: 'POST',
 			body,
 		}),
-		'destructive',
+		'write',
 	),
 	'lights.clean': operation(
 		z.strictObject({
@@ -260,7 +275,7 @@ const operations = {
 			method: 'POST',
 			body,
 		}),
-		'destructive',
+		'write',
 	),
 	'effects.stop': operation(
 		z.strictObject({ selector, power_off: z.boolean().optional() }),
@@ -271,7 +286,7 @@ const operations = {
 			method: 'POST',
 			body,
 		}),
-		'destructive',
+		'write',
 	),
 	'effects.breathe': operation(
 		z.strictObject({
@@ -291,7 +306,7 @@ const operations = {
 			method: 'POST',
 			body,
 		}),
-		'destructive',
+		'write',
 	),
 	'effects.pulse': operation(
 		z.strictObject({
@@ -310,7 +325,7 @@ const operations = {
 			method: 'POST',
 			body,
 		}),
-		'destructive',
+		'write',
 	),
 	'effects.clouds': operation(
 		z.strictObject({
@@ -328,7 +343,7 @@ const operations = {
 			method: 'POST',
 			body,
 		}),
-		'destructive',
+		'write',
 	),
 	'effects.flame': operation(
 		z.strictObject({
@@ -345,7 +360,7 @@ const operations = {
 			method: 'POST',
 			body,
 		}),
-		'destructive',
+		'write',
 	),
 	'effects.morph': operation(
 		z.strictObject({
@@ -363,7 +378,7 @@ const operations = {
 			method: 'POST',
 			body,
 		}),
-		'destructive',
+		'write',
 	),
 	'effects.move': operation(
 		z.strictObject({
@@ -381,7 +396,7 @@ const operations = {
 			method: 'POST',
 			body,
 		}),
-		'destructive',
+		'write',
 	),
 	'effects.sunrise': operation(
 		z.strictObject({
@@ -397,7 +412,7 @@ const operations = {
 			method: 'POST',
 			body,
 		}),
-		'destructive',
+		'write',
 	),
 	'effects.sunset': operation(
 		z.strictObject({
@@ -414,7 +429,7 @@ const operations = {
 			method: 'POST',
 			body,
 		}),
-		'destructive',
+		'write',
 	),
 };
 export const lifxEndpoints = {

@@ -29,6 +29,7 @@ export async function request(
 			signal: AbortSignal.timeout(60000),
 		});
 		if (!res.ok) {
+			void res.body?.cancel().catch(() => {});
 			const retry = res.headers.get('retry-after');
 			const retryAfter = retry
 				? /^\d+$/.test(retry)

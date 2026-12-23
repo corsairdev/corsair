@@ -127,7 +127,7 @@ it('reports throttling without exposing the response or replaying', async () => 
 	const fetcher = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		new Response('sensitive', {
 			status: 429,
-			headers: { 'retry-after': '5' },
+			headers: { 'retry-after': '61' },
 		}),
 	);
 	await expect(api.lights.list({})).rejects.toThrow('request failed (429)');
@@ -318,4 +318,32 @@ it('does not replay a toggle after an invalid response', async () => {
 		api.lights.togglePower({ selector: 'label:Lamp' }),
 	).rejects.toThrow('Check the outcome');
 	expect(fetcher).toHaveBeenCalledTimes(1);
+});
+it.each(['all|1|2|3|4', 'all|1-4', 'location:Kitchen|1|5|9'])(
+	'encodes documented selector %s',
+	async (selector) => {
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json([]));
+		await api.lights.list({ selector });
+		expect(fetcher.mock.calls[0]?.[0]).toBe(
+			'https://api.lifx.com/v1/lights/' + encodeURIComponent(selector),
+		);
+	},
+);
+it('rejects invalid relay ranges without sending a request', async () => {
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	for (const selector of ['all|', 'id:lamp|4-2', 'location:Kitchen|256'])
+		await expect(api.lights.togglePower({ selector })).rejects.toThrow(
+			'Invalid Lifx input',
+		);
+	expect(fetcher).not.toHaveBeenCalled();
+});
+it('warns about switch relays for each of the fifteen writes', () => {
+	const writes = Object.values(plugin.endpointMeta ?? {}).filter(
+		(op) => op.riskLevel === 'write',
+	);
+	expect(writes).toHaveLength(15);
+	for (const op of writes) expect(op.description).toContain('relay');
+	expect(plugin.endpointMeta?.['lights.clean']?.riskLevel).toBe('destructive');
 });
