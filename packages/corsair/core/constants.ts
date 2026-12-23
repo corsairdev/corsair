@@ -464,6 +464,7 @@ export const BaseProviders = [
 	'drata',
 	'dreamstudio',
 	'dribbble',
+	'drip',
 	'dripcel',
 	'dromo',
 	'dropbox',
@@ -2192,6 +2193,7 @@ export const ProviderDisplayNames = {
 	drata: 'Drata',
 	dreamstudio: 'DreamStudio',
 	dribbble: 'Dribbble',
+	drip: 'Drip',
 	dripcel: 'Dripcel',
 	dromo: 'Dromo',
 	dropbox: 'Dropbox',
@@ -3927,6 +3929,7 @@ export type AllProviders =
 	| 'drata'
 	| 'dreamstudio'
 	| 'dribbble'
+	| 'drip'
 	| 'dripcel'
 	| 'dromo'
 	| 'dropbox'
