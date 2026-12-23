@@ -2864,7 +2864,14 @@ export const aivenEndpointOutputSchemas = {
 	'organizations.listProjects': z.lazy(() =>
 		z.looseObject({
 			projects: z.array(
-				z.looseObject({ tags: z.record(z.string(), z.json()).nullish() }),
+				z.looseObject({
+					project_id: z.string(),
+					parent_id: z.string().nullish(),
+					account_id: z.string().nullish(),
+					billing_group_id: z.string().nullish(),
+					base_port: numeric.nullish(),
+					tags: z.record(z.string(), z.json()).nullish(),
+				}),
 			),
 			total_project_count: numeric.nullish(),
 		}),
@@ -2950,7 +2957,19 @@ export const aivenEndpointOutputSchemas = {
 		}),
 	),
 	'organizations.list': z.lazy(() =>
-		z.looseObject({ organizations: z.array(z.looseObject({})) }),
+		z.looseObject({
+			organizations: z.array(
+				z.looseObject({
+					organization_id: z.string(),
+					organization_name: z.string(),
+					account_id: z.string().nullish(),
+					tier: z.string().nullish(),
+					default_governance_user_group_id: z.string().nullish(),
+					create_time: z.string().nullish(),
+					update_time: z.string().nullish(),
+				}),
+			),
+		}),
 	),
 	'organizations.listVcsIntegration': z.lazy(() =>
 		z.looseObject({ vcs_integrations: z.array(z.looseObject({})).nullish() }),
@@ -3830,6 +3849,16 @@ export const aivenEndpointOutputSchemas = {
 			message: z.string().nullish(),
 			services: z.array(
 				z.looseObject({
+					service_name: z.string(),
+					service_type: z.string().nullish(),
+					cloud_name: z.string().nullish(),
+					plan: z.string().nullish(),
+					node_count: numeric.nullish(),
+					project_vpc_id: z.string().nullish(),
+					user_config: z.record(z.string(), z.json()).nullish(),
+					users: z
+						.array(z.looseObject({ username: z.string().nullish() }))
+						.nullish(),
 					state: z.string().nullish(),
 					tags: z.json().nullish(),
 				}),

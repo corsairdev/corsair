@@ -26,6 +26,7 @@ function operation<K extends Id>(
 					(input.error.issues[0]?.path.join('.') || 'request'),
 			);
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
+		// The validated input varies by route. The serializer enumerates its fields.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
 		if (!output.success)
