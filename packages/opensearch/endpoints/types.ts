@@ -7,11 +7,20 @@ const part = value.refine(
 const documentId = value.refine(
 	(v) => !/^(?:\.|\.\.)$|[\x00-\x1f\x7f]/.test(String(v)),
 );
-const dateMath = z
-	.string()
-	.regex(
-		/^<[^<>\\\x00-\x1f\x7f]*\{now\/[yMwdhHms][^<>\\\x00-\x1f\x7f]*\}[^<>\\\x00-\x1f\x7f]*>$/,
-	);
+// Scan braces once. A date format can nest one level inside a date expression.
+const dateMath = z.string().refine((value) => {
+	if (
+		!/^<[^<>\\\x00-\x1f\x7f]+>$/.test(value) ||
+		!/\{now\/[yMwdhHms]/.test(value)
+	)
+		return false;
+	let depth = 0;
+	for (const ch of value) {
+		if (ch === '{' && ++depth > 2) return false;
+		if (ch === '}' && --depth < 0) return false;
+	}
+	return depth === 0;
+});
 const indexName = z
 	.union([part, dateMath])
 	.refine((v) => !String(v).startsWith('_') || v === '_all');
@@ -2365,6 +2374,7 @@ export const opensearchEndpointInputSchemas = {
 			.strictObject({
 				query: z.string().min(1).optional(),
 				cursor: z.string().min(1).optional(),
+				fetch_size: z.int().positive().optional(),
 			})
 			.refine((v) => !!(v.query || v.cursor)),
 	}),

@@ -389,7 +389,7 @@ AWS managed domains support Basic when fine-grained access control uses the inte
 | `sql.close` | `opensearch.api.sql.close` | `write` | Release the supplied SQL cursor. |
 | `sql.explain` | `opensearch.api.sql.explain` | `read` | Returns the execution plan for a SQL or PPL query. |
 | `sql.getStats` | `opensearch.api.sql.getStats` | `read` | Retrieves performance metrics for the SQL plugin. |
-| `sql.query` | `opensearch.api.sql.query` | `read` | Run SELECT, SHOW or DESCRIBE, or continue a query by cursor. Use documents.deleteByQuery for deletions. |
+| `sql.query` | `opensearch.api.sql.query` | `read` | Run SELECT, SHOW or DESCRIBE. Set fetch_size for pagination and send the returned cursor for the next page. Use documents.deleteByQuery for deletions. |
 | `sql.settings` | `opensearch.api.sql.settings` | `destructive` | Updates SQL plugin settings in the OpenSearch cluster configuration. |
 | `tasks.cancel` | `opensearch.api.tasks.cancel` | `destructive` | Cancels a task, if it can be cancelled through an API. |
 | `tasks.delete` | `opensearch.api.tasks.delete` | `destructive` | Deletes a stored completed task result. |

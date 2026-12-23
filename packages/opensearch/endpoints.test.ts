@@ -53,7 +53,7 @@ it.each(cases)(
 		mock.mockResolvedValueOnce(
 			c.method === 'HEAD'
 				? new Response(null)
-				: typeof c.reply === 'string' && !c.id.startsWith('query.datasource')
+				: typeof c.reply === 'string'
 					? new Response(c.reply)
 					: Response.json(c.reply),
 		);
@@ -530,3 +530,71 @@ it('rejects aliases during index creation', () =>
 			body: { aliases: { live: {} } },
 		}).success,
 	).toBe(false));
+it.each(["SELECT 'a;b'", "SELECT 'a'';b' AS v;", 'SELECT "a;b" FROM t'])(
+	'keeps semicolons in quoted SQL %s',
+	async (query) => {
+		mock.mockResolvedValueOnce(Response.json({ rows: [] }));
+		await api.sql.query({ body: { query } });
+		expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body))).toEqual({
+			query,
+		});
+	},
+);
+it('rejects a second statement following a quoted semicolon', async () => {
+	await expect(
+		api.sql.query({ body: { query: "SELECT 'a;b'; DELETE FROM t" } }),
+	).rejects.toThrow(/deleteByQuery/);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('starts SQL cursor pagination with fetch_size and keeps the continuation token', async () => {
+	const body = { query: 'SELECT * FROM movies', fetch_size: 50 };
+	mock
+		.mockResolvedValueOnce(Response.json({ cursor: 'next', datarows: [] }))
+		.mockResolvedValueOnce(Response.json({ datarows: [] }));
+	await expect(api.sql.query({ body })).resolves.toMatchObject({
+		cursor: 'next',
+	});
+	await api.sql.query({ body: { cursor: 'next' } });
+	expect(
+		mock.mock.calls.map(([, opts]) => JSON.parse(String(opts?.body))),
+	).toEqual([body, { cursor: 'next' }]);
+});
+it('rejects repeated unterminated date math and accepts a formatted index date', () => {
+	const schema = endpointSchemas['documents.get'].input;
+	expect(
+		schema.safeParse({
+			id: '1',
+			index: '<logs-' + '{now/d'.repeat(1200) + '}>',
+		}).success,
+	).toBe(false);
+	expect(
+		schema.safeParse({ id: '1', index: '<logs-{now/d{yyyy.MM.dd|+12:00}}>' })
+			.success,
+	).toBe(true);
+});
+it.each(['datasourcesCreate', 'datasourcesUpdate'] as const)(
+	'accepts both JSON and raw %s receipts without replay',
+	async (action) => {
+		const fixture = cases.find((c) => c.id === 'query.' + action)!;
+		for (const response of [
+			Response.json(fixture.reply),
+			new Response(String(fixture.reply), {
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		]) {
+			mock.mockResolvedValueOnce(response);
+			expect(await api.query[action](fixture.args as never)).toEqual(
+				fixture.reply,
+			);
+		}
+		expect(mock).toHaveBeenCalledTimes(2);
+	},
+);
+it('does not interpret a proxy page as a datasource receipt', async () => {
+	mock.mockResolvedValueOnce(new Response('<html>sign in</html>'));
+	await expect(
+		api.query.datasourcesCreate({
+			body: { name: 'inventory', connector: 's3', properties: {} },
+		}),
+	).rejects.toThrow(/check the outcome/i);
+});

@@ -3221,7 +3221,7 @@ export const routes = {
 		media: 'application/json',
 		riskLevel: 'read',
 		description:
-			'Run SELECT, SHOW or DESCRIBE, or continue a query by cursor. Use documents.deleteByQuery for deletions.',
+			'Run SELECT, SHOW or DESCRIBE. Set fetch_size for pagination and send the returned cursor for the next page. Use documents.deleteByQuery for deletions.',
 		text: false,
 	},
 	'sql.settings': {

@@ -175,6 +175,28 @@ function endpoint(paths: readonly string[], args: Record<string, unknown>) {
 	});
 	return { fields, path };
 }
+// OpenSearchSQLLexer allows doubled delimiters and backslash escapes in
+// quoted values and identifiers. Only an unquoted final semicolon is allowed.
+function singleRead(statement: string) {
+	const sql = statement.trim();
+	if (!/^(?:SELECT|SHOW|DESCRIBE|DESC)\b/i.test(sql)) return false;
+	let quote = '';
+	for (let i = 0; i < sql.length; i++) {
+		const ch = sql[i]!;
+		if (quote) {
+			if (ch === '\\') i++;
+			else if (ch === quote) {
+				if (sql[i + 1] === quote) i++;
+				else quote = '';
+			}
+		} else if (ch === "'" || ch === '"' || ch === String.fromCharCode(96))
+			quote = ch;
+		else if (ch === ';') return i === sql.length - 1;
+		else if (ch === '#' || sql.startsWith('--', i) || sql.startsWith('/*', i))
+			return false;
+	}
+	return !quote;
+}
 // Each route validates its own input and output outside the transport.
 export async function send(
 	key: string,
@@ -199,8 +221,7 @@ export async function send(
 		record(args.body) &&
 		typeof args.body.query === 'string'
 	) {
-		const sql = args.body.query.trim().replace(/;$/, '');
-		if (!/^(?:SELECT|SHOW|DESCRIBE|DESC)\b/i.test(sql) || sql.includes(';'))
+		if (!singleRead(args.body.query))
 			throw new Error(
 				'Only single read statements are allowed. Use documents.deleteByQuery to delete documents.',
 			);
@@ -319,6 +340,15 @@ export async function send(
 	try {
 		data = JSON.parse(bytes.toString('utf8'));
 	} catch {
+		// Some builds return the transport action's unquoted acknowledgement.
+		const message = bytes.toString('utf8').trim();
+		if (
+			(id === 'query.datasourcesCreate' &&
+				message.startsWith('Created DataSource with name ')) ||
+			(id === 'query.datasourcesUpdate' &&
+				message.startsWith('Updated DataSource with name '))
+		)
+			return message;
 		return undefined;
 	}
 	safeResult(id, data);
