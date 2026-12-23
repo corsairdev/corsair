@@ -35,13 +35,7 @@ export const convert: ElevenLabsEndpoints['speechToTextConvert'] = async (
 		);
 	}
 	const form = new FormData();
-	if (input.fileBase64) {
-		appendFile(form, 'file', {
-			fileBase64: input.fileBase64,
-			fileName: input.fileName,
-			contentType: input.contentType,
-		});
-	}
+	if (!input.sourceUrl) await appendFile(form, 'file', input);
 	appendFields(form, {
 		model_id: input.modelId ?? DEFAULT_STT_MODEL,
 		source_url: input.sourceUrl,
@@ -127,7 +121,7 @@ export const align: ElevenLabsEndpoints['forcedAlignmentCreate'] = async (
 	const input =
 		ElevenLabsEndpointInputSchemas.forcedAlignmentCreate.parse(rawInput);
 	const form = new FormData();
-	appendFile(form, 'file', input);
+	await appendFile(form, 'file', input);
 	appendFields(form, { text: input.text });
 	// unknown: the body before the output schema parses it.
 	const { body, metadata } = await elevenLabsJsonWithHeaders<

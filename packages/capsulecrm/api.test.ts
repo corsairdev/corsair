@@ -1,4 +1,5 @@
 import { AuthMissingError, logEventFromContext } from 'corsair/core';
+import { resolveFileInput } from 'corsair/http';
 import {
 	CapsuleCrmAPIError,
 	CapsuleCrmRateLimitError,
@@ -157,6 +158,12 @@ afterEach(() => {
 });
 
 const ctx = { key: 'test-token', $getAccountId: async () => 'test' } as never;
+
+// Real, but for the link test, which stands in for the download.
+jest.mock('corsair/http', () => {
+	const actual = jest.requireActual('corsair/http');
+	return { ...actual, resolveFileInput: jest.fn(actual.resolveFileInput) };
+});
 
 describe('Capsule CRM plugin', () => {
 	it('registers 110 endpoints and Capsule CRM auth', () => {
@@ -627,6 +634,54 @@ describe('attachments', () => {
 			'https://api.capsulecrm.com/api/v2/attachments/upload',
 			expect.objectContaining({ method: 'POST' }),
 		);
+	});
+
+	it('uploads a file with its own name and type', async () => {
+		const sent = jest.fn(async (_url: string, _init: RequestInit) =>
+			jsonResponse({ upload: { token: 'tok' } }),
+		);
+		globalThis.fetch = sent as never;
+		await attachmentsUpload(ctx, {
+			file: { base64: 'aGk=', filename: 'é.txt', contentType: 'text/plain' },
+		});
+		const init = sent.mock.calls[0]![1];
+		expect(init.headers).toMatchObject({
+			'Content-Type': 'text/plain',
+			'Content-Length': '2',
+			'X-Attachment-Filename': '%C3%A9.txt',
+		});
+		expect(Buffer.from(init.body as Uint8Array).toString()).toBe('hi');
+	});
+
+	it('uploads a file by link', async () => {
+		jest.mocked(resolveFileInput).mockResolvedValueOnce({
+			bytes: new Uint8Array([1, 2, 3]),
+			filename: 'quote.pdf',
+			contentType: 'application/pdf',
+			file: new File([], 'quote.pdf'),
+		});
+		const sent = jest.fn(async (_url: string, _init: RequestInit) =>
+			jsonResponse({ upload: { token: 'tok' } }),
+		);
+		globalThis.fetch = sent as never;
+		const link = 'https://files.example.com/quote.pdf';
+		await attachmentsUpload(ctx, { file: link });
+		expect(resolveFileInput).toHaveBeenLastCalledWith(link, {
+			maxBytes: 25 * 1024 * 1024,
+		});
+		expect(sent.mock.calls[0]![1].headers).toMatchObject({
+			'Content-Length': '3',
+			'X-Attachment-Filename': 'quote.pdf',
+		});
+	});
+
+	it.each([
+		[{}, 'exactly one'],
+		[{ contentBase64: 'aGk=' }, 'needs filename'],
+	])('refuses %j before calling Capsule', async (input, message) => {
+		globalThis.fetch = jest.fn();
+		await expect(attachmentsUpload(ctx, input)).rejects.toThrow(message);
+		expect(globalThis.fetch).not.toHaveBeenCalled();
 	});
 
 	it('downloads via GET /attachments/{id}', async () => {

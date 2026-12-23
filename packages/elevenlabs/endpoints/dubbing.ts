@@ -20,13 +20,7 @@ export const create: ElevenLabsEndpoints['dubbingCreate'] = async (
 ) => {
 	const input = ElevenLabsEndpointInputSchemas.dubbingCreate.parse(rawInput);
 	const form = new FormData();
-	if (input.fileBase64) {
-		appendFile(form, 'file', {
-			fileBase64: input.fileBase64,
-			fileName: input.fileName,
-			contentType: input.contentType,
-		});
-	}
+	if (!input.sourceUrl) await appendFile(form, 'file', input);
 	appendFields(form, {
 		source_url: input.sourceUrl,
 		target_lang: input.targetLang,

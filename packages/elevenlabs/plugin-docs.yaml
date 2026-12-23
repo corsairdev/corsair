@@ -40,7 +40,7 @@ exampleWebhook:
 apiNotes:
   textToSpeech.convert: Spends credits by text length (`characterCost` says how many). The history item keeps its own stored format, so `history.getAudio` can return a different bitrate from `outputFormat`.
   textToSpeech.convertWithTimestamps: Same audio fields as `textToSpeech.convert`, plus `alignment` and `normalized_alignment`.
-  speechToText.convert: Pass `fileBase64` or `sourceUrl`. With `webhook` true it returns `request_id` and `transcription_id` at once and delivers to the workspace's speech-to-text webhooks, which must exist first. `speechToText.getTranscript` answers 404 until the transcript is ready, the same as for a wrong id, which is why this isn't declared as a job.
+  speechToText.convert: Pass `file` (a link) or `sourceUrl`. With `webhook` true it returns `request_id` and `transcription_id` at once and delivers to the workspace's speech-to-text webhooks, which must exist first. `speechToText.getTranscript` answers 404 until the transcript is ready, the same as for a wrong id, which is why this isn't declared as a job.
   audioIsolation.isolate: ElevenLabs refuses audio under about 4.6 s. No history item, so the output always comes back in the result. It takes no `outputFormat`, and a clip of about 7.5 s came back as 302,018 bytes in one run, so in a script hand on anything over about 18 s instead of returning it.
   music.compose: Pass `prompt` or `compositionPlan`; `musicLengthMs` only works with `prompt`. Defaults to music_v2_5, because the API's own default, music_v1, is removed on 2027-01-31. No `characterCost` header; `account.usageStats` has the cost.
   music.plan: The API's schema allows `chunks` or `sections` in a plan; music_v2_5 answered with `chunks` in our test. Pass the plan back to `music.compose` as `compositionPlan`.
@@ -74,7 +74,7 @@ apiExamples:
   speechToText.deleteTranscript:
     call: "{ transcriptionId: '<transcription id>' }"
   forcedAlignment.create:
-    call: "{ fileBase64: '<base64 audio>', fileName: 'line.mp3', contentType: 'audio/mpeg', text: 'Hello from Corsair.' }"
+    call: "{ file: 'https://example.com/line.mp3', text: 'Hello from Corsair.' }"
   soundEffects.generate:
     call: "{ text: 'a door creaking open', durationSeconds: 2, outputFormat: 'mp3_22050_32' }"
   music.compose:
@@ -82,11 +82,11 @@ apiExamples:
   music.plan:
     call: "{ prompt: 'an upbeat jingle', musicLengthMs: 15000 }"
   music.separateStems:
-    call: "{ fileBase64: '<base64 song>', fileName: 'song.mp3', stemVariationId: 'two_stems_v1' }"
+    call: "{ file: 'https://example.com/song.mp3', stemVariationId: 'two_stems_v1' }"
   audioIsolation.isolate:
-    call: "{ fileBase64: '<base64 audio>', fileName: 'noisy.mp3', contentType: 'audio/mpeg' }"
+    call: "{ file: 'https://example.com/noisy.mp3' }"
   voiceChanger.convert:
-    call: "{ voiceId: 'JBFqnCBsd6RMkjVDRZzb', fileBase64: '<base64 audio>', modelId: 'eleven_multilingual_sts_v2' }"
+    call: "{ voiceId: 'JBFqnCBsd6RMkjVDRZzb', file: 'https://example.com/line.mp3', modelId: 'eleven_multilingual_sts_v2' }"
   voices.list:
     call: "{ search: 'narrator', pageSize: 10 }"
   voices.get:

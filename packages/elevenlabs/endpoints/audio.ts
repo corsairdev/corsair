@@ -111,7 +111,7 @@ export const separateStems: ElevenLabsEndpoints['musicSeparateStems'] = async (
 	const input =
 		ElevenLabsEndpointInputSchemas.musicSeparateStems.parse(rawInput);
 	const form = new FormData();
-	appendFile(form, 'file', input);
+	await appendFile(form, 'file', input);
 	appendFields(form, { stem_variation_id: input.stemVariationId });
 	const response = ElevenLabsEndpointOutputSchemas.musicSeparateStems.parse(
 		toBinaryResult(
@@ -138,7 +138,7 @@ export const isolate: ElevenLabsEndpoints['audioIsolationIsolate'] = async (
 	const input =
 		ElevenLabsEndpointInputSchemas.audioIsolationIsolate.parse(rawInput);
 	const form = new FormData();
-	appendFile(form, 'audio', input);
+	await appendFile(form, 'audio', input);
 	appendFields(form, { file_format: input.fileFormat });
 	const response = ElevenLabsEndpointOutputSchemas.audioIsolationIsolate.parse(
 		toBinaryResult(
@@ -165,7 +165,7 @@ export const changeVoice: ElevenLabsEndpoints['voiceChangerConvert'] = async (
 		ElevenLabsEndpointInputSchemas.voiceChangerConvert.parse(rawInput);
 	const resultOptions = speechResultOptions(ctx, 'voiceChanger.convert', input);
 	const form = new FormData();
-	appendFile(form, 'audio', input);
+	await appendFile(form, 'audio', input);
 	appendFields(form, {
 		model_id: input.modelId,
 		voice_settings: input.voiceSettings,

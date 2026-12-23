@@ -499,19 +499,37 @@ Remove background noise from audio and keep the voices; spends credits by audio 
 **Risk:** `write`
 
 ```ts
-await corsair.elevenlabs.api.audioIsolation.isolate({ fileBase64: '<base64 audio>', fileName: 'noisy.mp3', contentType: 'audio/mpeg' });
+await corsair.elevenlabs.api.audioIsolation.isolate({ file: 'https://example.com/noisy.mp3' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `fileBase64` | `string` | Yes | The file, base64-encoded (at most 100 MB once decoded). |
+| `file` | `string \| object` | No | The file, up to 100 MB: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. On Corsair, a fileId (fil_…) works too. Give this or fileBase64. |
+| `fileBase64` | `string` | No | The file, base64-encoded (at most 100 MB once decoded), in place of file. |
 | `fileName` | `string` | No | — |
 | `contentType` | `string` | No | Media type of the file, for example audio/mpeg. |
 | `fileFormat` | `pcm_s16le_16 \| other` | No | pcm_s16le_16 for raw 16-bit 16 kHz mono PCM, which is faster. Default other. |
 
 ElevenLabs refuses audio under about 4.6 s. No history item, so the output always comes back in the result. It takes no `outputFormat`, and a clip of about 7.5 s came back as 302,018 bytes in one run, so in a script hand on anything over about 18 s instead of returning it.
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -554,10 +572,11 @@ await corsair.elevenlabs.api.dubbing.create({ sourceUrl: 'https://example.com/cl
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `fileBase64` | `string` | No | The file, base64-encoded (at most 100 MB once decoded). |
+| `file` | `string \| object` | No | The file, up to 100 MB: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. On Corsair, a fileId (fil_…) works too. Give this or fileBase64. |
+| `fileBase64` | `string` | No | The file, base64-encoded (at most 100 MB once decoded), in place of file. |
 | `fileName` | `string` | No | — |
 | `contentType` | `string` | No | Media type of the file, for example audio/mpeg. |
-| `sourceUrl` | `string` | No | URL of the video or audio, instead of fileBase64. |
+| `sourceUrl` | `string` | No | URL of the video or audio, instead of a file. |
 | `targetLang` | `string` | Yes | Language to dub into, as an ISO 639 code. |
 | `sourceLang` | `string` | No | Default auto. |
 | `name` | `string` | No | — |
@@ -571,6 +590,23 @@ await corsair.elevenlabs.api.dubbing.create({ sourceUrl: 'https://example.com/cl
 | `disableVoiceCloning` | `boolean` | No | true uses a similar voice from the library instead of cloning the speakers in the source. |
 
 Returns at once. Follow `dubbing_id` with `dubbing.get` until `status` is `dubbed` or `failed`. By default dubbing clones the speakers it hears; set `disableVoiceCloning` true to use library voices instead.
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -801,17 +837,35 @@ Line up known text with audio to get word and character timings; spends credits 
 **Risk:** `write`
 
 ```ts
-await corsair.elevenlabs.api.forcedAlignment.create({ fileBase64: '<base64 audio>', fileName: 'line.mp3', contentType: 'audio/mpeg', text: 'Hello from Corsair.' });
+await corsair.elevenlabs.api.forcedAlignment.create({ file: 'https://example.com/line.mp3', text: 'Hello from Corsair.' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `fileBase64` | `string` | Yes | The file, base64-encoded (at most 100 MB once decoded). |
+| `file` | `string \| object` | No | The file, up to 100 MB: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. On Corsair, a fileId (fil_…) works too. Give this or fileBase64. |
+| `fileBase64` | `string` | No | The file, base64-encoded (at most 100 MB once decoded), in place of file. |
 | `fileName` | `string` | No | — |
 | `contentType` | `string` | No | Media type of the file, for example audio/mpeg. |
 | `text` | `string` | Yes | The text spoken in the audio. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -1184,20 +1238,38 @@ Split a song into stems, returned as a zip; spends credits by audio length.
 **Risk:** `write`
 
 ```ts
-await corsair.elevenlabs.api.music.separateStems({ fileBase64: '<base64 song>', fileName: 'song.mp3', stemVariationId: 'two_stems_v1' });
+await corsair.elevenlabs.api.music.separateStems({ file: 'https://example.com/song.mp3', stemVariationId: 'two_stems_v1' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `fileBase64` | `string` | Yes | The file, base64-encoded (at most 100 MB once decoded). |
+| `file` | `string \| object` | No | The file, up to 100 MB: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. On Corsair, a fileId (fil_…) works too. Give this or fileBase64. |
+| `fileBase64` | `string` | No | The file, base64-encoded (at most 100 MB once decoded), in place of file. |
 | `fileName` | `string` | No | — |
 | `contentType` | `string` | No | Media type of the file, for example audio/mpeg. |
 | `stemVariationId` | `two_stems_v1 \| six_stems_v1` | No | Two stems (vocals, rest) or six. Default six_stems_v1. |
 | `outputFormat` | `string` | No | codec_samplerate_bitrate, for example mp3_22050_32 or mp3_44100_128 (the usual default). Higher quality formats may need a higher plan. |
 
 Returns a zip with one file per stem. No `characterCost` header; `account.usageStats` has the cost.
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -1312,7 +1384,7 @@ Defaults to eleven_text_to_sound_v3, because the API's own default, eleven_text_
 
 `speechToText.convert`
 
-Transcribe audio or video from a URL or a base64 file; spends credits by audio length. With webhook true it returns at once and delivers the transcript by webhook.
+Transcribe audio or video from a file (file: a public URL, or &#123;base64&#125; for a small one) or a page such as YouTube (sourceUrl); spends credits by audio length. With webhook true it returns at once and delivers the transcript by webhook.
 
 **Risk:** `write`
 
@@ -1324,10 +1396,11 @@ await corsair.elevenlabs.api.speechToText.convert({ sourceUrl: 'https://example.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `fileBase64` | `string` | No | The file, base64-encoded (at most 100 MB once decoded). |
+| `file` | `string \| object` | No | The file, up to 100 MB: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. On Corsair, a fileId (fil_…) works too. Give this or fileBase64. |
+| `fileBase64` | `string` | No | The file, base64-encoded (at most 100 MB once decoded), in place of file. |
 | `fileName` | `string` | No | — |
 | `contentType` | `string` | No | Media type of the file, for example audio/mpeg. |
-| `sourceUrl` | `string` | No | URL of the audio or video to transcribe, instead of fileBase64: a hosted file or a page ElevenLabs can read, such as YouTube. |
+| `sourceUrl` | `string` | No | URL of the audio or video to transcribe, instead of a file: a hosted file or a page ElevenLabs can read, such as YouTube. |
 | `modelId` | `string` | No | Model id. Default scribe_v2. |
 | `languageCode` | `string` | No | — |
 | `tagAudioEvents` | `boolean` | No | — |
@@ -1344,7 +1417,24 @@ await corsair.elevenlabs.api.speechToText.convert({ sourceUrl: 'https://example.
 | `webhookMetadata` | `Record<string, any>` | No | Sent back as webhook_metadata in the webhook event. Needs webhook: true. |
 | `enableLogging` | `boolean` | No | false turns on zero retention (enterprise plans): no history item, so the audio can only come back in this result. |
 
-Pass `fileBase64` or `sourceUrl`. With `webhook` true it returns `request_id` and `transcription_id` at once and delivers to the workspace's speech-to-text webhooks, which must exist first. `speechToText.getTranscript` answers 404 until the transcript is ready, the same as for a wrong id, which is why this isn't declared as a job.
+Pass `file` (a link) or `sourceUrl`. With `webhook` true it returns `request_id` and `transcription_id` at once and delivers to the workspace's speech-to-text webhooks, which must exist first. `speechToText.getTranscript` answers 404 until the transcript is ready, the same as for a wrong id, which is why this isn't declared as a job.
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -1744,12 +1834,12 @@ Same audio fields as `textToSpeech.convert`, plus `alignment` and `normalized_al
 
 `voiceChanger.convert`
 
-Say the same thing in a different voice, from a base64 audio file; spends credits by audio length.
+Say the same thing in a different voice, from an audio file (file: a public URL, or &#123;base64&#125; for a small one); spends credits by audio length.
 
 **Risk:** `write`
 
 ```ts
-await corsair.elevenlabs.api.voiceChanger.convert({ voiceId: 'JBFqnCBsd6RMkjVDRZzb', fileBase64: '<base64 audio>', modelId: 'eleven_multilingual_sts_v2' });
+await corsair.elevenlabs.api.voiceChanger.convert({ voiceId: 'JBFqnCBsd6RMkjVDRZzb', file: 'https://example.com/line.mp3', modelId: 'eleven_multilingual_sts_v2' });
 ```
 
 **Input**
@@ -1757,7 +1847,8 @@ await corsair.elevenlabs.api.voiceChanger.convert({ voiceId: 'JBFqnCBsd6RMkjVDRZ
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `voiceId` | `string` | Yes | Voice id, for example FGY2WhTYpPnrIDTdsKH5. Find ids with voices.list. |
-| `fileBase64` | `string` | Yes | The file, base64-encoded (at most 100 MB once decoded). |
+| `file` | `string \| object` | No | The file, up to 100 MB: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. On Corsair, a fileId (fil_…) works too. Give this or fileBase64. |
+| `fileBase64` | `string` | No | The file, base64-encoded (at most 100 MB once decoded), in place of file. |
 | `fileName` | `string` | No | — |
 | `contentType` | `string` | No | Media type of the file, for example audio/mpeg. |
 | `modelId` | `string` | No | Model id, for example eleven_multilingual_sts_v2. Default eleven_english_sts_v2. |
@@ -1771,6 +1862,21 @@ await corsair.elevenlabs.api.voiceChanger.convert({ voiceId: 'JBFqnCBsd6RMkjVDRZ
 | `maxBytes` | `number` | No | Largest audio to carry in the result, in bytes. Over it, a host that keeps files (Corsair’s cloud) keeps the audio and returns its fileId; with no host, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB. |
 
 <AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+
 <Accordion title="voiceSettings full type">
 
 ```text

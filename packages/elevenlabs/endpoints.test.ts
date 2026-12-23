@@ -1,3 +1,4 @@
+import { resolveFileInput } from 'corsair/http';
 import { HARD_MAX_CONTENT_BYTES } from './client';
 import {
 	Account,
@@ -17,6 +18,12 @@ import {
 	VoiceDesign,
 	Voices,
 } from './endpoints';
+
+// Real, but for the link test, which stands in for the download.
+jest.mock('corsair/http', () => {
+	const actual = jest.requireActual('corsair/http');
+	return { ...actual, resolveFileInput: jest.fn(actual.resolveFileInput) };
+});
 
 jest.mock('corsair/core', () => ({
 	...jest.requireActual('corsair/core'),
@@ -345,6 +352,52 @@ describe('forcedAlignment', () => {
 		expect(form?.get('file')).toBeInstanceOf(File);
 		expect(result.loss).toBe(0.2);
 		expect(result.words?.[0]?.text).toBe('Hi');
+	});
+
+	it('takes a file by link, with its own name and type', async () => {
+		jest.mocked(resolveFileInput).mockResolvedValueOnce({
+			bytes: new Uint8Array([1, 2]),
+			filename: 'talk.mp3',
+			contentType: 'audio/mpeg',
+			file: new File([new Uint8Array([1, 2])], 'talk.mp3', {
+				type: 'audio/mpeg',
+			}),
+		});
+		answerJson({ characters: [], words: [], loss: 0 });
+		const link = 'https://files.example.com/talk.mp3';
+		await ForcedAlignment.create(ctx, { file: link, text: 'Hi' });
+		expect(resolveFileInput).toHaveBeenLastCalledWith(
+			link,
+			expect.objectContaining({ maxBytes: 100 * 1024 * 1024 }),
+		);
+		const sent = lastCall().form?.get('file') as File;
+		expect([sent.name, sent.type, sent.size]).toEqual([
+			'talk.mp3',
+			'audio/mpeg',
+			2,
+		]);
+	});
+
+	it('names and types a file as asked', async () => {
+		answerJson({ characters: [], words: [], loss: 0 });
+		await ForcedAlignment.create(ctx, {
+			file: { base64: 'YWJj', filename: 'x.bin' },
+			fileName: 'a.wav',
+			contentType: 'audio/wav',
+			text: 'Hi',
+		});
+		const sent = lastCall().form?.get('file') as File;
+		expect([sent.name, sent.type]).toEqual(['a.wav', 'audio/wav']);
+	});
+
+	it.each([
+		[{ text: 'Hi' }],
+		[{ text: 'Hi', file: 'https://x.example/a.mp3', fileBase64: 'YWJj' }],
+	])('refuses %j before uploading', async (input) => {
+		await expect(ForcedAlignment.create(ctx, input)).rejects.toThrow(
+			'exactly one of file or fileBase64',
+		);
+		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
 	it('refuses bad base64 before uploading', async () => {
