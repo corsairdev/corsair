@@ -18,15 +18,15 @@ connect:
     args: &id001 {}
 overviewNote: 'Use a pCloud OAuth app from My Apps. Select the data region before authorization. Use api.pcloud.com
   for the US or eapi.pcloud.com for Europe. Save the returned hostname with the account and use the same region
-  for the token exchange. This plugin cannot reroute a callback across regions. Register the exact redirect URI.
-  There are no named scopes or refresh grants. Reconnect if a token is revoked. You can also supply an existing
+  for the token exchange. For local sign-in configure one region per plugin instance. Hub needs regional token routing using the returned hostname. Register the exact redirect URI.
+  OAuth requests manageshares for folder sharing. There are no named scopes or refresh grants. Reconnect if a token is revoked. You can also supply an existing
   OAuth bearer token as key with its hostname. Never supply your login password.
 
 
   Use folderid 0 for the root. Copy numeric fileid and folderid from folders.list, not the prefixed id. Use changes.list
   with the last diffid to fetch more changes. For collections use page with pagesize. File uploads take a files
   array of URLs or Corsair files up to 256 MiB combined. files.upload renames colliding files. files.replace can
-  overwrite them. Keep the URL from a newly created link because later lists return only management metadata. Use
+  overwrite them. Link lists include existing URLs and codes. Keep them private. Use
   the link code for public downloads. Check each linkresult when adding files to collections.
 
 
@@ -82,21 +82,21 @@ apiExamples:
     args: *id003
   folders.move:
     args:
-      folderid: 0
+      folderid: 123
       tofolderid: 2
   folders.rename:
     args:
-      folderid: 0
+      folderid: 123
       toname: Guide.pdf
   folders.delete:
     args:
-      folderid: 0
+      folderid: 123
   folders.deleteTree:
     args:
-      folderid: 0
+      folderid: 123
   folders.copy:
     args:
-      folderid: 0
+      folderid: 123
       tofolderid: 2
   files.upload:
     args:
@@ -182,10 +182,11 @@ apiExamples:
       tofolderid: 2
   archives.extractionProgress:
     args:
+      hostname: api.pcloud.com
       progresshash: guide
   shares.invite:
     args:
-      folderid: 0
+      folderid: 123
       mail: owner@example.org
       permissions: 1
   shares.list:
@@ -217,7 +218,8 @@ apiExamples:
       folderid: 0
   publicLinks.createTree:
     args:
-      folderid: 0
+      name: Selected
+      fileids: [7, 9]
   publicLinks.createCollection:
     args:
       collectionid: 40

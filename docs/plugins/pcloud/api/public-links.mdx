@@ -209,19 +209,23 @@ await corsair.pcloud.api.publicLinks.createFolder({ folderid: 0 });
 
 `publicLinks.createTree`
 
-Make the tree accessible by public link. Save the URL now.
+Publish a named selection by public link. Use fileids for specific files, folderids for whole folders or folderid for all contents of one folder. Folder ID 0 includes the whole account.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.pcloud.api.publicLinks.createTree({ folderid: 0 });
+await corsair.pcloud.api.publicLinks.createTree({
+	name: 'Selected',
+	fileids: [7, 9],
+});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `folderid` | `string \| number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `folderid` | `string \| number` | No | — |
 | `folderids` | `(string \| number)[]` | No | — |
 | `fileids` | `(string \| number)[]` | No | — |
 | `excludefolderids` | `(string \| number)[]` | No | — |
@@ -475,7 +479,7 @@ await corsair.pcloud.api.publicLinks.inspect({ code: 'linkCode' });
 
 `publicLinks.list`
 
-List public link IDs and usage without access links.
+List existing links and codes for your account. Anyone with a valid link may use it.
 
 **Risk:** `read`
 
@@ -498,7 +502,9 @@ await corsair.pcloud.api.publicLinks.list({});
 
 ```text
 {
-  linkid: string | number
+  linkid: string | number,
+  link?: string | null,
+  code?: string | null
 }[]
 ```
 </Accordion>
@@ -512,7 +518,7 @@ await corsair.pcloud.api.publicLinks.list({});
 
 `publicLinks.listShort`
 
-List public link IDs and usage without access links.
+List existing links and codes for your account. Anyone with a valid link may use it.
 
 **Risk:** `read`
 
@@ -535,7 +541,9 @@ await corsair.pcloud.api.publicLinks.listShort({});
 
 ```text
 {
-  linkid: string | number
+  linkid: string | number,
+  link?: string | null,
+  code?: string | null
 }[]
 ```
 </Accordion>

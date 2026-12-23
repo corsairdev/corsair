@@ -4,9 +4,9 @@ Browse pCloud files, transfer media, manage shared folders, organize collections
 
 ## Connect
 
-Use a pCloud OAuth app from My Apps. Select the data region before authorization. Use api.pcloud.com for the US or eapi.pcloud.com for Europe. Save the returned hostname with the account and use the same region for the token exchange. This plugin cannot reroute a callback across regions. Register the exact redirect URI. There are no named scopes or refresh grants. Reconnect if a token is revoked. You can also supply an existing OAuth bearer token as key with its hostname. Never supply your login password.
+Use a pCloud OAuth app from My Apps. Select the data region before authorization. Use api.pcloud.com for the US or eapi.pcloud.com for Europe. Save the returned hostname with the account and use the same region for the token exchange. For local sign-in configure one region per plugin instance. Hub needs regional token routing using the returned hostname. Register the exact redirect URI. OAuth requests manageshares for folder sharing. There are no named scopes or refresh grants. Reconnect if a token is revoked. You can also supply an existing OAuth bearer token as key with its hostname. Never supply your login password.
 
-Use folderid 0 for the root. Copy numeric fileid and folderid from folders.list, not the prefixed id. Use changes.list with the last diffid to fetch more changes. For collections use page with pagesize. File uploads take a files array of URLs or Corsair files up to 256 MiB combined. files.upload renames colliding files. files.replace can overwrite them. Keep the URL from a newly created link because later lists return only management metadata. Use the link code for public downloads. Check each linkresult when adding files to collections.
+Use folderid 0 for the root. Copy numeric fileid and folderid from folders.list, not the prefixed id. Use changes.list with the last diffid to fetch more changes. For collections use page with pagesize. File uploads take a files array of URLs or Corsair files up to 256 MiB combined. files.upload renames colliding files. files.replace can overwrite them. Link lists include existing URLs and codes. Keep them private. Use the link code for public downloads. Check each linkresult when adding files to collections.
 
 Server-side use only. pCloud restricts referrers on link operations. Use interactive requests within human rates. No signed webhook API. Omits password, login and recovery flows, token management, newsletter, and account lifecycle operations.
 
@@ -45,7 +45,7 @@ await sdk.pcloud.api.account.get({})
 | `folders.copy` | write | Copy a folder without overwriting existing files. |
 | `files.upload` | write | Upload files, renaming collisions. |
 | `files.replace` | destructive | Upload files and overwrite matching names. |
-| `files.progress` | read | Read transfer progress by the supplied progress hash. |
+| `files.progress` | read | Use the same API hostname and progresshash as the upload. Defaults to your account region. |
 | `files.importUrl` | destructive | Fetch a remote URL into your folder. Can replace existing content. |
 | `files.importAsync` | destructive | Start a remote import. Check files.progress before retrying. |
 | `files.copy` | write | Copy a file without overwriting the destination. |
@@ -61,12 +61,12 @@ await sdk.pcloud.api.account.get({})
 | `media.audioLink` | read | Get temporary links for audio. |
 | `media.playlistLink` | read | Get temporary links for HLS playlist. |
 | `media.downloadText` | read | Download a text file with optional character conversion. |
-| `archives.download` | read | Download a folder tree as ZIP. |
-| `archives.getLink` | read | Get a temporary ZIP download link. |
-| `archives.save` | destructive | Create a ZIP in your account. Can replace a file. |
+| `archives.download` | read | Download a ZIP. Use fileids for specific files, folderids for whole folders or folderid for all contents of one folder. Folder ID 0 includes the whole account. |
+| `archives.getLink` | read | Get a temporary ZIP link. Use fileids for specific files, folderids for whole folders or folderid for all contents of one folder. Folder ID 0 includes the whole account. |
+| `archives.save` | destructive | Save a ZIP, potentially replacing the destination file. Use fileids for specific files, folderids for whole folders or folderid for all contents of one folder. Folder ID 0 includes the whole account. |
 | `archives.progress` | read | Check ZIP creation progress. |
-| `archives.extract` | destructive | Extract an archive. Overwrite replaces conflicts. If unfinished call archives.extractionProgress. |
-| `archives.extractionProgress` | read | Read extraction status and output since the last line. |
+| `archives.extract` | destructive | Extract files. Overwrite replaces conflicting files. If unfinished, send hostname and progresshash to archives.extractionProgress. |
+| `archives.extractionProgress` | read | Pass hostname, progresshash and optionally lines from archives.extract to check the same server. |
 | `shares.invite` | destructive | Invite another user with a permissions bitmask. |
 | `shares.list` | read | List incoming and outgoing shares and requests. |
 | `shares.getRequest` | read | Inspect an invitation with the code from the email. |
@@ -77,10 +77,10 @@ await sdk.pcloud.api.account.get({})
 | `shares.update` | destructive | Change a share permission bitmask. |
 | `publicLinks.createFile` | destructive | Make the file accessible by public link. Save the URL now. |
 | `publicLinks.createFolder` | destructive | Make the folder accessible by public link. Save the URL now. |
-| `publicLinks.createTree` | destructive | Make the tree accessible by public link. Save the URL now. |
+| `publicLinks.createTree` | destructive | Publish a named selection by public link. Use fileids for specific files, folderids for whole folders or folderid for all contents of one folder. Folder ID 0 includes the whole account. |
 | `publicLinks.createCollection` | destructive | Make the collection accessible by public link. Save the URL now. |
-| `publicLinks.list` | read | List public link IDs and usage without access links. |
-| `publicLinks.listShort` | read | List public link IDs and usage without access links. |
+| `publicLinks.list` | read | List existing links and codes for your account. Anyone with a valid link may use it. |
+| `publicLinks.listShort` | read | List existing links and codes for your account. Anyone with a valid link may use it. |
 | `publicLinks.delete` | destructive | Revoke public access. |
 | `publicLinks.update` | destructive | Change public link limits, password or expiry. |
 | `publicLinks.inspect` | read | Read public link metadata with the code from the shared URL. |
@@ -101,7 +101,7 @@ await sdk.pcloud.api.account.get({})
 | `thumbnails.getLinks` | read | Get thumbnail links and individual result codes. |
 | `thumbnails.save` | write | Save a thumbnail without overwriting. |
 | `uploadLinks.create` | destructive | Allow other people to upload files into a folder. Save the link now. |
-| `uploadLinks.list` | read | List upload links by ID without codes or upload addresses. |
+| `uploadLinks.list` | read | List existing links and codes for your account. Anyone with a valid link may use it. |
 | `uploadLinks.delete` | destructive | Revoke upload access. |
 | `uploadLinks.update` | destructive | Change upload limits or expiration. |
 | `uploadLinks.inspect` | read | Inspect an upload link by code. |

@@ -85,6 +85,7 @@ export function pcloud<const T extends PCloudPluginOptions>(
 				apiHost(options.hostname ?? 'api.pcloud.com') +
 				'/oauth2_token',
 			scopes: [],
+			authParams: { permissions: 'manageshares' },
 			tokenAuthMethod: 'body',
 			requiresRegisteredRedirect: true,
 		},

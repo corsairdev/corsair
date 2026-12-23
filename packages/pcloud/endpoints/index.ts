@@ -9,6 +9,7 @@ const text = z.string().min(1),
 
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 
+const progressHost = z.string().regex(/^e?api\d*\.pcloud\.com$/);
 const ids = id.array().min(1);
 const ok = z.looseObject({ result: z.literal(0) });
 const metadata = z.looseObject({
@@ -259,9 +260,9 @@ export const operations = {
 		'read',
 		'GET',
 		'/uploadprogress',
-		z.strictObject({ progresshash: text }),
+		z.strictObject({ hostname: progressHost.optional(), progresshash: text }),
 		ok,
-		'Read transfer progress by the supplied progress hash.',
+		'Use the same API hostname and progresshash as the upload. Defaults to your account region.',
 		'',
 	),
 	'files.importUrl': operation(
@@ -456,17 +457,25 @@ export const operations = {
 		'read',
 		'GET',
 		'/getzip',
-		z.strictObject({
-			folderid: id,
-			folderids: ids.optional(),
-			fileids: ids.optional(),
-			excludefolderids: ids.optional(),
-			excludefileids: ids.optional(),
-			filename: text.optional(),
-			timeoffset: text.optional(),
-		}),
+		z
+			.strictObject({
+				folderid: id.optional(),
+				folderids: ids.optional(),
+				fileids: ids.optional(),
+				excludefolderids: ids.optional(),
+				excludefileids: ids.optional(),
+				filename: text.optional(),
+				timeoffset: text.optional(),
+			})
+			.refine(
+				(v) =>
+					v.folderid !== undefined ||
+					v.folderids !== undefined ||
+					v.fileids !== undefined,
+				{ path: ['fileids'] },
+			),
 		FileOutputSchema,
-		'Download a folder tree as ZIP.',
+		'Download a ZIP. Use fileids for specific files, folderids for whole folders or folderid for all contents of one folder. Folder ID 0 includes the whole account.',
 		'binary',
 	),
 	'archives.getLink': operation(
@@ -474,18 +483,26 @@ export const operations = {
 		'read',
 		'GET',
 		'/getziplink',
-		z.strictObject({
-			folderid: id,
-			folderids: ids.optional(),
-			fileids: ids.optional(),
-			excludefolderids: ids.optional(),
-			excludefileids: ids.optional(),
-			filename: text.optional(),
-			timeoffset: text.optional(),
-			maxspeed: num.optional(),
-		}),
+		z
+			.strictObject({
+				folderid: id.optional(),
+				folderids: ids.optional(),
+				fileids: ids.optional(),
+				excludefolderids: ids.optional(),
+				excludefileids: ids.optional(),
+				filename: text.optional(),
+				timeoffset: text.optional(),
+				maxspeed: num.optional(),
+			})
+			.refine(
+				(v) =>
+					v.folderid !== undefined ||
+					v.folderids !== undefined ||
+					v.fileids !== undefined,
+				{ path: ['fileids'] },
+			),
 		link,
-		'Get a temporary ZIP download link.',
+		'Get a temporary ZIP link. Use fileids for specific files, folderids for whole folders or folderid for all contents of one folder. Folder ID 0 includes the whole account.',
 		'',
 	),
 	'archives.save': operation(
@@ -493,18 +510,26 @@ export const operations = {
 		'destructive',
 		'POST',
 		'/savezip',
-		z.strictObject({
-			folderid: id,
-			folderids: ids.optional(),
-			fileids: ids.optional(),
-			excludefolderids: ids.optional(),
-			excludefileids: ids.optional(),
-			tofolderid: id,
-			toname: text,
-			progresshash: text.optional(),
-		}),
+		z
+			.strictObject({
+				folderid: id.optional(),
+				folderids: ids.optional(),
+				fileids: ids.optional(),
+				excludefolderids: ids.optional(),
+				excludefileids: ids.optional(),
+				tofolderid: id,
+				toname: text,
+				progresshash: text.optional(),
+			})
+			.refine(
+				(v) =>
+					v.folderid !== undefined ||
+					v.folderids !== undefined ||
+					v.fileids !== undefined,
+				{ path: ['fileids'] },
+			),
 		node,
-		'Create a ZIP in your account. Can replace a file.',
+		'Save a ZIP, potentially replacing the destination file. Use fileids for specific files, folderids for whole folders or folderid for all contents of one folder. Folder ID 0 includes the whole account.',
 		'',
 	),
 	'archives.progress': operation(
@@ -529,8 +554,13 @@ export const operations = {
 			password: text.optional(),
 			nooutput: flag.optional(),
 		}),
-		ok,
-		'Extract an archive. Overwrite replaces conflicts. If unfinished call archives.extractionProgress.',
+		ok.extend({
+			finished: flag.optional(),
+			hostname: text.optional(),
+			progresshash: text.optional(),
+			lines: num.optional(),
+		}),
+		'Extract files. Overwrite replaces conflicting files. If unfinished, send hostname and progresshash to archives.extractionProgress.',
 		'',
 	),
 	'archives.extractionProgress': operation(
@@ -538,9 +568,13 @@ export const operations = {
 		'read',
 		'GET',
 		'/extractarchiveprogress',
-		z.strictObject({ progresshash: text, lines: num.optional() }),
+		z.strictObject({
+			hostname: progressHost,
+			progresshash: text,
+			lines: num.optional(),
+		}),
 		ok,
-		'Read extraction status and output since the last line.',
+		'Pass hostname, progresshash and optionally lines from archives.extract to check the same server.',
 		'',
 	),
 	'shares.invite': operation(
@@ -685,20 +719,29 @@ export const operations = {
 		'destructive',
 		'POST',
 		'/gettreepublink',
-		z.strictObject({
-			folderid: id,
-			folderids: ids.optional(),
-			fileids: ids.optional(),
-			excludefolderids: ids.optional(),
-			excludefileids: ids.optional(),
-			expire: text.optional(),
-			maxdownloads: num.optional(),
-			maxtraffic: num.optional(),
-			shortlink: flag.optional(),
-			linkpassword: text.optional(),
-		}),
+		z
+			.strictObject({
+				name: text,
+				folderid: id.optional(),
+				folderids: ids.optional(),
+				fileids: ids.optional(),
+				excludefolderids: ids.optional(),
+				excludefileids: ids.optional(),
+				expire: text.optional(),
+				maxdownloads: num.optional(),
+				maxtraffic: num.optional(),
+				shortlink: flag.optional(),
+				linkpassword: text.optional(),
+			})
+			.refine(
+				(v) =>
+					v.folderid !== undefined ||
+					v.folderids !== undefined ||
+					v.fileids !== undefined,
+				{ path: ['fileids'] },
+			),
 		ok.extend({ linkid: id, link: text.nullish(), code: text.nullish() }),
-		'Make the tree accessible by public link. Save the URL now.',
+		'Publish a named selection by public link. Use fileids for specific files, folderids for whole folders or folderid for all contents of one folder. Folder ID 0 includes the whole account.',
 		'',
 	),
 	'publicLinks.createCollection': operation(
@@ -723,8 +766,12 @@ export const operations = {
 		'GET',
 		'/listpublinks',
 		z.strictObject({}),
-		ok.extend({ publinks: z.looseObject({ linkid: id }).array() }),
-		'List public link IDs and usage without access links.',
+		ok.extend({
+			publinks: z
+				.looseObject({ linkid: id, link: text.nullish(), code: text.nullish() })
+				.array(),
+		}),
+		'List existing links and codes for your account. Anyone with a valid link may use it.',
 		'',
 	),
 	'publicLinks.listShort': operation(
@@ -733,8 +780,12 @@ export const operations = {
 		'GET',
 		'/listplshort',
 		z.strictObject({}),
-		ok.extend({ publinks: z.looseObject({ linkid: id }).array() }),
-		'List public link IDs and usage without access links.',
+		ok.extend({
+			publinks: z
+				.looseObject({ linkid: id, link: text.nullish(), code: text.nullish() })
+				.array(),
+		}),
+		'List existing links and codes for your account. Anyone with a valid link may use it.',
 		'',
 	),
 	'publicLinks.delete': operation(
@@ -1039,8 +1090,16 @@ export const operations = {
 		'GET',
 		'/listuploadlinks',
 		z.strictObject({}),
-		ok.extend({ uploadlinks: z.looseObject({ uploadlinkid: id }).array() }),
-		'List upload links by ID without codes or upload addresses.',
+		ok.extend({
+			uploadlinks: z
+				.looseObject({
+					uploadlinkid: id,
+					link: text.nullish(),
+					code: text.nullish(),
+				})
+				.array(),
+		}),
+		'List existing links and codes for your account. Anyone with a valid link may use it.',
 		'',
 	),
 	'uploadLinks.delete': operation(

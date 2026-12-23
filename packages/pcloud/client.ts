@@ -34,7 +34,7 @@ function cloudFailure(c: Call, r: Response, code: number) {
 	return failure(
 		c,
 		r,
-		[1000, 2000, 2094].includes(code)
+		[1000, 2000, 2093, 2094].includes(code)
 			? 401
 			: code === 4000
 				? 429
@@ -48,15 +48,7 @@ function cleanLinks(records: unknown) {
 	if (!Array.isArray(records)) return;
 	for (const record of records) {
 		if (!record || typeof record !== 'object') continue;
-		for (const key of [
-			'linkpassword',
-			'password',
-			'code',
-			'shortcode',
-			'link',
-			'shortlink',
-			'mail',
-		])
+		for (const key of ['linkpassword', 'password'])
 			Reflect.deleteProperty(record, key);
 	}
 }
@@ -64,11 +56,22 @@ export async function request(key: string, c: Call) {
 	const { host, token } = JSON.parse(key) as { host: string; token: string };
 	if (!token || /[^!-~]/.test(token)) throw new Error('Invalid pCloud token');
 	const file = c.mode.includes('binary');
-	const url = new URL('https://' + apiHost(host) + c.path);
+	const progress =
+		c.id === 'archives.extractionProgress' || c.id === 'files.progress';
+	const targetHost =
+		progress && typeof c.args.hostname === 'string'
+			? c.args.hostname
+			: apiHost(host);
+	if (!/^e?api\d*\.pcloud\.com$/.test(targetHost))
+		throw new Error('Invalid pCloud progress host');
+	const url = new URL('https://' + targetHost + c.path);
 	const headers = new Headers({ accept: file ? '*/*' : 'application/json' });
 	if (!c.mode.includes('public'))
 		headers.set('Authorization', 'Bearer ' + token);
 	const args = { ...c.args };
+	if (progress) Reflect.deleteProperty(args, 'hostname');
+	if (typeof args.target === 'string')
+		args.target = encodeURIComponent(args.target);
 	const files = args.files as FileInput[] | undefined;
 	Reflect.deleteProperty(args, 'files');
 	if (c.id === 'files.upload') {

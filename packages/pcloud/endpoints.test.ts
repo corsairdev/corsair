@@ -109,12 +109,12 @@ it('preserves rate limits without exposing the response', async () => {
 		async () =>
 			new Response('private content', {
 				status: 429,
-				headers: { 'retry-after': '9' },
+				headers: { 'retry-after': '61' },
 			}),
 	);
 	const err = await invoke(check, cases[check]!.args).catch((e: Error) => e);
 	expect(err).toBeInstanceOf(ApiError);
-	expect(err).toMatchObject({ status: 429, retryAfter: 9000 });
+	expect(err).toMatchObject({ status: 429, retryAfter: 61000 });
 	expect(JSON.stringify(err)).not.toContain('private content');
 	expect(spy).toHaveBeenCalledTimes(1);
 });
@@ -133,4 +133,119 @@ it('rejects malformed replies', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockImplementation(async () => Response.json({}));
 	await expect(invoke(check, cases[check]!.args)).rejects.toThrow();
+});
+
+it('retries a short throttle on a read and never on a change', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '1' } }),
+		)
+		.mockResolvedValueOnce(Response.json(cases[check]!.reply));
+	await invoke(check, cases[check]!.args);
+	expect(spy).toHaveBeenCalledTimes(2);
+	const [name, item] = Object.entries(cases).find(
+		([, v]) => v.risk === 'destructive',
+	)!;
+	spy.mockResolvedValueOnce(new Response(null, { status: 429 }));
+	await expect(invoke(name, item.args)).rejects.toMatchObject({ status: 429 });
+	expect(spy).toHaveBeenCalledTimes(3);
+});
+
+it('shares just the named selection and never infers a parent folder', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({ result: 0, linkid: 42 }));
+	await invoke('publicLinks.createTree', { name: 'Selected', fileids: [7, 9] });
+	expect(
+		Object.fromEntries(
+			new URLSearchParams(String(spy.mock.calls[0]?.[1]?.body)),
+		),
+	).toEqual({ name: 'Selected', fileids: '7,9' });
+	for (const args of [
+		{ name: 'Empty' },
+		{ folderid: 1 },
+		{ name: 'Empty', fileids: [] },
+	])
+		await expect(invoke('publicLinks.createTree', args)).rejects.toThrow();
+	for (const key of [
+		'archives.download',
+		'archives.getLink',
+		'archives.save',
+	] as const) {
+		const input = pcloudEndpointSchemas[key].input;
+		const extra =
+			key === 'archives.save' ? { tofolderid: 2, toname: 'test.zip' } : {};
+		expect(input.safeParse({ ...extra, fileids: [1, 2] }).success).toBe(true);
+		expect(input.safeParse(extra).success).toBe(false);
+	}
+	expect(plugin.oauthConfig?.authParams).toEqual({
+		permissions: 'manageshares',
+	});
+});
+it('routes archive and upload progress only to the issuing API server', async () => {
+	const reply = {
+		result: 0,
+		finished: false,
+		hostname: 'api5.pcloud.com',
+		lines: 10,
+		progresshash: 'KooPMKmcEBp',
+	};
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json(reply));
+	const job = await api.archives.extract({ fileid: 1, tofolderid: 2 });
+	for (const action of ['archives.extractionProgress', 'files.progress']) {
+		await invoke(action, {
+			hostname: job.hostname,
+			progresshash: job.progresshash,
+		});
+		const url = new URL(String(spy.mock.calls.at(-1)?.[0]));
+		expect(url.hostname).toBe('api5.pcloud.com');
+		expect(url.searchParams.has('hostname')).toBe(false);
+		for (const hostname of [
+			'foo.pcloud.com',
+			'eapi.pcloud.com@evil.test',
+			'api5.pcloud.com/path',
+			'api5.pcloud.com.evil.test',
+		])
+			await expect(
+				invoke(action, { hostname, progresshash: 'test' }),
+			).rejects.toThrow();
+	}
+	expect(spy).toHaveBeenCalledTimes(3);
+});
+it('encodes import names before form encoding and keeps existing links without passwords', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ result: 0 }))
+		.mockResolvedValueOnce(
+			Response.json({
+				result: 0,
+				publinks: [
+					{
+						linkid: 1,
+						link: 'https://pc.cd/abc',
+						code: 'abc',
+						linkpassword: 'hidden',
+					},
+				],
+			}),
+		);
+	await api.files.importUrl({
+		folderid: 1,
+		url: 'https://example.org/a',
+		target: 'a,b%.txt',
+	});
+	expect(
+		new URLSearchParams(String(spy.mock.calls[0]?.[1]?.body)).get('target'),
+	).toBe('a%2Cb%25.txt');
+	expect(await api.publicLinks.list({})).toMatchObject({
+		publinks: [{ linkid: 1, link: 'https://pc.cd/abc', code: 'abc' }],
+	});
+});
+it('uses non-root folders in destructive and rename examples', () => {
+	const docs = require('./plugin-docs.yaml');
+	for (const key of ['folders.delete', 'folders.rename', 'shares.invite'])
+		expect(docs.apiExamples[key].args.folderid).not.toBe(0);
 });

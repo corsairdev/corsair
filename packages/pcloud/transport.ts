@@ -53,8 +53,19 @@ export async function send(
 			redirect: 'manual',
 			signal: AbortSignal.timeout(120000),
 		});
-		if (!response.ok) throw failure(c, response);
-		return response;
+		if (response.ok) return response;
+		// Error responses may contain user content. Keep only a bounded vendor code.
+		let code = '';
+		try {
+			const raw = await read(c, response);
+			const data = JSON.parse(String(raw));
+			const value = data?.result ?? response.headers.get('x-error');
+			if (typeof value === 'string' || typeof value === 'number')
+				code = String(value);
+		} catch {
+			/* Text and empty refusals still retain the HTTP status. */
+		}
+		throw failure(c, response, response.status, code);
 	} catch (e) {
 		if (e instanceof ApiError) throw e;
 		throw new Error('PCloud connection failed' + (c.write ? caution : ''));

@@ -13,7 +13,7 @@ Part of the [pCloud API reference](/plugins/pcloud/api), which lists every opera
 
 `archives.download`
 
-Download a folder tree as ZIP.
+Download a ZIP. Use fileids for specific files, folderids for whole folders or folderid for all contents of one folder. Folder ID 0 includes the whole account.
 
 **Risk:** `read`
 
@@ -25,7 +25,7 @@ await corsair.pcloud.api.archives.download({ folderid: 0 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `folderid` | `string \| number` | Yes | — |
+| `folderid` | `string \| number` | No | — |
 | `folderids` | `(string \| number)[]` | No | — |
 | `fileids` | `(string \| number)[]` | No | — |
 | `excludefolderids` | `(string \| number)[]` | No | — |
@@ -57,7 +57,7 @@ await corsair.pcloud.api.archives.download({ folderid: 0 });
 
 `archives.extract`
 
-Extract an archive. Overwrite replaces conflicts. If unfinished call archives.extractionProgress.
+Extract files. Overwrite replaces conflicting files. If unfinished, send hostname and progresshash to archives.extractionProgress.
 
 **Risk:** `destructive`
 
@@ -82,6 +82,10 @@ await corsair.pcloud.api.archives.extract({ fileid: 123, tofolderid: 2 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `result` | `0` | Yes | — |
+| `finished` | `boolean` | No | — |
+| `hostname` | `string` | No | — |
+| `progresshash` | `string` | No | — |
+| `lines` | `number \| string` | No | — |
 
 
 
@@ -91,18 +95,19 @@ await corsair.pcloud.api.archives.extract({ fileid: 123, tofolderid: 2 });
 
 `archives.extractionProgress`
 
-Read extraction status and output since the last line.
+Pass hostname, progresshash and optionally lines from archives.extract to check the same server.
 
 **Risk:** `read`
 
 ```ts
-await corsair.pcloud.api.archives.extractionProgress({ progresshash: 'guide' });
+await corsair.pcloud.api.archives.extractionProgress({ hostname: 'api.pcloud.com', progresshash: 'guide' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `hostname` | `string` | Yes | — |
 | `progresshash` | `string` | Yes | — |
 | `lines` | `number \| string` | No | — |
 
@@ -122,7 +127,7 @@ await corsair.pcloud.api.archives.extractionProgress({ progresshash: 'guide' });
 
 `archives.getLink`
 
-Get a temporary ZIP download link.
+Get a temporary ZIP link. Use fileids for specific files, folderids for whole folders or folderid for all contents of one folder. Folder ID 0 includes the whole account.
 
 **Risk:** `read`
 
@@ -134,7 +139,7 @@ await corsair.pcloud.api.archives.getLink({ folderid: 0 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `folderid` | `string \| number` | Yes | — |
+| `folderid` | `string \| number` | No | — |
 | `folderids` | `(string \| number)[]` | No | — |
 | `fileids` | `(string \| number)[]` | No | — |
 | `excludefolderids` | `(string \| number)[]` | No | — |
@@ -191,7 +196,7 @@ await corsair.pcloud.api.archives.progress({ progresshash: 'guide' });
 
 `archives.save`
 
-Create a ZIP in your account. Can replace a file.
+Save a ZIP, potentially replacing the destination file. Use fileids for specific files, folderids for whole folders or folderid for all contents of one folder. Folder ID 0 includes the whole account.
 
 **Risk:** `destructive`
 
@@ -203,7 +208,7 @@ await corsair.pcloud.api.archives.save({ folderid: 0, tofolderid: 2, toname: 'Gu
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `folderid` | `string \| number` | Yes | — |
+| `folderid` | `string \| number` | No | — |
 | `folderids` | `(string \| number)[]` | No | — |
 | `fileids` | `(string \| number)[]` | No | — |
 | `excludefolderids` | `(string \| number)[]` | No | — |
