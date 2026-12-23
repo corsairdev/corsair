@@ -508,10 +508,15 @@ const youtubeEndpointMeta = {
 		description: 'List most popular videos on YouTube',
 	},
 	'videos.update': { riskLevel: 'write', description: 'Update video metadata' },
-	'videos.upload': { riskLevel: 'write', description: 'Upload a new video' },
+	'videos.upload': {
+		riskLevel: 'write',
+		description:
+			'Upload a video file (file: a public URL, or base64 for a small one; up to 100 MB) with its title, description and privacy',
+	},
 	'videos.uploadMultipart': {
 		riskLevel: 'write',
-		description: 'Upload a new video using multipart upload',
+		description:
+			'The same upload as videos.upload, answered as { video }. Use videos.upload',
 	},
 	'videos.delete': { riskLevel: 'destructive', description: 'Delete a video' },
 	'channels.getStatistics': {
