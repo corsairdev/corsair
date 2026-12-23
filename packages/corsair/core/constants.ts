@@ -790,6 +790,7 @@ export const BaseProviders = [
 	'instantly',
 	'instatus',
 	'intercom',
+	'intervalsicu',
 	'interzoid',
 	'ip2location',
 	'ip2proxy',
@@ -2518,6 +2519,7 @@ export const ProviderDisplayNames = {
 	instantly: 'Instantly',
 	instatus: 'Instatus',
 	intercom: 'Intercom',
+	intervalsicu: 'Intervals.icu',
 	interzoid: 'Interzoid',
 	ip2location: 'IP2Location.io',
 	ip2proxy: 'IP2Proxy',
@@ -4253,6 +4255,7 @@ export type AllProviders =
 	| 'instantly'
 	| 'instatus'
 	| 'intercom'
+	| 'intervalsicu'
 	| 'interzoid'
 	| 'ip2location'
 	| 'ip2proxy'

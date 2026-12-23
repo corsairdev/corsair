@@ -1,0 +1,342 @@
+displayName: Intervals.icu
+domain: intervals.icu
+category: health
+description: "Analyze activities, plan workouts and manage wellness records, gear and training calendars with Intervals.icu."
+recommendedAuth: oauth_2
+
+overviewNote: |
+  Create an app in [Intervals.icu settings](https://forum.intervals.icu/t/intervals-icu-oauth-support/2759) and wait for approval. Register your exact callback URL. Use `intervalsicu({authType: 'oauth_2'})` and OAuth authorization code with PKCE. Exchange the code within two minutes. Keep the access token in the connected account. There is no refresh token, so sign in again if access is revoked. Never ask an athlete for a personal API key.
+
+  Request only the scopes you need. WRITE includes READ. Use ACTIVITY for completed activities, routes and analysis, WELLNESS for wellness records, CALENDAR for planned events, CHATS for messages and groups, LIBRARY for workout folders, and SETTINGS for athlete, sport, gear and weather settings. The full plugin requests WRITE on all six, separated by commas. The athlete can limit consent.
+
+  Use athlete ID `0` for the current user. Start with `activities.list` and use a returned activity ID for details. Pass local dates as YYYY-MM-DD. Move the date window to load earlier results and request fields explicitly for smaller responses. For CSV where offered, set the path suffix to `.csv`. Workouts use `.fit`, `.erg`, `.mrc` or `.zwo`. File uploads accept a URL or a Corsair file.
+
+  The [API terms](https://www.intervals.icu/api-terms/) require transparent, permission-based processing and respect for source restrictions. Strava activities can be empty stubs. API keys, friend invite tokens and folder share tokens are omitted. The application webhook uses a shared value in the payload without a signature, so it is excluded.
+examples:
+  read:
+    path: activities.list
+    title: "List rides and runs since June 1"
+    args: {"id": "0", "oldest": "2026-06-01", "fields": ["id", "name"]}
+  write:
+    path: wellness.update
+    title: "Record resting heart rate and weight"
+    args: {"id": "0", "date": "2026-06-01", "body": {"id": "2026-06-01", "restingHR": 51, "weight": 71.5}}
+apiExamples:
+  chats.markSeen:
+    args: {"id": 12, "msgId": 12}
+  chats.updateMessage:
+    args: {"id": 12, "msgId": 12, "body": {"content": "Ride starts at 8."}}
+  chats.deleteMessage:
+    args: {"id": 12, "msgId": 12}
+  chats.setBlocked:
+    args: {"id": 12, "on": false}
+  library.getWorkout:
+    args: {"id": "0", "workoutId": 12}
+  library.updateWorkout:
+    args: {"id": "0", "workoutId": 12, "body": {"name": "Tempo", "type": "Ride", "description": "- 10m 60%", "folder_id": 12}}
+  library.changeWorkoutVisibility:
+    args: {"id": "0", "workoutId": 12, "body": {"hide_from_athlete": true}}
+  library.deleteWorkout:
+    args: {"id": "0", "workoutId": 12}
+  wellness.get:
+    args: {"id": "0", "date": "2026-06-01"}
+  wellness.update:
+    args: {"id": "0", "date": "2026-06-01", "body": {"id": "2026-06-01", "restingHR": 51, "weight": 71.5}}
+  wellness.updateBulk:
+    args: {"id": "0", "body": [{"id": "2026-06-01", "restingHR": 51, "weight": 71.5}]}
+  wellness.uploadCsv:
+    args: {"id": "0", "file": {"base64": "YWJj", "filename": "training.fit"}}
+  weather.getConfig:
+    args: {"id": "0"}
+  weather.updateConfig:
+    args: {"id": "0", "body": {"forecasts": []}}
+  athletes.getTrainingPlan:
+    args: {"id": "0"}
+  athletes.updatePlan:
+    args: {"id": "0", "body": {"id": "i1234", "training_plan_id": 12, "training_plan_start_date": "2026-06-01"}}
+  routes.get:
+    args: {"id": "0", "route_id": 12}
+  routes.update:
+    args: {"id": "0", "route_id": 12, "body": {"name": "Park loop"}}
+  gear.updateReminder:
+    args: {"id": "0", "gearId": "i1234", "reminderId": 12, "reset": false, "snoozeDays": 12, "body": {"name": "Service", "distance": 2000000}}
+  gear.deleteReminder:
+    args: {"id": "0", "gearId": "i1234", "reminderId": 12}
+  gear.update:
+    args: {"id": "0", "gearId": "i1234", "body": {"name": "Road bike", "type": "Bike"}}
+  gear.delete:
+    args: {"id": "0", "gearId": "i1234"}
+  library.listFolderWorkouts:
+    args: {"id": "0", "folderId": 12}
+  library.updatePlanWorkouts:
+    args: {"id": "0", "folderId": 12, "oldest": 1, "newest": 7, "body": {"hide_from_athlete": true}}
+  library.listFolderSharedWith:
+    args: {"id": "0", "folderId": 12}
+  library.updateFolderSharedWith:
+    args: {"id": "0", "folderId": 12, "body": [{"id": "i1234", "canEdit": false}]}
+  library.updateFolder:
+    args: {"id": "0", "folderId": 12, "body": {"name": "Tempo sessions"}}
+  library.deleteFolder:
+    args: {"id": "0", "folderId": 12}
+  events.get:
+    args: {"id": "0", "eventId": 12}
+  events.update:
+    args: {"id": "0", "eventId": 12, "body": {"category": "WORKOUT", "name": "Tempo", "type": "Ride", "start_date_local": "2026-06-01T08:00:00"}}
+  events.changeEventVisibility:
+    args: {"id": "0", "eventId": 12, "body": {"hide_from_athlete": true}}
+  events.delete:
+    args: {"id": "0", "eventId": 12}
+  events.deleteMany:
+    args: {"id": "0", "body": [{"id": 12}]}
+  events.updateRange:
+    args: {"id": "0", "oldest": "2026-06-01", "newest": "2026-06-07", "body": {"hide_from_athlete": true}}
+  events.create:
+    args: {"id": "0", "body": {"category": "WORKOUT", "name": "Tempo", "type": "Ride", "start_date_local": "2026-06-01T08:00:00"}}
+  events.upsertEvent:
+    args: {"id": "0", "body": {"category": "WORKOUT", "name": "Tempo", "type": "Ride", "start_date_local": "2026-06-01T08:00:00"}}
+  events.deleteRange:
+    args: {"id": "0", "oldest": "2026-06-01", "category": ["WORKOUT"]}
+  customItems.get:
+    args: {"id": "0", "itemId": 12}
+  customItems.update:
+    args: {"id": "0", "itemId": 12, "body": {"type": "FITNESS_CHART", "name": "Training load", "content": {}}}
+  customItems.delete:
+    args: {"id": "0", "itemId": 12}
+  customItems.reorder:
+    args: {"id": "0", "body": [{"id": 12, "index": 1}]}
+  library.applyCurrentPlanChanges:
+    args: {"id": "0"}
+  athletes.get:
+    args: {"id": "0"}
+  athletes.update:
+    args: {"id": "0", "body": {"name": "Sam"}}
+  sports.get:
+    args: {"athleteId": "0", "id": "i1234"}
+  sports.update:
+    args: {"athleteId": "0", "id": "i1234", "recalcHrZones": false, "body": {"types": ["Ride"]}}
+  sports.delete:
+    args: {"athleteId": "0", "id": 12}
+  sports.list:
+    args: {"athleteId": "0"}
+  sports.updateMany:
+    args: {"athleteId": "0", "recalcHrZones": false, "body": [{"types": ["Ride"], "id": 12}]}
+  sports.create:
+    args: {"athleteId": "0", "body": {"types": ["Ride"]}}
+  athletes.updatePlans:
+    args: {"body": [{"id": "i1234", "training_plan_id": 12, "training_plan_start_date": "2026-06-01"}]}
+  activities.uploadStreamsCsv:
+    args: {"id": "i1234", "file": {"base64": "YWJj", "filename": "training.fit"}}
+  activities.updateStreams:
+    args: {"id": "i1234", "body": [{"type": "watts", "data": [120, 150]}]}
+  activities.splitInterval:
+    args: {"id": "i1234", "splitAt": 12}
+  activities.updateInterval:
+    args: {"id": "i1234", "intervalId": 12, "body": {"start_index": 2, "end_index": 75, "type": "WORK"}}
+  activities.getIntervals:
+    args: {"id": "i1234"}
+  activities.updateIntervals:
+    args: {"id": "i1234", "body": [{"start_index": 2, "end_index": 75, "type": "WORK"}]}
+  activities.replaceIntervals:
+    args: {"id": "i1234", "body": [{"start_index": 2, "end_index": 75, "type": "WORK"}]}
+  activities.deleteIntervals:
+    args: {"id": "i1234", "body": [{"start_index": 2, "end_index": 75, "type": "WORK"}]}
+  activities.get:
+    args: {"id": "i1234"}
+  activities.update:
+    args: {"id": "i1234", "body": {"type": "Ride", "name": "Lunch ride", "start_date_local": "2026-06-01T12:00:00", "moving_time": 3600, "distance": 21000}}
+  activities.delete:
+    args: {"id": "i1234"}
+  library.downloadWorkout:
+    args: {"ext": ".fit", "body": {"name": "Tempo", "type": "Ride", "description": "- 10m 60%"}}
+  chats.sendMessage:
+    args: {"body": {"content": "Ride starts at 8.", "to_athlete_id": "i1234"}}
+  library.createWorkouts:
+    args: {"id": "0", "body": [{"name": "Tempo", "type": "Ride", "description": "- 10m 60%", "folder_id": 12}]}
+  library.listWorkouts:
+    args: {"id": "0"}
+  library.createWorkout:
+    args: {"id": "0", "body": {"name": "Tempo", "type": "Ride", "description": "- 10m 60%", "folder_id": 12}}
+  gear.replace:
+    args: {"id": "0", "gearId": "i1234", "body": {"name": "Road bike", "type": "Bike"}}
+  gear.createReminder:
+    args: {"id": "0", "gearId": "i1234", "body": {"name": "Service", "distance": 2000000}}
+  gear.create:
+    args: {"id": "0", "body": {"name": "Road bike", "type": "Bike"}}
+  library.shareFolderWithMe:
+    args: {"id": "0", "folderId": 12}
+  library.importWorkoutFile:
+    args: {"id": "0", "folderId": 12, "type": "Ride", "file": {"base64": "YWJj", "filename": "training.fit"}}
+  library.listFolders:
+    args: {"id": "0"}
+  library.createFolder:
+    args: {"id": "0", "body": {"name": "Tempo sessions", "type": "FOLDER"}}
+  library.createSharedFolder:
+    args: {"id": "0", "body": {"name": "Tempo sessions", "type": "FOLDER", "visibility": "PUBLIC"}}
+  events.markDone:
+    args: {"id": "0", "eventId": 12}
+  events.createMany:
+    args: {"id": "0", "upsertOnUid": false, "updatePlanApplied": false, "body": [{"category": "WORKOUT", "name": "Tempo", "type": "Ride", "start_date_local": "2026-06-01T08:00:00"}]}
+  events.applyPlan:
+    args: {"id": "0", "body": {"start_date_local": "2026-06-01", "folder_id": 12}}
+  library.duplicateWorkouts:
+    args: {"id": "0", "body": {"workoutIds": [12], "weeksBetween": 1, "numCopies": 1}}
+  events.duplicate:
+    args: {"id": "0", "body": {"eventIds": [12], "weeksBetween": 1, "numCopies": 1}}
+  library.downloadWorkoutForAthlete:
+    args: {"id": "0", "ext": ".fit", "body": {"name": "Tempo", "type": "Ride", "description": "- 10m 60%"}}
+  activities.downloadFitFiles:
+    args: {"id": "0", "ids": ["i1234", "i1235"]}
+  customItems.uploadImage:
+    args: {"id": "0", "itemId": 12, "file": {"base64": "YWJj", "filename": "training.fit"}}
+  customItems.list:
+    args: {"id": "0"}
+  customItems.create:
+    args: {"id": "0", "body": {"type": "FITNESS_CHART", "name": "Training load", "content": {}}}
+  customItems.createSharedItem:
+    args: {"id": "0", "body": {"type": "FITNESS_CHART", "name": "Training load", "content": {}, "visibility": "PUBLIC"}}
+  activities.createManualBatch:
+    args: {"id": "0", "body": [{"type": "Ride", "name": "Lunch ride", "start_date_local": "2026-06-01T12:00:00", "moving_time": 3600, "distance": 21000}]}
+  activities.createManual:
+    args: {"id": "0", "body": {"type": "Ride", "name": "Lunch ride", "start_date_local": "2026-06-01T12:00:00", "moving_time": 3600, "distance": 21000}}
+  activities.list:
+    args: {"id": "0", "oldest": "2026-06-01", "fields": ["id", "name"]}
+  activities.upload:
+    args: {"id": "0", "file": {"base64": "YWJj", "filename": "training.fit"}}
+  chats.listActivityMessages:
+    args: {"id": "i1234"}
+  chats.sendActivityMessage:
+    args: {"id": "i1234", "body": {"content": "Great ride!"}}
+  activities.downloadFile:
+    args: {"id": "i1234"}
+  activities.replaceFile:
+    args: {"id": "i1234", "file": {"base64": "YWJj", "filename": "training.fit"}}
+  sharedEvents.get:
+    args: {"id": 12}
+  sports.listPaceDistances:
+    args: {}
+  library.searchForFolders:
+    args: {"q": "Tempo", "weeks_min": 1, "weeks_max": 8, "hours_per_week_min": 2, "hours_per_week_max": 8}
+  chats.listMessages:
+    args: {"id": 12}
+  chats.get:
+    args: {"id": 12}
+  athletes.list:
+    args: {}
+  events.downloadWorkouts:
+    args: {"id": "0", "ext": ".fit", "oldest": "2026-06-01", "newest": "2026-06-07"}
+  library.listWorkoutTags:
+    args: {"id": "0"}
+  wellness.list:
+    args: {"id": "0"}
+  weather.getForecast:
+    args: {"id": "0"}
+  athletes.getTotals:
+    args: {"id": "0", "oldest": "2026-06-01"}
+  athletes.getDeviceSettings:
+    args: {"id": "0", "deviceClass": "desktop"}
+  routes.checkMerge:
+    args: {"id": "0", "route_id": 12, "other_id": 12}
+  routes.list:
+    args: {"id": "0"}
+  athletes.getProfile:
+    args: {"id": "0"}
+  activities.getPowerHrCurve:
+    args: {"id": "0", "start": "2026-06-01", "end": "2026-06-07"}
+  activities.listAthletePowerCurves:
+    args: {"id": "0", "type": "Ride"}
+  activities.listAthletePaceCurves:
+    args: {"id": "0"}
+  activities.getAthleteMmpModel:
+    args: {"id": "0", "type": "Ride"}
+  activities.listAthleteHrCurves:
+    args: {"id": "0"}
+  chats.listGroups:
+    args: {"id": "0"}
+  gear.list:
+    args: {"id": "0"}
+  gear.calculateUsage:
+    args: {"id": "0", "gearId": "i1234"}
+  events.listFitnessModelEvents:
+    args: {"id": "0"}
+  events.downloadWorkout:
+    args: {"id": "0", "eventId": 12, "ext": ".fit"}
+  events.listTags:
+    args: {"id": "0"}
+  athletes.getConnections:
+    args: {"id": "0"}
+  chats.list:
+    args: {"id": "0"}
+  athletes.getSummary:
+    args: {"id": "0"}
+  activities.listTags:
+    args: {"id": "0"}
+  activities.listPowerCurves:
+    args: {"id": "0", "oldest": "2026-06-01", "newest": "2026-06-07"}
+  activities.listPaceCurves:
+    args: {"id": "0", "oldest": "2026-06-01", "newest": "2026-06-07"}
+  activities.listHrCurves:
+    args: {"id": "0", "oldest": "2026-06-01", "newest": "2026-06-07"}
+  activities.searchFull:
+    args: {"id": "0", "q": "Tempo"}
+  activities.search:
+    args: {"id": "0", "q": "Tempo"}
+  activities.searchForIntervals:
+    args: {"id": "0", "minSecs": 30, "maxSecs": 120, "minIntensity": 75, "maxIntensity": 125}
+  activities.downloadCsv:
+    args: {"id": "0"}
+  activities.listAround:
+    args: {"id": "0", "activity_id": "i1234"}
+  sports.listPaceDistancesForSport:
+    args: {"athleteId": "0", "id": "i1234"}
+  sports.listMatchingActivities:
+    args: {"athleteId": "0", "id": "i1234"}
+  activities.getMany:
+    args: {"athleteId": "0", "ids": ["i1234", "i1235"]}
+  activities.getWeatherSummary:
+    args: {"id": "i1234"}
+  activities.getTimeAtHeartRate:
+    args: {"id": "i1234"}
+  activities.getStreams:
+    args: {"id": "i1234"}
+  activities.getSftAnalysis:
+    args: {"id": "i1234"}
+  activities.getSegments:
+    args: {"id": "i1234"}
+  activities.getPowerVsHr:
+    args: {"id": "i1234"}
+  activities.getPowerSpikeModel:
+    args: {"id": "i1234"}
+  activities.getPowerHistogram:
+    args: {"id": "i1234"}
+  activities.getPowerCurve:
+    args: {"id": "i1234"}
+  activities.listSingleActivityPowerCurves:
+    args: {"id": "i1234"}
+  activities.getPaceHistogram:
+    args: {"id": "i1234"}
+  activities.getPaceCurve:
+    args: {"id": "i1234"}
+  activities.getMap:
+    args: {"id": "i1234"}
+  activities.getIntervalStats:
+    args: {"id": "i1234", "start_index": 0, "end_index": 100}
+  activities.getHrTrainingLoadModel:
+    args: {"id": "i1234"}
+  activities.getHrHistogram:
+    args: {"id": "i1234"}
+  activities.getHrCurve:
+    args: {"id": "i1234"}
+  activities.downloadGpxFile:
+    args: {"id": "i1234"}
+  activities.getGapHistogram:
+    args: {"id": "i1234"}
+  activities.downloadFitFile:
+    args: {"id": "i1234"}
+  activities.findBestEfforts:
+    args: {"id": "i1234", "stream": "watts"}
+  events.list:
+    args: {"id": "0"}
+  connection.disconnectApp:
+    args: {}
+  activities.deleteTombstone:
+    args: {"id": "i1234"}

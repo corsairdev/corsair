@@ -1,0 +1,705 @@
+---
+title: "Intervals.icu API: Athletes"
+sidebarTitle: "Athletes"
+description: "Intervals.icu API reference for Athletes: 11 `intervalsicu.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Intervals.icu API reference](/plugins/intervalsicu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`athletes.get`
+
+Get the athlete with sportSettings and custom_items.
+
+**Risk:** `read`
+
+```ts
+await corsair.intervalsicu.api.athletes.get({ id: '0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  profile_medium?: string | null,
+  measurement_preference?: string | null,
+  weight?: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getConnections
+
+`athletes.getConnections`
+
+Get devices and platform apps the athlete has connected.
+
+**Risk:** `read`
+
+```ts
+await corsair.intervalsicu.api.athletes.getConnections({ id: '0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `garmin_health_connected` | `boolean \| null` | No | — |
+| `garmin_training_connected` | `boolean \| null` | No | — |
+| `polar_connected` | `boolean \| null` | No | — |
+| `suunto_connected` | `boolean \| null` | No | — |
+| `coros_connected` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getDeviceSettings
+
+`athletes.getDeviceSettings`
+
+Get the athlete's settings for phone, tablet or desktop.
+
+**Risk:** `read`
+
+```ts
+await corsair.intervalsicu.api.athletes.getDeviceSettings({ id: '0', deviceClass: 'desktop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `deviceClass` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## getProfile
+
+`athletes.getProfile`
+
+Get athlete profile info.
+
+**Risk:** `read`
+
+```ts
+await corsair.intervalsicu.api.athletes.getProfile({ id: '0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `athlete` | `any \| null` | No | — |
+| `sharedFolders` | `object[] \| null` | No | — |
+| `customItems` | `Record<string, any>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sharedFolders full type">
+
+```text
+{
+  athlete_id?: string | number | null,
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: string | null,
+  children?: Record<string, any>[] | null,
+  start_date_local?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`athletes.getSummary`
+
+Summary information for followed athletes.
+
+**Risk:** `read`
+
+```ts
+await corsair.intervalsicu.api.athletes.getSummary({ id: '0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ext` | `"" \| .csv` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `tags` | `(string \| number)[]` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: number | string | null,
+  time?: number | string | null,
+  moving_time?: number | string | null,
+  elapsed_time?: number | string | null,
+  calories?: number | string | null,
+  total_elevation_gain?: number | string | null,
+  distance?: number | string | null,
+  date?: string | null,
+  athlete_id?: string | number | null,
+  external_id?: string | number | null,
+  weight?: number | string | null
+}[] | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTotals
+
+`athletes.getTotals`
+
+Totals, averages and standard deviations for activity and wellness fields over a date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.intervalsicu.api.athletes.getTotals({ id: '0', oldest: '2026-06-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `oldest` | `string` | Yes | — |
+| `newest` | `string` | No | — |
+| `activityFields` | `(string \| number)[]` | No | — |
+| `wellnessFields` | `(string \| number)[]` | No | — |
+| `groupBy` | `string` | No | — |
+| `type` | `string` | No | — |
+| `filters` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+(string | {
+  field_id?: string,
+  operator?: string,
+  value?: any
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unknownActivityFields` | `string[] \| null` | No | — |
+| `unknownWellnessFields` | `string[] \| null` | No | — |
+| `oldest` | `string \| null` | No | — |
+| `newest` | `string \| null` | No | — |
+| `groupBy` | `string \| null` | No | — |
+| `rows` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+## getTrainingPlan
+
+`athletes.getTrainingPlan`
+
+Get the athlete's training plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.intervalsicu.api.athletes.getTrainingPlan({ id: '0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `athlete_id` | `string \| number \| null` | No | — |
+| `training_plan_id` | `number \| string \| null` | No | — |
+| `training_plan_start_date` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `training_plan_last_applied` | `string \| null` | No | — |
+| `training_plan` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="training_plan full type">
+
+```text
+{
+  athlete_id?: string | number | null,
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: string | null,
+  children?: Record<string, any>[] | null,
+  start_date_local?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`athletes.list`
+
+List athletes the caller is following or coaching, including the caller.
+
+**Risk:** `read`
+
+```ts
+await corsair.intervalsicu.api.athletes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ext_id_prefix` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  profile_medium?: string | null,
+  measurement_preference?: string | null,
+  weight?: number | string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`athletes.update`
+
+Update athlete settings. Changes may affect privacy, follower access and automatic uploads.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.intervalsicu.api.athletes.update({
+	id: '0',
+	body: { name: 'Sam' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  profile_medium?: string | null,
+  measurement_preference?: string | null,
+  weight_pref_lb?: boolean | null,
+  fahrenheit?: boolean | null,
+  wind_speed?: string | null,
+  rain?: string | null,
+  weight?: number | null,
+  email?: string | null,
+  sex?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  countries?: string[] | null,
+  languages?: string[] | null,
+  bikes?: Record<string, any>[] | null,
+  shoes?: Record<string, any>[] | null,
+  timezone?: string | null,
+  locale?: string | null,
+  date_format?: string | null,
+  time_format?: string | null,
+  visibility?: string | null,
+  icu_last_seen?: string | null,
+  status?: string | null,
+  status_updated?: string | null,
+  icu_resting_hr?: number | null,
+  icu_weight?: number | null,
+  icu_weight_sync?: string | null,
+  icu_activated?: string | null,
+  icu_queue_pos?: number | null,
+  icu_admin?: boolean | null,
+  icu_permission?: string | null,
+  icu_effort_secs?: number[] | null,
+  icu_coach?: boolean | null,
+  bio?: string | null,
+  website?: string | null,
+  icu_date_of_birth?: string | null,
+  icu_type_settings?: Record<string, any>[] | null,
+  icu_form_as_percent?: boolean | null,
+  icu_mmp_days?: number | null,
+  icu_wellness_prompt?: boolean | null,
+  wellness_last_prompt_date?: string | null,
+  icu_wellness_keys?: string[] | null,
+  private_wellness_keys?: string[] | null,
+  icu_track_menstrual_cycle?: boolean | null,
+  icu_menstrual_cycle_perm?: string | null,
+  activity_rpe_prompt?: boolean | null,
+  coach_ticks?: Record<string, any>[] | null,
+  icu_garmin_health?: boolean | null,
+  icu_garmin_training?: boolean | null,
+  icu_garmin_sync_activities?: boolean | null,
+  garmin_sync_activity_types?: string[] | null,
+  garmin_sync_after?: string | null,
+  icu_garmin_download_wellness?: boolean | null,
+  icu_garmin_upload_workouts?: boolean | null,
+  icu_garmin_outdoor_power_range?: number | null,
+  icu_garmin_hr_range?: number | null,
+  garmin_pace_range?: number | null,
+  garmin_power_target?: string | null,
+  icu_garmin_last_upload?: string | null,
+  icu_garmin_upload_filters?: Record<string, any>[] | null,
+  icu_garmin_wellness_keys?: string[] | null,
+  open_step_duration?: number | null,
+  polar_scope?: string | null,
+  polar_sync_activities?: boolean | null,
+  polar_sync_activity_types?: string[] | null,
+  polar_download_wellness?: boolean | null,
+  polar_wellness_keys?: string[] | null,
+  suunto_scope?: string | null,
+  suunto_user_id?: string | number | null,
+  suunto_sync_activities?: boolean | null,
+  suunto_sync_activity_types?: string[] | null,
+  suunto_upload_workouts?: boolean | null,
+  suunto_outdoor_power_range?: number | null,
+  suunto_hr_range?: number | null,
+  suunto_pace_range?: number | null,
+  suunto_last_upload?: string | null,
+  suunto_upload_filters?: Record<string, any>[] | null,
+  suunto_download_wellness?: boolean | null,
+  coros_user_id?: string | number | null,
+  coros_sync_activities?: boolean | null,
+  coros_upload_workouts?: boolean | null,
+  coros_download_wellness?: boolean | null,
+  coros_last_upload?: string | null,
+  concept2_user_id?: string | number | null,
+  concept2_sync_activities?: boolean | null,
+  hevy_user_id?: string | number | null,
+  zepp_user_id?: string | number | null,
+  zepp_sync_activities?: boolean | null,
+  zepp_upload_workouts?: boolean | null,
+  zepp_download_wellness?: boolean | null,
+  huawei_user_id?: string | number | null,
+  huawei_sync_activities?: boolean | null,
+  huawei_upload_workouts?: boolean | null,
+  huawei_download_wellness?: boolean | null,
+  wahoo_user_id?: string | number | null,
+  wahoo_sync_activities?: boolean | null,
+  wahoo_upload_workouts?: boolean | null,
+  zwift_user_id?: string | number | null,
+  zwift_sync_activities?: boolean | null,
+  zwift_upload_workouts?: boolean | null,
+  dropbox_scope?: string | null,
+  oura_scope?: string | null,
+  oura_wellness_keys?: string[] | null,
+  whoop_scope?: string | null,
+  whoop_wellness_keys?: string[] | null,
+  google_scope?: string | null,
+  google_wellness_keys?: string[] | null,
+  icu_email_verified?: boolean | null,
+  icu_email_disabled?: string | null,
+  email_notifications?: string[] | null,
+  push_notifications?: string[] | null,
+  notification_athlete_tags_enabled?: string[] | null,
+  follower_api_access?: string | null,
+  has_push_subscriptions?: boolean | null,
+  include_descr_in_plan_for_week?: boolean | null,
+  icu_send_achievements?: boolean | null,
+  icu_send_newsletter?: boolean | null,
+  icu_send_private_chat?: boolean | null,
+  icu_send_private_msg?: boolean | null,
+  icu_send_follow_req?: boolean | null,
+  icu_send_group_chat?: boolean | null,
+  icu_send_group_msg?: boolean | null,
+  icu_send_activity_chat?: boolean | null,
+  icu_send_followed_activity_chat?: boolean | null,
+  icu_send_coached_activity_chat?: boolean | null,
+  icu_send_activity_msg?: boolean | null,
+  icu_send_coach_me_req?: boolean | null,
+  icu_send_gear_alerts?: boolean | null,
+  icu_send_plan_for_week?: boolean | null,
+  icu_send_followed_new_activity?: boolean | null,
+  icu_send_coached_new_activity?: boolean | null,
+  icu_send_coach_tick?: boolean | null,
+  strava_allowed?: boolean | null,
+  strava_id?: number | string | null,
+  scope?: string | null,
+  strava_sync_activities?: boolean | null,
+  strava_sync_activity_types?: string[] | null,
+  strava_sync_other_activities?: boolean | null,
+  ignore_strava_gear?: boolean | null,
+  update_strava_name?: boolean | null,
+  add_weather_to_strava_descr?: boolean | null,
+  height?: number | null,
+  height_units?: string | null,
+  plan?: string | null,
+  plan_expires?: string | null,
+  trial_end_date?: string | null,
+  sponsored_by_chat_id?: number | string | null,
+  has_password?: boolean | null,
+  beta_user?: boolean | null,
+  currency?: string | null,
+  training_plan_id?: number | string | null,
+  training_plan_start_date?: string | null,
+  training_availability?: Record<string, any>[] | null,
+  recalcHrZones?: boolean | null,
+  applyToAll?: boolean | null,
+  localDate?: string | null,
+  icu_tags?: string[] | null,
+  icu_notes?: string | null,
+  strava_authorized?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  profile_medium?: string | null,
+  measurement_preference?: string | null,
+  weight?: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePlan
+
+`athletes.updatePlan`
+
+Change the athlete's training plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.intervalsicu.api.athletes.updatePlan({
+	id: '0',
+	body: { id: 'i1234', training_plan_id: 12, training_plan_start_date: '2026-06-01' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | number | null,
+  training_plan_id?: number | string | null,
+  training_plan_start_date?: string | null,
+  training_plan_alias?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `athlete_id` | `string \| number \| null` | No | — |
+| `training_plan_id` | `number \| string \| null` | No | — |
+| `training_plan_start_date` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `training_plan_last_applied` | `string \| null` | No | — |
+| `training_plan` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="training_plan full type">
+
+```text
+{
+  athlete_id?: string | number | null,
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: string | null,
+  children?: Record<string, any>[] | null,
+  start_date_local?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePlans
+
+`athletes.updatePlans`
+
+Change training plans for a list of athletes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.intervalsicu.api.athletes.updatePlans({
+	body: [{ id: 'i1234', training_plan_id: 12, training_plan_start_date: '2026-06-01' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | number | null,
+  training_plan_id?: number | string | null,
+  training_plan_start_date?: string | null,
+  training_plan_alias?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+

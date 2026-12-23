@@ -1,0 +1,160 @@
+---
+title: "Intervals.icu plugin"
+sidebarTitle: "Overview"
+description: "Analyze activities, plan workouts and manage wellness records, gear and training calendars with Intervals.icu."
+---
+
+Use **Intervals.icu** through Corsair: one client, typed API calls.
+
+Create an app in [Intervals.icu settings](https://forum.intervals.icu/t/intervals-icu-oauth-support/2759) and wait for approval. Register your exact callback URL. Use `intervalsicu({authType: 'oauth_2'})` and OAuth authorization code with PKCE. Exchange the code within two minutes. Keep the access token in the connected account. There is no refresh token, so sign in again if access is revoked. Never ask an athlete for a personal API key.
+
+Request only the scopes you need. WRITE includes READ. Use ACTIVITY for completed activities, routes and analysis, WELLNESS for wellness records, CALENDAR for planned events, CHATS for messages and groups, LIBRARY for workout folders, and SETTINGS for athlete, sport, gear and weather settings. The full plugin requests WRITE on all six, separated by commas. The athlete can limit consent.
+
+Use athlete ID `0` for the current user. Start with `activities.list` and use a returned activity ID for details. Pass local dates as YYYY-MM-DD. Move the date window to load earlier results and request fields explicitly for smaller responses. For CSV where offered, set the path suffix to `.csv`. Workouts use `.fit`, `.erg`, `.mrc` or `.zwo`. File uploads accept a URL or a Corsair file.
+
+The [API terms](https://www.intervals.icu/api-terms/) require transparent, permission-based processing and respect for source restrictions. Strava activities can be empty stubs. API keys, friend invite tokens and folder share tokens are omitted. The application webhook uses a shared value in the payload without a signature, so it is excluded.
+
+**What you get:**
+
+- 159 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/intervalsicu better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/intervalsicu better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/intervalsicu better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/intervalsicu better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { intervalsicu } from '@corsair-dev/intervalsicu';
+
+export const corsair = createCorsair({
+	plugins: [
+		intervalsicu({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Intervals.icu OAuth app.
+
+```ts
+intervalsicu({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Intervals.icu** — your tenants connect through Hub when they sign in.
+
+```ts
+intervalsicu({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'intervalsicu',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List rides and runs since June 1**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.intervalsicu.api.activities.list({
+	id: '0',
+	oldest: '2026-06-01',
+	fields: ['id', 'name'],
+});
+```
+
+
+**Record resting heart rate and weight**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.intervalsicu.api.wellness.update({
+	id: '0',
+	date: '2026-06-01',
+	body: { id: '2026-06-01', restingHR: 51, weight: 71.5 },
+});
+```
+
+
+See the full list on the [API](/plugins/intervalsicu/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/intervalsicu/api">
+    Every `intervalsicu.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
