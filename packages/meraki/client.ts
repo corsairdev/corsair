@@ -132,14 +132,38 @@ export async function send(
 	}
 	let response: Response;
 	try {
-		response = await fetch(url.toString(), {
+		const request: RequestInit = {
 			method,
 			headers,
 			body: body === undefined ? undefined : JSON.stringify(body),
 			redirect: 'manual',
 			credentials: 'omit',
 			signal: AbortSignal.timeout(60000),
-		});
+		};
+		response = await fetch(url.toString(), request);
+		// Dashboard can redirect the initial API call to the organization's shard.
+		// Only change the origin. A Location header cannot choose a new operation or query.
+		if ([301, 302, 307, 308].includes(response.status)) {
+			const location = response.headers.get('location');
+			if (location) {
+				const shard = new URL(location, url);
+				if (
+					shard.protocol === 'https:' &&
+					!shard.port &&
+					!shard.username &&
+					!shard.password &&
+					/^(?:n[0-9]+|api-mp)\.meraki\.com$/.test(shard.hostname) &&
+					shard.pathname === url.pathname &&
+					shard.search === url.search
+				) {
+					await response.body?.cancel();
+					response = await fetch(
+						shard.origin + url.pathname + url.search,
+						request,
+					);
+				}
+			}
+		}
 	} catch {
 		throw new Error(
 			'Meraki connection failed.' +

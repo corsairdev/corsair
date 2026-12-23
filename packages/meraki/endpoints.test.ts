@@ -194,3 +194,43 @@ it('round trips the cursor without following the link', async () => {
 	await api.organizations.list({ startingAfter: page.next });
 	expect(String(mock.mock.calls[1]![0])).toContain('startingAfter=abc%2B');
 });
+
+it('preserves the VLAN operation and arbitrary MAC assignments on an HTTPS shard redirect', async () => {
+	const body = {
+		fixedIpAssignments: {
+			'02:00:00:00:00:42': { ip: '192.0.2.3', name: 'printer' },
+		},
+	};
+	const location =
+		'https://n123.meraki.com/api/v1/networks/N_1/appliance/vlans/7';
+	mock
+		.mockResolvedValueOnce(
+			new Response(null, { status: 307, headers: { location } }),
+		)
+		.mockResolvedValueOnce(Response.json(body));
+	const result = await api.appliance.updateNetworkVlan({
+		networkId: 'N_1',
+		vlanId: 7,
+		body,
+	});
+	expect(result).toMatchObject(body);
+	expect(mock.mock.calls[1]![0]).toBe(location);
+	expect(mock.mock.calls[1]![1]?.method).toBe('PUT');
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))).toEqual(body);
+	expect(
+		new Headers(mock.mock.calls[1]![1]?.headers).get('authorization'),
+	).toBe('Bearer ' + key);
+});
+it.each([
+	'https://n123.meraki.com.example.org/api/v1/organizations',
+	'http://n123.meraki.com/api/v1/organizations',
+	'https://n123.meraki.com/api/v1/networks',
+	'https://n123.meraki.com/api/v1/organizations?foo=bar',
+	'https://user@n123.meraki.com/api/v1/organizations',
+])('never sends credentials to an untrusted Location %s', async (location) => {
+	mock.mockResolvedValueOnce(
+		new Response(null, { status: 307, headers: { location } }),
+	);
+	await expect(api.organizations.list({})).rejects.toThrow();
+	expect(mock).toHaveBeenCalledTimes(1);
+});

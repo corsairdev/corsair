@@ -4480,14 +4480,10 @@ export const merakiEndpointInputSchemas = {
 				dhcpBootNextServer: z.string().optional(),
 				dhcpBootFilename: z.string().optional(),
 				fixedIpAssignments: z
-					.strictObject({
-						'22:33:44:55:66:77': z
-							.strictObject({
-								ip: z.string().optional(),
-								name: z.string().optional(),
-							})
-							.optional(),
-					})
+					.record(
+						z.string(),
+						z.strictObject({ ip: z.string(), name: z.string().optional() }),
+					)
 					.optional(),
 				reservedIpRanges: z
 					.array(
