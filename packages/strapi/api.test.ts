@@ -29,7 +29,7 @@ if (!key || !process.env.STRAPI_BASE_URL)
 				await account.keys.set_api_key(key);
 				await account.keys.set_base_url(process.env.STRAPI_BASE_URL ?? '');
 				await expect(
-					account.api.media.listPage({ pagination: { page: 1, pageSize: 1 } }),
+					account.api.media.list({ filters: { id: { $eq: 0 } } }),
 				).resolves.toBeDefined();
 			} finally {
 				cleanup();

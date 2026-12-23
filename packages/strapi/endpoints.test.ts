@@ -69,10 +69,20 @@ it('covers every operation', () => {
 	);
 });
 it.each(cases)('$id sends the documented request', async (c) => {
+	const draft =
+		c.id === 'collections.createDraft' || c.id === 'collections.saveDraft';
+	if (draft)
+		mock.mockResolvedValueOnce(
+			Response.json({
+				data: [
+					{ schema: { pluralName: 'restaurants', draftAndPublish: true } },
+				],
+			}),
+		);
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
 	await call(c.id, c.args);
-	expect(mock).toHaveBeenCalledTimes(1);
-	const [target, init] = mock.mock.calls[0]!;
+	expect(mock).toHaveBeenCalledTimes(draft ? 2 : 1);
+	const [target, init] = mock.mock.calls.at(-1)!;
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe(
 		'https://cms.example.org/team/api' + c.path,
@@ -254,3 +264,84 @@ it.each(['media.replace', 'media.updateInfo'] as const)(
 		expect(mock).not.toHaveBeenCalled();
 	},
 );
+it('preserves the vendor code without the message', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ message: key, ...{ error: { name: 'ValidationError' } } },
+			{ status: 400 },
+		),
+	);
+	const e = await call(probe.id, probe.args).catch((e: Error) => e);
+	expect(e).toBeInstanceOf(ApiError);
+	expect(String(e)).toContain('ValidationError');
+	expect(String(e)).not.toContain(key);
+});
+it('refuses a draft that would publish immediately', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: [{ schema: { pluralName: 'posts', draftAndPublish: false } }],
+		}),
+	);
+	await expect(
+		api.collections.createDraft({
+			contentType: 'posts',
+			body: { data: { title: 'private' } },
+		}),
+	).rejects.toThrow(/Draft/);
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+it('accepts an empty caption and refuses null', () => {
+	for (const caption of [null, ''])
+		expect(
+			endpointSchemas['media.updateInfo'].input.safeParse({
+				id: 1,
+				body: { fileInfo: { caption } },
+			}).success,
+		).toBe(caption !== null);
+});
+it('reports only the field path from validation details', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{
+				error: {
+					name: 'ValidationError',
+					message: key,
+					details: { errors: [{ path: ['data', 'title'], value: key }] },
+				},
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(api.media.list({})).rejects.toThrow(
+		'ValidationError at data.title',
+	);
+});
+
+it('retries short throttles for reads only', async () => {
+	const check = async (c: Case, wait: number) => {
+		const err = new ApiError(
+			{ method: c.method as 'GET', url: c.id },
+			{
+				status: 429,
+				ok: false,
+				statusText: 'limited',
+				url: c.id,
+				body: undefined,
+			},
+			'limited',
+			{ retryAfter: wait },
+		);
+		const { errorHandlers } = await import('./error-handlers');
+		return errorHandlers.RATE_LIMIT.handler(err);
+	};
+	expect(
+		await check(
+			cases.find((c) => c.risk === 'read' && c.method === 'POST') ?? probe,
+			2000,
+		),
+	).toMatchObject({ maxRetries: 3, headersRetryAfterMs: 2000 });
+	expect(await check(probe, 61000)).toMatchObject({ maxRetries: 0 });
+	expect(
+		await check(cases.find((c) => c.risk === 'destructive')!, 100),
+	).toMatchObject({ maxRetries: 0 });
+});

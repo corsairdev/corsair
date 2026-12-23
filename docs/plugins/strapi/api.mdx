@@ -86,11 +86,86 @@ await corsair.strapi.api.collections.create({
 
 ---
 
+### createDraft
+
+`collections.createDraft`
+
+Save a draft after confirming Draft & Publish is enabled. Refuses types without it because they publish immediately.
+
+**Risk:** `write`
+
+```ts
+await corsair.strapi.api.collections.createDraft({
+	contentType: 'restaurants',
+	body: {
+		data: { name: 'Bistro' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `locale` | `string` | No | — |
+| `fields` | `string[]` | No | — |
+| `populate` | `string \| string[] \| Record<string, JsonValue>` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  documentId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  publishedAt?: string | null,
+  locale?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### delete
 
 `collections.delete`
 
-Delete the selected document and locale.
+Delete the selected document. Setting locale to * deletes every translation.
 
 **Risk:** `destructive`
 
@@ -267,6 +342,83 @@ await corsair.strapi.api.collections.list({
 
 ---
 
+### saveDraft
+
+`collections.saveDraft`
+
+Save a draft after confirming Draft & Publish is enabled. Refuses types without it because they publish immediately.
+
+**Risk:** `write`
+
+```ts
+await corsair.strapi.api.collections.saveDraft({
+	contentType: 'restaurants',
+	documentId: 'hgv1vny5cebq2l3czil1rpb3',
+	body: {
+		data: { name: 'Bistro' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `documentId` | `string \| number` | Yes | — |
+| `locale` | `string` | No | — |
+| `fields` | `string[]` | No | — |
+| `populate` | `string \| string[] \| Record<string, JsonValue>` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  documentId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  publishedAt?: string | null,
+  locale?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### update
 
 `collections.update`
@@ -345,13 +497,212 @@ await corsair.strapi.api.collections.update({
 
 ---
 
+## Components
+
+### get
+
+`components.get`
+
+Inspect fields and relations by UID from components.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.strapi.api.components.get({ uid: 'shared.address' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid: string,
+  schema: {
+    displayName?: string,
+    attributes: Record<string, {
+      type: string
+    }>,
+    pluralName?: string,
+    singularName?: string,
+    draftAndPublish?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`components.list`
+
+List components and inspect their fields and UIDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.strapi.api.components.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid: string,
+  schema: {
+    displayName?: string,
+    attributes: Record<string, {
+      type: string
+    }>,
+    pluralName?: string,
+    singularName?: string,
+    draftAndPublish?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Content Types
+
+### get
+
+`contentTypes.get`
+
+Inspect fields and relations by UID from contentTypes.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.strapi.api.contentTypes.get({ uid: 'api::restaurant.restaurant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid: string,
+  schema: {
+    displayName?: string,
+    attributes: Record<string, {
+      type: string
+    }>,
+    pluralName?: string,
+    singularName?: string,
+    draftAndPublish?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`contentTypes.list`
+
+List content types and inspect their fields and UIDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.strapi.api.contentTypes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `collectionType \| singleType` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid: string,
+  schema: {
+    displayName?: string,
+    attributes: Record<string, {
+      type: string
+    }>,
+    pluralName?: string,
+    singularName?: string,
+    draftAndPublish?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Folders
 
 ### get
 
 `folders.get`
 
-Read folder details.
+Read folder details. Requires Strapi 5.63 or later.
 
 **Risk:** `read`
 
@@ -394,7 +745,7 @@ await corsair.strapi.api.folders.get({ id: 2 });
 
 `folders.listPage`
 
-List a page of folders.
+List a page of folders. Requires Strapi 5.63 or later.
 
 **Risk:** `read`
 
@@ -597,7 +948,7 @@ await corsair.strapi.api.media.list({});
 
 `media.listPage`
 
-List a page of files.
+List a page of files on Strapi 5.49 or later. Use media.list on older sites.
 
 **Risk:** `read`
 
@@ -753,7 +1104,7 @@ await corsair.strapi.api.media.replace({
 
 `media.updateInfo`
 
-Edit a file name, alternative text or caption without replacing the file.
+Edit a file name, alternative text or caption. Send an empty string to clear a caption or alternative text.
 
 **Risk:** `write`
 
@@ -780,8 +1131,8 @@ await corsair.strapi.api.media.updateInfo({
 {
   fileInfo: {
     name?: string,
-    alternativeText?: string | null,
-    caption?: string | null
+    alternativeText?: string,
+    caption?: string
   }
 }
 ```
@@ -811,7 +1162,7 @@ await corsair.strapi.api.media.updateInfo({
 
 `media.upload`
 
-Upload a media file. Set folder to a folder ID or null for the library root. Omit it for API Uploads.
+Upload a media file. Set folder to a folder ID or null for the library root. Omit it for API Uploads. Older versions may ignore folder. Use 5.68 or later for folder placement.
 
 **Risk:** `write`
 
@@ -886,7 +1237,7 @@ await corsair.strapi.api.media.upload({
 
 `singles.delete`
 
-Delete the selected document and locale.
+Delete the selected document. Setting locale to * deletes every translation.
 
 **Risk:** `destructive`
 

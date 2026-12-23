@@ -18,7 +18,8 @@ export const routes = {
 	'collections.delete': {
 		path: '/{contentType}/{documentId}',
 		method: 'DELETE',
-		description: 'Delete the selected document and locale.',
+		description:
+			'Delete the selected document. Setting locale to * deletes every translation.',
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -48,7 +49,8 @@ export const routes = {
 	'singles.delete': {
 		path: '/{contentType}',
 		method: 'DELETE',
-		description: 'Delete the selected document and locale.',
+		description:
+			'Delete the selected document. Setting locale to * deletes every translation.',
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -70,7 +72,8 @@ export const routes = {
 	'media.listPage': {
 		path: '/upload/files/page',
 		method: 'GET',
-		description: 'List a page of files.',
+		description:
+			'List a page of files on Strapi 5.49 or later. Use media.list on older sites.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -84,14 +87,14 @@ export const routes = {
 	'folders.listPage': {
 		path: '/upload/folders',
 		method: 'GET',
-		description: 'List a page of folders.',
+		description: 'List a page of folders. Requires Strapi 5.63 or later.',
 		riskLevel: 'read',
 		empty: false,
 	},
 	'folders.get': {
 		path: '/upload/folders/{id}',
 		method: 'GET',
-		description: 'Read folder details.',
+		description: 'Read folder details. Requires Strapi 5.63 or later.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -106,7 +109,7 @@ export const routes = {
 		path: '/upload',
 		method: 'POST',
 		description:
-			'Edit a file name, alternative text or caption without replacing the file.',
+			'Edit a file name, alternative text or caption. Send an empty string to clear a caption or alternative text.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -114,7 +117,7 @@ export const routes = {
 		path: '/upload',
 		method: 'POST',
 		description:
-			'Upload a media file. Set folder to a folder ID or null for the library root. Omit it for API Uploads.',
+			'Upload a media file. Set folder to a folder ID or null for the library root. Omit it for API Uploads. Older versions may ignore folder. Use 5.68 or later for folder placement.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -124,6 +127,50 @@ export const routes = {
 		description:
 			'Replace the bytes of the selected file everywhere it is used.',
 		riskLevel: 'destructive',
+		empty: false,
+	},
+	'contentTypes.list': {
+		method: 'GET',
+		path: '/content-type-builder/content-types',
+		description: 'List content types and inspect their fields and UIDs.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'contentTypes.get': {
+		method: 'GET',
+		path: '/content-type-builder/content-types/{uid}',
+		description: 'Inspect fields and relations by UID from contentTypes.list.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'components.list': {
+		method: 'GET',
+		path: '/content-type-builder/components',
+		description: 'List components and inspect their fields and UIDs.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'components.get': {
+		method: 'GET',
+		path: '/content-type-builder/components/{uid}',
+		description: 'Inspect fields and relations by UID from components.list.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'collections.createDraft': {
+		path: '/{contentType}',
+		method: 'POST',
+		description:
+			'Save a draft after confirming Draft & Publish is enabled. Refuses types without it because they publish immediately.',
+		riskLevel: 'write',
+		empty: false,
+	},
+	'collections.saveDraft': {
+		path: '/{contentType}/{documentId}',
+		method: 'PUT',
+		description:
+			'Save a draft after confirming Draft & Publish is enabled. Refuses types without it because they publish immediately.',
+		riskLevel: 'write',
 		empty: false,
 	},
 } as const;

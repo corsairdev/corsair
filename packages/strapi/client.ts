@@ -55,13 +55,27 @@ function errorCode(text: string, credential: string) {
 			status?: unknown;
 			type?: unknown;
 			name?: unknown;
-			error?: { code?: unknown };
+			error?: {
+				code?: unknown;
+				name?: unknown;
+				details?: { errors?: { path?: unknown }[] };
+			};
 		} = JSON.parse(text);
-		const code = data.error?.code ?? data.code;
+		const code = data.error?.name ?? data.error?.code ?? data.code;
 		if (typeof code !== 'string' && typeof code !== 'number') return '';
 		const value = String(code);
+		const path = data.error?.details?.errors?.[0]?.path;
+		const suffix =
+			Array.isArray(path) &&
+			path.length <= 12 &&
+			path.every(
+				(x) => /^[a-zA-Z0-9_-]{1,64}$/.test(String(x)) && x !== credential,
+			)
+				? ' at ' + path.join('.')
+				: '';
+
 		return /^[A-Za-z0-9_.:-]{1,96}$/.test(value) && value !== credential
-			? ' ' + value
+			? ' ' + value + suffix
 			: '';
 	} catch {
 		return '';
@@ -142,6 +156,25 @@ export async function send(
 	const route = routes[id];
 	const { method, path } = route;
 	const fields = { ...args };
+	if (id === 'collections.createDraft' || id === 'collections.saveDraft') {
+		const types = (await send(credential, 'contentTypes.list', {
+			kind: 'collectionType',
+		})) as {
+			data?: Array<{
+				schema?: { pluralName?: string; draftAndPublish?: boolean };
+			}>;
+		};
+		if (
+			!Array.isArray(types?.data) ||
+			!types.data.some(
+				(t) =>
+					t?.schema?.pluralName === args.contentType &&
+					t.schema?.draftAndPublish === true,
+			)
+		)
+			throw new Error('Draft & Publish must be enabled for this collection.');
+		fields.status = 'draft';
+	}
 	const target = path.replace(/\{([\w-]+)\}/g, (_, name: string) => {
 		const value = fields[name];
 		if (

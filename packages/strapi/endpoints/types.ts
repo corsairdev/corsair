@@ -342,8 +342,8 @@ export const strapiEndpointInputSchemas = {
 			body: z.strictObject({
 				fileInfo: z.strictObject({
 					name: z.string().min(1).optional(),
-					alternativeText: z.string().nullish(),
-					caption: z.string().nullish(),
+					alternativeText: z.string().optional(),
+					caption: z.string().optional(),
 				}),
 			}),
 		}),
@@ -376,6 +376,81 @@ export const strapiEndpointInputSchemas = {
 					})
 					.optional(),
 			}),
+		}),
+	),
+	'contentTypes.list': z.lazy(() =>
+		z.strictObject({
+			kind: z.enum(['collectionType', 'singleType']).optional(),
+		}),
+	),
+	'contentTypes.get': z.lazy(() => z.strictObject({ uid: pathId })),
+	'components.list': z.lazy(() => z.strictObject({})),
+	'components.get': z.lazy(() => z.strictObject({ uid: pathId })),
+	'collections.createDraft': z.lazy(() =>
+		z.strictObject({
+			contentType: z
+				.string()
+				.regex(/^[a-zA-Z0-9_-]+$/)
+				.refine(
+					(v) =>
+						![
+							'upload',
+							'users',
+							'auth',
+							'admin',
+							'connect',
+							'content-manager',
+							'content-type-builder',
+							'api-tokens',
+							'transfer',
+							'users-permissions',
+						].includes(v.toLowerCase()),
+				),
+			locale: z.string().min(1).optional(),
+
+			fields: z.array(z.string()).optional(),
+			populate: z
+				.union([
+					z.string(),
+					z.array(z.string()),
+					z.record(z.string(), z.json()),
+				])
+				.optional(),
+			body: z.strictObject({ data: z.record(z.string(), z.json()) }),
+		}),
+	),
+	'collections.saveDraft': z.lazy(() =>
+		z.strictObject({
+			contentType: z
+				.string()
+				.regex(/^[a-zA-Z0-9_-]+$/)
+				.refine(
+					(v) =>
+						![
+							'upload',
+							'users',
+							'auth',
+							'admin',
+							'connect',
+							'content-manager',
+							'content-type-builder',
+							'api-tokens',
+							'transfer',
+							'users-permissions',
+						].includes(v.toLowerCase()),
+				),
+			documentId: pathId,
+			locale: z.string().min(1).optional(),
+
+			fields: z.array(z.string()).optional(),
+			populate: z
+				.union([
+					z.string(),
+					z.array(z.string()),
+					z.record(z.string(), z.json()),
+				])
+				.optional(),
+			body: z.strictObject({ data: z.record(z.string(), z.json()) }),
 		}),
 	),
 };
@@ -611,6 +686,102 @@ export const strapiEndpointOutputSchemas = {
 			size: z.number().nullish(),
 			alternativeText: z.string().nullish(),
 			caption: z.string().nullish(),
+		}),
+	),
+	'contentTypes.list': z.lazy(() =>
+		z.object({
+			data: z.array(
+				z.looseObject({
+					uid: z.string(),
+					schema: z.looseObject({
+						displayName: z.string().optional(),
+						attributes: z.record(
+							z.string(),
+							z.looseObject({ type: z.string() }),
+						),
+						pluralName: z.string().optional(),
+						singularName: z.string().optional(),
+						draftAndPublish: z.boolean().optional(),
+					}),
+				}),
+			),
+		}),
+	),
+	'contentTypes.get': z.lazy(() =>
+		z.object({
+			data: z.looseObject({
+				uid: z.string(),
+				schema: z.looseObject({
+					displayName: z.string().optional(),
+					attributes: z.record(z.string(), z.looseObject({ type: z.string() })),
+					pluralName: z.string().optional(),
+					singularName: z.string().optional(),
+					draftAndPublish: z.boolean().optional(),
+				}),
+			}),
+		}),
+	),
+	'components.list': z.lazy(() =>
+		z.object({
+			data: z.array(
+				z.looseObject({
+					uid: z.string(),
+					schema: z.looseObject({
+						displayName: z.string().optional(),
+						attributes: z.record(
+							z.string(),
+							z.looseObject({ type: z.string() }),
+						),
+						pluralName: z.string().optional(),
+						singularName: z.string().optional(),
+						draftAndPublish: z.boolean().optional(),
+					}),
+				}),
+			),
+		}),
+	),
+	'components.get': z.lazy(() =>
+		z.object({
+			data: z.looseObject({
+				uid: z.string(),
+				schema: z.looseObject({
+					displayName: z.string().optional(),
+					attributes: z.record(z.string(), z.looseObject({ type: z.string() })),
+					pluralName: z.string().optional(),
+					singularName: z.string().optional(),
+					draftAndPublish: z.boolean().optional(),
+				}),
+			}),
+		}),
+	),
+	'collections.createDraft': z.lazy(() =>
+		z.looseObject({
+			data: z
+				.looseObject({
+					id: identifier.nullish(),
+					documentId: z.string().nullish(),
+					createdAt: z.string().nullish(),
+					updatedAt: z.string().nullish(),
+					publishedAt: z.string().nullish(),
+					locale: z.string().nullish(),
+				})
+				.nullable(),
+			meta: z.looseObject({}).optional(),
+		}),
+	),
+	'collections.saveDraft': z.lazy(() =>
+		z.looseObject({
+			data: z
+				.looseObject({
+					id: identifier.nullish(),
+					documentId: z.string().nullish(),
+					createdAt: z.string().nullish(),
+					updatedAt: z.string().nullish(),
+					publishedAt: z.string().nullish(),
+					locale: z.string().nullish(),
+				})
+				.nullable(),
+			meta: z.looseObject({}).optional(),
 		}),
 	),
 };

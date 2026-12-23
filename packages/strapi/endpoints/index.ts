@@ -59,6 +59,8 @@ export const endpoints = {
 		delete: operation('collections.delete'),
 		create: operation('collections.create'),
 		update: operation('collections.update'),
+		createDraft: operation('collections.createDraft'),
+		saveDraft: operation('collections.saveDraft'),
 	},
 	singles: {
 		get: operation('singles.get'),
@@ -77,5 +79,13 @@ export const endpoints = {
 	folders: {
 		listPage: operation('folders.listPage'),
 		get: operation('folders.get'),
+	},
+	contentTypes: {
+		list: operation('contentTypes.list'),
+		get: operation('contentTypes.get'),
+	},
+	components: {
+		list: operation('components.list'),
+		get: operation('components.get'),
 	},
 };

@@ -2,7 +2,9 @@
 
 Read, publish and update Strapi documents and manage files and folders in the Media Library.
 
-On Strapi 5.68 or later, open Settings > API Tokens and create a Content API token. Grant the upload plugin permission to list files for the connection check, plus the actions you want on each content type. Use the default /api prefix. Paste your site or admin URL, including any installation subpath. Use the plural API ID for collections and the singular ID for single types. Collection operations take documentId, not the numeric database id. Writes publish by default. Use status draft only with Draft & Publish enabled. Populate relations explicitly. Replacing a component array or a relation set drops omitted items. Use media.listPage for large libraries.
+On Strapi 5, open Settings > API Tokens. Create a Content API token with permission to list Media Library files for the connection check. Grant content-type-builder read access for schema discovery and draft checks. Use the default /api prefix. Paste your site or admin URL, including any installation subpath. Use the plural API ID for collections and the singular ID for single types. Collection operations take documentId, not the numeric database id. Writes publish by default. Use status draft only with Draft & Publish enabled. Populate relations explicitly. Replacing a component array or a relation set drops omitted items. Use media.listPage for large libraries.
+
+Use contentTypes.list to find the plural or singular API ID and field names. Paged file lists require 5.49 or later. Folder reads require 5.63 or later. For uploads into a selected folder use 5.68 or later. Earlier versions may ignore the folder.
 
 Install with `pnpm add corsair @corsair-dev/strapi zod`.
 
