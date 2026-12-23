@@ -141,7 +141,9 @@ export async function request(key: string, c: Call) {
 		c,
 		r,
 		file
-			? decodeURIComponent(url.pathname.split('/').at(-1) ?? 'file')
+			? c.id === 'notes.downloadAttachment'
+				? String(args.path).split('/').at(-1) || 'attachment'
+				: decodeURIComponent(url.pathname.split('/').at(-1) ?? 'file')
 			: undefined,
 	);
 	if (typeof text !== 'string') return text;

@@ -352,9 +352,9 @@ export const operations = {
 		'PUT',
 		'/index.php/apps/notes/api/v1/settings',
 		z.strictObject({
-			fileSuffix: text.optional(),
-			notesPath: text.optional(),
-			noteMode: z.enum(['rich', 'edit', 'preview']).optional(),
+			fileSuffix: z.string().optional(),
+			notesPath: z.string().optional(),
+			noteMode: z.enum(['rich', 'edit', 'preview', '']).optional(),
 			showHidden: z.boolean().optional(),
 			loadRecentOnStartUp: z.boolean().optional(),
 		}),
@@ -379,7 +379,7 @@ export const operations = {
 		'/index.php/apps/notes/api/v1/attachment/:id',
 		z.strictObject({ id, path: text }),
 		FileOutputSchema,
-		'Download an attachment using the path in the note.',
+		'Download an attachment by the relative path from notes.uploadAttachment or the note body.',
 		'file',
 	),
 	'notes.uploadAttachment': operation(

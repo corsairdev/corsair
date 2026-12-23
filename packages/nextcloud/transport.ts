@@ -53,7 +53,10 @@ export async function send(
 			redirect: 'manual',
 			signal: AbortSignal.timeout(120000),
 		});
-		if (!response.ok) throw failure(c, response);
+		if (!response.ok) {
+			await response.body?.cancel().catch(() => {});
+			throw failure(c, response);
+		}
 		return response;
 	} catch (e) {
 		if (e instanceof ApiError) throw e;
