@@ -1,0 +1,459 @@
+---
+title: "Kraken API: Quotes"
+sidebarTitle: "Quotes"
+description: "Kraken API reference for Quotes: 10 `kraken.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kraken API reference](/plugins/kraken/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acceptRfqOffer
+
+`quotes.acceptRfqOffer`
+
+Accept an offer on a specific open RFQ created by the authenticated account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.quotes.acceptRfqOffer({ rfqUid: 'bc8491a7-3871-4241-a27f-814a551218fd', bidAccepted: '40000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rfqUid` | `string \| number` | Yes | — |
+| `bidAccepted` | `string` | No | — |
+| `askAccepted` | `string` | No | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rfqUid?: string | number | null,
+  result?: string | null,
+  serverTime?: string | number | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancelRfqOffer
+
+`quotes.cancelRfqOffer`
+
+Cancel the current open offer on the specified open RFQ.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.quotes.cancelRfqOffer({ rfqUid: 'bc8491a7-3871-4241-a27f-814a551218fd', offerUid: 'de768bb0-6250-40dd-b4c8-7edfc5371234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rfqUid` | `string \| number` | Yes | — |
+| `offerUid` | `string \| number` | No | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: string | null,
+  serverTime?: string | number | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancelUserRfq
+
+`quotes.cancelUserRfq`
+
+Cancel a specific open RFQ created by the authenticated account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.quotes.cancelUserRfq({ rfqUid: 'bc8491a7-3871-4241-a27f-814a551218fd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rfqUid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rfqUid?: string | number | null,
+  result?: string | null,
+  serverTime?: string | number | null,
+  status?: string | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createUserRfq
+
+`quotes.createUserRfq`
+
+Create a new RFQ for the authenticated account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.quotes.createUserRfq({
+	json: {
+		legs: [{ tradeable: 'PF_XBTUSD', size: 1 }],
+		expiry: '2026-09-14T15:00:00Z',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `json` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="json full type">
+
+```text
+{
+  legs: {
+    tradeable: string,
+    size: number
+  }[],
+  expiry?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rfqUid?: string | number | null,
+  result?: string | null,
+  serverTime?: string | number | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getClosedRfqOffers
+
+`quotes.getClosedRfqOffers`
+
+List offers placed by the account on closed RFQs.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.quotes.getClosedRfqOffers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offers` | `object[] \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `serverTime` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="offers full type">
+
+```text
+{
+  uid?: string | number | null,
+  rfqUid?: string | number | null,
+  placementDate?: string | null,
+  lastUpdateDate?: string | null,
+  bid?: string | number | null,
+  ask?: string | null,
+  bidSide?: JsonValue[] | null,
+  askSide?: JsonValue[] | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOpenRfqOffers
+
+`quotes.getOpenRfqOffers`
+
+Retrieve all open offers for the account on currently open RFQs.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.quotes.getOpenRfqOffers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offers` | `object[] \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `serverTime` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="offers full type">
+
+```text
+{
+  uid?: string | number | null,
+  rfqUid?: string | number | null,
+  placementDate?: string | null,
+  lastUpdateDate?: string | null,
+  bid?: string | number | null,
+  ask?: string | null,
+  bidSide?: JsonValue[] | null,
+  askSide?: JsonValue[] | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOpenRfqs
+
+`quotes.getOpenRfqs`
+
+Retrieve all currently open RFQs.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.quotes.getOpenRfqs({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rfqs` | `object[] \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `serverTime` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rfqs full type">
+
+```text
+{
+  uid?: string | number | null,
+  expiry?: string | null,
+  markPrice?: string | number | null,
+  legs?: JsonValue[] | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOpenRfqsForAccount
+
+`quotes.getOpenRfqsForAccount`
+
+Retrieve all currently open RFQs created by the authenticated account.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.quotes.getOpenRfqsForAccount({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rfqs` | `object[] \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `serverTime` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rfqs full type">
+
+```text
+{
+  uid?: string | number | null,
+  expiry?: string | null,
+  markPrice?: string | number | null,
+  legs?: JsonValue[] | null,
+  bestBid?: string | number | null,
+  bestAsk?: string | number | null,
+  bidSide?: JsonValue[] | null,
+  askSide?: JsonValue[] | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRfq
+
+`quotes.getRfq`
+
+Retrieve a single RFQ (open or recently closed).
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.quotes.getRfq({ rfqUid: 'bc8491a7-3871-4241-a27f-814a551218fd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rfqUid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rfq` | `object \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `serverTime` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rfq full type">
+
+```text
+{
+  uid?: string | number | null,
+  expiry?: string | null,
+  markPrice?: string | number | null,
+  legs?: {
+    symbol?: JsonValue | null,
+    size?: JsonValue | null,
+    markPrice?: JsonValue | null
+  }[] | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## placeRfqOffer
+
+`quotes.placeRfqOffer`
+
+Place a new offer on the specified open RFQ.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.quotes.placeRfqOffer({ rfqUid: 'bc8491a7-3871-4241-a27f-814a551218fd', bid: '40000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rfqUid` | `string \| number` | Yes | — |
+| `bid` | `string` | No | — |
+| `ask` | `string` | No | — |
+| `bidSide` | `string` | No | — |
+| `askSide` | `string` | No | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  offerUId?: string | number | null,
+  result?: string | null,
+  serverTime?: string | number | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

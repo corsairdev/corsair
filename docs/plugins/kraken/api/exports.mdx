@@ -1,0 +1,202 @@
+---
+title: "Kraken API: Exports"
+sidebarTitle: "Exports"
+description: "Kraken API reference for Exports: 4 `kraken.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kraken API reference](/plugins/kraken/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addExport
+
+`exports.addExport`
+
+Queue a trades or ledgers report. Poll exportStatus before downloading.
+
+**Risk:** `write`
+
+```ts
+await corsair.kraken.api.exports.addExport({
+	report: 'trades',
+	description: 'yearly report',
+	format: 'CSV',
+	starttm: 1695728276,
+	endtm: 1695828276,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report` | `trades \| ledgers` | Yes | — |
+| `format` | `CSV \| TSV` | No | — |
+| `description` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+| `starttm` | `number` | No | — |
+| `endtm` | `number` | No | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: {
+    id?: string | number | null
+  } | null,
+  error?: string[] | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## exportStatus
+
+`exports.exportStatus`
+
+Get status of requested data exports.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.exports.exportStatus({ report: 'trades' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report` | `trades \| ledgers` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `error` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: string | number | null,
+  descr?: string | null,
+  format?: string | null,
+  report?: string | null,
+  subtype?: string | null,
+  status?: string | null,
+  error?: string | null,
+  flags?: string | null,
+  fields?: string | null,
+  createdtm?: string | null,
+  expiretm?: string | null,
+  starttm?: string | null,
+  completedtm?: string | null,
+  datastarttm?: string | null,
+  dataendtm?: string | null,
+  aclass?: string | null,
+  asset?: string | null,
+  asset_classes?: JsonValue[] | null,
+  endtm?: string | null,
+  delete?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeExport
+
+`exports.removeExport`
+
+Cancel a pending export or delete a completed report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.exports.removeExport({ id: '1234556', type: 'cancel' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `cancel \| delete` | Yes | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: {
+    delete?: boolean | null,
+    cancel?: boolean | null
+  } | null,
+  error?: string[] | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## retrieveExport
+
+`exports.retrieveExport`
+
+Download a completed account export as a ZIP, CSV, TSV or PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.exports.retrieveExport({ id: '1234556' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `packaging` | `zip \| none` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
