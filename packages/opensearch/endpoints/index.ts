@@ -364,6 +364,7 @@ export const endpoints = {
 		delete: operation('rollups.delete'),
 		explain: operation('rollups.explain'),
 		get: operation('rollups.get'),
+		list: operation('rollups.list'),
 		put: operation('rollups.put'),
 		start: operation('rollups.start'),
 		stop: operation('rollups.stop'),
@@ -479,7 +480,7 @@ export const endpoints = {
 		postDashboardsInfo: operation('security.postDashboardsInfo'),
 		tenantInfo: operation('security.tenantInfo'),
 		updateDistinguishedName: operation('security.updateDistinguishedName'),
-		validate: operation('security.validate'),
+
 		whoAmI: operation('security.whoAmI'),
 		whoAmIProtected: operation('security.whoAmIProtected'),
 	},

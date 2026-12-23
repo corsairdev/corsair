@@ -247,6 +247,7 @@ pnpm add @corsair-dev/opensearch
 | `rollups.delete` | `opensearch.api.rollups.delete` | `destructive` | Deletes an index rollup job configuration. |
 | `rollups.explain` | `opensearch.api.rollups.explain` | `read` | Retrieves the execution status information for an index rollup job. |
 | `rollups.get` | `opensearch.api.rollups.get` | `read` | Retrieves an index rollup job configuration by ID. |
+| `rollups.list` | `opensearch.api.rollups.list` | `read` | List rollup jobs by search term, page and sort order. |
 | `rollups.put` | `opensearch.api.rollups.put` | `destructive` | Creates or updates an index rollup job configuration. |
 | `rollups.start` | `opensearch.api.rollups.start` | `destructive` | Starts the execution of an index rollup job. |
 | `rollups.stop` | `opensearch.api.rollups.stop` | `destructive` | Stops the execution of an index rollup job. |
@@ -362,7 +363,6 @@ pnpm add @corsair-dev/opensearch
 | `security.postDashboardsInfo` | `opensearch.api.security.postDashboardsInfo` | `destructive` | Retrieves the current values for dynamic security settings for OpenSearch Dashboards. |
 | `security.tenantInfo` | `opensearch.api.security.tenantInfo` | `read` | Retrieves the names of current tenants. Requires super admin or `kibanaserver` permissions. |
 | `security.updateDistinguishedName` | `opensearch.api.security.updateDistinguishedName` | `destructive` | Adds or updates the specified distinguished names in the cluster or node allowlist. Requires super admin or REST API permissions. |
-| `security.validate` | `opensearch.api.security.validate` | `read` | Checks whether the v6 security configuration is valid and ready to be migrated to v7. |
 | `security.whoAmI` | `opensearch.api.security.whoAmI` | `read` | Gets the identity information for the user currently logged in. |
 | `security.whoAmIProtected` | `opensearch.api.security.whoAmIProtected` | `read` | Gets the identity information for the user currently logged in. To use this operation, you must have access to this endpoint when authorization at REST layer is enabled. |
 | `securityAnalytics.getAlerts` | `opensearch.api.securityAnalytics.getAlerts` | `read` | Retrieve alerts related to a specific detector type or detector ID. |

@@ -53,7 +53,7 @@ it.each(cases)(
 		mock.mockResolvedValueOnce(
 			c.method === 'HEAD'
 				? new Response(null)
-				: typeof c.reply === 'string'
+				: typeof c.reply === 'string' && !c.id.startsWith('query.datasource')
 					? new Response(c.reply)
 					: Response.json(c.reply),
 		);
@@ -262,4 +262,66 @@ it('checks cluster version using an API key without the security API', async () 
 it('preserves a sparse acknowledgement after a successful change', async () => {
 	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
 	await expect(api.indices.close({ index: 'movies' })).resolves.toBeNull();
+});
+// Server contracts from RestRequest, RestGetRollupAction, NotificationConfigRestHandler and the ISM actions.
+it('serializes array parameters as comma lists for the REST controller', async () => {
+	mock.mockResolvedValueOnce(Response.json({ hits: { hits: [] } }));
+	await api.search.query({
+		index: 'movies',
+		_source_includes: ['rating', 'title'],
+		track_total_hits: true,
+	});
+	expect(new URL(String(mock.mock.calls[0]?.[0])).search).toBe(
+		'?_source_includes=rating%2Ctitle&track_total_hits=true',
+	);
+});
+it('allows a config_id_list on its own and refuses a missing selector', async () => {
+	mock.mockResolvedValueOnce(Response.json({ status: 'OK' }));
+	await api.notifications.deleteConfigs({ config_id_list: ['a', 'b'] });
+	expect(mock.mock.calls[0]?.[0]).toContain('?config_id_list=a%2Cb');
+	await expect(api.notifications.deleteConfigs({})).rejects.toThrow(
+		'config_id_list',
+	);
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+it('paginates rollup jobs and applies the user filter by its exact name', async () => {
+	mock
+		.mockResolvedValueOnce(Response.json({ rollups: [] }))
+		.mockResolvedValueOnce(Response.json({}));
+	await api.rollups.list({
+		from: 20,
+		size: 10,
+		search: 'metrics',
+		sortDirection: 'asc',
+	});
+	expect(mock.mock.calls[0]?.[0]).toContain(
+		'/_rollup/jobs?search=metrics&from=20&size=10&sortDirection=asc',
+	);
+	await api.security.getUsers({ filterBy: 'internal' });
+	expect(mock.mock.calls[1]?.[0]).toContain('?filterBy=internal');
+});
+it.each([
+	'ism.addPolicy',
+	'ism.changePolicy',
+	'ism.removePolicy',
+	'ism.retryIndex',
+] as const)(
+	'%s requires a target index even when the unscoped path is registered',
+	(id) => {
+		expect(
+			endpointSchemas[id].input.safeParse({ body: { policy_id: 'logs' } })
+				.success,
+		).toBe(false);
+	},
+);
+it('reports the OpenSearch exception code without the server reason', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ error: { type: 'index_not_found_exception', reason: key } },
+			{ status: 404 },
+		),
+	);
+	await expect(api.documents.get({ index: 'movies', id: '1' })).rejects.toThrow(
+		/index_not_found_exception$/,
+	);
 });

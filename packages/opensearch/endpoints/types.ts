@@ -110,7 +110,7 @@ export const opensearchEndpointInputSchemas = {
 		require_alias: z.boolean().optional(),
 		routing: parameter.optional(),
 		timeout: z.string().min(1).optional(),
-		type: z.string().min(1).optional(),
+
 		wait_for_active_shards: parameter.optional(),
 		body: actions,
 	}),
@@ -243,14 +243,9 @@ export const opensearchEndpointInputSchemas = {
 	'cat.segmentReplication': z.strictObject({
 		index: indexes.optional(),
 		active_only: z.boolean().optional(),
-		allow_no_indices: z.boolean().optional(),
 		bytes: parameter.optional(),
-		completed_only: z.boolean().optional(),
 		detailed: z.boolean().optional(),
-		expand_wildcards: parameter.optional(),
 		h: parameter.optional(),
-		ignore_throttled: z.boolean().optional(),
-		ignore_unavailable: z.boolean().optional(),
 		limit: value.optional(),
 		s: parameter.optional(),
 		shards: parameter.optional(),
@@ -603,8 +598,6 @@ export const opensearchEndpointInputSchemas = {
 		realtime: z.boolean().optional(),
 		refresh: parameter.optional(),
 		routing: parameter.optional(),
-		version: value.optional(),
-		version_type: parameter.optional(),
 	}),
 	'search.explain': z.strictObject({
 		id: part,
@@ -673,8 +666,6 @@ export const opensearchEndpointInputSchemas = {
 		realtime: z.boolean().optional(),
 		refresh: parameter.optional(),
 		routing: parameter.optional(),
-		version: value.optional(),
-		version_type: parameter.optional(),
 	}),
 	'documents.index': z.strictObject({
 		id: part,
@@ -1154,12 +1145,12 @@ export const opensearchEndpointInputSchemas = {
 	}),
 	'insights.topQueries': z.strictObject({ type: z.string().min(1) }),
 	'ism.addPolicy': z.strictObject({
-		index: indexes.optional(),
+		index: indexes,
 		type: z.string().min(1).optional(),
 		body: z.looseObject({ policy_id: value }),
 	}),
 	'ism.changePolicy': z.strictObject({
-		index: indexes.optional(),
+		index: indexes,
 		type: z.string().min(1).optional(),
 		body: z.looseObject({
 			policy_id: value,
@@ -1199,22 +1190,22 @@ export const opensearchEndpointInputSchemas = {
 		if_seq_no: value.optional(),
 		policyID: z.string().min(1),
 		refresh: parameter.optional(),
-		body: z.looseObject({ policy: object.optional() }),
+		body: z.looseObject({ policy: populated }),
 	}),
 	'ism.putPolicy': z.strictObject({
 		policy_id: part,
 		if_primary_term: value.optional(),
 		if_seq_no: value.optional(),
 		refresh: parameter.optional(),
-		body: z.looseObject({ policy: object.optional() }),
+		body: z.looseObject({ policy: populated }),
 	}),
 	'ism.refreshSearchAnalyzers': z.strictObject({ index: indexes }),
 	'ism.removePolicy': z.strictObject({
-		index: indexes.optional(),
+		index: indexes,
 		type: z.string().min(1).optional(),
 	}),
 	'ism.retryIndex': z.strictObject({
-		index: indexes.optional(),
+		index: indexes,
 		cluster_manager_timeout: z.string().min(1).optional(),
 		type: z.string().min(1).optional(),
 		body: z.looseObject({ state: z.string().optional() }).optional(),
@@ -1250,7 +1241,7 @@ export const opensearchEndpointInputSchemas = {
 		scroll: z.string().min(1).optional(),
 		search_type: parameter.optional(),
 		seq_no_primary_term: z.boolean().optional(),
-		size: value.optional(),
+		size: z.int().min(1).max(1000).optional(),
 		sort: parameter.optional(),
 		stats: parameter.optional(),
 		stored_fields: parameter.optional(),
@@ -1569,10 +1560,14 @@ export const opensearchEndpointInputSchemas = {
 		timeout: z.string().min(1).optional(),
 	}),
 	'notifications.deleteConfig': z.strictObject({ config_id: part }),
-	'notifications.deleteConfigs': z.strictObject({
-		config_id: value,
-		config_id_list: z.string().min(1).optional(),
-	}),
+	'notifications.deleteConfigs': z
+		.strictObject({
+			config_id: value.optional(),
+			config_id_list: z.union([value, z.array(value).min(1)]).optional(),
+		})
+		.refine((v) => v.config_id != null || v.config_id_list != null, {
+			path: ['config_id_list'],
+		}),
 	'notifications.listChannels': z.strictObject({}),
 	'notifications.listFeatures': z.strictObject({}),
 	'observability.createObject': z.strictObject({
@@ -1632,28 +1627,26 @@ export const opensearchEndpointInputSchemas = {
 	'query.datasourceDelete': z.strictObject({ datasource_name: part }),
 	'query.datasourceRetrieve': z.strictObject({ datasource_name: part }),
 	'query.datasourcesCreate': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			name: z.string(),
 			description: z.string().optional(),
 			connector: z.string(),
 			allowedRoles: list.optional(),
 			properties: object,
-			resultIndex: z.string(),
-			status: z.string(),
-			configuration: object.optional(),
+			resultIndex: z.string().optional(),
+			status: z.string().optional(),
 		}),
 	}),
 	'query.datasourcesList': z.strictObject({}),
 	'query.datasourcesUpdate': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			name: z.string(),
 			description: z.string().optional(),
 			connector: z.string(),
 			allowedRoles: list.optional(),
 			properties: object,
-			resultIndex: z.string(),
-			status: z.string(),
-			configuration: object.optional(),
+			resultIndex: z.string().optional(),
+			status: z.string().optional(),
 		}),
 	}),
 	'search.rankEval': z.strictObject({
@@ -1743,6 +1736,13 @@ export const opensearchEndpointInputSchemas = {
 	'rollups.delete': z.strictObject({ id: part }),
 	'rollups.explain': z.strictObject({ id: part }),
 	'rollups.get': z.strictObject({ id: part }),
+	'rollups.list': z.strictObject({
+		search: z.string().optional(),
+		from: value.optional(),
+		size: value.optional(),
+		sortField: z.string().optional(),
+		sortDirection: z.string().optional(),
+	}),
 	'rollups.put': z.strictObject({
 		id: part,
 		if_primary_term: value.optional(),
@@ -1752,7 +1752,7 @@ export const opensearchEndpointInputSchemas = {
 			_seq_no: z.number().optional(),
 			_primary_term: z.number().optional(),
 			_version: z.number().optional(),
-			rollup: object.optional(),
+			rollup: populated,
 		}),
 	}),
 	'rollups.start': z.strictObject({ id: part }),
@@ -1770,9 +1770,9 @@ export const opensearchEndpointInputSchemas = {
 	'rules.get': z.strictObject({ feature_type: part, id: part }),
 	'rules.list': z.strictObject({
 		feature_type: part,
-		index_pattern: z.string().min(1).optional(),
-		'principal.role': z.string().min(1).optional(),
-		'principal.username': z.string().min(1).optional(),
+		index_pattern: z.union([value, z.array(value).min(1)]).optional(),
+		'principal.role': z.union([value, z.array(value).min(1)]).optional(),
+		'principal.username': z.union([value, z.array(value).min(1)]).optional(),
 		search_after: z.string().min(1).optional(),
 	}),
 	'rules.update': z.strictObject({
@@ -2134,7 +2134,9 @@ export const opensearchEndpointInputSchemas = {
 	'security.getTenant': z.strictObject({ tenant: part }),
 	'security.getTenants': z.strictObject({}),
 	'security.getUser': z.strictObject({ username: part }),
-	'security.getUsers': z.strictObject({}),
+	'security.getUsers': z.strictObject({
+		filterBy: z.string().min(1).optional(),
+	}),
 	'security.health': z.strictObject({ mode: z.string().min(1).optional() }),
 	'security.patchActionGroup': z.strictObject({
 		action_group: part,
@@ -2161,9 +2163,7 @@ export const opensearchEndpointInputSchemas = {
 		cluster_name: part,
 		body: z.looseObject({ nodes_dn: list.optional() }).optional(),
 	}),
-	'security.validate': z.strictObject({
-		accept_invalid: z.boolean().optional(),
-	}),
+
 	'security.whoAmI': z.strictObject({}),
 	'security.whoAmIProtected': z.strictObject({}),
 	'securityAnalytics.getAlerts': z.strictObject({
@@ -2766,9 +2766,9 @@ export const opensearchEndpointOutputSchemas = {
 	'scripts.put': receipt,
 	'query.datasourceDelete': receipt,
 	'query.datasourceRetrieve': populated,
-	'query.datasourcesCreate': receipt,
+	'query.datasourcesCreate': z.union([receipt, z.string()]),
 	'query.datasourcesList': list,
-	'query.datasourcesUpdate': receipt,
+	'query.datasourcesUpdate': z.union([receipt, z.string()]),
 	'search.rankEval': populated,
 	'documents.reindex': receipt,
 	'documents.reindexRethrottle': receipt,
@@ -2903,7 +2903,10 @@ export const opensearchEndpointOutputSchemas = {
 	'security.postDashboardsInfo': receipt,
 	'security.tenantInfo': object,
 	'security.updateDistinguishedName': receipt,
-	'security.validate': populated,
+	'rollups.list': z.looseObject({
+		rollups: z.array(object),
+		total_rollups: value.optional(),
+	}),
 	'security.whoAmI': populated,
 	'security.whoAmIProtected': populated,
 	'securityAnalytics.getAlerts': populated,

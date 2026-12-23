@@ -1850,12 +1850,13 @@
   {
     "id": "ism.addPolicy",
     "method": "POST",
-    "path": "/_plugins/_ism/add",
+    "path": "/_plugins/_ism/add/movies",
     "query": {},
     "args": {
       "body": {
         "policy_id": "sample"
-      }
+      },
+      "index": "movies"
     },
     "reply": {
       "acknowledged": true
@@ -1864,12 +1865,13 @@
   {
     "id": "ism.changePolicy",
     "method": "POST",
-    "path": "/_plugins/_ism/change_policy",
+    "path": "/_plugins/_ism/change_policy/movies",
     "query": {},
     "args": {
       "body": {
         "policy_id": "sample"
-      }
+      },
+      "index": "movies"
     },
     "reply": {
       "acknowledged": true
@@ -1940,11 +1942,13 @@
       "policyID": "logs",
       "body": {
         "policy": {
-          "default_state": "sample",
-          "description": "sample",
+          "default_state": "active",
+          "description": "Track active indexes",
           "states": [
             {
-              "name": {}
+              "name": "active",
+              "actions": [],
+              "transitions": []
             }
           ]
         }
@@ -1963,11 +1967,13 @@
       "policy_id": "sample",
       "body": {
         "policy": {
-          "default_state": "sample",
-          "description": "sample",
+          "default_state": "active",
+          "description": "Track active indexes",
           "states": [
             {
-              "name": {}
+              "name": "active",
+              "actions": [],
+              "transitions": []
             }
           ]
         }
@@ -1992,9 +1998,11 @@
   {
     "id": "ism.removePolicy",
     "method": "POST",
-    "path": "/_plugins/_ism/remove",
+    "path": "/_plugins/_ism/remove/movies",
     "query": {},
-    "args": {},
+    "args": {
+      "index": "movies"
+    },
     "reply": {
       "acknowledged": true
     }
@@ -2002,9 +2010,11 @@
   {
     "id": "ism.retryIndex",
     "method": "POST",
-    "path": "/_plugins/_ism/retry",
+    "path": "/_plugins/_ism/retry/movies",
     "query": {},
-    "args": {},
+    "args": {
+      "index": "movies"
+    },
     "reply": {
       "acknowledged": true
     }
@@ -2961,16 +2971,14 @@
     "query": {},
     "args": {
       "body": {
-        "connector": "sample",
-        "name": "movies-v1",
-        "properties": {},
-        "resultIndex": "sample",
-        "status": "sample"
+        "name": "inventory",
+        "connector": "prometheus",
+        "properties": {
+          "prometheus.uri": "https://metrics.example.org"
+        }
       }
     },
-    "reply": {
-      "acknowledged": true
-    }
+    "reply": "Created DataSource with name inventory"
   },
   {
     "id": "query.datasourcesList",
@@ -2991,16 +2999,14 @@
     "query": {},
     "args": {
       "body": {
-        "connector": "sample",
-        "name": "movies-v1",
-        "properties": {},
-        "resultIndex": "sample",
-        "status": "sample"
+        "name": "inventory",
+        "connector": "prometheus",
+        "properties": {
+          "prometheus.uri": "https://metrics.example.org"
+        }
       }
     },
-    "reply": {
-      "acknowledged": true
-    }
+    "reply": "Updated DataSource with name inventory"
   },
   {
     "id": "search.rankEval",
@@ -3283,7 +3289,37 @@
     "args": {
       "id": "1",
       "body": {
-        "_id": "sample"
+        "rollup": {
+          "enabled": false,
+          "schedule": {
+            "interval": {
+              "period": 1,
+              "unit": "Days"
+            }
+          },
+          "description": "Daily movie totals",
+          "source_index": "movies",
+          "target_index": "daily-movies",
+          "page_size": 100,
+          "dimensions": [
+            {
+              "date_histogram": {
+                "source_field": "released",
+                "fixed_interval": "1d"
+              }
+            }
+          ],
+          "metrics": [
+            {
+              "source_field": "rating",
+              "metrics": [
+                {
+                  "avg": {}
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     "reply": {
@@ -4589,13 +4625,18 @@
     }
   },
   {
-    "id": "security.validate",
+    "id": "rollups.list",
     "method": "GET",
-    "path": "/_plugins/_security/api/validate",
-    "query": {},
-    "args": {},
+    "path": "/_plugins/_rollup/jobs",
+    "query": {
+      "size": "10"
+    },
+    "args": {
+      "size": 10
+    },
     "reply": {
-      "status": "sample"
+      "rollups": [],
+      "total_rollups": 0
     }
   },
   {

@@ -2142,6 +2142,14 @@ export const routes = {
 			'Retrieves the execution status information for an index rollup job.',
 		text: false,
 	},
+	'rollups.list': {
+		method: 'GET',
+		paths: ['/_plugins/_rollup/jobs'],
+		media: '',
+		riskLevel: 'read',
+		description: 'List rollup jobs by search term, page and sort order.',
+		text: false,
+	},
 	'rollups.get': {
 		method: 'GET',
 		paths: ['/_plugins/_rollup/jobs/{id}'],
@@ -2995,15 +3003,7 @@ export const routes = {
 			'Adds or updates the specified distinguished names in the cluster or node allowlist. Requires super admin or REST API permissions.',
 		text: false,
 	},
-	'security.validate': {
-		method: 'GET',
-		paths: ['/_plugins/_security/api/validate'],
-		media: '',
-		riskLevel: 'read',
-		description:
-			'Checks whether the v6 security configuration is valid and ready to be migrated to v7.',
-		text: false,
-	},
+
 	'security.whoAmI': {
 		method: 'GET',
 		paths: ['/_plugins/_security/whoami'],

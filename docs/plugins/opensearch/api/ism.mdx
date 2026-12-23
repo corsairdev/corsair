@@ -20,6 +20,7 @@ Adds a policy to an index.
 ```ts
 await corsair.opensearch.api.ism.addPolicy({
 	body: { policy_id: 'sample' },
+	index: 'movies',
 });
 ```
 
@@ -27,7 +28,7 @@ await corsair.opensearch.api.ism.addPolicy({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `index` | `string \| number \| (string \| number)[]` | No | — |
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
 | `type` | `string` | No | — |
 | `body` | `object` | Yes | — |
 
@@ -60,6 +61,7 @@ Updates the managed index policy to a new policy.
 ```ts
 await corsair.opensearch.api.ism.changePolicy({
 	body: { policy_id: 'sample' },
+	index: 'movies',
 });
 ```
 
@@ -67,7 +69,7 @@ await corsair.opensearch.api.ism.changePolicy({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `index` | `string \| number \| (string \| number)[]` | No | — |
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
 | `type` | `string` | No | — |
 | `body` | `object` | Yes | — |
 
@@ -256,10 +258,12 @@ await corsair.opensearch.api.ism.putPolicies({
 	policyID: 'logs',
 	body: {
 		policy: {
-			default_state: 'sample',
-			description: 'sample',
+			default_state: 'active',
+			description: 'Track active indexes',
 			states: [{
-				name: {},
+				name: 'active',
+				actions: [],
+				transitions: [],
 			}],
 		},
 	},
@@ -281,7 +285,7 @@ await corsair.opensearch.api.ism.putPolicies({
 
 ```text
 {
-  policy?: Record<string, JsonValue>
+  policy: Record<string, JsonValue>
 }
 ```
 </Accordion>
@@ -307,10 +311,12 @@ await corsair.opensearch.api.ism.putPolicy({
 	policy_id: 'sample',
 	body: {
 		policy: {
-			default_state: 'sample',
-			description: 'sample',
+			default_state: 'active',
+			description: 'Track active indexes',
 			states: [{
-				name: {},
+				name: 'active',
+				actions: [],
+				transitions: [],
 			}],
 		},
 	},
@@ -332,7 +338,7 @@ await corsair.opensearch.api.ism.putPolicy({
 
 ```text
 {
-  policy?: Record<string, JsonValue>
+  policy: Record<string, JsonValue>
 }
 ```
 </Accordion>
@@ -379,14 +385,14 @@ Removes a policy from an index.
 **Risk:** `destructive`
 
 ```ts
-await corsair.opensearch.api.ism.removePolicy({});
+await corsair.opensearch.api.ism.removePolicy({ index: 'movies' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `index` | `string \| number \| (string \| number)[]` | No | — |
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
 | `type` | `string` | No | — |
 
 
@@ -405,14 +411,14 @@ Retries the failed action for an index.
 **Risk:** `destructive`
 
 ```ts
-await corsair.opensearch.api.ism.retryIndex({});
+await corsair.opensearch.api.ism.retryIndex({ index: 'movies' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `index` | `string \| number \| (string \| number)[]` | No | — |
+| `index` | `string \| number \| (string \| number)[]` | Yes | — |
 | `cluster_manager_timeout` | `string` | No | — |
 | `type` | `string` | No | — |
 | `body` | `object` | No | — |
