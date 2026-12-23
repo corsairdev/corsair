@@ -6,18 +6,22 @@ readmeAuthLine: "Use a dedicated Drupal account with HTTP Basic Authentication o
 recommendedAuth: api_key
 connect:
   fields:
-    server_url: {required: true, label: Drupal site URL, example: https://cms.example.org}
+    server_url: {required: true, label: Drupal home URL including any installation path, example: https://cms.example.org}
     username: {required: true, label: Drupal username, placeholder: editor}
     api_key: {required: true, label: Drupal password, placeholder: "••••••••"}
   check: {op: site.discover, args: {}}
 overviewNote: |
+  For a moderated bundle pass moderationState as draft for creation, published for publication or your workflow's unpublished state (such as archived) for unpublishing. Without it, the plugin sends status, which requires administer nodes or the Drupal 11 administer node published status permission. Drupal may reject updates to an entity with a pending draft.
+
+  Configure Simple OAuth directly in the SDK with drupal({ authType: 'oauth_2', serverUrl: 'https://cms.example.org' }). Site-specific sign-in through Hub is unconfirmed. Use Basic for Hub setup.
+
   Enable [JSON:API](https://www.drupal.org/docs/core-modules-and-themes/core-modules/jsonapi-module) and HTTP Basic Authentication. Use a dedicated user with access content and only the permissions needed for your bundles. Enable write operations in JSON:API settings before editing. Connect checks the authenticated me link. Use your site's trusted base URL or paste a user, node, admin or JSON:API page. Bare hosts use HTTPS. HTTP is limited to loopback. Redirects are refused.
 
   For [Simple OAuth](https://www.drupal.org/project/simple_oauth), register a confidential consumer on that site with the exact callback, authorization code, PKCE S256 and refresh grants. Configure serverUrl and scopes on the plugin. Save the same site in server_url with the account, plus its OAuth tokens. Scopes are site-defined. Map a read scope to access content and add bundle create, edit or delete permissions only when needed. Grant upload and field access separately. No global Drupal sign-in exists.
 
   Discover resource types first. Use node--article for articles, taxonomy_term--tags for tags, media--image for images or the site's own entity--bundle. Supply the resource UUID from data.id, never the numeric node id. Pass JSON:API relationship identifiers with type and id. Pass filter conditions as nested objects. Follow links.next offsets even after short pages. Use resourceVersion for node and media revisions. Only sites running JSON:API Multilingual support langCode and includeFallback. On core sites follow site language negotiation.
 
-  New node drafts force status false. General mutations can publish or replace live content. Deleting a resource removes all its translations. Upload up to 100 MiB per file or the lower site limit. The API returns file metadata and a UUID. Drupal core has no signed webhook contract.
+  Drafts use status false unless moderationState is set. General mutations can publish or replace live content. Deleting a resource removes all its translations. Upload up to 100 MiB per file or the lower site limit. The API returns file metadata and a UUID. Drupal core has no signed webhook contract.
 examples:
   read:
     path: resources.list

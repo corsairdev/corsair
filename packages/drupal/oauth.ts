@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto';
 import type { AccountKeyManagerFor } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { z } from 'zod';
 
 type Keys = AccountKeyManagerFor<'oauth_2'>;
 type Context = {
+	hub?: Parameters<typeof getOAuthAccessToken>[0]['hub'];
 	keys: Keys;
 	tenantId: string;
 	_refreshAuth?: () => Promise<string>;
@@ -104,6 +105,22 @@ export async function oauth(ctx: Context, server: string) {
 			throw new AuthMissingError('drupal', 'access_token');
 		return JSON.stringify({ server, authorization: 'Bearer ' + value });
 	};
+	if (ctx.hub && !(await keys.get_integration_credentials()).client_secret) {
+		const holder = {
+			keys,
+			tenantId: ctx.tenantId,
+			hub: ctx.hub,
+			_refreshAuth: undefined as (() => Promise<string>) | undefined,
+		};
+		const value = await getOAuthAccessToken(holder, {
+			plugin: 'drupal',
+			tokenUrl: server + '/oauth/token',
+			tokenAuthMethod: 'body',
+		});
+		if (holder._refreshAuth)
+			ctx._refreshAuth = async () => pack(await holder._refreshAuth!());
+		return pack(value);
+	}
 	const [access, refresh, expires, account] = await Promise.all([
 		keys.get_access_token(),
 		keys.get_refresh_token(),

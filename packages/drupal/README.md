@@ -8,6 +8,12 @@ Read, publish and update Drupal content, manage relationships and upload files t
 pnpm add @corsair-dev/drupal
 ```
 
+## Setup
+
+For a moderated bundle pass moderationState as draft for creation, published for publication or your workflow's unpublished state (such as archived) for unpublishing. Without it, the plugin sends status, which requires administer nodes or the Drupal 11 administer node published status permission. Drupal may reject updates to an entity with a pending draft.
+
+Configure Simple OAuth directly in the SDK with drupal({ authType: 'oauth_2', serverUrl: 'https://cms.example.org' }). Site-specific sign-in through Hub is unconfirmed. Use Basic for Hub setup.
+
 ## Endpoints
 
 | Operation | Operation ID | Risk | Description |

@@ -15,7 +15,11 @@ const type = z
 			),
 	);
 const object = z.record(z.string(), z.json());
-const ref = z.strictObject({ type, id: uuid, meta: object.optional() });
+const ref = z.strictObject({
+	type,
+	id: z.union([uuid, z.literal('virtual')]),
+	meta: object.optional(),
+});
 const link = z.union([ref, z.array(ref), z.null()]);
 const relations = z.record(name, z.strictObject({ data: link }));
 const lang = {
@@ -99,6 +103,20 @@ const related = z.looseObject({
 	data: z.union([z.array(resource), resource, z.null()]),
 	...envelope,
 });
+const identifier = z.looseObject({
+	type: z.string().min(1),
+	id: z.union([uuid, z.literal('virtual'), z.literal('missing')]),
+});
+const linkage = z.looseObject({
+	data: z.union([identifier, z.array(identifier), z.null()]),
+	...envelope,
+});
+const relationshipReceipt = z.union([
+	linkage,
+	z.null(),
+	z.looseObject({ meta: object, data: z.never().optional() }),
+	z.looseObject({ links: object, data: z.never().optional() }),
+]);
 const acknowledgement = z.union([
 	z.null(),
 	related,
@@ -128,9 +146,23 @@ export const drupalEndpointInputSchemas = {
 	'users.get': z.strictObject({ id: uuid, ...item }),
 	'files.list': z.strictObject({ ...collection }),
 	'files.get': z.strictObject({ id: uuid, ...item }),
-	'nodes.createDraft': z.strictObject({ ...node, ...lang }),
-	'nodes.publish': z.strictObject({ bundle: name, id: uuid, ...lang }),
-	'nodes.unpublish': z.strictObject({ bundle: name, id: uuid, ...lang }),
+	'nodes.createDraft': z.strictObject({
+		...node,
+		moderationState: z.literal('draft').optional(),
+		...lang,
+	}),
+	'nodes.publish': z.strictObject({
+		moderationState: z.literal('published').optional(),
+		bundle: name,
+		id: uuid,
+		...lang,
+	}),
+	'nodes.unpublish': z.strictObject({
+		moderationState: name.refine((x) => x !== 'published').optional(),
+		bundle: name,
+		id: uuid,
+		...lang,
+	}),
 	'relationships.get': z.strictObject({ type, id: uuid, field: name, ...item }),
 	'relationships.related': z.strictObject({
 		type,
@@ -184,11 +216,11 @@ export const drupalEndpointOutputSchemas = {
 	'nodes.createDraft': one,
 	'nodes.publish': acknowledgement,
 	'nodes.unpublish': acknowledgement,
-	'relationships.get': related,
+	'relationships.get': linkage,
 	'relationships.related': related,
-	'relationships.add': acknowledgement,
-	'relationships.replace': acknowledgement,
-	'relationships.remove': acknowledgement,
+	'relationships.add': relationshipReceipt,
+	'relationships.replace': relationshipReceipt,
+	'relationships.remove': relationshipReceipt,
 	'files.upload': one,
-	'files.uploadToEntity': one,
+	'files.uploadToEntity': related,
 };

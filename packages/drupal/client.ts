@@ -75,7 +75,14 @@ function appendFilter(
 	depth = 0,
 ) {
 	if (depth > 10) throw new Error('Drupal filter is too deeply nested.');
-	if (value == null) return;
+	if (value === undefined && depth === 0) return;
+	if (
+		value == null ||
+		(typeof value === 'object' && !Object.keys(value).length)
+	)
+		throw new Error(
+			'Empty Drupal filter. Use the IS NULL operator for null values.',
+		);
 	if (typeof value === 'object') {
 		for (const [field, v] of Object.entries(value)) {
 			if (!/^[\w.:-]+$/.test(field))
@@ -162,27 +169,31 @@ export async function send(
 			maxBytes: limit,
 			fallbackName: 'upload.bin',
 		});
+		const filename = file.filename
+			.normalize('NFKD')
+			.replace(/\p{M}/gu, '')
+			.replace(/[^\x20-\x7e]/g, '_');
 		if (
 			!file.bytes.length ||
-			!/^[\x20-\x7e]+$/.test(file.filename) ||
-			/["\\/]|^\.{1,2}$/.test(file.filename)
+			!/^[\x20-\x7e]+$/.test(filename) ||
+			/["\\/]|^\.{1,2}$/.test(filename)
 		)
 			throw new Error(
 				'Expected a nonempty upload with a simple ASCII filename.',
 			);
 		headers.set('Content-Type', 'application/octet-stream');
-		headers.set(
-			'Content-Disposition',
-			'file; filename="' + file.filename + '"',
-		);
+		headers.set('Content-Disposition', 'file; filename="' + filename + '"');
 		body = file.file;
 	} else if (change && mode !== 'delete') {
 		headers.set('Content-Type', mime);
+		const publication = args.moderationState
+			? { moderation_state: args.moderationState }
+			: { status: mode === 'publish' };
 		const attributes =
 			mode === 'draft'
-				? { title: args.title, body: args.body, status: false }
+				? { title: args.title, body: args.body, ...publication }
 				: mode === 'publish' || mode === 'unpublish'
-					? { status: mode === 'publish' }
+					? publication
 					: args.attributes;
 		body = JSON.stringify({
 			data:
@@ -228,7 +239,12 @@ export async function send(
 			method,
 			id,
 			response,
-			[message[response.status], code.success ? code.data : undefined]
+			[
+				response.status >= 300 && response.status < 400
+					? 'Use the address the site redirects to.'
+					: message[response.status],
+				code.success ? code.data : undefined,
+			]
 				.filter(Boolean)
 				.join(' '),
 			change,

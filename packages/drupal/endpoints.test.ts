@@ -554,3 +554,67 @@ it.each([{ meta: {} }, { links: {} }])(
 		).resolves.toEqual(envelope);
 	},
 );
+it.each(['user', 'user/', 'node', 'node/'])(
+	'strips the site landing page %s',
+	(page) => expect(serverUrl(uri + '/' + page)).toBe(uri),
+);
+it.each(['draft', 'published', 'archived'] as const)(
+	'uses the moderated state %s instead of status',
+	async (moderationState) => {
+		mock.mockResolvedValueOnce(Response.json({ data: row }));
+		const bundle = 'article';
+		if (moderationState === 'draft')
+			await api.nodes.createDraft({ bundle, title: 'D', moderationState });
+		else if (moderationState === 'published')
+			await api.nodes.publish({ bundle, id, moderationState });
+		else await api.nodes.unpublish({ bundle, id, moderationState });
+		const attrs = JSON.parse(String(mock.mock.calls[0]![1]?.body)).data
+			.attributes;
+		expect(attrs.moderation_state).toBe(moderationState);
+		expect(attrs).not.toHaveProperty('status');
+	},
+);
+it('returns the collection after uploading to an existing multi-value field', async () => {
+	mock.mockResolvedValueOnce(Response.json({ data: [material] }));
+	expect(
+		await api.files.uploadToEntity({ type, id, file, field: 'field_image' }),
+	).toEqual({ data: [material] });
+});
+it('normalizes accents in file names', async () => {
+	mock.mockResolvedValueOnce(Response.json({ data: material }));
+	await api.files.upload({
+		type,
+		file: { ...file, filename: 'café.jpg' },
+		field: 'field_image',
+	});
+	expect(
+		new Headers(mock.mock.calls[0]![1]?.headers).get('content-disposition'),
+	).toContain('cafe.jpg');
+});
+it('reads virtual and missing linkage and can assign a virtual parent', async () => {
+	const data = [
+		{ type: ref.type, id: 'virtual' },
+		{ type: '?', id: 'missing' },
+	];
+	mock
+		.mockResolvedValueOnce(Response.json({ data }))
+		.mockResolvedValueOnce(Response.json({ data: [data[0]] }));
+	expect(await api.relationships.get(refArgs)).toEqual({ data });
+	await api.relationships.replace({ ...refArgs, data: [data[0]!] });
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))).toEqual({
+		data: [data[0]],
+	});
+});
+it.each([null, [], {}])(
+	'refuses a filter that would disappear %#',
+	async (value) => {
+		await expect(
+			api.resources.list({ type, filter: { status: value } }),
+		).rejects.toThrow(/IS NULL/);
+		expect(mock).not.toHaveBeenCalled();
+	},
+);
+it('points to the canonical site on redirect', async () => {
+	mock.mockResolvedValueOnce(new Response(null, { status: 301 }));
+	await expect(api.site.discover({})).rejects.toThrow(/redirects to/);
+});

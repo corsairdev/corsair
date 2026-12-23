@@ -405,7 +405,7 @@ string | {
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `object` | Yes | — |
+| `data` | `object[] \| object \| null` | Yes | — |
 | `included` | `object[] \| null` | No | — |
 | `links` | `Record<string, JsonValue> \| null` | No | — |
 | `meta` | `Record<string, JsonValue> \| null` | No | — |
@@ -419,7 +419,12 @@ string | {
   id: string,
   attributes?: Record<string, JsonValue> | null,
   relationships?: Record<string, JsonValue> | null
-}
+}[] | {
+  type: string,
+  id: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, JsonValue> | null
+} | null
 ```
 </Accordion>
 
@@ -599,6 +604,7 @@ await corsair.drupal.api.nodes.createDraft({
 | `bundle` | `string` | Yes | — |
 | `title` | `string` | Yes | — |
 | `body` | `object` | No | — |
+| `moderationState` | `draft` | No | — |
 | `langCode` | `string` | No | — |
 
 <AccordionGroup>
@@ -803,6 +809,7 @@ await corsair.drupal.api.nodes.publish({ bundle: 'article', id: 'faba301b-bdf5-4
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `moderationState` | `published` | No | — |
 | `bundle` | `string` | Yes | — |
 | `id` | `string` | Yes | — |
 | `langCode` | `string` | No | — |
@@ -865,6 +872,7 @@ await corsair.drupal.api.nodes.unpublish({ bundle: 'article', id: 'faba301b-bdf5
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `moderationState` | `string` | No | — |
 | `bundle` | `string` | Yes | — |
 | `id` | `string` | Yes | — |
 | `langCode` | `string` | No | — |
@@ -946,7 +954,7 @@ await corsair.drupal.api.relationships.add({
 ```text
 {
   type: string,
-  id: string,
+  id: string | virtual,
   meta?: Record<string, JsonValue>
 }[]
 ```
@@ -955,24 +963,20 @@ await corsair.drupal.api.relationships.add({
 
 
 
-**Output:** `null \| object`
+**Output:** `object \| null`
 
 <AccordionGroup>
 <Accordion title="Output full type">
 
 ```text
-null | {
+{
   data: {
     type: string,
-    id: string,
-    attributes?: Record<string, JsonValue> | null,
-    relationships?: Record<string, JsonValue> | null
-  }[] | {
+    id: string | virtual | missing
+  } | {
     type: string,
-    id: string,
-    attributes?: Record<string, JsonValue> | null,
-    relationships?: Record<string, JsonValue> | null
-  } | null,
+    id: string | virtual | missing
+  }[] | null,
   included?: {
     type: string,
     id: string,
@@ -981,7 +985,7 @@ null | {
   }[] | null,
   links?: Record<string, JsonValue> | null,
   meta?: Record<string, JsonValue> | null
-} | {
+} | null | {
   meta: Record<string, JsonValue>,
   data?: never
 } | {
@@ -1026,7 +1030,7 @@ await corsair.drupal.api.relationships.get({ type: 'node--article', id: 'faba301
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `object[] \| object \| null` | Yes | — |
+| `data` | `object \| object[] \| null` | Yes | — |
 | `included` | `object[] \| null` | No | — |
 | `links` | `Record<string, JsonValue> \| null` | No | — |
 | `meta` | `Record<string, JsonValue> \| null` | No | — |
@@ -1037,15 +1041,11 @@ await corsair.drupal.api.relationships.get({ type: 'node--article', id: 'faba301
 ```text
 {
   type: string,
-  id: string,
-  attributes?: Record<string, JsonValue> | null,
-  relationships?: Record<string, JsonValue> | null
-}[] | {
+  id: string | virtual | missing
+} | {
   type: string,
-  id: string,
-  attributes?: Record<string, JsonValue> | null,
-  relationships?: Record<string, JsonValue> | null
-} | null
+  id: string | virtual | missing
+}[] | null
 ```
 </Accordion>
 
@@ -1173,7 +1173,7 @@ await corsair.drupal.api.relationships.remove({
 ```text
 {
   type: string,
-  id: string,
+  id: string | virtual,
   meta?: Record<string, JsonValue>
 }[]
 ```
@@ -1182,24 +1182,20 @@ await corsair.drupal.api.relationships.remove({
 
 
 
-**Output:** `null \| object`
+**Output:** `object \| null`
 
 <AccordionGroup>
 <Accordion title="Output full type">
 
 ```text
-null | {
+{
   data: {
     type: string,
-    id: string,
-    attributes?: Record<string, JsonValue> | null,
-    relationships?: Record<string, JsonValue> | null
-  }[] | {
+    id: string | virtual | missing
+  } | {
     type: string,
-    id: string,
-    attributes?: Record<string, JsonValue> | null,
-    relationships?: Record<string, JsonValue> | null
-  } | null,
+    id: string | virtual | missing
+  }[] | null,
   included?: {
     type: string,
     id: string,
@@ -1208,7 +1204,7 @@ null | {
   }[] | null,
   links?: Record<string, JsonValue> | null,
   meta?: Record<string, JsonValue> | null
-} | {
+} | null | {
   meta: Record<string, JsonValue>,
   data?: never
 } | {
@@ -1255,11 +1251,11 @@ await corsair.drupal.api.relationships.replace({
 ```text
 {
   type: string,
-  id: string,
+  id: string | virtual,
   meta?: Record<string, JsonValue>
 } | {
   type: string,
-  id: string,
+  id: string | virtual,
   meta?: Record<string, JsonValue>
 }[] | null
 ```
@@ -1268,24 +1264,20 @@ await corsair.drupal.api.relationships.replace({
 
 
 
-**Output:** `null \| object`
+**Output:** `object \| null`
 
 <AccordionGroup>
 <Accordion title="Output full type">
 
 ```text
-null | {
+{
   data: {
     type: string,
-    id: string,
-    attributes?: Record<string, JsonValue> | null,
-    relationships?: Record<string, JsonValue> | null
-  }[] | {
+    id: string | virtual | missing
+  } | {
     type: string,
-    id: string,
-    attributes?: Record<string, JsonValue> | null,
-    relationships?: Record<string, JsonValue> | null
-  } | null,
+    id: string | virtual | missing
+  }[] | null,
   included?: {
     type: string,
     id: string,
@@ -1294,7 +1286,7 @@ null | {
   }[] | null,
   links?: Record<string, JsonValue> | null,
   meta?: Record<string, JsonValue> | null
-} | {
+} | null | {
   meta: Record<string, JsonValue>,
   data?: never
 } | {
@@ -1345,11 +1337,11 @@ await corsair.drupal.api.resources.create({
 Record<string, {
   data: {
     type: string,
-    id: string,
+    id: string | virtual,
     meta?: Record<string, JsonValue>
   } | {
     type: string,
-    id: string,
+    id: string | virtual,
     meta?: Record<string, JsonValue>
   }[] | null
 }>
@@ -1629,11 +1621,11 @@ await corsair.drupal.api.resources.update({
 Record<string, {
   data: {
     type: string,
-    id: string,
+    id: string | virtual,
     meta?: Record<string, JsonValue>
   } | {
     type: string,
-    id: string,
+    id: string | virtual,
     meta?: Record<string, JsonValue>
   }[] | null
 }>

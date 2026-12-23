@@ -24,8 +24,10 @@ export function serverUrl(input: string) {
 			!['127.0.0.1', '[::1]', 'localhost'].includes(url.hostname))
 	)
 		throw invalid();
-	const prefix = url.pathname.split(
-		/\/(?:jsonapi|admin|(?:node|media)\/(?:\d+|add)|user\/(?:\d+|login|register|password)|taxonomy\/term\/\d+|oauth\/(?:token|authorize)|index\.php)(?:\/|$)/i,
-	)[0]!;
+	const prefix = url.pathname
+		.replace(/\/(?:user|node)\/?$/i, '')
+		.split(
+			/\/(?:jsonapi|admin|(?:node|media)\/(?:\d+|add)|user\/(?:\d+|login|register|password)|taxonomy\/term\/\d+|oauth\/(?:token|authorize)|index\.php)(?:\/|$)/i,
+		)[0]!;
 	return url.origin + prefix.replace(/\/+$/, '');
 }
