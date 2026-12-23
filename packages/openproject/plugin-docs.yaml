@@ -168,9 +168,30 @@ apiExamples:
       pageSize: 25
   grids.create:
     args:
-      body:
-        rowCount: 12
-        columnCount: 12
+      body: &id002
+        rowCount: 1
+        columnCount: 2
+        widgets:
+        - _type: GridWidget
+          identifier: tasks
+          startRow: 1
+          endRow: 2
+          startColumn: 1
+          endColumn: 2
+          options:
+            name: Tasks
+        - _type: GridWidget
+          identifier: news
+          startRow: 1
+          endRow: 2
+          startColumn: 2
+          endColumn: 3
+          options:
+            name: News
+        _links:
+          scope:
+            href: /my/page
+            type: text/html
   grids.validateCreateForm:
     args:
       body:
@@ -181,9 +202,7 @@ apiExamples:
   grids.update:
     args:
       id: 12
-      body:
-        rowCount: 12
-        columnCount: 12
+      body: *id002
   grids.validateUpdateForm:
     args:
       id: 12
@@ -225,8 +244,14 @@ apiExamples:
   meetings.create:
     args:
       body:
-        title: New request
-        location: support
+        title: Weekly Standup
+        location: Conference Room A
+        startTime: '2026-06-01T10:00:00Z'
+        duration: PT1H
+        _links:
+          project:
+            href: /api/v3/projects/10
+            title: Death Star
   meetings.get:
     args:
       id: 12
@@ -234,8 +259,10 @@ apiExamples:
     args:
       id: 12
       body:
-        title: New request
-        location: support
+        title: Updated Standup
+        location: Room B
+        agendaSortingMode: vote_based
+        lockVersion: 13
   meetings.delete:
     args:
       id: 12
@@ -353,26 +380,17 @@ apiExamples:
     args: {}
   memberships.create:
     args:
-      body:
+      body: &id003
         _links:
           principal:
-            href: support
-            title: New request
+            href: /api/v3/users/14
           roles:
-          - href: support
-            title: New request
+          - href: /api/v3/roles/4
   memberships.listAvailableProjectsFor:
     args: {}
   memberships.validateCreateForm:
     args:
-      body:
-        _links:
-          principal:
-            href: support
-            title: New request
-          roles:
-          - href: support
-            title: New request
+      body: *id003
   memberships.getSchema:
     args: {}
   memberships.delete:
@@ -386,23 +404,22 @@ apiExamples:
       id: 12
       body:
         _links:
-          principal:
-            href: support
-            title: New request
           roles:
-          - href: support
-            title: New request
+          - href: /api/v3/roles/5
+          - href: /api/v3/roles/6
   memberships.validateUpdateForm:
     args:
       id: 12
       body:
         _links:
           principal:
-            href: support
-            title: New request
+            href: /api/v3/users/14
+          project:
+            href: /api/v3/projects/21
           roles:
-          - href: support
-            title: New request
+          - href: /api/v3/roles/4
+        _meta:
+          sendNotification: false
   userPreferences.getMyPreferences:
     args: {}
   userPreferences.updateMyPreferences:
@@ -476,17 +493,26 @@ apiExamples:
   portfolios.update:
     args:
       id: 12
-      body:
-        _type: Portfolio
-        id: 12
-        name: Support
+      body: &id004
+        name: Portfolio example
+        statusExplanation:
+          raw: Everything **fine**
+        description:
+          raw: Lorem **ipsum** dolor sit amet
+        customField123: 123
+        customComment123: Because it is 123!
+        _links:
+          parent:
+            href: /api/v3/portfolios/123
+          customField456:
+            href: /api/v3/portfolios/315
   portfolios.delete:
     args:
       id: 12
   portfolios.validateUpdateForm:
     args:
       id: 12
-      body: {}
+      body: *id004
   posts.get:
     args:
       id: 12
@@ -543,17 +569,26 @@ apiExamples:
   programs.update:
     args:
       id: 12
-      body:
-        _type: Program
-        id: 12
-        name: Support
+      body: &id005
+        name: Program example
+        statusExplanation:
+          raw: Everything **fine**
+        description:
+          raw: Lorem **ipsum** dolor sit amet
+        customField123: 123
+        customComment123: Because it is 123!
+        _links:
+          parent:
+            href: /api/v3/programs/123
+          customField456:
+            href: /api/v3/programs/315
   programs.delete:
     args:
       id: 12
   programs.validateUpdateForm:
     args:
       id: 12
-      body: {}
+      body: *id005
   projectPhases.get:
     args:
       id: 12
@@ -572,12 +607,23 @@ apiExamples:
   projects.create:
     args:
       body:
-        _type: Project
-        id: 12
         name: Support
+        identifier: support
   projects.validateCreateForm:
     args:
-      body: {}
+      body: &id006
+        name: Project example
+        statusExplanation:
+          raw: Everything **fine**
+        description:
+          raw: Lorem **ipsum** dolor sit amet
+        customField123: 123
+        customComment123: Because it is 123!
+        _links:
+          parent:
+            href: /api/v3/projects/123
+          customField456:
+            href: /api/v3/users/315
   projects.delete:
     args:
       id: 12
@@ -587,14 +633,11 @@ apiExamples:
   projects.update:
     args:
       id: 12
-      body:
-        _type: Project
-        id: 12
-        name: Support
+      body: *id006
   projects.validateUpdateForm:
     args:
       id: 12
-      body: {}
+      body: *id006
   projects.validateCopyForm:
     args:
       id: 12
@@ -732,11 +775,7 @@ apiExamples:
     args:
       id: 12
       body:
-        type: relates
-        _links:
-          to:
-            href: support
-            title: New request
+        description: This is the new description.
   repositories.getRepositoryBranch:
     args:
       id: 12
@@ -815,8 +854,8 @@ apiExamples:
     args:
       id: 12
       body:
-        name: Support
-        parentId: '12'
+        name: Uploads
+        parentId: '200'
   timeEntries.list:
     args:
       offset: 25
@@ -824,9 +863,13 @@ apiExamples:
   timeEntries.createTimeEntry:
     args:
       body:
-        comment: {}
-        spentOn: support
-        hours: support
+        spentOn: '2026-06-01'
+        hours: PT1H
+        _links:
+          workPackage:
+            href: /api/v3/work_packages/12
+          activity:
+            href: /api/v3/time_entries/activities/1
   timeEntries.validateTimeEntryUpdateForm:
     args:
       id: 12
@@ -866,7 +909,11 @@ apiExamples:
   users.create:
     args:
       body:
-        _links: {}
+        login: team@example.org
+        email: team@example.org
+        firstName: Sam
+        lastName: Lee
+        status: invited
   users.getSchema:
     args: {}
   users.delete:
@@ -960,8 +1007,19 @@ apiExamples:
   versions.create:
     args:
       body:
-        name: Support
-        description: {}
+        name: v0.9.1-alpha
+        startDate: '2026-02-02'
+        endDate: '2026-02-09'
+        status: open
+        sharing: tree
+        customField14: true
+        _links:
+          definingProject:
+            href: /api/v3/projects/10
+            title: Death Star
+          customField23:
+            href: /api/v3/users/18
+            title: Mara Jade
   versions.listAvailableProjectsFor:
     args: {}
   versions.validateCreateForm:
@@ -980,8 +1038,7 @@ apiExamples:
     args:
       id: 12
       body:
-        name: Support
-        description: {}
+        name: v0.9.1-alpha
   versions.validateUpdateForm:
     args:
       id: 12
@@ -1108,8 +1165,7 @@ apiExamples:
     args:
       id: 12
       body:
-        subject: support
-        description: {}
+        subject: Replace GNK power droids
   workPackages.getPdf:
     args:
       id: 12
@@ -1120,11 +1176,12 @@ apiExamples:
     args:
       id: 12
       body:
-        type: relates
+        type: follows
+        lag: 2
+        description: Build hangar AFTER improving external skeleton of Death Star.
         _links:
           to:
-            href: support
-            title: New request
+            href: /api/v3/work_packages/1337
   workPackages.listRepositoryBranches:
     args:
       offset: 1
@@ -1168,8 +1225,23 @@ apiExamples:
   workPackages.validateCreateForm:
     args:
       body:
-        subject: support
-        description: {}
+        subject: Install Dromund Kass planetary shield
+        description:
+          format: markdown
+          raw: '# TODO
+
+
+            The planetary shield of Dromund Kass needs to be installed to protect the planet from orbital bombardment.'
+        startDate: '2877-07-21'
+        duration: P1337D
+        estimatedTime: P370DT13H
+        ignoreNonWorkingDays: true
+        project:
+          href: /api/v3/projects/42
+        type:
+          href: /api/v3/types/13
+        status:
+          href: /api/v3/statuses/2
   workPackages.listSchemas:
     args:
       filters: '[]'
@@ -1185,8 +1257,7 @@ apiExamples:
     args:
       id: 12
       body:
-        name: Support
-        identifier: support
+        active: false
   workspaces.delete:
     args:
       id: 12
@@ -1236,8 +1307,7 @@ apiExamples:
     args:
       id: 12
       body:
-        subject: support
-        description: {}
+        subject: Replace GNK power droids
   versions.listAvailableInAWorkspace:
     args:
       id: 12
