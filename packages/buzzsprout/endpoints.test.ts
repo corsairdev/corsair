@@ -10,10 +10,13 @@ type Example = {
 	risk: string;
 	headers: Record<string, string>;
 	query: Record<string, string>;
+	// Captured bodies can be JSON, multipart entries, raw bytes or an empty request.
 	body: unknown;
 	raw: boolean;
+	// The mock also serves file bytes and responses with no body.
 	reply: unknown;
 	code: number;
+	// Each operation validates its own result before comparison with this fixture.
 	expected?: unknown;
 };
 const cases = require('./wire.json') as Record<string, Example>;
@@ -22,12 +25,13 @@ const plugin = buzzsprout(options);
 const api = createCorsair({ plugins: [plugin] }).buzzsprout.api;
 const invoke = (name: string, args: object) => {
 	const [g, m] = name.split('.');
-	return (
-		api as unknown as Record<
-			string,
-			Record<string, (x: object) => Promise<unknown>>
-		>
-	)[g!]![m!]!(args);
+	// Fixture names are resolved at runtime. The endpoint's schema checks the arguments.
+	const group = Reflect.get(api, g!);
+	const action = Reflect.get(group, m!);
+	if (typeof action !== 'function')
+		throw new Error('Missing fixture operation');
+	// The operation is chosen from the fixture, so its result type varies by row.
+	return action(args) as Promise<unknown>;
 };
 afterEach(() => jest.restoreAllMocks());
 it('covers every registered operation', () =>
@@ -96,9 +100,13 @@ it.each(Object.entries(cases))('%s', async (name, c) => {
 	expect(init?.redirect).toBe('manual');
 	const headers = new Headers(init?.headers);
 	expect(Object.fromEntries(headers)).toEqual(c.headers);
+	// Normalization below replaces the fetch body with its decoded representation.
 	let body: unknown = init?.body ?? null;
 	if (body instanceof FormData) {
-		const parts: Record<string, unknown> = {};
+		const parts: Record<
+			string,
+			string | { filename: string; content: string }
+		> = {};
 		for (const [k, v] of body)
 			parts[k] =
 				typeof v === 'string'
@@ -169,7 +177,7 @@ it('keeps text unchanged and refuses draft publication fields', async () => {
 	await api.episodes.update({
 		id: 1,
 		podcast_id: 1,
-		description: String(item.description),
+		description: item.description,
 	});
 	expect(JSON.parse(String(spy.mock.calls[1]?.[1]?.body))).toEqual({
 		description,
@@ -299,4 +307,63 @@ it('discloses publishing, terms and removal side effects', () => {
 	).toContain('true');
 	for (const op of ['contributors.delete', 'affiliations.delete'] as const)
 		expect(plugin.endpointMeta?.[op]?.description).toMatch(/every episode/);
+});
+
+it('validates each transcript and download field while retaining provider additions', async () => {
+	const transcript = {
+		id: 99,
+		status: 'transcribed',
+		published: true,
+		download_url: 'https://www.buzzsprout.com/transcripts/demo',
+		extra: 'preserved',
+	};
+	const stats = {
+		episodes: [
+			{
+				id: 788881,
+				downloads: [
+					{
+						app: 'Spotify',
+						device: 'Unknown Device',
+						country_code: null,
+						media_type: 'video',
+						future: 1,
+					},
+				],
+			},
+		],
+		pagination: { page: 1, per_page: 100, next_page: null, has_more: false },
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(transcript))
+		.mockResolvedValueOnce(Response.json(stats));
+	const args = { podcast_id: 10, episode_id: 788881 };
+	const read = await api.transcripts.get(args);
+	const url: string | null | undefined = read.download_url;
+	expect(url).toBe(transcript.download_url);
+	expect(read).toEqual(transcript);
+	const result = await api.stats.episode({ ...args, date: '2026-09-01' });
+	const country: string | null | undefined =
+		result.episodes[0]?.downloads?.[0]?.country_code;
+	expect(country).toBeNull();
+	expect(result).toEqual(stats);
+	expect(
+		buzzsproutEndpointSchemas['transcripts.get'].output.safeParse({
+			...transcript,
+			download_url: 1,
+		}).success,
+	).toBe(false);
+	expect(
+		buzzsproutEndpointSchemas['stats.episode'].output.safeParse({
+			...stats,
+			episodes: [{ id: 1, downloads: {} }],
+		}).success,
+	).toBe(false);
+	expect(
+		buzzsproutEndpointSchemas['stats.episode'].output.safeParse({
+			...stats,
+			episodes: [{ id: 1, downloads: [] }],
+		}).success,
+	).toBe(true);
 });
