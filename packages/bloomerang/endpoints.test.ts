@@ -229,3 +229,29 @@ it('pipes both explicit and description-only array filters', async () => {
 		}).success,
 	).toBe(false);
 });
+
+it('types user and transaction rows and preserves the page metadata', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			Results: [{ Id: 7, Name: 'Lee', Email: null, Extra: 1 }],
+			Total: 1,
+		}),
+	);
+	const page = await app.bloomerang.api.users.list({});
+	const names: (string | null | undefined)[] = page.Results.map(
+		(user) => user.Name,
+	);
+	expect(names).toEqual(['Lee']);
+	expect(page.Results[0]?.Extra).toBe(1);
+	expect(page.Total).toBe(1);
+	expect(
+		bloomerangEndpointSchemas['transactions.list'].output.safeParse({
+			Results: [{ Id: {} }],
+		}).success,
+	).toBe(false);
+	expect(
+		bloomerangEndpointSchemas['users.list'].output.safeParse({
+			Results: [false],
+		}).success,
+	).toBe(false);
+});
