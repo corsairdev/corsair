@@ -6,6 +6,8 @@ At https://unifi.ui.com create a Site Manager API key for your own equipment. Ch
 
 Cloud Connector only. Direct LAN addresses are unsupported. Use console firmware 5.0.3 or later and stay within 100 requests per minute per console.
 
+Protect device asset uploads are limited to 25 MiB for both remote and inline files.
+
 Install with `pnpm add corsair @corsair-dev/unifi zod`.
 
 ```ts

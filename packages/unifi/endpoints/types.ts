@@ -1578,7 +1578,25 @@ export const unifiEndpointOutputSchemas = {
 	'site.listDevices': z.lazy(() =>
 		z.looseObject({
 			code: z.json().nullish(),
-			data: z.array(z.looseObject({})),
+			data: z.array(
+				z.looseObject({
+					hostId: identifier,
+					hostName: z.string().nullish(),
+					updatedAt: z.string().nullish(),
+					devices: z
+						.array(
+							z.looseObject({
+								id: identifier,
+								mac: z.string().nullish(),
+								name: z.string().nullish(),
+								model: z.string().nullish(),
+								ip: z.string().nullish(),
+								status: z.string().nullish(),
+							}),
+						)
+						.nullish(),
+				}),
+			),
 			httpStatusCode: numeric.nullish(),
 			traceId: identifier.nullish(),
 			nextToken: z.string().nullish(),
@@ -1688,7 +1706,22 @@ export const unifiEndpointOutputSchemas = {
 	'site.listSites': z.lazy(() =>
 		z.looseObject({
 			code: z.json().nullish(),
-			data: z.array(z.looseObject({})),
+			data: z.array(
+				z.looseObject({
+					siteId: identifier,
+					hostId: identifier,
+					meta: z
+						.looseObject({
+							name: z.string().nullish(),
+							desc: z.string().nullish(),
+							gatewayMac: z.string().nullish(),
+							timezone: z.string().nullish(),
+						})
+						.nullish(),
+					permission: z.string().nullish(),
+					isOwner: z.boolean().nullish(),
+				}),
+			),
 			httpStatusCode: numeric.nullish(),
 			traceId: identifier.nullish(),
 			nextToken: z.string().nullish(),
@@ -1766,7 +1799,11 @@ export const unifiEndpointOutputSchemas = {
 		z.looseObject({
 			count: numeric.nullish(),
 			data: z.array(
-				z.looseObject({ id: identifier.nullish(), name: z.string().nullish() }),
+				z.looseObject({
+					id: identifier,
+					internalReference: z.string().nullish(),
+					name: z.string().nullish(),
+				}),
 			),
 			limit: numeric.nullish(),
 			offset: numeric.nullish(),
@@ -1891,7 +1928,10 @@ export const unifiEndpointOutputSchemas = {
 			count: numeric.nullish(),
 			data: z.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: identifier,
+					ipAddress: z.string().nullish(),
+					macAddress: z.string().nullish(),
+					firmwareVersion: z.string().nullish(),
 					model: z.string().nullish(),
 					name: z.string().nullish(),
 					state: z.string().nullish(),
@@ -4259,7 +4299,14 @@ export const unifiEndpointOutputSchemas = {
 			limit: numeric.nullish(),
 			httpStatusCode: numeric.nullish(),
 			traceId: identifier.nullish(),
-			data: z.array(z.looseObject({ status: z.string().nullish() })),
+			data: z.array(
+				z.looseObject({
+					workspace_id: identifier,
+					workspace_name: z.string().nullish(),
+					is_owner: z.boolean().nullish(),
+					status: z.string().nullish(),
+				}),
+			),
 		}),
 	),
 	'mobility.listWorkspaceAdmins': z.lazy(() =>
