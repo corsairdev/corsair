@@ -83,8 +83,7 @@ const engines = {
 
 async function save(target: string, method: 'POST' | 'PUT') {
 	const file = path.resolve(here, target);
-	const source = fs.readFileSync(file, 'utf8');
-	const { data, content } = matter(source, { engines });
+	const { data, content } = matter.read(file, { engines });
 	const folder = path.dirname(file);
 
 	for (const field of ['shareImage', 'coverImage']) {
@@ -110,18 +109,17 @@ async function save(target: string, method: 'POST' | 'PUT') {
 		type: 'application/json',
 		body: JSON.stringify({ ...data, markdown }),
 	});
-	// The file now holds this version, so it can be edited and updated again.
-	fs.writeFileSync(
-		file,
-		source.replace(
-			/^---\r?\n(version: .*\r?\n)?/,
-			() => `---\nversion: ${saved.version}\n`,
-		),
-	);
 	console.log(
 		saved.status === 'published'
 			? `Live: ${new URL(`/blog/${saved.slug}`, SITE)}`
 			: `Saved as a draft: ${saved.slug}`,
+	);
+	// The file now holds this version, so it can be edited and updated again.
+	// Read again: it may have been edited while the post was sent.
+	const { version } = saved;
+	fs.writeFileSync(
+		file,
+		matter.stringify(matter.read(file, { engines }), { version }),
 	);
 }
 

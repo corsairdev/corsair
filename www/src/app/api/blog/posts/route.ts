@@ -6,6 +6,7 @@ import { blogImage, blogPost } from '@/db/blog-schema';
 import { BlogMarkdownError } from '@/lib/blog-from-markdown';
 import {
 	imageNamesOf,
+	isSaved,
 	mayPublish,
 	parsePostInput,
 	refusal,
@@ -95,22 +96,26 @@ async function save(request: Request, action: 'publish' | 'update') {
 			.from(blogPost)
 			.where(eq(blogPost.slug, slug))
 			.for('update');
+		const next = {
+			...row,
+			slug,
+			// An edit keeps the first publish date unless the post names one.
+			publishedAt: publishedAt ?? current?.publishedAt ?? firstPublished,
+		};
+		if (current && isSaved(next, current)) return { saved: current };
+
 		const refused = refusal(action, post, current);
 		if (refused) return { refused, status: current ? 409 : 404 };
 
 		const [saved] = current
 			? await tx
 					.update(blogPost)
-					// An edit keeps the first publish date unless the post names one.
-					.set({
-						...row,
-						publishedAt: publishedAt ?? current.publishedAt ?? firstPublished,
-					})
+					.set(next)
 					.where(eq(blogPost.slug, slug))
 					.returning()
 			: await tx
 					.insert(blogPost)
-					.values({ ...row, slug, publishedAt: publishedAt ?? firstPublished })
+					.values(next)
 					.onConflictDoNothing()
 					.returning();
 		return saved

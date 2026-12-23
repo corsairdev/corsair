@@ -6,6 +6,7 @@ import {
 	imageNamesOf,
 	mayPublish,
 	parsePostInput,
+	isSaved,
 	refusal,
 	toPostInput,
 	versionOf,
@@ -114,6 +115,39 @@ describe('refusal', () => {
 		const toDraft = { ...edit, status: 'draft' } as const;
 		assert.match(refusal('update', toDraft, stored) ?? '', /down/);
 		assert.equal(refusal('update', toDraft, draft), null);
+	});
+});
+
+describe('isSaved', () => {
+	it('knows a save that was sent twice, whatever its time', () => {
+		const { body, slug, title, description } = parsePostInput(post);
+		const next = {
+			slug,
+			title,
+			description,
+			author: 'Corsair Team',
+			body,
+			status: 'published' as const,
+			publishedAt: new Date('2026-12-01T10:00:00Z'),
+			updatedAt: new Date('2026-12-02T10:00:00Z'),
+			metaTitle: null,
+			metaDescription: null,
+			keywords: ['oura mcp'],
+			faqs: [],
+			coverImage: null,
+			coverAlt: null,
+			shareImage: null,
+		};
+		const stored = {
+			...next,
+			// What a database gives back after JSON.
+			body: JSON.parse(JSON.stringify(body)),
+			updatedAt: new Date('2026-12-02T09:59:00Z'),
+		};
+		assert.equal(isSaved(next, stored), true);
+		assert.equal(isSaved({ ...next, title: 'Other' }, stored), false);
+		assert.equal(isSaved({ ...next, status: 'draft' }, stored), false);
+		assert.equal(isSaved({ ...next, body: [] }, stored), false);
 	});
 });
 

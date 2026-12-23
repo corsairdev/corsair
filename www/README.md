@@ -55,7 +55,7 @@ pnpm blog:pull oura-mcp       # saves oura-mcp.md
 pnpm blog:update oura-mcp.md
 ```
 
-`blog:publish` never replaces a post, and `blog:update` only changes the one it was pulled from. The `version` line at the top of the file says which post and which edit that is; both commands keep it up to date. If someone else changed the post in the meantime, the update is refused: pull it again.
+`blog:publish` never replaces a post, and `blog:update` only changes the one it was pulled from. The `version` field at the top of the file says which post and which edit that is; both commands keep it up to date. If someone else changed the post in the meantime, the update is refused: pull it again.
 
 A post can hold H2 and H3 headings, paragraphs, lists, quotes, links, code blocks (```` ```toml title="config.toml" ````) and images; anything else is refused with a message that names it.
 

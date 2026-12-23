@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import type { PortableTextBlock } from '@portabletext/types';
 import { z } from 'zod';
 
@@ -124,6 +125,17 @@ export function refusal(
 		: null;
 }
 
+/**
+ * True when saving `next` would change nothing. A save whose answer got lost is
+ * sent again, and has to end like the first one.
+ */
+export function isSaved(
+	next: typeof blogPost.$inferSelect,
+	stored: typeof blogPost.$inferSelect,
+): boolean {
+	return isDeepStrictEqual({ ...next, updatedAt: stored.updatedAt }, stored);
+}
+
 /** The names of every stored image a post points to. */
 export function imageNamesOf(post: ReturnType<typeof parsePostInput>) {
 	const inBody = (post.body as BlogBlock[]).map((block) =>
@@ -149,7 +161,6 @@ export function toPostInput(
 		([, value]) => value != null && !(Array.isArray(value) && !value.length),
 	);
 	return {
-		// First, where scripts/blog.ts keeps it up to date.
 		version: versionOf(post),
 		...(Object.fromEntries(filled) as Omit<
 			z.input<typeof postInput>,
