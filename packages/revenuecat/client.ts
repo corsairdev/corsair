@@ -173,7 +173,10 @@ export async function send(
 		!response.ok ||
 		(object(data) && data.object === 'error' && typeof data.type === 'string')
 	) {
-		const status = response.status;
+		const status =
+			response.ok && object(data) && data.type === 'unauthorized'
+				? 401
+				: response.status;
 		const code =
 			object(data) &&
 			typeof data.type === 'string' &&
@@ -224,4 +227,26 @@ export async function send(
 	)
 		return null;
 	return scrub(id, data);
+}
+
+// A rejected credential is safe to replace once. Never replay an ambiguous write.
+// Core handles read retries and tracks refreshes across the call.
+export async function sendAuthorized(
+	ctx: { key: string; _refreshAuth?: () => Promise<string> },
+	id: Id,
+	args: Fields,
+) {
+	try {
+		return await send(ctx.key, id, args);
+	} catch (error) {
+		if (
+			!(error instanceof ApiError) ||
+			error.status !== 401 ||
+			!ctx._refreshAuth ||
+			routes[id].riskLevel === 'read'
+		)
+			throw error;
+		const fresh = await ctx._refreshAuth();
+		return send(fresh, id, args);
+	}
 }

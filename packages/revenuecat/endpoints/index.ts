@@ -1,6 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import type { z } from 'zod';
-import { send } from '../client.js';
+import { sendAuthorized } from '../client.js';
 import type { RevenueCatContext } from '../index.js';
 import { routes } from './routes.js';
 import {
@@ -26,7 +26,11 @@ function operation<K extends Id>(
 					(input.error.issues[0]?.path.join('.') || 'request'),
 			);
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
-		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
+		const raw = await sendAuthorized(
+			ctx,
+			id,
+			input.data as Record<string, unknown>,
+		);
 		const output = outputs[id].safeParse(raw);
 		if (!output.success)
 			throw new Error(
