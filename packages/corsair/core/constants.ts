@@ -222,6 +222,7 @@ export const BaseProviders = [
 	'bugherd',
 	'bugsnag',
 	'builderio',
+	'buildium',
 	'buildkite',
 	'builtwith',
 	'bulkemailchecker',
@@ -1950,6 +1951,7 @@ export const ProviderDisplayNames = {
 	bugherd: 'BugHerd',
 	bugsnag: 'BugSnag',
 	builderio: 'Builder.io',
+	buildium: 'Buildium',
 	buildkite: 'Buildkite',
 	builtwith: 'BuiltWith',
 	bulkemailchecker: 'BulkEmailChecker',
@@ -3685,6 +3687,7 @@ export type AllProviders =
 	| 'bugherd'
 	| 'bugsnag'
 	| 'builderio'
+	| 'buildium'
 	| 'buildkite'
 	| 'builtwith'
 	| 'bulkemailchecker'
