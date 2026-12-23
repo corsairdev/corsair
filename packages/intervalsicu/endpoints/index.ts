@@ -3367,7 +3367,7 @@ const operations = {
 			newest: text,
 			type: text.optional(),
 			filters: filter.array().optional(),
-			distances: identifier.array().optional(),
+			distances: numberValue.array().optional(),
 			gap: bool.optional(),
 		}),
 		z.union([z.union([record, record.array()]), FileOutputSchema]),
@@ -3724,7 +3724,7 @@ const operations = {
 	'activities.getMap': operation(
 		z.strictObject({
 			id: segment,
-			bounds: identifier.array().optional(),
+			bounds: numberValue.array().optional(),
 			boundsOnly: bool.optional(),
 			weather: bool.optional(),
 		}),

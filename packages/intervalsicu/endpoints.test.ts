@@ -105,8 +105,12 @@ for (const [
 		expect(headers.get('Authorization')).toBe('Bearer local-access');
 		if (multipart) {
 			expect(init?.body).toBeInstanceOf(FormData);
-			expect(await ((init?.body as FormData).get('file') as File).text()).toBe(
-				'abc',
+			const file = (init?.body as FormData).get('file') as File;
+			const source = (args as { file: { filename: string; base64: string } })
+				.file;
+			expect(file.name).toBe(source.filename);
+			expect(Buffer.from(await file.arrayBuffer()).toString('base64')).toBe(
+				source.base64,
 			);
 		} else
 			expect(
