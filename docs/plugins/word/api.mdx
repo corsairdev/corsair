@@ -1,0 +1,991 @@
+---
+title: "Word API reference"
+sidebarTitle: "API"
+description: "API reference for the Word plugin in Corsair: every `word.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Comments
+
+### add
+
+`comments.add`
+
+Add a comment on a paragraph or on some text in it
+
+**Risk:** `write`
+
+```ts
+await corsair.word.api.comments.add({ itemId: 'item-id', block: 2, anchorText: '14%', comment: 'Source for this figure?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The document's drive item id, as documents.list or documents.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Reports/Q3.docx". |
+| `url` | `string` | No | A OneDrive or SharePoint link to the document: a sharing link, or the address of the document open in the browser. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `block` | `number` | Yes | The paragraph to comment on, from documents.read. |
+| `comment` | `string` | Yes | — |
+| `anchorText` | `string` | No | Attach the comment to this text in the paragraph instead of the whole paragraph. |
+| `author` | `string` | No | Name shown on the comment (default: the signed-in user's name). |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object` | Yes | The document after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when there was nothing to change, so the file was not saved. |
+| `commentId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`comments.list`
+
+List comments with the text they are attached to, replies and resolved state
+
+**Risk:** `read`
+
+```ts
+await corsair.word.api.comments.list({ itemId: 'item-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The document's drive item id, as documents.list or documents.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Reports/Q3.docx". |
+| `url` | `string` | No | A OneDrive or SharePoint link to the document: a sharing link, or the address of the document open in the browser. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object` | Yes | — |
+| `comments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  id: string,
+  author: string,
+  initials?: string,
+  date?: string,
+  text: string,
+  anchorText?: string,
+  parentId?: string,
+  resolved?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Documents
+
+### create
+
+`documents.create`
+
+Create a Word document from Markdown (headings, lists, tables, links)
+
+**Risk:** `write`
+
+```ts
+await corsair.word.api.documents.create({ path: 'Reports/Q3 summary.docx', markdown: '# Q3 summary\n\nRevenue grew **12%**.\n\n- EU up 8%\n- US up 14%' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Where to save it, from the root of the drive, e.g. "Reports/Q3 summary.docx". ".docx" is added when missing. |
+| `markdown` | `string` | No | The content as Markdown: # headings, paragraphs, **bold**, *italic*, `code`, [links](`https://`...), - and 1. lists (nested too), tables, &gt; quotes and code blocks. Leave out for an empty document. |
+| `title` | `string` | No | The document title in its properties. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `conflictBehavior` | `fail \| rename \| replace` | No | When a file with that name exists: fail (default), rename the new one, or replace the old one (OneDrive keeps its earlier versions). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `driveId` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `webUrl` | `string` | No | — |
+| `eTag` | `string` | No | Pass it to an edit to make sure nobody changed the document in between. |
+| `size` | `number` | No | — |
+| `lastModifiedDateTime` | `string` | No | — |
+| `lastModifiedBy` | `string` | No | — |
+
+
+
+---
+
+### deleteBlocks
+
+`documents.deleteBlocks`
+
+Delete paragraphs or tables (OneDrive keeps the earlier version)
+
+**Risk:** `write`
+
+```ts
+await corsair.word.api.documents.deleteBlocks({ itemId: 'item-id', fromBlock: 5, toBlock: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The document's drive item id, as documents.list or documents.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Reports/Q3.docx". |
+| `url` | `string` | No | A OneDrive or SharePoint link to the document: a sharing link, or the address of the document open in the browser. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `fromBlock` | `number` | Yes | — |
+| `toBlock` | `number` | No | Last block to delete (default fromBlock). |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object` | Yes | The document after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when there was nothing to change, so the file was not saved. |
+| `deleted` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### download
+
+`documents.download`
+
+Get the .docx file itself, to hand to another app
+
+**Risk:** `read`
+
+```ts
+await corsair.word.api.documents.download({ itemId: 'item-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The document's drive item id, as documents.list or documents.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Reports/Q3.docx". |
+| `url` | `string` | No | A OneDrive or SharePoint link to the document: a sharing link, or the address of the document open in the browser. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object` | Yes | — |
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### exportPdf
+
+`documents.exportPdf`
+
+Convert a document to PDF
+
+**Risk:** `read`
+
+```ts
+await corsair.word.api.documents.exportPdf({ itemId: 'item-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The document's drive item id, as documents.list or documents.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Reports/Q3.docx". |
+| `url` | `string` | No | A OneDrive or SharePoint link to the document: a sharing link, or the address of the document open in the browser. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object` | Yes | — |
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### fillTemplate
+
+`documents.fillTemplate`
+
+Fill &#123;&#123;placeholders&#125;&#125; in a template, in place or as a new copy
+
+**Risk:** `write`
+
+```ts
+await corsair.word.api.documents.fillTemplate({ path: 'Templates/Offer letter.docx', values: { name: 'Ana Silva', start_date: '2 February' }, saveAs: { path: 'Offers/Ana Silva.docx' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The document's drive item id, as documents.list or documents.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Reports/Q3.docx". |
+| `url` | `string` | No | A OneDrive or SharePoint link to the document: a sharing link, or the address of the document open in the browser. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `values` | `Record<string, string>` | Yes | Placeholder name to text: &#123; "name": "Ana" &#125; fills &#123;&#123;name&#125;&#125; everywhere, headers and footers included. |
+| `saveAs` | `object` | No | Save the filled copy as a new document and leave the template as it is. Without it, the document itself is filled. |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work. |
+
+<AccordionGroup>
+<Accordion title="saveAs full type">
+
+```text
+{
+  path: string,
+  conflictBehavior?: fail | rename | replace
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object` | Yes | The document after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when there was nothing to change, so the file was not saved. |
+| `filled` | `Record<string, number>` | Yes | How many times each placeholder was filled. |
+| `notFound` | `string[]` | Yes | Values given whose placeholder is not in the document. |
+| `unfilled` | `string[]` | Yes | Placeholders still in the document. |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### insertContent
+
+`documents.insertContent`
+
+Insert Markdown content at the start, end, or before or after a block
+
+**Risk:** `write`
+
+```ts
+await corsair.word.api.documents.insertContent({ itemId: 'item-id', position: 'after', block: 3, markdown: '## Next steps\n\n1. Sign the contract\n2. Book the kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The document's drive item id, as documents.list or documents.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Reports/Q3.docx". |
+| `url` | `string` | No | A OneDrive or SharePoint link to the document: a sharing link, or the address of the document open in the browser. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `markdown` | `string` | Yes | The content as Markdown: headings, paragraphs, lists, tables, links, quotes. Headings use the document's own heading styles. |
+| `position` | `start \| end \| after \| before` | No | Where to put it (default end). after and before need block. |
+| `block` | `number` | No | The block index for after or before, from documents.read. |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object` | Yes | The document after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when there was nothing to change, so the file was not saved. |
+| `inserted` | `number` | Yes | How many blocks were added. |
+| `firstBlock` | `number` | Yes | Index of the first added block. |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`documents.list`
+
+List the .docx documents and subfolders of a folder, or search the drive by words
+
+**Risk:** `read`
+
+```ts
+await corsair.word.api.documents.list({ folder: 'Reports' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Words in the name or text of the documents, through OneDrive search. Search covers the files OneDrive has indexed, so a new file can take a while to appear; list its folder to see it at once. |
+| `folder` | `string` | No | Without query: the folder to list, from the root of the drive, e.g. "Reports/2026" (default: the root). Its subfolders come back too. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `top` | `number` | No | Most items to look at in one page (default 25). Only .docx files and folders are returned. |
+| `cursor` | `string` | No | nextCursor from the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[]` | Yes | — |
+| `folders` | `object[]` | No | Subfolders of the folder listed: pass a path as folder to look inside. |
+| `nextCursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="folders full type">
+
+```text
+{
+  name: string,
+  path: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### read
+
+`documents.read`
+
+Read a document as numbered paragraphs and tables, with its eTag, comment count and &#123;&#123;placeholders&#125;&#125;
+
+**Risk:** `read`
+
+```ts
+await corsair.word.api.documents.read({ path: 'Reports/Q3.docx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The document's drive item id, as documents.list or documents.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Reports/Q3.docx". |
+| `url` | `string` | No | A OneDrive or SharePoint link to the document: a sharing link, or the address of the document open in the browser. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `fromBlock` | `number` | No | First block to return (default 0). |
+| `maxBlocks` | `number` | No | Most blocks to return (default 200). A long document comes in pages: pass nextBlock as fromBlock. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object` | Yes | — |
+| `totalBlocks` | `number` | Yes | — |
+| `blocks` | `object[]` | Yes | Paragraphs and tables in reading order. Edits address them by index. |
+| `nextBlock` | `number` | No | Where the next page starts, when there is more. |
+| `comments` | `number` | Yes | How many comments the document has: comments.list reads them. |
+| `placeholders` | `string[]` | Yes | &#123;&#123;placeholder&#125;&#125; names found, for documents.fillTemplate. |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+
+<Accordion title="blocks full type">
+
+```text
+(
+  {
+    index: number,
+    type: paragraph,
+    text: string,
+    style?: string,
+    list?: {
+      level: number,
+      ordered: boolean
+    }
+  } | {
+    index: number,
+    type: table,
+    rows: string[][]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replaceText
+
+`documents.replaceText`
+
+Find and replace text everywhere in a document, keeping its formatting
+
+**Risk:** `write`
+
+```ts
+await corsair.word.api.documents.replaceText({ itemId: 'item-id', find: 'ACME Corp', replace: 'Acme Inc.', eTag: 'etag-from-read' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The document's drive item id, as documents.list or documents.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Reports/Q3.docx". |
+| `url` | `string` | No | A OneDrive or SharePoint link to the document: a sharing link, or the address of the document open in the browser. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `find` | `string` | Yes | The exact text to find. It may span formatting changes. |
+| `replace` | `string` | Yes | The new text. It takes the formatting of the text it replaces. \\n starts a new line. |
+| `matchCase` | `boolean` | No | Default true. |
+| `wholeWord` | `boolean` | No | Only whole words (default false). |
+| `headersAndFooters` | `boolean` | No | Also replace in headers and footers (default true). |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object` | Yes | The document after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when there was nothing to change, so the file was not saved. |
+| `replaced` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateParagraph
+
+`documents.updateParagraph`
+
+Rewrite one paragraph's text, keeping its style
+
+**Risk:** `write`
+
+```ts
+await corsair.word.api.documents.updateParagraph({ itemId: 'item-id', block: 2, text: 'Revenue grew **14%** this quarter.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The document's drive item id, as documents.list or documents.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Reports/Q3.docx". |
+| `url` | `string` | No | A OneDrive or SharePoint link to the document: a sharing link, or the address of the document open in the browser. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `block` | `number` | Yes | The paragraph's block index, from documents.read. |
+| `text` | `string` | Yes | The new text. **bold**, *italic*, `code` and [links](`https://`...) are applied; the paragraph keeps its style. |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object` | Yes | The document after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when there was nothing to change, so the file was not saved. |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`documents.upload`
+
+Save a .docx file (a fileId or link) to the drive
+
+**Risk:** `write`
+
+```ts
+await corsair.word.api.documents.upload({ file: 'file_abc123', path: 'Contracts/NDA.docx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The .docx file: a fileId or a link. |
+| `path` | `string` | Yes | Where to save it, from the root of the drive, e.g. "Contracts/NDA.docx". |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `conflictBehavior` | `fail \| rename \| replace` | No | When a file with that name exists: fail (default), rename the new one, or replace the old one (OneDrive keeps its earlier versions). |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `driveId` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `webUrl` | `string` | No | — |
+| `eTag` | `string` | No | Pass it to an edit to make sure nobody changed the document in between. |
+| `size` | `number` | No | — |
+| `lastModifiedDateTime` | `string` | No | — |
+| `lastModifiedBy` | `string` | No | — |
+
+
+
+---
+
+## Tables
+
+### addRows
+
+`tables.addRows`
+
+Add rows to a table, copying a row's formatting
+
+**Risk:** `write`
+
+```ts
+await corsair.word.api.tables.addRows({ itemId: 'item-id', table: 4, rows: [['APAC', '$0.6M', '21%']] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The document's drive item id, as documents.list or documents.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Reports/Q3.docx". |
+| `url` | `string` | No | A OneDrive or SharePoint link to the document: a sharing link, or the address of the document open in the browser. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `table` | `number` | Yes | The table's block index, from documents.read. |
+| `rows` | `string[][]` | Yes | Cell text for each new row. |
+| `afterRow` | `number` | No | Add below this row (default: after the last). New rows copy its formatting. |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object` | Yes | The document after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when there was nothing to change, so the file was not saved. |
+| `added` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deleteRows
+
+`tables.deleteRows`
+
+Delete rows from a table
+
+**Risk:** `write`
+
+```ts
+await corsair.word.api.tables.deleteRows({ itemId: 'item-id', table: 4, fromRow: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The document's drive item id, as documents.list or documents.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Reports/Q3.docx". |
+| `url` | `string` | No | A OneDrive or SharePoint link to the document: a sharing link, or the address of the document open in the browser. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `table` | `number` | Yes | The table's block index, from documents.read. |
+| `fromRow` | `number` | Yes | — |
+| `toRow` | `number` | No | Last row to delete (default fromRow). |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object` | Yes | The document after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when there was nothing to change, so the file was not saved. |
+| `deleted` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateCell
+
+`tables.updateCell`
+
+Set one table cell's text
+
+**Risk:** `write`
+
+```ts
+await corsair.word.api.tables.updateCell({ itemId: 'item-id', table: 4, row: 1, column: 2, text: '$2.9M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The document's drive item id, as documents.list or documents.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Reports/Q3.docx". |
+| `url` | `string` | No | A OneDrive or SharePoint link to the document: a sharing link, or the address of the document open in the browser. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `table` | `number` | Yes | The table's block index, from documents.read. |
+| `row` | `number` | Yes | — |
+| `column` | `number` | Yes | — |
+| `text` | `string` | Yes | The cell's new text. \\n starts a new paragraph in the cell. |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object` | Yes | The document after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when there was nothing to change, so the file was not saved. |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

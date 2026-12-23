@@ -1,0 +1,315 @@
+import type { Document, Element } from '@xmldom/xmldom';
+import type { Zippable } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import {
+	CT_NS,
+	childElements,
+	DocxFormatError,
+	PKG_REL_NS,
+	parseXml,
+	serializeXml,
+} from './xml';
+
+/** The largest .docx the plugin opens. Rebuilding a file holds it unpacked in memory several times over. */
+export const MAX_DOCX_BYTES = 10 * 1024 * 1024;
+/** Unpacked size refused outright: a small zip can expand to gigabytes. */
+const MAX_UNPACKED_BYTES = 120 * 1024 * 1024;
+const MAX_PARTS = 2000;
+
+export const MAIN_DOCUMENT_TYPE =
+	'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml';
+export const DOCX_MIME =
+	'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+
+export const REL_TYPE = {
+	officeDocument:
+		'http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument',
+	styles:
+		'http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles',
+	numbering:
+		'http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering',
+	comments:
+		'http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments',
+	commentsExtended:
+		'http://schemas.microsoft.com/office/2011/relationships/commentsExtended',
+	hyperlink:
+		'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink',
+	header:
+		'http://schemas.openxmlformats.org/officeDocument/2006/relationships/header',
+	footer:
+		'http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer',
+	settings:
+		'http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings',
+} as const;
+
+// Parts that are already compressed gain nothing from deflate a second time.
+const STORED =
+	/\.(png|jpe?g|gif|emf|wmf|tiff?|bmp|webp|mp4|mov|wav|mp3|zip|bin)$/i;
+
+export type Relationship = {
+	id: string;
+	type: string;
+	target: string;
+	external: boolean;
+};
+
+/**
+ * A .docx opened for editing: its parts by name, with XML parts parsed on
+ * first use and written back only when changed, so every part the edit did
+ * not touch keeps its exact bytes.
+ */
+export class DocxPackage {
+	private readonly raw: Map<string, Uint8Array>;
+	private readonly parsed = new Map<string, Document>();
+	private readonly dirty = new Set<string>();
+	/** The main document part, usually word/document.xml. */
+	readonly mainPart: string;
+
+	private constructor(raw: Map<string, Uint8Array>, mainPart: string) {
+		this.raw = raw;
+		this.mainPart = mainPart;
+	}
+
+	static open(bytes: Uint8Array): DocxPackage {
+		if (bytes.byteLength > MAX_DOCX_BYTES) {
+			throw new DocxFormatError(
+				`The document is ${bytes.byteLength} bytes; this plugin edits documents up to ${MAX_DOCX_BYTES} bytes.`,
+			);
+		}
+		let unpacked = 0;
+		let count = 0;
+		let files: Record<string, Uint8Array>;
+		try {
+			files = unzipSync(bytes, {
+				filter: (file) => {
+					count += 1;
+					unpacked += file.originalSize;
+					if (count > MAX_PARTS || unpacked > MAX_UNPACKED_BYTES) {
+						throw new DocxFormatError(
+							'The document unpacks to more than this plugin handles.',
+						);
+					}
+					return true;
+				},
+			});
+		} catch (error) {
+			if (error instanceof DocxFormatError) throw error;
+			throw new DocxFormatError(
+				'The file is not a Word document (.docx): it is not a valid zip package.',
+			);
+		}
+		const raw = new Map(Object.entries(files));
+		if (!raw.has('[Content_Types].xml')) {
+			throw new DocxFormatError(
+				'The file is not a Word document (.docx): it has no [Content_Types].xml.',
+			);
+		}
+		const pkg = new DocxPackage(raw, 'word/document.xml');
+		const main = pkg.findMainPart();
+		return main === pkg.mainPart ? pkg : new DocxPackage(raw, main);
+	}
+
+	/** A package built from scratch (create from Markdown). */
+	static fromParts(parts: Record<string, string>): DocxPackage {
+		const raw = new Map<string, Uint8Array>();
+		for (const [name, xml] of Object.entries(parts))
+			raw.set(name, strToU8(xml));
+		return new DocxPackage(raw, 'word/document.xml');
+	}
+
+	private findMainPart(): string {
+		const rels = this.relationshipsOf('');
+		const office = rels.find((r) => r.type === REL_TYPE.officeDocument);
+		if (
+			!office &&
+			rels.some((r) => r.type.startsWith('http://purl.oclc.org/ooxml/'))
+		) {
+			throw new DocxFormatError(
+				'The document is saved as Strict Open XML, which this plugin does not edit. Save it in Word as a regular Word Document (.docx) and try again.',
+			);
+		}
+		if (!office) {
+			throw new DocxFormatError(
+				'The file is not a Word document (.docx): it names no main document.',
+			);
+		}
+		const part = resolveTarget('', office.target);
+		const type = this.contentTypeOf(part);
+		if (type && !type.startsWith(MAIN_DOCUMENT_TYPE.replace('.main+xml', ''))) {
+			throw new DocxFormatError(
+				`The file is not a Word document: its main part is ${type}.`,
+			);
+		}
+		if (!this.raw.has(part)) {
+			throw new DocxFormatError(`The document's main part ${part} is missing.`);
+		}
+		return part;
+	}
+
+	has(part: string): boolean {
+		return this.raw.has(part) || this.parsed.has(part);
+	}
+
+	partNames(): string[] {
+		return [...new Set([...this.raw.keys(), ...this.parsed.keys()])];
+	}
+
+	xml(part: string): Document {
+		const cached = this.parsed.get(part);
+		if (cached) return cached;
+		const bytes = this.raw.get(part);
+		if (!bytes) throw new DocxFormatError(`The document has no part ${part}.`);
+		const doc = parseXml(strFromU8(bytes), part);
+		this.parsed.set(part, doc);
+		return doc;
+	}
+
+	/** Marks a part as changed, so save() writes it back. */
+	touch(part: string): void {
+		if (!this.parsed.has(part)) this.xml(part);
+		this.dirty.add(part);
+	}
+
+	/** Adds a new XML part with its content type. */
+	addXmlPart(part: string, xml: string, contentType: string): Document {
+		const doc = parseXml(xml, part);
+		this.parsed.set(part, doc);
+		this.dirty.add(part);
+		const types = this.xml('[Content_Types].xml');
+		const root = types.documentElement;
+		if (!root) throw new DocxFormatError('[Content_Types].xml is empty.');
+		const exists = childElements(root).some(
+			(el) =>
+				el.localName === 'Override' &&
+				el.getAttribute('PartName') === `/${part}`,
+		);
+		if (!exists) {
+			const override = types.createElementNS(CT_NS, 'Override');
+			override.setAttribute('PartName', `/${part}`);
+			override.setAttribute('ContentType', contentType);
+			root.appendChild(override);
+			this.touch('[Content_Types].xml');
+		}
+		return doc;
+	}
+
+	contentTypeOf(part: string): string | null {
+		const root = this.xml('[Content_Types].xml').documentElement;
+		if (!root) return null;
+		for (const el of childElements(root)) {
+			if (
+				el.localName === 'Override' &&
+				el.getAttribute('PartName') === `/${part}`
+			) {
+				return el.getAttribute('ContentType');
+			}
+		}
+		const ext = part.split('.').pop()?.toLowerCase();
+		for (const el of childElements(root)) {
+			if (
+				el.localName === 'Default' &&
+				el.getAttribute('Extension')?.toLowerCase() === ext
+			) {
+				return el.getAttribute('ContentType');
+			}
+		}
+		return null;
+	}
+
+	private relsPartOf(part: string): string {
+		if (part === '') return '_rels/.rels';
+		const slash = part.lastIndexOf('/');
+		const dir = slash >= 0 ? part.slice(0, slash + 1) : '';
+		return `${dir}_rels/${part.slice(slash + 1)}.rels`;
+	}
+
+	relationshipsOf(part: string): Relationship[] {
+		const relsPart = this.relsPartOf(part);
+		if (!this.has(relsPart)) return [];
+		const root = this.xml(relsPart).documentElement;
+		if (!root) return [];
+		return childElements(root)
+			.filter((el) => el.localName === 'Relationship')
+			.map((el) => ({
+				id: el.getAttribute('Id') ?? '',
+				type: el.getAttribute('Type') ?? '',
+				target: el.getAttribute('Target') ?? '',
+				external: el.getAttribute('TargetMode') === 'External',
+			}));
+	}
+
+	/** The part a relationship of `part` points to, or null. */
+	relatedPart(part: string, type: string): string | null {
+		const rel = this.relationshipsOf(part).find(
+			(r) => r.type === type && !r.external,
+		);
+		return rel ? resolveTarget(part, rel.target) : null;
+	}
+
+	/** Adds a relationship from `part` and returns its new id. */
+	addRelationship(
+		part: string,
+		type: string,
+		target: string,
+		external = false,
+	): string {
+		const relsPart = this.relsPartOf(part);
+		if (!this.has(relsPart)) {
+			this.parsed.set(
+				relsPart,
+				parseXml(
+					`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="${PKG_REL_NS}"/>`,
+					relsPart,
+				),
+			);
+		}
+		const doc = this.xml(relsPart);
+		const root = doc.documentElement;
+		if (!root) throw new DocxFormatError(`${relsPart} is empty.`);
+		const used = new Set(
+			childElements(root).map((el) => el.getAttribute('Id') ?? ''),
+		);
+		let n = used.size + 1;
+		while (used.has(`rId${n}`)) n += 1;
+		const id = `rId${n}`;
+		const rel = doc.createElementNS(PKG_REL_NS, 'Relationship');
+		rel.setAttribute('Id', id);
+		rel.setAttribute('Type', type);
+		rel.setAttribute('Target', target);
+		if (external) rel.setAttribute('TargetMode', 'External');
+		root.appendChild(rel);
+		this.dirty.add(relsPart);
+		return id;
+	}
+
+	/** The package as .docx bytes. Untouched parts keep their exact content. */
+	save(): Uint8Array {
+		const out: Zippable = {};
+		// [Content_Types].xml first, as Word itself writes it.
+		const names = this.partNames().sort((a, b) =>
+			a === '[Content_Types].xml' ? -1 : b === '[Content_Types].xml' ? 1 : 0,
+		);
+		for (const name of names) {
+			const bytes =
+				this.dirty.has(name) || !this.raw.has(name)
+					? strToU8(serializeXml(this.xml(name)))
+					: (this.raw.get(name) as Uint8Array);
+			out[name] = [bytes, { level: STORED.test(name) ? 0 : 6 }];
+		}
+		return zipSync(out);
+	}
+}
+
+/** A relationship target, relative to its source part's folder, as a part name. */
+export function resolveTarget(source: string, target: string): string {
+	if (target.startsWith('/')) return target.slice(1);
+	const slash = source.lastIndexOf('/');
+	const base = slash >= 0 ? source.slice(0, slash).split('/') : [];
+	for (const seg of target.split('/')) {
+		if (seg === '..') base.pop();
+		else if (seg !== '.' && seg !== '') base.push(seg);
+	}
+	return base.join('/');
+}
+
+export type { Element };

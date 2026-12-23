@@ -1,0 +1,302 @@
+import { ApiError } from 'corsair/http';
+import { downloadBytes, makeWordRequest, WordAPIError } from './client';
+import { DOCX_MIME, MAX_DOCX_BYTES, WordDocument } from './docx';
+import type { DocumentRef } from './endpoints/types';
+
+export type DocumentTarget = {
+	itemId?: string;
+	path?: string;
+	url?: string;
+	driveId?: string;
+};
+
+type GraphDriveItem = {
+	id: string;
+	name: string;
+	eTag?: string;
+	size?: number;
+	webUrl?: string;
+	lastModifiedDateTime?: string;
+	lastModifiedBy?: { user?: { displayName?: string } };
+	parentReference?: { driveId?: string };
+	file?: { mimeType?: string };
+	folder?: unknown;
+};
+
+const ITEM_SELECT =
+	'id,name,eTag,size,webUrl,lastModifiedDateTime,lastModifiedBy,parentReference,file,folder';
+
+function encodePath(path: string): string {
+	return path
+		.replace(/^\/+|\/+$/g, '')
+		.split('/')
+		.map((segment) => encodeURIComponent(segment))
+		.join('/');
+}
+
+function driveBase(driveId?: string): string {
+	return driveId ? `drives/${encodeURIComponent(driveId)}` : 'me/drive';
+}
+
+/** Graph's share id for a link: "u!" and the link in unpadded base64url. */
+export function shareId(url: string): string {
+	return `u!${Buffer.from(url, 'utf8').toString('base64url')}`;
+}
+
+function itemUrl(item: { id: string; driveId?: string }): string {
+	return `${driveBase(item.driveId)}/items/${encodeURIComponent(item.id)}`;
+}
+
+export function toRef(item: GraphDriveItem): DocumentRef {
+	return {
+		id: item.id,
+		...(item.parentReference?.driveId
+			? { driveId: item.parentReference.driveId }
+			: {}),
+		name: item.name,
+		...(item.webUrl ? { webUrl: item.webUrl } : {}),
+		...(item.eTag ? { eTag: item.eTag } : {}),
+		...(item.size !== undefined ? { size: item.size } : {}),
+		...(item.lastModifiedDateTime
+			? { lastModifiedDateTime: item.lastModifiedDateTime }
+			: {}),
+		...(item.lastModifiedBy?.user?.displayName
+			? { lastModifiedBy: item.lastModifiedBy.user.displayName }
+			: {}),
+	};
+}
+
+/** Finds the document a call names, by id, path or link. */
+export async function resolveDocument(
+	token: string,
+	target: DocumentTarget,
+): Promise<DocumentRef> {
+	const given = [target.itemId, target.path, target.url].filter(
+		(v) => v !== undefined,
+	);
+	if (given.length !== 1) {
+		throw new WordAPIError(
+			'Name the document with exactly one of itemId, path or url.',
+			'no_target',
+		);
+	}
+	if (target.url && target.driveId) {
+		throw new WordAPIError(
+			'A url already names its drive; leave driveId out.',
+			'no_target',
+		);
+	}
+	let endpoint: string;
+	if (target.url) endpoint = `shares/${shareId(target.url)}/driveItem`;
+	else if (target.itemId) {
+		endpoint = `${driveBase(target.driveId)}/items/${encodeURIComponent(target.itemId)}`;
+	} else if (target.path)
+		endpoint = `${driveBase(target.driveId)}/root:/${encodePath(target.path)}`;
+	else
+		throw new WordAPIError(
+			'Name the document with itemId, path or url.',
+			'no_target',
+		);
+
+	const item = await makeWordRequest<GraphDriveItem>(endpoint, token, {
+		query: { $select: ITEM_SELECT },
+	});
+	if (item.folder) {
+		throw new WordAPIError(
+			`${item.name} is a folder, not a Word document.`,
+			'not_docx',
+		);
+	}
+	const name = item.name.toLowerCase();
+	if (
+		name.endsWith('.doc') ||
+		name.endsWith('.docm') ||
+		name.endsWith('.dotx')
+	) {
+		throw new WordAPIError(
+			`${item.name} is not a .docx file. Open it in Word and save it as a Word Document (.docx) first.`,
+			'not_docx',
+		);
+	}
+	if (!name.endsWith('.docx') && item.file?.mimeType !== DOCX_MIME) {
+		throw new WordAPIError(
+			`${item.name} is not a Word document (.docx).`,
+			'not_docx',
+		);
+	}
+	return toRef(item);
+}
+
+/** Downloads and opens a document, after checking it is the version the caller read. */
+export async function openDocument(
+	token: string,
+	target: DocumentTarget,
+	expectedETag?: string,
+): Promise<{ ref: DocumentRef; doc: WordDocument }> {
+	const ref = await resolveDocument(token, target);
+	if (expectedETag && ref.eTag && expectedETag !== ref.eTag) {
+		throw new WordAPIError(
+			`${ref.name} changed since you read it. Read it again and redo the edit on the new version.`,
+			'stale',
+		);
+	}
+	if (ref.size !== undefined && ref.size > MAX_DOCX_BYTES) {
+		throw new WordAPIError(
+			`${ref.name} is ${ref.size} bytes; this plugin edits documents up to ${MAX_DOCX_BYTES} bytes. documents.download still gets it.`,
+			'too_large',
+		);
+	}
+	const { bytes } = await downloadBytes(`${itemUrl(ref)}/content`, token);
+	return { ref, doc: WordDocument.open(bytes) };
+}
+
+/**
+ * Saves new bytes over the document, only if it is still the version that
+ * was downloaded. A document changed in between is left alone.
+ */
+export async function saveDocument(
+	token: string,
+	ref: DocumentRef,
+	bytes: Uint8Array,
+): Promise<DocumentRef> {
+	try {
+		const item = await makeWordRequest<GraphDriveItem>(
+			`${itemUrl(ref)}/content`,
+			token,
+			{
+				method: 'PUT',
+				body: new Blob([bytes], { type: DOCX_MIME }),
+				contentType: DOCX_MIME,
+				...(ref.eTag ? { headers: { 'If-Match': ref.eTag } } : {}),
+			},
+		);
+		return toRef(item);
+	} catch (error) {
+		if (error instanceof ApiError && error.status === 412) {
+			throw new WordAPIError(
+				`${ref.name} was changed by someone else while this edit ran, so nothing was saved. Read it again and redo the edit.`,
+				'stale',
+			);
+		}
+		throw error;
+	}
+}
+
+/** Uploads a new document to a path. */
+export async function createFile(
+	token: string,
+	options: {
+		path: string;
+		driveId?: string;
+		conflictBehavior?: 'fail' | 'rename' | 'replace';
+	},
+	bytes: Uint8Array,
+): Promise<DocumentRef> {
+	const path = /\.docx$/i.test(options.path)
+		? options.path
+		: `${options.path}.docx`;
+	try {
+		const item = await makeWordRequest<GraphDriveItem>(
+			`${driveBase(options.driveId)}/root:/${encodePath(path)}:/content`,
+			token,
+			{
+				method: 'PUT',
+				body: new Blob([bytes], { type: DOCX_MIME }),
+				contentType: DOCX_MIME,
+				query: {
+					'@microsoft.graph.conflictBehavior':
+						options.conflictBehavior ?? 'fail',
+				},
+			},
+		);
+		return toRef(item);
+	} catch (error) {
+		if (error instanceof ApiError && error.status === 409) {
+			throw new WordAPIError(
+				`A file named ${path} already exists. Pick another path, or set conflictBehavior to rename or replace.`,
+				'exists',
+			);
+		}
+		throw error;
+	}
+}
+
+type GraphList = { value: GraphDriveItem[]; '@odata.nextLink'?: string };
+
+/**
+ * .docx files in a folder, read straight from the folder, with its
+ * subfolders to go into; or, with search words, from OneDrive search, which
+ * only covers files it has indexed.
+ */
+export async function listDocuments(
+	token: string,
+	options: {
+		query?: string;
+		folder?: string;
+		driveId?: string;
+		top?: number;
+		cursor?: string;
+	},
+): Promise<{
+	documents: DocumentRef[];
+	folders?: { name: string; path: string }[];
+	nextCursor?: string;
+}> {
+	const query: Record<string, string> = {
+		$top: String(options.top ?? 25),
+		$select: ITEM_SELECT,
+	};
+	if (options.cursor) query.$skiptoken = options.cursor;
+	const base = driveBase(options.driveId);
+	const folder = options.folder?.replace(/^\/+|\/+$/g, '') ?? '';
+	const endpoint = options.query
+		? `${base}/root/search(q='${encodeURIComponent(options.query.replace(/'/g, "''"))}')`
+		: folder
+			? `${base}/root:/${encodePath(folder)}:/children`
+			: `${base}/root/children`;
+	const page = await makeWordRequest<GraphList>(endpoint, token, { query });
+	const items = page.value ?? [];
+	const documents = items
+		.filter((item) => !item.folder && /\.docx$/i.test(item.name))
+		.map(toRef);
+	const next = page['@odata.nextLink'];
+	const cursor = next ? new URL(next).searchParams.get('$skiptoken') : null;
+	return {
+		documents,
+		...(options.query
+			? {}
+			: {
+					folders: items
+						.filter((item) => item.folder)
+						.map((item) => ({
+							name: item.name,
+							path: folder ? `${folder}/${item.name}` : item.name,
+						})),
+				}),
+		...(cursor ? { nextCursor: cursor } : {}),
+	};
+}
+
+export async function downloadDocument(
+	token: string,
+	ref: DocumentRef,
+	format?: 'pdf',
+): Promise<{ bytes: Uint8Array; contentType: string | null }> {
+	return downloadBytes(
+		`${itemUrl(ref)}/content`,
+		token,
+		format ? { format } : undefined,
+	);
+}
+
+/** The signed-in user's name, for comments. */
+export async function displayName(token: string): Promise<string | null> {
+	try {
+		const me = await makeWordRequest<{ displayName?: string }>('me', token, {
+			query: { $select: 'displayName' },
+		});
+		return me.displayName ?? null;
+	} catch {
+		return null;
+	}
+}
