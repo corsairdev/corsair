@@ -1,0 +1,373 @@
+displayName: "UniFi"
+domain: ui.com
+description: "Find UniFi consoles, clients and sites, manage networks and firewall policies, and control Protect devices through Site Manager."
+category: cloud
+readmeAuthLine: "Create a dedicated API key at unifi.ui.com for your own equipment. Give the key only the permissions you need."
+recommendedAuth: api_key
+connect:
+  fields: {"api_key":{"required":true,"label":"Site Manager API key","placeholder":"Create a dedicated API key at unifi.ui.com for your own equipment. Give the key only the permissions you need."}}
+  check: {"op":"site.listHosts","args":{}}
+overviewNote: |
+  Create a dedicated API key at unifi.ui.com for your own equipment. Give the key only the permissions you need. Call site.listHosts for the consoleId, then network.listLocalSites for siteId. Site Manager uses nextToken. Network uses offset and limit. Cloud Connector requires a reachable console. Targets Network 11.1.65, Protect 7.4.119, Mobility 1.0.0 and InnerSpace 1.3.23. Network writes can interrupt service. Treat alarm and physical device controls as live changes. Reads omit WiFi passwords and guest codes. Supply fresh credentials when replacing a broadcast.
+
+  See the [UniFi API reference](https://developer.ui.com/llms.txt).
+examples:
+  read:
+    path: site.listHosts
+    title: "List Hosts."
+    args: {}
+apiExamples:
+  site.listDevices:
+    args: {"hostIds[]":["sample"]}
+  site.listHosts:
+    args: {}
+  site.getHost:
+    args: {"id":"123"}
+  site.getIspMetrics:
+    args: {"type":"sample"}
+  site.queryIspMetrics:
+    args: {"type":"sample","body":{"sites":[{"beginTimestamp":"2024-06-30T13:35:00Z","hostId":"900A6F00301100000000074A6BA90000000007A3387E0000000063EC9853:123456789","endTimestamp":"2024-06-30T15:35:00Z","siteId":"661900ae6aec8f548d49fd54"}]}}
+  site.listSdWanConfigs:
+    args: {}
+  site.getSdWanConfig:
+    args: {"id":"123"}
+  site.getSdWanConfigStatus:
+    args: {"id":"123"}
+  site.listSites:
+    args: {}
+  site.getAccess:
+    args: {}
+  network.listCountries:
+    args: {"consoleId":"123","offset":1,"limit":1}
+  network.listDpiApplications:
+    args: {"consoleId":"123","offset":1,"limit":1}
+  network.listDpiApplicationCategories:
+    args: {"consoleId":"123","offset":1,"limit":1}
+  network.getApplicationInfo:
+    args: {"consoleId":"123"}
+  network.listDevicesPendingAdoption:
+    args: {"consoleId":"123","offset":1,"limit":1}
+  network.listLocalSites:
+    args: {"consoleId":"123","offset":1,"limit":1}
+  network.listAclRules:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","offset":1,"limit":1}
+  network.createAclRule:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"action":"ALLOW","enabled":true,"name":"sample","type":"sample"}}
+  network.getUserDefinedAclRuleOrdering:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.reorderUserDefinedAclRules:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"orderedAclRuleIds":["48cc3c26-f830-4eea-934a-cb66030ee1bc"]}}
+  network.deleteAclRule:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","aclRuleId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.getAclRule:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","aclRuleId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.updateAclRule:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","aclRuleId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"action":"ALLOW","enabled":true,"name":"sample","type":"sample"}}
+  network.listConnectedClients:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","offset":1,"limit":1}
+  network.getConnectedClientDetails:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","clientId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.executeClientAction:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","clientId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"action":"sample"}}
+  network.listDeviceTags:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","offset":1,"limit":1}
+  network.listAdoptedDevices:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","offset":1,"limit":1}
+  network.adoptDevices:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"ignoreDeviceLimit":false,"macAddress":"sample"}}
+  network.removeUnadoptDevice:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","deviceId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.getAdoptedDeviceDetails:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","deviceId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.executeAdoptedDeviceAction:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","deviceId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"action":"sample"}}
+  network.executePortAction:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","deviceId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","portIdx":"1","body":{"action":"sample"}}
+  network.getLatestAdoptedDeviceStatistics:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","deviceId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.listDnsPolicies:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","offset":1,"limit":1}
+  network.createDnsPolicy:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"enabled":false,"type":"sample"}}
+  network.deleteDnsPolicy:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","dnsPolicyId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.getDnsPolicy:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","dnsPolicyId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.updateDnsPolicy:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","dnsPolicyId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"enabled":false,"type":"sample"}}
+  network.listFirewallPolicies:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","offset":1,"limit":1}
+  network.createFirewallPolicy:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"action":{"type":"sample"},"destination":{"zoneId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"},"enabled":false,"ipProtocolScope":{"ipVersion":"sample"},"loggingEnabled":false,"name":"My firewall policy","source":{"zoneId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}}}
+  network.getUserDefinedFirewallPolicyOrdering:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","sourceFirewallZoneId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","destinationFirewallZoneId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.reorderUserDefinedFirewallPolicies:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","sourceFirewallZoneId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","destinationFirewallZoneId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"orderedFirewallPolicyIds":{"afterSystemDefined":["48cc3c26-f830-4eea-934a-cb66030ee1bc"],"beforeSystemDefined":["48cc3c26-f830-4eea-934a-cb66030ee1bc"]}}}
+  network.deleteFirewallPolicy:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","firewallPolicyId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.getFirewallPolicy:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","firewallPolicyId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.patchFirewallPolicy:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","firewallPolicyId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"loggingEnabled":false,"reportFlowEnabled":false}}
+  network.listFirewallZones:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","offset":1,"limit":1}
+  network.createCustomFirewallZone:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"name":"Hotspot|My custom zone","networkIds":["dfb21062-8ea0-4dca-b1d8-1eb3da00e58b"]}}
+  network.deleteCustomFirewallZone:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","firewallZoneId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.getFirewallZone:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","firewallZoneId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.updateFirewallZone:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","firewallZoneId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"name":"Hotspot|My custom zone","networkIds":["dfb21062-8ea0-4dca-b1d8-1eb3da00e58b"]}}
+  network.endHotspotGuestAccessByFilter:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","filter":"sample"}
+  network.listHotspotGuests:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","offset":1,"limit":1}
+  network.endHotspotGuestAccess:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","guestId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.getHotspotGuestDetails:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","guestId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.revokePersonalWiFiPassword:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","guestId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.deleteVouchers:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","filter":"sample"}
+  network.listVouchers:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","offset":1,"limit":1}
+  network.generateVouchers:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"name":"sample","timeLimitMinutes":1}}
+  network.deleteVoucher:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","voucherId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.getVoucherDetails:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","voucherId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.listNetworks:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","offset":1,"limit":1}
+  network.createNetwork:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"enabled":false,"management":"sample","name":"Default Network","vlanId":1}}
+  network.deleteNetwork:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","networkId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.getNetworkDetails:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","networkId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.updateNetwork:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","networkId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"enabled":false,"management":"sample","name":"Default Network","vlanId":1}}
+  network.getNetworkReferences:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","networkId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.listRadiusProfiles:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","offset":1,"limit":1}
+  network.listLaGs:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","offset":1,"limit":1}
+  network.getLagDetails:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","lagId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.listMcLagDomains:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","offset":1,"limit":1}
+  network.getMcLagDomain:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","mcLagDomainId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.listSwitchStacks:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","offset":1,"limit":1}
+  network.getSwitchStack:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","switchStackId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.listTrafficMatchingLists:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","offset":1,"limit":1}
+  network.createTrafficMatchingList:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"name":"Allowed port list|Protected IP list","type":"sample"}}
+  network.deleteTrafficMatchingList:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","trafficMatchingListId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.getTrafficMatchingList:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","trafficMatchingListId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.updateTrafficMatchingList:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","trafficMatchingListId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"name":"Allowed port list|Protected IP list","type":"sample"}}
+  network.listVpnServers:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","offset":1,"limit":1}
+  network.listSiteToSiteVpnTunnels:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","offset":1,"limit":1}
+  network.listWanInterfaces:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","offset":1,"limit":1}
+  network.listWifiBroadcasts:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","offset":1,"limit":1}
+  network.createWifiBroadcast:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"channel2gLockedTo6":false,"clientIsolationEnabled":false,"dtimPeriod2gLockedTo3":false,"enabled":false,"hideName":false,"multicastToUnicastConversionEnabled":false,"name":"sample","securityConfiguration":{"type":"sample"},"type":"sample","uapsdEnabled":false}}
+  network.deleteWifiBroadcast:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","wifiBroadcastId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.getWifiBroadcastDetails:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","wifiBroadcastId":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  network.updateWifiBroadcast:
+    args: {"consoleId":"123","siteId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","wifiBroadcastId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"channel2gLockedTo6":false,"clientIsolationEnabled":false,"dtimPeriod2gLockedTo3":false,"enabled":false,"hideName":false,"multicastToUnicastConversionEnabled":false,"name":"sample","securityConfiguration":{"type":"sample"},"type":"sample","uapsdEnabled":false}}
+  protect.getApplicationInformation:
+    args: {"consoleId":"123"}
+  protect.getViewerDetails:
+    args: {"consoleId":"123","id":"123"}
+  protect.patchViewerSettings:
+    args: {"consoleId":"123","id":"123","body":{"name":"sample","liveview":"sample"}}
+  protect.listViewers:
+    args: {"consoleId":"123"}
+  protect.getLiveViewDetails:
+    args: {"consoleId":"123","id":"123"}
+  protect.patchLiveViewConfiguration:
+    args: {"consoleId":"123","id":"123","body":{"id":"123","modelKey":"sample","name":"sample","isDefault":false,"isGlobal":false,"owner":"sample","layout":1,"slots":[{"cameras":["sample"],"cycleMode":"motion","cycleInterval":1}]}}
+  protect.listLiveViews:
+    args: {"consoleId":"123"}
+  protect.createLiveView:
+    args: {"consoleId":"123","body":{"id":"123","modelKey":"sample","name":"sample","isDefault":false,"isGlobal":false,"owner":"sample","layout":1,"slots":[{"cameras":["sample"],"cycleMode":"motion","cycleInterval":1}]}}
+  protect.startACameraPtzPatrol:
+    args: {"consoleId":"123","id":"123","slot":"sample"}
+  protect.stopActiveCameraPtzPatrol:
+    args: {"consoleId":"123","id":"123"}
+  protect.movePtzCameraToPreset:
+    args: {"consoleId":"123","id":"123","slot":"sample"}
+  protect.sendAWebhookToTheAlarmManager:
+    args: {"consoleId":"123","id":"123"}
+  protect.listArmProfiles:
+    args: {"consoleId":"123"}
+  protect.createArmProfile:
+    args: {"consoleId":"123","body":{"name":"sample","automations":["sample"],"schedules":[{"start":"sample","end":"sample"}],"recordEverything":false,"activationDelay":1}}
+  protect.setCurrentArmProfile:
+    args: {"consoleId":"123","body":{"armProfileId":"123"}}
+  protect.updateArmProfile:
+    args: {"consoleId":"123","id":"123","body":{"name":"sample","automations":["sample"]}}
+  protect.deleteArmProfile:
+    args: {"consoleId":"123","id":"123"}
+  protect.enableArmAlarm:
+    args: {"consoleId":"123"}
+  protect.disableArmAlarm:
+    args: {"consoleId":"123"}
+  protect.getExternalArmProfiles:
+    args: {"consoleId":"123"}
+  protect.createAnExternalArmProfile:
+    args: {"consoleId":"123","body":{"title":"sample"}}
+  protect.getAnExternalArmProfile:
+    args: {"consoleId":"123","id":"123"}
+  protect.updateAnExternalArmProfile:
+    args: {"consoleId":"123","id":"123","body":{"title":"sample","activation_delay":1}}
+  protect.deleteAnExternalArmProfile:
+    args: {"consoleId":"123","id":"123"}
+  protect.armAnExternalArmProfile:
+    args: {"consoleId":"123","id":"123"}
+  protect.disarmAnExternalArmProfile:
+    args: {"consoleId":"123","id":"123"}
+  protect.getLightDetails:
+    args: {"consoleId":"123","id":"123"}
+  protect.patchLightSettings:
+    args: {"consoleId":"123","id":"123","body":{"name":"sample","isLightForceEnabled":false}}
+  protect.listLights:
+    args: {"consoleId":"123"}
+  protect.getCameraDetails:
+    args: {"consoleId":"123","id":"123"}
+  protect.patchCameraSettings:
+    args: {"consoleId":"123","id":"123","body":{"name":"sample","osdSettings":{"isNameEnabled":false,"isDateEnabled":false}}}
+  protect.listCameras:
+    args: {"consoleId":"123"}
+  protect.getCameraSnapshot:
+    args: {"consoleId":"123","id":"123"}
+  protect.permanentlyDisableCameraMicrophone:
+    args: {"consoleId":"123","id":"123"}
+  protect.getSensorDetails:
+    args: {"consoleId":"123","id":"123"}
+  protect.patchSensorSettings:
+    args: {"consoleId":"123","id":"123","body":{"name":"sample","lightSettings":{"isEnabled":false,"margin":1}}}
+  protect.listSensors:
+    args: {"consoleId":"123"}
+  protect.getSirenDetails:
+    args: {"consoleId":"123","id":"123"}
+  protect.patchSirenSettings:
+    args: {"consoleId":"123","id":"123","body":{"name":"sample","volume":1}}
+  protect.listSirens:
+    args: {"consoleId":"123"}
+  protect.playSiren:
+    args: {"consoleId":"123","id":"123","body":{"duration":1}}
+  protect.stopSiren:
+    args: {"consoleId":"123","id":"123"}
+  protect.testSirenSound:
+    args: {"consoleId":"123","id":"123","body":{"volume":1}}
+  protect.getFobDetails:
+    args: {"consoleId":"123","id":"123"}
+  protect.patchFobSettings:
+    args: {"consoleId":"123","id":"123","body":{"name":"sample"}}
+  protect.listFobs:
+    args: {"consoleId":"123"}
+  protect.getRelayDetails:
+    args: {"consoleId":"123","id":"123"}
+  protect.patchRelaySettings:
+    args: {"consoleId":"123","id":"123","body":{"name":"sample","ledSettings":{"isEnabled":false}}}
+  protect.listRelays:
+    args: {"consoleId":"123"}
+  protect.activateRelayOutput:
+    args: {"consoleId":"123","id":"123","outputId":"1","body":{"state":"on","pulseDuration":1}}
+  protect.getSpeakerDetails:
+    args: {"consoleId":"123","id":"123"}
+  protect.patchSpeakerSettings:
+    args: {"consoleId":"123","id":"123","body":{"name":"sample","volume":1}}
+  protect.listSpeakers:
+    args: {"consoleId":"123"}
+  protect.testSpeakerSound:
+    args: {"consoleId":"123","id":"123","body":{"volume":1}}
+  protect.stopSpeakerSiren:
+    args: {"consoleId":"123","id":"123"}
+  protect.getBridgeDetails:
+    args: {"consoleId":"123","id":"123"}
+  protect.patchBridgeSettings:
+    args: {"consoleId":"123","id":"123","body":{"name":"sample"}}
+  protect.listBridges:
+    args: {"consoleId":"123"}
+  protect.getLinkStationDetails:
+    args: {"consoleId":"123","id":"123"}
+  protect.patchLinkStationSettings:
+    args: {"consoleId":"123","id":"123","body":{"name":"sample"}}
+  protect.listLinkStations:
+    args: {"consoleId":"123"}
+  protect.getAlarmHubDetails:
+    args: {"consoleId":"123","id":"123"}
+  protect.patchAlarmHubSettings:
+    args: {"consoleId":"123","id":"123","body":{"name":"sample"}}
+  protect.listAlarmHubs:
+    args: {"consoleId":"123"}
+  protect.triggerAlarmHubOutput:
+    args: {"consoleId":"123","id":"123","outputId":"1","body":{"enable":false,"delay":1}}
+  protect.getNvrDetails:
+    args: {"consoleId":"123"}
+  protect.uploadDeviceAssetFile:
+    args: {"consoleId":"123","fileType":"animations","body":{"base64":"R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==","filename":"alert.gif","contentType":"image/gif"}}
+  protect.getDeviceAssetFiles:
+    args: {"consoleId":"123","fileType":"animations"}
+  protect.getChimeDetails:
+    args: {"consoleId":"123","id":"123"}
+  protect.patchChimeSettings:
+    args: {"consoleId":"123","id":"123","body":{"name":"sample","cameraIds":["sample"]}}
+  protect.listChimes:
+    args: {"consoleId":"123"}
+  protect.getUserDetails:
+    args: {"consoleId":"123","id":"123"}
+  protect.listUsers:
+    args: {"consoleId":"123"}
+  protect.getIdentityUserDetails:
+    args: {"consoleId":"123","id":"123"}
+  protect.listIdentityUsers:
+    args: {"consoleId":"123"}
+  protect.ingestAPosTransaction:
+    args: {"consoleId":"123","id":"123","body":{"type":"sale","externalId":"123","amount":1}}
+  mobility.listWorkspaces:
+    args: {}
+  mobility.listWorkspaceAdmins:
+    args: {"workspaceID":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  mobility.listDevices:
+    args: {"workspaceID":"48cc3c26-f830-4eea-934a-cb66030ee1bc","limit":1,"offset":1}
+  mobility.getDeviceDetail:
+    args: {"workspaceID":"48cc3c26-f830-4eea-934a-cb66030ee1bc","deviceID":"48cc3c26-f830-4eea-934a-cb66030ee1bc"}
+  mobility.updateDeviceName:
+    args: {"workspaceID":"48cc3c26-f830-4eea-934a-cb66030ee1bc","deviceID":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"name":"Branch Office Router"}}
+  mobility.listDeviceClients:
+    args: {"workspaceID":"48cc3c26-f830-4eea-934a-cb66030ee1bc","deviceID":"48cc3c26-f830-4eea-934a-cb66030ee1bc","limit":1,"offset":1}
+  mobility.updateLanDhcpSettings:
+    args: {"workspaceID":"48cc3c26-f830-4eea-934a-cb66030ee1bc","deviceID":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"host_address":"192.168.10.1","dhcp_mode":"dhcp","dhcp_range_start":"192.168.10.100","dhcp_range_stop":"192.168.10.200","dhcp_lease_time":86400}}
+  mobility.updateWiFiSettings:
+    args: {"workspaceID":"48cc3c26-f830-4eea-934a-cb66030ee1bc","deviceID":"48cc3c26-f830-4eea-934a-cb66030ee1bc","body":{"ssid":"MyNetwork","password":"securepass123"}}
+  innerSpace.getProjectDataForIntegration:
+    args: {"consoleId":"123"}
+  innerSpace.listFloorPlans:
+    args: {"consoleId":"123"}
+  innerSpace.listAccessPoints:
+    args: {"consoleId":"123"}
+  innerSpace.listSwitches:
+    args: {"consoleId":"123"}
+  innerSpace.listUnplacedDeviceInventory:
+    args: {"consoleId":"123"}
+  innerSpace.downloadPlanAssetFile:
+    args: {"consoleId":"123","planId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","filename":"sample"}
