@@ -143,3 +143,17 @@ it('round trips issue custom fields through a self-hosted project', async () => 
 		customFields,
 	});
 });
+
+// https://www.jetbrains.com/help/youtrack/devportal/api-howto-create-issue.html
+it('accepts the short response from the JetBrains create issue example', async () => {
+	const receipt = { id: '2-38', $type: 'Issue' };
+	mock.mockResolvedValueOnce(Response.json(receipt));
+	expect(
+		await call('issues.create', {
+			body: {
+				project: { id: '0-0' },
+				summary: 'REST API lets you create issues!',
+			},
+		}),
+	).toEqual(receipt);
+});

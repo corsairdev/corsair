@@ -44,6 +44,7 @@ export const youtrackEndpointInputSchemas = {
 		id: segment,
 	}),
 	'activitiesPage.get': z.strictObject({
+		$top: z.number().int().positive().optional(),
 		categories: z.string().optional(),
 		reverse: z.boolean().optional(),
 		start: z.string().optional(),
@@ -958,6 +959,7 @@ export const youtrackEndpointInputSchemas = {
 		activityItemId: segment,
 	}),
 	'issues.getActivitiesPage': z.strictObject({
+		$top: z.number().int().positive().optional(),
 		categories: z.string().optional(),
 		reverse: z.boolean().optional(),
 		start: z.string().optional(),

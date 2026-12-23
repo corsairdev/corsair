@@ -10,19 +10,18 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
-import { resolveManagedAccessToken } from 'corsair/hub';
+
 import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { YouTrackSchema } from './schema';
 import { server } from './server';
 export const youtrackAuthConfig = {
 	oauth_2: { account: ['base_url'] as const },
-	managed: { account: ['base_url'] as const },
 	api_key: { account: ['base_url'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type YouTrackPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	authType?: PickAuth<'api_key' | 'oauth_2'>;
 	serviceId?: string;
 	key?: string;
 	baseUrl?: string;
@@ -120,13 +119,9 @@ export function youtrack<const T extends YouTrackPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			if (
-				ctx.authType === 'managed' ||
-				ctx.authType === 'oauth_2' ||
-				options.authType !== 'api_key'
-			) {
+			if (ctx.authType === 'oauth_2' || options.authType !== 'api_key') {
 				if (
-					(ctx.authType !== 'managed' && ctx.authType !== 'oauth_2') ||
+					ctx.authType !== 'oauth_2' ||
 					!ctx.keys ||
 					ctx.authType !== options.authType
 				)
@@ -136,21 +131,18 @@ export function youtrack<const T extends YouTrackPluginOptions>(
 					(ctx.authType === 'oauth_2' && fallback
 						? options.baseUrl
 						: undefined);
-				if (!options.baseUrl || !baseUrl || server(baseUrl) !== oauthOrigin)
+				if (!baseUrl || (options.baseUrl && server(baseUrl) !== oauthOrigin))
 					throw new AuthMissingError('youtrack', 'base_url');
 				const pack = (token: string) => {
 					if (!token || /[^!-~]/.test(token))
 						throw new AuthMissingError('youtrack', 'access_token');
 					return JSON.stringify({ key: token, oauth: true, baseUrl });
 				};
-				const token =
-					ctx.authType === 'managed'
-						? await resolveManagedAccessToken(ctx, 'youtrack')
-						: await getOAuthAccessToken(ctx, {
-								plugin: 'youtrack',
-								tokenUrl: oauthOrigin + '/hub/api/rest/oauth2/token',
-								tokenAuthMethod: 'basic',
-							});
+				const token = await getOAuthAccessToken(ctx, {
+					plugin: 'youtrack',
+					tokenUrl: server(baseUrl) + '/hub/api/rest/oauth2/token',
+					tokenAuthMethod: 'basic',
+				});
 				const target = ctx as { _refreshAuth?: () => Promise<string> };
 				const renew = target._refreshAuth;
 				if (renew) target._refreshAuth = async () => pack(await renew());
