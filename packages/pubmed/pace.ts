@@ -1,4 +1,4 @@
-import { mkdir, rmdir } from 'node:fs/promises';
+import { mkdir, readdir, rmdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
@@ -7,10 +7,18 @@ import { setTimeout as wait } from 'node:timers/promises';
 // creation coordinates even independent Node processes sharing this tmpdir.
 // Half-second slots allow at most three starts in any rolling second.
 export async function pace() {
-	const prefix = join(
-		tmpdir(),
-		'corsair-pubmed-' + (process.getuid?.() ?? 'user') + '-',
-	);
+	const directory = tmpdir();
+	const name = 'corsair-pubmed-' + (process.getuid?.() ?? 'user') + '-';
+	const prefix = join(directory, name);
+	// The previous worker may have exited before its unref'd timer ran.
+	// Only remove empty, expired slots. Never follow links or recurse.
+	const cutoff = Math.floor(Date.now() / 500) - 3;
+	for (const entry of await readdir(directory, { withFileTypes: true })) {
+		if (!entry.isDirectory() || !entry.name.startsWith(name)) continue;
+		const suffix = entry.name.slice(name.length);
+		if (/^\d+$/.test(suffix) && Number(suffix) < cutoff)
+			await rmdir(join(directory, entry.name)).catch(() => {});
+	}
 	for (;;) {
 		const slot = Math.floor(Date.now() / 500);
 		const path = prefix + slot;

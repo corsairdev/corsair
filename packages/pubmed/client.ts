@@ -7,6 +7,21 @@ export type Request = {
 	params: Record<string, string | number | undefined | string[]>;
 };
 
+// Decode only the predefined XML entities, once. Keep DTD processing disabled.
+function decodeText(value: unknown) {
+	if (typeof value !== 'string') return value;
+	const entities: Record<string, string> = {
+		amp: '&',
+		lt: '<',
+		gt: '>',
+		quot: '"',
+		apos: "'",
+	};
+	return value.replace(
+		/&(amp|lt|gt|quot|apos);/g,
+		(match, name: string) => entities[name] ?? match,
+	);
+}
 function decode(raw: string, format: Request['format']): unknown {
 	const invalid = new Error('Invalid PubMed response.');
 	if (/^\s*(?:<(!doctype html|html|error)|error\s*:)/i.test(raw)) throw invalid;
@@ -45,7 +60,12 @@ function decode(raw: string, format: Request['format']): unknown {
 		parseTagValue: false,
 		processEntities: false,
 	}).parse(raw);
-	return format === 'post' ? xml.ePostResult : xml.eSpellResult;
+	if (format === 'post') return xml.ePostResult;
+	const result = xml.eSpellResult;
+	return {
+		Query: decodeText(result?.Query),
+		CorrectedQuery: decodeText(result?.CorrectedQuery),
+	};
 }
 export async function request(
 	{ tool, format, params }: Request,
@@ -86,6 +106,7 @@ export async function request(
 			},
 		);
 		if (!res.ok) {
+			void res.body?.cancel().catch(() => {});
 			const retry = res.headers.get('retry-after');
 			const retryAfter = retry
 				? /^\d+$/.test(retry)

@@ -99,7 +99,13 @@ const linkset = z.looseObject({
 	dbfrom: text,
 	ids: pmid.array().optional(),
 	linksetdbs: z
-		.looseObject({ dbto: text, linkname: text, links: pmid.array() })
+		.looseObject({
+			dbto: text,
+			linkname: text,
+			links: z
+				.union([pmid, z.looseObject({ id: pmid, score: z.number() })])
+				.array(),
+		})
 		.array()
 		.optional(),
 });
@@ -170,7 +176,7 @@ const operations = {
 	'articles.fetch': operation(
 		source,
 		text,
-		'Retrieve complete PubMed citation XML with author information and available abstracts. This does not retrieve journal full text.',
+		'Retrieve complete PubMed citation XML with author information and available abstracts. Journal full text is excluded. Fetch smaller batches if the XML would exceed the 1,000,000-byte Corsair Cloud result limit.',
 		(a) => ({
 			tool: 'efetch',
 			format: 'xml',

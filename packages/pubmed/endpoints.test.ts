@@ -1,3 +1,6 @@
+import { mkdir, rmdir, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 // Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
 // A promise may reject with any value. Check the failure before inspecting its fields.
 import { createCorsair } from 'corsair/core';
@@ -128,7 +131,7 @@ it('rejects 429 without leaking a term or retrying', async () => {
 	const fetcher = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		new Response('sensitive', {
 			status: 429,
-			headers: { 'retry-after': '5' },
+			headers: { 'retry-after': '61' },
 		}),
 	);
 	await expect(api.articles.search({ term: 'sensitive' })).rejects.toThrow(
@@ -158,4 +161,68 @@ it('rejects ambiguous record sets before sending', async () => {
 		api.articles.fetch({ ids: [1], query_key: 1, WebEnv: 'example' }),
 	).rejects.toThrow('Invalid PubMed input');
 	expect(fetcher).not.toHaveBeenCalled();
+});
+
+it('retries a short throttle and preserves NCBI neighbor_score entries', async () => {
+	const sample = {
+		header: { type: 'elink', version: '0.3' },
+		linksets: [
+			{
+				dbfrom: 'pubmed',
+				ids: ['31452104'],
+				linksetdbs: [
+					{
+						dbto: 'pubmed',
+						linkname: 'pubmed_pubmed',
+						links: [
+							{ id: '31452105', score: 47735120 },
+							{ id: '31452098', score: 43620563 },
+						],
+					},
+				],
+			},
+		],
+	};
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '1' } }),
+		)
+		.mockResolvedValueOnce(Response.json(sample));
+	expect(
+		await api.articles.links({ ids: [31452104], cmd: 'neighbor_score' }),
+	).toEqual(sample);
+	expect(fetcher).toHaveBeenCalledTimes(2);
+});
+it('decodes spelling text once, without expanding arbitrary entities', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(
+				'<eSpellResult><Query>asthmaa &amp; cancer</Query><CorrectedQuery>&quot;asthma&quot; &lt;&gt; &apos; &amp;lt;</CorrectedQuery></eSpellResult>',
+			),
+		);
+	expect(await api.articles.spell({ term: 'asthmaa & cancer' })).toEqual({
+		Query: 'asthmaa & cancer',
+		CorrectedQuery: '"asthma" <> \' &lt;',
+	});
+});
+it('removes expired empty slots from a prior worker', async () => {
+	const path = join(
+		tmpdir(),
+		'corsair-pubmed-' +
+			(process.getuid?.() ?? 'user') +
+			'-' +
+			(Math.floor(Date.now() / 500) - 10000 - process.pid),
+	);
+	await mkdir(path);
+	try {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ linksets: [] }));
+		await api.articles.links({ ids: [1] });
+		await expect(stat(path)).rejects.toMatchObject({ code: 'ENOENT' });
+	} finally {
+		await rmdir(path).catch(() => {});
+	}
 });
