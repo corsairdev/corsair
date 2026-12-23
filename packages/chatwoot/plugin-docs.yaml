@@ -1,0 +1,820 @@
+displayName: Chatwoot
+domain: chatwoot.com
+description: Find contacts, assign conversations, reply to customers and manage your Chatwoot inboxes.
+category: communication
+readmeAuthLine: Use Chatwoot Cloud (https://app.chatwoot.com) or your own Chatwoot 4.19+ address. Copy the access token from Profile Settings.
+  Use profile.get to find your account IDs.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Personal access token
+      help: Use Chatwoot Cloud (https://app.chatwoot.com) or your own Chatwoot 4.19+ address. Copy the access token from Profile Settings. Use
+        profile.get to find your account IDs.
+    base_url:
+      required: true
+      label: Chatwoot URL
+      help: Use Chatwoot Cloud (https://app.chatwoot.com) or your own Chatwoot 4.19+ address. Copy the access token from Profile Settings. Use
+        profile.get to find your account IDs.
+  check:
+    op: profile.get
+overviewNote: "Use Chatwoot Cloud (https://app.chatwoot.com) or your own Chatwoot 4.19+ address. Copy the access token from Profile Settings.\
+  \ Use profile.get to find your account IDs.\n\nUse page to move through contacts and conversations. Get conversation IDs from conversations.list.\
+  \ Call messages.send with a conversation ID and body.content to send a reply. Set body.private to true for an internal note. Label assignments\
+  \ replace the existing list. Account administrators can connect signed webhooks. With multiple accounts, add the URL in Settings \u2192 Integrations\
+  \ \u2192 Webhooks and store the signing secret as webhook_signature. Deduplicate by the delivery ID.\n\n[API reference](https://developers.chatwoot.com/api-reference/introduction)"
+examples:
+  read:
+    path: profile.get
+    title: Fetch user profile
+    args: {}
+apiExamples:
+  accounts.get:
+    args:
+      account_id: 12
+  accounts.update:
+    args:
+      account_id: 12
+      body:
+        name: My Account
+        locale: en
+  auditLogs.list:
+    args:
+      page: 12
+      q: support
+      types:
+      - Inbox
+      since: 1755388800
+      until: 1755993599
+      sort: desc
+      account_id: 12
+  agentBots.list:
+    args:
+      account_id: 12
+  agentBots.create:
+    args:
+      account_id: 12
+      body:
+        name: My Agent Bot
+        description: This is a sample agent bot
+  agentBots.get:
+    args:
+      account_id: 12
+      id: 12
+  agentBots.update:
+    args:
+      account_id: 12
+      id: 12
+      body:
+        name: My Agent Bot
+        description: This is a sample agent bot
+  agentBots.remove:
+    args:
+      account_id: 12
+      id: 12
+  agents.list:
+    args:
+      account_id: 12
+  agents.create:
+    args:
+      account_id: 12
+      body:
+        name: John Doe
+        email: john.doe@acme.inc
+        role: agent
+  agents.update:
+    args:
+      account_id: 12
+      id: 12
+      body:
+        role: agent
+  agents.remove:
+    args:
+      account_id: 12
+      id: 12
+  cannedResponses.list:
+    args:
+      account_id: 12
+  cannedResponses.create:
+    args:
+      account_id: 12
+      body:
+        content: Hello, {{contact.name}}! Welcome to our service.
+        short_code: welcome
+  cannedResponses.update:
+    args:
+      account_id: 12
+      id: 12
+      body:
+        content: Hello, {{contact.name}}! Welcome to our service.
+        short_code: welcome
+  cannedResponses.remove:
+    args:
+      account_id: 12
+      id: 12
+  customAttributeDefinitions.list:
+    args:
+      attribute_model: '0'
+      account_id: 12
+  customAttributeDefinitions.create:
+    args:
+      account_id: 12
+      body:
+        attribute_display_name: Custom Attribute
+        attribute_display_type: 0
+  customAttributeDefinitions.get:
+    args:
+      account_id: 12
+      id: 12
+  customAttributeDefinitions.update:
+    args:
+      account_id: 12
+      id: 12
+      body:
+        attribute_display_name: Custom Attribute
+        attribute_display_type: 0
+  customAttributeDefinitions.remove:
+    args:
+      account_id: 12
+      id: 12
+  contacts.list:
+    args:
+      sort: name
+      page: 12
+      account_id: 12
+  contacts.create:
+    args:
+      account_id: 12
+      body:
+        name: Sam
+        email: sam@example.org
+        inbox_id: 12
+  contacts.get:
+    args:
+      account_id: 12
+      id: 12
+  contacts.update:
+    args:
+      account_id: 12
+      id: 12
+      body:
+        name: Sam
+        email: sam@example.org
+  contacts.remove:
+    args:
+      account_id: 12
+      id: 12
+  contacts.listConversations:
+    args:
+      account_id: 12
+      id: 12
+  contacts.listLabels:
+    args:
+      account_id: 12
+      id: 12
+  contacts.setLabels:
+    args:
+      account_id: 12
+      id: 12
+      body:
+        labels:
+        - support
+        - billing
+  contacts.search:
+    args:
+      q: support
+      sort: name
+      page: 12
+      account_id: 12
+  contacts.filter:
+    args:
+      page: 12
+      account_id: 12
+      body:
+        payload:
+        - attribute_key: name
+          filter_operator: equal_to
+          values:
+          - en
+          query_operator: AND
+        - attribute_key: country_code
+          filter_operator: equal_to
+          values:
+          - us
+          query_operator: null
+  contacts.addInbox:
+    args:
+      account_id: 12
+      id: 12
+      body:
+        inbox_id: 1
+  contacts.listContactableInboxes:
+    args:
+      account_id: 12
+      id: 12
+  dataExports.create:
+    args:
+      account_id: 12
+      body:
+        data_type: contacts
+  dataExports.list:
+    args:
+      status: active
+      before_id: 12
+      account_id: 12
+  dataExports.preview:
+    args:
+      account_id: 12
+      body:
+        data_type: conversations
+  dataExports.get:
+    args:
+      account_id: 12
+      id: 12
+  dataExports.retry:
+    args:
+      account_id: 12
+      id: 12
+  dataExports.rerun:
+    args:
+      account_id: 12
+      id: 12
+  dataExports.getDownloadLink:
+    args:
+      account_id: 12
+      id: 12
+  actions.mergeContacts:
+    args:
+      account_id: 12
+      body:
+        base_contact_id: 1
+        mergee_contact_id: 2
+  automationRules.list:
+    args:
+      page: 12
+      account_id: 12
+  automationRules.create:
+    args:
+      account_id: 12
+      body:
+        name: Add label on message create event
+        description: Add label support and sales on message create event if incoming message content contains text help
+  automationRules.get:
+    args:
+      account_id: 12
+      id: 12
+  automationRules.update:
+    args:
+      account_id: 12
+      id: 12
+      body:
+        name: Add label on message create event
+        description: Add label support and sales on message create event if incoming message content contains text help
+  automationRules.remove:
+    args:
+      account_id: 12
+      id: 12
+  portals.create:
+    args:
+      account_id: 12
+      body:
+        color: '#FFFFFF'
+        custom_domain: chatwoot.help
+        name: Handbook
+  portals.list:
+    args:
+      account_id: 12
+  portals.get:
+    args:
+      account_id: 12
+      portal_slug: 12
+  portals.update:
+    args:
+      account_id: 12
+      portal_slug: 12
+      body:
+        color: '#FFFFFF'
+        custom_domain: chatwoot.help
+        name: Handbook
+  portals.createCategory:
+    args:
+      account_id: 12
+      portal_slug: 12
+      body:
+        name: Category Name
+        description: Category description
+  portals.createArticle:
+    args:
+      account_id: 12
+      portal_slug: 12
+      body:
+        title: Article Title
+        slug: article-title
+        content: This is the content of the article
+  conversations.getCounts:
+    args:
+      status: all
+      q: support
+      inbox_id: 12
+      team_id: 12
+      labels:
+      - support
+      account_id: 12
+  conversations.list:
+    args:
+      assignee_type: me
+      status: all
+      sort_by: last_activity_at_asc
+      q: support
+      inbox_id: 12
+      team_id: 12
+      labels:
+      - support
+      page: 12
+      account_id: 12
+  conversations.create:
+    args:
+      account_id: 12
+      body:
+        source_id: customer-12
+        inbox_id: 12
+        contact_id: 24
+  conversations.filter:
+    args:
+      page: 12
+      sort_by: last_activity_at_asc
+      account_id: 12
+      body:
+        payload:
+        - attribute_key: browser_language
+          filter_operator: not_equal_to
+          values:
+          - en
+          query_operator: AND
+        - attribute_key: status
+          filter_operator: equal_to
+          values:
+          - pending
+          query_operator: null
+  conversations.get:
+    args:
+      account_id: 12
+      conversation_id: 12
+  conversations.update:
+    args:
+      account_id: 12
+      conversation_id: 12
+      body:
+        priority: high
+        sla_policy_id: 1
+  conversations.toggleStatus:
+    args:
+      account_id: 12
+      conversation_id: 12
+      body:
+        status: open
+  conversations.togglePriority:
+    args:
+      account_id: 12
+      conversation_id: 12
+      body:
+        priority: high
+  conversations.toggleTypingStatus:
+    args:
+      account_id: 12
+      conversation_id: 12
+      body:
+        typing_status: 'on'
+  conversations.markSeen:
+    args:
+      account_id: 12
+      conversation_id: 12
+  conversations.setCustomAttributes:
+    args:
+      account_id: 12
+      conversation_id: 12
+      body:
+        custom_attributes:
+          order_id: '12345'
+          previous_conversation: '67890'
+  conversations.removeCustomAttributes:
+    args:
+      account_id: 12
+      conversation_id: 12
+      body:
+        custom_attributes:
+        - order_id
+        - previous_conversation
+  conversations.assign:
+    args:
+      account_id: 12
+      conversation_id: 12
+      body:
+        assignee_id: 1
+        team_id: 1
+  conversations.listLabels:
+    args:
+      account_id: 12
+      conversation_id: 12
+  conversations.setLabels:
+    args:
+      account_id: 12
+      conversation_id: 12
+      body:
+        labels:
+        - support
+        - billing
+  conversations.listReportingEvents:
+    args:
+      account_id: 12
+      conversation_id: 12
+  brandedEmailLayout.get:
+    args:
+      account_id: 12
+  brandedEmailLayout.update:
+    args:
+      account_id: 12
+      body:
+        branded_email_layout: <html><body>{{ content_for_layout }}</body></html>
+  inboxes.list:
+    args:
+      account_id: 12
+  inboxes.create:
+    args:
+      account_id: 12
+      body:
+        name: Support
+        greeting_enabled: true
+        greeting_message: Hello, how can I help you?
+        enable_email_collect: true
+        enable_auto_assignment: true
+        working_hours_enabled: true
+        timezone: America/New_York
+        allow_messages_after_resolved: true
+        channel:
+          type: web_widget
+          website_url: https://example.com
+          welcome_title: Welcome to our support
+          welcome_tagline: We are here to help you
+          widget_color: '#FF5733'
+          reply_time: in_a_few_minutes
+          pre_chat_form_enabled: false
+          continuity_via_email: true
+          hmac_mandatory: false
+          selected_feature_flags:
+          - attachments
+          - emoji_picker
+          - end_conversation
+  inboxes.get:
+    args:
+      account_id: 12
+      id: 12
+  inboxes.update:
+    args:
+      account_id: 12
+      id: 12
+      body:
+        name: Support
+        greeting_enabled: true
+        greeting_message: Hello, how can I help you?
+        enable_email_collect: true
+        enable_auto_assignment: true
+        working_hours_enabled: true
+        timezone: America/New_York
+        allow_messages_after_resolved: true
+        channel:
+          website_url: https://example.com
+          welcome_title: Welcome to our support
+          welcome_tagline: We are here to help you
+          widget_color: '#FF5733'
+          reply_time: in_a_few_minutes
+          pre_chat_form_enabled: false
+          continuity_via_email: true
+          hmac_mandatory: false
+          selected_feature_flags:
+          - attachments
+          - emoji_picker
+          - end_conversation
+  inboxes.listMessageTemplates:
+    args:
+      name: Support
+      account_id: 12
+      id: 12
+  inboxes.getAgentBot:
+    args:
+      account_id: 12
+      id: 12
+  inboxes.setAgentBot:
+    args:
+      account_id: 12
+      id: 12
+      body:
+        agent_bot: 1
+  inboxMembers.list:
+    args:
+      account_id: 12
+      inbox_id: 12
+  inboxMembers.add:
+    args:
+      account_id: 12
+      body:
+        inbox_id: 1
+        user_ids:
+        - 1
+  inboxMembers.update:
+    args:
+      account_id: 12
+      body:
+        inbox_id: 1
+        user_ids:
+        - 1
+  inboxMembers.remove:
+    args:
+      account_id: 12
+      body:
+        inbox_id: '12'
+        user_ids:
+        - 12
+  labels.list:
+    args:
+      account_id: 12
+  labels.create:
+    args:
+      account_id: 12
+      body:
+        title: support
+        description: Conversations that need support follow-up
+  labels.get:
+    args:
+      account_id: 12
+      id: 12
+  labels.update:
+    args:
+      account_id: 12
+      id: 12
+      body:
+        title: support
+        description: Conversations that need support follow-up
+  labels.remove:
+    args:
+      account_id: 12
+      id: 12
+  messages.list:
+    args:
+      after: 12
+      before: 12
+      account_id: 12
+      conversation_id: 12
+  messages.send:
+    args:
+      account_id: 12
+      conversation_id: 12
+      body:
+        content: Can I help?
+        message_type: outgoing
+  messages.updateStatus:
+    args:
+      account_id: 12
+      conversation_id: 12
+      message_id: 12
+      body:
+        status: sent
+  messages.remove:
+    args:
+      account_id: 12
+      conversation_id: 12
+      message_id: 12
+  integrations.listApps:
+    args:
+      account_id: 12
+  integrations.createHook:
+    args:
+      account_id: 12
+      body:
+        app_id: 1
+        inbox_id: 1
+  integrations.update:
+    args:
+      account_id: 12
+      hook_id: 12
+      body:
+        status: 1
+        settings: {}
+  integrations.remove:
+    args:
+      account_id: 12
+      hook_id: 12
+  profile.get:
+    args: {}
+  profile.update:
+    args:
+      body:
+        profile:
+          name: Support
+          email: agent@example.org
+  teams.list:
+    args:
+      account_id: 12
+  teams.create:
+    args:
+      account_id: 12
+      body:
+        name: Support Team
+        description: This is a team of support agents
+  teams.get:
+    args:
+      account_id: 12
+      team_id: 12
+  teams.update:
+    args:
+      account_id: 12
+      team_id: 12
+      body:
+        name: Support Team
+        description: This is a team of support agents
+  teams.remove:
+    args:
+      account_id: 12
+      team_id: 12
+  teamMembers.list:
+    args:
+      account_id: 12
+      team_id: 12
+  teamMembers.add:
+    args:
+      account_id: 12
+      team_id: 12
+      body:
+        user_ids:
+        - 1
+  teamMembers.update:
+    args:
+      account_id: 12
+      team_id: 12
+      body:
+        user_ids:
+        - 1
+  teamMembers.remove:
+    args:
+      account_id: 12
+      team_id: 12
+      body:
+        user_ids:
+        - 12
+  customFilters.list:
+    args:
+      filter_type: conversation
+      account_id: 12
+  customFilters.create:
+    args:
+      filter_type: conversation
+      account_id: 12
+      body:
+        name: My Custom Filter
+        type: conversation
+  customFilters.get:
+    args:
+      account_id: 12
+      custom_filter_id: 12
+  customFilters.update:
+    args:
+      account_id: 12
+      custom_filter_id: 12
+      body:
+        name: My Custom Filter
+        type: conversation
+  customFilters.remove:
+    args:
+      account_id: 12
+      custom_filter_id: 12
+  webhooks.list:
+    args:
+      account_id: 12
+  webhooks.create:
+    args:
+      account_id: 12
+      body:
+        url: https://example.org/receive
+        subscriptions:
+        - message_created
+  webhooks.update:
+    args:
+      account_id: 12
+      webhook_id: 12
+      body:
+        url: https://example.org/receive
+        subscriptions:
+        - message_created
+  webhooks.remove:
+    args:
+      account_id: 12
+      webhook_id: 12
+  reportingEvents.list:
+    args:
+      page: 12
+      since: support
+      until: support
+      inbox_id: 12
+      user_id: 12
+      name: Support
+      account_id: 12
+  reports.list:
+    args:
+      metric: conversations_count
+      type: account
+      id: '12'
+      since: support
+      until: support
+      account_id: 12
+  reports.listSummary:
+    args:
+      type: account
+      id: '12'
+      since: support
+      until: support
+      account_id: 12
+  reports.downloadSummary:
+    args:
+      since: 12
+      until: 12
+      business_hours: false
+      account_id: 12
+  reports.listConversations:
+    args:
+      type: account
+      account_id: 12
+  summaryReports.listChannel:
+    args:
+      since: support
+      until: support
+      account_id: 12
+  summaryReports.listInbox:
+    args:
+      since: support
+      until: support
+      business_hours: false
+      account_id: 12
+  summaryReports.listAgent:
+    args:
+      since: support
+      until: support
+      business_hours: false
+      account_id: 12
+  summaryReports.listTeam:
+    args:
+      since: support
+      until: support
+      business_hours: false
+      account_id: 12
+  reports.listFirstResponseTimeDistribution:
+    args:
+      since: support
+      until: support
+      account_id: 12
+  reports.listInboxLabelMatrix:
+    args:
+      since: support
+      until: support
+      inbox_ids:
+      - 12
+      label_ids:
+      - 12
+      account_id: 12
+  reports.listOutgoingMessagesCount:
+    args:
+      since: support
+      until: support
+      group_by: agent
+      account_id: 12
+  campaigns.list:
+    args:
+      account_id: 12
+  campaigns.create:
+    args:
+      account_id: 12
+      body:
+        campaign:
+          title: January announcement
+          inbox_id: 12
+          message: Our January offers are here!
+          scheduled_at: '2027-01-15T10:00:00Z'
+          audience:
+          - type: Label
+            id: 5
+  campaigns.get:
+    args:
+      account_id: 12
+      id: 12
+  campaigns.update:
+    args:
+      account_id: 12
+      id: 12
+      body:
+        campaign:
+          title: New request
+          description: support
+  campaigns.remove:
+    args:
+      account_id: 12
+      id: 12
