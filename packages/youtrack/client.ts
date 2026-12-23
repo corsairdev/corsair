@@ -126,7 +126,15 @@ export async function send(
 		const text = await read(res);
 		if (!text && route.empty) return null;
 
-		return JSON.parse(text);
+		const data = JSON.parse(text);
+		// StorageEntry is a reference. Only the license property contains the actual key.
+		if (
+			(id === 'globalSettings.get' || id === 'globalSettings.update') &&
+			data?.license &&
+			typeof data.license === 'object'
+		)
+			Reflect.deleteProperty(data.license, 'license');
+		return data;
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
 		const reason =

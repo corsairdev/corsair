@@ -157,3 +157,20 @@ it('accepts the short response from the JetBrains create issue example', async (
 		}),
 	).toEqual(receipt);
 });
+it('omits embedded license material, keeping the mail settings certificate reference', async () => {
+	const notificationSettings = {
+		emailSettings: { sslKey: { id: '2-3', name: 'mail' } },
+	};
+	mock.mockResolvedValueOnce(
+		Response.json({
+			license: { id: '1', license: 'private' },
+			notificationSettings,
+		}),
+	);
+	expect(
+		await call('globalSettings.get', {
+			fields:
+				'license(id,license),notificationSettings(emailSettings(sslKey(id,name)))',
+		}),
+	).toEqual({ license: { id: '1' }, notificationSettings });
+});
