@@ -2,13 +2,15 @@ displayName: "Cisco Meraki"
 domain: meraki.com
 description: "List organizations, networks, devices and clients. Manage wireless, switching and appliance settings in Meraki Dashboard."
 category: cloud
-readmeAuthLine: "In Dashboard, enable API access under Organization > Settings. Generate a personal API key on My profile for your own scripts. For a third-party application use OAuth and register the callback URL at integrate.cisco.com."
+readmeAuthLine: "In Dashboard, enable API access under Organization > Settings. Open My profile, generate an API key and copy it here."
 recommendedAuth: api_key
 connect:
-  fields: {"api_key":{"required":true,"label":"Dashboard API key","placeholder":"In Dashboard, enable API access under Organization > Settings. Generate a personal API key on My profile for your own scripts. For a third-party application use OAuth and register the callback URL at integrate.cisco.com."}}
+  fields: {"api_key":{"required":true,"label":"Dashboard API key"}}
   check: {"op":"organizations.list","args":{}}
 overviewNote: |
-  In Dashboard, enable API access under Organization > Settings. Generate a personal API key on My profile for your own scripts. For a third-party application use OAuth and register the callback URL at integrate.cisco.com. Use the global meraki.com cloud. Start with organizations.list and pass its id to organizations.listNetworks. For paginated results, pass next as startingAfter. Review network changes before approval. Configuration changes can disconnect devices.
+  In Dashboard, enable API access under Organization > Settings. Open My profile, generate an API key and copy it here. Use the global meraki.com cloud. Start with organizations.list and pass its id to organizations.listNetworks. For paginated results, pass next as startingAfter. Review network changes before approval. Configuration changes can disconnect devices.
+
+  OAuth works on meraki.com with a registered application at https://integrate.cisco.com. Use your own client. Corsair has not registered a hosted app.
 
   See the [Cisco Meraki API reference](https://developer.cisco.com/meraki/api-v1/).
 examples:
@@ -97,8 +99,6 @@ apiExamples:
     args: {"organizationId":"123","body":{"name":"Main Office","productTypes":["appliance"],"tags":["tag1","tag2"],"timeZone":"America/Los_Angeles","copyFromNetworkId":"N_24329156","notes":"Additional description of the network"}}
   organizations.listConfigTemplates:
     args: {"organizationId":"123"}
-  organizations.createConfigTemplate:
-    args: {"organizationId":"123","body":{"name":"My config template","timeZone":"America/Los_Angeles","copyFromNetworkId":"N_24329156"}}
   devices.getCellularSims:
     args: {"serial":"sample"}
   devices.updateCellularSims:
@@ -817,3 +817,11 @@ apiExamples:
     args: {"organizationId":"123"}
   wireless.getOrganizationDevicesPacketLossByDevice:
     args: {"organizationId":"123","networkIds":["sample"],"serials":["sample"],"ssids":[1],"bands":["sample"],"perPage":10}
+  devices.editDetails:
+    args: {"serial":"sample","body":{"name":"Branch office"}}
+  networks.editDetails:
+    args: {"networkId":"123","body":{"name":"Branch office"}}
+  organizations.copyConfigTemplate:
+    args: {"organizationId":"123","body":{"name":"My config template","timeZone":"America/Los_Angeles","copyFromNetworkId":"N_24329156"}}
+  organizations.createConfigTemplate:
+    args: {"organizationId":"123","body":{"name":"Branch defaults"}}

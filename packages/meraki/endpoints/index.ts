@@ -64,7 +64,6 @@ export const endpoints = {
 		listNetworks: operation('organizations.listNetworks'),
 		createNetwork: operation('organizations.createNetwork'),
 		listConfigTemplates: operation('organizations.listConfigTemplates'),
-		createConfigTemplate: operation('organizations.createConfigTemplate'),
 		listPolicyObjects: operation('organizations.listPolicyObjects'),
 		createPolicyObject: operation('organizations.createPolicyObject'),
 		getClientsSearch: operation('organizations.getClientsSearch'),
@@ -183,6 +182,8 @@ export const endpoints = {
 		getSummaryTopAppliancesByUtilization: operation(
 			'organizations.getSummaryTopAppliancesByUtilization',
 		),
+		copyConfigTemplate: operation('organizations.copyConfigTemplate'),
+		createConfigTemplate: operation('organizations.createConfigTemplate'),
 	},
 	devices: {
 		get: operation('devices.get'),
@@ -196,6 +197,7 @@ export const endpoints = {
 		getCellularSims: operation('devices.getCellularSims'),
 		updateCellularSims: operation('devices.updateCellularSims'),
 		revokeCertificate: operation('devices.revokeCertificate'),
+		editDetails: operation('devices.editDetails'),
 	},
 	networks: {
 		get: operation('networks.get'),
@@ -303,6 +305,7 @@ export const endpoints = {
 		deleteFirmwareUpgradesStagedGroup: operation(
 			'networks.deleteFirmwareUpgradesStagedGroup',
 		),
+		editDetails: operation('networks.editDetails'),
 	},
 	switch: {
 		listDevicePorts: operation('switch.listDevicePorts'),

@@ -61,12 +61,74 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 	{
 		'devices.getCellularSims': ['sims.apns.authentication.password'],
 		'devices.updateCellularSims': ['sims.apns.authentication.password'],
-		'wireless.listNetworkSsids': ['psk'],
+		'wireless.listNetworkSsids': [
+			'psk',
+			'radiusServers.secret',
+			'radiusAccountingServers.secret',
+			'ldap.credentials.password',
+			'activeDirectory.credentials.password',
+		],
 		'switch.getNetworkRoutingOspf': ['md5AuthenticationKey.passphrase'],
 		'switch.updateNetworkRoutingOspf': ['md5AuthenticationKey.passphrase'],
-		'wireless.getNetworkSsid': ['psk'],
-		'wireless.updateNetworkSsid': ['psk'],
+		'wireless.getNetworkSsid': [
+			'psk',
+			'radiusServers.secret',
+			'radiusAccountingServers.secret',
+			'ldap.credentials.password',
+			'activeDirectory.credentials.password',
+		],
+		'wireless.updateNetworkSsid': [
+			'psk',
+			'radiusServers.secret',
+			'radiusAccountingServers.secret',
+			'ldap.credentials.password',
+			'activeDirectory.credentials.password',
+		],
+		'appliance.listNetworkSsids': ['psk', 'radiusServers.secret'],
+		'appliance.getNetworkSsid': ['psk', 'radiusServers.secret'],
+		'appliance.updateNetworkSsid': ['psk', 'radiusServers.secret'],
+		'networks.getSettings': ['localStatusPage.authentication.password'],
+		'networks.updateSettings': ['localStatusPage.authentication.password'],
+		'wireless.getOrganizationSsidsProfiles': [
+			'ssid.security.encryption.passphrase',
+		],
+		'wireless.updateOrganizationSsidsProfile': [
+			'ssid.security.encryption.passphrase',
+		],
+		'switch.listNetworkAccessPolicies': [
+			'radiusServers.secret',
+			'radiusAccountingServers.secret',
+		],
+		'switch.getNetworkAccessPolicy': [
+			'radiusServers.secret',
+			'radiusAccountingServers.secret',
+		],
+		'switch.createNetworkAccessPolicy': [
+			'radiusServers.secret',
+			'radiusAccountingServers.secret',
+		],
+		'switch.updateNetworkAccessPolicy': [
+			'radiusServers.secret',
+			'radiusAccountingServers.secret',
+		],
+		'appliance.getDeviceUplinksSettings': [
+			'interfaces.wan1.pppoe.authentication.password',
+			'interfaces.wan1.transition.authentication.password',
+			'interfaces.wan2.pppoe.authentication.password',
+			'interfaces.wan2.transition.authentication.password',
+			'interfaces.wan3.pppoe.authentication.password',
+			'interfaces.wan3.transition.authentication.password',
+		],
+		'appliance.updateDeviceUplinksSettings': [
+			'interfaces.wan1.pppoe.authentication.password',
+			'interfaces.wan1.transition.authentication.password',
+			'interfaces.wan2.pppoe.authentication.password',
+			'interfaces.wan2.transition.authentication.password',
+			'interfaces.wan3.pppoe.authentication.password',
+			'interfaces.wan3.transition.authentication.password',
+		],
 	};
+// gre.key identifies a traffic flow, not a credential (Meraki SSID schema).
 function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
 	function omit(
 		node: unknown,

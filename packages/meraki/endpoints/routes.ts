@@ -188,7 +188,7 @@ export const routes = {
 		method: 'POST',
 		description:
 			'Create a VLAN profile for a network. OAuth needs dashboard:general:config:write.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'networks.listGroupPolicies': {
@@ -204,7 +204,7 @@ export const routes = {
 		method: 'POST',
 		description:
 			'Create a group policy. OAuth needs dashboard:general:config:write.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'devices.getManagementInterface': {
@@ -320,14 +320,6 @@ export const routes = {
 		description:
 			'List the configuration templates for this organization. OAuth needs dashboard:general:config:read.',
 		riskLevel: 'read',
-		empty: false,
-	},
-	'organizations.createConfigTemplate': {
-		path: '/organizations/{organizationId}/configTemplates',
-		method: 'POST',
-		description:
-			'Create a new configuration template. OAuth needs dashboard:general:config:write.',
-		riskLevel: 'destructive',
 		empty: false,
 	},
 	'devices.getCellularSims': {
@@ -1003,7 +995,7 @@ export const routes = {
 		method: 'POST',
 		description:
 			'Creates new RF profile for this network. OAuth needs wireless:config:write.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'wireless.getDeviceConnectionStats': {
@@ -1027,7 +1019,7 @@ export const routes = {
 		method: 'POST',
 		description:
 			'Creates new RF profile for this network. OAuth needs sdwan:config:write.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'switch.listNetworkPortSchedules': {
@@ -1041,7 +1033,7 @@ export const routes = {
 		path: '/networks/{networkId}/switch/portSchedules',
 		method: 'POST',
 		description: 'Add a switch port schedule. OAuth needs switch:config:write.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'switch.listNetworkAccessPolicies': {
@@ -1285,7 +1277,7 @@ export const routes = {
 		method: 'POST',
 		description:
 			'Create a network group. OAuth needs dashboard:general:config:write.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'appliance.getNetworkContentFiltering': {
@@ -1554,7 +1546,7 @@ export const routes = {
 		method: 'PUT',
 		description:
 			'Update a configuration template. OAuth needs dashboard:general:config:write.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'organizations.deleteConfigTemplate': {
@@ -2236,7 +2228,7 @@ export const routes = {
 		method: 'PUT',
 		description:
 			'Update a network group. OAuth needs dashboard:general:config:write.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'organizations.deleteNetworksGroup': {
@@ -2603,7 +2595,7 @@ export const routes = {
 		method: 'POST',
 		description:
 			'Add a custom performance class for an MX network. OAuth needs sdwan:config:write.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'organizations.getPolicyObjectsGroup': {
@@ -2651,7 +2643,7 @@ export const routes = {
 		method: 'POST',
 		description:
 			'Create an AP port profile. OAuth needs wireless:config:write.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'appliance.createNetworkDevicesRedundancySwap': {
@@ -2842,7 +2834,7 @@ export const routes = {
 		method: 'POST',
 		description:
 			'Create a new local DNS profile. OAuth needs sdwan:config:write.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'appliance.getOrganizationDnsSplitProfiles': {
@@ -2858,7 +2850,7 @@ export const routes = {
 		method: 'POST',
 		description:
 			'Create a new split DNS profile. OAuth needs sdwan:config:write.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'organizations.createInventoryDevicesSwapsBulk': {
@@ -3228,5 +3220,37 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 		paginated: true,
+	},
+	'devices.editDetails': {
+		path: '/devices/{serial}',
+		method: 'PUT',
+		description:
+			'Edit only the name, tags or notes and street address. OAuth needs dashboard:general:config:write.',
+		riskLevel: 'write',
+		empty: false,
+	},
+	'networks.editDetails': {
+		path: '/networks/{networkId}',
+		method: 'PUT',
+		description:
+			'Edit only the name, tags or notes. OAuth needs dashboard:general:config:write.',
+		riskLevel: 'write',
+		empty: false,
+	},
+	'organizations.copyConfigTemplate': {
+		path: '/organizations/{organizationId}/configTemplates',
+		method: 'POST',
+		description:
+			'Create a configuration template from the selected network, including its settings. OAuth needs dashboard:general:config:write.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'organizations.createConfigTemplate': {
+		path: '/organizations/{organizationId}/configTemplates',
+		method: 'POST',
+		description:
+			'Create an unused configuration template without copying a network. OAuth needs dashboard:general:config:write.',
+		riskLevel: 'write',
+		empty: false,
 	},
 } as const;

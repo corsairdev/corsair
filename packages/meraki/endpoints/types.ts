@@ -932,16 +932,6 @@ export const merakiEndpointInputSchemas = {
 	'organizations.listConfigTemplates': z.lazy(() =>
 		z.strictObject({ organizationId: pathId }),
 	),
-	'organizations.createConfigTemplate': z.lazy(() =>
-		z.strictObject({
-			organizationId: pathId,
-			body: z.strictObject({
-				name: z.string(),
-				timeZone: z.string().optional(),
-				copyFromNetworkId: stringId.optional(),
-			}),
-		}),
-	),
 	'devices.getCellularSims': z.lazy(() => z.strictObject({ serial: pathId })),
 	'devices.updateCellularSims': z.lazy(() =>
 		z.strictObject({
@@ -7419,6 +7409,50 @@ export const merakiEndpointInputSchemas = {
 			timespan: z.number().optional(),
 		}),
 	),
+	'devices.editDetails': z.lazy(() =>
+		z.strictObject({
+			serial: pathId,
+			body: z
+				.strictObject({
+					name: z.string().optional(),
+					tags: z.array(z.string()).optional(),
+					notes: z.string().optional(),
+					address: z.string().optional(),
+				})
+				.refine((v) => Object.keys(v).length > 0),
+		}),
+	),
+	'networks.editDetails': z.lazy(() =>
+		z.strictObject({
+			networkId: pathId,
+			body: z
+				.strictObject({
+					name: z.string().optional(),
+					tags: z.array(z.string()).optional(),
+					notes: z.string().optional(),
+				})
+				.refine((v) => Object.keys(v).length > 0),
+		}),
+	),
+	'organizations.copyConfigTemplate': z.lazy(() =>
+		z.strictObject({
+			organizationId: pathId,
+			body: z.strictObject({
+				name: z.string(),
+				timeZone: z.string().optional(),
+				copyFromNetworkId: stringId.optional(),
+			}),
+		}),
+	),
+	'organizations.createConfigTemplate': z.lazy(() =>
+		z.strictObject({
+			organizationId: pathId,
+			body: z.strictObject({
+				name: z.string().min(1),
+				timeZone: z.string().optional(),
+			}),
+		}),
+	),
 };
 export const merakiEndpointOutputSchemas = {
 	'organizations.list': z.lazy(() =>
@@ -8146,15 +8180,6 @@ export const merakiEndpointOutputSchemas = {
 				url: z.string().nullish(),
 			}),
 		),
-	),
-	'organizations.createConfigTemplate': z.lazy(() =>
-		z.looseObject({
-			id: identifier.nullish(),
-			name: z.string().nullish(),
-			productTypes: z.array(z.string()).nullish(),
-			timeZone: z.string().nullish(),
-			url: z.string().nullish(),
-		}),
 	),
 	'devices.getCellularSims': z.lazy(() =>
 		z.looseObject({
@@ -13389,6 +13414,71 @@ export const merakiEndpointOutputSchemas = {
 			),
 			next: z.string().optional(),
 			previous: z.string().optional(),
+		}),
+	),
+	'devices.editDetails': z.lazy(() =>
+		z.looseObject({
+			name: z.string().nullish(),
+			lat: numeric.nullish(),
+			lng: numeric.nullish(),
+			address: z.string().nullish(),
+			notes: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			networkId: identifier.nullish(),
+			serial: z.string().nullish(),
+			model: z.string().nullish(),
+			mac: z.string().nullish(),
+			lanIp: z.string().nullish(),
+			firmware: z.string().nullish(),
+			floorPlanId: identifier.nullish(),
+			url: z.string().nullish(),
+			details: z
+				.array(
+					z.looseObject({
+						name: z.string().nullish(),
+						value: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			beaconIdParams: z
+				.looseObject({
+					uuid: z.string().nullish(),
+					major: numeric.nullish(),
+					minor: numeric.nullish(),
+				})
+				.nullish(),
+		}),
+	),
+	'networks.editDetails': z.lazy(() =>
+		z.looseObject({
+			id: identifier.nullish(),
+			organizationId: identifier.nullish(),
+			name: z.string().nullish(),
+			productTypes: z.array(z.string()).nullish(),
+			timeZone: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			enrollmentString: z.string().nullish(),
+			url: z.string().nullish(),
+			notes: z.string().nullish(),
+			isBoundToConfigTemplate: z.boolean().nullish(),
+		}),
+	),
+	'organizations.copyConfigTemplate': z.lazy(() =>
+		z.looseObject({
+			id: identifier.nullish(),
+			name: z.string().nullish(),
+			productTypes: z.array(z.string()).nullish(),
+			timeZone: z.string().nullish(),
+			url: z.string().nullish(),
+		}),
+	),
+	'organizations.createConfigTemplate': z.lazy(() =>
+		z.looseObject({
+			id: identifier.nullish(),
+			name: z.string().nullish(),
+			productTypes: z.array(z.string()).nullish(),
+			timeZone: z.string().nullish(),
+			url: z.string().nullish(),
 		}),
 	),
 };

@@ -234,3 +234,106 @@ it.each([
 	await expect(api.organizations.list({})).rejects.toThrow();
 	expect(mock).toHaveBeenCalledTimes(1);
 });
+it.each([
+	'organizations.createNetworksGroup',
+	'organizations.updateNetworksGroup',
+	'organizations.updateConfigTemplate',
+	'networks.createVlanProfile',
+	'networks.createGroupPolicy',
+	'switch.createNetworkPortSchedule',
+	'wireless.createNetworkRfProfile',
+	'appliance.createNetworkRfProfile',
+	'wireless.createNetworkEthernetPortsProfile',
+	'appliance.createOrganizationDnsLocalProfile',
+	'appliance.createOrganizationDnsSplitProfile',
+	'appliance.createNetworkTrafficShapingCustomPerformanceClass',
+] as const)('classifies %s as write', (id) =>
+	expect(endpointMeta[id].riskLevel).toBe('write'),
+);
+
+it.each([
+	'appliance.updateNetworkSsid',
+	'networks.updateSettings',
+	'wireless.updateOrganizationSsidsProfile',
+	'switch.createNetworkAccessPolicy',
+	'switch.updateNetworkAccessPolicy',
+	'appliance.updateDeviceUplinksSettings',
+	'wireless.updateNetworkSsid',
+] as const)('removes echoed credentials on %s', async (id) => {
+	const c = cases.find((x) => x.id === id)!;
+	const server = [{ host: 'example.org', secret: key }];
+	const password = { password: key };
+	const value = id.startsWith('switch.')
+		? { radiusServers: server, radiusAccountingServers: server }
+		: id === 'networks.updateSettings'
+			? { localStatusPage: { authentication: password } }
+			: id === 'wireless.updateOrganizationSsidsProfile'
+				? { ssid: { security: { encryption: { passphrase: key } } } }
+				: id === 'appliance.updateDeviceUplinksSettings'
+					? { interfaces: { wan1: { pppoe: { authentication: password } } } }
+					: id === 'appliance.updateNetworkSsid'
+						? { psk: key }
+						: {
+								psk: key,
+								ldap: { credentials: password },
+								activeDirectory: { credentials: password },
+								radiusServers: server,
+								gre: { key: 31 },
+							};
+	mock.mockResolvedValueOnce(
+		Response.json({ ...(c.response as object), ...value }),
+	);
+	const result = await call(id, c.args);
+	expect(JSON.stringify(result)).not.toContain(key);
+	if (id === 'wireless.updateNetworkSsid')
+		expect(result).toMatchObject({ gre: { key: 31 } });
+});
+it('rejects live settings and copying on ordinary edits', () => {
+	expect(
+		endpointSchemas['devices.editDetails'].input.safeParse({
+			serial: 's',
+			body: { name: 'new', switchProfileId: 'id' },
+		}).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['networks.editDetails'].input.safeParse({
+			networkId: 'n',
+			body: { timeZone: 'UTC' },
+		}).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['organizations.createConfigTemplate'].input.safeParse({
+			organizationId: 'o',
+			body: { name: 'test', copyFromNetworkId: 'n' },
+		}).success,
+	).toBe(false);
+});
+
+it('retries short throttles for reads only', async () => {
+	const check = async (c: Case, wait: number) => {
+		const err = new ApiError(
+			{ method: c.method as 'GET', url: c.id },
+			{
+				status: 429,
+				ok: false,
+				statusText: 'limited',
+				url: c.id,
+				body: undefined,
+			},
+			'limited',
+			{ retryAfter: wait },
+		);
+		const { errorHandlers } = await import('./error-handlers');
+		return errorHandlers.RATE_LIMIT.handler(err);
+	};
+	expect(
+		await check(
+			cases.find((c) => c.risk === 'read' && c.method === 'POST') ?? probe,
+			2000,
+		),
+	).toMatchObject({ maxRetries: 3, headersRetryAfterMs: 2000 });
+	expect(await check(probe, 61000)).toMatchObject({ maxRetries: 0 });
+	expect(
+		await check(cases.find((c) => c.risk === 'destructive')!, 100),
+	).toMatchObject({ maxRetries: 0 });
+});
