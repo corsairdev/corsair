@@ -9,7 +9,7 @@ import type { z } from 'zod';
 import { send } from '../client';
 import { bolcomEndpointOutputSchemas as outputs } from '../endpoints/types';
 
-type Context = { key: string };
+type Context = { key: string; _refreshAuth?: () => Promise<string> };
 type Operation =
 	| 'subscriptions.list'
 	| 'subscriptions.create'
@@ -24,7 +24,9 @@ async function call<K extends Operation>(
 	args: Record<string, unknown> = {},
 ): Promise<z.output<(typeof outputs)[K]>> {
 	try {
-		const result = outputs[id].safeParse(await send(ctx.key, id, args));
+		const result = outputs[id].safeParse(
+			await send(ctx.key, id, args, ctx._refreshAuth),
+		);
 		if (!result.success)
 			throw new Error(
 				'Invalid bol ' + id + ' response. Check subscriptions before retrying.',

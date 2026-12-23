@@ -133,6 +133,8 @@ export function bolcom<const T extends BolcomPluginOptions>(
 						: undefined) ??
 					''
 				);
+			// The cleanup API authenticates with the one-time removal tokens in its body.
+			if (ctx.meteredOperationId === 'subscriptions.cleanup') return '';
 			if (ctx.authType === 'managed' || options.authType === 'managed') {
 				if (ctx.authType !== 'managed' || !ctx.keys)
 					throw new AuthMissingError('bolcom', 'managed');

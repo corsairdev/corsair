@@ -138,6 +138,7 @@ export async function send(
 	key: string,
 	id: Id,
 	args: Record<string, unknown>,
+	refreshAuth?: () => Promise<string>,
 ): Promise<unknown> {
 	const { method, path, params, content, accept, riskLevel, status } =
 		routes[id];
@@ -218,8 +219,13 @@ export async function send(
 				? await token(key)
 				: key;
 	let response = await request(access);
-	if (response.status === 401 && direct && access)
-		response = await request(await token(key, access));
+	// Retry only the request explicitly rejected before authorization. Do not replay
+	// the enclosing operation or retry an ambiguous write.
+	if (response.status === 401 && access && (direct || refreshAuth)) {
+		await response.body?.cancel().catch(() => undefined);
+		const renewed = direct ? await token(key, access) : await refreshAuth?.();
+		if (renewed) response = await request(renewed);
+	}
 	if (!response.ok) {
 		const err = await read(response)
 			.then((bytes) => JSON.parse(bytes.toString()))

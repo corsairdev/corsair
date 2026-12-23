@@ -29,7 +29,15 @@ export function operation<K extends Id>(
 							: 'request')),
 			);
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
-		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
+		const refresh = (
+			ctx as BolcomContext & { _refreshAuth?: () => Promise<string> }
+		)._refreshAuth;
+		const raw = await send(
+			ctx.key,
+			id,
+			input.data as Record<string, unknown>,
+			refresh,
+		);
 		const output = outputs[id].safeParse(raw);
 		if (!output.success)
 			throw new Error(

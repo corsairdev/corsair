@@ -66,7 +66,11 @@ it.each([
 	});
 });
 it('only calls hooks after signature and seller verification', async () => {
-	const before = jest.fn(async () => ({ continue: true as const }));
+	const before = jest.fn(async (ctx: object, args: object) => ({
+		ctx,
+		args,
+		continue: true as const,
+	}));
 	const client = createCorsair({
 		plugins: [
 			bolcom({
@@ -81,7 +85,9 @@ it('only calls hooks after signature and seller verification', async () => {
 		await contract.verify(delivery({ ...order, retailerId: 555 }), secret),
 	).toBe(false);
 	expect(before).not.toHaveBeenCalled();
-	await processWebhook(client, req.headers, req.rawBody);
+	expect(await processWebhook(client, req.headers, req.rawBody)).toMatchObject({
+		response: { success: true },
+	});
 	expect(before).toHaveBeenCalledTimes(1);
 });
 afterEach(() => jest.restoreAllMocks());

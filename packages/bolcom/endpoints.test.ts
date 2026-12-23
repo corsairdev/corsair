@@ -244,65 +244,84 @@ it('retains safe status and retry delay and drops echoed data', async () => {
 		message: expect.stringContaining('BAD_VALUE'),
 	});
 });
-it('refreshes once via login.bol.com after 401 and persists the rotated token', async () => {
-	const { db, cleanup } = createTestDatabase();
-	try {
-		await createIntegrationAndAccount(db, 'bolcom', 'north');
-		const provider = bolcom({ authType: 'oauth_2' });
-		expect(provider.oauthConfig).toMatchObject({
-			authUrl: 'https://login.bol.com/authorize',
-			tokenAuthMethod: 'basic',
-		});
-		const app = createCorsair({
-			plugins: [provider],
-			database: db,
-			kek: Buffer.alloc(32, 5).toString('base64'),
-			multiTenancy: true,
-		});
-		await app.keys.bolcom.issue_new_dek();
-		await app.keys.bolcom.set_client_id('local');
-		await app.keys.bolcom.set_client_secret('test');
-		await app.keys.bolcom.set_redirect_url('https://corsair.dev/callback');
-		const account = app.withTenant('north').bolcom;
-		await account.keys.issue_new_dek();
-		await account.keys.set_access_token('first');
-		await account.keys.set_refresh_token('previous');
-		const wire = jest
-			.spyOn(globalThis, 'fetch')
-			.mockResolvedValueOnce(Response.json({}, { status: 401 }))
-			.mockResolvedValueOnce(
-				Response.json({
-					access_token: 'second',
-					refresh_token: 'rotated',
-					expires_in: 86400,
-				}),
-			)
-			.mockResolvedValueOnce(Response.json({ offers: [] }));
-		await account.api.offers.list({});
-		expect(wire).toHaveBeenCalledTimes(3);
-		expect(String(wire.mock.calls[1]![0])).toBe('https://login.bol.com/token');
-		expect(
-			Object.fromEntries(
-				new URLSearchParams(String(wire.mock.calls[1]![1]?.body)),
-			),
-		).toMatchObject({
-			grant_type: 'refresh_token',
-			refresh_token: 'previous',
-		});
-		expect(
-			wire.mock.calls.map(([, init]) =>
-				new Headers(init?.headers).get('authorization'),
-			),
-		).toEqual([
-			'Bearer first',
-			'Basic ' + Buffer.from('local:test').toString('base64'),
-			'Bearer second',
-		]);
-		expect(await account.keys.get_refresh_token()).toBe('rotated');
-	} finally {
-		cleanup();
-	}
-});
+it.each(['read', 'delete', 'rejected delete'])(
+	'refreshes once on %s via login.bol.com and persists the rotated token',
+	async (kind) => {
+		const { db, cleanup } = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db, 'bolcom', 'north');
+			const provider = bolcom({
+				authType: 'oauth_2',
+				permissions: { mode: 'open' },
+			});
+			expect(provider.oauthConfig).toMatchObject({
+				authUrl: 'https://login.bol.com/authorize',
+				tokenAuthMethod: 'basic',
+			});
+			const app = createCorsair({
+				plugins: [provider],
+				database: db,
+				kek: Buffer.alloc(32, 5).toString('base64'),
+				multiTenancy: true,
+			});
+			await app.keys.bolcom.issue_new_dek();
+			await app.keys.bolcom.set_client_id('local');
+			await app.keys.bolcom.set_client_secret('test');
+			await app.keys.bolcom.set_redirect_url('https://corsair.dev/callback');
+			const account = app.withTenant('north').bolcom;
+			await account.keys.issue_new_dek();
+			await account.keys.set_access_token('first');
+			await account.keys.set_refresh_token('previous');
+			const wire = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(Response.json({}, { status: 401 }))
+				.mockResolvedValueOnce(
+					Response.json({
+						access_token: 'second',
+						refresh_token: 'rotated',
+						expires_in: 86400,
+					}),
+				)
+				.mockResolvedValueOnce(
+					kind === 'read'
+						? Response.json({ offers: [] })
+						: new Response(null, { status: kind === 'delete' ? 204 : 401 }),
+				);
+			if (kind === 'read') await account.api.offers.list({});
+			else {
+				const removal = account.api.offers.delete({ offerId: 'sample' });
+				if (kind === 'delete') await expect(removal).resolves.toBeNull();
+				else await expect(removal).rejects.toMatchObject({ status: 401 });
+				expect(wire.mock.calls[2]?.[1]?.method).toBe('DELETE');
+				expect(wire.mock.calls[2]?.[0]).toEqual(wire.mock.calls[0]?.[0]);
+			}
+			expect(wire).toHaveBeenCalledTimes(3);
+			expect(String(wire.mock.calls[1]![0])).toBe(
+				'https://login.bol.com/token',
+			);
+			expect(
+				Object.fromEntries(
+					new URLSearchParams(String(wire.mock.calls[1]![1]?.body)),
+				),
+			).toMatchObject({
+				grant_type: 'refresh_token',
+				refresh_token: 'previous',
+			});
+			expect(
+				wire.mock.calls.map(([, init]) =>
+					new Headers(init?.headers).get('authorization'),
+				),
+			).toEqual([
+				'Bearer first',
+				'Basic ' + Buffer.from('local:test').toString('base64'),
+				'Bearer second',
+			]);
+			expect(await account.keys.get_refresh_token()).toBe('rotated');
+		} finally {
+			cleanup();
+		}
+	},
+);
 it('returns removal tokens once, masks callback passwords, and keeps seller data intact', async () => {
 	const row = {
 		id: '1',
@@ -337,4 +356,23 @@ it('returns removal tokens once, masks callback passwords, and keeps seller data
 			body: { eventDestination: found.eventDestination! },
 		}),
 	).rejects.toThrow(/real eventDestination/);
+});
+
+it('uses just the removal tokens for cleanup without a connected seller', async () => {
+	const account = createCorsair({
+		plugins: [bolcom({ permissions: { mode: 'open' } })],
+	}).bolcom;
+	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	await expect(
+		account.api.subscriptions.cleanup({ body: { removalTokens: ['once'] } }),
+	).resolves.toBeNull();
+	expect(mock).toHaveBeenCalledTimes(1);
+	expect(
+		new Headers(mock.mock.calls[0]?.[1]?.headers).has('authorization'),
+	).toBe(false);
+	expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body))).toEqual({
+		removalTokens: ['once'],
+	});
+	await expect(account.api.offers.list({})).rejects.toThrow();
+	expect(mock).toHaveBeenCalledTimes(1);
 });
