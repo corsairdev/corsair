@@ -7,6 +7,7 @@ export type Request = {
 	params: Record<string, string | number | undefined | string[]>;
 };
 
+// XML nodes can be text, nested elements or missing. Only strings support entity decoding.
 // Decode only the predefined XML entities, once. Keep DTD processing disabled.
 function decodeText(value: unknown) {
 	if (typeof value !== 'string') return value;
@@ -22,6 +23,7 @@ function decodeText(value: unknown) {
 		(match, name: string) => entities[name] ?? match,
 	);
 }
+// The wire format selects JSON, parsed XML or text. Only the operation schema knows the result shape.
 function decode(raw: string, format: Request['format']): unknown {
 	const invalid = new Error('Invalid PubMed response.');
 	if (/^\s*(?:<(!doctype html|html|error)|error\s*:)/i.test(raw)) throw invalid;
@@ -67,6 +69,7 @@ function decode(raw: string, format: Request['format']): unknown {
 		CorrectedQuery: decodeText(result?.CorrectedQuery),
 	};
 }
+// A successful HTTP response can still contain an invalid payload. Keep it untyped until endpoint validation.
 export async function request(
 	{ tool, format, params }: Request,
 	changing: boolean,

@@ -226,3 +226,43 @@ it('removes expired empty slots from a prior worker', async () => {
 		await rmdir(path).catch(() => {});
 	}
 });
+it('returns typed PMID entries and keeps per-record errors', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(cases['articles.summarize'].fixture));
+	const { result } = await api.articles.summarize({ ids: [31452104] });
+	const record = result[String(result.uids[0])];
+	const title: string | null | undefined = record?.title;
+	const author: string | undefined = record?.authors?.[0]?.name;
+	expect(title).toBe('Molegro Virtual Docker for Docking.');
+	expect(author).toBe('Bitencourt-Ferreira G');
+	const schema = pubmedEndpointSchemas['articles.summarize'].output;
+	const failure = schema.parse({
+		result: { uids: ['1'], '1': { error: 'Unavailable' } },
+	});
+	expect(failure.result['1']?.error).toBe('Unavailable');
+	expect(schema.safeParse({ result: { uids: ['1'] } }).success).toBe(false);
+	expect(
+		schema.safeParse({ result: { uids: ['1'], '1': { title: 'Missing UID' } } })
+			.success,
+	).toBe(false);
+});
+it('requires atomic slot creation even when directory listing is denied', async () => {
+	const fs =
+		jest.requireActual<typeof import('node:fs/promises')>('node:fs/promises');
+	const denied = Object.assign(new Error('permission denied'), {
+		code: 'EACCES',
+	});
+	jest.spyOn(fs, 'readdir').mockRejectedValue(denied);
+	const create = jest.spyOn(fs, 'mkdir');
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ linksets: [] }));
+	await expect(api.articles.links({ ids: [1] })).resolves.toEqual({
+		linksets: [],
+	});
+	expect(create).toHaveBeenCalled();
+	create.mockRejectedValueOnce(denied);
+	await expect(api.articles.links({ ids: [1] })).rejects.toThrow();
+	expect(fetcher).toHaveBeenCalledTimes(1);
+});

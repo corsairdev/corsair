@@ -13,7 +13,14 @@ export async function pace() {
 	// The previous worker may have exited before its unref'd timer ran.
 	// Only remove empty, expired slots. Never follow links or recurse.
 	const cutoff = Math.floor(Date.now() / 500) - 3;
-	for (const entry of await readdir(directory, { withFileTypes: true })) {
+	// Listing is optional on write/search-only temp directories. Acquiring a slot is mandatory.
+	const entries = await readdir(directory, { withFileTypes: true }).catch(
+		(error: NodeJS.ErrnoException) => {
+			if (error.code === 'EACCES' || error.code === 'EPERM') return [];
+			throw error;
+		},
+	);
+	for (const entry of entries) {
 		if (!entry.isDirectory() || !entry.name.startsWith(name)) continue;
 		const suffix = entry.name.slice(name.length);
 		if (/^\d+$/.test(suffix) && Number(suffix) < cutoff)

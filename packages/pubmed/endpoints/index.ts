@@ -78,14 +78,18 @@ const search = z
 	.refine((q) => Number(q.retstart ?? 0) + (q.retmax ?? 20) <= 10000, {
 		path: ['retstart'],
 	});
-const summary = z.looseObject({
-	uid: pmid,
-	title: text.nullish(),
-	pubdate: text.nullish(),
-	source: text.nullish(),
-	authors: z.looseObject({ name: text.optional() }).array().nullish(),
-	articleids: z.looseObject({ idtype: text, value: text }).array().nullish(),
-});
+// NCBI may return an error in place of a citation for one requested PMID.
+const summary = z
+	.looseObject({
+		uid: pmid.optional(),
+		error: text.optional(),
+		title: text.nullish(),
+		pubdate: text.nullish(),
+		source: text.nullish(),
+		authors: z.looseObject({ name: text.optional() }).array().nullish(),
+		articleids: z.looseObject({ idtype: text, value: text }).array().nullish(),
+	})
+	.refine((entry) => entry.uid !== undefined || entry.error !== undefined);
 const citationField = text.regex(/^[^|\r\n]*$/);
 const citation = z.strictObject({
 	journal: citationField,
@@ -156,16 +160,11 @@ const operations = {
 		source,
 		z.looseObject({
 			result: z
-				.looseObject({ uids: pmid.array() })
-				.refine((r) =>
-					r.uids.every(
-						(uid) =>
-							summary.safeParse(r[String(uid)]).success ||
-							z.object({ error: text }).safeParse(r[String(uid)]).success,
-					),
-				),
+				.object({ uids: pmid.array() })
+				.catchall(summary)
+				.refine((r) => r.uids.every((uid) => Object.hasOwn(r, String(uid)))),
 		}),
-		'Read bibliographic summaries by PMID or WebEnv and query_key. Use result.uids to look up records.',
+		'Read bibliographic summaries by PMID or WebEnv and query_key. For each uid in result.uids, read result[String(uid)] for title, authors, publication date and identifiers or a per-record error.',
 		(a) => ({
 			tool: 'esummary',
 			format: 'json',
