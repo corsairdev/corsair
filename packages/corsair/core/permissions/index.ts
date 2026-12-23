@@ -570,8 +570,9 @@ export async function enforcePermission(
 		existing?.status === 'executing' &&
 		Date.now() - new Date(existing.updated_at).getTime() >= CLAIM_ABANDONED_MS;
 	if (abandoned && !(await retireApproval(opts.db, existing.id))) {
-		// The call ended just now: decide again on what it left.
-		return enforcePermission(opts);
+		// That call ended just now, or another has the approval. Either way its
+		// result comes first, and asking again decides on what it left.
+		return { result: 'blocked', reason: 'used' };
 	}
 
 	if (existing && !abandoned) {

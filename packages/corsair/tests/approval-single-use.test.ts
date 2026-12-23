@@ -4,7 +4,11 @@ import {
 	buildPermissionsNamespace,
 	PermissionRequiredError,
 } from '../core/permissions';
-import { CLAIM_ABANDONED_MS } from '../core/permissions/claim';
+import {
+	CLAIM_ABANDONED_MS,
+	claimApproval,
+	retireApproval,
+} from '../core/permissions/claim';
 import type { EndpointHooks, EndpointMetaEntry } from '../core/plugins';
 import type { CorsairDatabase } from '../db/kysely/database';
 import { executePermission } from '../permissions';
@@ -301,6 +305,44 @@ describe('one approval runs one call', () => {
 		await expect(api.purge({ id: 1 })).rejects.toThrow(PermissionRequiredError);
 		expect((await rows()).map((r) => r.status)).not.toContain('approved');
 		expect(runs).toBe(1);
+	});
+
+	it('does not close an approval another call has just taken', async () => {
+		const api = bind();
+		await approved(api);
+		const [{ id }] = (await rows()) as [{ id: string }];
+		const first = await claimApproval(database, id);
+		await database.db
+			.updateTable('corsair_permissions')
+			.set({ updated_at: new Date(Date.now() - CLAIM_ABANDONED_MS) })
+			.execute();
+		// Someone reads the old record here. Before they close it, the first call
+		// fails and a retry takes the approval.
+		await first?.settle();
+		const retry = await claimApproval(database, id);
+		await expect(retireApproval(database, id)).resolves.toBe(false);
+		await retry?.complete();
+		expect((await rows())[0]!.status).toBe('completed');
+	});
+
+	it('records that a call ran when it returns after being given up on', async () => {
+		const api = bind();
+		await approved(api);
+		let finish = (_: string) => {};
+		body = () => new Promise((resolve) => (finish = resolve));
+		const slow = api.purge({ id: 1 });
+		await tick();
+		await database.db
+			.updateTable('corsair_permissions')
+			.set({ updated_at: new Date(Date.now() - CLAIM_ABANDONED_MS) })
+			.execute();
+		await expect(api.purge({ id: 1 })).rejects.toThrow(PermissionRequiredError);
+		finish('purged');
+		await expect(slow).resolves.toBe('purged');
+		expect((await rows()).map((r) => r.status).sort()).toEqual([
+			'completed',
+			'pending',
+		]);
 	});
 
 	it('still counts a running call after its approval would have expired', async () => {

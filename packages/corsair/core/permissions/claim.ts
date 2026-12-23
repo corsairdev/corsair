@@ -8,6 +8,9 @@ import type { CorsairDatabase } from '../../db/kysely/database';
  */
 export const CLAIM_ABANDONED_MS = 5 * 60 * 1_000;
 
+/** The error on an approval {@link retireApproval} closed. */
+const ABANDONED_ERROR = 'The call using this approval did not finish in time.';
+
 /** A single-use approval, held by the one call that may run on it. */
 export type ApprovalClaim = {
 	/** The endpoint returned: the approval is used, whatever fails after this. */
@@ -54,7 +57,19 @@ export async function claimApproval(
 			.updateTable('corsair_permissions')
 			.set({ status, updated_at: new Date() })
 			.where('id', '=', id)
-			.where('status', '=', 'executing')
+			.where((eb) =>
+				// A call that returns after its approval was closed as abandoned did
+				// run, so the record says so. Nothing reopens it.
+				status === 'completed'
+					? eb.or([
+							eb('status', '=', 'executing'),
+							eb.and([
+								eb('status', '=', 'failed'),
+								eb('error', '=', ABANDONED_ERROR),
+							]),
+						])
+					: eb('status', '=', 'executing'),
+			)
 			.execute();
 		closed = true;
 	};
@@ -83,8 +98,9 @@ export async function claimApproval(
 
 /**
  * Closes an approval whose call never finished, so that call failing late can't
- * hand it back after a new request has replaced it. False when the call has
- * just ended on its own.
+ * hand it back after a new request has replaced it. The age is checked again
+ * here: since the caller read the record, that call may have ended and another
+ * taken the approval. False when so.
  */
 export async function retireApproval(
 	db: CorsairDatabase,
@@ -94,11 +110,12 @@ export async function retireApproval(
 		.updateTable('corsair_permissions')
 		.set({
 			status: 'failed',
-			error: 'The call using this approval did not finish in time.',
+			error: ABANDONED_ERROR,
 			updated_at: new Date(),
 		})
 		.where('id', '=', id)
 		.where('status', '=', 'executing')
+		.where('updated_at', '<=', new Date(Date.now() - CLAIM_ABANDONED_MS))
 		.returning('id')
 		.executeTakeFirst();
 	return retired !== undefined;
