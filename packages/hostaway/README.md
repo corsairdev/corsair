@@ -19,6 +19,6 @@ const app = createCorsair({ plugins: [hostaway({
 const result = await app.hostaway.api.listings.list({"limit":1});
 ```
 
-Start with listings.list and pass listingId to calendar.get. Check availability and pricing before reservations.create. Sending a message, changing inventory or booking a stay requires approval. A reservation update with price components can delete omitted components. Read results omit door and Wi-Fi credentials. Use limit and offset for pages. Reports return CSV files. Unified webhooks can be configured through the API but have no published signature. Their saved login and password are not returned.
+Start with listings.list and pass listingId to calendar.get. Check availability and pricing before reservations.create. Sending a message, changing inventory or booking a stay requires approval. A reservation update with price components can delete omitted components. Read results omit door and Wi-Fi credentials. For reservations, use afterId with the last reservation ID. Hostaway has deprecated offset for that list. Elsewhere use limit and offset when available. Reports return CSV files. Unified webhooks can be configured through the API but have no published signature. Their saved login and password are not returned.
 
 [API reference](https://api.hostaway.com/documentation)
