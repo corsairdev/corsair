@@ -118,7 +118,7 @@ it('removes only documented secrets from outbound webhook records', async () => 
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json({ items: [hook] }));
 	expect(await api.webhooks.list({ project_id: 'p' })).toEqual({
-		items: [{ id: 'h', url: 'https://example.org' }],
+		items: [{ id: 'h', url: 'https://user:***@example.org/path' }],
 	});
 });
 it('retains status and backoff but never the error body', async () => {

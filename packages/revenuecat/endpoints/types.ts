@@ -428,6 +428,7 @@ const resultAppStoreServerNotificationsConfiguration = z.looseObject({
 	status: z.string().nullish(),
 });
 const resultPublicApiKey = z.looseObject({
+	key: z.string().nullish(),
 	object: z.string().nullish(),
 	id: identifier.nullish(),
 	environment: z.string().nullish(),

@@ -26,10 +26,10 @@ Use your own App User ID for customer calls. For store purchases, search with th
 
 For third-party access, use `revenuecat({ authType: 'oauth_2' })`. [Register a confidential client](https://www.revenuecat.com/docs/projects/oauth-setup) through RevenueCat Support with its exact callback URI, PKCE S256 and Basic client authentication. The full scope set includes discounts, invoices, subscription changes and purchase changes, which require pre-registration. The SDK stores rotated refresh tokens. The managed adapter requires a configured Hub provider. No hosted sign-in is offered by this package alone.
 
-The operation descriptions list required permissions. Account billing needs a developer key or OAuth. Use an appropriately scoped key for IAM and project API key management. Read operations omit key values and webhook credentials. Save new keys or redemption links when issuing them.
+The operation descriptions list required permissions. Account billing needs a developer key or OAuth. Use an appropriately scoped key for IAM and project API key management. Read operations retain public SDK keys and omit secret key values and webhook credentials. Save new keys or redemption links when issuing them.
 
 ## Signed events
 
-Configure the destination under **Integrations → Webhooks** and enable **HMAC webhook signing**. Save the signing secret as `webhook_secret` on the account, or pass `webhookSecret` in the default configuration. Creating a destination through `webhooks.create` still requires that dashboard step. Forward the original JSON bytes with the signature header. Corsair checks the timestamp within five minutes. Deduplicate retries by event ID. Use the customer ID to read the latest state.
+On the Pro plan, configure the destination under **Integrations → Webhooks** and enable **HMAC webhook signing**. Save the signing secret as `webhook_secret` on the account, or pass `webhookSecret` in the default configuration. Creating a destination through `webhooks.create` still requires that dashboard step. Forward the original JSON bytes with the signature header. Corsair checks the timestamp within five minutes. Deduplicate retries by event ID. Use the customer ID to read the latest state.
 
 See the [operation reference](https://docs.corsair.dev/plugins/revenuecat/overview) and [signature guide](https://www.revenuecat.com/docs/integrations/webhooks).

@@ -6,9 +6,11 @@ import { routes } from './endpoints/routes.js';
 type Id = keyof typeof routes;
 // Metadata, store settings and paywall components can contain arbitrary JSON.
 type Fields = Record<string, unknown>;
+// Narrow untrusted JSON before accessing any resource fields.
 const object = (x: unknown): x is Fields =>
 	x !== null && typeof x === 'object' && !Array.isArray(x);
 
+// Both list entries and single-resource replies require validation.
 function clean(id: Id, item: unknown) {
 	if (!object(item)) return;
 	if (id.startsWith('webhooks.')) {
@@ -16,13 +18,17 @@ function clean(id: Id, item: unknown) {
 		Reflect.deleteProperty(item, 'signing_secret');
 		if (typeof item.url === 'string') {
 			try {
-				item.url = new URL(item.url).origin;
+				const url = new URL(item.url);
+				if (url.password) {
+					url.password = '***';
+					item.url = url.href;
+				}
 			} catch {
 				Reflect.deleteProperty(item, 'url');
 			}
 		}
 	}
-	if (id === 'apps.listPublicKeys') Reflect.deleteProperty(item, 'key');
+
 	if (
 		(id.startsWith('projects.') && id.endsWith('SecretApiKeys')) ||
 		id === 'projects.getSecretApiKey'
@@ -37,7 +43,7 @@ function clean(id: Id, item: unknown) {
 // Request and response shapes vary by operation and are checked at runtime.
 function scrub(id: Id, value: unknown) {
 	if (!object(value)) return value;
-	clean(id, value);
+	if (id !== 'webhooks.list') clean(id, value);
 	if (Array.isArray(value.items))
 		for (const item of value.items) clean(id, item);
 	return value;
@@ -184,6 +190,13 @@ export async function send(
 			!data.type.includes(key)
 				? data.type
 				: undefined;
+		const param =
+			object(data) &&
+			typeof data.param === 'string' &&
+			/^[A-Za-z0-9_.[\]-]{1,96}$/.test(data.param) &&
+			!data.param.includes(key)
+				? data.param
+				: '';
 		throw new ApiError(
 			{ method, url: id },
 			{
@@ -199,6 +212,7 @@ export async function send(
 				status +
 				')' +
 				(code ? ' ' + code : '') +
+				(param ? ' ' + param : '') +
 				(status >= 500 ||
 				status === 408 ||
 				(response.ok &&

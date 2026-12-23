@@ -174,7 +174,7 @@ export const routes = {
 		path: '/projects/{project_id}/annotations/{annotation_id}',
 		query: [],
 		description:
-			'Update a chart annotation. Requires charts_metrics:charts:read_write.',
+			'Update the chart annotation. Omitting end_date makes this a one-day annotation. Requires charts_metrics:charts:read_write.',
 		riskLevel: 'write',
 	},
 	'charts.getBenchmarks': {
@@ -306,7 +306,7 @@ export const routes = {
 		path: '/projects/{project_id}/customers/blocked_customers/{customer_id}',
 		query: [],
 		description:
-			'Remove a customer from the block list. Requires customer_information:customers:read_write.',
+			'Unblock the customer. Previously deleted data is not restored. Requires customer_information:customers:read_write.',
 		riskLevel: 'destructive',
 	},
 	'customers.block': {
@@ -314,7 +314,7 @@ export const routes = {
 		path: '/projects/{project_id}/customers/blocked_customers/{customer_id}',
 		query: [],
 		description:
-			'Add a customer to the block list. Requires customer_information:customers:read_write.',
+			'Block this customer. If the customer exists, the customer is permanently deleted. Requires customer_information:customers:read_write.',
 		riskLevel: 'destructive',
 	},
 	'customers.delete': {
@@ -362,7 +362,7 @@ export const routes = {
 		path: '/projects/{project_id}/customers/{customer_id}/actions/revoke_granted_entitlement',
 		query: [],
 		description:
-			'Revoke a granted entitlement from a customer. Requires customer_information:customers:read_write.',
+			'Revoke all active grants for this entitlement immediately. Requires customer_information:customers:read_write.',
 		riskLevel: 'destructive',
 	},
 	'customers.transferData': {
@@ -555,7 +555,7 @@ export const routes = {
 		query: [],
 		description:
 			'Unarchive an entitlement. Requires project_configuration:entitlements:read_write.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 	},
 	'entitlements.listProducts': {
 		method: 'GET',
@@ -570,7 +570,7 @@ export const routes = {
 		path: '/projects/{project_id}/iam/attribute_permissions',
 		query: [],
 		description:
-			'Get the customer attribute permissions of a project. Requires iam:settings:read.',
+			'Get the customer attribute permissions of a project. Requires iam:settings:read. Requires a separately scoped API key. OAuth tokens cannot be used.',
 		riskLevel: 'read',
 	},
 	'iam.updateAttributePermissions': {
@@ -578,7 +578,7 @@ export const routes = {
 		path: '/projects/{project_id}/iam/attribute_permissions',
 		query: [],
 		description:
-			'Update the customer attribute permissions of a project. Requires iam:settings:read_write.',
+			'Update the customer attribute permissions of a project. Requires iam:settings:read_write. Requires a separately scoped API key. OAuth tokens cannot be used.',
 		riskLevel: 'destructive',
 	},
 	'iam.listAuthenticationMethods': {
@@ -586,7 +586,7 @@ export const routes = {
 		path: '/projects/{project_id}/iam/authentication_methods',
 		query: ['starting_after', 'limit'],
 		description:
-			'Get a list of IAM authentication methods. Requires iam:authentication_methods:read.',
+			'Get a list of IAM authentication methods. Requires iam:authentication_methods:read. Requires a separately scoped API key. OAuth tokens cannot be used.',
 		riskLevel: 'read',
 	},
 	'iam.createAuthenticationMethod': {
@@ -594,7 +594,7 @@ export const routes = {
 		path: '/projects/{project_id}/iam/authentication_methods',
 		query: [],
 		description:
-			'Create an IAM authentication method. Requires iam:authentication_methods:read_write.',
+			'Create an IAM authentication method. Requires iam:authentication_methods:read_write. Requires a separately scoped API key. OAuth tokens cannot be used.',
 		riskLevel: 'destructive',
 	},
 	'iam.deleteAuthenticationMethod': {
@@ -602,7 +602,7 @@ export const routes = {
 		path: '/projects/{project_id}/iam/authentication_methods/{authentication_method_id}',
 		query: [],
 		description:
-			'Delete an IAM authentication method. This removes the record. Requires iam:authentication_methods:read_write.',
+			'Delete an IAM authentication method. This removes the record. Requires iam:authentication_methods:read_write. Requires a separately scoped API key. OAuth tokens cannot be used.',
 		riskLevel: 'destructive',
 	},
 	'iam.getAuthenticationMethod': {
@@ -610,7 +610,7 @@ export const routes = {
 		path: '/projects/{project_id}/iam/authentication_methods/{authentication_method_id}',
 		query: [],
 		description:
-			'Get an IAM authentication method. Requires iam:authentication_methods:read.',
+			'Get an IAM authentication method. Requires iam:authentication_methods:read. Requires a separately scoped API key. OAuth tokens cannot be used.',
 		riskLevel: 'read',
 	},
 	'iam.updateAuthenticationMethod': {
@@ -618,7 +618,7 @@ export const routes = {
 		path: '/projects/{project_id}/iam/authentication_methods/{authentication_method_id}',
 		query: [],
 		description:
-			'Update an IAM authentication method. Requires iam:authentication_methods:read_write.',
+			'Update an IAM authentication method. Requires iam:authentication_methods:read_write. Requires a separately scoped API key. OAuth tokens cannot be used.',
 		riskLevel: 'destructive',
 	},
 	'iam.getSettings': {
@@ -626,7 +626,7 @@ export const routes = {
 		path: '/projects/{project_id}/iam/settings',
 		query: [],
 		description:
-			'Get the IAM settings of a project. Requires iam:settings:read.',
+			'Get the IAM settings of a project. Requires iam:settings:read. Requires a separately scoped API key. OAuth tokens cannot be used.',
 		riskLevel: 'read',
 	},
 	'iam.updateSettings': {
@@ -634,7 +634,7 @@ export const routes = {
 		path: '/projects/{project_id}/iam/settings',
 		query: [],
 		description:
-			'Update the IAM settings of a project. Requires iam:settings:read_write.',
+			'Update the IAM settings of a project. Requires iam:settings:read_write. Requires a separately scoped API key. OAuth tokens cannot be used.',
 		riskLevel: 'destructive',
 	},
 	'webhooks.list': {
@@ -755,7 +755,7 @@ export const routes = {
 		query: [],
 		description:
 			'Unarchive an offering. Requires project_configuration:offerings:read_write.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 	},
 	'packages.list': {
 		method: 'GET',
@@ -1017,7 +1017,7 @@ export const routes = {
 		query: [],
 		description:
 			'Unarchive a product. Requires project_configuration:products:read_write.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 	},
 	'products.createInStore': {
 		method: 'POST',
@@ -1064,7 +1064,7 @@ export const routes = {
 		path: '/projects/{project_id}/secret_api_keys',
 		query: ['limit', 'starting_after'],
 		description:
-			'List the secret API keys of a project. Requires project_configuration:api_keys:read.',
+			'List the secret API keys of a project. Requires project_configuration:api_keys:read. Requires a separately scoped API key. OAuth tokens cannot be used.',
 		riskLevel: 'read',
 	},
 	'projects.createSecretApiKey': {
@@ -1072,7 +1072,7 @@ export const routes = {
 		path: '/projects/{project_id}/secret_api_keys',
 		query: [],
 		description:
-			'Create a secret API key. Save the returned key now. It cannot be retrieved again. Requires project_configuration:api_keys:read_write.',
+			'Create a secret API key. Save the returned key now. It cannot be retrieved again. Requires project_configuration:api_keys:read_write. Requires a separately scoped API key. OAuth tokens cannot be used.',
 		riskLevel: 'destructive',
 	},
 	'projects.revokeSecretApiKey': {
@@ -1080,7 +1080,7 @@ export const routes = {
 		path: '/projects/{project_id}/secret_api_keys/{secret_api_key_id}',
 		query: [],
 		description:
-			'Revoke a secret API key. Requires project_configuration:api_keys:read_write.',
+			'Revoke a secret API key. Requires project_configuration:api_keys:read_write. Requires a separately scoped API key. OAuth tokens cannot be used.',
 		riskLevel: 'destructive',
 	},
 	'projects.getSecretApiKey': {
@@ -1088,7 +1088,7 @@ export const routes = {
 		path: '/projects/{project_id}/secret_api_keys/{secret_api_key_id}',
 		query: [],
 		description:
-			'Get a secret API key. Requires project_configuration:api_keys:read.',
+			'Get a secret API key. Requires project_configuration:api_keys:read. Requires a separately scoped API key. OAuth tokens cannot be used.',
 		riskLevel: 'read',
 	},
 	'purchases.search': {
@@ -1112,7 +1112,7 @@ export const routes = {
 		path: '/projects/{project_id}/purchases/{purchase_id}/actions/refund',
 		query: [],
 		description:
-			'Refund a Web Billing purchase. Requires customer_information:purchases:read_write.',
+			'Refund the purchase and revoke access immediately. Requires customer_information:purchases:read_write.',
 		riskLevel: 'destructive',
 	},
 	'purchases.reissueRedemptionLink': {
@@ -1120,7 +1120,7 @@ export const routes = {
 		path: '/projects/{project_id}/purchases/{purchase_id}/actions/reissue_redemption_link',
 		query: [],
 		description:
-			'Invalidate the previous redemption link and issue a new one. Enable send_email to email the purchaser. The new link is returned once. Requires customer_information:customers:read_write, customer_information:subscriptions:read_write, customer_information:purchases:read_write.',
+			'Issue a new link and email the purchaser unless send_email is false. Earlier links stop working, including those for other purchases in the same checkout. The new link is returned once. Requires customer_information:customers:read_write, customer_information:subscriptions:read_write, customer_information:purchases:read_write.',
 		riskLevel: 'destructive',
 	},
 	'purchases.listEntitlements': {
@@ -1144,7 +1144,7 @@ export const routes = {
 		path: '/projects/{project_id}/subscriptions/{subscription_id}/transactions/{transaction_id}/actions/refund',
 		query: [],
 		description:
-			"Refund a Play Store or Galaxy subscription's transaction. Requires customer_information:subscriptions:read_write.",
+			'Refund the transaction. Unless revoke is false, also cancel the subscription and revoke access immediately. Requires customer_information:subscriptions:read_write.',
 		riskLevel: 'destructive',
 	},
 	'subscriptions.search': {
@@ -1168,7 +1168,7 @@ export const routes = {
 		path: '/projects/{project_id}/subscriptions/{subscription_id}/actions/cancel',
 		query: [],
 		description:
-			'Cancel an active Web Billing or Play Store subscription. Requires customer_information:subscriptions:read_write.',
+			'Cancel renewal without a refund. Access continues until the current period ends. Requires customer_information:subscriptions:read_write.',
 		riskLevel: 'destructive',
 	},
 	'subscriptions.extend': {
@@ -1184,7 +1184,7 @@ export const routes = {
 		path: '/projects/{project_id}/subscriptions/{subscription_id}/actions/refund',
 		query: [],
 		description:
-			'Refund an active Web Billing subscription. Requires customer_information:subscriptions:read_write.',
+			'Refund the latest payment and cancel the subscription. Access ends immediately. Requires customer_information:subscriptions:read_write.',
 		riskLevel: 'destructive',
 	},
 	'subscriptions.reissueRedemptionLink': {
@@ -1192,7 +1192,7 @@ export const routes = {
 		path: '/projects/{project_id}/subscriptions/{subscription_id}/actions/reissue_redemption_link',
 		query: [],
 		description:
-			'Invalidate the previous redemption link and issue a new one. Enable send_email to email the purchaser. The new link is returned once. Requires customer_information:customers:read_write, customer_information:subscriptions:read_write, customer_information:purchases:read_write.',
+			'Issue a new link and email the purchaser unless send_email is false. Earlier links stop working, including those for other purchases in the same checkout. The new link is returned once. Requires customer_information:customers:read_write, customer_information:subscriptions:read_write, customer_information:purchases:read_write.',
 		riskLevel: 'destructive',
 	},
 	'subscriptions.listEntitlements': {
@@ -1241,7 +1241,7 @@ export const routes = {
 		query: [],
 		description:
 			'Create an in-app currency (virtual currency). Requires project_configuration:virtual_currencies:read_write.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 	},
 	'currencies.delete': {
 		method: 'DELETE',
@@ -1289,6 +1289,6 @@ export const routes = {
 		query: [],
 		description:
 			'Unarchive an in-app currency (virtual currency). Requires project_configuration:virtual_currencies:read_write.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 	},
 } as const;
