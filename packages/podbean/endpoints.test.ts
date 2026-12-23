@@ -47,26 +47,24 @@ it('covers every registered operation', () =>
 		Object.keys(podbeanEndpointSchemas).sort(),
 	));
 it.each(Object.entries(cases))('%s', async (name, c) => {
-	const spy = jest
-		.spyOn(globalThis, 'fetch')
-		.mockImplementation(
-			async () =>
-				new Response(
-					c.reply === null
-						? null
-						: c.raw
-							? String(c.reply)
-							: JSON.stringify(c.reply),
-					{
-						status: c.code,
-						headers: {
-							'content-type': c.raw
-								? 'application/octet-stream'
-								: 'application/json',
-						},
+	const spy = jest.spyOn(globalThis, 'fetch').mockImplementation(
+		async () =>
+			new Response(
+				c.reply === null
+					? null
+					: c.raw
+						? String(c.reply)
+						: JSON.stringify(c.reply),
+				{
+					status: c.code,
+					headers: {
+						'content-type': c.raw
+							? 'application/octet-stream'
+							: 'application/json',
 					},
-				),
-		);
+				},
+			),
+	);
 	if (name === 'files.upload')
 		spy
 			.mockResolvedValueOnce(Response.json(c.reply))
@@ -120,15 +118,13 @@ it.each(Object.entries(cases))('%s', async (name, c) => {
 });
 const check = 'podcast.get';
 it('preserves rate limits without exposing the response', async () => {
-	const spy = jest
-		.spyOn(globalThis, 'fetch')
-		.mockImplementation(
-			async () =>
-				new Response('private content', {
-					status: 429,
-					headers: { 'retry-after': '9' },
-				}),
-		);
+	const spy = jest.spyOn(globalThis, 'fetch').mockImplementation(
+		async () =>
+			new Response('private content', {
+				status: 429,
+				headers: { 'retry-after': '9' },
+			}),
+	);
 	const err = await invoke(check, cases[check]!.args).catch((e: Error) => e);
 	expect(err).toBeInstanceOf(ApiError);
 	expect(err).toMatchObject({ status: 429, retryAfter: 9000 });
@@ -150,4 +146,30 @@ it('rejects malformed replies', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockImplementation(async () => Response.json({}));
 	await expect(invoke(check, cases[check]!.args)).rejects.toThrow();
+});
+
+it('keeps customer episode content through a form update', async () => {
+	const content =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const episode = {
+		id: 'A',
+		status: 'draft',
+		title: 'Test',
+		content,
+		properties: { secret: 1, token: 2, authorization: 3, webhook_url: 4 },
+	};
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({ episode }));
+	const read = await api.episodes.get({ episodeId: 'A' });
+	expect(read.episode).toEqual(episode);
+	await api.episodes.update({
+		episodeId: 'A',
+		title: 'Test',
+		content: read.episode.content!,
+		status: 'draft',
+	});
+	expect(
+		new URLSearchParams(String(spy.mock.calls[1]?.[1]?.body)).get('content'),
+	).toBe(content);
 });

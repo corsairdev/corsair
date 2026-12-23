@@ -216,7 +216,12 @@ export const operations = {
 		'GET',
 		'/analytics/podcastReports',
 		z.strictObject({ podcast_id: id, year: num }),
-		z.looseObject({ download_urls: z.record(text, text) }),
+		z.looseObject({
+			download_urls: z.union([
+				z.record(text, z.union([text, z.literal(false)])),
+				text.array(),
+			]),
+		}),
 		'Raw data reports for podcast downloads.',
 		'',
 	),
@@ -226,7 +231,12 @@ export const operations = {
 		'GET',
 		'/analytics/podcastEngagementReports',
 		z.strictObject({ podcast_id: id, year: num }),
-		z.looseObject({ download_urls: z.record(text, text) }),
+		z.looseObject({
+			download_urls: z.union([
+				z.record(text, z.union([text, z.literal(false)])),
+				text.array(),
+			]),
+		}),
 		'Raw data reports on podcast engagement.',
 		'',
 	),
