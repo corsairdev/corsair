@@ -57,7 +57,7 @@ export const operations = {
 	),
 	'attributes.createDefault': operation(
 		'attributes.createDefault',
-		'destructive',
+		'write',
 		'POST',
 		'/attributes/default',
 		z.strictObject({
@@ -67,15 +67,15 @@ export const operations = {
 				.optional(),
 			list_options: z.array(id).optional(),
 			value: z.union([text, z.number()]),
-			is_public: flag.optional(),
+			is_public: z.literal(false).default(false),
 		}),
 		z.union([record, z.null()]),
-		'Create an attribute. Setting is_public exposes the value to viewers.',
+		'Create a default attribute hidden from viewers. Use attributes.setVisibilityDefault to make it public.',
 		'',
 	),
 	'attributes.createForPlayer': operation(
 		'attributes.createForPlayer',
-		'destructive',
+		'write',
 		'POST',
 		'/players/:player_id/attributes',
 		z.strictObject({
@@ -86,10 +86,10 @@ export const operations = {
 				.optional(),
 			list_options: z.array(id).optional(),
 			value: z.union([text, z.number()]),
-			is_public: flag.optional(),
+			is_public: z.literal(false).default(false),
 		}),
 		z.union([record, z.null()]),
-		'Create an attribute. Setting is_public exposes the value to viewers.',
+		'Create a player attribute hidden from viewers. Use attributes.setVisibilityForPlayer to make it public.',
 		'',
 	),
 	'attributes.delete': operation(
@@ -686,7 +686,7 @@ export const operations = {
 			z.union([record.array(), z.looseObject({ players: record.array() })]),
 			z.null(),
 		]),
-		'Add players to a category.',
+		'Add players to a video hub category. Visitors to a live hub can see the added videos.',
 		'array',
 	),
 	'players.listCategory': operation(
@@ -1035,7 +1035,7 @@ export const operations = {
 			taggable_id: id,
 		}),
 		z.union([record, z.null()]),
-		'Create a new tag.',
+		'Add one tag. Use Player or UploaderWidget because Video can give inconsistent results. A matching tag may add the video to a hub category.',
 		'',
 	),
 	'tags.delete': operation(
@@ -1127,7 +1127,7 @@ export const operations = {
 		'/players/:player_id/tags',
 		z.strictObject({ tags: tag.array(), player_id: id }),
 		z.union([record, z.null()]),
-		'Replace all tags, removing omitted tags.',
+		'Update the tag list. This may remove omitted tags and change which videos appear in tag-based hub categories. Use tags.create to add one tag.',
 		'',
 	),
 	'tags.updateVideoTags': operation(
@@ -1137,7 +1137,7 @@ export const operations = {
 		'/videos/:video_id/tags',
 		z.strictObject({ tags: tag.array(), video_id: id }),
 		z.union([record, z.null()]),
-		'Replace all video tags. This legacy route can be inconsistent. Prefer tags.updatePlayerTags.',
+		'Update legacy video tags. This may remove omitted tags and change tag-based hub listings. Vidyard warns that results can be inconsistent. Prefer tags.updatePlayerTags.',
 		'',
 	),
 	'teamUsers.list': operation(
@@ -1341,7 +1341,7 @@ export const operations = {
 		'/captions/:id/draft',
 		z.strictObject({ id: id }),
 		z.union([record, z.null()]),
-		'Unpublish a completed or published caption by setting it to draft.',
+		'Move a complete or published caption to draft. Viewers lose access to a published caption until you publish it again.',
 		'',
 	),
 	'captions.list': operation(
@@ -1637,7 +1637,7 @@ export const operations = {
 	),
 	'videos.editDetails': operation(
 		'videos.editDetails',
-		'destructive',
+		'write',
 		'PATCH',
 		'/videos/:id',
 		z.strictObject({

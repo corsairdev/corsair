@@ -229,3 +229,66 @@ it('retains a safe error code without copying the description', async () => {
 		/404 404/,
 	);
 });
+
+it.each(['attributes.createDefault', 'attributes.createForPlayer'] as const)(
+	'%s creates a hidden value and leaves publication to a separate operation',
+	async (name) => {
+		const args = cases[name]!.args;
+		const spy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(
+				Response.json({ name: 'Demo', value: 'Blue', is_public: false }),
+			);
+		await invoke(name, args);
+		expect(JSON.parse(String(spy.mock.calls[0]?.[1]?.body))).toMatchObject({
+			is_public: false,
+		});
+		expect(plugin.endpointMeta?.[name]?.riskLevel).toBe('write');
+		expect(
+			vidyardEndpointSchemas[name].input.safeParse({ ...args, is_public: true })
+				.success,
+		).toBe(false);
+		const publish =
+			name === 'attributes.createDefault'
+				? 'attributes.setVisibilityDefault'
+				: 'attributes.setVisibilityForPlayer';
+		expect(plugin.endpointMeta?.[publish]?.riskLevel).toBe('destructive');
+		expect(plugin.endpointMeta?.[name]?.description).toContain(publish);
+	},
+);
+
+it('allows text edits without enabling synchronization or emailing an approver', () => {
+	const schema = vidyardEndpointSchemas['videos.editDetails'].input;
+	expect(plugin.endpointMeta?.['videos.editDetails']?.riskLevel).toBe('write');
+	expect(schema.safeParse({ id: 1, name: 'Updated', sync: true }).success).toBe(
+		false,
+	);
+	expect(
+		schema.safeParse({ id: 1, approver: 'editor@example.org' }).success,
+	).toBe(false);
+	expect(plugin.endpointMeta?.['videos.update']?.riskLevel).toBe('destructive');
+});
+
+it('explains changes to published captions and hub listings before approval', () => {
+	for (const name of [
+		'captions.saveDraft',
+		'players.addToCategory',
+		'tags.updatePlayerTags',
+		'tags.updateVideoTags',
+	] as const) {
+		expect(plugin.endpointMeta?.[name]?.riskLevel).toBe('destructive');
+	}
+	expect(plugin.endpointMeta?.['captions.saveDraft']?.description).toMatch(
+		/viewer/i,
+	);
+	expect(plugin.endpointMeta?.['players.addToCategory']?.description).toMatch(
+		/hub/i,
+	);
+	for (const name of [
+		'tags.updateVideoTags',
+		'tags.updatePlayerTags',
+	] as const) {
+		expect(plugin.endpointMeta?.[name]?.description).toMatch(/may remove/i);
+		expect(plugin.endpointMeta?.[name]?.description).toMatch(/hub/i);
+	}
+});

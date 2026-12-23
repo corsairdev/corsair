@@ -4,7 +4,7 @@ Manage Vidyard players, videos, chapters, captions, tags, events and folders wit
 
 ## Connect
 
-Use a folder token for the role you want to act as. Start with roles.current and organizations.list. Use page with per_page to receive a summary alongside the records. Copy the token under Admin → Integrations → API Tokens. Keep it private. Use players.create with chapters_attributes to import a video. Only give Vidyard URLs it can fetch. Check videos.status after the import. Publishing, changing a player’s visibility, replacing tags and adding a webhook require approval. Reads omit access codes, webhook keys and API tokens. Use PATCH to change individual fields.
+Use a folder token for the role you want to act as. Start with roles.current and organizations.list. Use page with per_page to receive a summary alongside the records. Copy the token under Admin → Integrations → API Tokens. Keep it private. Use players.create with chapters_attributes to import a video. Only give Vidyard URLs it can fetch. Check videos.status after the import. Publishing, changing a player’s visibility, updating tag lists and adding a webhook require approval. Reads omit access codes, webhook keys and API tokens. Use PATCH to change individual fields.
 
 Dashboard media operations take source URLs and return rendition links. No direct byte upload route. Webhook registrations use a shared value without a documented body signature, so there is no event receiver. Omits duplicate UUID variants, deprecated thumbnails, script generation without a request schema and the public oEmbed API.
 
@@ -26,8 +26,8 @@ await sdk.vidyard.api.roles.current({})
 |---|---|---|
 | `accessManagers.list` | read | Get a list of player access managers in your account. |
 | `allotments.list` | read | Fetches allotment usage and limits for an account. |
-| `attributes.createDefault` | destructive | Create an attribute. Setting is_public exposes the value to viewers. |
-| `attributes.createForPlayer` | destructive | Create an attribute. Setting is_public exposes the value to viewers. |
+| `attributes.createDefault` | write | Create a default attribute hidden from viewers. Use attributes.setVisibilityDefault to make it public. |
+| `attributes.createForPlayer` | write | Create a player attribute hidden from viewers. Use attributes.setVisibilityForPlayer to make it public. |
 | `attributes.delete` | destructive | Deletes all instances of a custom attribute. |
 | `attributes.deleteDefault` | destructive | Deletes a default custom attribute value. |
 | `attributes.deleteForPlayer` | destructive | Deletes a custom attribute value for specified player. |
@@ -70,7 +70,7 @@ await sdk.vidyard.api.roles.current({})
 | `organizations.get` | read | Get a single Organization. |
 | `organizations.update` | write | Update attributes on an organization. |
 | `players.advancedSearch` | read | Search for players based on player properties. |
-| `players.addToCategory` | destructive | Add players to a category. |
+| `players.addToCategory` | destructive | Add players to a video hub category. Visitors to a live hub can see the added videos. |
 | `players.listCategory` | read | Get the list of players for a category. |
 | `players.create` | destructive | Create a new player. Imports media from a URL and creates a player. Check videos.status before retrying. |
 | `players.createAccessCode` | destructive | Create an Access Code for Player. |
@@ -90,15 +90,15 @@ await sdk.vidyard.api.roles.current({})
 | `roles.current` | read | Get the role associated with the current auth token. |
 | `roles.list` | read | A list of all roles. |
 | `roles.get` | read | Get a role within the current organization by id. |
-| `tags.create` | write | Create a new tag. |
+| `tags.create` | write | Add one tag. Use Player or UploaderWidget because Video can give inconsistent results. A matching tag may add the video to a hub category. |
 | `tags.delete` | destructive | Delete tags. |
 | `tags.getPlayerTags` | read | Get all tags for a Player. |
 | `tags.getTagNames` | read | Get all distinct tag names. |
 | `tags.getVideoTags` | read | Legacy video tags may be inconsistent. Use tags.getPlayerTags instead. |
 | `tags.list` | read | Get one or more tags. |
 | `tags.get` | read | Get a single tag. |
-| `tags.updatePlayerTags` | destructive | Replace all tags, removing omitted tags. |
-| `tags.updateVideoTags` | destructive | Replace all video tags. This legacy route can be inconsistent. Prefer tags.updatePlayerTags. |
+| `tags.updatePlayerTags` | destructive | Update the tag list. This may remove omitted tags and change which videos appear in tag-based hub categories. Use tags.create to add one tag. |
+| `tags.updateVideoTags` | destructive | Update legacy video tags. This may remove omitted tags and change tag-based hub listings. Vidyard warns that results can be inconsistent. Prefer tags.updatePlayerTags. |
 | `teamUsers.list` | read | Gets a list of users in your account. |
 | `teams.list` | read | Gets a list of teams in your account. |
 | `thumbnails.playerSelectedThumbnails` | read | Get a player's thumbnails. |
@@ -114,7 +114,7 @@ await sdk.vidyard.api.roles.current({})
 | `captions.getContentStatus` | read | Check VTT processing. A complete status means captions.content is ready. |
 | `captions.create` | write | Add a caption track from an SRT or VTT URL and optionally make it the default. |
 | `captions.delete` | destructive | Delete a caption. |
-| `captions.saveDraft` | destructive | Unpublish a completed or published caption by setting it to draft. |
+| `captions.saveDraft` | destructive | Move a complete or published caption to draft. Viewers lose access to a published caption until you publish it again. |
 | `captions.list` | read | Gets all captions for a video that satisfies the provided filtering and sorting parameters (if any). |
 | `captions.publish` | destructive | Publish the draft captions to viewers. |
 | `captions.get` | read | Get a caption. |
@@ -137,7 +137,7 @@ await sdk.vidyard.api.roles.current({})
 | `webhooks.createPlayer` | destructive | Registers a webhook that listens to changes on players. |
 | `webhooks.deleteAnalytics` | destructive | Deletes an analytics webhook. |
 | `webhooks.deletePlayer` | destructive | Delete a webhook that listens to changes on players. |
-| `videos.editDetails` | destructive | Edit video text and turn off YouTube sync for future changes. A later player edit may overwrite the video details. Prefer players.editDetails. |
+| `videos.editDetails` | write | Edit video text and turn off YouTube sync for future changes. A later player edit may overwrite the video details. Prefer players.editDetails. |
 | `players.editDetails` | write | Edit descriptive text only. |
 
 | `attributes.setVisibilityDefault` | destructive | Change viewer access to custom attribute values. |
