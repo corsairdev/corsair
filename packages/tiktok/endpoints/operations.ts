@@ -1,5 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
+import type { FileInput } from 'corsair/http';
 import type { TikTokRequest } from '../client';
 import { makeTikTokRequest } from '../client';
 import type { TikTokContext } from '../index';
@@ -17,6 +18,12 @@ import type {
 	TikTokOperationInputs,
 	TikTokOperationOutputs,
 } from './operation-types';
+import {
+	readVideo,
+	refuseDirectPost,
+	sendVideo,
+	uploadSource,
+} from './video-upload';
 
 export type TikTokOperationEndpoint<Id extends TikTokOperationId> =
 	CorsairEndpoint<
@@ -114,6 +121,18 @@ export function createTikTokOperation<Id extends TikTokOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		refuseDirectPost(ctx, id, valid);
+		// `video` is this plugin's own field: TikTok gets the upload it announces.
+		const file = valid.video as FileInput | undefined;
+		valid.video = undefined;
+		if (file !== undefined && valid.source_info !== undefined) {
+			throw new Error(
+				`Invalid input for tiktok ${id}: pass video or source_info, not both`,
+			);
+		}
+		const video = file === undefined ? undefined : await readVideo(file);
+		const source = video && uploadSource(video);
+		if (source) valid.source_info = source;
 		const fields = tiktokInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;
@@ -204,6 +223,18 @@ export function createTikTokOperation<Id extends TikTokOperationId>(
 			);
 		}
 
+		let output = parsedOutput.data as TikTokOperationOutputs[Id];
+		if (video && source) {
+			const { data } = output as TikTokOperationOutputs['videos.upload'];
+			if (!data?.upload_url) {
+				throw new Error(`TikTok ${id} answered without an upload link`);
+			}
+			const { upload_url: uploadUrl, ...started } = data;
+			await sendVideo(uploadUrl, video, source);
+			// The link is used up and carries an upload token, so it stays out.
+			output = { ...output, data: started };
+		}
+
 		// Inputs and results hold customer data: log only which operation ran.
 		if (ctx.database) {
 			await logEventFromContext(
@@ -213,6 +244,6 @@ export function createTikTokOperation<Id extends TikTokOperationId>(
 				'completed',
 			);
 		}
-		return parsedOutput.data as TikTokOperationOutputs[Id];
+		return output;
 	};
 }

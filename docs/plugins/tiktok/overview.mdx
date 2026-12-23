@@ -6,7 +6,19 @@ description: "Read the connected TikTok user's profile and public videos, and po
 
 Use **TikTok** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Covers TikTok's Display API (the connected user's profile, stats and public videos) and Content Posting API (creator posting options, direct video and photo posts, drafts sent to the creator's inbox, post status and cancelling a download). The default auth is `api_key`: a user access token from your own TikTok app, which lasts 2 hours. `oauth_2` (your own app, tokens refreshed with the rotating refresh token) is wired but can't complete a first sign-in yet: TikTok names the app id `client_key` in the sign-in link and the code exchange, and core sends `client_id`. Posts from apps TikTok has not audited are private (SELF_ONLY), and media pulled from a URL must sit on a URL prefix verified for the app. Signed webhooks cover deauthorization and each post's outcome; they work with `processWebhook` (self-hosted), and Hub delivery needs Hub support. Deliveries are signed with your TikTok app's client secret. The plugin checks them against the first of: the `webhookSecret` option (default tenant only), the account's stored `webhook_signature`, and with `oauth_2` the integration's client secret. With `api_key` set one of the first two, or every delivery is refused with 401. When the client secret changes, update or remove the first two as well, since an old value there wins.
+Covers TikTok's Display API (the connected user's profile, stats and public videos) and Content Posting API (drafts sent to the user's inbox, direct video and photo posts, creator posting options, post status and cancelling a download).
+
+Three ways to connect:
+
+- **`managed`**: people sign in with TikTok through Corsair Hub, which holds the TikTok app. It reads their profile, stats and public videos, and sends drafts to their inbox. It can't post straight to a profile. It is not open to everyone yet, because TikTok is still reviewing the app.
+- **`oauth_2`**: the same sign-in with your own TikTok app, through Hub. Set the app's redirect URI to `https://auth.corsair.dev/oauth/callback`.
+- **`api_key`** (the default): a user access token from your own TikTok app. It lasts 2 hours.
+
+To send a video, pass it as `video` to `videos.upload` or `videos.post`: a public URL, or the file itself, up to 100 MB. The plugin uploads the bytes, so the URL can be on any domain. With `source_info` and `PULL_FROM_URL`, TikTok downloads the file itself and only accepts a URL prefix verified for the app. Photos always work that way.
+
+`videos.upload` puts a draft in the user's TikTok inbox, and they edit and post it in TikTok. `videos.post` publishes to their profile, but posts from an app TikTok has not audited stay private (`SELF_ONLY`).
+
+Signed webhooks cover deauthorization and each post's outcome. They work with `processWebhook` (self-hosted). Hub does not deliver TikTok events yet. Deliveries are signed with your TikTok app's client secret. The plugin checks them against the first of: the `webhookSecret` option (default tenant only), the account's stored `webhook_signature`, and with `oauth_2` the integration's client secret. With `api_key`, set one of the first two, or every delivery is refused with 401. When the client secret changes, update or remove the first two as well, since an old value there wins.
 
 **What you get:**
 
@@ -67,7 +79,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-Store the TikTok API key before the first call: `pnpm corsair setup --plugin=tiktok --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+Before the first authenticated call, store the TikTok credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
 tiktok()
@@ -118,7 +130,7 @@ await tenant.tiktok.api.videos.list({ fields: 'id,title,cover_image_url,share_ur
 ```
 
 
-**Post a video from a verified URL**
+**Post a video from a URL**
 
 ```ts
 const tenant = corsair.withTenant('acme');
@@ -130,7 +142,7 @@ await tenant.tiktok.api.videos.post({
 		disable_duet: false,
 		disable_stitch: false,
 	},
-	source_info: { source: 'PULL_FROM_URL', video_url: 'https://media.northwind-outfitters.com/videos/ridge-loop.mp4' },
+	video: 'https://media.northwind-outfitters.com/videos/ridge-loop.mp4',
 });
 ```
 

@@ -129,7 +129,14 @@ describe('every operation', () => {
 								? true
 								: {},
 			);
-			const args = docs.apiExamples[id]?.args ?? {};
+			const { video, ...rest } = docs.apiExamples[id]?.args ?? {};
+			// A `video` is uploaded after this request (video-upload.test.ts).
+			const args = video
+				? {
+						...rest,
+						source_info: { source: 'PULL_FROM_URL', video_url: video },
+					}
+				: rest;
 			const result = await endpointFor(id)(ctx(), args);
 			expect(calls).toHaveLength(1);
 			const url = new URL(String(calls[0]?.url));

@@ -9,7 +9,19 @@ connect:
   check:
     op: creatorInfo.get
 overviewNote: |
-  Covers TikTok's Display API (the connected user's profile, stats and public videos) and Content Posting API (creator posting options, direct video and photo posts, drafts sent to the creator's inbox, post status and cancelling a download). The default auth is `api_key`: a user access token from your own TikTok app, which lasts 2 hours. `oauth_2` (your own app, tokens refreshed with the rotating refresh token) is wired but can't complete a first sign-in yet: TikTok names the app id `client_key` in the sign-in link and the code exchange, and core sends `client_id`. Posts from apps TikTok has not audited are private (SELF_ONLY), and media pulled from a URL must sit on a URL prefix verified for the app. Signed webhooks cover deauthorization and each post's outcome; they work with `processWebhook` (self-hosted), and Hub delivery needs Hub support. Deliveries are signed with your TikTok app's client secret. The plugin checks them against the first of: the `webhookSecret` option (default tenant only), the account's stored `webhook_signature`, and with `oauth_2` the integration's client secret. With `api_key` set one of the first two, or every delivery is refused with 401. When the client secret changes, update or remove the first two as well, since an old value there wins.
+  Covers TikTok's Display API (the connected user's profile, stats and public videos) and Content Posting API (drafts sent to the user's inbox, direct video and photo posts, creator posting options, post status and cancelling a download).
+
+  Three ways to connect:
+
+  - **`managed`**: people sign in with TikTok through Corsair Hub, which holds the TikTok app. It reads their profile, stats and public videos, and sends drafts to their inbox. It can't post straight to a profile. It is not open to everyone yet, because TikTok is still reviewing the app.
+  - **`oauth_2`**: the same sign-in with your own TikTok app, through Hub. Set the app's redirect URI to `https://auth.corsair.dev/oauth/callback`.
+  - **`api_key`** (the default): a user access token from your own TikTok app. It lasts 2 hours.
+
+  To send a video, pass it as `video` to `videos.upload` or `videos.post`: a public URL, or the file itself, up to 100 MB. The plugin uploads the bytes, so the URL can be on any domain. With `source_info` and `PULL_FROM_URL`, TikTok downloads the file itself and only accepts a URL prefix verified for the app. Photos always work that way.
+
+  `videos.upload` puts a draft in the user's TikTok inbox, and they edit and post it in TikTok. `videos.post` publishes to their profile, but posts from an app TikTok has not audited stay private (`SELF_ONLY`).
+
+  Signed webhooks cover deauthorization and each post's outcome. They work with `processWebhook` (self-hosted). Hub does not deliver TikTok events yet. Deliveries are signed with your TikTok app's client secret. The plugin checks them against the first of: the `webhookSecret` option (default tenant only), the account's stored `webhook_signature`, and with `oauth_2` the integration's client secret. With `api_key`, set one of the first two, or every delivery is refused with 401. When the client secret changes, update or remove the first two as well, since an old value there wins.
 examples:
   read:
     path: videos.list
@@ -17,8 +29,8 @@ examples:
     args: {"fields": "id,title,cover_image_url,share_url,create_time", "max_count": 20}
   write:
     path: videos.post
-    title: Post a video from a verified URL
-    args: {"post_info": {"title": "Trail report: the ridge loop is open again #trailrunning", "privacy_level": "SELF_ONLY", "disable_comment": false, "disable_duet": false, "disable_stitch": false}, "source_info": {"source": "PULL_FROM_URL", "video_url": "https://media.northwind-outfitters.com/videos/ridge-loop.mp4"}}
+    title: Post a video from a URL
+    args: {"post_info": {"title": "Trail report: the ridge loop is open again #trailrunning", "privacy_level": "SELF_ONLY", "disable_comment": false, "disable_duet": false, "disable_stitch": false}, "video": "https://media.northwind-outfitters.com/videos/ridge-loop.mp4"}
 apiExamples:
   creatorInfo.get:
     args: {}
@@ -33,8 +45,8 @@ apiExamples:
   videos.list:
     args: {"fields": "id,title,cover_image_url,share_url", "max_count": 20}
   videos.post:
-    args: {"post_info": {"title": "Trail report: the ridge loop is open again #trailrunning", "privacy_level": "SELF_ONLY", "disable_comment": false, "disable_duet": false, "disable_stitch": false}, "source_info": {"source": "PULL_FROM_URL", "video_url": "https://media.northwind-outfitters.com/videos/ridge-loop.mp4"}}
+    args: {"post_info": {"title": "Trail report: the ridge loop is open again #trailrunning", "privacy_level": "SELF_ONLY", "disable_comment": false, "disable_duet": false, "disable_stitch": false}, "video": "https://media.northwind-outfitters.com/videos/ridge-loop.mp4"}
   videos.query:
     args: {"fields": "id,title,like_count,view_count", "filters": {"video_ids": ["7077642457847991554", "7080217258529737986"]}}
   videos.upload:
-    args: {"source_info": {"source": "PULL_FROM_URL", "video_url": "https://media.northwind-outfitters.com/videos/ridge-loop.mp4"}}
+    args: {"video": "https://media.northwind-outfitters.com/videos/ridge-loop.mp4"}

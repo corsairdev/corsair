@@ -4,6 +4,8 @@
 // make every declared field optional and nullable. Zod preserves additional
 // response fields at runtime. Regenerate rather than edit.
 
+import type { FileInput } from 'corsair/http';
+
 export type TikTokJsonValue =
 	| null
 	| boolean
@@ -269,7 +271,10 @@ export type TikTokOperationInputs = {
 			/** Label the video as AI-generated. */
 			is_aigc?: boolean;
 		};
-		source_info: {
+		/** The video itself: a public URL to an MP4, MOV or WebM file, or { url } or { base64 }. The plugin uploads it to TikTok (up to 100 MB), so the URL needs no verified domain. Use this or `source_info`. */
+		video?: FileInput;
+		/** Instead of `video`: a URL TikTok downloads itself, or an upload you send yourself. */
+		source_info?: {
 			/** PULL_FROM_URL (TikTok downloads `video_url`) or FILE_UPLOAD (you PUT the file to the returned `upload_url`). */
 			source: 'PULL_FROM_URL' | 'FILE_UPLOAD';
 			/** Public URL of the video on a URL prefix verified for the app (PULL_FROM_URL). */
@@ -291,7 +296,10 @@ export type TikTokOperationInputs = {
 		};
 	};
 	'videos.upload': {
-		source_info: {
+		/** The video itself: a public URL to an MP4, MOV or WebM file, or { url } or { base64 }. The plugin uploads it to TikTok (up to 100 MB), so the URL needs no verified domain. Use this or `source_info`. */
+		video?: FileInput;
+		/** Instead of `video`: a URL TikTok downloads itself, or an upload you send yourself. */
+		source_info?: {
 			/** PULL_FROM_URL (TikTok downloads `video_url`) or FILE_UPLOAD (you PUT the file to the returned `upload_url`). */
 			source: 'PULL_FROM_URL' | 'FILE_UPLOAD';
 			/** Public URL of the video on a URL prefix verified for the app (PULL_FROM_URL). */
