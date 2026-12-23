@@ -360,7 +360,13 @@ export const webhookContract: PluginWebhookContract = {
 					String(h.id) === current?.vendorId &&
 					String(h.id) !== result.vendorId,
 			);
-			if (old) await send(ctx.key, 'webhooks.delete', { slug, pk: old.id });
+			if (old) {
+				try {
+					await send(ctx.key, 'webhooks.delete', { slug, pk: old.id });
+				} catch (e) {
+					if (!(e instanceof ApiError && e.status === 404)) throw e;
+				}
+			}
 			return result;
 		});
 	},

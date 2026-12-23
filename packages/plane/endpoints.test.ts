@@ -219,10 +219,56 @@ it('encodes membership filters and null checks, and guards access changes', asyn
 	expect(endpointMeta['projects.update'].riskLevel).toBe('destructive');
 	const { server } = await import('./server');
 	for (const tail of [
-		'my-team/',
 		'my-team/browse/ENG-1',
 		'my-team/analytics',
 		'my-team/drafts',
 	])
 		expect(server('https://example.org/' + tail)).toBe('https://example.org');
 });
+
+it('keeps installation roots and removes only recognizable browser page suffixes', async () => {
+	const { server } = await import('./server');
+	const root = 'https://example.org/tools';
+	for (const address of [
+		root,
+		root + '/',
+		root + '/?x=1#tab',
+		root + '/engineering/projects/active?x=1#tab',
+	])
+		expect(server(address)).toBe(root);
+	expect(server(root + '/engineering/projects/active/')).toBe(
+		root + '/engineering/projects/active',
+	);
+});
+
+it.each([
+	['storage', 403],
+	['confirmation', 429],
+] as const)(
+	'retains the status and cooldown for %s failures',
+	async (stage, status) => {
+		const args = wire.find((v) => v.id === 'workItemAttachments.upload')!.args;
+		mock.mockResolvedValueOnce(
+			Response.json({
+				asset_id: 'abc',
+				upload_data: {
+					url: 'https://plane-uploads.s3.amazonaws.com/?signature=private',
+					fields: { key: 'private' },
+				},
+			}),
+		);
+		if (stage === 'confirmation')
+			mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+		mock.mockResolvedValueOnce(
+			new Response('private', { status, headers: { 'Retry-After': '12' } }),
+		);
+		const promise = call('workItemAttachments.upload', args);
+		await expect(promise).rejects.toMatchObject({
+			status,
+			retryAfter: 12000,
+			request: { url: 'workItemAttachments.upload' },
+		});
+		await expect(promise).rejects.not.toThrow('private');
+		expect(mock).toHaveBeenCalledTimes(stage === 'confirmation' ? 3 : 2);
+	},
+);

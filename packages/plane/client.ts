@@ -175,7 +175,7 @@ export async function send(
 				redirect: 'error',
 				signal: AbortSignal.timeout(60000),
 			});
-			if (!stored.ok) throw new Error();
+			if (!stored.ok) throw uploadFailure(id, 'storage', 'POST', stored);
 			const confirm = new URL(url);
 			confirm.search = '';
 			confirm.pathname += asset + '/';
@@ -186,7 +186,7 @@ export async function send(
 				redirect: 'error',
 				signal: AbortSignal.timeout(60000),
 			});
-			if (!done.ok) throw new Error();
+			if (!done.ok) throw uploadFailure(id, 'confirmation', 'PATCH', done);
 			const ack = await read(done);
 			return ack ? JSON.parse(ack) : { id: asset, is_uploaded: true };
 		}
@@ -230,4 +230,33 @@ export async function send(
 				: 'Request failed or response unreadable';
 		throw new Error('Plane ' + id + ': ' + reason + '.' + warning);
 	}
+}
+
+// A signed storage URL and its response body may both contain credentials.
+// Keep the operation ID for the risk-based retry policy, never the signed URL.
+function uploadFailure(
+	id: keyof typeof routes,
+	stage: 'storage' | 'confirmation',
+	method: 'POST' | 'PATCH',
+	response: Response,
+) {
+	void response.body?.cancel().catch(() => undefined);
+	return new ApiError(
+		{ method, url: id },
+		{
+			status: response.status,
+			ok: false,
+			statusText: 'Upload failed',
+			url: id,
+			body: undefined,
+		},
+		'Plane ' +
+			id +
+			' ' +
+			stage +
+			' failed (' +
+			response.status +
+			'). Check the attachment before retrying.',
+		{ retryAfter: retryAfter(response) },
+	);
 }

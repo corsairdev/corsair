@@ -22,14 +22,15 @@ export function server(raw: string) {
 		url.origin === 'https://api.plane.so'
 	)
 		return 'https://api.plane.so';
-	if (/^\/[^/]+\/$/.test(url.pathname)) return url.origin;
+	// A final slash names the exact installation root, even for paths that resemble UI pages.
+	if (url.pathname.endsWith('/'))
+		return url.origin + url.pathname.replace(/\/+$/, '');
+
 	return (
 		url.origin +
-		url.pathname
-			.replace(/\/+$/, '')
-			.replace(
-				/\/(?:api\/v2|settings|[^/]+\/(?:projects|browse|analytics|drafts|workspace-settings|settings|views|notifications|dashboard|profile))(?:\/.*)?$/,
-				'',
-			)
+		url.pathname.replace(
+			/\/(?:api\/v2(?:\/.*)?|settings\/profile|[^/]+\/(?:projects|browse|analytics|drafts|workspace-settings|settings|views|notifications|dashboard|profile)(?:\/.*)?)$/,
+			'',
+		)
 	);
 }

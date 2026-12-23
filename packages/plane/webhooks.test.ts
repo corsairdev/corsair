@@ -103,6 +103,21 @@ it('creates and reuses a v2 hook and removes only its own registration', async (
 			),
 		).rejects.toThrow();
 		expect(mock.mock.calls[7]![1]?.method).toBe('POST');
+		mock
+			.mockResolvedValueOnce(Response.json({ data: [hook] }))
+			.mockResolvedValueOnce(Response.json({ id: 'next', secret_key: secret }))
+			.mockResolvedValueOnce(new Response(null, { status: 404 }));
+		expect(
+			await contract.subscribe!(
+				{ key },
+				{ ...req, current, target: req.target + '/new' },
+			),
+		).toEqual({ vendorId: 'next', secret });
+		expect(mock.mock.calls.slice(-3).map((c) => c[1]?.method)).toEqual([
+			'GET',
+			'POST',
+			'DELETE',
+		]);
 	} finally {
 		mock.mockRestore();
 	}
