@@ -1,5 +1,6 @@
 // Different multipart operations take different named files.
-import { type FileInput, resolveFileInput } from 'corsair/http';
+import type { FileInput } from 'corsair/http';
+import { resolveFileInput } from 'corsair/http';
 import { z } from 'zod';
 import type { Call } from './endpoints/operation';
 import { failure, limit, read, send } from './transport';
