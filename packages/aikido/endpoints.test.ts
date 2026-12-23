@@ -115,7 +115,7 @@ it('shares an exchange, handles a refusal once and pins the region', async () =>
 	await local.teams.list({});
 	expect(mock).toHaveBeenCalledTimes(6);
 	const [url, init] = mock.mock.calls[0]!;
-	expect(url).toBe('https://app.aikido.dev/api/oauth/token');
+	expect(url).toBe('https://app.us.aikido.dev/api/oauth/token');
 	expect(init?.body).toBe('grant_type=client_credentials');
 	expect(new Headers(init?.headers).get('Authorization')).toBe(
 		'Basic ' + Buffer.from(clientId + ':' + testKey).toString('base64'),
@@ -322,3 +322,93 @@ it('selects CSV in the container body and virtual machine path', async () => {
 	for (const [, init] of mock.mock.calls)
 		expect(new Headers(init?.headers).get('Accept')).toBe('text/csv');
 });
+it('isolates token exchanges by workspace region for the same client', async () => {
+	for (const region of ['us', 'au'] as const) {
+		mock
+			.mockResolvedValueOnce(grant(region))
+			.mockResolvedValueOnce(Response.json([]));
+		await connect(region).teams.list({});
+		expect(mock.mock.calls.at(-2)?.[0]).toBe(
+			'https://app.' + region + '.aikido.dev/api/oauth/token',
+		);
+		expect(
+			new Headers(mock.mock.calls.at(-1)?.[1]?.headers).get('Authorization'),
+		).toBe('Bearer ' + region);
+	}
+});
+it.each(['invalid_request', 'invalid_client'])(
+	'treats token rejection %s as a sign-in failure',
+	async (error) => {
+		const local = createCorsair({
+			plugins: [aikido({ key: random(), clientId })],
+		}).aikido.api;
+		mock.mockResolvedValueOnce(Response.json({ error }, { status: 400 }));
+		await expect(local.teams.list({})).rejects.toMatchObject({ status: 401 });
+	},
+);
+it('requires a destructive operation for replacement of team responsibilities', async () => {
+	await expect(
+		api.teams.update({
+			team_id: 1,
+			body: { name: 'Ops', responsibilities: [] } as never,
+		}),
+	).rejects.toThrow(/Invalid Aikido/);
+	expect(mock).not.toHaveBeenCalled();
+	expect(
+		Reflect.get(endpointMeta, 'teams.replaceResponsibilities'),
+	).toMatchObject({ riskLevel: 'destructive' });
+});
+it.each([
+	'repositories.removeCodeRepoLabel',
+	'containers.removeContainerLabel',
+	'containers.linkCodeRepoToContainer',
+	'containers.unlinkCodeRepoToContainer',
+] as const)('allows scoped edits for %s', (id) =>
+	expect(endpointMeta[id].riskLevel).toBe('write'),
+);
+it('retains remediation coordinates for a leaked secret', async () => {
+	const result = [
+		{
+			id: 1,
+			issue_type_metadata: { leaked_secret: { commit: 'demo', line: 10 } },
+		},
+	];
+	mock.mockResolvedValueOnce(Response.json(result));
+	expect(await api.issues.getMany({ issue_ids: [1] })).toEqual(result);
+});
+it.each(['mapReposToProject', 'mapTeamsToProject'] as const)(
+	'checks each project value in %s',
+	async (name) => {
+		const field =
+			name === 'mapReposToProject' ? 'project_repos_map' : 'project_teams_map';
+		await expect(
+			api.tasks[name]({ body: { [field]: { '10000': 'invalid' } } } as never),
+		).rejects.toThrow(/Invalid Aikido/);
+		expect(mock).not.toHaveBeenCalled();
+	},
+);
+it.each([
+	[400, /input/i],
+	[403, /teams:read/],
+	[404, /not found/i],
+] as const)(
+	'explains %i responses with no vendor code',
+	async (status, reason) => {
+		mock.mockResolvedValueOnce(
+			Response.json({ reason_phrase: key }, { status }),
+		);
+		await expect(api.teams.list({})).rejects.toThrow(reason);
+	},
+);
+it.each([
+	'issues.getReachability',
+	'issues.getCveExploitability',
+	'issues.getCveExploitabilityBulk',
+	'research.getCveDetails',
+	'research.listCweDescriptions',
+	'research.listMalwarePackages',
+	'zen.getEvent',
+	'workspace.getLatestLocalScanInfo',
+])('provides a passive read for %s', (id) =>
+	expect(Reflect.get(endpointMeta, id)).toMatchObject({ riskLevel: 'read' }),
+);

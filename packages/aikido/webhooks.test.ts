@@ -67,7 +67,7 @@ it('checks the published payload against an independent digest and rejects tampe
 	};
 	expect(await contract.verify({ ...req, headers }, secret)).toBe(true);
 	for (const bad of [
-		{ ...req, rawBody: req.rawBody + ' ' },
+		{ ...req, rawBody: req.rawBody.replace('critical', 'low') },
 		{ ...req, headers: {} },
 		{ ...req, headers: { ...req.headers, ...headers } },
 		delivery('unknown'),
@@ -97,7 +97,11 @@ it('keeps forged deliveries out of before hooks', async () => {
 		],
 	});
 	const req = delivery(row.event_type);
-	await processWebhook(client, req.headers, req.rawBody + ' ');
+	await processWebhook(
+		client,
+		req.headers,
+		req.rawBody.replace('critical', 'low'),
+	);
 	expect(before).not.toHaveBeenCalled();
 	await processWebhook(client, req.headers, req.rawBody);
 	expect(before).toHaveBeenCalledTimes(1);
@@ -175,4 +179,81 @@ it('requires a workspace secret, supported event and list permission', async () 
 		code: 'missing_scope',
 		scope: 'webhooks:read',
 	});
+});
+it('accepts the signed parsed representation when spacing changes', async () => {
+	const req = delivery(row.event_type);
+	expect(
+		await contract.verify(
+			{ ...req, rawBody: JSON.stringify(JSON.parse(req.rawBody), null, 2) },
+			secret,
+		),
+	).toBe(true);
+});
+it('preserves both issue and group ids on delivery', async () => {
+	const req = delivery(row.event_type);
+	const rawBody = req.rawBody.replace(
+		'"issue_id":1',
+		'"issue_id":1,"issue_group_id":2',
+	);
+	const headers = {
+		'X-Aikido-Webhook-Signature': createHmac('sha256', secret)
+			.update(rawBody)
+			.digest('hex'),
+	};
+	const after = jest.fn();
+	const client = createCorsair({
+		plugins: [
+			aikido({
+				webhookSecret: secret,
+				webhookHooks: {
+					issues: {
+						openCreated: {
+							after(_ctx, response) {
+								after(response.data);
+							},
+						},
+					},
+				},
+			}),
+		],
+	});
+	expect(await processWebhook(client, headers, rawBody)).toMatchObject({
+		response: { success: true },
+	});
+	expect(after).toHaveBeenCalledWith(
+		expect.objectContaining({ issue_id: 1, issue_group_id: 2, resourceId: 1 }),
+	);
+});
+it('flags an unreadable internal delete reply for reconciliation', async () => {
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(Response.json([row]))
+		.mockResolvedValueOnce(Response.json([row]))
+		.mockResolvedValueOnce(new Response('invalid'));
+	const current = await subscribe(ctx, request);
+	await expect(unsubscribe(ctx, current)).rejects.toThrow(/check the outcome/i);
+});
+it('checks freshness at receipt even when a verified hook takes over 30 seconds', async () => {
+	const client = createCorsair({
+		plugins: [
+			aikido({
+				webhookSecret: secret,
+				webhookHooks: {
+					issues: {
+						openCreated: {
+							async before(ctx, args) {
+								jest.mocked(Date.now).mockReturnValue((time + 31) * 1000);
+								return { ctx, args, continue: true };
+							},
+						},
+					},
+				},
+			}),
+		],
+	});
+	const req = delivery(row.event_type);
+	expect(await processWebhook(client, req.headers, req.rawBody)).toMatchObject({
+		response: { success: true },
+	});
+	expect(await contract.verify(req, secret)).toBe(false);
 });

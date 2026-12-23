@@ -66,6 +66,9 @@ export const endpointSchemas = Object.fromEntries(
 
 export const endpoints = {
 	issues: {
+		getCveExploitabilityBulk: operation('issues.getCveExploitabilityBulk'),
+		getCveExploitability: operation('issues.getCveExploitability'),
+		getReachability: operation('issues.getReachability'),
 		export: operation('issues.export'),
 		listOpenGroups: operation('issues.listOpenGroups'),
 		getIssueGroupDetails: operation('issues.getIssueGroupDetails'),
@@ -149,6 +152,7 @@ export const endpoints = {
 		savePRChecksConfiguration: operation('checks.savePRChecksConfiguration'),
 	},
 	teams: {
+		replaceResponsibilities: operation('teams.replaceResponsibilities'),
 		list: operation('teams.list'),
 		update: operation('teams.update'),
 		linkResourceToTeam: operation('teams.linkResourceToTeam'),
@@ -237,6 +241,7 @@ export const endpoints = {
 		listCloudRules: operation('reports.listCloudRules'),
 	},
 	zen: {
+		getEvent: operation('zen.getEvent'),
 		createApp: operation('zen.createApp'),
 		updateApp: operation('zen.updateApp'),
 		listApps: operation('zen.listApps'),
@@ -321,6 +326,9 @@ export const endpoints = {
 		),
 	},
 	research: {
+		listMalwarePackages: operation('research.listMalwarePackages'),
+		listCweDescriptions: operation('research.listCweDescriptions'),
+		getCveDetails: operation('research.getCveDetails'),
 		getPackageDetails: operation('research.getPackageDetails'),
 		getPackageHealthBulk: operation('research.getPackageHealthBulk'),
 		getChangelogSummary: operation('research.getChangelogSummary'),
@@ -378,6 +386,7 @@ export const endpoints = {
 		delete: operation('subscriptions.delete'),
 	},
 	workspace: {
+		getLatestLocalScanInfo: operation('workspace.getLatestLocalScanInfo'),
 		get: operation('workspace.get'),
 		getWorkspaceConfigurationErrors: operation(
 			'workspace.getWorkspaceConfigurationErrors',

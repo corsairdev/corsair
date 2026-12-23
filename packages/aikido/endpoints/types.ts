@@ -37,6 +37,32 @@ const hook = z.looseObject({
 	health_status: z.string().nullish(),
 });
 export const aikidoEndpointInputSchemas = {
+	'workspace.getLatestLocalScanInfo': z.strictObject({}),
+	'zen.getEvent': z.strictObject({ app_id: segment, event_id: segment }),
+	'research.listMalwarePackages': z.strictObject({
+		page: z.int().min(0).optional(),
+		per_page: z.int().min(10).max(20).optional(),
+		search: z.string().optional(),
+		filter_ecosystem: z.string().optional(),
+	}),
+	'research.listCweDescriptions': z.strictObject({}),
+	'research.getCveDetails': z.strictObject({ cve_id: segment }),
+	'issues.getCveExploitabilityBulk': z.strictObject({
+		issue_ids: z.array(z.int().positive()).min(1).max(100),
+	}),
+	'issues.getCveExploitability': z.strictObject({ issue_id: segment }),
+	'issues.getReachability': z.strictObject({
+		issue_id: segment,
+		include_dev_deps: z.boolean().optional(),
+	}),
+	'teams.replaceResponsibilities': z.strictObject({
+		team_id: segment,
+		body: z.strictObject({
+			responsibilities: z.array(
+				z.strictObject({ id: identifier, type: z.string().min(1) }),
+			),
+		}),
+	}),
 	'issues.export': z.strictObject({
 		format: z.enum(['json', 'csv']).optional(),
 		filter_status: z.string().optional(),
@@ -331,12 +357,7 @@ export const aikidoEndpointInputSchemas = {
 	}),
 	'teams.update': z.strictObject({
 		team_id: segment,
-		body: z.strictObject({
-			name: z.string().optional(),
-			responsibilities: z
-				.array(z.looseObject({ id: identifier, type: z.string() }))
-				.optional(),
-		}),
+		body: z.strictObject({ name: z.string().trim().min(1) }),
 	}),
 	'teams.linkResourceToTeam': z.strictObject({
 		team_id: segment,
@@ -793,17 +814,13 @@ export const aikidoEndpointInputSchemas = {
 	}),
 	'tasks.mapReposToProject': z.strictObject({
 		body: z.strictObject({
-			project_repos_map: z.looseObject({
-				project_id: z.array(z.string()).optional(),
-			}),
+			project_repos_map: z.record(z.string().min(1), z.array(identifier)),
 			integration_id: identifier.optional(),
 		}),
 	}),
 	'tasks.mapTeamsToProject': z.strictObject({
 		body: z.strictObject({
-			project_teams_map: z.looseObject({
-				project_id: z.array(z.int()).optional(),
-			}),
+			project_teams_map: z.record(z.string().min(1), z.array(identifier)),
 			integration_id: identifier.optional(),
 		}),
 	}),
@@ -941,7 +958,67 @@ const page = <T extends z.ZodType>(data: T) =>
 		hasNextPage: z.boolean().optional(),
 		nextPage: z.int().optional(),
 	});
+const analysis = z.object({
+	cve_exploitability_results: z.array(
+		z.object({
+			issue_id: identifier,
+			cve_id: z.string().nullish(),
+			proposed_action: z.string().nullish(),
+			action_executed: z.boolean().optional(),
+			target_severity: z.string().nullish(),
+			from_severity: z.string().nullish(),
+			created_at: z.int().nullish(),
+		}),
+	),
+});
 export const aikidoEndpointOutputSchemas = {
+	'workspace.getLatestLocalScanInfo': z.object({ version: z.string() }),
+	'zen.getEvent': z.object({
+		eventId: identifier,
+		type: z.string(),
+		received_at: z.int(),
+	}),
+	'research.listMalwarePackages': z.array(
+		z.looseObject({
+			id: identifier,
+			ecosystem: z.string(),
+			package_name: z.string(),
+			version: z.string().nullish(),
+			status: z.string(),
+		}),
+	),
+	'research.listCweDescriptions': z.array(
+		z.object({ cwe_class: z.string(), description: z.string() }),
+	),
+	'research.getCveDetails': z.object({
+		cve: z.string(),
+		related_cve_id: z.string().nullish(),
+		package_name: z.string().nullish(),
+		language: z.string().nullish(),
+		severity: z.string().nullish(),
+		severity_score: z.union([z.number(), z.string()]).nullish(),
+		patch_versions: z.array(z.string()).nullish(),
+		published: z.string().nullish(),
+	}),
+	'issues.getCveExploitabilityBulk': analysis,
+	'issues.getCveExploitability': analysis,
+	'issues.getReachability': z.array(
+		z.array(
+			z.looseObject({
+				package_name: z.string().nullish(),
+				package_version: z.string().nullish(),
+				files: z
+					.array(
+						z.looseObject({
+							file_path: z.string(),
+							line_numbers: z.array(z.int()),
+						}),
+					)
+					.nullish(),
+			}),
+		),
+	),
+	'teams.replaceResponsibilities': receipt,
 	'issues.export': z.union([z.array(issue), FileOutputSchema]),
 	'issues.listOpenGroups': page(
 		z.array(

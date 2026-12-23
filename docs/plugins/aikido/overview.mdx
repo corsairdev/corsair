@@ -6,17 +6,17 @@ description: "Review Aikido workspace issues, manage team ownership, export comp
 
 Use **Aikido Security** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Have a workspace admin create a client in [REST API settings](https://app.aikido.dev/settings/integrations/api/aikido/rest). Use its client ID and secret. Match the workspace region (eu by default, us, au or me). Connect checks workspace.get with basics:read. Add issues:read for issue triage and teams:read to find team IDs. Grant only the additional scopes listed on the operations you use. Keep credentials in your server's key store.
+Have a workspace admin create a client in [REST API settings](https://app.aikido.dev/settings/integrations/api/aikido/rest). Use its client ID and secret. Match the workspace region (eu by default, us, au or me). A wrong region can look like a wrong secret. The plugin uses that region for both client credentials and API requests. Connect checks workspace.get with basics:read. Add issues:read for issue triage and teams:read to find team IDs. Grant only the additional scopes listed on the operations you use. Keep credentials in your server's key store.
 
-For a user grant, register a Public app with the exact callback URL. Set the plugin scopes to include basics:read and the scopes needed by the workflow. Aikido must verify the app before it can connect other customers. See [Authorization](https://apidocs.aikido.dev/reference/authorization).
+For a user grant, register a Public app with the exact callback URL. User sign-in is documented for EU workspaces only. Configure basics:read and the workflow scopes in the app settings. The plugin requests no extra scopes by default. Aikido must verify the app before it can connect other customers. See [Authorization](https://apidocs.aikido.dev/reference/authorization).
 
-Start with issues.listOpenGroups and use the group ID in issues.getIssueGroupDetails. Lists with page and per_page start at page 0. Increment page with the same filters. On lists with the X-Has-Next-Page header, read data and follow nextPage even after a short page. An absent hasNextPage means the server omitted the header. Allow for the workspace rate limit and respect Retry-After. Check the workspace before repeating any interrupted change. Store newly issued application tokens immediately. Treat issue details and exported reports as confidential.
+Start with issues.listOpenGroups and use the group ID in issues.getIssueGroupDetails. Lists with page and per_page start at page 0. Increment page with the same filters. On lists with the X-Has-Next-Page header, read data and follow nextPage even after a short page. An absent hasNextPage means the server omitted the header. Allow for 20 calls per minute per workspace and respect Retry-After. Check the workspace before repeating any interrupted change. Store newly issued application tokens immediately. Treat issue details and exported reports as confidential.
 
 An admin must choose Add secret in [Webhooks](https://app.aikido.dev/settings/integrations/api/webhooks). Store that workspace signing secret as webhook_signature. Grant webhooks:read and webhooks:write to register one event per HTTPS callback subscription. For example, use issues.openCreated for issue.open.created. Preserve the original body and keep clocks synchronized. Verification requires a valid SHA-256 HMAC and a dispatch time within 30 seconds. Deduplicate repeated deliveries before acting on them.
 
 **What you get:**
 
-- 185 typed API operations
+- 194 typed API operations
 - 25 incoming webhook event types
 
 ## Setup

@@ -1,7 +1,7 @@
 ---
 title: "Aikido Security API: Teams"
 sidebarTitle: "Teams"
-description: "Aikido Security API reference for Teams: 11 `aikido.api.*` operations with input and output types."
+description: "Aikido Security API reference for Teams: 12 `aikido.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -376,6 +376,66 @@ await corsair.aikido.api.teams.removeUserFromTeam({
 
 ---
 
+## replaceResponsibilities
+
+`teams.replaceResponsibilities`
+
+Replace all team responsibilities. An empty list clears the entire set. Requires teams:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.teams.replaceResponsibilities({
+	team_id: 1,
+	body: {
+		responsibilities: [{ type: 'code_repository', id: 2 }, { type: 'code_repository', id: 5 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  responsibilities: {
+    id: number | string,
+    type: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ## unlinkResourceFromTeam
 
 `teams.unlinkResourceFromTeam`
@@ -439,17 +499,14 @@ await corsair.aikido.api.teams.unlinkResourceFromTeam({
 
 `teams.update`
 
-Update an existing team Requires teams:write.
+Rename a team without changing its responsibilities. Requires teams:write.
 
 **Risk:** `write`
 
 ```ts
 await corsair.aikido.api.teams.update({
 	team_id: 1,
-	body: {
-		name: 'Backend developers',
-		responsibilities: [{ type: 'code_repository', id: 2 }, { type: 'code_repository', id: 5 }],
-	},
+	body: { name: 'Backend developers' },
 });
 ```
 
@@ -465,11 +522,7 @@ await corsair.aikido.api.teams.update({
 
 ```text
 {
-  name?: string,
-  responsibilities?: {
-    id: number | string,
-    type: string
-  }[]
+  name: string
 }
 ```
 </Accordion>

@@ -105,7 +105,7 @@ export function aikido<const T extends AikidoPluginOptions>(
 			authUrl: 'https://app.aikido.dev/oauth/authorize',
 			tokenUrl: 'https://app.aikido.dev/api/oauth/token',
 			tokenAuthMethod: 'basic',
-			scopes: options.scopes ?? ['basics:read'],
+			scopes: options.scopes ?? [],
 			requiresRegisteredRedirect: true,
 		},
 		endpointMeta: endpointMeta satisfies RequiredPluginEndpointMeta<

@@ -1,4 +1,75 @@
 export const routes = {
+	'workspace.getLatestLocalScanInfo': {
+		path: '/localscan/latest',
+		method: 'GET',
+		riskLevel: 'read',
+		description: 'Read the current local scanner version.',
+		file: '',
+	},
+	'zen.getEvent': {
+		path: '/firewall/apps/{app_id}/events/{event_id}',
+		method: 'GET',
+		riskLevel: 'read',
+		description:
+			'Read a Zen event ID, kind and timestamp. Request data is excluded. Requires firewall:read.',
+		file: '',
+	},
+	'research.listMalwarePackages': {
+		path: '/research/malware/packages',
+		method: 'GET',
+		riskLevel: 'read',
+		description:
+			'List packages flagged by the malware feed. Requires research:read.',
+		file: '',
+	},
+	'research.listCweDescriptions': {
+		path: '/research/cwe',
+		method: 'GET',
+		riskLevel: 'read',
+		description:
+			'List weakness classes and descriptions. Requires research:read.',
+		file: '',
+	},
+	'research.getCveDetails': {
+		path: '/cve/{cve_id}',
+		method: 'GET',
+		riskLevel: 'read',
+		description:
+			'Look up package, severity and patched versions by CVE ID. Requires research:read.',
+		file: '',
+	},
+	'issues.getCveExploitabilityBulk': {
+		path: '/issues/cveExploitability/bulk',
+		method: 'GET',
+		riskLevel: 'read',
+		description:
+			'Read existing CVE triage decisions and severity changes for up to 100 issues. Requires issues:read.',
+		file: '',
+	},
+	'issues.getCveExploitability': {
+		path: '/issues/{issue_id}/cveExploitability',
+		method: 'GET',
+		riskLevel: 'read',
+		description:
+			'Read existing CVE triage decisions and severity changes for an issue. Requires issues:read.',
+		file: '',
+	},
+	'issues.getReachability': {
+		path: '/issues/{issue_id}/reachability',
+		method: 'GET',
+		riskLevel: 'read',
+		description:
+			'Read existing package reachability evidence for an issue. Requires issues:read.',
+		file: '',
+	},
+	'teams.replaceResponsibilities': {
+		path: '/teams/{team_id}',
+		method: 'PUT',
+		riskLevel: 'destructive',
+		description:
+			'Replace all team responsibilities. An empty list clears the entire set. Requires teams:write.',
+		file: '',
+	},
 	'issues.export': {
 		path: '/issues/export',
 		method: 'GET',
@@ -316,7 +387,7 @@ export const routes = {
 	'repositories.removeCodeRepoLabel': {
 		path: '/repositories/code/{code_repo_id}/labels/{label_id}',
 		method: 'DELETE',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Remove a label from a code repository Requires repositories:write.',
 		file: '',
@@ -403,7 +474,8 @@ export const routes = {
 		path: '/teams/{team_id}',
 		method: 'PUT',
 		riskLevel: 'write',
-		description: 'Update an existing team Requires teams:write.',
+		description:
+			'Rename a team without changing its responsibilities. Requires teams:write.',
 		file: '',
 	},
 	'teams.linkResourceToTeam': {
@@ -575,14 +647,14 @@ export const routes = {
 	'containers.linkCodeRepoToContainer': {
 		path: '/containers/linkCodeRepo',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Link code repository to container Requires containers:write.',
 		file: '',
 	},
 	'containers.unlinkCodeRepoToContainer': {
 		path: '/containers/unlinkCodeRepo',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Unlink code repository from container Requires containers:write.',
 		file: '',
@@ -630,7 +702,7 @@ export const routes = {
 	'containers.removeContainerLabel': {
 		path: '/containers/{container_repo_id}/labels/{label_id}',
 		method: 'DELETE',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Remove a label from a container repository Requires containers:write.',
 		file: '',

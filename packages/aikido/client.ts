@@ -20,6 +20,19 @@ function failure(
 	code?: string,
 	change = false,
 ) {
+	const scope = Object.hasOwn(routes, id)
+		? routes[id as Id].description.match(/Requires ([a-z_]+:[a-z_]+)/)?.[1]
+		: undefined;
+	const hint =
+		response.status === 400
+			? ' Check the input.'
+			: response.status === 403
+				? ' Access denied.' + (scope ? ' Requires ' + scope + '.' : '')
+				: response.status === 404
+					? ' Resource not found.'
+					: response.status === 401 && id === 'token'
+						? ' Check workspace region and credentials.'
+						: '';
 	const raw = response.headers.get('retry-after');
 	const delay =
 		raw === null
@@ -41,14 +54,15 @@ function failure(
 			' (' +
 			response.status +
 			')' +
+			hint +
 			(code ? ' ' + code : '') +
 			(change && response.status >= 500 ? caution : ''),
 		{ retryAfter: Number.isFinite(delay) ? Math.max(0, delay) : undefined },
 	);
 }
-async function exchange(key: string): Promise<Grant> {
+async function exchange(key: string, region: Region): Promise<Grant> {
 	const credentials = account.parse(JSON.parse(key));
-	const response = await fetch('https://app.aikido.dev/api/oauth/token', {
+	const response = await fetch(hosts[region] + '/api/oauth/token', {
 		method: 'POST',
 		headers: {
 			Authorization:
@@ -67,6 +81,16 @@ async function exchange(key: string): Promise<Grant> {
 	});
 	if (!response.ok) {
 		const reason = await code(response);
+		if (
+			response.status === 400 &&
+			(reason === 'invalid_request' || reason === 'invalid_client')
+		)
+			throw failure(
+				'POST',
+				'token',
+				new Response(null, { status: 401 }),
+				reason,
+			);
 		throw failure('POST', 'token', response, reason);
 	}
 	const answer = z
@@ -78,16 +102,16 @@ async function exchange(key: string): Promise<Grant> {
 		until: Date.now() + Math.max(0, answer.data.expires_in - 20) * 1000,
 	};
 }
-async function token(key: string, stale?: string) {
-	const hash = createHash('sha256').update(key).digest('hex');
+async function token(key: string, region: Region, stale?: string) {
+	const hash = createHash('sha256').update(region).update(key).digest('hex');
 	const previous = grants.get(hash);
 	if (previous) {
 		const grant = await previous;
 		if (grant.value !== stale && grant.until > Date.now()) return grant.value;
-		if (grants.get(hash) !== previous) return token(key);
+		if (grants.get(hash) !== previous) return token(key, region);
 		grants.delete(hash);
 	}
-	const pending = exchange(key);
+	const pending = exchange(key, region);
 	if (grants.size >= 500) grants.delete(grants.keys().next().value!);
 	grants.set(hash, pending);
 	try {
@@ -187,8 +211,14 @@ function clean(id: Id, data: unknown, internal: boolean) {
 			id === 'issues.export'
 		) {
 			const meta = row.issue_type_metadata;
-			if (meta && typeof meta === 'object')
-				Reflect.deleteProperty(meta, 'leaked_secret');
+			if (meta && typeof meta === 'object' && 'leaked_secret' in meta) {
+				// Only the location belongs in the issue report.
+				const location = z
+					.object({ commit: z.string().nullish(), line: z.number().nullish() })
+					.safeParse(meta.leaked_secret);
+				if (location.success) meta.leaked_secret = location.data;
+				else Reflect.deleteProperty(meta, 'leaked_secret');
+			}
 		}
 		if (
 			id === 'subscriptions.list' &&
@@ -267,11 +297,13 @@ export async function send(
 		});
 	};
 	const direct = key.startsWith('{');
-	const access = direct ? await token(key) : key;
+	const access = direct ? await token(key, region) : key;
 	let response = await request(access);
 	if (response.status === 401 && (direct || refreshAuth)) {
 		await response.body?.cancel().catch(() => undefined);
-		const renewed = direct ? await token(key, access) : await refreshAuth?.();
+		const renewed = direct
+			? await token(key, region, access)
+			: await refreshAuth?.();
 		if (renewed) response = await request(renewed);
 	}
 	if (!response.ok)
@@ -300,6 +332,8 @@ export async function send(
 	try {
 		data = JSON.parse(bytes.toString());
 	} catch {
+		if (internal && id === 'subscriptions.delete')
+			throw new Error('Unreadable Aikido webhook deletion receipt.' + caution);
 		return undefined;
 	}
 	if (change && data && typeof data === 'object') {

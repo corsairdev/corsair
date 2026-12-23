@@ -8,14 +8,14 @@ connect:
   fields:
     client_id: {required: true, label: Client ID, placeholder: workspace-client, example: workspace-client}
     api_key: {required: true, label: Client secret, placeholder: client-secret}
-    region: {optional: true, label: Workspace region, placeholder: eu, example: us}
+    region: {optional: true, label: "Workspace region (a mismatch can reject valid credentials)", placeholder: eu, example: us}
   check: {op: workspace.get, args: {}}
 overviewNote: |
-  Have a workspace admin create a client in [REST API settings](https://app.aikido.dev/settings/integrations/api/aikido/rest). Use its client ID and secret. Match the workspace region (eu by default, us, au or me). Connect checks workspace.get with basics:read. Add issues:read for issue triage and teams:read to find team IDs. Grant only the additional scopes listed on the operations you use. Keep credentials in your server's key store.
+  Have a workspace admin create a client in [REST API settings](https://app.aikido.dev/settings/integrations/api/aikido/rest). Use its client ID and secret. Match the workspace region (eu by default, us, au or me). A wrong region can look like a wrong secret. The plugin uses that region for both client credentials and API requests. Connect checks workspace.get with basics:read. Add issues:read for issue triage and teams:read to find team IDs. Grant only the additional scopes listed on the operations you use. Keep credentials in your server's key store.
 
-  For a user grant, register a Public app with the exact callback URL. Set the plugin scopes to include basics:read and the scopes needed by the workflow. Aikido must verify the app before it can connect other customers. See [Authorization](https://apidocs.aikido.dev/reference/authorization).
+  For a user grant, register a Public app with the exact callback URL. User sign-in is documented for EU workspaces only. Configure basics:read and the workflow scopes in the app settings. The plugin requests no extra scopes by default. Aikido must verify the app before it can connect other customers. See [Authorization](https://apidocs.aikido.dev/reference/authorization).
 
-  Start with issues.listOpenGroups and use the group ID in issues.getIssueGroupDetails. Lists with page and per_page start at page 0. Increment page with the same filters. On lists with the X-Has-Next-Page header, read data and follow nextPage even after a short page. An absent hasNextPage means the server omitted the header. Allow for the workspace rate limit and respect Retry-After. Check the workspace before repeating any interrupted change. Store newly issued application tokens immediately. Treat issue details and exported reports as confidential.
+  Start with issues.listOpenGroups and use the group ID in issues.getIssueGroupDetails. Lists with page and per_page start at page 0. Increment page with the same filters. On lists with the X-Has-Next-Page header, read data and follow nextPage even after a short page. An absent hasNextPage means the server omitted the header. Allow for 20 calls per minute per workspace and respect Retry-After. Check the workspace before repeating any interrupted change. Store newly issued application tokens immediately. Treat issue details and exported reports as confidential.
 
   An admin must choose Add secret in [Webhooks](https://app.aikido.dev/settings/integrations/api/webhooks). Store that workspace signing secret as webhook_signature. Grant webhooks:read and webhooks:write to register one event per HTTPS callback subscription. For example, use issues.openCreated for issue.open.created. Preserve the original body and keep clocks synchronized. Verification requires a valid SHA-256 HMAC and a dispatch time within 30 seconds. Deduplicate repeated deliveries before acting on them.
 examples:
@@ -128,8 +128,26 @@ apiExamples:
     args: {"body":{"code_repo_id":1,"minimum_severity":"high","fail_on_dependency_scan":true,"fail_on_sast_scan":true,"fail_on_iac_scan":true,"fail_on_secrets_scan":true,"fail_on_malware_scan":true,"post_inline_comments_min_severity":"critical","minimum_license_severity":"high","fail_on_code_quality_scan":true,"enable_code_quality_scan":true,"post_code_quality_inline_comments_min_severity":"medium","run_deep_audit_pr_scan":true}}
   teams.list:
     args: {"page":0,"per_page":20}
+  teams.replaceResponsibilities:
+    args: {"team_id":1,"body":{"responsibilities":[{"type":"code_repository","id":2},{"type":"code_repository","id":5}]}}
+  issues.getReachability:
+    args: {"issue_id":1,"include_dev_deps":false}
+  issues.getCveExploitability:
+    args: {"issue_id":1}
+  issues.getCveExploitabilityBulk:
+    args: {"issue_ids":[1,2]}
+  research.getCveDetails:
+    args: {"cve_id":"CVE-2026-23864"}
+  research.listCweDescriptions:
+    args: {}
+  research.listMalwarePackages:
+    args: {"page":0,"per_page":10}
+  zen.getEvent:
+    args: {"app_id":1,"event_id":2}
+  workspace.getLatestLocalScanInfo:
+    args: {}
   teams.update:
-    args: {"team_id":1,"body":{"name":"Backend developers","responsibilities":[{"type":"code_repository","id":2},{"type":"code_repository","id":5}]}}
+    args: {"team_id": 1, "body": {"name": "Backend developers"}}
   teams.linkResourceToTeam:
     args: {"team_id":1,"body":{"repo_id":1,"repo_path_limitation":{"limitation_type":"include","paths":["/client/","/tests/client/"]}}}
   teams.unlinkResourceFromTeam:

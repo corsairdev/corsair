@@ -1,7 +1,7 @@
 ---
 title: "Aikido Security API: Issues"
 sidebarTitle: "Issues"
-description: "Aikido Security API reference for Issues: 19 `aikido.api.*` operations with input and output types."
+description: "Aikido Security API reference for Issues: 22 `aikido.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -319,6 +319,102 @@ await corsair.aikido.api.issues.get({ issue_id: 1 });
 
 ---
 
+## getCveExploitability
+
+`issues.getCveExploitability`
+
+Read existing CVE triage decisions and severity changes for an issue. Requires issues:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.issues.getCveExploitability({ issue_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cve_exploitability_results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cve_exploitability_results full type">
+
+```text
+{
+  issue_id: number | string,
+  cve_id?: string | null,
+  proposed_action?: string | null,
+  action_executed?: boolean,
+  target_severity?: string | null,
+  from_severity?: string | null,
+  created_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCveExploitabilityBulk
+
+`issues.getCveExploitabilityBulk`
+
+Read existing CVE triage decisions and severity changes for up to 100 issues. Requires issues:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.issues.getCveExploitabilityBulk({
+	issue_ids: [1, 2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_ids` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cve_exploitability_results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cve_exploitability_results full type">
+
+```text
+{
+  issue_id: number | string,
+  cve_id?: string | null,
+  proposed_action?: string | null,
+  action_executed?: boolean,
+  target_severity?: string | null,
+  from_severity?: string | null,
+  created_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## getIssueGroupDetails
 
 `issues.getIssueGroupDetails`
@@ -384,6 +480,48 @@ await corsair.aikido.api.issues.getMany({ issue_ids: '1,2' });
   severity_score?: number | null,
   type?: string | null
 }[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getReachability
+
+`issues.getReachability`
+
+Read existing package reachability evidence for an issue. Requires issues:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.issues.getReachability({ issue_id: 1, include_dev_deps: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `number \| string` | Yes | — |
+| `include_dev_deps` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  package_name?: string | null,
+  package_version?: string | null,
+  files?: {
+    file_path: string,
+    line_numbers: number[]
+  }[] | null
+}[][]
 ```
 </Accordion>
 </AccordionGroup>

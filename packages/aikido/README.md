@@ -10,11 +10,11 @@ pnpm add @corsair-dev/aikido
 
 ## Setup
 
-Have a workspace admin create a client in [REST API settings](https://app.aikido.dev/settings/integrations/api/aikido/rest). Use its client ID and secret. Match the workspace region (eu by default, us, au or me). Connect checks workspace.get with basics:read. Add issues:read for issue triage and teams:read to find team IDs. Grant only the additional scopes listed on the operations you use. Keep credentials in your server's key store.
+Have a workspace admin create a client in [REST API settings](https://app.aikido.dev/settings/integrations/api/aikido/rest). Use its client ID and secret. Match the workspace region (eu by default, us, au or me). A wrong region can look like a wrong secret. The plugin uses that region for both client credentials and API requests. Connect checks workspace.get with basics:read. Add issues:read for issue triage and teams:read to find team IDs. Grant only the additional scopes listed on the operations you use. Keep credentials in your server's key store.
 
-For a user grant, register a Public app with the exact callback URL. Set the plugin scopes to include basics:read and the scopes needed by the workflow. Aikido must verify the app before it can connect other customers. See [Authorization](https://apidocs.aikido.dev/reference/authorization).
+For a user grant, register a Public app with the exact callback URL. User sign-in is documented for EU workspaces only. Configure basics:read and the workflow scopes in the app settings. The plugin requests no extra scopes by default. Aikido must verify the app before it can connect other customers. See [Authorization](https://apidocs.aikido.dev/reference/authorization).
 
-Start with issues.listOpenGroups and use the group ID in issues.getIssueGroupDetails. Lists with page and per_page start at page 0. Increment page with the same filters. On lists with the X-Has-Next-Page header, read data and follow nextPage even after a short page. An absent hasNextPage means the server omitted the header. Allow for the workspace rate limit and respect Retry-After. Check the workspace before repeating any interrupted change. Store newly issued application tokens immediately. Treat issue details and exported reports as confidential.
+Start with issues.listOpenGroups and use the group ID in issues.getIssueGroupDetails. Lists with page and per_page start at page 0. Increment page with the same filters. On lists with the X-Has-Next-Page header, read data and follow nextPage even after a short page. An absent hasNextPage means the server omitted the header. Allow for 20 calls per minute per workspace and respect Retry-After. Check the workspace before repeating any interrupted change. Store newly issued application tokens immediately. Treat issue details and exported reports as confidential.
 
 An admin must choose Add secret in [Webhooks](https://app.aikido.dev/settings/integrations/api/webhooks). Store that workspace signing secret as webhook_signature. Grant webhooks:read and webhooks:write to register one event per HTTPS callback subscription. For example, use issues.openCreated for issue.open.created. Preserve the original body and keep clocks synchronized. Verification requires a valid SHA-256 HMAC and a dispatch time within 30 seconds. Deduplicate repeated deliveries before acting on them.
 
@@ -68,11 +68,11 @@ An admin must choose Add secret in [Webhooks](https://app.aikido.dev/settings/in
 | `containers.generateContainerSBOM` | `aikido.api.containers.generateContainerSBOM` | `read` | Returns an SBOM of all packages & licenses found in specified containers Requires repositories:write. |
 | `containers.get` | `aikido.api.containers.get` | `read` | Returns the requested container repository Requires containers:read. |
 | `containers.getContainerRegistry` | `aikido.api.containers.getContainerRegistry` | `read` | Returns the requested container registry Requires containers:read. |
-| `containers.linkCodeRepoToContainer` | `aikido.api.containers.linkCodeRepoToContainer` | `destructive` | Link code repository to container Requires containers:write. |
+| `containers.linkCodeRepoToContainer` | `aikido.api.containers.linkCodeRepoToContainer` | `write` | Link code repository to container Requires containers:write. |
 | `containers.list` | `aikido.api.containers.list` | `read` | Returns a list of all the active container repositories in your account Requires repositories:read. |
 | `containers.listContainerRepoRunners` | `aikido.api.containers.listContainerRepoRunners` | `read` | Returns a list of places where a container image runs, such as AWS lambdas, AWS ECS, Azure Jobs, Kubernetes pods,.. Requires containers:read. |
-| `containers.removeContainerLabel` | `aikido.api.containers.removeContainerLabel` | `destructive` | Remove a label from a container repository Requires containers:write. |
-| `containers.unlinkCodeRepoToContainer` | `aikido.api.containers.unlinkCodeRepoToContainer` | `destructive` | Unlink code repository from container Requires containers:write. |
+| `containers.removeContainerLabel` | `aikido.api.containers.removeContainerLabel` | `write` | Remove a label from a container repository Requires containers:write. |
+| `containers.unlinkCodeRepoToContainer` | `aikido.api.containers.unlinkCodeRepoToContainer` | `write` | Unlink code repository from container Requires containers:write. |
 | `containers.updateContainerBuildArgs` | `aikido.api.containers.updateContainerBuildArgs` | `destructive` | Adds the given build args to the container to be used during Autofix. If the container already has a build arg with the same name, its value is overwritten. Other build args for the container are left untouched. Requires containers:write. |
 | `containers.updateContainerInternetConnection` | `aikido.api.containers.updateContainerInternetConnection` | `write` | Update container connectivity status Requires container:write. |
 | `containers.updateContainerLabel` | `aikido.api.containers.updateContainerLabel` | `write` | Update a label for a container repository Requires containers:write. |
@@ -86,6 +86,9 @@ An admin must choose Add secret in [Webhooks](https://app.aikido.dev/settings/in
 | `domains.listSubdomains` | `aikido.api.domains.listSubdomains` | `read` | List all the subdomains for a attack surface domain Requires domains:read. |
 | `domains.removeDomain` | `aikido.api.domains.removeDomain` | `destructive` | Removes a domain with a specified id Requires domains:write. |
 | `domains.removeSubdomain` | `aikido.api.domains.removeSubdomain` | `destructive` | Removes a subdomain from a attack surface domain Requires domains:write. |
+| `issues.getCveExploitabilityBulk` | `aikido.api.issues.getCveExploitabilityBulk` | `read` | Read existing CVE triage decisions and severity changes for up to 100 issues. Requires issues:read. |
+| `issues.getCveExploitability` | `aikido.api.issues.getCveExploitability` | `read` | Read existing CVE triage decisions and severity changes for an issue. Requires issues:read. |
+| `issues.getReachability` | `aikido.api.issues.getReachability` | `read` | Read existing package reachability evidence for an issue. Requires issues:read. |
 | `issues.addNoteToIssueGroup` | `aikido.api.issues.addNoteToIssueGroup` | `write` | Add note to issue group Requires issues:write. |
 | `issues.adjustGroupSeverity` | `aikido.api.issues.adjustGroupSeverity` | `write` | Adjust severity of an issue group to 'critical', 'high', 'medium' or 'low' Requires issues:write. |
 | `issues.adjustSeverity` | `aikido.api.issues.adjustSeverity` | `write` | Adjust severity of a single issue to 'critical', 'high', 'medium' or 'low' Requires issues:write. |
@@ -137,7 +140,7 @@ An admin must choose Add secret in [Webhooks](https://app.aikido.dev/settings/in
 | `repositories.importNewCodeRepositories` | `aikido.api.repositories.importNewCodeRepositories` | `destructive` | Triggers a code repositories sync with your Git provider Requires repositories:write. |
 | `repositories.list` | `aikido.api.repositories.list` | `read` | Returns a list of all the active code repositories in your account Requires repositories:read. |
 | `repositories.removeCodeRepoExcludePath` | `aikido.api.repositories.removeCodeRepoExcludePath` | `destructive` | Remove an exclude path from a code repo Requires repositories:write. |
-| `repositories.removeCodeRepoLabel` | `aikido.api.repositories.removeCodeRepoLabel` | `destructive` | Remove a label from a code repository Requires repositories:write. |
+| `repositories.removeCodeRepoLabel` | `aikido.api.repositories.removeCodeRepoLabel` | `write` | Remove a label from a code repository Requires repositories:write. |
 | `repositories.setEnvironmentVariables` | `aikido.api.repositories.setEnvironmentVariables` | `destructive` | Add or update environment variables, including Gradle private registry variables such as ORG_GRADLE_PROJECT_*. An environment variable that already exists is overwritten. Keys omitted from the request are left unchanged. This endpoint does not delete environment variables. Requires repositories:write. |
 | `repositories.updateCodeRepoConnectivity` | `aikido.api.repositories.updateCodeRepoConnectivity` | `write` | Update code repository connectivity Requires repositories:write. |
 | `repositories.updateCodeRepoDevDepScan` | `aikido.api.repositories.updateCodeRepoDevDepScan` | `destructive` | Update code repository dev dependency scanning Requires repositories:write. |
@@ -145,6 +148,9 @@ An admin must choose Add secret in [Webhooks](https://app.aikido.dev/settings/in
 | `repositories.updateCodeRepoSensitivity` | `aikido.api.repositories.updateCodeRepoSensitivity` | `write` | Update code repository sensitivity Requires repositories:write. |
 | `requests.listUserRequests` | `aikido.api.requests.listUserRequests` | `read` | Returns a paginated list of user requests in your account. Use the header X-Has-Next-Page for pagination. Requires request_inbox:read. |
 | `requests.reviewUserRequest` | `aikido.api.requests.reviewUserRequest` | `destructive` | Reviews a user request Requires request_inbox:write. |
+| `research.listMalwarePackages` | `aikido.api.research.listMalwarePackages` | `read` | List packages flagged by the malware feed. Requires research:read. |
+| `research.listCweDescriptions` | `aikido.api.research.listCweDescriptions` | `read` | List weakness classes and descriptions. Requires research:read. |
+| `research.getCveDetails` | `aikido.api.research.getCveDetails` | `read` | Look up package, severity and patched versions by CVE ID. Requires research:read. |
 | `research.getChangelogSummary` | `aikido.api.research.getChangelogSummary` | `read` | Get changelog summary for package Requires research:read. |
 | `research.getPackageDetails` | `aikido.api.research.getPackageDetails` | `read` | Returns the health of the latest available version of a package, plus any malware and known vulnerabilities found across all its versions. Requires research:read. |
 | `research.getPackageHealthBulk` | `aikido.api.research.getPackageHealthBulk` | `read` | Returns a health score and summary for each requested package version that has been scored. Packages must use the name@version format. Maven package names must include the group and artifact IDs, for example org.springframework:spring-core@6.2.3. Packages without a score are not included. A missing result does not mean that the package or version does not exist. Requires research:read. |
@@ -167,6 +173,7 @@ An admin must choose Add secret in [Webhooks](https://app.aikido.dev/settings/in
 | `tasks.mapReposToProject` | `aikido.api.tasks.mapReposToProject` | `destructive` | Map code repo to task tracking projects. Make sure the mapping mode is set to 'repos' in the task tracker settings. Requires task_tracking:write. |
 | `tasks.mapTeamsToProject` | `aikido.api.tasks.mapTeamsToProject` | `destructive` | Map teams to task tracking projects. Make sure the mapping mode is set to 'teams' in the task tracker settings. Requires task_tracking:write. |
 | `tasks.unlinkTaskFromIssueGroup` | `aikido.api.tasks.unlinkTaskFromIssueGroup` | `write` | Removes the link between a task and an issue group. Requires task_tracking:write. |
+| `teams.replaceResponsibilities` | `aikido.api.teams.replaceResponsibilities` | `destructive` | Replace all team responsibilities. An empty list clears the entire set. Requires teams:write. |
 | `teams.addUserToTeam` | `aikido.api.teams.addUserToTeam` | `destructive` | Add user to team Requires teams:write. |
 | `teams.create` | `aikido.api.teams.create` | `write` | Create a new team Requires teams:write. |
 | `teams.createParentTeam` | `aikido.api.teams.createParentTeam` | `write` | Create a new parent team and link it to the provided child teams. Parent teams aggregate the responsibilities of their child teams. Unknown child team IDs are ignored. Requires teams:write. |
@@ -175,7 +182,7 @@ An admin must choose Add secret in [Webhooks](https://app.aikido.dev/settings/in
 | `teams.list` | `aikido.api.teams.list` | `read` | Returns a list of all the teams in your account Requires teams:read. |
 | `teams.removeUserFromTeam` | `aikido.api.teams.removeUserFromTeam` | `destructive` | Remove user from team Requires teams:write. |
 | `teams.unlinkResourceFromTeam` | `aikido.api.teams.unlinkResourceFromTeam` | `destructive` | Unlink resource from team Requires teams:write. |
-| `teams.update` | `aikido.api.teams.update` | `write` | Update an existing team Requires teams:write. |
+| `teams.update` | `aikido.api.teams.update` | `write` | Rename a team without changing its responsibilities. Requires teams:write. |
 | `teams.updateChildTeamsForParentTeam` | `aikido.api.teams.updateChildTeamsForParentTeam` | `destructive` | Replace the child teams linked to a parent team. The provided list of child team IDs entirely replaces the current set: missing child teams are linked and extra child teams are unlinked. Parent team responsibilities are then recalculated from the linked child teams. Requires teams:write. |
 | `teams.updateTeamRepoPathLimitation` | `aikido.api.teams.updateTeamRepoPathLimitation` | `destructive` | Update the path limitations for a repository that is already linked to a team. This works for both manually created and imported teams (e.g. GitHub teams), and does not change which resources are linked to the team. Requires teams:write. |
 | `users.disableUser` | `aikido.api.users.disableUser` | `destructive` | Disable (remove from the workspace) the specified user Requires users:write. |
@@ -187,10 +194,12 @@ An admin must choose Add secret in [Webhooks](https://app.aikido.dev/settings/in
 | `users.updateUserRights` | `aikido.api.users.updateUserRights` | `destructive` | Update the specified user rights Requires users:write. |
 | `virtualMachines.exportVirtualMachineSBOM` | `aikido.api.virtualMachines.exportVirtualMachineSBOM` | `read` | Returns a SBOM of a virtual machine Requires virtual_machines:read. |
 | `virtualMachines.listVirtualMachines` | `aikido.api.virtualMachines.listVirtualMachines` | `read` | Returns a list of all the virtual machines in your account Requires virtual_machines:read. |
+| `workspace.getLatestLocalScanInfo` | `aikido.api.workspace.getLatestLocalScanInfo` | `read` | Read the current local scanner version. |
 | `workspace.get` | `aikido.api.workspace.get` | `read` | Returns information about the workspace of the client Requires basics:read. |
 | `workspace.getSlaSettings` | `aikido.api.workspace.getSlaSettings` | `read` | Returns the SLA settings for the workspace Requires basics:read. |
 | `workspace.getWalletBalance` | `aikido.api.workspace.getWalletBalance` | `read` | Returns the current credit balance of the workspace's wallet Requires basics:read. |
 | `workspace.getWorkspaceConfigurationErrors` | `aikido.api.workspace.getWorkspaceConfigurationErrors` | `read` | Returns the configuration errors of the workspace Requires basics:read. |
+| `zen.getEvent` | `aikido.api.zen.getEvent` | `read` | Read a Zen event ID, kind and timestamp. Request data is excluded. Requires firewall:read. |
 | `zen.createApp` | `aikido.api.zen.createApp` | `destructive` | Create a new Zen app Store the issued token now. Requires firewall:write. |
 | `zen.deleteApp` | `aikido.api.zen.deleteApp` | `destructive` | Delete a Zen app Requires firewall:write. |
 | `zen.getApp` | `aikido.api.zen.getApp` | `read` | Get a Zen app Requires firewall:read. |

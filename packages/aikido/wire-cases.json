@@ -1029,7 +1029,7 @@
     "reply": {
       "success": 1
     },
-    "risk": "destructive"
+    "risk": "write"
   },
   {
     "id": "repositories.deleteCodeRepo",
@@ -1379,17 +1379,7 @@
     "args": {
       "team_id": 1,
       "body": {
-        "name": "Backend developers",
-        "responsibilities": [
-          {
-            "type": "code_repository",
-            "id": 2
-          },
-          {
-            "type": "code_repository",
-            "id": 5
-          }
-        ]
+        "name": "Backend developers"
       }
     },
     "path": "/teams/1",
@@ -1884,7 +1874,7 @@
     "reply": {
       "success": 1
     },
-    "risk": "destructive"
+    "risk": "write"
   },
   {
     "id": "containers.unlinkCodeRepoToContainer",
@@ -1899,7 +1889,7 @@
     "reply": {
       "success": 1
     },
-    "risk": "destructive"
+    "risk": "write"
   },
   {
     "id": "containers.updateContainerRegistryAccessToken",
@@ -2018,7 +2008,7 @@
     "reply": {
       "success": 1
     },
-    "risk": "destructive"
+    "risk": "write"
   },
   {
     "id": "containers.updateContainerBuildArgs",
@@ -4570,6 +4560,179 @@
         ]
       }
     ],
+    "risk": "read"
+  },
+  {
+    "id": "teams.replaceResponsibilities",
+    "method": "PUT",
+    "args": {
+      "team_id": 1,
+      "body": {
+        "responsibilities": [
+          {
+            "type": "code_repository",
+            "id": 2
+          },
+          {
+            "type": "code_repository",
+            "id": 5
+          }
+        ]
+      }
+    },
+    "path": "/teams/1",
+    "query": {},
+    "reply": {
+      "status": "ok"
+    },
+    "risk": "destructive"
+  },
+  {
+    "id": "issues.getReachability",
+    "method": "GET",
+    "args": {
+      "issue_id": 1,
+      "include_dev_deps": false
+    },
+    "path": "/issues/1/reachability",
+    "query": {
+      "include_dev_deps": "false"
+    },
+    "reply": [
+      [
+        {
+          "package_name": null,
+          "package_version": null,
+          "files": [
+            {
+              "file_path": "/app.js",
+              "line_numbers": [2, 5]
+            }
+          ]
+        }
+      ]
+    ],
+    "risk": "read"
+  },
+  {
+    "id": "issues.getCveExploitability",
+    "method": "GET",
+    "args": {
+      "issue_id": 1
+    },
+    "path": "/issues/1/cveExploitability",
+    "query": {},
+    "reply": {
+      "cve_exploitability_results": [
+        {
+          "issue_id": 1,
+          "cve_id": null,
+          "action_executed": false
+        }
+      ]
+    },
+    "risk": "read"
+  },
+  {
+    "id": "issues.getCveExploitabilityBulk",
+    "method": "GET",
+    "args": {
+      "issue_ids": [1, 2]
+    },
+    "path": "/issues/cveExploitability/bulk",
+    "query": {
+      "issue_ids": "1,2"
+    },
+    "reply": {
+      "cve_exploitability_results": [
+        {
+          "issue_id": 1,
+          "cve_id": null,
+          "action_executed": false
+        }
+      ]
+    },
+    "risk": "read"
+  },
+  {
+    "id": "research.getCveDetails",
+    "method": "GET",
+    "args": {
+      "cve_id": "CVE-2026-23864"
+    },
+    "path": "/cve/CVE-2026-23864",
+    "query": {},
+    "reply": {
+      "cve": "AIKIDO-2026-10095",
+      "related_cve_id": "CVE-2026-23864",
+      "severity_score": "High",
+      "published": "2026-01-27",
+      "patch_versions": []
+    },
+    "risk": "read"
+  },
+  {
+    "id": "research.listCweDescriptions",
+    "method": "GET",
+    "args": {},
+    "path": "/research/cwe",
+    "query": {},
+    "reply": [
+      {
+        "cwe_class": "CWE-89",
+        "description": "SQL injection"
+      }
+    ],
+    "risk": "read"
+  },
+  {
+    "id": "research.listMalwarePackages",
+    "method": "GET",
+    "args": {
+      "page": 0,
+      "per_page": 10
+    },
+    "path": "/research/malware/packages",
+    "query": {
+      "page": "0",
+      "per_page": "10"
+    },
+    "reply": [
+      {
+        "id": 1,
+        "ecosystem": "npm",
+        "package_name": "malware-package",
+        "version": "1.0.0",
+        "status": "MALWARE"
+      }
+    ],
+    "risk": "read"
+  },
+  {
+    "id": "zen.getEvent",
+    "method": "GET",
+    "args": {
+      "app_id": 1,
+      "event_id": 2
+    },
+    "path": "/firewall/apps/1/events/2",
+    "query": {},
+    "reply": {
+      "eventId": 2,
+      "type": "blocked",
+      "received_at": 1703243502
+    },
+    "risk": "read"
+  },
+  {
+    "id": "workspace.getLatestLocalScanInfo",
+    "method": "GET",
+    "args": {},
+    "path": "/localscan/latest",
+    "query": {},
+    "reply": {
+      "version": "1.0.0"
+    },
     "risk": "read"
   }
 ]

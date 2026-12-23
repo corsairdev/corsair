@@ -34,6 +34,13 @@ const reference = z.object({
 	created_at: z.int(),
 	dispatched_at: z.int(),
 	resourceId: id.optional(),
+	issue_id: id.optional(),
+	issue_group_id: id.optional(),
+	scan_id: id.optional(),
+	app_id: id.optional(),
+	event_id: id.optional(),
+	task_id: id.optional(),
+	id: id.optional(),
 });
 // Core supplies parsed JSON for matching and the original text for signature verification.
 function parse(body: unknown) {
@@ -42,6 +49,7 @@ function parse(body: unknown) {
 			typeof body === 'string' ? JSON.parse(body) : body,
 		);
 		const data = reference.parse({
+			...payload,
 			...envelope,
 			resourceId:
 				payload?.issue_id ??
@@ -71,20 +79,34 @@ function signature(headers: RawWebhookRequest['headers']) {
 export function match(req: RawWebhookRequest) {
 	return Boolean(signature(req.headers) && parse(req.body));
 }
+// A verified before hook may run longer than the dispatch window. Recheck
+// the MAC in the handler and use the original clock only for this request.
+const arrivals = new WeakMap<object, number>();
 function verify(
 	req: { headers: RawWebhookRequest['headers']; rawBody?: string },
 	secret: string,
+	now = Date.now(),
 ) {
 	const signed = signature(req.headers);
 	if (!signed || !secret?.trim() || !req.rawBody) return false;
 	const wanted = createHmac('sha256', secret)
 		.update(req.rawBody, 'utf8')
 		.digest();
-	if (!timingSafeEqual(wanted, Buffer.from(signed, 'hex'))) return false;
+	if (!timingSafeEqual(wanted, Buffer.from(signed, 'hex'))) {
+		// The published verifier signs the compact serialization of the parsed event.
+		try {
+			const compact = JSON.stringify(JSON.parse(req.rawBody));
+			const canonical = createHmac('sha256', secret)
+				.update(compact, 'utf8')
+				.digest();
+			if (!timingSafeEqual(canonical, Buffer.from(signed, 'hex'))) return false;
+		} catch {
+			return false;
+		}
+	}
 	const event = parse(req.rawBody);
 	return (
-		!!event &&
-		Math.abs(Math.floor(Date.now() / 1000) - event.data.dispatched_at) <= 30
+		!!event && Math.abs(Math.floor(now / 1000) - event.data.dispatched_at) <= 30
 	);
 }
 export const webhookContract: PluginWebhookContract = {
@@ -97,13 +119,15 @@ function receive(
 	event: Event,
 ): CorsairWebhook<
 	AikidoContext,
-	z.input<typeof delivery>,
+	z.input<typeof reference>,
 	z.output<typeof reference>
 > {
 	return {
 		match: (req) => parse(req.body)?.action === events[event],
 		handler: async (ctx, req) => {
-			if (req.hubVerified !== true && !verify(req, ctx.key))
+			const received = arrivals.get(req);
+			arrivals.delete(req);
+			if (req.hubVerified !== true && !verify(req, ctx.key, received))
 				return {
 					success: false,
 					statusCode: 401,
@@ -186,11 +210,23 @@ export function protectHooks(hooks: Hooks): Hooks {
 						action,
 						{
 							...hook,
-							before(ctx: AikidoContext, request: WebhookRequest) {
+							async before(ctx: AikidoContext, request: WebhookRequest) {
+								const received = Date.now();
 								if (request.hubVerified === true || verify(request, ctx.key)) {
 									const payload = parse(request.rawBody ?? request.payload);
-									if (payload && payload.action === group + '.' + action)
-										return before(ctx, { ...request, payload: payload.data });
+									if (payload && payload.action === group + '.' + action) {
+										const result = await before(ctx, {
+											...request,
+											payload: payload.data,
+										});
+										if (
+											result.continue !== false &&
+											request.hubVerified !== true &&
+											result.args.rawBody === request.rawBody
+										)
+											arrivals.set(result.args, received);
+										return result;
+									}
 								}
 								return { ctx, args: request, continue: true };
 							},
