@@ -1,0 +1,24 @@
+# Hostaway for Corsair
+
+Manage listings, bookings and availability, send guest messages and download Hostaway financial reports.
+
+## Connect
+
+In Hostaway API Keys, create a key for this integration and copy the account ID and secret. Use the secret for api_key. The plugin exchanges these credentials for a general access token, waits for activation and reuses it until expiry.
+
+Install `@corsair-dev/hostaway` and `corsair`. Keep credentials on your server.
+
+```ts
+import { createCorsair } from 'corsair';
+import { hostaway } from '@corsair-dev/hostaway';
+
+const app = createCorsair({ plugins: [hostaway({
+  key: process.env.HOSTAWAY_API_KEY,
+  accountId: process.env.HOSTAWAY_ACCOUNT_ID,
+})] });
+const result = await app.hostaway.api.listings.list({"limit":1});
+```
+
+Start with listings.list and pass listingId to calendar.get. Check availability and pricing before reservations.create. Sending a message, changing inventory or booking a stay requires approval. A reservation update with price components can delete omitted components. Read results omit door and Wi-Fi credentials. Use limit and offset for pages. Reports return CSV files. Unified webhooks can be configured through the API but have no published signature. Their saved login and password are not returned.
+
+[API reference](https://api.hostaway.com/documentation)

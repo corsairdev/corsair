@@ -744,6 +744,7 @@ export const BaseProviders = [
 	'honeycomb',
 	'honeyhive',
 	'hookdeck',
+	'hostaway',
 	'hostinger',
 	'hotspotsystem',
 	'housecallpro',
@@ -2472,6 +2473,7 @@ export const ProviderDisplayNames = {
 	honeycomb: 'Honeycomb',
 	honeyhive: 'HoneyHive',
 	hookdeck: 'Hookdeck',
+	hostaway: 'Hostaway',
 	hostinger: 'Hostinger',
 	hotspotsystem: 'HotspotSystem',
 	housecallpro: 'Housecall Pro',
@@ -4207,6 +4209,7 @@ export type AllProviders =
 	| 'honeycomb'
 	| 'honeyhive'
 	| 'hookdeck'
+	| 'hostaway'
 	| 'hostinger'
 	| 'hotspotsystem'
 	| 'housecallpro'

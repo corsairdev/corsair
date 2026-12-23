@@ -1,0 +1,487 @@
+displayName: Hostaway
+domain: hostaway.com
+description: Manage listings, bookings and availability, send guest messages and download Hostaway financial reports.
+category: travel
+readmeAuthLine: In Hostaway API Keys, create a key for this integration and copy the account ID and secret. Use the secret for api_key. The plugin
+  exchanges these credentials for a general access token, waits for activation and reuses it until expiry.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Hostaway secret
+      placeholder: In Hostaway API Keys, create a key for this integration and copy the account ID and secret. Use the secret for api_key. The
+        plugin exchanges these credentials for a general access token, waits for activation and reuses it until expiry.
+    account_id:
+      required: true
+      label: Hostaway account ID
+      placeholder: In Hostaway API Keys, create a key for this integration and copy the account ID and secret. Use the secret for api_key. The
+        plugin exchanges these credentials for a general access token, waits for activation and reuses it until expiry.
+  check:
+    op: listings.list
+    args: &id001
+      limit: 1
+overviewNote: 'In Hostaway API Keys, create a key for this integration and copy the account ID and secret. Use the secret for api_key. The plugin
+  exchanges these credentials for a general access token, waits for activation and reuses it until expiry.
+
+
+  Start with listings.list and pass listingId to calendar.get. Check availability and pricing before reservations.create. Sending a message, changing
+  inventory or booking a stay requires approval. A reservation update with price components can delete omitted components. Read results omit door
+  and Wi-Fi credentials. Use limit and offset for pages. Reports return CSV files. Unified webhooks can be configured through the API but have
+  no published signature. Their saved login and password are not returned.
+
+
+  [API reference](https://api.hostaway.com/documentation)'
+examples:
+  read:
+    path: listings.list
+    title: Retrieve a listings list
+    args: *id001
+apiExamples:
+  listings.list:
+    args:
+      limit: 10
+      offset: 0
+  listings.create:
+    args:
+      body:
+        propertyTypeId: support
+        name: support
+  listings.get:
+    args:
+      listingId: 12
+  listings.update:
+    args:
+      listingId: 12
+      body:
+        propertyTypeId: support
+        name: support
+  listings.remove:
+    args:
+      listingId: 12
+  listings.addImages:
+    args:
+      listingId: 12
+      body:
+        images:
+        - url: https://example.org/cottage.jpg
+  listings.exportToAirbnb:
+    args:
+      listingId: 12
+      body:
+        id: 12
+  listingFeeSettings.get:
+    args:
+      listingId: 12
+  listingFeeSettings.create:
+    args:
+      listingId: 12
+      body:
+        feeType: support
+        feeTitle: support
+  listingFeeSettings.update:
+    args:
+      listingId: 12
+      body:
+        feeType: support
+        feeTitle: support
+  listingFeeSettings.remove:
+    args:
+      id: 12
+  agreements.get:
+    args:
+      listingId: 12
+  agreements.create:
+    args:
+      listingId: 12
+      body:
+        text: support
+  agreements.update:
+    args:
+      listingId: 12
+      body:
+        text: support
+  agreements.remove:
+    args:
+      id: 12
+  agreements.duplicate:
+    args:
+      body:
+        listingId: support
+        listingIds: support
+  pricing.get:
+    args:
+      listingId: 12
+  pricing.update:
+    args:
+      listingId: 12
+      body:
+        isAirbnbLOSActive: support
+        isBookingLOSActive: support
+  listingUnits.list:
+    args:
+      listingMapId: 12
+  cancellationPolicies.list:
+    args: {}
+  cancellationPolicies.create:
+    args:
+      body:
+        name: support
+        cancellationPolicyItem: support
+  cancellationPolicies.listAirbnb:
+    args: {}
+  cancellationPolicies.listBooking:
+    args: {}
+  cancellationPolicies.listMarriott:
+    args: {}
+  cancellationPolicies.listVrbo:
+    args: {}
+  cancellationPolicies.get:
+    args:
+      policyId: 12
+  cancellationPolicies.update:
+    args:
+      policyId: 12
+      body:
+        name: support
+        cancellationPolicyItem: support
+  cancellationPolicies.remove:
+    args:
+      policyId: 12
+  reservations.list:
+    args:
+      limit: 10
+      offset: 0
+  reservations.create:
+    args:
+      body:
+        channelId: 2000
+        listingMapId: 12
+        guestName: Sam Lee
+        arrivalDate: '2027-01-02'
+        departureDate: '2027-01-06'
+        numberOfGuests: 2
+  reservations.get:
+    args:
+      reservationId: 12
+  reservations.update:
+    args:
+      reservationId: 12
+      body:
+        guestName: Sam Lee
+  reservations.remove:
+    args:
+      reservationId: 12
+  reservations.listLogs:
+    args:
+      reservationId: 12
+  reservations.cancel:
+    args:
+      reservationId: 12
+      body:
+        cancelledBy: host
+  reservations.cancelInvalidCard:
+    args:
+      reservationId: 12
+  reservations.reportNoShow:
+    args:
+      reservationId: 12
+      body:
+        waivedFees: support
+  calendar.calculatePrice:
+    args:
+      listingId: 12
+      body:
+        startingDate: '2027-01-02'
+        endingDate: '2027-01-06'
+        numberOfGuests: 2
+        version: 2
+  financeFields.list:
+    args:
+      reservationId: 12
+  financeFields.update:
+    args:
+      reservationId: 12
+      financeFieldId: 12
+      body:
+        value: support
+        isIncludedInTotalPrice: support
+  paymentCards.addPaymentMethodId:
+    args:
+      reservationId: 12
+      body:
+        paymentMethodId: support
+  paymentCards.setDefault:
+    args:
+      reservationId: 12
+      cardId: 12
+      body:
+        id: 12
+  paymentCards.reportInvalidCard:
+    args:
+      reservationId: 12
+      body:
+        id: 12
+  reservations.listPaymentMethods:
+    args: {}
+  reservations.getAgreement:
+    args:
+      reservationId: 12
+  messageTemplates.listForReservation:
+    args:
+      reservationId: 12
+  messageTemplates.getForReservation:
+    args:
+      reservationId: 12
+      messageTemplateId: 12
+  calendar.get:
+    args:
+      listingId: 12
+  calendar.update:
+    args:
+      listingId: 12
+      body:
+        startDate: '2027-01-01'
+        endDate: '2027-01-03'
+        price: 125
+  calendar.updateIntervals:
+    args:
+      listingId: 12
+      body:
+      - startDate: '2027-01-01'
+        endDate: '2027-01-03'
+        isAvailable: 0
+  conversations.list:
+    args:
+      limit: 10
+      offset: 0
+  reservations.listConversations:
+    args:
+      reservationId: 12
+  conversations.get:
+    args:
+      conversationId: 12
+  messages.list:
+    args:
+      limit: 10
+      offset: 0
+      conversationId: 12
+  messages.send:
+    args:
+      conversationId: 12
+      body:
+        body: Welcome to the cottage.
+        communicationType: email
+  messages.get:
+    args:
+      conversationId: 12
+      conversationMessageId: 12
+  messageTemplates.list:
+    args: {}
+  messageTemplates.get:
+    args:
+      messageTemplateId: 12
+  amenities.list:
+    args: {}
+  bedTypes.list:
+    args: {}
+  propertyTypes.list:
+    args: {}
+  customFields.list:
+    args: {}
+  customFields.create:
+    args:
+      body:
+        name: support
+        varName: support
+  customFields.update:
+    args:
+      id: 12
+      body:
+        name: support
+        varName: support
+  customFields.remove:
+    args:
+      id: 12
+  countries.list:
+    args: {}
+  currencies.list:
+    args: {}
+  languages.list:
+    args: {}
+  timezones.list:
+    args: {}
+  stripe.getListingPublicKey:
+    args:
+      listingMapId: 12
+  stripe.createSetupIntent:
+    args:
+      listingMapId: 12
+      body:
+        id: 12
+  standardFields.list:
+    args:
+      reservationId: 12
+  calculatedFields.list:
+    args:
+      reservationId: 12
+  financeCustomFormula.list:
+    args: {}
+  reports.downloadStandard:
+    args:
+      body:
+        format: csv
+        listingMapIds:
+        - 12
+  reports.downloadConsolidated:
+    args:
+      body:
+        format: csv
+        listingMapIds:
+        - 12
+  reports.downloadCalculated:
+    args:
+      body:
+        format: csv
+        listingMapIds:
+        - 12
+  reports.downloadListingFinancials:
+    args:
+      body:
+        format: csv
+        listingMapIds:
+        - 12
+  accountTaxSettings.list:
+    args: {}
+  listingTaxSettings.get:
+    args:
+      listingId: 12
+  ownerStatements.list:
+    args: {}
+  ownerStatements.get:
+    args:
+      ownerStatementId: 12
+  expenses.list:
+    args: {}
+  expenses.create:
+    args:
+      body:
+        ownerStatementId: support
+        listingMapId: support
+  expenses.get:
+    args:
+      expenseId: 12
+  expenses.remove:
+    args:
+      expenseId: 12
+  expenses.update:
+    args:
+      expenseId: 12
+      body:
+        ownerStatementId: support
+        listingMapId: support
+  reviews.list:
+    args:
+      limit: 10
+      offset: 0
+  reviews.get:
+    args:
+      reviewId: 12
+  reviews.respond:
+    args:
+      reviewId: 12
+      body:
+        revieweeResponse: support
+  users.list:
+    args: {}
+  users.get:
+    args:
+      userId: 12
+  userGroups.list:
+    args: {}
+  guestPayments.list:
+    args:
+      limit: 10
+      offset: 0
+  guestPayments.get:
+    args:
+      guestChargeId: 12
+  guestPayments.create:
+    args:
+      reservationId: 12
+      body:
+        title: Cleaning
+        paymentMethod: cash
+        status: paid
+        amount: 50
+  guestPayments.update:
+    args:
+      reservationId: 12
+      chargeId: 12
+      body:
+        title: support
+        description: support
+  guestPayments.refund:
+    args:
+      reservationId: 12
+      chargeId: 12
+      body:
+        title: support
+        description: support
+  guestPayments.listRules:
+    args: {}
+  coupons.list:
+    args: {}
+  reservationCoupons.create:
+    args:
+      body:
+        couponName: support
+        listingMapId: support
+  reservationCoupons.list:
+    args: {}
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args:
+      body:
+        url: https://example.org/hook
+        isEnabled: 1
+  webhooks.get:
+    args:
+      webhookId: 12
+  webhooks.update:
+    args:
+      webhookId: 12
+      body:
+        url: https://example.org/hook
+        isEnabled: 1
+  webhooks.remove:
+    args:
+      webhookId: 12
+  seasonalRules.list:
+    args:
+      limit: 10
+      offset: 0
+  seasonalRules.listIntervals:
+    args: {}
+  tasks.list:
+    args:
+      limit: 10
+      offset: 0
+  tasks.create:
+    args:
+      body:
+        title: support
+        categoriesMap: support
+  tasks.get:
+    args:
+      taskId: 12
+  tasks.update:
+    args:
+      taskId: 12
+      body:
+        title: support
+        categoriesMap: support
+  tasks.remove:
+    args:
+      taskId: 12
