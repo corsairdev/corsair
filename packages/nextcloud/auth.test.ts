@@ -86,3 +86,13 @@ it('rejects OCS errors inside HTTP 200', async () => {
 		createCorsair({ plugins: [plugin] }).nextcloud.api.account.get({}),
 	).rejects.toMatchObject({ status: 403 });
 });
+
+it('normalizes slash runs without a backtracking suffix match', () => {
+	const source = require('node:fs').readFileSync(
+		require('node:path').join(__dirname, 'client.ts'),
+		'utf8',
+	);
+	expect(source).not.toContain(String.raw`/\/+$/`);
+	expect(source).not.toContain(String.raw`|\/+$/`);
+	expect(serverRoot(server + '/'.repeat(4096))).toBe(server);
+});

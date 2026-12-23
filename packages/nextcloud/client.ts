@@ -21,21 +21,26 @@ export function serverRoot(value: string) {
 				!['localhost', '127.0.0.1', '[::1]'].includes(u.hostname))
 		)
 			throw new Error();
-		return (
-			u.origin +
-			u.pathname
-				.replace(
-					/\/(?:index\.php\/)?(?:apps\/(?:files|dashboard|notes|calendar|contacts)|login|settings\/user\/security)(?:\/.*)?$|\/remote\.php\/dav(?:\/.*)?$|\/index\.php\/?$/,
-					'',
-				)
-				.replace(/\/+$/, '')
+		const path = stripSlashes(u.pathname, false).replace(
+			/\/(?:index\.php\/)?(?:apps\/(?:files|dashboard|notes|calendar|contacts)|login|settings\/user\/security)(?:\/.*)?$|\/remote\.php\/dav(?:\/.*)?$|\/index\.php$/,
+			'',
 		);
+		return u.origin + stripSlashes(path, false);
 	} catch {
 		throw new Error('Invalid Nextcloud server URL');
 	}
 }
+function stripSlashes(value: string, leading = true) {
+	let start = 0,
+		end = value.length;
+	if (leading) while (start < end && value[start] === '/') start++;
+	while (end > start && value[end - 1] === '/') end--;
+	return value.slice(start, end);
+}
 function leaf(href: string) {
-	const last = href.split('?')[0]?.replace(/\/+$/, '').split('/').at(-1);
+	const last = stripSlashes(href.split('?')[0] ?? '')
+		.split('/')
+		.at(-1);
 	if (!last) return undefined;
 	try {
 		return decodeURIComponent(last);
@@ -48,12 +53,7 @@ function segment(v: string) {
 		throw new Error('Invalid Nextcloud path segment');
 	return encodeURIComponent(v);
 }
-const path = (v: string) =>
-	v
-		.replace(/^\/+|\/+$/g, '')
-		.split('/')
-		.map(segment)
-		.join('/');
+const path = (v: string) => stripSlashes(v).split('/').map(segment).join('/');
 function cleanShare(item: unknown) {
 	if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
 	const result = { ...item } as Record<string, unknown>;
