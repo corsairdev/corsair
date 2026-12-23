@@ -32,6 +32,37 @@ const offsetRows = z.array(
 		offset: z.record(z.string(), z.json()).nullable().optional(),
 	}),
 );
+
+const quotaRef = z.strictObject({ id: z.string().min(1) });
+const byteRate = z.union([
+	z.string().regex(/^\d+$/),
+	z.number().int().nonnegative().transform(String),
+]);
+const createQuota = z.strictObject({
+	spec: z.strictObject({
+		display_name: z.string().min(1),
+		description: z.string().optional(),
+		throughput: z
+			.strictObject({
+				ingress_byte_rate: byteRate.optional(),
+				egress_byte_rate: byteRate.optional(),
+			})
+			.refine(
+				(v) =>
+					v.ingress_byte_rate !== undefined || v.egress_byte_rate !== undefined,
+			),
+		cluster: quotaRef,
+		principals: z.array(quotaRef).min(1),
+		environment: quotaRef,
+	}),
+});
+const offsetRequest = z.looseObject({
+	id: z.string(),
+	name: z.string(),
+	type: z.string(),
+	requested_at: z.string(),
+	offsets: offsetRows.nullish(),
+});
 export const confluentEndpointInputSchemas = {
 	'apiKeys.list': z.lazy(() =>
 		z.strictObject({
@@ -1131,7 +1162,7 @@ export const confluentEndpointInputSchemas = {
 			page_token: z.string().optional(),
 		}),
 	),
-	'clientQuotas.create': z.lazy(() => z.strictObject({ body: z.json() })),
+	'clientQuotas.create': z.lazy(() => z.strictObject({ body: createQuota })),
 	'clientQuotas.get': z.lazy(() => z.strictObject({ id: pathId })),
 	'clientQuotas.update': z.lazy(() =>
 		z.strictObject({
@@ -1800,7 +1831,12 @@ export const confluentEndpointInputSchemas = {
 		z.strictObject({ id: pathId, environment: z.string() }),
 	),
 	'customConnectPluginVersions.list': z.lazy(() =>
-		z.strictObject({ plugin_id: pathId, environment: z.string() }),
+		z.strictObject({
+			plugin_id: pathId,
+			environment: z.string(),
+			page_token: z.string().optional(),
+			page_size: z.number().int().positive().optional(),
+		}),
 	),
 	'customConnectPluginVersions.get': z.lazy(() =>
 		z.strictObject({ plugin_id: pathId, id: pathId, environment: z.string() }),
@@ -2184,7 +2220,15 @@ export const confluentEndpointOutputSchemas = {
 					total_size: numeric.nullish(),
 				})
 				.nullish(),
-			data: z.array(z.looseObject({ id: identifier.nullish() })),
+			data: z.array(
+				z.looseObject({
+					id: identifier,
+					display_name: z.string().nullish(),
+					stream_governance_config: z
+						.looseObject({ package: z.string().nullish() })
+						.nullish(),
+				}),
+			),
 		}),
 	),
 	'environments.get': z.lazy(() =>
@@ -3082,7 +3126,26 @@ export const confluentEndpointOutputSchemas = {
 					total_size: numeric.nullish(),
 				})
 				.nullish(),
-			data: z.array(z.looseObject({})),
+			data: z.array(
+				z.looseObject({
+					id: identifier,
+					spec: z.looseObject({
+						display_name: z.string(),
+						availability: z.string().nullish(),
+						cloud: z.string().nullish(),
+						region: z.string().nullish(),
+						config: z.looseObject({ kind: z.string() }).nullish(),
+						environment: z.looseObject({ id: identifier }),
+						network: z.looseObject({ id: identifier }).nullish(),
+					}),
+					status: z
+						.looseObject({
+							phase: z.string().nullish(),
+							cku: numeric.nullish(),
+						})
+						.nullish(),
+				}),
+			),
 		}),
 	),
 	'clusters.create': z.lazy(() =>
@@ -6068,7 +6131,18 @@ export const confluentEndpointOutputSchemas = {
 					total_size: numeric.nullish(),
 				})
 				.nullish(),
-			data: z.array(z.looseObject({})),
+			data: z.array(
+				z.looseObject({
+					id: identifier,
+					spec: z
+						.looseObject({
+							version: z.string().nullish(),
+							content_format: z.string().nullish(),
+						})
+						.nullish(),
+					status: z.looseObject({ phase: z.string().nullish() }).nullish(),
+				}),
+			),
 		}),
 	),
 	'customConnectPluginVersions.get': z.lazy(() =>
@@ -6449,13 +6523,24 @@ export const confluentEndpointOutputSchemas = {
 		}),
 	),
 	'connectors.offsets': z.lazy(() =>
-		z.looseObject({ name: z.string().optional(), id: z.string().optional() }),
+		z.looseObject({
+			name: z.string(),
+			id: z.string(),
+			offsets: offsetRows.nullish(),
+			metadata: z.looseObject({ observed_at: z.string().nullish() }).nullish(),
+		}),
 	),
-	'connectors.changeOffsets': z.lazy(() =>
-		z.looseObject({ name: z.string().optional(), id: z.string().optional() }),
-	),
+	'connectors.changeOffsets': z.lazy(() => offsetRequest),
 	'connectors.offsetStatus': z.lazy(() =>
-		z.looseObject({ request: z.json(), status: z.json() }),
+		z.looseObject({
+			request: offsetRequest,
+			status: z.looseObject({
+				phase: z.string(),
+				message: z.string().nullish(),
+			}),
+			previous_offsets: offsetRows.nullish(),
+			applied_at: z.string().nullish(),
+		}),
 	),
 	'integrations.list': z.lazy(() =>
 		z.looseObject({

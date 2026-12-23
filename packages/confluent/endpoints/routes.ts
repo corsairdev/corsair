@@ -1576,7 +1576,7 @@ export const routes = {
 		method: 'GET',
 		path: '/connect/v1/environments/{environment_id}/clusters/{kafka_cluster_id}/connectors/{connector_name}/config',
 		description:
-			'Read configuration. Supply fresh credentials when replacing the settings.',
+			'Read connector settings. Masked values and credentials are omitted, including their field names. This result is not a complete replacement configuration.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1584,7 +1584,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/connect/v1/environments/{environment_id}/clusters/{kafka_cluster_id}/connectors/{connector_name}/config',
 		description:
-			'Create a connector or replace all its settings. Supply the full configuration with fresh credentials. This can start billing or interrupt delivery.',
+			'Create a connector or replace all its settings. Supply every setting, including credentials omitted from connector reads. Omitted settings are lost. This can start billing or interrupt delivery.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

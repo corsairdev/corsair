@@ -1,5 +1,5 @@
 // Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
-// A promise may reject with any value. Check the failure before inspecting its fields.
+// A promise may reject with arbitrary values. Check the failure before inspecting its fields.
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -10,15 +10,20 @@ import { routes } from './endpoints/routes';
 import { confluent } from './index';
 
 type Id = keyof typeof endpointMeta;
+// One fixture table covers heterogeneous operations and deliberately malformed responses.
+// The selected endpoint validates the input and reply at runtime.
+type FixtureValue = unknown;
 type Case = {
+	// Present only when the public result intentionally differs from the wire response.
+	expected?: FixtureValue;
 	id: Id;
-	args: Record<string, unknown>;
-	response: unknown;
+	args: Record<string, FixtureValue>;
+	response: FixtureValue;
 	path: string;
 	method: string;
 	status: number;
 	risk: string;
-	query: [string, unknown][];
+	query: [string, FixtureValue][];
 	headers: Record<string, string>;
 	paginated?: boolean;
 };
@@ -36,18 +41,18 @@ const plugin = confluent({
 const api = createCorsair({ plugins: [plugin] }).confluent.api;
 // Fixtures include deliberately malformed inputs. Resolve the public operation
 // at runtime and let its own schema validate the values and response.
-function call(id: Id, args: object): Promise<unknown> {
+function call(id: Id, args: object): Promise<FixtureValue> {
 	const [group, action] = id.split('.');
 	if (!group || !action || !Object.hasOwn(api, group))
 		throw new Error('Missing fixture group');
-	const resource: unknown = Reflect.get(api, group);
+	const resource: FixtureValue = Reflect.get(api, group);
 	if (
 		!resource ||
 		typeof resource !== 'object' ||
 		!Object.hasOwn(resource, action)
 	)
 		throw new Error('Missing fixture operation');
-	const method: unknown = Reflect.get(resource, action);
+	const method: FixtureValue = Reflect.get(resource, action);
 	if (typeof method !== 'function') throw new Error('Expected an endpoint');
 	return method(args);
 }
@@ -56,7 +61,7 @@ const mock = jest
 	.mockRejectedValue(new Error('Offline'));
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => mock.mockRestore());
-function reply(data: unknown, status: number) {
+function reply(data: FixtureValue, status: number) {
 	return new Response(status === 204 ? null : JSON.stringify(data), { status });
 }
 
@@ -67,7 +72,9 @@ it('covers every operation', () => {
 });
 it.each(cases)('$id sends the documented request', async (c) => {
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
-	await call(c.id, c.args);
+	const result = await call(c.id, c.args);
+	const expected = Object.hasOwn(c, 'expected') ? c.expected : c.response;
+	expect(result).toEqual(expected);
 	expect(mock).toHaveBeenCalledTimes(1);
 	const [target, init] = mock.mock.calls[0]!;
 	const url = new URL(String(target));
@@ -102,9 +109,8 @@ it.each(cases)('$id sends the documented request', async (c) => {
 	expect([...url.searchParams.entries()].sort()).toEqual(query.sort());
 	expect(routes[c.id].riskLevel).toBe(c.risk);
 });
-const examples: { id: Id; input?: object; output?: unknown }[] = JSON.parse(
-	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
-);
+const examples: { id: Id; input?: object; output?: FixtureValue }[] =
+	JSON.parse(readFileSync(join(__dirname, 'examples.json'), 'utf8'));
 it.each(examples)('$id accepts the reference model', (c) => {
 	const r = c.input
 		? endpointSchemas[c.id].input.safeParse(c.input)
@@ -314,4 +320,63 @@ it('retries short throttles for reads only', async () => {
 	expect(
 		await check(cases.find((c) => c.risk === 'destructive')!, 100),
 	).toMatchObject({ maxRetries: 0 });
+});
+
+it('accepts the next cursor on every paginated response', () => {
+	const pages = cases.filter(
+		(c) =>
+			(c.response as { metadata?: { next?: string } } | null)?.metadata?.next,
+	);
+	expect(pages.length).toBeGreaterThan(40);
+	for (const c of pages) {
+		const next = new URL(
+			(c.response as { metadata: { next: string } }).metadata.next,
+		);
+		const page_token = next.searchParams.get('page_token');
+		expect(page_token).toBeTruthy();
+		expect(
+			endpointSchemas[c.id].input.parse({
+				...c.args,
+				page_size: 10,
+				page_token,
+			}),
+		).toMatchObject({ page_size: 10, page_token });
+	}
+});
+it.each([1, [], {}, { spec: {} }, { spec: { display_name: 'test' } }])(
+	'rejects malformed quota %# before fetch',
+	async (body) => {
+		await expect(call('clientQuotas.create', { body })).rejects.toThrow();
+		expect(mock).not.toHaveBeenCalled();
+	},
+);
+it('rejects malformed offsets and status', () => {
+	for (const id of [
+		'connectors.offsets',
+		'connectors.changeOffsets',
+		'connectors.offsetStatus',
+	] as const) {
+		const c = cases.find((c) => c.id === id)!;
+		expect(
+			endpointSchemas[id].output.safeParse({
+				...(c.response as object),
+				offsets: 'invalid',
+				status: true,
+			}).success,
+		).toBe(false);
+	}
+});
+it('passes environment and cluster IDs between endpoints', () => {
+	const env = endpointSchemas['environments.list'].output.parse(probe.response)
+		.data[0]!;
+	const cluster = endpointSchemas['clusters.list'].output.parse(
+		cases.find((c) => c.id === 'clusters.list')!.response,
+	).data[0]!;
+	const args: Parameters<typeof api.clusters.get>[0] = {
+		id: cluster.id,
+		environment: String(env.id),
+	};
+	expect(typeof cluster.spec.display_name).toBe('string');
+	expect(typeof env.display_name).toBe('string');
+	expect(endpointSchemas['clusters.get'].input.parse(args)).toEqual(args);
 });

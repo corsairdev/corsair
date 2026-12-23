@@ -3,16 +3,15 @@ import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
 // Surface only the provider's short machine code. Error messages can echo credentials.
+// Error bodies are untrusted. Only a checked string or numeric code can reach the caller.
+// The route selects the JSON shape. Its schema validates this value before use.
+type ErrorField = unknown;
 function errorCode(text: string, credential: string) {
 	try {
 		const data: {
-			errors?: { code?: unknown }[];
-			code?: unknown;
-			id?: unknown;
-			status?: unknown;
-			type?: unknown;
-			name?: unknown;
-			error?: { code?: unknown };
+			errors?: { code?: ErrorField }[];
+			code?: ErrorField;
+			error?: { code?: ErrorField };
 		} = JSON.parse(text);
 		const code = data.errors?.[0]?.code ?? data.error?.code ?? data.code;
 		if (typeof code !== 'string' && typeof code !== 'number') return '';
@@ -64,8 +63,10 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 		'apiKeys.update': ['spec.secret'],
 		'apiKeys.list': ['data.spec.secret'],
 	};
+// Credential removal runs on unvalidated replies before the operation schema is known.
 function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
 	function omit(
+		// A credential path may traverse arrays, objects or a scalar leaf.
 		node: unknown,
 		parts: string[],
 		index: number,
@@ -94,7 +95,9 @@ export async function send(
 	credential: string,
 	id: keyof typeof routes,
 	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
+	// The serializer handles the distinct input object of each operation.
 	args: Record<string, unknown>,
+	// The caller selects the response schema after the transport returns.
 ): Promise<unknown> {
 	const { key, apiSecret } = JSON.parse(credential) as {
 		key: string;
@@ -188,6 +191,7 @@ export async function send(
 	try {
 		const text = await read(response);
 		if (!text && route.empty) return null;
+		// The server can send any JSON shape, including an invalid response.
 		const decoded: unknown = JSON.parse(text);
 		if (id.startsWith('connectors.')) cleanConnectReply(id, decoded);
 		return omitCredentials(id, decoded);
@@ -203,9 +207,12 @@ export async function send(
 }
 
 // Connector configurations are flat maps. Scrub only configuration records, not customer metadata or offsets.
+// The connector API returns different shapes for config, tasks and expanded lists.
 function cleanConnectReply(id: string, raw: unknown) {
+	// Narrow an unvalidated connector response to an object before inspecting keys.
 	const isRecord = (v: unknown): v is Record<string, unknown> =>
 		!!v && typeof v === 'object' && !Array.isArray(v);
+	// Plugin-specific configurations must be checked before treating them as maps.
 	function scrub(config: unknown) {
 		if (!isRecord(config)) return;
 		for (const [name, value] of Object.entries(config)) {

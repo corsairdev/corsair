@@ -68,8 +68,23 @@ await corsair.confluent.api.connectors.changeOffsets({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string` | No | — |
-| `id` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `requested_at` | `string` | Yes | — |
+| `offsets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="offsets full type">
+
+```text
+{
+  partition: Record<string, JsonValue>,
+  offset?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -209,7 +224,7 @@ await corsair.confluent.api.connectors.get({ environment_id: 'env-abc', kafka_cl
 
 `connectors.getConfig`
 
-Read configuration. Supply fresh credentials when replacing the settings.
+Read connector settings. Masked values and credentials are omitted, including their field names. This result is not a complete replacement configuration.
 
 **Risk:** `read`
 
@@ -327,8 +342,31 @@ await corsair.confluent.api.connectors.offsets({ environment_id: 'env-abc', kafk
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string` | No | — |
-| `id` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `offsets` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="offsets full type">
+
+```text
+{
+  partition: Record<string, JsonValue>,
+  offset?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  observed_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -360,8 +398,48 @@ await corsair.confluent.api.connectors.offsetStatus({ environment_id: 'env-abc',
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `request` | `JsonValue` | Yes | — |
-| `status` | `JsonValue` | Yes | — |
+| `request` | `object` | Yes | — |
+| `status` | `object` | Yes | — |
+| `previous_offsets` | `object[] \| null` | No | — |
+| `applied_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  id: string,
+  name: string,
+  type: string,
+  requested_at: string,
+  offsets?: {
+    partition: Record<string, JsonValue>,
+    offset?: Record<string, JsonValue> | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  phase: string,
+  message?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="previous_offsets full type">
+
+```text
+{
+  partition: Record<string, JsonValue>,
+  offset?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -436,7 +514,7 @@ await corsair.confluent.api.connectors.plugins({ environment_id: 'env-abc', kafk
 
 `connectors.replaceConfig`
 
-Create a connector or replace all its settings. Supply the full configuration with fresh credentials. This can start billing or interrupt delivery.
+Create a connector or replace all its settings. Supply every setting, including credentials omitted from connector reads. Omitted settings are lost. This can start billing or interrupt delivery.
 
 **Risk:** `destructive`
 
