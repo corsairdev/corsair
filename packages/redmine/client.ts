@@ -22,7 +22,7 @@ export function serverRoot(value: string) {
 			u.origin +
 			u.pathname
 				.replace(
-					/\/(?:my\/(?:account|page)|projects|issues|login|oauth\/applications)(?:\/.*)?$/,
+					/\/(?:my\/(?:account|page)|projects\/[^/]+(?:\/.*)?|issues\/\d+|oauth\/applications)\/?$/,
 					'',
 				)
 				.replace(/\/+$/, '')
@@ -74,7 +74,7 @@ export async function request(key: string, c: Call) {
 		body = JSON.stringify(args);
 	}
 	const r = await send(c, url, headers, body);
-	const text = await read(c, r, file ? 'attachment' : undefined);
+	const text = await read(c, r, file ? attachmentName(r) : undefined);
 	if (typeof text !== 'string') return text;
 	if (!text && c.mode === 'empty') return null;
 	try {
@@ -85,4 +85,22 @@ export async function request(key: string, c: Call) {
 	} catch {
 		throw failure(c, r);
 	}
+}
+
+function attachmentName(r: Response) {
+	const header = r.headers.get('content-disposition') ?? '';
+	const encoded = /filename\*=UTF-8''([^;]+)/i.exec(header)?.[1];
+	const plain = /filename="([^"]+)"|filename=([^;]+)/i.exec(header);
+	let name = plain?.[1] ?? plain?.[2];
+	if (encoded) {
+		try {
+			name = decodeURIComponent(encoded);
+		} catch {
+			/* Fall back to the ASCII filename. */
+		}
+	}
+	const leaf = name?.split(/[\\/]/).at(-1)?.trim();
+	return leaf && leaf !== '.' && leaf !== '..' && !/[\x00-\x1f\x7f]/.test(leaf)
+		? leaf
+		: 'attachment';
 }

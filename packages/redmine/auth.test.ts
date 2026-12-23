@@ -60,3 +60,21 @@ it('round-trips custom values and note text', async () => {
 		issue: { description, custom_fields },
 	});
 });
+
+it('keeps route-like installation names and uses the attachment filename', async () => {
+	for (const folder of ['projects', 'issues', 'login'])
+		expect(serverRoot(server + '/' + folder)).toBe(server + '/' + folder);
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		new Response('Example', {
+			headers: {
+				'Content-Disposition':
+					"attachment; filename*=UTF-8''Project%20Plan.txt",
+			},
+		}),
+	);
+	const api = createCorsair({ plugins: [plugin] }).redmine.api;
+	expect(await api.attachments.download({ id: 1 })).toMatchObject({
+		filename: 'Project Plan.txt',
+		text: 'Example',
+	});
+});

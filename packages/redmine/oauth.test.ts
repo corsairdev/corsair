@@ -108,10 +108,13 @@ it('ignores options in managed mode', async () => {
 		hasExplicitAccount: false,
 		authType: 'managed',
 		keys: {
+			get_server: async () => 'https://tracker.example.org/team',
 			get_access_token: async () => null,
 			get_refresh_token: async () => null,
 			get_expires_at: async () => null,
 		},
 	};
-	await expect(plugin.keyBuilder!(ctx as never, 'endpoint')).rejects.toThrow();
+	await expect(plugin.keyBuilder!(ctx as never, 'endpoint')).rejects.toThrow(
+		/auth-missing:redmine:managed/,
+	);
 });
