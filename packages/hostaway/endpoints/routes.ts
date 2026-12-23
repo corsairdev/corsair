@@ -45,6 +45,18 @@ export const routes = {
 		empty: false,
 		brackets: [],
 	},
+	'listings.clearCollection': {
+		method: 'PUT',
+		path: '/v1/listings/{listingId}',
+		description:
+			'Delete every entry in one chosen listing collection. This can remove all photos, bed types or amenities.',
+		riskLevel: 'destructive',
+		accept: 'application/json',
+		contentType: 'application/json',
+		wrap: '',
+		empty: false,
+		brackets: [],
+	},
 	'listings.remove': {
 		method: 'DELETE',
 		path: '/v1/listings/{listingId}',

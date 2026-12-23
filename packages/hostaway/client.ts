@@ -312,6 +312,15 @@ export async function send(
 		if (!text && route.empty) return null;
 		if (
 			accept === 'text/csv' &&
+			(!text.trim() ||
+				/\b(?:text\/html|application\/xhtml\+xml)\b/i.test(
+					res.headers.get('content-type') ?? '',
+				) ||
+				/^\s*<(?:!doctype\s+html|html\b|head\b|body\b)/i.test(text))
+		)
+			throw new Error('Invalid report');
+		if (
+			accept === 'text/csv' &&
 			!res.headers.get('content-type')?.includes('json')
 		)
 			return toFileOutput(Buffer.from(text), 'text/csv', {

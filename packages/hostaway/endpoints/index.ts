@@ -54,6 +54,7 @@ export const endpointSchemas = Object.fromEntries(
 
 export const endpoints = {
 	listings: {
+		clearCollection: operation('listings.clearCollection'),
 		list: operation('listings.list'),
 		create: operation('listings.create'),
 		get: operation('listings.get'),

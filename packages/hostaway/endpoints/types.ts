@@ -66,6 +66,14 @@ export const hostawayEndpointInputSchemas = {
 		'attachObjects[]': z.array(z.string()).optional(),
 		listingId: segment,
 	}),
+	'listings.clearCollection': z.strictObject({
+		listingId: segment,
+		body: z.union([
+			z.strictObject({ listingImages: z.tuple([]) }),
+			z.strictObject({ listingAmenities: z.tuple([]) }),
+			z.strictObject({ listingBedTypes: z.tuple([]) }),
+		]),
+	}),
 	'listings.update': z.strictObject({
 		listingId: segment,
 		body: z.looseObject({
@@ -468,13 +476,17 @@ export const hostawayEndpointInputSchemas = {
 	'tasks.get': z.strictObject({ taskId: segment }),
 	'tasks.update': z.strictObject({ taskId: segment, body: map }),
 	'tasks.remove': z.strictObject({ taskId: segment }),
-	'customFields.changeVisibility': z.strictObject({ id: segment, body: map }),
+	'customFields.changeVisibility': z.strictObject({
+		id: segment,
+		body: z.looseObject({ isPublic: z.union([z.literal(0), z.literal(1)]) }),
+	}),
 };
 export const hostawayEndpointOutputSchemas = {
 	'listings.list': collection,
 	'listings.create': envelope,
 	'listings.get': envelope,
 	'listings.update': envelope,
+	'listings.clearCollection': envelope,
 	'listings.remove': z
 		.looseObject({ status: z.literal('success'), result: z.json().optional() })
 		.nullable(),

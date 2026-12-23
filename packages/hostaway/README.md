@@ -23,3 +23,5 @@ const result = await app.hostaway.api.listings.list({"limit":1});
 Use agreements.update or agreements.duplicate for listing agreements. Start with listings.list and pass listingId to calendar.get. Check availability and pricing before reservations.create. Use cautious permissions to require approval before sending messages, changing inventory or booking stays. A reservation update with price components can delete omitted components. Read results omit door and Wi-Fi credentials. For reservations, use afterId with the last reservation ID. Hostaway has deprecated offset for that list. Elsewhere use limit and offset when available. Reports return CSV files. Unified webhooks can be configured through the API but have no published signature. Their saved login and password are not returned.
 
 [API reference](https://api.hostaway.com/documentation)
+
+The cautious permission mode needs a configured Corsair database to create approval requests. Without a database, calls requiring approval return blocked. For intentional removal of all photos, amenities or bed types, use listings.clearCollection. Ordinary updates reject empty collections.

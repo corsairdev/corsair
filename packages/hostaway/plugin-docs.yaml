@@ -29,7 +29,11 @@ overviewNote: 'In Hostaway API Keys, create a key for this integration and copy 
   returned.
 
 
-  [API reference](https://api.hostaway.com/documentation)'
+  [API reference](https://api.hostaway.com/documentation)
+
+
+  The cautious permission mode needs a configured Corsair database to create approval requests. Without a database, calls requiring approval return
+  blocked. For intentional removal of all photos, amenities or bed types, use listings.clearCollection. Ordinary updates reject empty collections.'
 examples:
   read:
     path: listings.list
@@ -78,7 +82,7 @@ apiExamples:
   listingFeeSettings.create:
     args:
       listingId: 12
-      body: &id002
+      body:
         feeType: parkingFee
         feeAppliedPer: base_rate
         amount: 1000
@@ -87,7 +91,12 @@ apiExamples:
   listingFeeSettings.update:
     args:
       listingId: 12
-      body: *id002
+      body:
+        feeType: parkingFee
+        feeAppliedPer: base_rate
+        amount: 1000
+        amountType: flat
+        isMandatory: 0
       feeId: 1
   listingFeeSettings.remove:
     args:
@@ -126,7 +135,7 @@ apiExamples:
     args: {}
   cancellationPolicies.create:
     args:
-      body: &id003
+      body:
         name: Guest cancellations
         cancellationPolicyItem:
         - refundAmount: 30
@@ -148,14 +157,21 @@ apiExamples:
   cancellationPolicies.update:
     args:
       policyId: 12
-      body: *id003
+      body:
+        name: Guest cancellations
+        cancellationPolicyItem:
+        - refundAmount: 30
+          refundType: percentage
+          refundField: totalPrice
+          timeDelta: 3600
+          event: reservation
   cancellationPolicies.remove:
     args:
       policyId: 12
   reservations.list:
     args:
       limit: 10
-      offset: 0
+      afterId: 40160
   reservations.create:
     args:
       body:
@@ -375,7 +391,7 @@ apiExamples:
       limit: 25
   expenses.create:
     args:
-      body: &id004
+      body:
         listingMapId: 12
         expenseDate: '2026-12-01'
         concept: Cleaning
@@ -389,7 +405,11 @@ apiExamples:
   expenses.update:
     args:
       expenseId: 12
-      body: *id004
+      body:
+        listingMapId: 12
+        expenseDate: '2026-12-01'
+        concept: Cleaning
+        amount: 35
   reviews.list:
     args:
       limit: 10
@@ -404,14 +424,14 @@ apiExamples:
       - 12
       - 13
       statuses:
-      - paid
+      - published
       - pending
       listingInternalNames:
-      - 12
-      - 13
+      - Pier
+      - Garden
       listingExternalNames:
-      - 12
-      - 13
+      - Pier House
+      - Garden House
       tags:
       - 12
       - 13
@@ -442,25 +462,23 @@ apiExamples:
       - 13
       statuses:
       - paid
-      - pending
+      - failed
       types:
-      - 12
-      - 13
+      - charge
+      - refund
       reservationStatuses:
-      - 12
-      - 13
+      - confirmed
       channelIds:
       - 12
       - 13
       paymentMethods:
-      - 12
-      - 13
+      - cash
+      - credit_card
       cardProviders:
-      - 12
-      - 13
+      - card
       cardBrand:
-      - 12
-      - 13
+      - visa
+      - mastercard
   guestPayments.get:
     args:
       guestChargeId: 12
@@ -552,5 +570,11 @@ apiExamples:
     args:
       id: 12
       body:
-        name: support
-        varName: support
+        name: Arrival details
+        varName: arrivalDetails
+        isPublic: 1
+  listings.clearCollection:
+    args:
+      listingId: 12
+      body:
+        listingAmenities: []

@@ -517,10 +517,10 @@
   },
   {
     "id": "reservations.list",
-    "args": { "limit": 10, "offset": 0 },
+    "args": { "limit": 10, "afterId": 40160 },
     "method": "GET",
     "path": "/v1/reservations",
-    "query": [["limit", "10"], ["offset", "0"]],
+    "query": [["limit", "10"], ["afterId", "40160"]],
     "body": null,
     "response": {
       "status": "success",
@@ -1521,9 +1521,9 @@
       "listingMapIds": [12, 13],
       "channelReservationIds": [12, 13],
       "channelIds": [12, 13],
-      "statuses": ["paid", "pending"],
-      "listingInternalNames": [12, 13],
-      "listingExternalNames": [12, 13],
+      "statuses": ["published", "pending"],
+      "listingInternalNames": ["Pier", "Garden"],
+      "listingExternalNames": ["Pier House", "Garden House"],
       "tags": [12, 13]
     },
     "method": "GET",
@@ -1537,12 +1537,12 @@
       ["channelReservationIds[]", "13"],
       ["channelIds[]", "12"],
       ["channelIds[]", "13"],
-      ["statuses[]", "paid"],
+      ["statuses[]", "published"],
       ["statuses[]", "pending"],
-      ["listingInternalNames[]", "12"],
-      ["listingInternalNames[]", "13"],
-      ["listingExternalNames[]", "12"],
-      ["listingExternalNames[]", "13"],
+      ["listingInternalNames[]", "Pier"],
+      ["listingInternalNames[]", "Garden"],
+      ["listingExternalNames[]", "Pier House"],
+      ["listingExternalNames[]", "Garden House"],
       ["tags[]", "12"],
       ["tags[]", "13"]
     ],
@@ -1646,13 +1646,13 @@
       "offset": 0,
       "reservationIds": [12, 13],
       "listingMapIds": [12, 13],
-      "statuses": ["paid", "pending"],
-      "types": [12, 13],
-      "reservationStatuses": [12, 13],
+      "statuses": ["paid", "failed"],
+      "types": ["charge", "refund"],
+      "reservationStatuses": ["confirmed"],
       "channelIds": [12, 13],
-      "paymentMethods": [12, 13],
-      "cardProviders": [12, 13],
-      "cardBrand": [12, 13]
+      "paymentMethods": ["cash", "credit_card"],
+      "cardProviders": ["card"],
+      "cardBrand": ["visa", "mastercard"]
     },
     "method": "GET",
     "path": "/v1/guestPayments/charges",
@@ -1664,19 +1664,17 @@
       ["listingMapIds[]", "12"],
       ["listingMapIds[]", "13"],
       ["statuses[]", "paid"],
-      ["statuses[]", "pending"],
-      ["types[]", "12"],
-      ["types[]", "13"],
-      ["reservationStatuses[]", "12"],
-      ["reservationStatuses[]", "13"],
+      ["statuses[]", "failed"],
+      ["types[]", "charge"],
+      ["types[]", "refund"],
+      ["reservationStatuses[]", "confirmed"],
       ["channelIds[]", "12"],
       ["channelIds[]", "13"],
-      ["paymentMethods[]", "12"],
-      ["paymentMethods[]", "13"],
-      ["cardProviders[]", "12"],
-      ["cardProviders[]", "13"],
-      ["cardBrand[]", "12"],
-      ["cardBrand[]", "13"]
+      ["paymentMethods[]", "cash"],
+      ["paymentMethods[]", "credit_card"],
+      ["cardProviders[]", "card"],
+      ["cardBrand[]", "visa"],
+      ["cardBrand[]", "mastercard"]
     ],
     "body": null,
     "response": {
@@ -2040,11 +2038,38 @@
   },
   {
     "id": "customFields.changeVisibility",
-    "args": { "id": 12, "body": { "name": "support", "varName": "support" } },
+    "args": {
+      "id": 12,
+      "body": {
+        "name": "Arrival details",
+        "varName": "arrivalDetails",
+        "isPublic": 1
+      }
+    },
     "method": "PUT",
     "path": "/v1/customFields/12",
     "query": [],
-    "body": { "name": "support", "varName": "support" },
+    "body": {
+      "name": "Arrival details",
+      "varName": "arrivalDetails",
+      "isPublic": 1
+    },
+    "response": {
+      "status": "success",
+      "result": { "id": 12, "name": "Seaside cottage" }
+    },
+    "status": 200,
+    "risk": "destructive",
+    "accept": "application/json",
+    "contentType": "application/json"
+  },
+  {
+    "id": "listings.clearCollection",
+    "args": { "listingId": 12, "body": { "listingAmenities": [] } },
+    "method": "PUT",
+    "path": "/v1/listings/12",
+    "query": [],
+    "body": { "listingAmenities": [] },
     "response": {
       "status": "success",
       "result": { "id": 12, "name": "Seaside cottage" }

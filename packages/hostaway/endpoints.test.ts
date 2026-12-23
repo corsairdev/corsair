@@ -306,3 +306,31 @@ it('removes private access details from related resources without filtering cust
 		}).body.communicationType,
 	).toBe('email');
 });
+
+it.each([
+	['', 'text/csv'],
+	['   ', 'text/csv'],
+	['<html>login</html>', 'text/csv'],
+	['login', 'text/html'],
+])('rejects invalid report content %s', async (body, type) => {
+	mock.mockResolvedValueOnce(
+		new Response(body, { headers: { 'content-type': type } }),
+	);
+	await expect(
+		call('reports.downloadStandard', { body: { format: 'csv' } }),
+	).rejects.toThrow();
+});
+it('requires an explicit visibility choice and exactly one collection to clear', () => {
+	expect(
+		hostawayEndpointSchemas['customFields.changeVisibility'].input.safeParse({
+			id: 2,
+			body: { name: 'Details' },
+		}).success,
+	).toBe(false);
+	expect(
+		hostawayEndpointSchemas['listings.clearCollection'].input.safeParse({
+			listingId: 2,
+			body: { listingImages: [], listingBedTypes: [] },
+		}).success,
+	).toBe(false);
+});
