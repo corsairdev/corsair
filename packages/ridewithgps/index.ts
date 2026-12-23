@@ -71,6 +71,12 @@ export function ridewithgps<const T extends RideWithGPSPluginOptions>(
 		...incoming,
 		authType: incoming.authType ?? ('api_key' as const),
 	};
+	// Disconnect calls keyBuilder and revokeAccount in the same turn. Retain
+	// the account's credential reader only until that turn ends, never in ctx.key.
+	const readers = new Map<
+		string,
+		() => Promise<{ client_id?: string | null; client_secret?: string | null }>
+	>();
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {
@@ -82,9 +88,33 @@ export function ridewithgps<const T extends RideWithGPSPluginOptions>(
 			tokenUrl,
 			// The authorization flow takes no scope argument and returns the fixed user grant.
 			scopes: [],
-			revokeUrl: 'https://ridewithgps.com/oauth/revoke.json',
+
 			requiresRegisteredRedirect: true,
 			tokenAuthMethod: 'body',
+		},
+		async revokeAccount({ key, tenantId }, { signal }) {
+			if (!key || key.startsWith('Basic ')) return 'noToken';
+			const slot = JSON.stringify([tenantId, key]);
+			const readCredentials = readers.get(slot);
+			readers.delete(slot);
+			if (!readCredentials) return 'failed';
+			const { client_id, client_secret } = await readCredentials();
+			if (!client_id || !client_secret) return 'failed';
+			const response = await fetch(
+				'https://ridewithgps.com/oauth/revoke.json',
+				{
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+						Accept: 'application/json',
+					},
+					body: JSON.stringify({ client_id, client_secret, token: key }),
+					redirect: 'manual',
+					signal,
+				},
+			);
+			await response.body?.cancel().catch(() => undefined);
+			return response.ok ? 'revoked' : 'failed';
 		},
 		schema: RideWithGPSSchema,
 		options,
@@ -150,11 +180,19 @@ export function ridewithgps<const T extends RideWithGPSPluginOptions>(
 			if (options.authType === 'oauth_2' || ctx.authType === 'oauth_2') {
 				if (ctx.authType !== 'oauth_2' || !ctx.keys)
 					throw new AuthMissingError('ridewithgps', 'oauth_2');
-				return getOAuthAccessToken(ctx, {
+				const token = await getOAuthAccessToken(ctx, {
 					plugin: 'ridewithgps',
 					tokenUrl,
 					tokenAuthMethod: 'body',
 				});
+				const keys = ctx.keys;
+				const slot = JSON.stringify([ctx.tenantId, token]);
+				const readCredentials = () => keys.get_integration_credentials();
+				readers.set(slot, readCredentials);
+				setTimeout(() => {
+					if (readers.get(slot) === readCredentials) readers.delete(slot);
+				}, 0);
+				return token;
 			}
 			const key =
 				(await stored(() => ctx.keys?.get_api_key?.())) ??

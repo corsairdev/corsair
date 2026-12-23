@@ -40,7 +40,7 @@ export const routes = {
 		query: [],
 		form: false,
 		description:
-			'Updates the specified club member. Organization accounts only.',
+			'Updates the specified club member. Organization accounts only. Setting admin grants all permissions.',
 		riskLevel: 'destructive',
 	},
 	'clubMembers.editDetails': {
@@ -99,7 +99,7 @@ export const routes = {
 		form: false,
 		description:
 			'Get a collection. The pinned ID initializes the pinned collection on first use.',
-		riskLevel: 'write',
+		riskLevel: 'read',
 	},
 	'collections.update': {
 		method: 'PUT',
@@ -308,7 +308,8 @@ export const routes = {
 		path: '/api/v1/experiences/{experience_id}/guide_pages/{id}.json',
 		query: [],
 		form: false,
-		description: 'Deletes a guide page. Organization accounts only.',
+		description:
+			'Deletes a guide page. Organization accounts only. Deleting a header also deletes all the pages under it.',
 		riskLevel: 'destructive',
 	},
 	'experiences.listMessages': {
@@ -325,7 +326,8 @@ export const routes = {
 		path: '/api/v1/experiences/{experience_id}/messages.json',
 		query: [],
 		form: false,
-		description: 'Sends a message. Organization accounts only.',
+		description:
+			'Sends a message. Organization accounts only. Guests receive a push notification.',
 		riskLevel: 'destructive',
 	},
 	'experiences.listPackages': {
@@ -343,7 +345,7 @@ export const routes = {
 		query: [],
 		form: false,
 		description:
-			'Start building the tour package. Accepted for processing. Poll tasks.get with the returned task ID. Organization accounts only.',
+			'Start building the tour package. Accepted for processing. Poll tasks.get with the returned task ID. Organization accounts only. This makes the experience available to guests.',
 		riskLevel: 'destructive',
 	},
 	'experiences.getPackage': {
@@ -383,7 +385,8 @@ export const routes = {
 		path: '/api/v1/experiences/{id}.json',
 		query: [],
 		form: false,
-		description: 'Updates an experience. Organization accounts only.',
+		description:
+			'Updates an experience. Organization accounts only. Providing route_ids replaces the entire route list. Setting active to false hides the experience.',
 		riskLevel: 'destructive',
 	},
 	'experiences.editDetails': {

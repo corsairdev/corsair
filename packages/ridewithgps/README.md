@@ -34,3 +34,5 @@ Register one [webhook URL](https://ridewithgps.com/api/v1/doc/webhooks) per clie
 Pass raw signed deliveries to each applicable account. The `changes.received` handler filters mixed batches by user before invoking hooks. Acknowledge within a second. Notifications can be lost. Periodically call `sync.changes` with the previous `meta.rwgps_datetime` as `since`.
 
 For a shared multi-tenant callback, call processRideWithGPSBatch(client, headers, rawBody, signingSecret). It checks the signature and repeats the original delivery once per distinct rider so the SDK can resolve saved account links. Each account also verifies its stored webhook_secret and filters by rwgps_user_id.
+
+Local OAuth disconnect uses the client ID and secret to revoke the token. For Hub-held grants also disconnect the app in Ride with GPS settings. The plugin cannot retrieve a hosted client secret.

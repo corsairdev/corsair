@@ -6,6 +6,7 @@ import { routes } from './endpoints/routes';
 type Id = keyof typeof routes;
 // Endpoint-specific fields include GPS tracks, guide blocks and multipart file objects.
 type Fields = Record<string, unknown>;
+// Narrow untrusted JSON before accessing any resource fields.
 const object = (x: unknown): x is Fields =>
 	x !== null && typeof x === 'object' && !Array.isArray(x);
 
@@ -194,9 +195,12 @@ export async function send(
 	if (
 		object(data) &&
 		Array.isArray(data.errors) &&
-		Object.keys(data).length === 1
+		data.errors.length > 0 &&
+		Object.keys(data).every((k) => ['errors', 'error_code'].includes(k))
 	)
-		throw new Error('Ride with GPS rejected ' + id);
+		throw new Error(
+			'Ride with GPS rejected ' + id + ' ' + errorCode(data, key),
+		);
 	return scrub(id, data);
 }
 
@@ -232,8 +236,17 @@ function safeCode(value: unknown, credential: string) {
 		: '';
 }
 function errorCode(problem: Fields, credential: string) {
-	return safeCode(
-		problem.code ?? problem.type ?? problem.errorcode,
+	const code = safeCode(
+		problem.error_code ?? problem.code ?? problem.type ?? problem.errorcode,
 		credential,
 	);
+	const fields = Array.isArray(problem.errors)
+		? problem.errors.filter(
+				(v) =>
+					typeof v === 'string' &&
+					/^[a-zA-Z_][a-zA-Z0-9_.]{0,63} is required$/.test(v) &&
+					!v.includes(credential),
+			)
+		: [];
+	return [code, ...fields].filter(Boolean).join(' ');
 }

@@ -63,41 +63,44 @@ it('checks raw bytes and isolates mixed batches before running user hooks', asyn
 	expect(after).toHaveBeenCalledTimes(1);
 });
 
-it('looks up every distinct rider and acknowledges authenticated empty selections', async () => {
-	const before = jest.fn((ctx, args) => ({ ctx, args, continue: true }));
-	const after = jest.fn();
-	const plugin = ridewithgps({
-		webhookSecret: 'fixture',
-		userId: '3',
-		webhookHooks: { changes: { received: { before, after } } },
-	});
-	const ids = [
-		...new Set<string>(
-			JSON.parse(rawBody).notifications.map((n: { user_id: number }) =>
-				String(n.user_id),
+it.each([headers, new Headers(headers)])(
+	'looks up every distinct rider and acknowledges authenticated empty selections %#',
+	async (inputHeaders) => {
+		const before = jest.fn((ctx, args) => ({ ctx, args, continue: true }));
+		const after = jest.fn();
+		const plugin = ridewithgps({
+			webhookSecret: 'fixture',
+			userId: '3',
+			webhookHooks: { changes: { received: { before, after } } },
+		});
+		const ids = [
+			...new Set<string>(
+				JSON.parse(rawBody).notifications.map((n: { user_id: number }) =>
+					String(n.user_id),
+				),
 			),
-		),
-	];
-	const client = createCorsair({ plugins: [plugin] });
-	const results = await processRideWithGPSBatch(
-		client,
-		headers,
-		rawBody,
-		'fixture',
-	);
-	expect(results.map((r) => r.rider)).toEqual(ids);
-	for (const rider of ids)
-		expect(
-			plugin.pluginTenantWebhookMatcher!({
-				headers,
-				body: rawBody,
-				query: { rider },
-			}),
-		).toEqual({ linkType: 'rwgps_user_id', externalId: rider });
-	expect(results.every((r) => r.response?.success)).toBe(true);
-	expect(before).toHaveBeenCalledTimes(1);
-	expect(after).toHaveBeenCalledTimes(1);
-	await expect(
-		processRideWithGPSBatch(client, headers, rawBody, 'wrong'),
-	).rejects.toThrow('signature');
-});
+		];
+		const client = createCorsair({ plugins: [plugin] });
+		const results = await processRideWithGPSBatch(
+			client,
+			inputHeaders,
+			rawBody,
+			'fixture',
+		);
+		expect(results.map((r) => r.rider)).toEqual(ids);
+		for (const rider of ids)
+			expect(
+				plugin.pluginTenantWebhookMatcher!({
+					headers,
+					body: rawBody,
+					query: { rider },
+				}),
+			).toEqual({ linkType: 'rwgps_user_id', externalId: rider });
+		expect(results.every((r) => r.response?.success)).toBe(true);
+		expect(before).toHaveBeenCalledTimes(1);
+		expect(after).toHaveBeenCalledTimes(1);
+		await expect(
+			processRideWithGPSBatch(client, headers, rawBody, 'wrong'),
+		).rejects.toThrow('signature');
+	},
+);

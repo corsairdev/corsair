@@ -162,11 +162,11 @@ export function matchTenant(request: RawWebhookRequest) {
 }
 export async function processRideWithGPSBatch(
 	client: Parameters<typeof processWebhook>[0],
-	headers: Parameters<typeof processWebhook>[1],
+	headers: Parameters<typeof processWebhook>[1] | Headers,
 	rawBody: string,
 	signingSecret: string,
 ) {
-	const normalized: RawWebhookRequest['headers'] =
+	const normalized: Parameters<typeof processWebhook>[1] =
 		headers instanceof Headers
 			? Object.fromEntries(headers.entries())
 			: headers;
@@ -178,7 +178,7 @@ export async function processRideWithGPSBatch(
 	for (const rider of ids) {
 		const result = await processWebhook(
 			client,
-			headers,
+			normalized,
 			rawBody,
 			{ rider },
 			{ plugin: 'ridewithgps' },
