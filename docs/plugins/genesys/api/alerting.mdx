@@ -9,16 +9,97 @@ robots: "noindex"
 Part of the [Genesys API reference](/plugins/genesys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## deleteAlertingAlert
+## createRule
 
-`alerting.deleteAlertingAlert`
+`alerting.createRule`
 
-Delete an alert Scope: alerting.
+Create a Rule. Scope: alerting.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.genesys.api.alerting.deleteAlertingAlert({});
+await corsair.genesys.api.alerting.createRule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name: string,
+  description?: string | null,
+  enabled?: boolean | null,
+  notifications?: Record<string, JsonValue>[] | null,
+  sendExitingAlarmNotifications?: boolean | null,
+  waitBetweenNotificationMs?: number | null,
+  conditions?: Record<string, JsonValue> | null,
+  muted?: boolean | null,
+  dateStartMute?: string | null,
+  dateEndMute?: string | null,
+  type: ConversationMetrics | UserPresence | WorkforceManagement | OperationalConsole | Anomaly | Unknown,
+  inAlarm?: boolean | null,
+  user?: Record<string, JsonValue> | null,
+  version?: number | null,
+  dateCreated?: string | null,
+  dateLastModified?: string | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  notifications?: Record<string, JsonValue>[] | null,
+  sendExitingAlarmNotifications?: boolean | null,
+  waitBetweenNotificationMs?: number | null,
+  conditions?: Record<string, JsonValue> | null,
+  muted?: boolean | null,
+  dateStartMute?: string | null,
+  dateEndMute?: string | null,
+  type?: string | null,
+  inAlarm?: boolean | null,
+  user?: Record<string, JsonValue> | null,
+  version?: number | null,
+  dateCreated?: string | null,
+  dateLastModified?: string | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAlert
+
+`alerting.deleteAlert`
+
+Delete an alert. Scope: alerting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.alerting.deleteAlert({});
 ```
 
 **Input**
@@ -34,16 +115,16 @@ await corsair.genesys.api.alerting.deleteAlertingAlert({});
 
 ---
 
-## deleteAlertingAlertsAll
+## deleteAlertsAll
 
-`alerting.deleteAlertingAlertsAll`
+`alerting.deleteAlertsAll`
 
-Delete all alerts for the user HTTP 202 means accepted. Check status before retrying. Scope: alerting.
+Delete all alerts for the user. HTTP 202 means accepted. Check status before retrying. Scope: alerting.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.genesys.api.alerting.deleteAlertingAlertsAll({});
+await corsair.genesys.api.alerting.deleteAlertsAll({});
 ```
 
 **Input:** _empty object_
@@ -64,16 +145,16 @@ await corsair.genesys.api.alerting.deleteAlertingAlertsAll({});
 
 ---
 
-## deleteAlertingRule
+## deleteRule
 
-`alerting.deleteAlertingRule`
+`alerting.deleteRule`
 
-Delete a rule. Scope: alerting.
+Delete a rule. Applies to alerting rule. Scope: alerting.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.genesys.api.alerting.deleteAlertingRule({});
+await corsair.genesys.api.alerting.deleteRule({});
 ```
 
 **Input**
@@ -89,16 +170,16 @@ await corsair.genesys.api.alerting.deleteAlertingRule({});
 
 ---
 
-## getAlertingAlert
+## getAlert
 
-`alerting.getAlertingAlert`
+`alerting.getAlert`
 
-Get an alert Scope: alerting.
+Get an alert. Scope: alerting.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.alerting.getAlertingAlert({});
+await corsair.genesys.api.alerting.getAlert({});
 ```
 
 **Input**
@@ -137,16 +218,16 @@ await corsair.genesys.api.alerting.getAlertingAlert({});
 
 ---
 
-## getAlertingRule
+## getRule
 
-`alerting.getAlertingRule`
+`alerting.getRule`
 
 Get a rule. Scope: alerting.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.alerting.getAlertingRule({});
+await corsair.genesys.api.alerting.getRule({});
 ```
 
 **Input**
@@ -184,16 +265,192 @@ await corsair.genesys.api.alerting.getAlertingRule({});
 
 ---
 
-## patchAlertingAlert
+## queryAlerts
 
-`alerting.patchAlertingAlert`
+`alerting.queryAlerts`
 
-Allows an entity to mute/snooze an alert, update the unread status of the alert, or close an alert. Scope: alerting.
+Gets a paged list of alerts. The max page size is 50. Scope: alerting.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.alerting.queryAlerts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ruleType: Conversation | Presence | WorkforceManagement | OperationalConsole | Anomaly | All,
+  queryType: Info | Count,
+  alertStatus?: Active | Inactive | All | null,
+  viewedStatus?: Unread | Read | All | null,
+  pageNumber?: number | null,
+  pageSize?: number | null,
+  sortBy?: Name | DateStart | null,
+  sortOrder?: Asc | Desc | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entities: Record<string, JsonValue>[],
+  pageSize?: number | null,
+  pageNumber?: number | null,
+  total?: number | null,
+  firstUri?: string | null,
+  selfUri?: string | null,
+  nextUri?: string | null,
+  previousUri?: string | null,
+  lastUri?: string | null,
+  pageCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryRules
+
+`alerting.queryRules`
+
+Get a paged list of rules. The max size of the page is 50 items. Scope: alerting.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.alerting.queryRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ruleType: Conversation | Presence | WorkforceManagement | OperationalConsole | Anomaly | All,
+  queryType: Info | Count,
+  enabledType?: Enabled | Disabled | All | null,
+  pageNumber?: number | null,
+  pageSize?: number | null,
+  sortBy?: Name | DateCreated | null,
+  sortOrder?: Asc | Desc | null,
+  ruleName?: string | null,
+  nameSearchType?: Exact | Contains | Unknown | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entities: Record<string, JsonValue>[],
+  pageSize?: number | null,
+  pageNumber?: number | null,
+  total?: number | null,
+  firstUri?: string | null,
+  selfUri?: string | null,
+  nextUri?: string | null,
+  previousUri?: string | null,
+  lastUri?: string | null,
+  pageCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeRulesBulk
+
+`alerting.removeRulesBulk`
+
+Bulk remove rules. Scope: alerting.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.genesys.api.alerting.patchAlertingAlert({});
+await corsair.genesys.api.alerting.removeRulesBulk({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ruleIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: Record<string, JsonValue>[] | null,
+  errorCount?: number | null,
+  errorIndexes?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceAlert
+
+`alerting.replaceAlert`
+
+Update an alert read status. Scope: alerting.
+
+**Risk:** `write`
+
+```ts
+await corsair.genesys.api.alerting.replaceAlert({});
 ```
 
 **Input**
@@ -208,7 +465,131 @@ await corsair.genesys.api.alerting.patchAlertingAlert({});
 
 ```text
 {
-  type: string,
+  unread: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  unread?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceRule
+
+`alerting.replaceRule`
+
+Update a rule. Scope: alerting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.alerting.replaceRule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name: string,
+  description?: string | null,
+  enabled?: boolean | null,
+  notifications?: Record<string, JsonValue>[] | null,
+  sendExitingAlarmNotifications?: boolean | null,
+  waitBetweenNotificationMs?: number | null,
+  conditions?: Record<string, JsonValue> | null,
+  muted?: boolean | null,
+  dateStartMute?: string | null,
+  dateEndMute?: string | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  notifications?: Record<string, JsonValue>[] | null,
+  sendExitingAlarmNotifications?: boolean | null,
+  waitBetweenNotificationMs?: number | null,
+  conditions?: Record<string, JsonValue> | null,
+  muted?: boolean | null,
+  dateStartMute?: string | null,
+  dateEndMute?: string | null,
+  type?: string | null,
+  inAlarm?: boolean | null,
+  user?: Record<string, JsonValue> | null,
+  version?: number | null,
+  dateCreated?: string | null,
+  dateLastModified?: string | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAlert
+
+`alerting.updateAlert`
+
+Allows an entity to mute/snooze an alert, update the unread status of the alert, or close an alert. Snoozing an alert temporarily stop it from resending notifications to individualsas well as other services within Genesys Cloud for a given period. Muting an alert will only block the notifications to individuals. Closing an alert will mark it as closed. Scope: alerting.
+
+**Risk:** `write`
+
+```ts
+await corsair.genesys.api.alerting.updateAlert({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: Mute | Snooze | Unread | Close,
   dateStart?: string | null,
   dateEnd?: string | null,
   unread?: Record<string, JsonValue> | null,
@@ -254,16 +635,16 @@ await corsair.genesys.api.alerting.patchAlertingAlert({});
 
 ---
 
-## patchAlertingAlertsAll
+## updateAlertsAll
 
-`alerting.patchAlertingAlertsAll`
+`alerting.updateAlertsAll`
 
-Updates all alerts HTTP 202 means accepted. Check status before retrying. Scope: alerting.
+Updates all alerts. HTTP 202 means accepted. Check status before retrying. Scope: alerting.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.genesys.api.alerting.patchAlertingAlertsAll({});
+await corsair.genesys.api.alerting.updateAlertsAll({});
 ```
 
 **Input**
@@ -277,7 +658,7 @@ await corsair.genesys.api.alerting.patchAlertingAlertsAll({});
 
 ```text
 {
-  type: string,
+  type: Mute | Snooze | Unread | Close,
   unread?: Record<string, JsonValue> | null
 }
 ```
@@ -301,16 +682,16 @@ await corsair.genesys.api.alerting.patchAlertingAlertsAll({});
 
 ---
 
-## patchAlertingAlertsBulk
+## updateAlertsBulk
 
-`alerting.patchAlertingAlertsBulk`
+`alerting.updateAlertsBulk`
 
-Bulk alert updates Scope: alerting.
+Bulk alert updates. Scope: alerting.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.genesys.api.alerting.patchAlertingAlertsBulk({});
+await corsair.genesys.api.alerting.updateAlertsBulk({});
 ```
 
 **Input**
@@ -324,7 +705,7 @@ await corsair.genesys.api.alerting.patchAlertingAlertsBulk({});
 
 ```text
 {
-  type: string,
+  type: Mute | Snooze | Unread | Close,
   alertIds: string[],
   muteSnooze?: Record<string, JsonValue> | null,
   unread?: Record<string, JsonValue> | null
@@ -353,16 +734,16 @@ await corsair.genesys.api.alerting.patchAlertingAlertsBulk({});
 
 ---
 
-## patchAlertingRulesBulk
+## updateRulesBulk
 
-`alerting.patchAlertingRulesBulk`
+`alerting.updateRulesBulk`
 
-Bulk update of notification lists Scope: alerting.
+Bulk update of notification lists. Scope: alerting.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.genesys.api.alerting.patchAlertingRulesBulk({});
+await corsair.genesys.api.alerting.updateRulesBulk({});
 ```
 
 **Input**
@@ -378,8 +759,8 @@ await corsair.genesys.api.alerting.patchAlertingRulesBulk({});
 {
   ruleIds: string[],
   properties?: Record<string, JsonValue> | null,
-  typesToAdd?: string[] | null,
-  typesToRemove?: string[] | null
+  typesToAdd?: (Sms | Device | Email | Push)[] | null,
+  typesToRemove?: (Sms | Device | Email | Push)[] | null
 }
 ```
 </Accordion>
@@ -397,387 +778,6 @@ await corsair.genesys.api.alerting.patchAlertingRulesBulk({});
   results?: Record<string, JsonValue>[] | null,
   errorCount?: number | null,
   errorIndexes?: number[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## postAlertingAlertsQuery
-
-`alerting.postAlertingAlertsQuery`
-
-Gets a paged list of alerts. The max page size is 50 Scope: alerting.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.alerting.postAlertingAlertsQuery({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  ruleType: string,
-  queryType: string,
-  alertStatus?: string | null,
-  viewedStatus?: string | null,
-  pageNumber?: number | null,
-  pageSize?: number | null,
-  sortBy?: string | null,
-  sortOrder?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  entities: Record<string, JsonValue>[],
-  pageSize?: number | null,
-  pageNumber?: number | null,
-  total?: number | null,
-  firstUri?: string | null,
-  selfUri?: string | null,
-  nextUri?: string | null,
-  previousUri?: string | null,
-  lastUri?: string | null,
-  pageCount?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## postAlertingRules
-
-`alerting.postAlertingRules`
-
-Create a Rule. Scope: alerting.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.alerting.postAlertingRules({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  id?: string | null,
-  name: string,
-  description?: string | null,
-  enabled?: boolean | null,
-  notifications?: Record<string, JsonValue>[] | null,
-  sendExitingAlarmNotifications?: boolean | null,
-  waitBetweenNotificationMs?: number | null,
-  conditions?: Record<string, JsonValue> | null,
-  muted?: boolean | null,
-  dateStartMute?: string | null,
-  dateEndMute?: string | null,
-  type: string,
-  inAlarm?: boolean | null,
-  user?: Record<string, JsonValue> | null,
-  version?: number | null,
-  dateCreated?: string | null,
-  dateLastModified?: string | null,
-  selfUri?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  description?: string | null,
-  enabled?: boolean | null,
-  notifications?: Record<string, JsonValue>[] | null,
-  sendExitingAlarmNotifications?: boolean | null,
-  waitBetweenNotificationMs?: number | null,
-  conditions?: Record<string, JsonValue> | null,
-  muted?: boolean | null,
-  dateStartMute?: string | null,
-  dateEndMute?: string | null,
-  type?: string | null,
-  inAlarm?: boolean | null,
-  user?: Record<string, JsonValue> | null,
-  version?: number | null,
-  dateCreated?: string | null,
-  dateLastModified?: string | null,
-  selfUri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## postAlertingRulesBulkRemove
-
-`alerting.postAlertingRulesBulkRemove`
-
-Bulk remove rules Scope: alerting.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.alerting.postAlertingRulesBulkRemove({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  ruleIds: string[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  results?: Record<string, JsonValue>[] | null,
-  errorCount?: number | null,
-  errorIndexes?: number[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## postAlertingRulesQuery
-
-`alerting.postAlertingRulesQuery`
-
-Get a paged list of rules.  The max size of the page is 50 items. Scope: alerting.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.alerting.postAlertingRulesQuery({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  ruleType: string,
-  queryType: string,
-  enabledType?: string | null,
-  pageNumber?: number | null,
-  pageSize?: number | null,
-  sortBy?: string | null,
-  sortOrder?: string | null,
-  ruleName?: string | null,
-  nameSearchType?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  entities: Record<string, JsonValue>[],
-  pageSize?: number | null,
-  pageNumber?: number | null,
-  total?: number | null,
-  firstUri?: string | null,
-  selfUri?: string | null,
-  nextUri?: string | null,
-  previousUri?: string | null,
-  lastUri?: string | null,
-  pageCount?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## putAlertingAlert
-
-`alerting.putAlertingAlert`
-
-Update an alert read status Scope: alerting.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.alerting.putAlertingAlert({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `alertId` | `string` | Yes | — |
-| `body` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  unread: boolean
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  unread?: boolean | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## putAlertingRule
-
-`alerting.putAlertingRule`
-
-Update a rule Scope: alerting.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.alerting.putAlertingRule({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ruleId` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  id?: string | null,
-  name: string,
-  description?: string | null,
-  enabled?: boolean | null,
-  notifications?: Record<string, JsonValue>[] | null,
-  sendExitingAlarmNotifications?: boolean | null,
-  waitBetweenNotificationMs?: number | null,
-  conditions?: Record<string, JsonValue> | null,
-  muted?: boolean | null,
-  dateStartMute?: string | null,
-  dateEndMute?: string | null,
-  selfUri?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  description?: string | null,
-  enabled?: boolean | null,
-  notifications?: Record<string, JsonValue>[] | null,
-  sendExitingAlarmNotifications?: boolean | null,
-  waitBetweenNotificationMs?: number | null,
-  conditions?: Record<string, JsonValue> | null,
-  muted?: boolean | null,
-  dateStartMute?: string | null,
-  dateEndMute?: string | null,
-  type?: string | null,
-  inAlarm?: boolean | null,
-  user?: Record<string, JsonValue> | null,
-  version?: number | null,
-  dateCreated?: string | null,
-  dateLastModified?: string | null,
-  selfUri?: string | null
 } | null
 ```
 </Accordion>

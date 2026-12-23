@@ -9,45 +9,16 @@ robots: "noindex"
 Part of the [Genesys API reference](/plugins/genesys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## getGeolocationsSettings
+## getForUser
 
-`geolocation.getGeolocationsSettings`
+`geolocation.getForUser`
 
-Get a organization's GeolocationSettings Scope: geolocation.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.geolocation.getGeolocationsSettings({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `enabled` | `boolean \| null` | No | — |
-| `mapboxKey` | `string \| null` | No | — |
-| `selfUri` | `string \| null` | No | — |
-
-
-
----
-
-## getUserGeolocation
-
-`geolocation.getUserGeolocation`
-
-Get a user's Geolocation Scope: geolocation.
+Get a user's Geolocation. Scope: geolocation.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.geolocation.getUserGeolocation({});
+await corsair.genesys.api.geolocation.getForUser({});
 ```
 
 **Input**
@@ -79,71 +50,45 @@ await corsair.genesys.api.geolocation.getUserGeolocation({});
 
 ---
 
-## patchGeolocationsSettings
+## getSettings
 
-`geolocation.patchGeolocationsSettings`
+`geolocation.getSettings`
 
-Patch a organization's GeolocationSettings Scope: geolocation.
+Get a organization's GeolocationSettings. Scope: geolocation.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.genesys.api.geolocation.patchGeolocationsSettings({});
+await corsair.genesys.api.geolocation.getSettings({});
 ```
 
-**Input**
+**Input:** _empty object_
+
+
+**Output**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `object` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `mapboxKey` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
 
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  enabled?: boolean | null,
-  mapboxKey?: string | null,
-  selfUri?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  enabled?: boolean | null,
-  mapboxKey?: string | null,
-  selfUri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
 
 
 ---
 
-## patchUserGeolocation
+## updateForUser
 
-`geolocation.patchUserGeolocation`
+`geolocation.updateForUser`
 
-Patch a user's Geolocation Scope: geolocation.
+Patch a user's Geolocation. The geolocation object can be patched one of three ways. Option 1: Set the 'primary' property to true. This will set the client as the user's primary geolocation source. Option 2: Provide the 'latitude' and 'longitude' values. This will enqueue an asynchronous update of the 'city', 'region', and 'country', generating a notification. A subsequent GET operation will include the new values for 'city', 'region' and 'country'. Option 3: Provide the 'city', 'region', 'country' values. Option 1 can be combined with Option 2 or Option 3. For example, update the client as primary and provide latitude and longitude values. Scope: geolocation.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.genesys.api.geolocation.patchUserGeolocation({});
+await corsair.genesys.api.geolocation.updateForUser({});
 ```
 
 **Input**
@@ -194,6 +139,61 @@ await corsair.genesys.api.geolocation.patchUserGeolocation({});
   region?: string | null,
   city?: string | null,
   locations?: Record<string, JsonValue>[] | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSettings
+
+`geolocation.updateSettings`
+
+Patch a organization's GeolocationSettings. Scope: geolocation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.geolocation.updateSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  mapboxKey?: string | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  mapboxKey?: string | null,
   selfUri?: string | null
 } | null
 ```

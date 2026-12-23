@@ -9,66 +9,16 @@ robots: "noindex"
 Part of the [Genesys API reference](/plugins/genesys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## getAuditsQueryRealtimeServicemapping
+## getQuery
 
-`audit.getAuditsQueryRealtimeServicemapping`
+`audit.getQuery`
 
-Get service mapping information used in realtime audits. Scope: audits:readonly.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.audit.getAuditsQueryRealtimeServicemapping({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `services` | `Record<string, JsonValue>[] \| null` | No | — |
-
-
-
----
-
-## getAuditsQueryServicemapping
-
-`audit.getAuditsQueryServicemapping`
-
-Get service mapping information used in audits. Scope: audits:readonly.
+Get status of audit query execution. HTTP 202 means accepted. Check status before retrying. Applies to audit query. Scope: audits:readonly.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.audit.getAuditsQueryServicemapping({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `services` | `Record<string, JsonValue>[] \| null` | No | — |
-
-
-
----
-
-## getAuditsQueryTransactionId
-
-`audit.getAuditsQueryTransactionId`
-
-Get status of audit query execution Scope: audits:readonly.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.audit.getAuditsQueryTransactionId({});
+await corsair.genesys.api.audit.getQuery({});
 ```
 
 **Input**
@@ -95,16 +45,66 @@ await corsair.genesys.api.audit.getAuditsQueryTransactionId({});
 
 ---
 
-## getAuditsQueryTransactionIdResults
+## getQueryRealtimeServiceMapping
 
-`audit.getAuditsQueryTransactionIdResults`
+`audit.getQueryRealtimeServiceMapping`
 
-Get results of audit query A redirect returns downloadUrl. Treat it as private. Scope: audits:readonly.
+Get service mapping information used in realtime audits. Scope: audits:readonly.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.audit.getAuditsQueryTransactionIdResults({});
+await corsair.genesys.api.audit.getQueryRealtimeServiceMapping({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## getQueryServiceMapping
+
+`audit.getQueryServiceMapping`
+
+Get service mapping information used in audits. Scope: audits:readonly.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.audit.getQueryServiceMapping({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## listQueryResults
+
+`audit.listQueryResults`
+
+Get results of audit query. Applies to audit query results. Scope: audits:readonly.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.audit.listQueryResults({});
 ```
 
 **Input**
@@ -114,7 +114,7 @@ await corsair.genesys.api.audit.getAuditsQueryTransactionIdResults({});
 | `transactionId` | `string` | Yes | — |
 | `cursor` | `string` | No | — |
 | `pageSize` | `number` | No | — |
-| `expand` | `string[]` | No | — |
+| `expand` | `user[]` | No | — |
 | `allowRedirect` | `boolean` | No | — |
 
 
@@ -140,16 +140,16 @@ await corsair.genesys.api.audit.getAuditsQueryTransactionIdResults({});
 
 ---
 
-## postAuditsQuery
+## query
 
-`audit.postAuditsQuery`
+`audit.query`
 
-Create audit query execution HTTP 202 means accepted. Check status before retrying. Scope: audits:readonly.
+Create audit query execution. Use /api/v2/audits/query/servicemapping endpoint for a list of valid values. HTTP 202 means accepted. Check status before retrying. Scope: audits:readonly.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.genesys.api.audit.postAuditsQuery({});
+await corsair.genesys.api.audit.query({});
 ```
 
 **Input**
@@ -196,23 +196,23 @@ await corsair.genesys.api.audit.postAuditsQuery({});
 
 ---
 
-## postAuditsQueryRealtime
+## queryQueryRealtime
 
-`audit.postAuditsQueryRealtime`
+`audit.queryQueryRealtime`
 
-This endpoint will only retrieve 14 days worth of audits for certain services. Please use /query to get a full list and older audits. Scope: audits:readonly.
+This endpoint will only retrieve 14 days worth of audits for certain services. Please use /query to get a full list and older audits. Use /api/v2/audits/query/realtime/servicemapping endpoint for a list of valid values. Scope: audits:readonly.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.audit.postAuditsQueryRealtime({});
+await corsair.genesys.api.audit.queryQueryRealtime({});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `expand` | `string[]` | No | — |
+| `expand` | `user[]` | No | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -253,23 +253,23 @@ await corsair.genesys.api.audit.postAuditsQueryRealtime({});
 
 ---
 
-## postAuditsQueryRealtimeRelated
+## queryQueryRealtimeRelated
 
-`audit.postAuditsQueryRealtimeRelated`
+`audit.queryQueryRealtimeRelated`
 
 Often a single action results in multiple audits. The endpoint retrieves all audits created by the same action as the given audit id. Scope: audits:readonly.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.genesys.api.audit.postAuditsQueryRealtimeRelated({});
+await corsair.genesys.api.audit.queryQueryRealtimeRelated({});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `expand` | `string[]` | No | — |
+| `expand` | `user[]` | No | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>

@@ -15,7 +15,7 @@ it('renews a rejected write once and surfaces the second refusal', async () => {
 			Response.json({ code: 'auth.revoked' }, { status: 401 }),
 		);
 	await expect(
-		endpoints.routing.postRoutingSkills(ctx, {
+		endpoints.routing.createSkill(ctx, {
 			body: { name: 'Warranty' },
 		} as never),
 	).rejects.toThrow('auth.revoked');
@@ -35,12 +35,12 @@ it('does not renew on a permission refusal or replay an uncertain write', async 
 		)
 		.mockRejectedValueOnce(new Error('private'));
 	await expect(
-		endpoints.routing.postRoutingSkills(ctx, {
+		endpoints.routing.createSkill(ctx, {
 			body: { name: 'Warranty' },
 		} as never),
 	).rejects.toMatchObject({ status: 403 });
 	await expect(
-		endpoints.routing.postRoutingSkills(ctx, {
+		endpoints.routing.createSkill(ctx, {
 			body: { name: 'Warranty' },
 		} as never),
 	).rejects.toThrow('Check the outcome');

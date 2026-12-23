@@ -9,16 +9,85 @@ robots: "noindex"
 Part of the [Genesys API reference](/plugins/genesys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## deleteLocation
+## create
 
-`locations.deleteLocation`
+`locations.create`
 
-Delete a location Scope: locations.
+Create a location. Scope: locations.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.genesys.api.locations.deleteLocation({});
+await corsair.genesys.api.locations.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  version?: number | null,
+  state?: active | deleted | null,
+  path?: string[] | null,
+  notes?: string | null,
+  contactUser?: string | null,
+  emergencyNumber?: Record<string, JsonValue> | null,
+  address?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contactUser?: Record<string, JsonValue> | null,
+  emergencyNumber?: Record<string, JsonValue> | null,
+  address?: Record<string, JsonValue> | null,
+  state?: string | null,
+  notes?: string | null,
+  version?: number | null,
+  path?: string[] | null,
+  profileImage?: Record<string, JsonValue>[] | null,
+  floorplanImage?: Record<string, JsonValue>[] | null,
+  addressVerificationDetails?: Record<string, JsonValue> | null,
+  addressVerified?: boolean | null,
+  addressStored?: boolean | null,
+  images?: string | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`locations.delete`
+
+Delete a location. Scope: locations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.locations.delete({});
 ```
 
 **Input**
@@ -34,16 +103,16 @@ await corsair.genesys.api.locations.deleteLocation({});
 
 ---
 
-## getLocation
+## get
 
-`locations.getLocation`
+`locations.get`
 
 Get Location by ID. Scope: locations.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.locations.getLocation({});
+await corsair.genesys.api.locations.get({});
 ```
 
 **Input**
@@ -51,7 +120,7 @@ await corsair.genesys.api.locations.getLocation({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `locationId` | `string` | Yes | — |
-| `expand` | `string[]` | No | — |
+| `expand` | `(images \| addressVerificationDetails)[]` | No | — |
 
 
 
@@ -80,16 +149,16 @@ await corsair.genesys.api.locations.getLocation({});
 
 ---
 
-## getLocations
+## list
 
-`locations.getLocations`
+`locations.list`
 
 Get a list of all locations. Scope: locations.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.locations.getLocations({});
+await corsair.genesys.api.locations.list({});
 ```
 
 **Input**
@@ -122,55 +191,16 @@ await corsair.genesys.api.locations.getLocations({});
 
 ---
 
-## getLocationsSearch
+## listSubLocations
 
-`locations.getLocationsSearch`
-
-Search locations using the q64 value returned from a previous search Scope: locations.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.locations.getLocationsSearch({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `q64` | `string` | Yes | — |
-| `expand` | `string[]` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `total` | `number \| null` | No | — |
-| `pageCount` | `number \| null` | No | — |
-| `pageSize` | `number \| null` | No | — |
-| `pageNumber` | `number \| null` | No | — |
-| `previousPage` | `string \| null` | No | — |
-| `currentPage` | `string \| null` | No | — |
-| `nextPage` | `string \| null` | No | — |
-| `types` | `string[] \| null` | No | — |
-| `results` | `Record<string, JsonValue>[] \| null` | No | — |
-
-
-
----
-
-## getLocationSublocations
-
-`locations.getLocationSublocations`
+`locations.listSubLocations`
 
 Get sublocations for location ID. Scope: locations.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.locations.getLocationSublocations({});
+await corsair.genesys.api.locations.listSubLocations({});
 ```
 
 **Input**
@@ -200,155 +230,16 @@ await corsair.genesys.api.locations.getLocationSublocations({});
 
 ---
 
-## patchLocation
+## search
 
-`locations.patchLocation`
+`locations.search`
 
-Update a location Scope: locations.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.locations.patchLocation({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `locationId` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  name: string,
-  version: number,
-  state?: string | null,
-  path?: string[] | null,
-  notes?: string | null,
-  contactUser?: string | null,
-  emergencyNumber?: Record<string, JsonValue> | null,
-  address?: Record<string, JsonValue> | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  contactUser?: Record<string, JsonValue> | null,
-  emergencyNumber?: Record<string, JsonValue> | null,
-  address?: Record<string, JsonValue> | null,
-  state?: string | null,
-  notes?: string | null,
-  version?: number | null,
-  path?: string[] | null,
-  profileImage?: Record<string, JsonValue>[] | null,
-  floorplanImage?: Record<string, JsonValue>[] | null,
-  addressVerificationDetails?: Record<string, JsonValue> | null,
-  addressVerified?: boolean | null,
-  addressStored?: boolean | null,
-  images?: string | null,
-  selfUri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## postLocations
-
-`locations.postLocations`
-
-Create a location Scope: locations.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.locations.postLocations({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  name: string,
-  version?: number | null,
-  state?: string | null,
-  path?: string[] | null,
-  notes?: string | null,
-  contactUser?: string | null,
-  emergencyNumber?: Record<string, JsonValue> | null,
-  address?: Record<string, JsonValue> | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  contactUser?: Record<string, JsonValue> | null,
-  emergencyNumber?: Record<string, JsonValue> | null,
-  address?: Record<string, JsonValue> | null,
-  state?: string | null,
-  notes?: string | null,
-  version?: number | null,
-  path?: string[] | null,
-  profileImage?: Record<string, JsonValue>[] | null,
-  floorplanImage?: Record<string, JsonValue>[] | null,
-  addressVerificationDetails?: Record<string, JsonValue> | null,
-  addressVerified?: boolean | null,
-  addressStored?: boolean | null,
-  images?: string | null,
-  selfUri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## postLocationsSearch
-
-`locations.postLocationsSearch`
-
-Search locations Scope: locations.
+Search locations. Scope: locations.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.locations.postLocationsSearch({});
+await corsair.genesys.api.locations.search({});
 ```
 
 **Input**
@@ -362,7 +253,7 @@ await corsair.genesys.api.locations.postLocationsSearch({});
 
 ```text
 {
-  sortOrder?: string | null,
+  sortOrder?: ASC | DESC | SCORE | null,
   sortBy?: string | null,
   pageSize?: number | null,
   pageNumber?: number | null,
@@ -392,6 +283,115 @@ await corsair.genesys.api.locations.postLocationsSearch({});
   nextPage?: string | null,
   types?: string[] | null,
   results?: Record<string, JsonValue>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchByQuery
+
+`locations.searchByQuery`
+
+Search locations using the q64 value returned from a previous search. Scope: locations.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.locations.searchByQuery({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q64` | `string` | Yes | — |
+| `expand` | `(images \| addressVerificationDetails)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `previousPage` | `string \| null` | No | — |
+| `currentPage` | `string \| null` | No | — |
+| `nextPage` | `string \| null` | No | — |
+| `types` | `string[] \| null` | No | — |
+| `results` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## update
+
+`locations.update`
+
+Update a location. Scope: locations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.locations.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  version: number,
+  state?: active | deleted | null,
+  path?: string[] | null,
+  notes?: string | null,
+  contactUser?: string | null,
+  emergencyNumber?: Record<string, JsonValue> | null,
+  address?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contactUser?: Record<string, JsonValue> | null,
+  emergencyNumber?: Record<string, JsonValue> | null,
+  address?: Record<string, JsonValue> | null,
+  state?: string | null,
+  notes?: string | null,
+  version?: number | null,
+  path?: string[] | null,
+  profileImage?: Record<string, JsonValue>[] | null,
+  floorplanImage?: Record<string, JsonValue>[] | null,
+  addressVerificationDetails?: Record<string, JsonValue> | null,
+  addressVerified?: boolean | null,
+  addressStored?: boolean | null,
+  images?: string | null,
+  selfUri?: string | null
 } | null
 ```
 </Accordion>

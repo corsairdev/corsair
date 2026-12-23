@@ -51,7 +51,7 @@ export async function POST(request: Request) {
 
 `messages.outbound`
 
-Outbound Open Messaging notification from the configured integration. Returns message and channel identifiers and the message type.
+Outbound Open Messaging notification from the configured integration. Returns the recipient, sender, channel, time, text, attachments, events and delivery status where supplied.
 
 **Payload**
 
@@ -61,6 +61,12 @@ Outbound Open Messaging notification from the configured integration. Returns me
 | `type` | `string` | Yes | — |
 | `channel` | `object` | Yes | — |
 | `conversationId` | `string` | No | — |
+| `text` | `string` | No | — |
+| `content` | `JsonValue[]` | No | — |
+| `events` | `JsonValue[]` | No | — |
+| `direction` | `string` | No | — |
+| `status` | `string` | No | — |
+| `reasons` | `JsonValue[]` | No | — |
 
 <AccordionGroup>
 <Accordion title="channel full type">
@@ -68,7 +74,14 @@ Outbound Open Messaging notification from the configured integration. Returns me
 ```text
 {
   platform: Open,
-  id: string
+  id?: string,
+  from?: {
+    id: string
+  },
+  to?: {
+    id: string
+  },
+  time?: string
 }
 ```
 </Accordion>
@@ -82,9 +95,26 @@ Outbound Open Messaging notification from the configured integration. Returns me
 ```text
 {
   id: string,
-  channelId: string,
   type: string,
-  conversationId?: string
+  channel: {
+    platform: Open,
+    id?: string,
+    from?: {
+      id: string
+    },
+    to?: {
+      id: string
+    },
+    time?: string
+  },
+  conversationId?: string,
+  text?: string,
+  content?: JsonValue[],
+  events?: JsonValue[],
+  direction?: string,
+  status?: string,
+  reasons?: JsonValue[],
+  channelId: string
 }
 ```
 </Accordion>

@@ -11,27 +11,37 @@ import { z } from 'zod';
 import { sendAuthorized } from './client';
 import type { GenesysContext } from './index';
 
+const address = z.looseObject({ id: z.string().min(1) });
 const payload = z.looseObject({
 	id: z.string().min(1),
 	type: z.string().min(1),
 	channel: z.looseObject({
 		platform: z.literal('Open'),
-		id: z.string().min(1),
+		id: z.string().min(1).optional(),
+		from: address.optional(),
+		to: address.optional(),
+		time: z.string().optional(),
 	}),
 	conversationId: z.string().optional(),
+	text: z.string().optional(),
+	content: z.array(z.json()).optional(),
+	events: z.array(z.json()).optional(),
+	direction: z.string().optional(),
+	status: z.string().optional(),
+	reasons: z.array(z.json()).optional(),
 });
-const result = z.object({
-	id: z.string(),
-	channelId: z.string(),
-	type: z.string(),
-	conversationId: z.string().optional(),
-});
+const result = payload.extend({ channelId: z.string().min(1) });
 // Request and response shapes vary by operation and are checked at runtime.
 function parse(value: unknown) {
 	try {
-		return payload.safeParse(
+		const data = payload.safeParse(
 			typeof value === 'string' ? JSON.parse(value) : value,
 		).data;
+		if (!data) return;
+		const channelId =
+			data.channel.id ??
+			(data.type === 'Receipt' ? data.channel.to?.id : data.channel.from?.id);
+		if (channelId) return { ...data, channelId };
 	} catch {
 		return undefined;
 	}
@@ -75,12 +85,7 @@ const outbound: CorsairWebhook<
 			};
 		return {
 			success: true,
-			data: {
-				id: data.id,
-				type: data.type,
-				conversationId: data.conversationId,
-				channelId: data.channel.id,
-			},
+			data,
 		};
 	},
 };
@@ -90,7 +95,7 @@ export const webhookSchemas = {
 		payload,
 		response: result,
 		description:
-			'Outbound Open Messaging notification from the configured integration. Returns message and channel identifiers and the message type.',
+			'Outbound Open Messaging notification from the configured integration. Returns the recipient, sender, channel, time, text, attachments, events and delivery status where supplied.',
 	},
 };
 
@@ -107,7 +112,7 @@ const page = z.object({
 	pageCount: z.number().int().nonnegative().nullish(),
 	nextUri: z.string().nullish(),
 });
-const base = 'ConversationsMessagingIntegrationsOpen';
+
 async function call(
 	ctx: Context,
 	verb: 'get' | 'delete' | 'post',
@@ -117,10 +122,13 @@ async function call(
 	try {
 		return await sendAuthorized(
 			ctx,
-			'conversations.' +
-				verb +
-				base +
-				('integrationId' in args ? 'IntegrationId' : ''),
+			verb === 'post'
+				? 'messaging.createOpenIntegration'
+				: verb === 'delete'
+					? 'messaging.deleteOpenIntegration'
+					: 'integrationId' in args
+						? 'messaging.getOpenIntegration'
+						: 'messaging.listOpenIntegrations',
 			args,
 			true,
 		);

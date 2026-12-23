@@ -1,6 +1,8 @@
+import { createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { genesys } from './index';
+import samples from './messages.json';
 import { webhookContract as contract } from './webhooks';
 
 // Redacted Genesys Community Open Messaging sample, independently signed
@@ -37,7 +39,7 @@ it('verifies raw bytes and routes signed notifications', async () => {
 	).toBe(true);
 	await processWebhook(client, headers, rawBody + ' ');
 	expect(after).toHaveBeenCalledTimes(1);
-	expect(after.mock.calls[0][1].data).not.toHaveProperty('text');
+	expect(after.mock.calls[0][1].data).toHaveProperty('text', '...');
 });
 it('pages, reuses its own integration, replaces failed setup and leaves other registrations alone', async () => {
 	const spy = jest.spyOn(globalThis, 'fetch');
@@ -137,3 +139,60 @@ it.each(['Completed', 'Error'])(
 		);
 	},
 );
+
+// Genesys outboundMessages and OpenOutboundNormalizedMessage examples.
+// Normalize the missing comma and trailing commas in the published JSON.
+it.each(samples)(
+	'delivers the signed $type example with its full recipient and message',
+	async (sample) => {
+		const rawBody = JSON.stringify(sample);
+		const headers = {
+			'X-Hub-Signature-256':
+				'sha256=' +
+				createHmac('sha256', secret).update(rawBody).digest('base64'),
+		};
+		expect(contract.verify({ ...req, headers, rawBody }, secret)).toBe(true);
+		expect(contract.eventName({ ...req, headers, rawBody })).toBe(
+			'messages.outbound',
+		);
+		const after = jest.fn();
+		const client = createCorsair({
+			plugins: [
+				genesys({
+					webhookSecret: secret,
+					webhookHooks: { messages: { outbound: { after } } },
+				}),
+			],
+		});
+		expect(
+			(await processWebhook(client, headers, rawBody)).response?.success,
+		).toBe(true);
+		const channel = sample.channel;
+		const channelId =
+			'id' in channel
+				? channel.id
+				: sample.type === 'Receipt'
+					? channel.to.id
+					: channel.from.id;
+		expect(after.mock.calls[0][1].data).toMatchObject({ ...sample, channelId });
+	},
+);
+it('keeps the renewed key for the rest of provisioning', async () => {
+	const _refreshAuth = jest
+		.fn()
+		.mockResolvedValue(JSON.stringify({ region: 'us_east_1', token: 'next' }));
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 401 }))
+		.mockResolvedValueOnce(Response.json({ entities: [] }))
+		.mockResolvedValueOnce(
+			Response.json({ id: 'own', createStatus: 'Completed' }),
+		);
+	await expect(
+		contract.subscribe({ ...ctx, ...{ _refreshAuth } }, input),
+	).resolves.toEqual({ vendorId: 'own' });
+	expect(_refreshAuth).toHaveBeenCalledTimes(1);
+	expect(new Headers(spy.mock.calls[2]![1]?.headers).get('authorization')).toBe(
+		'Bearer next',
+	);
+});

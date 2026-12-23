@@ -71,20 +71,23 @@ export async function send(
 				status +
 				(code ? ' ' + code : '') +
 				')' +
+				(status === 403
+					? (route.scope ? ' Required OAuth scope: ' + route.scope + '.' : '') +
+						(route.permissions
+							? ' Required permissions: ' + route.permissions + '.'
+							: '')
+					: '') +
 				(status >= 500 || status === 408 ? warning : ''),
 			{ retryAfter: retryAfter(response) },
 		);
 	}
 	if (
 		response.status === 302 &&
-		(id === 'audit.getAuditsQueryTransactionIdResults' ||
-			id === 'downloads.getDownload')
+		(id === 'audit.listQueryResults' || id === 'downloads.get')
 	) {
 		const downloadUrl = response.headers.get('location');
 		if (downloadUrl && /^https:\/\//i.test(downloadUrl))
-			return id === 'downloads.getDownload'
-				? { url: downloadUrl }
-				: { downloadUrl };
+			return id === 'downloads.get' ? { url: downloadUrl } : { downloadUrl };
 	}
 	if (response.status === 304 && parameters['If-None-Match']) return null;
 	if (!response.ok) {
@@ -98,6 +101,16 @@ export async function send(
 		throw failure(response.status, code);
 	}
 	try {
+		if (
+			response.status === 202 &&
+			id === 'recording.listConversationRecordings'
+		)
+			return { status: 'pending' };
+		if (
+			Object.values(route.success).every((type) => type === 'empty') ||
+			route.success[response.status] === 'empty'
+		)
+			return null;
 		const raw = await response.text();
 		if (route.accept === 'text/plain') return raw;
 		// Request and response shapes vary by operation and are checked at runtime.
@@ -123,7 +136,7 @@ export async function send(
 			scrub(
 				resource,
 				value,
-				id === 'oauth.postOauthClientSecret' || id === 'oauth.postOauthClients',
+				id === 'oauth.createClientSecret' || id === 'oauth.createClient',
 			);
 		return value;
 	} catch (e) {
@@ -151,6 +164,7 @@ export async function sendAuthorized(
 		)
 			throw error;
 		const fresh = await ctx._refreshAuth();
+		if (subscription) ctx.key = fresh;
 		return send(fresh, id, args, subscription);
 	}
 }

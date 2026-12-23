@@ -9,16 +9,16 @@ robots: "noindex"
 Part of the [Genesys API reference](/plugins/genesys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## deleteNotificationsChannelSubscriptions
+## checkChannel
 
-`notifications.deleteNotificationsChannelSubscriptions`
+`notifications.checkChannel`
 
-Remove all subscriptions Scope: notifications.
+Verify a channel still exists and is valid. Returns a 200 OK if channel exists, and a 404 Not Found if it doesn't. Scope: notifications.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.genesys.api.notifications.deleteNotificationsChannelSubscriptions({});
+await corsair.genesys.api.notifications.checkChannel({});
 ```
 
 **Input**
@@ -34,132 +34,16 @@ await corsair.genesys.api.notifications.deleteNotificationsChannelSubscriptions(
 
 ---
 
-## getNotificationsAvailabletopics
+## createChannel
 
-`notifications.getNotificationsAvailabletopics`
+`notifications.createChannel`
 
-Get available notification topics. Scope: notifications.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.notifications.getNotificationsAvailabletopics({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `expand` | `string[]` | No | — |
-| `includePreview` | `boolean` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `entities` | `Record<string, JsonValue>[]` | Yes | — |
-
-
-
----
-
-## getNotificationsChannels
-
-`notifications.getNotificationsChannels`
-
-The list of existing channels Scope: notifications.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.notifications.getNotificationsChannels({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `includechannels` | `token \| oauthclient` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `entities` | `Record<string, JsonValue>[]` | Yes | — |
-
-
-
----
-
-## getNotificationsChannelSubscriptions
-
-`notifications.getNotificationsChannelSubscriptions`
-
-The list of all subscriptions for this channel Scope: notifications.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.notifications.getNotificationsChannelSubscriptions({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channelId` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `entities` | `Record<string, JsonValue>[]` | Yes | — |
-
-
-
----
-
-## headNotificationsChannel
-
-`notifications.headNotificationsChannel`
-
-Verify a channel still exists and is valid Scope: notifications.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.notifications.headNotificationsChannel({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channelId` | `string` | Yes | — |
-
-
-
-**Output:** `null \| null`
-
-
----
-
-## postNotificationsChannels
-
-`notifications.postNotificationsChannels`
-
-Create a new channel Scope: notifications.
+Create a new channel. There is a limit of 20 channels per user/app combination. Creating a 21st channel will remove the channel with oldest last used date. Channels without an active connection will be removed first. Scope: notifications.
 
 **Risk:** `write`
 
 ```ts
-await corsair.genesys.api.notifications.postNotificationsChannels({});
+await corsair.genesys.api.notifications.createChannel({});
 ```
 
 **Input:** _empty object_
@@ -183,16 +67,16 @@ await corsair.genesys.api.notifications.postNotificationsChannels({});
 
 ---
 
-## postNotificationsChannelSubscriptions
+## createChannelSubscription
 
-`notifications.postNotificationsChannelSubscriptions`
+`notifications.createChannelSubscription`
 
-Add a list of subscriptions to the existing list of subscriptions Scope: notifications.
+Add a list of subscriptions to the existing list of subscriptions. Omit restricted fields state. Scope: notifications.
 
 **Risk:** `write`
 
 ```ts
-await corsair.genesys.api.notifications.postNotificationsChannelSubscriptions({});
+await corsair.genesys.api.notifications.createChannelSubscription({});
 ```
 
 **Input**
@@ -209,7 +93,7 @@ await corsair.genesys.api.notifications.postNotificationsChannelSubscriptions({}
 ```text
 {
   id?: string | null,
-  state?: string | null,
+  state?: Permitted | Rejected | null,
   rejectionReason?: string | null,
   missingPermissions?: string[] | null,
   selfUri?: string | null
@@ -236,16 +120,132 @@ await corsair.genesys.api.notifications.postNotificationsChannelSubscriptions({}
 
 ---
 
-## putNotificationsChannelSubscriptions
+## deleteChannelSubscriptions
 
-`notifications.putNotificationsChannelSubscriptions`
+`notifications.deleteChannelSubscriptions`
 
-Replace the current list of subscriptions with a new list. Scope: notifications.
+Remove all subscriptions. Scope: notifications.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.genesys.api.notifications.putNotificationsChannelSubscriptions({});
+await corsair.genesys.api.notifications.deleteChannelSubscriptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `string` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## listAvailableTopics
+
+`notifications.listAvailableTopics`
+
+Get available notification topics. Scope: notifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.notifications.listAvailableTopics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `(description \| enforced \| schema \| visibility \| transports \| publicApiTemplateUriPaths \| requiresPermissions \| permissionDetails \| topicParameters)[]` | No | — |
+| `includePreview` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+## listChannels
+
+`notifications.listChannels`
+
+The list of existing channels. Scope: notifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.notifications.listChannels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includechannels` | `token \| oauthclient` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+## listChannelSubscriptions
+
+`notifications.listChannelSubscriptions`
+
+The list of all subscriptions for this channel. Scope: notifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.notifications.listChannelSubscriptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+## replaceChannelSubscriptions
+
+`notifications.replaceChannelSubscriptions`
+
+Replace the current list of subscriptions with a new list. Omit restricted fields state. Scope: notifications.
+
+**Risk:** `write`
+
+```ts
+await corsair.genesys.api.notifications.replaceChannelSubscriptions({});
 ```
 
 **Input**
@@ -262,7 +262,7 @@ await corsair.genesys.api.notifications.putNotificationsChannelSubscriptions({})
 ```text
 {
   id?: string | null,
-  state?: string | null,
+  state?: Permitted | Rejected | null,
   rejectionReason?: string | null,
   missingPermissions?: string[] | null,
   selfUri?: string | null

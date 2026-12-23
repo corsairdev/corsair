@@ -1,5 +1,5 @@
 // Published Swagger 2.0 at https://api.mypurecloud.com/api/v2/docs/swagger.
-// Operation IDs retain SDK names except common user, organization and queue lookups.
+// Operation names describe the resource within its group.
 import data from './operations.json';
 export type Parameter = [
 	'path' | 'query' | 'header',
@@ -12,6 +12,8 @@ export type Route = {
 	path: string;
 	description: string;
 	scope?: string;
+	permissions?: string;
+	blocked?: string[];
 	riskLevel: 'read' | 'write' | 'destructive';
 	parameters: Record<string, Parameter>;
 	body?: string;

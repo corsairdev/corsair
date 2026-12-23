@@ -16,7 +16,10 @@ type Operation = CorsairEndpoint<
 	z.infer<ReturnType<typeof z.json>>
 >;
 // The most frequently used reads also expose named properties to TypeScript.
-type Resource = { id?: string | null; name?: string | null };
+type AdditionalFields = {
+	[field: string]: z.infer<ReturnType<typeof z.json>> | undefined;
+};
+type Resource = AdditionalFields & { id?: string | null; name?: string | null };
 type User = Resource & {
 	email?: string | null;
 	version?: number | null;
@@ -27,7 +30,7 @@ type Queue = Resource & {
 	description?: string | null;
 	memberCount?: number | null;
 };
-type Page<T> = {
+type Page<T> = AdditionalFields & {
 	entities: T[];
 	pageNumber?: number | null;
 	pageSize?: number | null;
@@ -39,7 +42,7 @@ type Reads = {
 	users: { current: User; get: User; list: Page<User> };
 	organization: { current: Resource };
 	routing: { getQueue: Queue; listQueues: Page<Queue> };
-	downloads: { getDownload: { url?: string | null } };
+	downloads: { get: AdditionalFields & { url?: string | null } };
 };
 type Tree = {
 	[G in keyof Names]: {
@@ -61,9 +64,15 @@ export const endpointSchemas: Record<string, Entry> = {};
 const metadata: Record<string, Meta> = {};
 for (const [id, route] of Object.entries(routes)) {
 	const [group, action] = id.split('.') as [string, string];
-	const input = genesysEndpointInputSchemas[id]!;
-	const output = genesysEndpointOutputSchemas[id]!;
-	endpointSchemas[id] = { input, output };
+	const entry = {
+		get input() {
+			return genesysEndpointInputSchemas[id]!;
+		},
+		get output() {
+			return genesysEndpointOutputSchemas[id]!;
+		},
+	};
+	endpointSchemas[id] = entry;
 	metadata[id] = {
 		riskLevel: route.riskLevel,
 		description:
@@ -71,16 +80,16 @@ for (const [id, route] of Object.entries(routes)) {
 	};
 	const bucket = (grouped[group] ??= {});
 	bucket[action] = async (ctx, args) => {
-		const params = input.safeParse(args);
+		const params = entry.input.safeParse(args);
 		if (!params.success)
 			throw new Error(
 				'Invalid Genesys ' +
 					id +
 					' input at ' +
-					(params.error.issues[0]?.path.slice(0, 2).join('.') || 'request'),
+					(params.error.issues[0]?.path.join('.') || 'request'),
 			);
 		const result = await sendAuthorized(ctx, id, params.data);
-		const parsed = output.safeParse(result);
+		const parsed = entry.output.safeParse(result);
 		if (!parsed.success)
 			throw new Error(
 				'Invalid Genesys ' +

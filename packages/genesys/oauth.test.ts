@@ -157,6 +157,7 @@ it.each(['oauth_2', 'managed'] as const)(
 	async (authType) => {
 		const plugin = genesys({
 			authType,
+			region: 'us_east_1',
 			...{ key: 'ignored', webhookSecret: 'ignored' },
 		});
 		const ctx = {
@@ -176,9 +177,32 @@ it.each(['oauth_2', 'managed'] as const)(
 				get_region: async () => 'eu_west_1',
 			},
 		};
+		const emptyRegion = {
+			...ctx,
+			keys: { ...ctx.keys, get_region: async () => null },
+		};
+		const ireland = genesys({ region: 'eu_west_1', authType });
+		for (const tenantId of ['default', 'acme'])
+			for (const hasExplicitAccount of [false, true]) {
+				const scoped = { ...emptyRegion, tenantId, hasExplicitAccount };
+				expect(
+					JSON.parse(await ireland.keyBuilder!(scoped as never, 'endpoint')),
+				).toMatchObject({ region: 'eu_west_1' });
+			}
+		if (authType === 'managed')
+			await expect(
+				genesys({ authType }).keyBuilder!(emptyRegion as never, 'endpoint'),
+			).rejects.toThrow('region');
 		const key = await plugin.keyBuilder!(ctx as never, 'endpoint');
 		expect(key).toBe(
 			JSON.stringify({ region: 'eu_west_1', token: 'hub-access' }),
 		);
 	},
 );
+
+it('limits default consent and honors the configured scopes', () => {
+	expect(genesys().oauthConfig?.scopes).toEqual(['user-basic-info']);
+	expect(
+		genesys({ scopes: ['messaging', 'billing:readonly'] }).oauthConfig?.scopes,
+	).toEqual(['messaging', 'billing:readonly']);
+});

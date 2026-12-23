@@ -9,16 +9,78 @@ robots: "noindex"
 Part of the [Genesys API reference](/plugins/genesys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## deleteUsersRule
+## create
 
-`usersRules.deleteUsersRule`
+`usersRules.create`
 
-Delete an existing users rule Scope: users-rules.
+Create a new rule. This will create a new rule with the specified fields. Scope: users-rules.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.genesys.api.usersRules.deleteUsersRule({});
+await corsair.genesys.api.usersRules.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  type: Learning | ActivityPlan,
+  criteria: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  criteria?: Record<string, JsonValue>[] | null,
+  createdDate?: string | null,
+  createdBy?: Record<string, JsonValue> | null,
+  modifiedDate?: string | null,
+  modifiedBy?: Record<string, JsonValue> | null,
+  lastRun?: Record<string, JsonValue> | null,
+  recentRunCount?: number | null,
+  dependentCount?: number | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`usersRules.delete`
+
+Delete an existing users rule. Scope: users-rules.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.usersRules.delete({});
 ```
 
 **Input**
@@ -34,16 +96,16 @@ await corsair.genesys.api.usersRules.deleteUsersRule({});
 
 ---
 
-## getUsersRule
+## get
 
-`usersRules.getUsersRule`
+`usersRules.get`
 
-Get a users rule Scope: users-rules.
+Get a users rule. Scope: users-rules.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.usersRules.getUsersRule({});
+await corsair.genesys.api.usersRules.get({});
 ```
 
 **Input**
@@ -76,58 +138,16 @@ await corsair.genesys.api.usersRules.getUsersRule({});
 
 ---
 
-## getUsersRuleDependents
+## getDependent
 
-`usersRules.getUsersRuleDependents`
+`usersRules.getDependent`
 
-Get dependents for a users rule Scope: users-rules.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.usersRules.getUsersRuleDependents({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ruleId` | `string` | Yes | — |
-| `pageSize` | `number` | No | — |
-| `pageNumber` | `number` | No | — |
-| `sortOrder` | `ascending \| descending` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `entities` | `Record<string, JsonValue>[]` | Yes | — |
-| `pageSize` | `number \| null` | No | — |
-| `pageNumber` | `number \| null` | No | — |
-| `total` | `number \| null` | No | — |
-| `firstUri` | `string \| null` | No | — |
-| `selfUri` | `string \| null` | No | — |
-| `nextUri` | `string \| null` | No | — |
-| `previousUri` | `string \| null` | No | — |
-| `lastUri` | `string \| null` | No | — |
-| `pageCount` | `number \| null` | No | — |
-
-
-
----
-
-## getUsersRuleDependentTypeId
-
-`usersRules.getUsersRuleDependentTypeId`
-
-Get dependent of a users rule Scope: users-rules.
+Get dependent of a users rule. Scope: users-rules.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.usersRules.getUsersRuleDependentTypeId({});
+await corsair.genesys.api.usersRules.getDependent({});
 ```
 
 **Input**
@@ -157,16 +177,47 @@ await corsair.genesys.api.usersRules.getUsersRuleDependentTypeId({});
 
 ---
 
-## getUsersRules
+## getSettings
 
-`usersRules.getUsersRules`
+`usersRules.getSettings`
 
-Get the list of users rules Scope: users-rules.
+Get the settings for a specific users rule type. Scope: users-rules.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.usersRules.getUsersRules({});
+await corsair.genesys.api.usersRules.getSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleType` | `Learning \| ActivityPlan` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowedContainers` | `string[] \| null` | No | — |
+| `lockedCriteria` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`usersRules.list`
+
+Get the list of users rules. Scope: users-rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.usersRules.list({});
 ```
 
 **Input**
@@ -175,8 +226,8 @@ await corsair.genesys.api.usersRules.getUsersRules({});
 |------|------|----------|-------------|
 | `pageNumber` | `number` | No | — |
 | `pageSize` | `number` | No | — |
-| `types` | `string[]` | Yes | — |
-| `expand` | `string[]` | No | — |
+| `types` | `(Learning \| ActivityPlan)[]` | Yes | — |
+| `expand` | `criteria[]` | No | — |
 | `enabled` | `boolean` | No | — |
 | `searchTerm` | `string` | No | — |
 | `sortOrder` | `ascending \| descending` | No | — |
@@ -202,23 +253,26 @@ await corsair.genesys.api.usersRules.getUsersRules({});
 
 ---
 
-## getUsersRulesSetting
+## listDependents
 
-`usersRules.getUsersRulesSetting`
+`usersRules.listDependents`
 
-Get the settings for a specific users rule type Scope: users-rules.
+Get dependents for a users rule. Scope: users-rules.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.usersRules.getUsersRulesSetting({});
+await corsair.genesys.api.usersRules.listDependents({});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ruleType` | `Learning \| ActivityPlan` | Yes | — |
+| `ruleId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+| `sortOrder` | `ascending \| descending` | No | — |
 
 
 
@@ -226,23 +280,87 @@ await corsair.genesys.api.usersRules.getUsersRulesSetting({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `allowedContainers` | `string[] \| null` | No | — |
-| `lockedCriteria` | `Record<string, JsonValue>[] \| null` | No | — |
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `firstUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `nextUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+| `lastUri` | `string \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
 
 
 
 ---
 
-## patchUsersRule
+## query
 
-`usersRules.patchUsersRule`
+`usersRules.query`
 
-Update an existing users rule Scope: users-rules.
+Query the result of a users rule. This will query the result of a rule. Scope: users-rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.usersRules.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: Learning | ActivityPlan,
+  criteria: Record<string, JsonValue>[],
+  userIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entities: Record<string, JsonValue>[],
+  pageSize?: number | null,
+  pageNumber?: number | null,
+  nextUri?: string | null,
+  selfUri?: string | null,
+  previousUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`usersRules.update`
+
+Update an existing users rule. This will update an existing users rule with the specified fields. Scope: users-rules.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.genesys.api.usersRules.patchUsersRule({});
+await corsair.genesys.api.usersRules.update({});
 ```
 
 **Input**
@@ -288,124 +406,6 @@ await corsair.genesys.api.usersRules.patchUsersRule({});
   recentRunCount?: number | null,
   dependentCount?: number | null,
   selfUri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## postUsersRules
-
-`usersRules.postUsersRules`
-
-Create a new rule Scope: users-rules.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.usersRules.postUsersRules({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  name: string,
-  description?: string | null,
-  type: string,
-  criteria: Record<string, JsonValue>[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  description?: string | null,
-  type?: string | null,
-  criteria?: Record<string, JsonValue>[] | null,
-  createdDate?: string | null,
-  createdBy?: Record<string, JsonValue> | null,
-  modifiedDate?: string | null,
-  modifiedBy?: Record<string, JsonValue> | null,
-  lastRun?: Record<string, JsonValue> | null,
-  recentRunCount?: number | null,
-  dependentCount?: number | null,
-  selfUri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## postUsersRulesQuery
-
-`usersRules.postUsersRulesQuery`
-
-Query the result of a users rule Scope: users-rules.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.usersRules.postUsersRulesQuery({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `pageNumber` | `number` | No | — |
-| `pageSize` | `number` | No | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  type: string,
-  criteria: Record<string, JsonValue>[],
-  userIds: string[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  entities: Record<string, JsonValue>[],
-  pageSize?: number | null,
-  pageNumber?: number | null,
-  nextUri?: string | null,
-  selfUri?: string | null,
-  previousUri?: string | null
 } | null
 ```
 </Accordion>

@@ -9,11 +9,577 @@ robots: "noindex"
 Part of the [Genesys API reference](/plugins/genesys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## createBatchRequest
+
+`recording.createBatchRequest`
+
+Submit a batch download request for recordings. Recordings in response will be in their original format/codec - configured in the Trunk configuration. If the recording:recording:viewSensitiveData permission is missing and the organization has sensitive data redaction enabled, recordings with sensitive data will be excluded from the batch download. Scope: quality.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.createBatchRequest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  batchDownloadRequestList: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createConversationRecordingAnnotation
+
+`recording.createConversationRecordingAnnotation`
+
+Create annotation. If the annotation does not exist on the recording, it is created. If it already exists, it is updated. The recording:annotation:add permission is required for creates, and recording:annotation:edit is required for updates. Scope: recordings.
+
+**Risk:** `write`
+
+```ts
+await corsair.genesys.api.recording.createConversationRecordingAnnotation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `recordingId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  location?: number | null,
+  durationMs?: number | null,
+  absoluteLocation?: number | null,
+  absoluteDurationMs?: number | null,
+  recordingLocation?: number | null,
+  recordingDurationMs?: number | null,
+  user?: Record<string, JsonValue> | null,
+  description?: string | null,
+  reason?: Hold | SecurePause | FlowOrQueue | Pause | null,
+  annotations?: Record<string, JsonValue>[] | null,
+  realtimeLocation?: number | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  location?: number | null,
+  durationMs?: number | null,
+  absoluteLocation?: number | null,
+  absoluteDurationMs?: number | null,
+  recordingLocation?: number | null,
+  recordingDurationMs?: number | null,
+  user?: Record<string, JsonValue> | null,
+  description?: string | null,
+  reason?: string | null,
+  annotations?: Record<string, JsonValue>[] | null,
+  realtimeLocation?: number | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCrossPlatformMediaRetentionPolicy
+
+`recording.createCrossPlatformMediaRetentionPolicy`
+
+Create media retention policy. Policy does not work retroactively. Applies to recording cross platform media retention policy. Scope: recordings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.createCrossPlatformMediaRetentionPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name: string,
+  modifiedDate?: string | null,
+  createdDate?: string | null,
+  order?: number | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  mediaPolicies?: Record<string, JsonValue> | null,
+  conditions?: Record<string, JsonValue> | null,
+  actions?: Record<string, JsonValue> | null,
+  policyErrors?: Record<string, JsonValue> | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  modifiedDate?: string | null,
+  createdDate?: string | null,
+  order?: number | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  mediaPolicies?: Record<string, JsonValue> | null,
+  conditions?: Record<string, JsonValue> | null,
+  actions?: Record<string, JsonValue> | null,
+  policyErrors?: Record<string, JsonValue> | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createJob
+
+`recording.createJob`
+
+Create a recording bulk job. Each organization can run up to a maximum of two concurrent jobs that are either in pending or processing state. Furthermore, the recording:recording:viewSensitiveData permission is required to access recordings with PCI DSS and/or PII data when redaction is enabled for their organization. If the requester does not have that permission and includeRecordingsWithSensitiveData is set to true, then their request will be rejected. It is recommended to query over smaller time periods so your request does not time out. HTTP 202 means accepted. Check status before retrying. Scope: recordings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.createJob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: ARCHIVE | DELETE | EXPORT,
+  actionDate?: string | null,
+  actionAge?: number | null,
+  screenRecordingActionDate?: string | null,
+  screenRecordingActionAge?: number | null,
+  integrationId?: string | null,
+  includeRecordingsWithSensitiveData?: boolean | null,
+  includeScreenRecordings?: boolean | null,
+  includePolicyBasedRecordings?: boolean | null,
+  includeSnippetRecordings?: boolean | null,
+  clearExport?: boolean | null,
+  conversationQuery?: Record<string, JsonValue> | null,
+  agedConversationInterval?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  user?: Record<string, JsonValue> | null,
+  state?: string | null,
+  recordingJobsQuery?: Record<string, JsonValue> | null,
+  dateCreated?: string | null,
+  totalConversations?: number | null,
+  totalRecordings?: number | null,
+  totalSkippedRecordings?: number | null,
+  totalFailedRecordings?: number | null,
+  totalProcessedRecordings?: number | null,
+  percentProgress?: number | null,
+  errorMessage?: string | null,
+  failedRecordings?: string | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createKey
+
+`recording.createKey`
+
+Create encryption key. Scope: recordings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.createKey({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createDate?: string | null,
+  keydataSummary?: string | null,
+  user?: Record<string, JsonValue> | null,
+  localEncryptionConfiguration?: Record<string, JsonValue> | null,
+  keyConfigurationType?: string | null,
+  kmsKeyArn?: string | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createKeyConfiguration
+
+`recording.createKeyConfiguration`
+
+Setup configurations for encryption key creation. Applies to recording key configuration. Scope: recordings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.createKeyConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  url: string,
+  apiId?: string | null,
+  apiKey?: string | null,
+  keyConfigurationType: KmsSymmetric | LocalKeyManager | Native | None,
+  lastError?: Record<string, JsonValue> | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  apiId?: string | null,
+  apiKey?: string | null,
+  keyConfigurationType?: string | null,
+  lastError?: Record<string, JsonValue> | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createLocalKey
+
+`recording.createLocalKey`
+
+create a local key management recording key. Scope: recordings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.createLocalKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  configId: string,
+  publicKey: string,
+  keypairId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createDate?: string | null,
+  keydataSummary?: string | null,
+  user?: Record<string, JsonValue> | null,
+  localEncryptionConfiguration?: Record<string, JsonValue> | null,
+  keyConfigurationType?: string | null,
+  kmsKeyArn?: string | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createMediaRetentionPolicy
+
+`recording.createMediaRetentionPolicy`
+
+Create media retention policy. Policy does not work retroactively. Applies to recording media retention policy. Scope: recordings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.createMediaRetentionPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name: string,
+  modifiedDate?: string | null,
+  createdDate?: string | null,
+  order?: number | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  mediaPolicies?: Record<string, JsonValue> | null,
+  conditions?: Record<string, JsonValue> | null,
+  actions?: Record<string, JsonValue> | null,
+  policyErrors?: Record<string, JsonValue> | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  modifiedDate?: string | null,
+  createdDate?: string | null,
+  order?: number | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  mediaPolicies?: Record<string, JsonValue> | null,
+  conditions?: Record<string, JsonValue> | null,
+  actions?: Record<string, JsonValue> | null,
+  policyErrors?: Record<string, JsonValue> | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createScreenSessionsAcknowledge
+
+`recording.createScreenSessionsAcknowledge`
+
+Acknowledge a screen recording. Scope: conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.createScreenSessionsAcknowledge({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  participantJid?: string | null,
+  roomId?: string | null,
+  conversationId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## createScreenSessionsMetadata
+
+`recording.createScreenSessionsMetadata`
+
+Provide meta-data a screen recording. Scope: conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.createScreenSessionsMetadata({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  participantJid?: string | null,
+  roomId?: string | null,
+  metaData?: Record<string, JsonValue>[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+
 ## deleteConversationRecordingAnnotation
 
 `recording.deleteConversationRecordingAnnotation`
 
-Delete annotation Scope: recordings.
+Delete annotation. Scope: recordings.
 
 **Risk:** `destructive`
 
@@ -36,16 +602,141 @@ await corsair.genesys.api.recording.deleteConversationRecordingAnnotation({});
 
 ---
 
-## deleteOrphanrecording
+## deleteCrossPlatformMediaRetentionPolicies
 
-`recording.deleteOrphanrecording`
+`recording.deleteCrossPlatformMediaRetentionPolicies`
 
-Deletes a single orphan recording Scope: quality.
+Delete media retention policies. Bulk delete of media retention policies, this will only delete the polices that match the ids specified in the query param. Applies to recording cross platform media retention policies. Scope: recordings.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.genesys.api.recording.deleteOrphanrecording({});
+await corsair.genesys.api.recording.deleteCrossPlatformMediaRetentionPolicies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## deleteCrossPlatformMediaRetentionPolicy
+
+`recording.deleteCrossPlatformMediaRetentionPolicy`
+
+Delete a media retention policy. Applies to recording cross platform media retention policy. Scope: recordings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.deleteCrossPlatformMediaRetentionPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## deleteJob
+
+`recording.deleteJob`
+
+Delete the recording bulk job. Scope: recordings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.deleteJob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## deleteMediaRetentionPolicies
+
+`recording.deleteMediaRetentionPolicies`
+
+Delete media retention policies. Bulk delete of media retention policies, this will only delete the polices that match the ids specified in the query param. Applies to recording media retention policies. Scope: recordings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.deleteMediaRetentionPolicies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## deleteMediaRetentionPolicy
+
+`recording.deleteMediaRetentionPolicy`
+
+Delete a media retention policy. Applies to recording media retention policy. Scope: recordings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.deleteMediaRetentionPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## deleteOrphanRecording
+
+`recording.deleteOrphanRecording`
+
+Deletes a single orphan recording. Scope: quality.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.deleteOrphanRecording({});
 ```
 
 **Input**
@@ -87,66 +778,16 @@ await corsair.genesys.api.recording.deleteOrphanrecording({});
 
 ---
 
-## deleteRecordingCrossplatformMediaretentionpolicies
+## getBatchRequest
 
-`recording.deleteRecordingCrossplatformMediaretentionpolicies`
+`recording.getBatchRequest`
 
-Delete media retention policies Scope: recordings.
+Get the status and results for a batch request job, only the user that submitted the job may retrieve results. Each result may contain either a URL to a recording or an error; additionally, a recording could be associated with multiple results. Scope: quality.
 
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.deleteRecordingCrossplatformMediaretentionpolicies({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ids` | `string` | Yes | — |
-
-
-
-**Output:** `null \| null`
-
-
----
-
-## deleteRecordingCrossplatformMediaretentionpolicy
-
-`recording.deleteRecordingCrossplatformMediaretentionpolicy`
-
-Delete a media retention policy Scope: recordings.
-
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.genesys.api.recording.deleteRecordingCrossplatformMediaretentionpolicy({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `policyId` | `string` | Yes | — |
-
-
-
-**Output:** `null \| null`
-
-
----
-
-## deleteRecordingJob
-
-`recording.deleteRecordingJob`
-
-Delete the recording bulk job Scope: recordings.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.deleteRecordingJob({});
+await corsair.genesys.api.recording.getBatchRequest({});
 ```
 
 **Input**
@@ -157,57 +798,19 @@ await corsair.genesys.api.recording.deleteRecordingJob({});
 
 
 
-**Output:** `null \| null`
-
-
----
-
-## deleteRecordingMediaretentionpolicies
-
-`recording.deleteRecordingMediaretentionpolicies`
-
-Delete media retention policies Scope: recordings.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.deleteRecordingMediaretentionpolicies({});
-```
-
-**Input**
+**Output**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ids` | `string` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `jobId` | `string \| null` | No | — |
+| `expectedResultCount` | `number \| null` | No | — |
+| `resultCount` | `number \| null` | No | — |
+| `errorCount` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `results` | `Record<string, JsonValue>[] \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
 
-
-
-**Output:** `null \| null`
-
-
----
-
-## deleteRecordingMediaretentionpolicy
-
-`recording.deleteRecordingMediaretentionpolicy`
-
-Delete a media retention policy Scope: recordings.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.deleteRecordingMediaretentionpolicy({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `policyId` | `string` | Yes | — |
-
-
-
-**Output:** `null \| null`
 
 
 ---
@@ -216,7 +819,7 @@ await corsair.genesys.api.recording.deleteRecordingMediaretentionpolicy({});
 
 `recording.getConversationRecording`
 
-Gets a specific recording. Scope: recordings.
+Gets a specific recording. Bookmark annotations will be excluded if recording:annotation:view permission is missing. If the recording:recording:viewSensitiveData permission is missing and the organization has sensitive data redaction enabled, recordings with sensitive data will be redacted. HTTP 202 means accepted. Check status before retrying. Scope: recordings.
 
 **Risk:** `read`
 
@@ -289,7 +892,7 @@ await corsair.genesys.api.recording.getConversationRecording({});
 
 `recording.getConversationRecordingAnnotation`
 
-Get annotation Scope: recordings.
+Get annotation. Scope: recordings.
 
 **Risk:** `read`
 
@@ -331,124 +934,16 @@ await corsair.genesys.api.recording.getConversationRecordingAnnotation({});
 
 ---
 
-## getConversationRecordingAnnotations
+## getConversationRecordingMetadata
 
-`recording.getConversationRecordingAnnotations`
-
-Get annotations for recording Scope: recordings.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.recording.getConversationRecordingAnnotations({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `conversationId` | `string` | Yes | — |
-| `recordingId` | `string` | Yes | — |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  type?: string | null,
-  location?: number | null,
-  durationMs?: number | null,
-  absoluteLocation?: number | null,
-  absoluteDurationMs?: number | null,
-  recordingLocation?: number | null,
-  recordingDurationMs?: number | null,
-  user?: Record<string, JsonValue> | null,
-  description?: string | null,
-  reason?: string | null,
-  annotations?: Record<string, JsonValue>[] | null,
-  realtimeLocation?: number | null,
-  selfUri?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## getConversationRecordingmetadata
-
-`recording.getConversationRecordingmetadata`
-
-Get recording metadata for a conversation. Does not return playable media nor system annotations. Bookmark annotations will be excluded if either recording:recording:view or recording:annotation:view permission Scope: recordings.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.recording.getConversationRecordingmetadata({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `conversationId` | `string` | Yes | — |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  conversationId?: string | null,
-  path?: string | null,
-  startTime?: string | null,
-  endTime?: string | null,
-  media?: string | null,
-  mediaSubtype?: string | null,
-  mediaSubject?: string | null,
-  annotations?: Record<string, JsonValue>[] | null,
-  fileState?: string | null,
-  restoreExpirationTime?: string | null,
-  archiveDate?: string | null,
-  archiveMedium?: string | null,
-  deleteDate?: string | null,
-  exportDate?: string | null,
-  exportedDate?: string | null,
-  maxAllowedRestorationsForOrg?: number | null,
-  remainingRestorationsAllowedForOrg?: number | null,
-  sessionId?: string | null,
-  region?: string | null,
-  selfUri?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## getConversationRecordingmetadataRecordingId
-
-`recording.getConversationRecordingmetadataRecordingId`
+`recording.getConversationRecordingMetadata`
 
 Get metadata for a specific recording. Does not return playable media. Bookmark annotations will be excluded if either recording:recording:view or recording:annotation:view permission is missing. Scope: recordings.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.recording.getConversationRecordingmetadataRecordingId({});
+await corsair.genesys.api.recording.getConversationRecordingMetadata({});
 ```
 
 **Input**
@@ -491,91 +986,205 @@ await corsair.genesys.api.recording.getConversationRecordingmetadataRecordingId(
 
 ---
 
-## getConversationRecordings
+## getCrossPlatformMediaRetentionPolicy
 
-`recording.getConversationRecordings`
+`recording.getCrossPlatformMediaRetentionPolicy`
 
-Get all of a Conversation's Recordings. Scope: recordings.
+Get a media retention policy. Applies to recording cross platform media retention policy. Scope: recordings.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.recording.getConversationRecordings({});
+await corsair.genesys.api.recording.getCrossPlatformMediaRetentionPolicy({});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `conversationId` | `string` | Yes | — |
-| `maxWaitMs` | `number` | No | — |
-| `formatId` | `WAV \| WEBM \| WAV_ULAW \| OGG_VORBIS \| OGG_OPUS \| MP3 \| NONE` | No | — |
-| `mediaFormats` | `string[]` | No | — |
-| `locale` | `string` | No | — |
-| `includePauseAnnotationsForScreenRecordings` | `boolean` | No | — |
+| `policyId` | `string` | Yes | — |
 
 
 
-**Output:** `object[] \| null`
+**Output**
 
-<AccordionGroup>
-<Accordion title="Output full type">
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `modifiedDate` | `string \| null` | No | — |
+| `createdDate` | `string \| null` | No | — |
+| `order` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `mediaPolicies` | `Record<string, JsonValue> \| null` | No | CrossPlatformMediaPolicies |
+| `conditions` | `Record<string, JsonValue> \| null` | No | PolicyConditions |
+| `actions` | `Record<string, JsonValue> \| null` | No | CrossPlatformPolicyActions |
+| `policyErrors` | `Record<string, JsonValue> \| null` | No | PolicyErrors |
+| `selfUri` | `string \| null` | No | — |
 
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  conversationId?: string | null,
-  path?: string | null,
-  startTime?: string | null,
-  endTime?: string | null,
-  media?: string | null,
-  mediaSubtype?: string | null,
-  mediaSubject?: string | null,
-  annotations?: Record<string, JsonValue>[] | null,
-  transcript?: Record<string, JsonValue>[] | null,
-  emailTranscript?: Record<string, JsonValue>[] | null,
-  messagingTranscript?: Record<string, JsonValue>[] | null,
-  fileState?: string | null,
-  restoreExpirationTime?: string | null,
-  mediaUris?: Record<string, Record<string, JsonValue>> | null,
-  estimatedTranscodeTimeMs?: number | null,
-  actualTranscodeTimeMs?: number | null,
-  archiveDate?: string | null,
-  archiveMedium?: string | null,
-  deleteDate?: string | null,
-  exportDate?: string | null,
-  exportedDate?: string | null,
-  outputDurationMs?: number | null,
-  outputSizeInBytes?: number | null,
-  maxAllowedRestorationsForOrg?: number | null,
-  remainingRestorationsAllowedForOrg?: number | null,
-  sessionId?: string | null,
-  users?: Record<string, JsonValue>[] | null,
-  recordingFileRole?: string | null,
-  recordingErrorStatus?: string | null,
-  originalRecordingStartTime?: string | null,
-  creationTime?: string | null,
-  associatedConversationIds?: string[] | null,
-  selfUri?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
 
 
 ---
 
-## getOrphanrecording
+## getJob
 
-`recording.getOrphanrecording`
+`recording.getJob`
 
-Gets a single orphan recording Scope: quality.
+Get the status of the job associated with the job id. Scope: recordings.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.recording.getOrphanrecording({});
+await corsair.genesys.api.recording.getJob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `user` | `Record<string, JsonValue> \| null` | No | AddressableEntityRef |
+| `state` | `string \| null` | No | — |
+| `recordingJobsQuery` | `Record<string, JsonValue> \| null` | No | RecordingJobsQuery |
+| `dateCreated` | `string \| null` | No | — |
+| `totalConversations` | `number \| null` | No | — |
+| `totalRecordings` | `number \| null` | No | — |
+| `totalSkippedRecordings` | `number \| null` | No | — |
+| `totalFailedRecordings` | `number \| null` | No | — |
+| `totalProcessedRecordings` | `number \| null` | No | — |
+| `percentProgress` | `number \| null` | No | — |
+| `errorMessage` | `string \| null` | No | — |
+| `failedRecordings` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getKeyConfiguration
+
+`recording.getKeyConfiguration`
+
+Get the encryption key configurations. Applies to recording key configuration. Scope: recordings.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.recording.getKeyConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyConfigurationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `apiId` | `string \| null` | No | — |
+| `apiKey` | `string \| null` | No | — |
+| `keyConfigurationType` | `string \| null` | No | — |
+| `lastError` | `Record<string, JsonValue> \| null` | No | ErrorBody |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getKeysRotationSchedule
+
+`recording.getKeysRotationSchedule`
+
+Get key rotation schedule. Scope: recordings.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.recording.getKeysRotationSchedule({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `period` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getMediaRetentionPolicy
+
+`recording.getMediaRetentionPolicy`
+
+Get a media retention policy. Applies to recording media retention policy. Scope: recordings.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.recording.getMediaRetentionPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `modifiedDate` | `string \| null` | No | — |
+| `createdDate` | `string \| null` | No | — |
+| `order` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `mediaPolicies` | `Record<string, JsonValue> \| null` | No | MediaPolicies |
+| `conditions` | `Record<string, JsonValue> \| null` | No | PolicyConditions |
+| `actions` | `Record<string, JsonValue> \| null` | No | PolicyActions |
+| `policyErrors` | `Record<string, JsonValue> \| null` | No | PolicyErrors |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getOrphanRecording
+
+`recording.getOrphanRecording`
+
+Gets a single orphan recording. Scope: quality.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.recording.getOrphanRecording({});
 ```
 
 **Input**
@@ -611,16 +1220,16 @@ await corsair.genesys.api.recording.getOrphanrecording({});
 
 ---
 
-## getOrphanrecordingMedia
+## getOrphanRecordingMedia
 
-`recording.getOrphanrecordingMedia`
+`recording.getOrphanRecordingMedia`
 
-Gets the media of a single orphan recording Scope: quality.
+Gets the media of a single orphan recording. A 202 response means the orphaned media is currently transcoding and will be available shortly.A 200 response denotes the transcoded orphan media is available now and is contained in the response body. HTTP 202 means accepted. Check status before retrying. Scope: quality.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.recording.getOrphanrecordingMedia({});
+await corsair.genesys.api.recording.getOrphanRecordingMedia({});
 ```
 
 **Input**
@@ -689,30 +1298,48 @@ await corsair.genesys.api.recording.getOrphanrecordingMedia({});
 
 ---
 
-## getOrphanrecordings
+## getScreenSessionsDetails
 
-`recording.getOrphanrecordings`
+`recording.getScreenSessionsDetails`
 
-Gets all orphan recordings. When querying without 'hasConversation = true', the results are capped at 500 orphan recordings Scope: quality.
+Retrieves an object containing the total number of concurrent active screen recordings. Scope: recordings.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.recording.getOrphanrecordings({});
+await corsair.genesys.api.recording.getScreenSessionsDetails({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## getSettings
+
+`recording.getSettings`
+
+Get the Recording Settings for the Organization. Scope: recordings.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.recording.getSettings({});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `pageSize` | `number` | No | — |
-| `pageNumber` | `number` | No | — |
-| `sortBy` | `string` | No | — |
-| `expand` | `string[]` | No | — |
-| `nextPage` | `string` | No | — |
-| `previousPage` | `string` | No | — |
-| `hasConversation` | `boolean` | No | — |
-| `media` | `Call \| Screen` | No | — |
+| `createDefault` | `boolean` | No | — |
 
 
 
@@ -720,38 +1347,62 @@ await corsair.genesys.api.recording.getOrphanrecordings({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `entities` | `Record<string, JsonValue>[]` | Yes | — |
-| `pageSize` | `number \| null` | No | — |
-| `pageNumber` | `number \| null` | No | — |
-| `total` | `number \| null` | No | — |
-| `firstUri` | `string \| null` | No | — |
-| `selfUri` | `string \| null` | No | — |
-| `nextUri` | `string \| null` | No | — |
-| `previousUri` | `string \| null` | No | — |
-| `lastUri` | `string \| null` | No | — |
-| `pageCount` | `number \| null` | No | — |
+| `maxSimultaneousStreams` | `number \| null` | No | — |
+| `maxConfigurableScreenRecordingStreams` | `number \| null` | No | — |
+| `regionalRecordingStorageEnabled` | `boolean \| null` | No | — |
+| `recordingPlaybackUrlTtl` | `number \| null` | No | — |
+| `recordingBatchDownloadUrlTtl` | `number \| null` | No | — |
+| `stopRecordingWhenOnlyExternalParticipants` | `boolean \| null` | No | — |
+| `hierarchyAccessControlEnabled` | `boolean \| null` | No | — |
 
 
 
 ---
 
-## getRecordingBatchrequest
+## getSnippetsSettings
 
-`recording.getRecordingBatchrequest`
+`recording.getSnippetsSettings`
 
-Get the status and results for a batch request job, only the user that submitted the job may retrieve results. Each result may contain either a URL to a recording or an error; additionally, a recording could be Scope: quality.
+Get the Snippet Recording Settings for the Organization. Scope: recordings.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.recording.getRecordingBatchrequest({});
+await corsair.genesys.api.recording.getSnippetsSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `daysToArchive` | `number \| null` | No | — |
+| `daysToDelete` | `number \| null` | No | — |
+| `exportIntegration` | `Record<string, JsonValue> \| null` | No | DomainEntityRef |
+
+
+
+---
+
+## getUploadsReport
+
+`recording.getUploadsReport`
+
+Get the status of a recording upload status report. Scope: recordings.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.recording.getUploadsReport({});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `jobId` | `string` | Yes | — |
+| `reportId` | `string` | Yes | — |
 
 
 
@@ -760,28 +1411,210 @@ await corsair.genesys.api.recording.getRecordingBatchrequest({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| null` | No | — |
-| `jobId` | `string \| null` | No | — |
-| `expectedResultCount` | `number \| null` | No | — |
-| `resultCount` | `number \| null` | No | — |
-| `errorCount` | `number \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `results` | `Record<string, JsonValue>[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `signedUrl` | `string \| null` | No | — |
 | `selfUri` | `string \| null` | No | — |
 
 
 
 ---
 
-## getRecordingCrossplatformMediaretentionpolicies
+## listConversationRecordingAnnotations
 
-`recording.getRecordingCrossplatformMediaretentionpolicies`
+`recording.listConversationRecordingAnnotations`
 
-Gets media retention policy list with query options to filter on name and enabled. Scope: recordings.
+Get annotations for recording. Scope: recordings.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.recording.getRecordingCrossplatformMediaretentionpolicies({});
+await corsair.genesys.api.recording.listConversationRecordingAnnotations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `recordingId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  location?: number | null,
+  durationMs?: number | null,
+  absoluteLocation?: number | null,
+  absoluteDurationMs?: number | null,
+  recordingLocation?: number | null,
+  recordingDurationMs?: number | null,
+  user?: Record<string, JsonValue> | null,
+  description?: string | null,
+  reason?: string | null,
+  annotations?: Record<string, JsonValue>[] | null,
+  realtimeLocation?: number | null,
+  selfUri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listConversationRecordingMetadata
+
+`recording.listConversationRecordingMetadata`
+
+Get recording metadata for a conversation. Does not return playable media nor system annotations. Bookmark annotations will be excluded if either recording:recording:view or recording:annotation:view permission is missing. Scope: recordings.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.recording.listConversationRecordingMetadata({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  conversationId?: string | null,
+  path?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  media?: string | null,
+  mediaSubtype?: string | null,
+  mediaSubject?: string | null,
+  annotations?: Record<string, JsonValue>[] | null,
+  fileState?: string | null,
+  restoreExpirationTime?: string | null,
+  archiveDate?: string | null,
+  archiveMedium?: string | null,
+  deleteDate?: string | null,
+  exportDate?: string | null,
+  exportedDate?: string | null,
+  maxAllowedRestorationsForOrg?: number | null,
+  remainingRestorationsAllowedForOrg?: number | null,
+  sessionId?: string | null,
+  region?: string | null,
+  selfUri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listConversationRecordings
+
+`recording.listConversationRecordings`
+
+Get all of a Conversation's Recordings. Bookmark annotations will be excluded if recording:annotation:view permission is missing. If the recording:recording:viewSensitiveData permission is missing and the organization has sensitive data redaction enabled, recordings with sensitive data will be redacted. If media is still being prepared, the result is pending. Call again later. Scope: recordings.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.recording.listConversationRecordings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `maxWaitMs` | `number` | No | — |
+| `formatId` | `WAV \| WEBM \| WAV_ULAW \| OGG_VORBIS \| OGG_OPUS \| MP3 \| NONE` | No | — |
+| `mediaFormats` | `string[]` | No | — |
+| `locale` | `string` | No | — |
+| `includePauseAnnotationsForScreenRecordings` | `boolean` | No | — |
+
+
+
+**Output:** `object[] \| null \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  conversationId?: string | null,
+  path?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  media?: string | null,
+  mediaSubtype?: string | null,
+  mediaSubject?: string | null,
+  annotations?: Record<string, JsonValue>[] | null,
+  transcript?: Record<string, JsonValue>[] | null,
+  emailTranscript?: Record<string, JsonValue>[] | null,
+  messagingTranscript?: Record<string, JsonValue>[] | null,
+  fileState?: string | null,
+  restoreExpirationTime?: string | null,
+  mediaUris?: Record<string, Record<string, JsonValue>> | null,
+  estimatedTranscodeTimeMs?: number | null,
+  actualTranscodeTimeMs?: number | null,
+  archiveDate?: string | null,
+  archiveMedium?: string | null,
+  deleteDate?: string | null,
+  exportDate?: string | null,
+  exportedDate?: string | null,
+  outputDurationMs?: number | null,
+  outputSizeInBytes?: number | null,
+  maxAllowedRestorationsForOrg?: number | null,
+  remainingRestorationsAllowedForOrg?: number | null,
+  sessionId?: string | null,
+  users?: Record<string, JsonValue>[] | null,
+  recordingFileRole?: string | null,
+  recordingErrorStatus?: string | null,
+  originalRecordingStartTime?: string | null,
+  creationTime?: string | null,
+  associatedConversationIds?: string[] | null,
+  selfUri?: string | null
+}[] | null | {
+  status: pending
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCrossPlatformMediaRetentionPolicies
+
+`recording.listCrossPlatformMediaRetentionPolicies`
+
+Gets media retention policy list with query options to filter on name and enabled. for a less verbose response, add summary=true to this endpoint. Applies to recording cross platform media retention policies. Scope: recordings.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.recording.listCrossPlatformMediaRetentionPolicies({});
 ```
 
 **Input**
@@ -821,100 +1654,16 @@ await corsair.genesys.api.recording.getRecordingCrossplatformMediaretentionpolic
 
 ---
 
-## getRecordingCrossplatformMediaretentionpolicy
+## listJobFailedRecordings
 
-`recording.getRecordingCrossplatformMediaretentionpolicy`
+`recording.listJobFailedRecordings`
 
-Get a media retention policy Scope: recordings.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.recording.getRecordingCrossplatformMediaretentionpolicy({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `policyId` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `modifiedDate` | `string \| null` | No | — |
-| `createdDate` | `string \| null` | No | — |
-| `order` | `number \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `enabled` | `boolean \| null` | No | — |
-| `mediaPolicies` | `Record<string, JsonValue> \| null` | No | CrossPlatformMediaPolicies |
-| `conditions` | `Record<string, JsonValue> \| null` | No | PolicyConditions |
-| `actions` | `Record<string, JsonValue> \| null` | No | CrossPlatformPolicyActions |
-| `policyErrors` | `Record<string, JsonValue> \| null` | No | PolicyErrors |
-| `selfUri` | `string \| null` | No | — |
-
-
-
----
-
-## getRecordingJob
-
-`recording.getRecordingJob`
-
-Get the status of the job associated with the job id. Scope: recordings.
+Get IDs of recordings that the bulk job failed for. Scope: recordings.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.recording.getRecordingJob({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `jobId` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `user` | `Record<string, JsonValue> \| null` | No | AddressableEntityRef |
-| `state` | `string \| null` | No | — |
-| `recordingJobsQuery` | `Record<string, JsonValue> \| null` | No | RecordingJobsQuery |
-| `dateCreated` | `string \| null` | No | — |
-| `totalConversations` | `number \| null` | No | — |
-| `totalRecordings` | `number \| null` | No | — |
-| `totalSkippedRecordings` | `number \| null` | No | — |
-| `totalFailedRecordings` | `number \| null` | No | — |
-| `totalProcessedRecordings` | `number \| null` | No | — |
-| `percentProgress` | `number \| null` | No | — |
-| `errorMessage` | `string \| null` | No | — |
-| `failedRecordings` | `string \| null` | No | — |
-| `selfUri` | `string \| null` | No | — |
-
-
-
----
-
-## getRecordingJobFailedrecordings
-
-`recording.getRecordingJobFailedrecordings`
-
-Get IDs of recordings that the bulk job failed for Scope: recordings.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.recording.getRecordingJobFailedrecordings({});
+await corsair.genesys.api.recording.listJobFailedRecordings({});
 ```
 
 **Input**
@@ -948,16 +1697,16 @@ await corsair.genesys.api.recording.getRecordingJobFailedrecordings({});
 
 ---
 
-## getRecordingJobs
+## listJobs
 
-`recording.getRecordingJobs`
+`recording.listJobs`
 
-Get the status of all jobs within the user's organization Scope: recordings.
+Get the status of all jobs within the user's organization. Scope: recordings.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.recording.getRecordingJobs({});
+await corsair.genesys.api.recording.listJobs({});
 ```
 
 **Input**
@@ -994,52 +1743,16 @@ await corsair.genesys.api.recording.getRecordingJobs({});
 
 ---
 
-## getRecordingKeyconfiguration
+## listKeyConfigurations
 
-`recording.getRecordingKeyconfiguration`
+`recording.listKeyConfigurations`
 
-Get the encryption key configurations Scope: recordings.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.recording.getRecordingKeyconfiguration({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `keyConfigurationId` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `url` | `string \| null` | No | — |
-| `apiId` | `string \| null` | No | — |
-| `apiKey` | `string \| null` | No | — |
-| `keyConfigurationType` | `string \| null` | No | — |
-| `lastError` | `Record<string, JsonValue> \| null` | No | ErrorBody |
-| `selfUri` | `string \| null` | No | — |
-
-
-
----
-
-## getRecordingKeyconfigurations
-
-`recording.getRecordingKeyconfigurations`
-
-Get a list of key configurations data Scope: recordings.
+Get a list of key configurations data. Applies to recording key configurations. Scope: recordings.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.recording.getRecordingKeyconfigurations({});
+await corsair.genesys.api.recording.listKeyConfigurations({});
 ```
 
 **Input:** _empty object_
@@ -1057,16 +1770,56 @@ await corsair.genesys.api.recording.getRecordingKeyconfigurations({});
 
 ---
 
-## getRecordingMediaretentionpolicies
+## listKeys
 
-`recording.getRecordingMediaretentionpolicies`
+`recording.listKeys`
 
-Gets media retention policy list with query options to filter on name and enabled. Scope: recordings.
+Get encryption key list. Scope: recordings.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.recording.getRecordingMediaretentionpolicies({});
+await corsair.genesys.api.recording.listKeys({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `firstUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `nextUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+| `lastUri` | `string \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+
+
+
+---
+
+## listMediaRetentionPolicies
+
+`recording.listMediaRetentionPolicies`
+
+Gets media retention policy list with query options to filter on name and enabled. for a less verbose response, add summary=true to this endpoint. Applies to recording media retention policies. Scope: recordings.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.recording.listMediaRetentionPolicies({});
 ```
 
 **Input**
@@ -1106,57 +1859,16 @@ await corsair.genesys.api.recording.getRecordingMediaretentionpolicies({});
 
 ---
 
-## getRecordingMediaretentionpolicy
+## listOrphanRecordings
 
-`recording.getRecordingMediaretentionpolicy`
+`recording.listOrphanRecordings`
 
-Get a media retention policy Scope: recordings.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.recording.getRecordingMediaretentionpolicy({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `policyId` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `modifiedDate` | `string \| null` | No | — |
-| `createdDate` | `string \| null` | No | — |
-| `order` | `number \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `enabled` | `boolean \| null` | No | — |
-| `mediaPolicies` | `Record<string, JsonValue> \| null` | No | MediaPolicies |
-| `conditions` | `Record<string, JsonValue> \| null` | No | PolicyConditions |
-| `actions` | `Record<string, JsonValue> \| null` | No | PolicyActions |
-| `policyErrors` | `Record<string, JsonValue> \| null` | No | PolicyErrors |
-| `selfUri` | `string \| null` | No | — |
-
-
-
----
-
-## getRecordingRecordingkeys
-
-`recording.getRecordingRecordingkeys`
-
-Get encryption key list Scope: recordings.
+Gets all orphan recordings. When querying without 'hasConversation = true', the results are capped at 500 orphan recordings. Scope: quality.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.recording.getRecordingRecordingkeys({});
+await corsair.genesys.api.recording.listOrphanRecordings({});
 ```
 
 **Input**
@@ -1165,6 +1877,12 @@ await corsair.genesys.api.recording.getRecordingRecordingkeys({});
 |------|------|----------|-------------|
 | `pageSize` | `number` | No | — |
 | `pageNumber` | `number` | No | — |
+| `sortBy` | `string` | No | — |
+| `expand` | `string[]` | No | — |
+| `nextPage` | `string` | No | — |
+| `previousPage` | `string` | No | — |
+| `hasConversation` | `boolean` | No | — |
+| `media` | `Call \| Screen` | No | — |
 
 
 
@@ -1187,107 +1905,16 @@ await corsair.genesys.api.recording.getRecordingRecordingkeys({});
 
 ---
 
-## getRecordingRecordingkeysRotationschedule
+## listRetentionQuery
 
-`recording.getRecordingRecordingkeysRotationschedule`
+`recording.listRetentionQuery`
 
-Get key rotation schedule Scope: recordings.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.recording.getRecordingRecordingkeysRotationschedule({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `period` | `string \| null` | No | — |
-| `selfUri` | `string \| null` | No | — |
-
-
-
----
-
-## getRecordingSettings
-
-`recording.getRecordingSettings`
-
-Get the Recording Settings for the Organization Scope: recordings.
+Query for recording retention data. Scope: recordings.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.recording.getRecordingSettings({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `createDefault` | `boolean` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `maxSimultaneousStreams` | `number \| null` | No | — |
-| `maxConfigurableScreenRecordingStreams` | `number \| null` | No | — |
-| `regionalRecordingStorageEnabled` | `boolean \| null` | No | — |
-| `recordingPlaybackUrlTtl` | `number \| null` | No | — |
-| `recordingBatchDownloadUrlTtl` | `number \| null` | No | — |
-| `stopRecordingWhenOnlyExternalParticipants` | `boolean \| null` | No | — |
-| `hierarchyAccessControlEnabled` | `boolean \| null` | No | — |
-
-
-
----
-
-## getRecordingSnippetsSettings
-
-`recording.getRecordingSnippetsSettings`
-
-Get the Snippet Recording Settings for the Organization Scope: recordings.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.recording.getRecordingSnippetsSettings({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `daysToArchive` | `number \| null` | No | — |
-| `daysToDelete` | `number \| null` | No | — |
-| `exportIntegration` | `Record<string, JsonValue> \| null` | No | DomainEntityRef |
-
-
-
----
-
-## getRecordingsRetentionQuery
-
-`recording.getRecordingsRetentionQuery`
-
-Query for recording retention data Scope: recordings.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.recording.getRecordingsRetentionQuery({});
+await corsair.genesys.api.recording.listRetentionQuery({});
 ```
 
 **Input**
@@ -1313,742 +1940,16 @@ await corsair.genesys.api.recording.getRecordingsRetentionQuery({});
 
 ---
 
-## getRecordingsScreensessionsDetails
+## queryDeletionProtection
 
-`recording.getRecordingsScreensessionsDetails`
+`recording.queryDeletionProtection`
 
-Retrieves an object containing the total number of concurrent active screen recordings Scope: recordings.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.recording.getRecordingsScreensessionsDetails({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `count` | `number \| null` | No | — |
-
-
-
----
-
-## getRecordingUploadsReport
-
-`recording.getRecordingUploadsReport`
-
-Get the status of a recording upload status report Scope: recordings.
+Get a list of conversations with protected recordings. Scope: recordings.
 
 **Risk:** `read`
 
 ```ts
-await corsair.genesys.api.recording.getRecordingUploadsReport({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `reportId` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `state` | `string \| null` | No | — |
-| `signedUrl` | `string \| null` | No | — |
-| `selfUri` | `string \| null` | No | — |
-
-
-
----
-
-## patchRecordingCrossplatformMediaretentionpolicy
-
-`recording.patchRecordingCrossplatformMediaretentionpolicy`
-
-Patch a media retention policy Scope: recordings.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.patchRecordingCrossplatformMediaretentionpolicy({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `policyId` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  enabled?: boolean | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  modifiedDate?: string | null,
-  createdDate?: string | null,
-  order?: number | null,
-  description?: string | null,
-  enabled?: boolean | null,
-  mediaPolicies?: Record<string, JsonValue> | null,
-  conditions?: Record<string, JsonValue> | null,
-  actions?: Record<string, JsonValue> | null,
-  policyErrors?: Record<string, JsonValue> | null,
-  selfUri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## patchRecordingMediaretentionpolicy
-
-`recording.patchRecordingMediaretentionpolicy`
-
-Patch a media retention policy Scope: recordings.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.patchRecordingMediaretentionpolicy({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `policyId` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  enabled?: boolean | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  modifiedDate?: string | null,
-  createdDate?: string | null,
-  order?: number | null,
-  description?: string | null,
-  enabled?: boolean | null,
-  mediaPolicies?: Record<string, JsonValue> | null,
-  conditions?: Record<string, JsonValue> | null,
-  actions?: Record<string, JsonValue> | null,
-  policyErrors?: Record<string, JsonValue> | null,
-  selfUri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## postConversationRecordingAnnotations
-
-`recording.postConversationRecordingAnnotations`
-
-Create annotation Scope: recordings.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.postConversationRecordingAnnotations({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `conversationId` | `string` | Yes | — |
-| `recordingId` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  type?: string | null,
-  location?: number | null,
-  durationMs?: number | null,
-  absoluteLocation?: number | null,
-  absoluteDurationMs?: number | null,
-  recordingLocation?: number | null,
-  recordingDurationMs?: number | null,
-  user?: Record<string, JsonValue> | null,
-  description?: string | null,
-  reason?: string | null,
-  annotations?: Record<string, JsonValue>[] | null,
-  realtimeLocation?: number | null,
-  selfUri?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  type?: string | null,
-  location?: number | null,
-  durationMs?: number | null,
-  absoluteLocation?: number | null,
-  absoluteDurationMs?: number | null,
-  recordingLocation?: number | null,
-  recordingDurationMs?: number | null,
-  user?: Record<string, JsonValue> | null,
-  description?: string | null,
-  reason?: string | null,
-  annotations?: Record<string, JsonValue>[] | null,
-  realtimeLocation?: number | null,
-  selfUri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## postRecordingBatchrequests
-
-`recording.postRecordingBatchrequests`
-
-Submit a batch download request for recordings. Recordings in response will be in their original format/codec - configured in the Trunk configuration. If the recording:recording:viewSensitiveData permission is  Scope: quality.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.postRecordingBatchrequests({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  batchDownloadRequestList: Record<string, JsonValue>[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  selfUri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## postRecordingCrossplatformMediaretentionpolicies
-
-`recording.postRecordingCrossplatformMediaretentionpolicies`
-
-Create media retention policy Scope: recordings.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.postRecordingCrossplatformMediaretentionpolicies({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  id?: string | null,
-  name: string,
-  modifiedDate?: string | null,
-  createdDate?: string | null,
-  order?: number | null,
-  description?: string | null,
-  enabled?: boolean | null,
-  mediaPolicies?: Record<string, JsonValue> | null,
-  conditions?: Record<string, JsonValue> | null,
-  actions?: Record<string, JsonValue> | null,
-  policyErrors?: Record<string, JsonValue> | null,
-  selfUri?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  modifiedDate?: string | null,
-  createdDate?: string | null,
-  order?: number | null,
-  description?: string | null,
-  enabled?: boolean | null,
-  mediaPolicies?: Record<string, JsonValue> | null,
-  conditions?: Record<string, JsonValue> | null,
-  actions?: Record<string, JsonValue> | null,
-  policyErrors?: Record<string, JsonValue> | null,
-  selfUri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## postRecordingJobs
-
-`recording.postRecordingJobs`
-
-Create a recording bulk job. HTTP 202 means accepted. Check status before retrying. Scope: recordings.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.postRecordingJobs({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  action: string,
-  actionDate?: string | null,
-  actionAge?: number | null,
-  screenRecordingActionDate?: string | null,
-  screenRecordingActionAge?: number | null,
-  integrationId?: string | null,
-  includeRecordingsWithSensitiveData?: boolean | null,
-  includeScreenRecordings?: boolean | null,
-  includePolicyBasedRecordings?: boolean | null,
-  includeSnippetRecordings?: boolean | null,
-  clearExport?: boolean | null,
-  conversationQuery?: Record<string, JsonValue> | null,
-  agedConversationInterval?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  user?: Record<string, JsonValue> | null,
-  state?: string | null,
-  recordingJobsQuery?: Record<string, JsonValue> | null,
-  dateCreated?: string | null,
-  totalConversations?: number | null,
-  totalRecordings?: number | null,
-  totalSkippedRecordings?: number | null,
-  totalFailedRecordings?: number | null,
-  totalProcessedRecordings?: number | null,
-  percentProgress?: number | null,
-  errorMessage?: string | null,
-  failedRecordings?: string | null,
-  selfUri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## postRecordingKeyconfigurations
-
-`recording.postRecordingKeyconfigurations`
-
-Setup configurations for encryption key creation Scope: recordings.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.postRecordingKeyconfigurations({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  id?: string | null,
-  url: string,
-  apiId?: string | null,
-  apiKey?: string | null,
-  keyConfigurationType: string,
-  lastError?: Record<string, JsonValue> | null,
-  selfUri?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  url?: string | null,
-  apiId?: string | null,
-  apiKey?: string | null,
-  keyConfigurationType?: string | null,
-  lastError?: Record<string, JsonValue> | null,
-  selfUri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## postRecordingKeyconfigurationsValidate
-
-`recording.postRecordingKeyconfigurationsValidate`
-
-Validate encryption key configurations without saving it Scope: recordings.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.recording.postRecordingKeyconfigurationsValidate({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  id?: string | null,
-  url: string,
-  apiId?: string | null,
-  apiKey?: string | null,
-  keyConfigurationType: string,
-  lastError?: Record<string, JsonValue> | null,
-  selfUri?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  url?: string | null,
-  apiId?: string | null,
-  apiKey?: string | null,
-  keyConfigurationType?: string | null,
-  lastError?: Record<string, JsonValue> | null,
-  selfUri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## postRecordingLocalkeys
-
-`recording.postRecordingLocalkeys`
-
-create a local key management recording key Scope: recordings.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.postRecordingLocalkeys({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  configId: string,
-  publicKey: string,
-  keypairId: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  createDate?: string | null,
-  keydataSummary?: string | null,
-  user?: Record<string, JsonValue> | null,
-  localEncryptionConfiguration?: Record<string, JsonValue> | null,
-  keyConfigurationType?: string | null,
-  kmsKeyArn?: string | null,
-  selfUri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## postRecordingMediaretentionpolicies
-
-`recording.postRecordingMediaretentionpolicies`
-
-Create media retention policy Scope: recordings.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.postRecordingMediaretentionpolicies({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  id?: string | null,
-  name: string,
-  modifiedDate?: string | null,
-  createdDate?: string | null,
-  order?: number | null,
-  description?: string | null,
-  enabled?: boolean | null,
-  mediaPolicies?: Record<string, JsonValue> | null,
-  conditions?: Record<string, JsonValue> | null,
-  actions?: Record<string, JsonValue> | null,
-  policyErrors?: Record<string, JsonValue> | null,
-  selfUri?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  modifiedDate?: string | null,
-  createdDate?: string | null,
-  order?: number | null,
-  description?: string | null,
-  enabled?: boolean | null,
-  mediaPolicies?: Record<string, JsonValue> | null,
-  conditions?: Record<string, JsonValue> | null,
-  actions?: Record<string, JsonValue> | null,
-  policyErrors?: Record<string, JsonValue> | null,
-  selfUri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## postRecordingRecordingkeys
-
-`recording.postRecordingRecordingkeys`
-
-Create encryption key Scope: recordings.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.postRecordingRecordingkeys({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  createDate?: string | null,
-  keydataSummary?: string | null,
-  user?: Record<string, JsonValue> | null,
-  localEncryptionConfiguration?: Record<string, JsonValue> | null,
-  keyConfigurationType?: string | null,
-  kmsKeyArn?: string | null,
-  selfUri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## postRecordingsDeletionprotection
-
-`recording.postRecordingsDeletionprotection`
-
-Get a list of conversations with protected recordings Scope: recordings.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.recording.postRecordingsDeletionprotection({});
+await corsair.genesys.api.recording.queryDeletionProtection({});
 ```
 
 **Input**
@@ -2087,92 +1988,16 @@ await corsair.genesys.api.recording.postRecordingsDeletionprotection({});
 
 ---
 
-## postRecordingsScreensessionsAcknowledge
+## queryUploadsReports
 
-`recording.postRecordingsScreensessionsAcknowledge`
+`recording.queryUploadsReports`
 
-Acknowledge a screen recording. Scope: conversations.
+Creates a recording upload status report. HTTP 202 means accepted. Check status before retrying. Scope: recordings.
 
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.postRecordingsScreensessionsAcknowledge({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  participantJid?: string | null,
-  roomId?: string | null,
-  conversationId?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `null \| null`
-
-
----
-
-## postRecordingsScreensessionsMetadata
-
-`recording.postRecordingsScreensessionsMetadata`
-
-Provide meta-data a screen recording. Scope: conversations.
-
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.genesys.api.recording.postRecordingsScreensessionsMetadata({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  participantJid?: string | null,
-  roomId?: string | null,
-  metaData?: Record<string, JsonValue>[] | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `null \| null`
-
-
----
-
-## postRecordingUploadsReports
-
-`recording.postRecordingUploadsReports`
-
-Creates a recording upload status report HTTP 202 means accepted. Check status before retrying. Scope: recordings.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.postRecordingUploadsReports({});
+await corsair.genesys.api.recording.queryUploadsReports({});
 ```
 
 **Input**
@@ -2187,7 +2012,7 @@ await corsair.genesys.api.recording.postRecordingUploadsReports({});
 ```text
 {
   dateSince: string,
-  uploadStatus?: string | null
+  uploadStatus?: Pending | Success | Failure | WaitForConversation | null
 }
 ```
 </Accordion>
@@ -2215,16 +2040,16 @@ await corsair.genesys.api.recording.postRecordingUploadsReports({});
 
 ---
 
-## putConversationRecording
+## replaceConversationRecording
 
-`recording.putConversationRecording`
+`recording.replaceConversationRecording`
 
-Updates the retention records on a recording. Scope: recordings.
+Updates the retention records on a recording. Currently supports updating and removing both archive and delete dates for eligible recordings. A request to change the archival date of an archived recording will result in a restoration of the recording until the new date set. Required permissions depend on the operation: view (recording, screenRecording, or snippetRecording) is always required; editRetention is required when updating retention dates except for restoration; restore is required when restoring an archived recording. Scope: recordings.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.genesys.api.recording.putConversationRecording({});
+await corsair.genesys.api.recording.replaceConversationRecording({});
 ```
 
 **Input**
@@ -2248,19 +2073,19 @@ await corsair.genesys.api.recording.putConversationRecording({});
   startTime?: string | null,
   endTime?: string | null,
   media?: string | null,
-  mediaSubtype?: string | null,
+  mediaSubtype?: Trunk | Station | Consult | Screen | Snippet | Video | null,
   mediaSubject?: string | null,
   annotations?: Record<string, JsonValue>[] | null,
   transcript?: Record<string, JsonValue>[] | null,
   emailTranscript?: Record<string, JsonValue>[] | null,
   messagingTranscript?: Record<string, JsonValue>[] | null,
-  fileState?: string | null,
+  fileState?: ARCHIVED | AVAILABLE | DELETED | RESTORED | RESTORING | UPLOADING | ERROR | null,
   restoreExpirationTime?: string | null,
   mediaUris?: Record<string, Record<string, JsonValue>> | null,
   estimatedTranscodeTimeMs?: number | null,
   actualTranscodeTimeMs?: number | null,
   archiveDate?: string | null,
-  archiveMedium?: string | null,
+  archiveMedium?: CLOUDARCHIVE | null,
   deleteDate?: string | null,
   exportDate?: string | null,
   exportedDate?: string | null,
@@ -2270,8 +2095,8 @@ await corsair.genesys.api.recording.putConversationRecording({});
   remainingRestorationsAllowedForOrg?: number | null,
   sessionId?: string | null,
   users?: Record<string, JsonValue>[] | null,
-  recordingFileRole?: string | null,
-  recordingErrorStatus?: string | null,
+  recordingFileRole?: CUSTOMER_EXPERIENCE | ADHOC | null,
+  recordingErrorStatus?: EMAIL_TRANSCRIPT_TOO_LARGE | null,
   originalRecordingStartTime?: string | null,
   creationTime?: string | null,
   associatedConversationIds?: string[] | null,
@@ -2333,16 +2158,16 @@ await corsair.genesys.api.recording.putConversationRecording({});
 
 ---
 
-## putConversationRecordingAnnotation
+## replaceConversationRecordingAnnotation
 
-`recording.putConversationRecordingAnnotation`
+`recording.replaceConversationRecordingAnnotation`
 
-Update annotation Scope: recordings.
+Update annotation. If the annotation does not exist on the recording, it is created. If it already exists, it is updated. The recording:annotation:add permission is required for creates, and recording:annotation:edit is required for updates. Scope: recordings.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.genesys.api.recording.putConversationRecordingAnnotation({});
+await corsair.genesys.api.recording.replaceConversationRecordingAnnotation({});
 ```
 
 **Input**
@@ -2370,7 +2195,7 @@ await corsair.genesys.api.recording.putConversationRecordingAnnotation({});
   recordingDurationMs?: number | null,
   user?: Record<string, JsonValue> | null,
   description?: string | null,
-  reason?: string | null,
+  reason?: Hold | SecurePause | FlowOrQueue | Pause | null,
   annotations?: Record<string, JsonValue>[] | null,
   realtimeLocation?: number | null,
   selfUri?: string | null
@@ -2411,16 +2236,378 @@ await corsair.genesys.api.recording.putConversationRecordingAnnotation({});
 
 ---
 
-## putOrphanrecording
+## replaceCrossPlatformMediaRetentionPolicy
 
-`recording.putOrphanrecording`
+`recording.replaceCrossPlatformMediaRetentionPolicy`
 
-Updates an orphan recording to a regular recording with retention values Scope: quality.
+Update a media retention policy. Policy does not work retroactively. Scope: recordings.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.genesys.api.recording.putOrphanrecording({});
+await corsair.genesys.api.recording.replaceCrossPlatformMediaRetentionPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  modifiedDate?: string | null,
+  createdDate?: string | null,
+  order?: number | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  mediaPolicies?: Record<string, JsonValue> | null,
+  conditions?: Record<string, JsonValue> | null,
+  actions?: Record<string, JsonValue> | null,
+  policyErrors?: Record<string, JsonValue> | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  modifiedDate?: string | null,
+  createdDate?: string | null,
+  order?: number | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  mediaPolicies?: Record<string, JsonValue> | null,
+  conditions?: Record<string, JsonValue> | null,
+  actions?: Record<string, JsonValue> | null,
+  policyErrors?: Record<string, JsonValue> | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceDeletionProtection
+
+`recording.replaceDeletionProtection`
+
+Apply or revoke recording protection for conversations. Scope: recordings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.replaceDeletionProtection({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `protect` | `boolean` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  conversationIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  failedUpdates?: Record<string, JsonValue>[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceJob
+
+`recording.replaceJob`
+
+Execute the recording bulk job. Each organization can run up to a maximum of two concurrent jobs that are either in pending or processing state. A job must be executed by the same user whom originally created the job. In addition, the user must have permission to update the recording's retention. Scope: recordings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.replaceJob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  state: PROCESSING
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  user?: Record<string, JsonValue> | null,
+  state?: string | null,
+  recordingJobsQuery?: Record<string, JsonValue> | null,
+  dateCreated?: string | null,
+  totalConversations?: number | null,
+  totalRecordings?: number | null,
+  totalSkippedRecordings?: number | null,
+  totalFailedRecordings?: number | null,
+  totalProcessedRecordings?: number | null,
+  percentProgress?: number | null,
+  errorMessage?: string | null,
+  failedRecordings?: string | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceKeyConfiguration
+
+`recording.replaceKeyConfiguration`
+
+Update the encryption key configurations. Applies to recording key configuration. Scope: recordings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.replaceKeyConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyConfigurationId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  url: string,
+  apiId?: string | null,
+  apiKey?: string | null,
+  keyConfigurationType: KmsSymmetric | LocalKeyManager | Native | None,
+  lastError?: Record<string, JsonValue> | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  apiId?: string | null,
+  apiKey?: string | null,
+  keyConfigurationType?: string | null,
+  lastError?: Record<string, JsonValue> | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceKeysRotationSchedule
+
+`recording.replaceKeysRotationSchedule`
+
+Update key rotation schedule. Scope: recordings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.replaceKeysRotationSchedule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  period: DISABLED | DAILY | WEEKLY | MONTHLY | YEARLY,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  period?: string | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceMediaRetentionPolicy
+
+`recording.replaceMediaRetentionPolicy`
+
+Update a media retention policy. Policy does not work retroactively. In the conditions.forUsers section, each user object can include the 'id' field containing the user's unique identifier. Example: [ "id":" " ]. Scope: recordings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.replaceMediaRetentionPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  modifiedDate?: string | null,
+  createdDate?: string | null,
+  order?: number | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  mediaPolicies?: Record<string, JsonValue> | null,
+  conditions?: Record<string, JsonValue> | null,
+  actions?: Record<string, JsonValue> | null,
+  policyErrors?: Record<string, JsonValue> | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  modifiedDate?: string | null,
+  createdDate?: string | null,
+  order?: number | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  mediaPolicies?: Record<string, JsonValue> | null,
+  conditions?: Record<string, JsonValue> | null,
+  actions?: Record<string, JsonValue> | null,
+  policyErrors?: Record<string, JsonValue> | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceOrphanRecording
+
+`recording.replaceOrphanRecording`
+
+Updates an orphan recording to a regular recording with retention values. If this operation is successful the orphan will no longer exist. It will be replaced by the resulting recording in the response. This replacement recording is accessible by the normal Recording api. Scope: quality.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.replaceOrphanRecording({});
 ```
 
 **Input**
@@ -2497,16 +2684,126 @@ await corsair.genesys.api.recording.putOrphanrecording({});
 
 ---
 
-## putRecordingCrossplatformMediaretentionpolicy
+## replaceSettings
 
-`recording.putRecordingCrossplatformMediaretentionpolicy`
+`recording.replaceSettings`
 
-Update a media retention policy Scope: recordings.
+Update the Recording Settings for the Organization. Scope: recordings.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.genesys.api.recording.putRecordingCrossplatformMediaretentionpolicy({});
+await corsair.genesys.api.recording.replaceSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  maxSimultaneousStreams?: number | null,
+  maxConfigurableScreenRecordingStreams?: number | null,
+  regionalRecordingStorageEnabled?: boolean | null,
+  recordingPlaybackUrlTtl?: number | null,
+  recordingBatchDownloadUrlTtl?: number | null,
+  stopRecordingWhenOnlyExternalParticipants?: boolean | null,
+  hierarchyAccessControlEnabled?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  maxSimultaneousStreams?: number | null,
+  maxConfigurableScreenRecordingStreams?: number | null,
+  regionalRecordingStorageEnabled?: boolean | null,
+  recordingPlaybackUrlTtl?: number | null,
+  recordingBatchDownloadUrlTtl?: number | null,
+  stopRecordingWhenOnlyExternalParticipants?: boolean | null,
+  hierarchyAccessControlEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceSnippetsSettings
+
+`recording.replaceSnippetsSettings`
+
+Update the Snippet Recording Settings for the Organization. Scope: recordings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.replaceSnippetsSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  daysToArchive?: number | null,
+  daysToDelete?: number | null,
+  exportIntegration?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  daysToArchive?: number | null,
+  daysToDelete?: number | null,
+  exportIntegration?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateCrossPlatformMediaRetentionPolicy
+
+`recording.updateCrossPlatformMediaRetentionPolicy`
+
+Patch a media retention policy. Applies to recording cross platform media retention policy. Scope: recordings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.recording.updateCrossPlatformMediaRetentionPolicy({});
 ```
 
 **Input**
@@ -2521,18 +2818,7 @@ await corsair.genesys.api.recording.putRecordingCrossplatformMediaretentionpolic
 
 ```text
 {
-  id?: string | null,
-  name?: string | null,
-  modifiedDate?: string | null,
-  createdDate?: string | null,
-  order?: number | null,
-  description?: string | null,
-  enabled?: boolean | null,
-  mediaPolicies?: Record<string, JsonValue> | null,
-  conditions?: Record<string, JsonValue> | null,
-  actions?: Record<string, JsonValue> | null,
-  policyErrors?: Record<string, JsonValue> | null,
-  selfUri?: string | null
+  enabled?: boolean | null
 }
 ```
 </Accordion>
@@ -2567,23 +2853,23 @@ await corsair.genesys.api.recording.putRecordingCrossplatformMediaretentionpolic
 
 ---
 
-## putRecordingJob
+## updateMediaRetentionPolicy
 
-`recording.putRecordingJob`
+`recording.updateMediaRetentionPolicy`
 
-Execute the recording bulk job. Scope: recordings.
+Patch a media retention policy. Applies to recording media retention policy. Scope: recordings.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.genesys.api.recording.putRecordingJob({});
+await corsair.genesys.api.recording.updateMediaRetentionPolicy({});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `jobId` | `string` | Yes | — |
+| `policyId` | `string` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -2591,7 +2877,7 @@ await corsair.genesys.api.recording.putRecordingJob({});
 
 ```text
 {
-  state: string
+  enabled?: boolean | null
 }
 ```
 </Accordion>
@@ -2607,18 +2893,16 @@ await corsair.genesys.api.recording.putRecordingJob({});
 ```text
 {
   id?: string | null,
-  user?: Record<string, JsonValue> | null,
-  state?: string | null,
-  recordingJobsQuery?: Record<string, JsonValue> | null,
-  dateCreated?: string | null,
-  totalConversations?: number | null,
-  totalRecordings?: number | null,
-  totalSkippedRecordings?: number | null,
-  totalFailedRecordings?: number | null,
-  totalProcessedRecordings?: number | null,
-  percentProgress?: number | null,
-  errorMessage?: string | null,
-  failedRecordings?: string | null,
+  name?: string | null,
+  modifiedDate?: string | null,
+  createdDate?: string | null,
+  order?: number | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  mediaPolicies?: Record<string, JsonValue> | null,
+  conditions?: Record<string, JsonValue> | null,
+  actions?: Record<string, JsonValue> | null,
+  policyErrors?: Record<string, JsonValue> | null,
   selfUri?: string | null
 } | null
 ```
@@ -2628,23 +2912,22 @@ await corsair.genesys.api.recording.putRecordingJob({});
 
 ---
 
-## putRecordingKeyconfiguration
+## validateKeyConfigurations
 
-`recording.putRecordingKeyconfiguration`
+`recording.validateKeyConfigurations`
 
-Update the encryption key configurations Scope: recordings.
+Validate encryption key configurations without saving it. Applies to recording validate key configurations. Scope: recordings.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.genesys.api.recording.putRecordingKeyconfiguration({});
+await corsair.genesys.api.recording.validateKeyConfigurations({});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `keyConfigurationId` | `string` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -2656,7 +2939,7 @@ await corsair.genesys.api.recording.putRecordingKeyconfiguration({});
   url: string,
   apiId?: string | null,
   apiKey?: string | null,
-  keyConfigurationType: string,
+  keyConfigurationType: KmsSymmetric | LocalKeyManager | Native | None,
   lastError?: Record<string, JsonValue> | null,
   selfUri?: string | null
 }
@@ -2680,287 +2963,6 @@ await corsair.genesys.api.recording.putRecordingKeyconfiguration({});
   keyConfigurationType?: string | null,
   lastError?: Record<string, JsonValue> | null,
   selfUri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## putRecordingMediaretentionpolicy
-
-`recording.putRecordingMediaretentionpolicy`
-
-Update a media retention policy Scope: recordings.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.putRecordingMediaretentionpolicy({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `policyId` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  modifiedDate?: string | null,
-  createdDate?: string | null,
-  order?: number | null,
-  description?: string | null,
-  enabled?: boolean | null,
-  mediaPolicies?: Record<string, JsonValue> | null,
-  conditions?: Record<string, JsonValue> | null,
-  actions?: Record<string, JsonValue> | null,
-  policyErrors?: Record<string, JsonValue> | null,
-  selfUri?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  modifiedDate?: string | null,
-  createdDate?: string | null,
-  order?: number | null,
-  description?: string | null,
-  enabled?: boolean | null,
-  mediaPolicies?: Record<string, JsonValue> | null,
-  conditions?: Record<string, JsonValue> | null,
-  actions?: Record<string, JsonValue> | null,
-  policyErrors?: Record<string, JsonValue> | null,
-  selfUri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## putRecordingRecordingkeysRotationschedule
-
-`recording.putRecordingRecordingkeysRotationschedule`
-
-Update key rotation schedule Scope: recordings.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.putRecordingRecordingkeysRotationschedule({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  period: string,
-  selfUri?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  period?: string | null,
-  selfUri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## putRecordingsDeletionprotection
-
-`recording.putRecordingsDeletionprotection`
-
-Apply or revoke recording protection for conversations Scope: recordings.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.putRecordingsDeletionprotection({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `protect` | `boolean` | No | — |
-| `body` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  conversationIds: string[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  failedUpdates?: Record<string, JsonValue>[] | null
-} | null | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## putRecordingSettings
-
-`recording.putRecordingSettings`
-
-Update the Recording Settings for the Organization Scope: recordings.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.putRecordingSettings({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  maxSimultaneousStreams?: number | null,
-  maxConfigurableScreenRecordingStreams?: number | null,
-  regionalRecordingStorageEnabled?: boolean | null,
-  recordingPlaybackUrlTtl?: number | null,
-  recordingBatchDownloadUrlTtl?: number | null,
-  stopRecordingWhenOnlyExternalParticipants?: boolean | null,
-  hierarchyAccessControlEnabled?: boolean | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  maxSimultaneousStreams?: number | null,
-  maxConfigurableScreenRecordingStreams?: number | null,
-  regionalRecordingStorageEnabled?: boolean | null,
-  recordingPlaybackUrlTtl?: number | null,
-  recordingBatchDownloadUrlTtl?: number | null,
-  stopRecordingWhenOnlyExternalParticipants?: boolean | null,
-  hierarchyAccessControlEnabled?: boolean | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## putRecordingSnippetsSettings
-
-`recording.putRecordingSnippetsSettings`
-
-Update the Snippet Recording Settings for the Organization Scope: recordings.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.genesys.api.recording.putRecordingSnippetsSettings({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  daysToArchive?: number | null,
-  daysToDelete?: number | null,
-  exportIntegration?: Record<string, JsonValue> | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  daysToArchive?: number | null,
-  daysToDelete?: number | null,
-  exportIntegration?: Record<string, JsonValue> | null
 } | null
 ```
 </Accordion>

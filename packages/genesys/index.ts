@@ -29,6 +29,8 @@ export type GenesysPluginOptions = {
 	authType?: PickAuth<'oauth_2' | 'managed'>;
 
 	region?: Region;
+	/** OAuth scopes configured and approved by the organization. */
+	scopes?: string[];
 	webhookSecret?: string;
 	webhookHooks?: GenesysPlugin<GenesysPluginOptions>['webhookHooks'];
 	hooks?: GenesysPlugin<GenesysPluginOptions>['hooks'];
@@ -73,77 +75,7 @@ export function genesys<const T extends GenesysPluginOptions>(
 			providerName: 'Genesys',
 			authUrl: login + '/oauth/authorize',
 			tokenUrl: login + '/oauth/token',
-			scopes: [
-				'agentic-virtualagents',
-				'ai-studio',
-				'alerting',
-				'analytics',
-				'architect',
-				'assistants',
-				'audits:readonly',
-				'authorization',
-				'billing',
-				'business-rules',
-				'case-management',
-				'coaching',
-				'content-management',
-				'conversations',
-				'data-extensions',
-				'data-privacy',
-				'dependencies:readonly',
-				'dialog',
-				'employee-engagement',
-				'employee-performance',
-				'external-contacts',
-				'fax',
-				'gamification',
-				'gdpr',
-				'geolocation',
-				'greetings',
-				'groups',
-				'identity-providers',
-				'infrastructureascode',
-				'integrations',
-				'journey',
-				'knowledge',
-				'language-understanding',
-				'learning',
-				'license',
-				'locations',
-				'logcapture',
-				'messaging',
-				'notifications',
-				'oauth',
-				'organization',
-				'organization-authorization',
-				'outbound',
-				'presence',
-				'process-automation',
-				'quality',
-				'recordings',
-				'response-management',
-				'routing',
-				'scim',
-				'screen-monitoring',
-				'scripts',
-				'search:readonly',
-				'signals',
-				'social-media',
-				'speech-and-text-analytics',
-				'stations',
-				'telephony',
-				'textbots',
-				'upload',
-				'usage',
-				'user-basic-info',
-				'user-recordings',
-				'users',
-				'users-rules',
-				'voicemail',
-				'webdeployments',
-				'workforce-management',
-				'workitems',
-			],
+			scopes: options.scopes ?? ['user-basic-info'],
 			requiresRegisteredRedirect: true,
 			tokenAuthMethod: 'basic',
 		},
@@ -199,8 +131,9 @@ export function genesys<const T extends GenesysPluginOptions>(
 				options.authType === 'managed' || ctx.authType === 'managed';
 			const region =
 				(await stored(() => ctx.keys?.get_region?.())) ??
-				(fallback && !managed ? options.region : undefined) ??
-				'us_east_1';
+				options.region ??
+				(managed ? undefined : 'us_east_1');
+			if (!region) throw new AuthMissingError('genesys', 'region');
 			const tokenUrl = 'https://login.' + regionHost(region) + '/oauth/token';
 			async function resolve() {
 				if (options.authType === 'managed' || ctx.authType === 'managed') {

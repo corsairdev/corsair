@@ -9,102 +9,16 @@ robots: "noindex"
 Part of the [Genesys API reference](/plugins/genesys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## getBillingReportsBillableusage
+## createVendorUsageOrganization
 
-`billing.getBillingReportsBillableusage`
+`billing.createVendorUsageOrganization`
 
-Get a report of the billable license usages Scope: billing.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.billing.getBillingReportsBillableusage({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `startDate` | `string` | Yes | — |
-| `endDate` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `startDate` | `string \| null` | No | — |
-| `endDate` | `string \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `usages` | `Record<string, JsonValue>[] \| null` | No | — |
-| `selfUri` | `string \| null` | No | — |
-
-
-
----
-
-## getBillingTrusteebillingoverviewTrustorOrgId
-
-`billing.getBillingTrusteebillingoverviewTrustorOrgId`
-
-Get the billing overview for an organization that is managed by a partner. Scope: billing.
-
-**Risk:** `read`
-
-```ts
-await corsair.genesys.api.billing.getBillingTrusteebillingoverviewTrustorOrgId({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `billingPeriodIndex` | `number` | No | — |
-| `trustorOrgId` | `string` | Yes | — |
-
-Genesys plans to retire this partner billing API. Prefer the new Contract and Billing APIs in API Explorer.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `organization` | `Record<string, JsonValue> \| null` | No | NamedEntity |
-| `currency` | `string \| null` | No | — |
-| `enabledProducts` | `string[] \| null` | No | — |
-| `subscriptionType` | `string \| null` | No | — |
-| `rampPeriodStartDate` | `string \| null` | No | — |
-| `rampPeriodEndDate` | `string \| null` | No | — |
-| `billingPeriodStartDate` | `string \| null` | No | — |
-| `billingPeriodEndDate` | `string \| null` | No | — |
-| `usages` | `Record<string, JsonValue>[] \| null` | No | — |
-| `contractAmendmentDate` | `string \| null` | No | — |
-| `contractEffectiveDate` | `string \| null` | No | — |
-| `contractEndDate` | `string \| null` | No | — |
-| `minimumMonthlyAmount` | `string \| null` | No | — |
-| `inRampPeriod` | `boolean \| null` | No | — |
-| `selfUri` | `string \| null` | No | — |
-
-
-
----
-
-## postBillingVendorusageOrganization
-
-`billing.postBillingVendorusageOrganization`
-
-Submit metered app usage data. HTTP 202 means accepted. Check status before retrying. Scope: billing.
+Submit metered app usage data. HTTP 202 means accepted. Check status before retrying. Scope: billing:readonly.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.genesys.api.billing.postBillingVendorusageOrganization({});
+await corsair.genesys.api.billing.createVendorUsageOrganization({});
 ```
 
 **Input**
@@ -151,6 +65,92 @@ await corsair.genesys.api.billing.postBillingVendorusageOrganization({});
 ```
 </Accordion>
 </AccordionGroup>
+
+
+---
+
+## getReportsBillableusage
+
+`billing.getReportsBillableusage`
+
+Get a report of the billable license usages. Report is of the billable usages (e.g. licenses and devices utilized) for a given period. If response's status is InProgress, wait a few seconds, then try the same request again. Scope: billing:readonly.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.billing.getReportsBillableusage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `usages` | `Record<string, JsonValue>[] \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getTrusteeBillingOverview
+
+`billing.getTrusteeBillingOverview`
+
+Get the billing overview for an organization that is managed by a partner. Tax Disclaimer: Prices returned by this API do not include applicable taxes. It is the responsibility of the customer to pay all taxes that are appropriate in their jurisdiction. See the PureCloud API Documentation in the Developer Center for more information about this API: https://developer.mypurecloud.com/api/rest/v2/. Scope: billing:readonly.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.billing.getTrusteeBillingOverview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billingPeriodIndex` | `number` | No | — |
+| `trustorOrgId` | `string` | Yes | — |
+
+Genesys plans to retire this partner billing API. Prefer the new Contract and Billing APIs in API Explorer.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `organization` | `Record<string, JsonValue> \| null` | No | NamedEntity |
+| `currency` | `string \| null` | No | — |
+| `enabledProducts` | `string[] \| null` | No | — |
+| `subscriptionType` | `string \| null` | No | — |
+| `rampPeriodStartDate` | `string \| null` | No | — |
+| `rampPeriodEndDate` | `string \| null` | No | — |
+| `billingPeriodStartDate` | `string \| null` | No | — |
+| `billingPeriodEndDate` | `string \| null` | No | — |
+| `usages` | `Record<string, JsonValue>[] \| null` | No | — |
+| `contractAmendmentDate` | `string \| null` | No | — |
+| `contractEffectiveDate` | `string \| null` | No | — |
+| `contractEndDate` | `string \| null` | No | — |
+| `minimumMonthlyAmount` | `string \| null` | No | — |
+| `inRampPeriod` | `boolean \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
 
 
 ---

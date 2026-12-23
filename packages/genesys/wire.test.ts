@@ -3,7 +3,7 @@ import { send } from './client';
 import { endpointSchemas, endpoints } from './endpoints';
 import models from './endpoints/models.json';
 import { routes } from './endpoints/routes';
-import { schema, scrub } from './endpoints/types';
+import { inputFields, schema, scrub } from './endpoints/types';
 
 const key = JSON.stringify({ token: 'mock-access', region: 'eu_west_1' });
 const fields: Record<string, Record<string, string>> = models;
@@ -21,7 +21,12 @@ function probe(code: string): unknown {
 		return Object.fromEntries(
 			Object.entries(fields[code.slice(1)]!)
 				.filter(([, t]) => t.startsWith('!'))
-				.map(([k, t]) => [k, probe(t.slice(1))]),
+				.map(([k, t]) => [
+					k,
+					(t === '!string'
+						? inputFields[code.slice(1)]?.[k]?.[1]?.[0]
+						: undefined) ?? probe(t.slice(1)),
+				]),
 		);
 	if (code.startsWith('[')) return [];
 	if (code.startsWith('{') || code === 'object') return {};
@@ -43,9 +48,12 @@ it.each(wire)(
 		for (const [name, [where, type, , choices]] of Object.entries(
 			route.parameters,
 		)) {
+			if (route.blocked?.includes(name)) continue;
 			args[name] =
 				where === 'query' && type.startsWith('[')
-					? ['alpha', 'beta']
+					? choices?.length
+						? choices.slice(0, 2)
+						: ['alpha', 'beta']
 					: ((type === 'string' ? choices?.[0] : undefined) ??
 						(where === 'query' || type === 'integer' ? probe(type) : 'sample'));
 		}
@@ -83,12 +91,9 @@ it.each(wire)(
 					: 'application/json'),
 		);
 		const expected = new URLSearchParams();
-		for (const [name, [where, type]] of Object.entries(route.parameters)) {
-			if (where === 'query')
-				expected.append(
-					name,
-					type.startsWith('[') ? 'alpha,beta' : String(args[name]),
-				);
+		for (const [name, [where]] of Object.entries(route.parameters)) {
+			if (route.blocked?.includes(name)) continue;
+			if (where === 'query') expected.append(name, String(args[name]));
 			if (where === 'header') expect(h.get(name)).toBe(String(args[name]));
 		}
 		expect(parsed.search.slice(1)).toBe(expected.toString());
@@ -128,7 +133,7 @@ it('keeps customer properties while masking nested integration secrets', () => {
 	scrub('@OpenIntegrationEntityListing', data);
 	expect(data.entities).toEqual([
 		{
-			outboundNotificationWebhookUrl: 'https://host.test',
+			outboundNotificationWebhookUrl: 'https://host.test/path',
 			custom: { secret: 'keep' },
 		},
 	]);
@@ -141,7 +146,7 @@ it('returns the audit download address without forwarding authorization', async 
 			new Response(null, { status: 302, headers: { location: url } }),
 		);
 	await expect(
-		send(key, 'audit.getAuditsQueryTransactionIdResults', {
+		send(key, 'audit.listQueryResults', {
 			transactionId: 'tx',
 			allowRedirect: true,
 		}),
@@ -152,7 +157,7 @@ it('preserves quoted versions in SCIM conditional requests', async () => {
 	const spy = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(new Response(null, { status: 204 }));
-	await send(key, 'scim.deleteScimUser', {
+	await send(key, 'scim.deleteUser', {
 		userId: 'u',
 		'If-Match': 'W/"123"',
 	});
@@ -169,7 +174,7 @@ it('flags ambiguous mutations without including vendor errors', async () => {
 		.mockRejectedValueOnce(new Error('private'));
 	for (let i = 0; i < 2; i++)
 		await expect(
-			send(key, 'routing.postRoutingSkills', { body: { name: 'demo' } }),
+			send(key, 'routing.createSkill', { body: { name: 'demo' } }),
 		).rejects.toThrow(/^(?!.*private).*Check the outcome/);
 });
 
@@ -181,7 +186,7 @@ it('accepts array search nodes and empty command objects but rejects missing lis
 		true,
 	);
 	expect(
-		endpointSchemas['groups.postGroupMembers']!.output.safeParse({}).success,
+		endpointSchemas['groups.createMember']!.output.safeParse({}).success,
 	).toBe(true);
 	expect(endpointSchemas['users.list']!.output.safeParse({}).success).toBe(
 		false,
@@ -197,13 +202,176 @@ it('returns the download location and preserves customer map keys', async () => 
 		)
 		.mockResolvedValueOnce(Response.json(data));
 	await expect(
-		endpoints.downloads.getDownload({ key } as never, { downloadId: 'abc' }),
+		endpoints.downloads.get({ key } as never, { downloadId: 'abc' }),
 	).resolves.toEqual({ url });
 	await expect(
-		endpoints.architect.getFlowsDatatableRow({ key } as never, {
+		endpoints.architect.getFlowsDataTableRow({ key } as never, {
 			datatableId: 'a',
 			rowId: 'b',
 		}),
 	).resolves.toEqual(data);
 	expect(spy).toHaveBeenCalledTimes(2);
+});
+
+it.each([
+	'externalContacts.replaceContact',
+	'externalContacts.updateContactIdentifiers',
+	'externalContacts.updateOrganizationIdentifiers',
+	'externalContacts.replaceOrganization',
+	'conversations.updateUtilizationLabel',
+	'outbound.replaceCallableTimeSet',
+	'journey.updateActionTemplate',
+	'journey.updateSegment',
+	'presence.replaceDefinition',
+	'presence.replaceSource',
+	'routing.updateSkill',
+	'users.updateRoutingLanguage',
+	'architect.replacePromptResource',
+	'architect.createPromptResource',
+	'architect.replacePrompt',
+	'architect.createSystemPromptResource',
+	'taskManagement.updateWorkType',
+])('requires approval before %s can change live behavior or access', (id) => {
+	expect(routes[id]!.riskLevel).toBe('destructive');
+});
+it('enforces every restricted option even when explicitly false', () => {
+	let count = 0;
+	for (const [id, route] of Object.entries(routes)) {
+		if (route.riskLevel !== 'write' || !route.blocked) continue;
+		const args: Record<string, ReturnType<typeof probe>> = {};
+		for (const [key, [where, type, required, choices]] of Object.entries(
+			route.parameters,
+		)) {
+			if (required)
+				args[key] = choices?.[0] ?? (where === 'path' ? 'sample' : probe(type));
+		}
+		const base = route.body ? probe(route.body) : undefined;
+		if (route.body) args.body = base;
+		const input = endpointSchemas[id]!.input;
+		expect(input.safeParse(args).error?.issues).toBeUndefined();
+		for (const key of route.blocked) {
+			const body = Array.isArray(base)
+				? [{ [key]: false }]
+				: { ...Object(base), [key]: false };
+			const result = input.safeParse(
+				route.parameters[key] ? { ...args, [key]: false } : { ...args, body },
+			);
+			expect(result.success).toBe(false);
+			count++;
+		}
+	}
+	expect(count).toBeGreaterThan(30);
+});
+it('refuses queue copying, publication, invalid list choices and nested query filters', () => {
+	const queue = endpointSchemas['routing.createQueue']!.input;
+	expect(
+		queue.safeParse({ body: { name: 'draft', sourceQueueId: 'existing' } })
+			.success,
+	).toBe(false);
+	const form = endpointSchemas['quality.createFormsEvaluation']!.input;
+	expect(
+		form.safeParse({
+			body: { name: 'draft', questionGroups: [], published: true },
+		}).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['users.list']!.input.safeParse({ expand: ['fake'] })
+			.success,
+	).toBe(false);
+	const query = endpointSchemas['analytics.queryConversationsDetails']!.input;
+	expect(
+		query.safeParse({
+			body: { interval: 'example', segmentFilters: [{ type: 'bad' }] },
+		}).error?.issues[0]?.path,
+	).toEqual(['body', 'segmentFilters', 0, 'type']);
+});
+it('preserves vendor warnings and distinguishes all descriptions', () => {
+	const operations = Object.values(routes);
+	expect(new Set(operations.map((route) => route.description)).size).toBe(
+		operations.length,
+	);
+	expect(routes['journey.deleteView']!.description).toContain(
+		'deletes all versions',
+	);
+	expect(routes['responseManagement.deleteLibrary']!.description).toContain(
+		'remove any responses',
+	);
+	expect(
+		operations.some((route) => route.description.includes('21st channel')),
+	).toBe(true);
+});
+it('omits installer, trace, pairing and live session credentials', () => {
+	for (const [model, field] of [
+		['MetaData', 'pairing-token'],
+		['MetaData', 'auth-token'],
+		['SipSearchResult', 'auth'],
+		['HomerRecord', 'auth'],
+		['ConversationEventVideo', 'jwt'],
+		['ConversationEventCoBrowse', 'sessionJoinToken'],
+		['WebMessagingEventVideo', 'jwt'],
+		['WebMessagingEventCoBrowse', 'sessionJoinToken'],
+	] as const) {
+		const value = { [field]: 'private', other: 'keep' };
+		scrub('@' + model, value);
+		expect(value).toEqual({ other: 'keep' });
+	}
+	for (const name of ['TrunkBase', 'EdgeTrunkBase']) {
+		const value = {
+			properties: {
+				trunk_sip_authentication_credentials_password: {
+					value: { instance: 'private' },
+				},
+				other: true,
+			},
+		};
+		scrub('@' + name, value);
+		expect(value).toEqual({ properties: { other: true } });
+	}
+	const integration = {
+		outboundNotificationWebhookUrl:
+			'https://name:private@host.test/events/abc?a=1',
+	};
+	scrub('@OpenIntegration', integration);
+	expect(integration.outboundNotificationWebhookUrl).toBe(
+		'https://name:***@host.test/events/abc?a=1',
+	);
+});
+it('uses null for undocumented command replies and names a pending recording', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(new Response(null, { status: 202 }));
+	await expect(
+		send(key, 'outbound.createDncListPhoneNumber', {
+			dncListId: 'list',
+			body: [],
+		}),
+	).resolves.toBeNull();
+	await expect(
+		endpoints.recording.listConversationRecordings({ key } as never, {
+			conversationId: 'abc',
+		}),
+	).resolves.toEqual({ status: 'pending' });
+});
+it('explains required access without echoing the customer error message', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ code: 'forbidden', message: 'private' }, { status: 403 }),
+		);
+	await expect(
+		send(key, 'routing.createQueue', { body: { name: 'sample' } }),
+	).rejects.toThrow(
+		/^(?!.*private).*forbidden.*scope: routing.*routing:queue:add/,
+	);
+});
+it('keeps additional response fields available to TypeScript callers', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ id: 'u', title: 'Agent', division: { id: 'a' } }),
+		);
+	const user = await endpoints.users.current({ key } as never, {});
+	expect(user.title).toEqual('Agent');
+	expect(user.division).toEqual({ id: 'a' });
 });
