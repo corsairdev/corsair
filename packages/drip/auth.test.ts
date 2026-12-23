@@ -1,3 +1,4 @@
+import { createCorsair } from 'corsair/core';
 import { drip } from './index';
 
 it('uses the saved private token and isolates option credentials', async () => {
@@ -24,4 +25,32 @@ it('uses the saved private token and isolates option credentials', async () => {
 it('does not advertise a sign-in at the missing authorize endpoint', () => {
 	expect(drip().oauthConfig).toBeUndefined();
 	expect(Object.keys(drip().authConfig!)).toEqual(['api_key']);
+});
+
+it('allows an option token without a database while refusing unsupported stored auth', async () => {
+	const app = drip({ key: 'token' });
+	const client = createCorsair({ plugins: [app] });
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ accounts: [] }));
+	try {
+		await expect(client.drip.api.accounts.list({})).resolves.toMatchObject({
+			accounts: [],
+		});
+		expect(
+			new Headers(spy.mock.calls[0]![1]?.headers).get('Authorization'),
+		).toBe('Basic ' + Buffer.from('token:').toString('base64'));
+		await expect(
+			app.keyBuilder!(
+				{
+					tenantId: 'default',
+					hasExplicitAccount: false,
+					authType: 'oauth_2',
+				} as never,
+				'endpoint',
+			),
+		).rejects.toThrow('auth-missing');
+	} finally {
+		spy.mockRestore();
+	}
 });

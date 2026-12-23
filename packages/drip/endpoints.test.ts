@@ -5,7 +5,9 @@ type Case = {
 	id: string;
 	method: string;
 	url: string;
+	// Keys depend on the selected route and its validated input schema.
 	args: Record<string, unknown>;
+	// Request and response shapes vary by operation and are checked at runtime.
 	response: unknown;
 };
 const cases: Case[] = JSON.parse(
@@ -23,6 +25,7 @@ it.each(cases)(
 		const run = (
 			endpoints[group] as Record<
 				string,
+				// Each operation validates the decoded reply with its own response schema.
 				(ctx: never, args: never) => Promise<unknown>
 			>
 		)[action]!;
@@ -62,7 +65,7 @@ it.each(cases)(
 		expect(headers.get('Authorization')).toBe(key);
 		expect(headers.get('Accept')).toBe('application/json');
 		expect(headers.get('Content-Type')).toBe(
-			c.args.body
+			c.method !== 'GET'
 				? ['broadcasts.schedule', 'broadcasts.setAudience'].includes(c.id)
 					? 'application/vnd.api+json'
 					: 'application/json'
@@ -190,4 +193,29 @@ it('clears sender overrides and uses the original auto-resend subject by default
 			body: { send_immediately: true, auto_resend: true },
 		}).success,
 	).toBe(false);
+});
+
+it('encodes all metric lists with brackets and exposes only validation codes', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ emails: [] }))
+		.mockResolvedValueOnce(
+			Response.json(
+				{ errors: [{ code: 'can_spam_compliance', message: 'private' }] },
+				{ status: 422 },
+			),
+		);
+	const ctx = { key } as never;
+	await endpoints.metrics.email(ctx, {
+		account_id: '1',
+		broadcast_ids: ['2', '3'],
+		workflow_ids: ['4', '5'],
+		campaign_ids: ['6', '7'],
+	});
+	expect(new URL(String(spy.mock.calls[0]![0])).search).toBe(
+		'?broadcast_ids%5B%5D=2&broadcast_ids%5B%5D=3&workflow_ids%5B%5D=4&workflow_ids%5B%5D=5&campaign_ids%5B%5D=6&campaign_ids%5B%5D=7',
+	);
+	await expect(endpoints.accounts.list(ctx, {})).rejects.toThrow(
+		/422 can_spam_compliance\)$/,
+	);
 });

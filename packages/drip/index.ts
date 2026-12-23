@@ -96,7 +96,10 @@ export function drip<const T extends DripPluginOptions>(
 					if (!(e instanceof Error && /no dek found/i.test(e.message))) throw e;
 				}
 			}
-			if (ctx.authType !== 'api_key' || options.authType !== 'api_key')
+			if (
+				(ctx.authType != null && ctx.authType !== 'api_key') ||
+				options.authType !== 'api_key'
+			)
 				throw new AuthMissingError('drip', 'api_key');
 			const key =
 				(await stored(() => ctx.keys?.get_api_key?.())) ??

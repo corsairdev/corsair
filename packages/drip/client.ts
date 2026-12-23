@@ -17,6 +17,7 @@ export async function send(
 	key: string,
 	id: Id,
 	args: Fields,
+	// Each operation validates the decoded reply with its own response schema.
 ): Promise<unknown> {
 	const basic = /^Basic [A-Za-z0-9+/]+=*$/.test(key);
 	if (!basic) throw new AuthMissingError('drip', 'api_key');
@@ -50,7 +51,7 @@ export async function send(
 	const body = JSON.stringify(
 		file ? { filenames: [file.filename], name: upload?.name } : args.body,
 	);
-	if (body) headers.set('Content-Type', routes[id].media);
+	if (method !== 'GET') headers.set('Content-Type', routes[id].media);
 	const warning =
 		riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
 	let response: Response;
@@ -67,6 +68,13 @@ export async function send(
 	}
 
 	if (!response.ok) {
+		// Error bodies may be plain text, empty, or JSON depending on the gateway.
+		const failureBody: unknown = await response.json().catch(() => undefined);
+		const problem =
+			failureBody && typeof failureBody === 'object'
+				? (failureBody as Fields)
+				: {};
+		const code = errorCode(problem, key);
 		const status = response.status;
 		throw new ApiError(
 			{ method, url: id },
@@ -75,18 +83,37 @@ export async function send(
 				id +
 				' failed (' +
 				status +
+				(code ? ' ' + code : '') +
 				')' +
-				(status >= 500 ? warning : ''),
+				(status >= 500 || status === 408 ? warning : ''),
 			{ retryAfter: retryAfter(response) },
 		);
 	}
 
+	// Request and response shapes vary by operation and are checked at runtime.
 	let data: unknown;
 	try {
 		const text = await response.text();
 		data = text.trim() ? JSON.parse(text) : null;
 	} catch {
 		throw new Error('Drip ' + id + ' returned an invalid response.' + warning);
+	}
+	if (
+		data &&
+		typeof data === 'object' &&
+		'errors' in data &&
+		Array.isArray(data.errors) &&
+		data.errors.length
+	) {
+		const code = errorCode(data as Fields, key);
+		throw new Error(
+			'Drip ' +
+				id +
+				' failed' +
+				(code ? ' (' + code + ')' : '') +
+				'.' +
+				warning,
+		);
 	}
 	if (file) {
 		// The upload form is a short-lived credential. Post exactly the issued fields, without Drip authorization.
@@ -155,3 +182,22 @@ const receipt = z.object({
 		)
 		.min(1),
 });
+
+// Only fixed machine codes can leave the transport. Messages may contain customer data.
+// Vendor failures may contain strings or numbers, or omit the code.
+function safeCode(value: unknown, credential: string) {
+	const code =
+		typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+	return /^[A-Za-z0-9_.:-]{1,96}$/.test(code) && !code.includes(credential)
+		? code
+		: '';
+}
+function errorCode(problem: Fields, credential: string) {
+	const first = Array.isArray(problem.errors) ? problem.errors[0] : undefined;
+	if (first && typeof first === 'object' && 'code' in first)
+		return safeCode(first.code, credential);
+	return safeCode(
+		problem.code ?? problem.type ?? problem.errorcode,
+		credential,
+	);
+}
