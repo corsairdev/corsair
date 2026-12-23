@@ -1,7 +1,7 @@
 ---
 title: "Bitrise API: Builds"
 sidebarTitle: "Builds"
-description: "Bitrise API reference for Builds: 13 `bitrise.api.*` operations with input and output types."
+description: "Bitrise API reference for Builds: 15 `bitrise.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Bitrise API reference](/plugins/bitrise/api), which lists every ope
 
 `builds.abort`
 
-Abort a specific build.
+Abort the running build. Completed steps are not rolled back.
 
 **Risk:** `destructive`
 
@@ -59,6 +59,45 @@ await corsair.bitrise.api.builds.abort({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `status` | `string \| null` | No | — |
+
+
+
+---
+
+## downloadLog
+
+`builds.downloadLog`
+
+Download the complete build log as a file (up to 128 MiB).
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.builds.downloadLog({ 'app-slug': 'sample', 'build-slug': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `build-slug` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
 
 
 
@@ -168,6 +207,32 @@ string | {
 ```
 </Accordion>
 </AccordionGroup>
+
+
+---
+
+## getConfig
+
+`builds.getConfig`
+
+Read the bitrise.yml text for this build.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.builds.getConfig({ 'app-slug': 'app', 'build-slug': 'run' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `build-slug` | `string \| number` | Yes | — |
+
+
+
+**Output:** `string`
 
 
 ---
@@ -533,7 +598,7 @@ await corsair.bitrise.api.builds.listArchivedBuilds({
 | `app-slug` | `string \| number` | Yes | — |
 | `after` | `number` | Yes | — |
 | `before` | `number` | Yes | — |
-| `limit` | `number` | Yes | — |
+| `limit` | `number` | No | — |
 
 
 
@@ -604,7 +669,7 @@ await corsair.bitrise.api.builds.listWorkflows({ 'app-slug': 'sample' });
 
 `builds.rebuild`
 
-Rebuild a build.
+Run this build again. This can consume credits and repeat deployment steps.
 
 **Risk:** `destructive`
 

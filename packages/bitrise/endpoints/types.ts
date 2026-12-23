@@ -1,3 +1,4 @@
+import { FileOutputSchema } from 'corsair/http';
 // https://api-docs.bitrise.io/docs/swagger.json
 import { z } from 'zod';
 
@@ -81,7 +82,7 @@ export const bitriseEndpointInputSchemas = {
 			'app-slug': pathId,
 			after: z.number().int(),
 			before: z.number().int(),
-			limit: z.number().int(),
+			limit: z.number().int().optional(),
 		}),
 	),
 	'setup.createConfig': z.lazy(() =>
@@ -253,7 +254,6 @@ export const bitriseEndpointInputSchemas = {
 			'app-slug': pathId,
 			'build-slug': pathId,
 			'artifact-slug': pathId,
-			download: z.number().int().optional(),
 		}),
 	),
 	'artifacts.delete': z.lazy(() =>
@@ -342,7 +342,6 @@ export const bitriseEndpointInputSchemas = {
 			limit: z.number().int().optional(),
 		}),
 	),
-	'cache.deleteItemAll': z.lazy(() => z.strictObject({ 'app-slug': pathId })),
 	'cache.deleteItem': z.lazy(() =>
 		z.strictObject({ 'app-slug': pathId, 'cache-item-id': pathId }),
 	),
@@ -386,21 +385,6 @@ export const bitriseEndpointInputSchemas = {
 				is_protected: z.boolean().optional(),
 				processed: z.boolean().optional(),
 				user_env_key: z.string().optional(),
-			}),
-		}),
-	),
-	'apps.updateChangeGithubAppConnectionConfiguration': z.lazy(() =>
-		z.strictObject({
-			'app-slug': pathId,
-			body: z.strictObject({ use_full_permission_set: z.boolean() }),
-		}),
-	),
-	'apps.setChangeLinkedRepositories': z.lazy(() =>
-		z.strictObject({
-			'app-slug': pathId,
-			body: z.strictObject({
-				repositories: z.array(z.string()).optional(),
-				unlimited_repo_access: z.boolean().optional(),
 			}),
 		}),
 	),
@@ -594,7 +578,7 @@ export const bitriseEndpointInputSchemas = {
 			body: z.strictObject({
 				expand_in_step_inputs: z.boolean().optional(),
 				is_exposed_for_pull_requests: z.boolean().optional(),
-				value: z.string().optional(),
+				value: z.string(),
 			}),
 		}),
 	),
@@ -727,9 +711,6 @@ export const bitriseEndpointInputSchemas = {
 			}),
 		}),
 	),
-	'secrets.getOrganizationSecrets': z.lazy(() =>
-		z.strictObject({ 'org-slug': pathId, 'secret-name': pathId }),
-	),
 	'secrets.deleteOrganizationSecret': z.lazy(() =>
 		z.strictObject({ 'org-slug': pathId, 'secret-name': pathId }),
 	),
@@ -795,9 +776,6 @@ export const bitriseEndpointInputSchemas = {
 	'addons.listAddonByUser': z.lazy(() =>
 		z.strictObject({ 'user-slug': pathId }),
 	),
-	'appleApiCredentials.listAppleApiCredential': z.lazy(() =>
-		z.strictObject({ 'user-slug': pathId }),
-	),
 	'apps.listByUser': z.lazy(() =>
 		z.strictObject({
 			'user-slug': pathId,
@@ -812,6 +790,68 @@ export const bitriseEndpointInputSchemas = {
 		z.strictObject({
 			app_slug: z.string().optional(),
 			body: z.strictObject({ bitrise_yml: z.string() }),
+		}),
+	),
+	'apps.editDetails': z.lazy(() =>
+		z.strictObject({
+			'app-slug': pathId,
+			body: z
+				.strictObject({
+					title: z.string().optional(),
+					default_branch: z.string().optional(),
+				})
+				.refine((v) => Boolean(v.title || v.default_branch)),
+		}),
+	),
+	'apps.updateGitHubConnection': z.lazy(() =>
+		z.strictObject({
+			'app-slug': pathId,
+			body: z.strictObject({ use_full_permission_set: z.boolean() }),
+		}),
+	),
+	'apps.updateLinkedRepositories': z.lazy(() =>
+		z.strictObject({
+			'app-slug': pathId,
+			body: z.strictObject({
+				repositories: z.array(z.string()).optional(),
+				unlimited_repo_access: z.boolean().optional(),
+			}),
+		}),
+	),
+	'cache.clear': z.lazy(() => z.strictObject({ 'app-slug': pathId })),
+	'secrets.getOrganizationSecret': z.lazy(() =>
+		z.strictObject({ 'org-slug': pathId, 'secret-name': pathId }),
+	),
+	'appleApiCredentials.listMine': z.lazy(() =>
+		z.strictObject({ 'user-slug': pathId }),
+	),
+	'configuration.get': z.lazy(() => z.strictObject({ 'app-slug': pathId })),
+	'builds.getConfig': z.lazy(() =>
+		z.strictObject({ 'app-slug': pathId, 'build-slug': pathId }),
+	),
+	'artifacts.download': z.lazy(() =>
+		z.strictObject({
+			'app-slug': pathId,
+			'build-slug': pathId,
+			'artifact-slug': pathId,
+		}),
+	),
+	'builds.downloadLog': z.lazy(() =>
+		z.strictObject({ 'app-slug': pathId, 'build-slug': pathId }),
+	),
+	'webhooks.listDeliveries': z.lazy(() =>
+		z.strictObject({
+			'app-slug': pathId,
+			'app-webhook-slug': pathId,
+			next: z.string().optional(),
+			limit: z.number().int().optional(),
+		}),
+	),
+	'webhooks.getDelivery': z.lazy(() =>
+		z.strictObject({
+			'app-slug': pathId,
+			'app-webhook-slug': pathId,
+			'webhook-delivery-item-slug': pathId,
 		}),
 	),
 };
@@ -1207,7 +1247,6 @@ export const bitriseEndpointOutputSchemas = {
 				.nullish(),
 		}),
 	),
-	'cache.deleteItemAll': z.lazy(() => z.null()),
 	'cache.deleteItem': z.lazy(() => z.null()),
 	'apps.setChangeConnectionType': z.lazy(() => z.null()),
 	'setup.finish': z.lazy(() =>
@@ -1261,8 +1300,6 @@ export const bitriseEndpointOutputSchemas = {
 				.nullish(),
 		}),
 	),
-	'apps.updateChangeGithubAppConnectionConfiguration': z.lazy(() => z.null()),
-	'apps.setChangeLinkedRepositories': z.lazy(() => z.null()),
 	'webhooks.list': z.lazy(() =>
 		z.looseObject({
 			data: z.array(
@@ -1783,16 +1820,6 @@ export const bitriseEndpointOutputSchemas = {
 			scope: z.string().nullish(),
 		}),
 	),
-	'secrets.getOrganizationSecrets': z.lazy(() =>
-		z.looseObject({
-			expand_in_step_inputs: z.boolean().nullish(),
-			id: identifier.nullish(),
-			is_exposed_for_pull_requests: z.boolean().nullish(),
-			is_protected: z.boolean().nullish(),
-			name: z.string().nullish(),
-			scope: z.string().nullish(),
-		}),
-	),
 	'secrets.deleteOrganizationSecret': z.lazy(() => z.null()),
 	'secrets.updateOrganizationSecret': z.lazy(() =>
 		z.looseObject({
@@ -1882,17 +1909,6 @@ export const bitriseEndpointOutputSchemas = {
 			data: z.array(z.looseObject({ id: identifier.nullish() })),
 		}),
 	),
-	'appleApiCredentials.listAppleApiCredential': z.lazy(() =>
-		z.looseObject({
-			data: z.array(
-				z.looseObject({
-					created_at: z.string().nullish(),
-					name: z.string().nullish(),
-					updated_at: z.string().nullish(),
-				}),
-			),
-		}),
-	),
 	'apps.listByUser': z.lazy(() =>
 		z.looseObject({
 			data: z.array(z.looseObject({ status: numeric.nullish() })),
@@ -1909,6 +1925,64 @@ export const bitriseEndpointOutputSchemas = {
 		z.looseObject({
 			errors: z.array(z.string()).nullish(),
 			warnings: z.array(z.string()).nullish(),
+			message: z.string().optional(),
+		}),
+	),
+	'apps.editDetails': z.lazy(() =>
+		z.looseObject({ status: z.string().nullish() }),
+	),
+	'apps.updateGitHubConnection': z.lazy(() => z.null()),
+	'apps.updateLinkedRepositories': z.lazy(() => z.null()),
+	'cache.clear': z.lazy(() => z.null()),
+	'secrets.getOrganizationSecret': z.lazy(() =>
+		z.looseObject({
+			expand_in_step_inputs: z.boolean().nullish(),
+			id: identifier.nullish(),
+			is_exposed_for_pull_requests: z.boolean().nullish(),
+			is_protected: z.boolean().nullish(),
+			name: z.string().nullish(),
+			scope: z.string().nullish(),
+		}),
+	),
+	'appleApiCredentials.listMine': z.lazy(() =>
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					created_at: z.string().nullish(),
+					name: z.string().nullish(),
+					updated_at: z.string().nullish(),
+				}),
+			),
+		}),
+	),
+	'configuration.get': z.lazy(() => z.string()),
+	'builds.getConfig': z.lazy(() => z.string()),
+	'artifacts.download': z.lazy(() => FileOutputSchema),
+	'builds.downloadLog': z.lazy(() => FileOutputSchema),
+	'webhooks.listDeliveries': z.lazy(() =>
+		z.looseObject({
+			data: z.union([
+				z.looseObject({
+					slug: z.string().nullish(),
+					response_http_status: numeric.nullish(),
+					created_at: z.string().nullish(),
+				}),
+				z.array(
+					z.looseObject({
+						slug: z.string().nullish(),
+						response_http_status: numeric.nullish(),
+						created_at: z.string().nullish(),
+					}),
+				),
+			]),
+			paging: z.looseObject({ next: z.string().nullish() }).optional(),
+		}),
+	),
+	'webhooks.getDelivery': z.lazy(() =>
+		z.looseObject({
+			slug: z.string().nullish(),
+			response_http_status: numeric.nullish(),
+			created_at: z.string().nullish(),
 		}),
 	),
 };

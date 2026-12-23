@@ -1,7 +1,7 @@
 ---
 title: "Bitrise API: Apps"
 sidebarTitle: "Apps"
-description: "Bitrise API reference for Apps: 15 `bitrise.api.*` operations with input and output types."
+description: "Bitrise API reference for Apps: 16 `bitrise.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -34,6 +34,52 @@ await corsair.bitrise.api.apps.delete({ 'app-slug': 'sample' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `msg` | `string \| null` | No | — |
+
+
+
+---
+
+## editDetails
+
+`apps.editDetails`
+
+Change an app title or default branch without changing repository access.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrise.api.apps.editDetails({
+	'app-slug': 'sample',
+	body: { title: 'iOS client' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  default_branch?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
 
 
 
@@ -419,50 +465,6 @@ await corsair.bitrise.api.apps.setChangeConnectionType({
 
 ---
 
-## setChangeLinkedRepositories
-
-`apps.setChangeLinkedRepositories`
-
-Change the linked repositories of a Github app connection.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.bitrise.api.apps.setChangeLinkedRepositories({
-	'app-slug': 'sample',
-	body: {
-		repositories: ['sample'],
-		unlimited_repo_access: false,
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `app-slug` | `string \| number` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  repositories?: string[],
-  unlimited_repo_access?: boolean
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `null`
-
-
----
-
 ## update
 
 `apps.update`
@@ -515,16 +517,16 @@ await corsair.bitrise.api.apps.update({
 
 ---
 
-## updateChangeGithubAppConnectionConfiguration
+## updateGitHubConnection
 
-`apps.updateChangeGithubAppConnectionConfiguration`
+`apps.updateGitHubConnection`
 
 Change Github app connection configuration of an app.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.bitrise.api.apps.updateChangeGithubAppConnectionConfiguration({
+await corsair.bitrise.api.apps.updateGitHubConnection({
 	'app-slug': 'sample',
 	body: { use_full_permission_set: false },
 });
@@ -555,13 +557,57 @@ await corsair.bitrise.api.apps.updateChangeGithubAppConnectionConfiguration({
 
 ---
 
+## updateLinkedRepositories
+
+`apps.updateLinkedRepositories`
+
+Change the linked repositories of a Github app connection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.apps.updateLinkedRepositories({
+	'app-slug': 'sample',
+	body: {
+		repositories: ['sample'],
+		unlimited_repo_access: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  repositories?: string[],
+  unlimited_repo_access?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
 ## updateNotifications
 
 `apps.updateNotifications`
 
 Updates the app's notification settings.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.bitrise.api.apps.updateNotifications({

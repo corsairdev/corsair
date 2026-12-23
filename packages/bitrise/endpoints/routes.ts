@@ -66,7 +66,8 @@ export const routes = {
 	'setup.createConfig': {
 		path: '/apps/{app-slug}/bitrise.yml',
 		method: 'POST',
-		description: 'Upload a new bitrise.yml for your application.',
+		description:
+			'Replace the entire bitrise.yml configuration. Read configuration.get first and keep every workflow you still need.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -109,7 +110,8 @@ export const routes = {
 	'certificates.update': {
 		path: '/apps/{app-slug}/build-certificates/{build-certificate-slug}',
 		method: 'PATCH',
-		description: 'Update a build certificate.',
+		description:
+			'Update a build certificate. Enabling protection cannot be undone.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -123,7 +125,8 @@ export const routes = {
 	'buildRequests.update': {
 		path: '/apps/{app-slug}/build-requests/{build-request-slug}',
 		method: 'PATCH',
-		description: 'Update a build request.',
+		description:
+			'Approve or reject a build request. Approval can start a billable build.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -159,7 +162,8 @@ export const routes = {
 	'builds.abort': {
 		path: '/apps/{app-slug}/builds/{build-slug}/abort',
 		method: 'POST',
-		description: 'Abort a specific build.',
+		description:
+			'Abort the running build. Completed steps are not rolled back.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -187,7 +191,7 @@ export const routes = {
 	'artifacts.update': {
 		path: '/apps/{app-slug}/builds/{build-slug}/artifacts/{artifact-slug}',
 		method: 'PATCH',
-		description: 'Update a build artifact.',
+		description: 'Change public install page access to this build artifact.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -209,7 +213,8 @@ export const routes = {
 	'builds.rebuild': {
 		path: '/apps/{app-slug}/builds/{build-slug}/rebuild',
 		method: 'POST',
-		description: 'Rebuild a build.',
+		description:
+			'Run this build again. This can consume credits and repeat deployment steps.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -233,13 +238,6 @@ export const routes = {
 		description: 'List the key-value cache items belonging to an app.',
 		riskLevel: 'read',
 		empty: false,
-	},
-	'cache.deleteItemAll': {
-		path: '/apps/{app-slug}/cache-items',
-		method: 'DELETE',
-		description: 'Deletes all key-value cache items belonging to an app.',
-		riskLevel: 'destructive',
-		empty: true,
 	},
 	'cache.deleteItem': {
 		path: '/apps/{app-slug}/cache-items/{cache-item-id}',
@@ -280,23 +278,10 @@ export const routes = {
 	'files.update': {
 		path: '/apps/{app-slug}/generic-project-files/{generic-project-file-slug}',
 		method: 'PATCH',
-		description: 'Update a generic project file.',
+		description:
+			'Update a generic project file. Enabling protection cannot be undone.',
 		riskLevel: 'destructive',
 		empty: false,
-	},
-	'apps.updateChangeGithubAppConnectionConfiguration': {
-		path: '/apps/{app-slug}/github-app-connection-configuration',
-		method: 'PUT',
-		description: 'Change Github app connection configuration of an app.',
-		riskLevel: 'destructive',
-		empty: true,
-	},
-	'apps.setChangeLinkedRepositories': {
-		path: '/apps/{app-slug}/github-app-connection-configuration/update-linked-repositories',
-		method: 'POST',
-		description: 'Change the linked repositories of a Github app connection.',
-		riskLevel: 'destructive',
-		empty: true,
 	},
 	'webhooks.list': {
 		path: '/apps/{app-slug}/outgoing-webhooks',
@@ -316,7 +301,7 @@ export const routes = {
 		path: '/apps/{app-slug}/outgoing-webhooks/{app-webhook-slug}',
 		method: 'PUT',
 		description:
-			'Replace an outgoing webhook. Supply its destination and headers again because reads omit both.',
+			'Replace outgoing webhook settings. Supply the complete URL and headers. Reads show only the destination host.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -351,14 +336,16 @@ export const routes = {
 	'pipelines.abort': {
 		path: '/apps/{app-slug}/pipelines/{pipeline-id}/abort',
 		method: 'POST',
-		description: 'Aborts a pipeline.',
+		description:
+			'Abort the running pipeline. Completed steps are not rolled back.',
 		riskLevel: 'destructive',
 		empty: true,
 	},
 	'pipelines.rebuild': {
 		path: '/apps/{app-slug}/pipelines/{pipeline-id}/rebuild',
 		method: 'POST',
-		description: 'Rebuilds a pipeline.',
+		description:
+			'Run this pipeline again. This can consume credits and repeat deployment steps.',
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -379,7 +366,8 @@ export const routes = {
 	'profiles.update': {
 		path: '/apps/{app-slug}/provisioning-profiles/{provisioning-profile-slug}',
 		method: 'PATCH',
-		description: 'Update a provisioning profile.',
+		description:
+			'Update a provisioning profile. Enabling protection cannot be undone.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -394,7 +382,7 @@ export const routes = {
 		path: '/apps/{app-slug}/quarantined-tests',
 		method: 'POST',
 		description: 'Quarantine a test.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'quarantine.get': {
@@ -408,14 +396,14 @@ export const routes = {
 		path: '/apps/{app-slug}/quarantined-tests/{quarantined-test-id}',
 		method: 'DELETE',
 		description: 'Remove a test from quarantine.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: true,
 	},
 	'quarantine.update': {
 		path: '/apps/{app-slug}/quarantined-tests/{quarantined-test-id}',
 		method: 'PATCH',
 		description: 'Update a quarantined test.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'setup.createSshKey': {
@@ -507,7 +495,7 @@ export const routes = {
 		path: '/apps/{app-slug}/update-email-notifications',
 		method: 'PATCH',
 		description: "Updates the app's notification settings.",
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'configuration.listAvailableStacks': {
@@ -673,13 +661,6 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'secrets.getOrganizationSecrets': {
-		path: '/organizations/{org-slug}/secrets/{secret-name}',
-		method: 'GET',
-		description: 'Get a single secret by name. Replies omit secret values.',
-		riskLevel: 'read',
-		empty: false,
-	},
 	'secrets.deleteOrganizationSecret': {
 		path: '/organizations/{org-slug}/secrets/{secret-name}',
 		method: 'DELETE',
@@ -743,13 +724,6 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'appleApiCredentials.listAppleApiCredential': {
-		path: '/users/{user-slug}/apple-api-credentials',
-		method: 'GET',
-		description: 'List Apple API credentials for a specific user.',
-		riskLevel: 'read',
-		empty: false,
-	},
 	'apps.listByUser': {
 		path: '/users/{user-slug}/apps',
 		method: 'GET',
@@ -761,6 +735,93 @@ export const routes = {
 		path: '/validate-bitrise-yml',
 		method: 'POST',
 		description: 'Validate a Bitrise YAML file.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'apps.editDetails': {
+		path: '/apps/{app-slug}',
+		method: 'PATCH',
+		description:
+			'Change an app title or default branch without changing repository access.',
+		riskLevel: 'write',
+		empty: false,
+	},
+	'apps.updateGitHubConnection': {
+		path: '/apps/{app-slug}/github-app-connection-configuration',
+		method: 'PUT',
+		description: 'Change Github app connection configuration of an app.',
+		riskLevel: 'destructive',
+		empty: true,
+	},
+	'apps.updateLinkedRepositories': {
+		path: '/apps/{app-slug}/github-app-connection-configuration/update-linked-repositories',
+		method: 'POST',
+		description: 'Change the linked repositories of a Github app connection.',
+		riskLevel: 'destructive',
+		empty: true,
+	},
+	'cache.clear': {
+		path: '/apps/{app-slug}/cache-items',
+		method: 'DELETE',
+		description: 'Deletes all key-value cache items belonging to an app.',
+		riskLevel: 'destructive',
+		empty: true,
+	},
+	'secrets.getOrganizationSecret': {
+		path: '/organizations/{org-slug}/secrets/{secret-name}',
+		method: 'GET',
+		description: 'Get a single secret by name. Replies omit secret values.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'appleApiCredentials.listMine': {
+		path: '/users/{user-slug}/apple-api-credentials',
+		method: 'GET',
+		description: 'List Apple API credentials for a specific user.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'configuration.get': {
+		method: 'GET',
+		path: '/apps/{app-slug}/bitrise.yml',
+		description: 'Read the bitrise.yml text for this application.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'builds.getConfig': {
+		method: 'GET',
+		path: '/apps/{app-slug}/builds/{build-slug}/bitrise.yml',
+		description: 'Read the bitrise.yml text for this build.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'artifacts.download': {
+		method: 'GET',
+		path: '/apps/{app-slug}/builds/{build-slug}/artifacts/{artifact-slug}',
+		description: 'Download the build artifact as a file (up to 128 MiB).',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'builds.downloadLog': {
+		method: 'GET',
+		path: '/apps/{app-slug}/builds/{build-slug}/log',
+		description: 'Download the complete build log as a file (up to 128 MiB).',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'webhooks.listDeliveries': {
+		method: 'GET',
+		path: '/apps/{app-slug}/outgoing-webhooks/{app-webhook-slug}/delivery-items',
+		description:
+			'Read webhook delivery IDs, response status and timing without request content.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'webhooks.getDelivery': {
+		method: 'GET',
+		path: '/apps/{app-slug}/outgoing-webhooks/{app-webhook-slug}/delivery-items/{webhook-delivery-item-slug}',
+		description:
+			'Read webhook delivery IDs, response status and timing without request content.',
 		riskLevel: 'read',
 		empty: false,
 	},

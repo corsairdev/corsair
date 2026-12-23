@@ -1,3 +1,10 @@
+import { downloadPublicFile } from 'corsair/http';
+
+jest.mock('corsair/http', () => ({
+	...jest.requireActual('corsair/http'),
+	downloadPublicFile: jest.fn(),
+}));
+
 // Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
 // A promise may reject with any value. Check the failure before inspecting its fields.
 import { randomBytes } from 'node:crypto';
@@ -66,8 +73,29 @@ it('covers every operation', () => {
 	);
 });
 it.each(cases)('$id sends the documented request', async (c) => {
-	mock.mockResolvedValueOnce(reply(c.response, c.status));
-	await call(c.id, c.args);
+	const isYaml = c.id === 'builds.getConfig' || c.id === 'configuration.get';
+	const downloading =
+		c.id === 'builds.downloadLog' || c.id === 'artifacts.download';
+	if (downloading)
+		jest.mocked(downloadPublicFile).mockResolvedValueOnce({
+			bytes: Buffer.from('file'),
+			contentType: 'application/zip',
+			url: 'https://files.example.org',
+		});
+	mock.mockResolvedValueOnce(
+		isYaml ? new Response(String(c.response)) : reply(c.response, c.status),
+	);
+	const result = await call(c.id, c.args);
+	if (isYaml) expect(result).toBe(c.response);
+	if (downloading) {
+		expect(downloadPublicFile).toHaveBeenLastCalledWith(
+			c.id === 'builds.downloadLog'
+				? 'https://files.example.org/log'
+				: 'https://files.example.org/app.zip',
+			{ maxBytes: 134217728, httpsOnly: true, timeoutMs: 120000 },
+		);
+		expect(JSON.stringify(result)).not.toContain('files.example.org');
+	}
 	expect(mock).toHaveBeenCalledTimes(1);
 	const [target, init] = mock.mock.calls[0]!;
 	const url = new URL(String(target));
@@ -80,7 +108,9 @@ it.each(cases)('$id sends the documented request', async (c) => {
 	expect(headers.get('Authorization')).toBe('' + key);
 	for (const [name, value] of Object.entries(c.headers))
 		expect(headers.get(name)).toBe(String(value));
-	expect(headers.get('accept')).toBe('application/json');
+	expect(headers.get('accept')).toBe(
+		isYaml ? 'text/plain' : 'application/json',
+	);
 	expect(headers.get('content-type')).toBe(
 		c.args.body === undefined ? null : 'application/json',
 	);
@@ -217,4 +247,134 @@ it('returns the failed-build analysis instead of discarding it', async () => {
 	await expect(
 		api.builds.getAiSummary({ 'build-slug': 'run' }),
 	).resolves.toEqual({ data: { summary } });
+});
+it.each([
+	'quarantine.create',
+	'quarantine.update',
+	'quarantine.delete',
+	'apps.updateNotifications',
+] as const)('classifies %s as write', (id) =>
+	expect(endpointMeta[id].riskLevel).toBe('write'),
+);
+it('preserves the vendor code without the message', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ message: key, ...{ error_code: 'validation_failed' } },
+			{ status: 400 },
+		),
+	);
+	const e = await call(probe.id, probe.args).catch((e: Error) => e);
+	expect(e).toBeInstanceOf(ApiError);
+	expect(String(e)).toContain('validation_failed');
+	expect(String(e)).not.toContain(key);
+});
+it.each([
+	'keystores.list',
+	'keystores.delete',
+	'files.list',
+	'files.update',
+	'files.delete',
+] as const)('omits stored signing credentials on %s', async (id) => {
+	const c = cases.find((x) => x.id === id)!;
+	const response = structuredClone(c.response) as { data: object | object[] };
+	const row = Array.isArray(response.data) ? response.data[0]! : response.data;
+	Object.assign(row, {
+		exposed_meta_datastore: {
+			PASSWORD: key,
+			PRIVATE_KEY_PASSWORD: key,
+			ALIAS: 'deploy',
+		},
+	});
+	mock.mockResolvedValueOnce(Response.json(response));
+	const result = JSON.stringify(await call(id, c.args));
+	expect(result).not.toContain(key);
+	expect(result).toContain('deploy');
+});
+it.each([
+	'builds.get',
+	'builds.list',
+	'builds.listAll',
+	'builds.listArchivedBuilds',
+] as const)('protects the original trigger on %s', async (id) => {
+	const c = cases.find((x) => x.id === id)!;
+	const response = structuredClone(c.response) as { data: object | object[] };
+	const row = Array.isArray(response.data) ? response.data[0]! : response.data;
+	Object.assign(row, {
+		original_build_params: {
+			environments: [{ key: 'DEPLOY', value: key }],
+			secrets: [{ key: 'TOKEN', value: key }],
+		},
+	});
+	mock.mockResolvedValueOnce(Response.json(response));
+	const result = JSON.stringify(await call(id, c.args));
+	expect(result).not.toContain(key);
+	expect(result).toContain('DEPLOY');
+});
+it('reports the YAML validation reason without throwing a retryable error', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ message: 'missing workflow' }, { status: 422 }),
+	);
+	expect(
+		await api.configuration.validate({ body: { bitrise_yml: '{}' } }),
+	).toMatchObject({ errors: ['missing workflow'] });
+});
+it('keeps only the host of the receiver', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: [
+				{
+					url: 'https://receiver.example.org/' + key,
+					headers: { authorization: key },
+				},
+			],
+		}),
+	);
+	expect(await api.webhooks.list({ 'app-slug': 'app' })).toEqual({
+		data: [{ destinationHost: 'receiver.example.org' }],
+	});
+});
+it('refuses missing secret values and permits omitted archive limits', () => {
+	expect(
+		endpointSchemas['secrets.update'].input.safeParse({
+			'app-slug': 'app',
+			'secret-name': 'test',
+			body: {},
+		}).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['builds.listArchivedBuilds'].input.safeParse({
+			'app-slug': 'app',
+			after: 1,
+			before: 2,
+		}).success,
+	).toBe(true);
+});
+
+it('retries short throttles for reads only', async () => {
+	const check = async (c: Case, wait: number) => {
+		const err = new ApiError(
+			{ method: c.method as 'GET', url: c.id },
+			{
+				status: 429,
+				ok: false,
+				statusText: 'limited',
+				url: c.id,
+				body: undefined,
+			},
+			'limited',
+			{ retryAfter: wait },
+		);
+		const { errorHandlers } = await import('./error-handlers');
+		return errorHandlers.RATE_LIMIT.handler(err);
+	};
+	expect(
+		await check(
+			cases.find((c) => c.risk === 'read' && c.method === 'POST') ?? probe,
+			2000,
+		),
+	).toMatchObject({ maxRetries: 3, headersRetryAfterMs: 2000 });
+	expect(await check(probe, 61000)).toMatchObject({ maxRetries: 0 });
+	expect(
+		await check(cases.find((c) => c.risk === 'destructive')!, 100),
+	).toMatchObject({ maxRetries: 0 });
 });

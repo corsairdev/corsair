@@ -1,7 +1,7 @@
 ---
 title: "Bitrise API: Artifacts"
 sidebarTitle: "Artifacts"
-description: "Bitrise API reference for Artifacts: 4 `bitrise.api.*` operations with input and output types."
+description: "Bitrise API reference for Artifacts: 5 `bitrise.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -59,6 +59,46 @@ await corsair.bitrise.api.artifacts.delete({ 'app-slug': 'sample', 'build-slug':
 
 ---
 
+## download
+
+`artifacts.download`
+
+Download the build artifact as a file (up to 128 MiB).
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.artifacts.download({ 'app-slug': 'sample', 'build-slug': 'sample', 'artifact-slug': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `build-slug` | `string \| number` | Yes | — |
+| `artifact-slug` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
 ## get
 
 `artifacts.get`
@@ -78,7 +118,6 @@ await corsair.bitrise.api.artifacts.get({ 'app-slug': 'sample', 'build-slug': 's
 | `app-slug` | `string \| number` | Yes | — |
 | `build-slug` | `string \| number` | Yes | — |
 | `artifact-slug` | `string \| number` | Yes | — |
-| `download` | `number` | No | — |
 
 
 
@@ -169,7 +208,7 @@ await corsair.bitrise.api.artifacts.list({ 'app-slug': 'sample', 'build-slug': '
 
 `artifacts.update`
 
-Update a build artifact.
+Change public install page access to this build artifact.
 
 **Risk:** `destructive`
 

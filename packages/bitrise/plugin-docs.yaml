@@ -5,10 +5,10 @@ category: cloud
 readmeAuthLine: "Create a personal access token under Account settings or use a workspace API token with app listing permission. Supply the token alone without a Bearer prefix."
 recommendedAuth: api_key
 connect:
-  fields: {"api_key":{"required":true,"label":"Personal or workspace API token","placeholder":"Create a personal access token under Account settings or use a workspace API token with app listing permission. Supply the token alone without a Bearer prefix."}}
+  fields: {"api_key":{"required":true,"label":"Personal or workspace API token"}}
   check: {"op":"apps.list","args":{}}
 overviewNote: |
-  Create a personal access token under Account settings or use a workspace API token with app listing permission. Supply the token alone without a Bearer prefix. Use apps.list to find an app slug. For paginated responses pass paging.next as next. A build or rebuild can consume credits. Use builds.get and builds.getLog to inspect a run before trying again. Secret operations expose names and flags only. Credentials, private signing files and signed download URLs stay outside replies.
+  Create a personal access token under Account settings or use a workspace API token with app listing permission. Supply the token alone without a Bearer prefix. Use apps.list to find an app slug. For paginated responses pass paging.next as next. A build or rebuild can consume credits. Use builds.get and builds.getLog to inspect a run before trying again. Secret operations expose names and flags only. Use builds.downloadLog and artifacts.download to fetch files without exposing the temporary URLs. Credentials and private signing files stay outside replies.
 
   See the [Bitrise API reference](https://api-docs.bitrise.io/docs/swagger.json).
 examples:
@@ -83,8 +83,6 @@ apiExamples:
     args: {"app-slug":"sample","build-slug":"sample","status":["passed"],"limit":1}
   cache.list:
     args: {"app-slug":"sample","limit":1}
-  cache.deleteItemAll:
-    args: {"app-slug":"sample"}
   cache.deleteItem:
     args: {"app-slug":"sample","cache-item-id":"123"}
   apps.setChangeConnectionType:
@@ -97,10 +95,6 @@ apiExamples:
     args: {"app-slug":"sample","generic-project-file-slug":"sample"}
   files.update:
     args: {"app-slug":"sample","generic-project-file-slug":"sample","body":{"exposed_meta_datastore":{},"is_expose":false}}
-  apps.updateChangeGithubAppConnectionConfiguration:
-    args: {"app-slug":"sample","body":{"use_full_permission_set":false}}
-  apps.setChangeLinkedRepositories:
-    args: {"app-slug":"sample","body":{"repositories":["sample"],"unlimited_repo_access":false}}
   webhooks.list:
     args: {"app-slug":"sample","limit":1}
   webhooks.create:
@@ -154,7 +148,7 @@ apiExamples:
   secrets.delete:
     args: {"app-slug":"sample","secret-name":"sample"}
   secrets.update:
-    args: {"app-slug":"sample","secret-name":"sample","body":{"expand_in_step_inputs":false,"is_exposed_for_pull_requests":false}}
+    args: {"app-slug":"sample","secret-name":"sample","body":{"expand_in_step_inputs":false,"is_exposed_for_pull_requests":false,"value":"new value"}}
   apps.removeServiceCredentialUser:
     args: {"app-slug":"sample"}
   testDevices.listTestDevice:
@@ -207,8 +201,6 @@ apiExamples:
     args: {"org-slug":"sample"}
   secrets.createOrganizationSecret:
     args: {"org-slug":"sample","body":{"name":"sample","value":"sample"}}
-  secrets.getOrganizationSecrets:
-    args: {"org-slug":"sample","secret-name":"sample"}
   secrets.deleteOrganizationSecret:
     args: {"org-slug":"sample","secret-name":"sample"}
   secrets.updateOrganizationSecret:
@@ -227,9 +219,31 @@ apiExamples:
     args: {"user-slug":"sample"}
   addons.listAddonByUser:
     args: {"user-slug":"sample"}
-  appleApiCredentials.listAppleApiCredential:
-    args: {"user-slug":"sample"}
   apps.listByUser:
     args: {"user-slug":"sample","limit":1}
   configuration.validate:
     args: {"body":{"bitrise_yml":"sample"}}
+  apps.editDetails:
+    args: {"app-slug":"sample","body":{"title":"iOS client"}}
+  apps.updateGitHubConnection:
+    args: {"app-slug":"sample","body":{"use_full_permission_set":false}}
+  apps.updateLinkedRepositories:
+    args: {"app-slug":"sample","body":{"repositories":["sample"],"unlimited_repo_access":false}}
+  cache.clear:
+    args: {"app-slug":"sample"}
+  secrets.getOrganizationSecret:
+    args: {"org-slug":"sample","secret-name":"sample"}
+  appleApiCredentials.listMine:
+    args: {"user-slug":"sample"}
+  configuration.get:
+    args: {"app-slug":"app"}
+  builds.getConfig:
+    args: {"app-slug":"app","build-slug":"run"}
+  artifacts.download:
+    args: {"app-slug":"sample","build-slug":"sample","artifact-slug":"sample"}
+  builds.downloadLog:
+    args: {"app-slug":"sample","build-slug":"sample"}
+  webhooks.listDeliveries:
+    args: {"app-slug":"app","app-webhook-slug":"hook"}
+  webhooks.getDelivery:
+    args: {"app-slug":"app","app-webhook-slug":"hook","webhook-delivery-item-slug":"delivery"}

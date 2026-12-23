@@ -1,3 +1,37 @@
+import { downloadPublicFile, toFileOutput } from 'corsair/http';
+
+async function getFile(
+	id: string,
+	data: {
+		expiring_raw_log_url?: string;
+		data?: { expiring_download_url?: string; title?: string };
+	},
+) {
+	const log = id === 'builds.downloadLog';
+	const link = log
+		? data.expiring_raw_log_url
+		: data.data?.expiring_download_url;
+	if (!link)
+		throw new Error('Bitrise did not return a temporary download URL.');
+	const maxBytes = 128 * 1024 * 1024;
+	const file = await downloadPublicFile(link, {
+		maxBytes,
+		httpsOnly: true,
+		timeoutMs: 120000,
+	}).catch((error: Error) => {
+		if (error instanceof RangeError || /exceed|too large/i.test(error.message))
+			throw new RangeError('Response too large (128 MiB limit)');
+		throw new Error('Bitrise download failed. Request a fresh file.');
+	});
+	return toFileOutput(file.bytes, log ? 'text/plain' : file.contentType, {
+		maxBytes,
+		filename: log
+			? 'build.log'
+			: (file.filename ?? data.data?.title ?? 'artifact'),
+		text: log,
+	});
+}
+
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
@@ -6,6 +40,7 @@ import { routes } from './endpoints/routes';
 function errorCode(text: string, credential: string) {
 	try {
 		const data: {
+			error_code?: unknown;
 			code?: unknown;
 			id?: unknown;
 			status?: unknown;
@@ -13,7 +48,7 @@ function errorCode(text: string, credential: string) {
 			name?: unknown;
 			error?: { code?: unknown };
 		} = JSON.parse(text);
-		const code = data.error?.code ?? data.code;
+		const code = data.error_code ?? data.error?.code ?? data.code;
 		if (typeof code !== 'string' && typeof code !== 'number') return '';
 		const value = String(code);
 		return /^[A-Za-z0-9_.:-]{1,96}$/.test(value) && value !== credential
@@ -59,7 +94,11 @@ async function read(response: Response) {
 // same contract. Do not search customer-defined maps, headers or text for secrets.
 const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 	{
-		'builds.listArchivedBuilds': ['data.build_artifacts.public_page_token'],
+		'builds.listArchivedBuilds': [
+			'data.build_artifacts.public_page_token',
+			'data.original_build_params.environments.value',
+			'data.original_build_params.secrets.value',
+		],
 		'certificates.list': ['data.certificate_password'],
 		'certificates.delete': ['data.certificate_password'],
 		'certificates.update': ['data.certificate_password'],
@@ -76,6 +115,8 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 			'trigger_params.secrets.value',
 			'build_params.environments.value',
 			'build_params.secrets.value',
+			'data.original_build_params.environments.value',
+			'data.original_build_params.secrets.value',
 		],
 		'builds.trigger': [
 			'environments.value',
@@ -104,6 +145,8 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 			'trigger_params.secrets.value',
 			'build_params.environments.value',
 			'build_params.secrets.value',
+			'data.original_build_params.environments.value',
+			'data.original_build_params.secrets.value',
 		],
 		'builds.abort': [
 			'environments.value',
@@ -354,6 +397,8 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 			'trigger_params.secrets.value',
 			'build_params.environments.value',
 			'build_params.secrets.value',
+			'data.original_build_params.environments.value',
+			'data.original_build_params.secrets.value',
 		],
 		'builds.getAiSummary': [
 			'environments.value',
@@ -376,12 +421,6 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 			'data.secrets.value',
 		],
 		'secrets.createOrganizationSecret': [
-			'value',
-			'data.value',
-			'secrets.value',
-			'data.secrets.value',
-		],
-		'secrets.getOrganizationSecrets': [
 			'value',
 			'data.value',
 			'secrets.value',
@@ -412,6 +451,56 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 			'trigger_params.secrets.value',
 			'build_params.environments.value',
 			'build_params.secrets.value',
+		],
+		'keystores.list': [
+			'data.exposed_meta_datastore.PASSWORD',
+			'data.exposed_meta_datastore.PRIVATE_KEY_PASSWORD',
+		],
+		'keystores.delete': [
+			'data.exposed_meta_datastore.PASSWORD',
+			'data.exposed_meta_datastore.PRIVATE_KEY_PASSWORD',
+		],
+		'files.list': [
+			'data.exposed_meta_datastore.PASSWORD',
+			'data.exposed_meta_datastore.PRIVATE_KEY_PASSWORD',
+		],
+		'files.delete': [
+			'data.exposed_meta_datastore.PASSWORD',
+			'data.exposed_meta_datastore.PRIVATE_KEY_PASSWORD',
+		],
+		'files.update': [
+			'data.exposed_meta_datastore.PASSWORD',
+			'data.exposed_meta_datastore.PRIVATE_KEY_PASSWORD',
+		],
+		'secrets.getOrganizationSecret': [
+			'value',
+			'data.value',
+			'secrets.value',
+			'data.secrets.value',
+		],
+		'webhooks.listDeliveries': [
+			'request_headers',
+			'data.request_headers',
+			'request_url',
+			'data.request_url',
+			'request_payload',
+			'data.request_payload',
+			'response_body',
+			'data.response_body',
+			'response_headers',
+			'data.response_headers',
+		],
+		'webhooks.getDelivery': [
+			'request_headers',
+			'data.request_headers',
+			'request_url',
+			'data.request_url',
+			'request_payload',
+			'data.request_payload',
+			'response_body',
+			'data.response_body',
+			'response_headers',
+			'data.response_headers',
 		],
 	};
 function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
@@ -462,7 +551,10 @@ export async function send(
 		return encodeURIComponent(String(value));
 	});
 	const url = new URL('https://api.bitrise.io/v0.1' + target);
-	const headers = new Headers({ Accept: 'application/json' });
+	const yaml = id === 'configuration.get' || id === 'builds.getConfig';
+	const headers = new Headers({
+		Accept: yaml ? 'text/plain' : 'application/json',
+	});
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new AuthMissingError('bitrise', 'api_key');
 	headers.set('Authorization', '' + key);
@@ -495,6 +587,14 @@ export async function send(
 					: ' Check the outcome before retrying.'),
 		);
 	}
+	if (id === 'configuration.validate' && response.status === 422) {
+		const result = await read(response);
+		try {
+			const { message } = JSON.parse(result);
+			if (typeof message === 'string') return { errors: [message], message };
+		} catch {}
+		throw new Error('Bitrise rejected the configuration without a reason.');
+	}
 	if (!response.ok) {
 		const code = errorCode(await read(response).catch(() => ''), key);
 		throw new ApiError(
@@ -520,8 +620,31 @@ export async function send(
 	}
 	try {
 		const text = await read(response);
+		if (yaml) return text;
 		if (!text && route.empty) return null;
 		const decoded: unknown = JSON.parse(text);
+		if (id === 'artifacts.download' || id === 'builds.downloadLog')
+			return getFile(id, JSON.parse(text));
+		if (
+			id === 'webhooks.list' ||
+			id === 'webhooks.create' ||
+			id === 'webhooks.update'
+		) {
+			const payload = decoded as { data?: object | object[] };
+			for (const record of Array.isArray(payload.data)
+				? payload.data
+				: [payload.data]) {
+				if (
+					record &&
+					'url' in record &&
+					typeof record.url === 'string' &&
+					URL.canParse(record.url)
+				)
+					Object.assign(record, {
+						destinationHost: new URL(record.url).hostname,
+					});
+			}
+		}
 		return omitCredentials(id, decoded);
 	} catch (error) {
 		if (error instanceof RangeError) {

@@ -60,10 +60,6 @@ export const endpoints = {
 		update: operation('apps.update'),
 		listBranch: operation('apps.listBranch'),
 		setChangeConnectionType: operation('apps.setChangeConnectionType'),
-		updateChangeGithubAppConnectionConfiguration: operation(
-			'apps.updateChangeGithubAppConnectionConfiguration',
-		),
-		setChangeLinkedRepositories: operation('apps.setChangeLinkedRepositories'),
 		removeRepositoryAuthorization: operation(
 			'apps.removeRepositoryAuthorization',
 		),
@@ -73,6 +69,9 @@ export const endpoints = {
 		updateNotifications: operation('apps.updateNotifications'),
 		listByOrganization: operation('apps.listByOrganization'),
 		listByUser: operation('apps.listByUser'),
+		editDetails: operation('apps.editDetails'),
+		updateGitHubConnection: operation('apps.updateGitHubConnection'),
+		updateLinkedRepositories: operation('apps.updateLinkedRepositories'),
 	},
 	setup: {
 		create: operation('setup.create'),
@@ -106,6 +105,8 @@ export const endpoints = {
 		getTestResults: operation('builds.getTestResults'),
 		listAll: operation('builds.listAll'),
 		getAiSummary: operation('builds.getAiSummary'),
+		getConfig: operation('builds.getConfig'),
+		downloadLog: operation('builds.downloadLog'),
 	},
 	certificates: {
 		list: operation('certificates.list'),
@@ -121,11 +122,12 @@ export const endpoints = {
 		get: operation('artifacts.get'),
 		delete: operation('artifacts.delete'),
 		update: operation('artifacts.update'),
+		download: operation('artifacts.download'),
 	},
 	cache: {
 		list: operation('cache.list'),
-		deleteItemAll: operation('cache.deleteItemAll'),
 		deleteItem: operation('cache.deleteItem'),
+		clear: operation('cache.clear'),
 	},
 	files: {
 		list: operation('files.list'),
@@ -138,6 +140,8 @@ export const endpoints = {
 		update: operation('webhooks.update'),
 		delete: operation('webhooks.delete'),
 		redeliver: operation('webhooks.redeliver'),
+		listDeliveries: operation('webhooks.listDeliveries'),
+		getDelivery: operation('webhooks.getDelivery'),
 	},
 	pipelines: {
 		list: operation('pipelines.list'),
@@ -166,9 +170,9 @@ export const endpoints = {
 		update: operation('secrets.update'),
 		listOrganizationSecrets: operation('secrets.listOrganizationSecrets'),
 		createOrganizationSecret: operation('secrets.createOrganizationSecret'),
-		getOrganizationSecrets: operation('secrets.getOrganizationSecrets'),
 		deleteOrganizationSecret: operation('secrets.deleteOrganizationSecret'),
 		updateOrganizationSecret: operation('secrets.updateOrganizationSecret'),
+		getOrganizationSecret: operation('secrets.getOrganizationSecret'),
 	},
 	testDevices: { listTestDevice: operation('testDevices.listTestDevice') },
 	configuration: {
@@ -179,6 +183,7 @@ export const endpoints = {
 		searchSteps: operation('configuration.searchSteps'),
 		getStepInputs: operation('configuration.getStepInputs'),
 		validate: operation('configuration.validate'),
+		get: operation('configuration.get'),
 	},
 	groups: { addGroupMember: operation('groups.addGroupMember') },
 	users: {
@@ -208,9 +213,7 @@ export const endpoints = {
 		deleteAppleApiCredentials: operation(
 			'appleApiCredentials.deleteAppleApiCredentials',
 		),
-		listAppleApiCredential: operation(
-			'appleApiCredentials.listAppleApiCredential',
-		),
+		listMine: operation('appleApiCredentials.listMine'),
 	},
 	googleServiceCredentials: {
 		listGoogleServiceCredentials: operation(
