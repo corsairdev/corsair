@@ -5,7 +5,9 @@ type Case = {
 	id: string;
 	method: string;
 	url: string;
+	// Keys depend on the selected route and its validated input schema.
 	args: Record<string, unknown>;
+	// Request and response shapes vary by operation and are checked at runtime.
 	response: unknown;
 };
 const cases: Case[] = JSON.parse(
@@ -23,6 +25,7 @@ it.each(cases)(
 		const run = (
 			endpoints[group] as Record<
 				string,
+				// Each operation validates the decoded reply with its own response schema.
 				(ctx: never, args: never) => Promise<unknown>
 			>
 		)[action]!;
@@ -42,6 +45,8 @@ it.each(cases)(
 		expect(headers.get('Authorization')).toBe('Bearer ' + key);
 		expect(headers.get('Accept')).toBe('application/json');
 		expect(headers.get('Content-Type')).toBe('application/json');
+		if (c.method !== 'GET' && !c.args.body)
+			expect(headers.get('Content-Length')).toBe('0');
 		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
 			c.args.body,
 		);

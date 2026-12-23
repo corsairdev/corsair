@@ -15,6 +15,7 @@ export async function send(
 	key: string,
 	id: Id,
 	args: Fields,
+	// Each operation validates the decoded reply with its own response schema.
 ): Promise<unknown> {
 	if (!key || /[^!-~]/.test(key))
 		throw new AuthMissingError('sonos', 'access_token');
@@ -37,6 +38,8 @@ export async function send(
 		'User-Agent': 'Corsair-Sonos/0.1',
 	});
 	const body = JSON.stringify(args.body);
+	if (body === undefined && method !== 'GET')
+		headers.set('Content-Length', '0');
 	const warning =
 		riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
 	let response: Response;
@@ -54,25 +57,13 @@ export async function send(
 
 	if (!response.ok) {
 		const status = response.status;
+		// Request and response shapes vary by operation and are checked at runtime.
 		const failure: unknown = await response.json().catch(() => undefined);
 		const code =
 			failure && typeof failure === 'object' && 'errorCode' in failure
 				? failure.errorCode
 				: undefined;
-		const reason =
-			typeof code === 'string' &&
-			[
-				'ERROR_NO_CONTENT',
-				'ERROR_INVALID_OBJECT_ID',
-				'ERROR_MISSING_PARAMETERS',
-				'ERROR_INVALID_PARAMETER',
-				'ERROR_UNSUPPORTED_COMMAND',
-				'ERROR_NOT_CAPABLE',
-				'ERROR_COMMAND_FAILED',
-			].includes(code)
-				? ' ' + code
-				: '';
-
+		const reason = sonosCode(code, key);
 		throw new ApiError(
 			{ method, url: id },
 			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
@@ -82,11 +73,12 @@ export async function send(
 				status +
 				')' +
 				reason +
-				(status >= 500 ? warning : ''),
+				(status >= 500 || status === 408 ? warning : ''),
 			{ retryAfter: retryAfter(response) },
 		);
 	}
 
+	// Request and response shapes vary by operation and are checked at runtime.
 	let value: unknown;
 	try {
 		const text = await response.text();
@@ -111,8 +103,45 @@ export async function send(
 			'ERROR_NO_CONTENT',
 		].includes(value.errorCode);
 		throw new Error(
-			'Sonos ' + id + ' failed.' + (clear ? ' Request refused.' : warning),
+			'Sonos ' +
+				id +
+				' failed' +
+				sonosCode(value.errorCode, key) +
+				'.' +
+				(clear ? ' Request refused.' : warning),
 		);
 	}
 	return value;
+}
+
+// A rejected credential is safe to replace once. Never replay an ambiguous write.
+// Core handles read retries and tracks refreshes across the call.
+export async function sendAuthorized(
+	ctx: { key: string; _refreshAuth?: () => Promise<string> },
+	id: Id,
+	args: Fields,
+) {
+	try {
+		return await send(ctx.key, id, args);
+	} catch (error) {
+		if (
+			!(error instanceof ApiError) ||
+			error.status !== 401 ||
+			!ctx._refreshAuth ||
+			routes[id].riskLevel === 'read'
+		)
+			throw error;
+		const fresh = await ctx._refreshAuth();
+		return send(fresh, id, args);
+	}
+}
+
+// Sonos reports command codes in JSON even when the status is 200.
+// Non-JSON gateway errors may omit this field or use another data type.
+function sonosCode(code: unknown, key: string) {
+	return typeof code === 'string' &&
+		/^ERROR_[A-Z0-9_]{1,90}$/.test(code) &&
+		!code.includes(key)
+		? ' ' + code
+		: '';
 }

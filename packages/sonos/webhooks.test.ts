@@ -28,12 +28,13 @@ it('checks the signed envelope and only emits identifiers', async () => {
 		webhookContract.verify({ ...request, headers: changed }, 'clientsecret'),
 	).toBe(false);
 	expect(webhookContract.eventName({ ...request, headers: {} })).toBeNull();
+	const before = jest.fn(async (ctx, args) => ({ ctx, args, continue: true }));
 	const after = jest.fn();
 	const client = createCorsair({
 		plugins: [
 			sonos({
 				webhookSecret: 'clientsecret',
-				webhookHooks: { groupVolume: { groupVolume: { after } } },
+				webhookHooks: { groupVolume: { groupVolume: { before, after } } },
 			}),
 		],
 	});
@@ -48,5 +49,6 @@ it('checks the signed envelope and only emits identifiers', async () => {
 		targetId: headers['X-Sonos-Target-Value'],
 	});
 	await processWebhook(client, changed, rawBody);
+	expect(before).toHaveBeenCalledTimes(1);
 	expect(after).toHaveBeenCalledTimes(1);
 });

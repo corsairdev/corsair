@@ -15,7 +15,13 @@ import { resolveManagedAccessToken } from 'corsair/hub';
 import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { SonosSchema } from './schema';
-import { match, webhookContract, webhookSchemas, webhooks } from './webhooks';
+import {
+	match,
+	protect,
+	webhookContract,
+	webhookSchemas,
+	webhooks,
+} from './webhooks';
 
 const secret = { account: ['webhook_secret'] as const };
 export const sonosAuthConfig = {
@@ -80,7 +86,7 @@ export function sonos<const T extends SonosPluginOptions>(
 		webhooks,
 		webhookSchemas,
 		webhookContract,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: protect(options.webhookHooks),
 		endpointMeta: endpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof endpoints
 		>,

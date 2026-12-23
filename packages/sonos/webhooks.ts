@@ -5,7 +5,7 @@ import type {
 	RawWebhookRequest,
 } from 'corsair/core';
 import { z } from 'zod';
-import type { SonosContext } from './index';
+import type { SonosContext, SonosPluginOptions } from './index';
 
 // The namespace definitions list both a wire data type and an event name.
 // https://docs.sonos.com/docs/subscribe signs only these five headers, never the JSON.
@@ -175,3 +175,36 @@ export const webhooks = {
 		playlistsVersionChange: hook('playlists.playlistsVersionChange'),
 	},
 };
+
+type Hooks = SonosPluginOptions['webhookHooks'];
+type EventHooks = NonNullable<NonNullable<Hooks>['groupVolume']>['groupVolume'];
+// All Sonos events use the same envelope. Verify it before invoking user code.
+export function protect(hooks: Hooks): Hooks {
+	if (!hooks) return hooks;
+	const result: Record<string, Record<string, EventHooks>> = {};
+	for (const [group, entries] of Object.entries(hooks)) {
+		const guarded: Record<string, EventHooks> = {};
+		for (const [name, hook] of Object.entries(entries ?? {}) as [
+			string,
+			EventHooks,
+		][]) {
+			const before = hook?.before;
+			guarded[name] = !before
+				? hook
+				: {
+						...hook,
+						before: async (ctx, request) => {
+							if (!request.hubVerified && !verify(request.headers, ctx.key))
+								return { ctx, args: request, continue: true };
+							const next = await before(ctx, request);
+							return {
+								...next,
+								args: { ...request, payload: next.args.payload },
+							};
+						},
+					};
+		}
+		result[group] = guarded;
+	}
+	return result;
+}
