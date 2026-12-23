@@ -59,7 +59,7 @@ export const postInput = z
 		description: text.max(300),
 		author: text.default('Corsair Team'),
 		status: z.enum(['draft', 'published']).default('published'),
-		publishedAt: z.coerce.date().optional(),
+		publishedAt: z.coerce.date().nullish(),
 		metaTitle: text.optional(),
 		metaDescription: text.optional(),
 		keywords: z.array(text).default([]),

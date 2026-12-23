@@ -70,6 +70,13 @@ describe('parsePostInput', () => {
 		}
 	});
 
+	it('reads a blank publish date as none, not as 1970', () => {
+		assert.equal(
+			parsePostInput({ ...post, publishedAt: null }).publishedAt,
+			null,
+		);
+	});
+
 	it('refuses a bad slug, a misspelled field and an image that was not uploaded', () => {
 		assert.throws(() => parsePostInput({ ...post, slug: 'Oura MCP' }), /slug/);
 		assert.throws(
