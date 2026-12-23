@@ -1,4 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import type { z } from 'zod';
 import { send } from '../client';
 import type { YouTrackContext } from '../index';
@@ -26,7 +27,22 @@ function operation<K extends Id>(
 					(input.error.issues[0]?.path.join('.') || 'request'),
 			);
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
-		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
+		const request = input.data as Record<string, unknown>;
+		const refresh = (
+			ctx as YouTrackContext & { _refreshAuth?: () => Promise<string> }
+		)._refreshAuth;
+		// Core retries reads. For writes retry only an explicit authentication refusal,
+		// using the same validated arguments. A second refusal propagates.
+		const raw = await send(ctx.key, id, request).catch(async (error) => {
+			if (
+				riskLevel === 'read' ||
+				!refresh ||
+				!(error instanceof ApiError) ||
+				error.status !== 401
+			)
+				throw error;
+			return send(await refresh(), id, request);
+		});
 		const output = outputs[id].safeParse(raw);
 		if (!output.success)
 			throw new Error(

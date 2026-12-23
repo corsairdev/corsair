@@ -17,14 +17,23 @@ export function server(raw: string) {
 			))
 	)
 		throw new Error('Invalid server URL');
+	// A final slash names the exact installation root, even for paths that resemble UI pages.
+	if (url.pathname.endsWith('/'))
+		return url.origin + url.pathname.replace(/\/+$/, '');
+	if (
+		url.searchParams.has('q') ||
+		/\.(?:myjetbrains\.com|youtrack\.cloud)$/.test(url.hostname)
+	)
+		return (
+			url.origin +
+			url.pathname.replace(/\/issues$/, '').replace(/\/issue\/[^/]+$/, '')
+		);
 	return (
 		url.origin +
-		url.pathname
-			.replace(/\/+$/, '')
-			.replace(
-				/\/(?:api|issue|issues|agiles|articles|dashboard|admin|projects(?=\/)|users|hub|me|profile|settings|reports|timesheets)(?:\/.*)?$/,
-				'',
-			)
+		url.pathname.replace(
+			/\/(?:api\/.+|issue\/[^/]+(?:\/.*)?|agiles\/[^/]+(?:\/.*)?|articles\/[^/]+(?:\/.*)?|hub\/users\/[^/]+(?:\/.*)?|admin\/projects(?:\/.*)?|users\/[^/]+(?:\/.*)?)$/,
+			'',
+		)
 	);
 }
 

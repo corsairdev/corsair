@@ -854,7 +854,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/customFields/{id}/fieldDefaults',
 		description:
-			'This resource lets you read and update default settings of a custom field in a project. Get field default in custom fields. Use fields to override the default projection.',
+			'Read the global default settings for a custom field. Use projects.getCustomField for a project-specific value. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',

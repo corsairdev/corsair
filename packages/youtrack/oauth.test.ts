@@ -116,3 +116,62 @@ it('uses a Hub-backed customer grant without local client credentials', async ()
 		oauth: true,
 	});
 });
+
+it.each([200, 401, 503])(
+	'renews once after a refused OAuth write and propagates the second status %i',
+	async (status) => {
+		const db = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db.db, 'youtrack', 'default');
+			const app = createCorsair({
+				plugins: [
+					youtrack({
+						...options,
+						authType: 'oauth_2',
+						permissions: { mode: 'open' },
+					}),
+				],
+				database: db.db,
+				kek: '0123456789abcdef0123456789abcdef',
+			});
+			await app.keys.youtrack.issue_new_dek();
+			await app.keys.youtrack.set_client_id('client');
+			await app.keys.youtrack.set_client_secret('private');
+			await app.youtrack.keys.issue_new_dek();
+			await app.youtrack.keys.set_base_url(options.baseUrl);
+			await app.youtrack.keys.set_access_token('old');
+			await app.youtrack.keys.set_refresh_token('first');
+			const transport = jest
+				.spyOn(globalThis, 'fetch')
+				.mockRejectedValue(new Error('unexpected'))
+				.mockResolvedValueOnce(new Response(null, { status: 401 }))
+				.mockResolvedValueOnce(
+					Response.json({
+						access_token: 'next',
+						refresh_token: 'rotated',
+						expires_in: 3600,
+					}),
+				)
+				.mockResolvedValueOnce(Response.json({ id: '2-1' }, { status }));
+			const request = app.youtrack.api.issues.update({
+				id: 'YT-1',
+				body: { summary: 'Edit' },
+			});
+			if (status === 200)
+				await expect(request).resolves.toMatchObject({ id: '2-1' });
+			else await expect(request).rejects.toThrow();
+			expect(transport).toHaveBeenCalledTimes(3);
+			const [first, renewed, retry] = transport.mock.calls;
+			expect(String(renewed![0])).toBe(
+				'https://example.youtrack.cloud/hub/api/rest/oauth2/token',
+			);
+			expect(String(retry![0])).toBe(String(first![0]));
+			expect(retry![1]?.body).toBe(first![1]?.body);
+			expect(new Headers(retry![1]?.headers).get('Authorization')).toBe(
+				'Bearer next',
+			);
+		} finally {
+			db.cleanup();
+		}
+	},
+);

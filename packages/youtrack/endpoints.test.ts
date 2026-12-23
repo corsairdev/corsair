@@ -85,7 +85,10 @@ it.each(wire)('$id $method $path', async (c) => {
 		endpointMeta[c.id as keyof typeof youtrackEndpointSchemas].riskLevel,
 	).toBe(c.risk);
 });
+// https://www.jetbrains.com/help/youtrack/devportal/api-howto-create-issue.html
+// https://www.jetbrains.com/help/youtrack/devportal/resource-api-issues.html
 it('parses vendor examples', () => {
+	expect(examples).not.toHaveLength(0);
 	for (const v of examples as {
 		id: keyof typeof youtrackEndpointSchemas;
 		// The fixture harness exercises heterogeneous operation types and malformed payloads.
@@ -190,7 +193,9 @@ it('retains the vendor code without the response message', async () => {
 			{ status: 422 },
 		),
 	);
-	await expect(call('users.me', {})).rejects.toThrow('invalid_query');
+	const result = call('users.me', {});
+	await expect(result).rejects.toThrow('invalid_query');
+	await expect(result).rejects.not.toThrow('private');
 });
 
 it('accepts an empty command receipt, default projections and cloud Hub URLs', async () => {
@@ -230,4 +235,39 @@ it('gives each upload a distinct field name', async () => {
 		'upload1',
 		'upload2',
 	]);
+});
+
+it('keeps installation roots and removes only recognizable browser page suffixes', async () => {
+	const { server } = await import('./server');
+	const root = 'https://example.org/issues';
+	for (const address of [
+		root,
+		root + '/',
+		root + '/?x=1#tab',
+		root + '/issue/PROJ-12?x=1#tab',
+	])
+		expect(server(address)).toBe(root);
+	expect(server(root + '/issue/PROJ-12/')).toBe(root + '/issue/PROJ-12');
+});
+
+it('types user, issue and activity projections', async () => {
+	mock
+		.mockResolvedValueOnce(Response.json({ login: 'sam' }))
+		.mockResolvedValueOnce(
+			Response.json({
+				customFields: [{ name: 'Priority', value: { name: 'High' } }],
+			}),
+		)
+		.mockResolvedValueOnce(Response.json({ afterCursor: 'next' }));
+	const login: string | null | undefined = (await app.youtrack.api.users.me({}))
+		.login;
+	const field: string | null | undefined = (
+		await app.youtrack.api.issues.get({ id: 'YT-1' })
+	).customFields?.[0]?.name;
+	const cursor: string | null | undefined = (
+		await app.youtrack.api.activitiesPage.get({
+			categories: 'CommentsCategory',
+		})
+	).afterCursor;
+	expect([login, field, cursor]).toEqual(['sam', 'Priority', 'next']);
 });
