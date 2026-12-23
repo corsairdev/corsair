@@ -16,6 +16,7 @@ export async function send(
 	key: string,
 	id: Id,
 	args: Fields,
+	// Each operation validates the decoded reply with its own response schema.
 ): Promise<unknown> {
 	if (!key || /[^!-~]/.test(key))
 		throw new AuthMissingError('twist', 'access_token');
@@ -74,7 +75,15 @@ export async function send(
 	}
 
 	if (!response.ok) {
-		const status = response.status;
+		// Error bodies may be plain text, empty, or JSON depending on the gateway.
+		const failureBody: unknown = await response.json().catch(() => undefined);
+		const problem =
+			failureBody && typeof failureBody === 'object'
+				? (failureBody as Fields)
+				: {};
+		const code = errorCode(problem, key);
+		const status =
+			response.status === 403 && code === '200' ? 401 : response.status;
 		throw new ApiError(
 			{ method, url: id },
 			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
@@ -82,12 +91,14 @@ export async function send(
 				id +
 				' failed (' +
 				status +
+				(code ? ' ' + code : '') +
 				')' +
-				(status >= 500 ? warning : ''),
+				(status >= 500 || status === 408 ? warning : ''),
 			{ retryAfter: retryAfter(response) },
 		);
 	}
 
+	// Request and response shapes vary by operation and are checked at runtime.
 	let value: unknown;
 	try {
 		const text = await response.text();
@@ -110,11 +121,23 @@ export async function send(
 				: 'error' in value && Array.isArray(value.error)
 					? value.error[0]
 					: undefined;
+		if (code === 200 || code === '200')
+			throw new ApiError(
+				{ method, url: id },
+				{
+					status: 401,
+					ok: false,
+					statusText: 'Invalid token',
+					url: id,
+					body: {},
+				},
+				'Twist ' + id + ' failed with code 200.',
+			);
 		if (typeof code === 'number') {
 			// Twist maps codes 201 and 204 to server failures. Unknown outcomes
 			// must not invite replay of a potentially completed send.
 			const refused =
-				[19, 20, 200, 202, 203, 205, 213, 406].includes(code) ||
+				[19, 20, 202, 203, 205, 213, 406].includes(code) ||
 				(code >= 101 && code <= 133 && code !== 123);
 			throw new Error(
 				'Twist ' +
@@ -127,4 +150,45 @@ export async function send(
 		}
 	}
 	return value;
+}
+
+// A rejected credential is safe to replace once. Never replay an ambiguous write.
+// Core handles read retries and tracks refreshes across the call.
+export async function sendAuthorized(
+	ctx: { key: string; _refreshAuth?: () => Promise<string> },
+	id: Id,
+	args: Fields,
+) {
+	try {
+		return await send(ctx.key, id, args);
+	} catch (error) {
+		if (
+			!(error instanceof ApiError) ||
+			error.status !== 401 ||
+			!ctx._refreshAuth ||
+			routes[id].riskLevel === 'read'
+		)
+			throw error;
+		const fresh = await ctx._refreshAuth();
+		return send(fresh, id, args);
+	}
+}
+
+// Only fixed machine codes can leave the transport. Messages may contain customer data.
+// Vendor failures may contain strings or numbers, or omit the code.
+function safeCode(value: unknown, credential: string) {
+	const code =
+		typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+	return /^[A-Za-z0-9_.:-]{1,96}$/.test(code) && !code.includes(credential)
+		? code
+		: '';
+}
+function errorCode(problem: Fields, credential: string) {
+	if ('error_code' in problem) return safeCode(problem.error_code, credential);
+	if (Array.isArray(problem.error))
+		return safeCode(problem.error[0], credential);
+	return safeCode(
+		problem.code ?? problem.type ?? problem.errorcode,
+		credential,
+	);
 }

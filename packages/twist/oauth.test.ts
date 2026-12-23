@@ -31,6 +31,7 @@ it('exchanges a code with a registered confidential client', async () => {
 				response.emit('end');
 			},
 		};
+		// The mock implements only the HTTP overload used in this exchange.
 	}) as unknown as typeof https.request);
 	const tokens = await exchangeCodeForTokens(
 		'code',
