@@ -127,7 +127,7 @@ it('reports throttling without exposing the response or replaying', async () => 
 	const fetcher = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		new Response('sensitive', {
 			status: 429,
-			headers: { 'retry-after': '5' },
+			headers: { 'retry-after': '61' },
 		}),
 	);
 	await expect(api.devices.list({})).rejects.toThrow('request failed (429)');
@@ -205,5 +205,15 @@ it('does not replay a control when the vendor rejects it or the connection break
 		'Govee rejected the request (400)',
 	);
 	await expect(api.devices.control(args)).rejects.toThrow('Check the outcome');
+	expect(fetcher).toHaveBeenCalledTimes(2);
+});
+it('retries a throttled device list through the SDK', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'retry-after': '0' } }),
+		)
+		.mockResolvedValueOnce(Response.json({ code: 200, data: [] }));
+	expect((await api.devices.list({})).data).toEqual([]);
 	expect(fetcher).toHaveBeenCalledTimes(2);
 });
