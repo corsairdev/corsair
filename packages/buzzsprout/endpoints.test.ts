@@ -125,12 +125,12 @@ it('preserves rate limits without exposing the response', async () => {
 		async () =>
 			new Response('private content', {
 				status: 429,
-				headers: { 'retry-after': '9' },
+				headers: { 'retry-after': '45' },
 			}),
 	);
 	const err = await invoke(check, cases[check]!.args).catch((e: Error) => e);
 	expect(err).toBeInstanceOf(ApiError);
-	expect(err).toMatchObject({ status: 429, retryAfter: 9000 });
+	expect(err).toMatchObject({ status: 429, retryAfter: 45000 });
 	expect(JSON.stringify(err)).not.toContain('private content');
 	expect(spy).toHaveBeenCalledTimes(1);
 });
@@ -174,4 +174,42 @@ it('keeps text unchanged and refuses draft publication fields', async () => {
 	expect(JSON.parse(String(spy.mock.calls[1]?.[1]?.body))).toEqual({
 		description,
 	});
+});
+it('retains a failed upload ID and HTTP status without exposing the transfer URL', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({
+				upload: {
+					id: 'session-1',
+					upload_url: 'https://uploads.example.org/private',
+				},
+			}),
+		)
+		.mockResolvedValueOnce(new Response(null, { status: 503 }));
+	await expect(
+		invoke('uploads.attach', cases['uploads.attach']!.args),
+	).rejects.toMatchObject({ status: 503, uploadId: 'session-1' });
+});
+it('retries a short rate limit on a read', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'retry-after': '0' } }),
+		)
+		.mockResolvedValueOnce(Response.json([]));
+	await expect(api.podcasts.list({})).resolves.toEqual([]);
+	expect(spy).toHaveBeenCalledTimes(2);
+});
+it('resolves URL strings as file inputs before talking to Buzzsprout', async () => {
+	const spy = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.transcripts.upload({
+			podcast_id: 1,
+			episode_id: 2,
+			transcript_file: 'file:///invalid',
+			transcript_format: 'srt',
+		}),
+	).rejects.toThrow();
+	expect(spy).not.toHaveBeenCalled();
 });

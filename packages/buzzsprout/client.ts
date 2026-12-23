@@ -73,25 +73,28 @@ export async function request(credential: string, c: Call) {
 				new Headers({ 'content-type': f.contentType }),
 				f.file,
 			);
-		} catch {
-			throw new Error(
-				'Media transfer failed. Check the episode before retrying. Use uploads.abort for unfinished sessions.',
-			);
+		} catch (error) {
+			// Keep the opaque session ID out of messages and URLs in thrown errors.
+			if (error instanceof Error)
+				throw Object.assign(error, { uploadId: upload.id });
+			throw error;
 		}
 		headers.delete('Content-Type');
 		url = new URL(url.href + '/' + id + '/complete');
 	} else if (Object.keys(args).length) {
-		const files = [
-			'artwork_file',
-			'video_thumbnail_file',
-			'headshot_file',
-			'transcript_file',
-			'artwork',
-		];
-		if (files.some((k) => args[k] && typeof args[k] === 'object')) {
+		const files = c.id.startsWith('soundbites.')
+			? []
+			: [
+					'artwork_file',
+					'video_thumbnail_file',
+					'headshot_file',
+					'transcript_file',
+					'artwork',
+				];
+		if (files.some((k) => args[k] != null)) {
 			const form = new FormData();
 			for (const [k, v] of Object.entries(args)) {
-				if (files.includes(k) && typeof v === 'object' && v !== null)
+				if (files.includes(k) && v != null)
 					form.set(
 						k,
 						(await resolveFileInput(v as FileInput, { maxBytes: limit })).file,

@@ -46,15 +46,28 @@ export async function send(
 	body?: RequestInit['body'],
 ) {
 	try {
-		const response = await fetch(url, {
-			method: c.method,
-			headers,
-			body,
-			redirect: 'manual',
-			signal: AbortSignal.timeout(120000),
-		});
-		if (!response.ok) throw failure(c, response);
-		return response;
+		for (let retry = 0; ; retry++) {
+			const response = await fetch(url, {
+				method: c.method,
+				headers,
+				body,
+				redirect: 'manual',
+				signal: AbortSignal.timeout(120000),
+			});
+			if (response.ok) return response;
+			const error = failure(c, response);
+			await response.body?.cancel().catch(() => {});
+			// Only retry an explicit, short rate-limit refusal on an API read.
+			if (
+				response.status !== 429 ||
+				c.write ||
+				retry >= 3 ||
+				error.retryAfter === undefined ||
+				error.retryAfter > 30000
+			)
+				throw error;
+			await new Promise((resolve) => setTimeout(resolve, error.retryAfter));
+		}
 	} catch (e) {
 		if (e instanceof ApiError) throw e;
 		throw new Error('Buzzsprout connection failed' + (c.write ? caution : ''));
