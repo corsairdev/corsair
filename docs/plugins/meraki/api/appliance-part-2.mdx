@@ -1,0 +1,1444 @@
+---
+title: "Cisco Meraki API: Appliance, part 2 of 2"
+sidebarTitle: "Appliance (2/2)"
+description: "Cisco Meraki API reference for Appliance, part 2 of 2: 15 `meraki.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+This part has `appliance.updateNetworkSecurityIntrusion` to `appliance.updateOrganizationSecurityIntrusion`. Part of the [Cisco Meraki API reference](/plugins/meraki/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## updateNetworkSecurityIntrusion
+
+`appliance.updateNetworkSecurityIntrusion`
+
+Set the supported intrusion settings for an MX network. OAuth needs sdwan:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.appliance.updateNetworkSecurityIntrusion({
+	networkId: '123',
+	body: {
+		mode: 'prevention',
+		idsRulesets: 'balanced',
+		policy: { id: '123' },
+		protectedNetworks: {
+			useDefault: false,
+			includedCidr: ['10.0.0.0/8', '127.0.0.0/8', '169.254.0.0/16', '172.16.0.0/12'],
+			excludedCidr: ['10.0.0.0/8', '127.0.0.0/8'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mode?: detection | disabled | prevention,
+  idsRulesets?: balanced | connectivity | security,
+  policy?: {
+    id: string | number
+  },
+  protectedNetworks?: {
+    useDefault: boolean,
+    includedCidr?: string[],
+    excludedCidr?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mode` | `string \| null` | No | — |
+| `idsRulesets` | `string \| null` | No | — |
+| `policy` | `object \| null` | No | — |
+| `protectedNetworks` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="protectedNetworks full type">
+
+```text
+{
+  useDefault?: boolean | null,
+  includedCidr?: string[] | null,
+  excludedCidr?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkSecurityMalware
+
+`appliance.updateNetworkSecurityMalware`
+
+Set the supported malware settings for an MX network. OAuth needs sdwan:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.appliance.updateNetworkSecurityMalware({
+	networkId: '123',
+	body: {
+		mode: 'enabled',
+		allowedUrls: [{ url: 'help.com.au', comment: 'allow help.com.au' }],
+		allowedFiles: [{ sha256: 'e82c5f7d75004727e1f3b94426b9a11c8bc4c312a9170ac9a73abace40aef503', comment: 'allow ZIP file' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mode: disabled | enabled,
+  allowedUrls?: {
+    url: string,
+    comment: string
+  }[],
+  allowedFiles?: {
+    sha256: string,
+    comment: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mode` | `string \| null` | No | — |
+| `allowedUrls` | `object[] \| null` | No | — |
+| `allowedFiles` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="allowedUrls full type">
+
+```text
+{
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="allowedFiles full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkSettings
+
+`appliance.updateNetworkSettings`
+
+Update the appliance settings for a network. OAuth needs sdwan:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.appliance.updateNetworkSettings({
+	networkId: '123',
+	body: {
+		clientTrackingMethod: 'MAC address',
+		deploymentMode: 'routed',
+		dynamicDns: { prefix: 'test', enabled: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  clientTrackingMethod?: IP address | MAC address | Unique client identifier,
+  deploymentMode?: passthrough | routed,
+  dynamicDns?: {
+    prefix?: string,
+    enabled?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientTrackingMethod` | `string \| null` | No | — |
+| `deploymentMode` | `string \| null` | No | — |
+| `sdwanCellular` | `object \| null` | No | — |
+| `dynamicDns` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sdwanCellular full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dynamicDns full type">
+
+```text
+{
+  enabled?: boolean | null,
+  prefix?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkSingleLan
+
+`appliance.updateNetworkSingleLan`
+
+Update single LAN configuration. OAuth needs sdwan:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.appliance.updateNetworkSingleLan({
+	networkId: '123',
+	body: {
+		subnet: '192.168.1.0/24',
+		applianceIp: '192.168.1.2',
+		ipv6: {
+			enabled: true,
+			prefixAssignments: [{
+				autonomous: true,
+				disabled: true,
+				staticPrefix: '2001:db8:3c4d:15::/64',
+				staticApplianceIp6: '2001:db8:3c4d:15::1',
+				origin: {
+					type: 'internet',
+					interfaces: ['wan0'],
+				},
+			}],
+		},
+		mandatoryDhcp: { enabled: true },
+		vrf: { id: '1000' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subnet?: string,
+  applianceIp?: string,
+  ipv6?: {
+    enabled?: boolean,
+    prefixAssignments?: {
+      autonomous?: boolean,
+      disabled: boolean,
+      staticPrefix?: string | null,
+      staticApplianceIp6?: string | null,
+      origin?: {
+        type: independent | internet,
+        interfaces?: string[]
+      }
+    }[]
+  },
+  mandatoryDhcp?: {
+    enabled?: boolean
+  },
+  vrf?: {
+    id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subnet` | `string \| null` | No | — |
+| `applianceIp` | `string \| null` | No | — |
+| `mandatoryDhcp` | `object \| null` | No | — |
+| `ipv6` | `object \| null` | No | — |
+| `vrf` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mandatoryDhcp full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ipv6 full type">
+
+```text
+{
+  enabled?: boolean | null,
+  prefixAssignments?: JsonValue[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vrf full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkSsid
+
+`appliance.updateNetworkSsid`
+
+Update the attributes of an MX SSID. OAuth needs sdwan:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.appliance.updateNetworkSsid({
+	networkId: '123',
+	number: 'sample',
+	body: {
+		name: 'My SSID',
+		enabled: true,
+		defaultVlanId: 1,
+		authMode: '8021x-radius',
+		psk: 'psk',
+		radiusServers: [{ host: '0.0.0.0', port: 1000, secret: 'secret' }],
+		encryptionMode: 'wpa',
+		wpaEncryptionMode: 'WPA2 only',
+		visible: true,
+		dhcpEnforcedDeauthentication: { enabled: true },
+		dot11w: { enabled: true, required: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `number` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  enabled?: boolean,
+  defaultVlanId?: number | string,
+  authMode?: 8021x-meraki | 8021x-nac | 8021x-radius | open | psk,
+  psk?: string,
+  radiusServers?: {
+    host?: string,
+    port?: number,
+    secret?: string
+  }[],
+  encryptionMode?: wep | wpa,
+  wpaEncryptionMode?: WPA1 and WPA2 | WPA2 only | WPA3 Transition Mode | WPA3 only,
+  visible?: boolean,
+  dhcpEnforcedDeauthentication?: {
+    enabled?: boolean
+  },
+  dot11w?: {
+    enabled: boolean,
+    required?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `defaultVlanId` | `string \| number \| null` | No | — |
+| `authMode` | `string \| null` | No | — |
+| `radiusServers` | `object[] \| null` | No | — |
+| `encryptionMode` | `string \| null` | No | — |
+| `wpaEncryptionMode` | `string \| null` | No | — |
+| `visible` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="radiusServers full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkStaticRoute
+
+`appliance.updateNetworkStaticRoute`
+
+Update a static route for an MX or teleworker network. OAuth needs sdwan:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.appliance.updateNetworkStaticRoute({
+	networkId: '123',
+	staticRouteId: '123',
+	body: {
+		name: 'My route',
+		subnet: '192.168.1.0/24',
+		gatewayIp: '1.2.3.5',
+		gatewayVlanId: 100,
+		enabled: true,
+		fixedIpAssignments: {
+			'22:33:44:55:66:77': { ip: '1.2.3.4', name: 'Some client name' },
+		},
+		reservedIpRanges: [{ start: '192.168.1.0', end: '192.168.1.1', comment: 'A reserved IP range' }],
+		vrf: { id: '12345' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `staticRouteId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  subnet?: string,
+  gatewayIp?: string,
+  gatewayVlanId?: number | string | null,
+  enabled?: boolean,
+  fixedIpAssignments?: Record<string, JsonValue>,
+  reservedIpRanges?: {
+    start: string,
+    end: string,
+    comment: string
+  }[],
+  vrf?: {
+    id?: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `ipVersion` | `number \| string \| null` | No | — |
+| `networkId` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `subnet` | `string \| null` | No | — |
+| `gatewayIp` | `string \| null` | No | — |
+| `fixedIpAssignments` | `Record<string, JsonValue> \| null` | No | — |
+| `reservedIpRanges` | `object[] \| null` | No | — |
+| `gatewayVlanId` | `string \| number \| null` | No | — |
+| `vrf` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reservedIpRanges full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="vrf full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkTrafficShaping
+
+`appliance.updateNetworkTrafficShaping`
+
+Update the traffic shaping settings for an MX network. OAuth needs sdwan:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.appliance.updateNetworkTrafficShaping({
+	networkId: '123',
+	body: {
+		globalBandwidthLimits: { limitUp: 2048, limitDown: 5120 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  globalBandwidthLimits: {
+    limitUp: number,
+    limitDown: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `globalBandwidthLimits` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="globalBandwidthLimits full type">
+
+```text
+{
+  limitUp?: number | string | null,
+  limitDown?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkTrafficShapingRules
+
+`appliance.updateNetworkTrafficShapingRules`
+
+Update the traffic shaping settings rules for a Security Appliance or Secure Router network. Replaces the current configuration. Include all settings to keep. OAuth needs sdwan:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.appliance.updateNetworkTrafficShapingRules({
+	networkId: '123',
+	body: {
+		defaultRulesEnabled: true,
+		rules: [{
+			definitions: [{ type: 'host', value: 'google.com' }],
+			perClientBandwidthLimits: {
+				settings: 'custom',
+				bandwidthLimits: { limitUp: 1000000, limitDown: 1000000 },
+			},
+			dscpTagValue: 0,
+			priority: 'normal',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  defaultRulesEnabled?: boolean,
+  rules?: {
+    definitions: {
+      type: application | applicationCategory | destination | destination_port | host | ipRange | localNet | port | source | source_port,
+      value: string
+    }[],
+    perClientBandwidthLimits?: {
+      settings?: custom | ignore | network default,
+      bandwidthLimits?: {
+        limitUp?: number,
+        limitDown?: number
+      }
+    },
+    dscpTagValue?: number | null,
+    priority?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaultRulesEnabled` | `boolean \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkTrafficShapingUplinkBandwidth
+
+`appliance.updateNetworkTrafficShapingUplinkBandwidth`
+
+Updates the uplink bandwidth settings for your MX network. OAuth needs sdwan:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.appliance.updateNetworkTrafficShapingUplinkBandwidth({
+	networkId: '123',
+	body: {
+		bandwidthLimits: {
+			wan1: { limitUp: 1000000, limitDown: 1000000 },
+			wan2: { limitUp: 1000000, limitDown: 1000000 },
+			cellular: { limitUp: 1000000, limitDown: 1000000 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bandwidthLimits?: {
+    wan1?: {
+      limitUp?: number | null,
+      limitDown?: number | null
+    },
+    wan2?: {
+      limitUp?: number | null,
+      limitDown?: number | null
+    },
+    cellular?: {
+      limitUp?: number | null,
+      limitDown?: number | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bandwidthLimits` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bandwidthLimits full type">
+
+```text
+{
+  wan1?: {
+  } | null,
+  wan2?: {
+  } | null,
+  cellular?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkTrafficShapingUplinkSelection
+
+`appliance.updateNetworkTrafficShapingUplinkSelection`
+
+Update uplink selection settings for an MX or Secure Router network. OAuth needs sdwan:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.appliance.updateNetworkTrafficShapingUplinkSelection({
+	networkId: '123',
+	body: {
+		activeActiveAutoVpnEnabled: true,
+		defaultUplink: 'wan1',
+		loadBalancingEnabled: true,
+		failoverAndFailback: {
+			immediate: { enabled: true },
+		},
+		wanTrafficUplinkPreferences: [{
+			trafficFilters: [{
+				type: 'custom',
+				value: {
+					protocol: 'tcp',
+					source: {
+						port: '1-1024',
+						cidr: '192.168.1.0/24',
+						vlan: 10,
+						host: 254,
+					},
+					destination: { port: 'any', cidr: 'any' },
+				},
+			}],
+			preferredUplink: 'wan1',
+			vrf: { id: '12345' },
+		}],
+		vpnTrafficUplinkPreferences: [{
+			trafficFilters: [{
+				type: 'applicationCategory',
+				value: {
+					id: 'meraki:layer7/category/1',
+					protocol: 'tcp',
+					source: {
+						port: 'any',
+						cidr: '192.168.1.0/24',
+						network: 'L_23456789',
+						vlan: 20,
+						host: 200,
+					},
+					destination: {
+						port: '1-1024',
+						cidr: 'any',
+						network: 'L_12345678',
+						vlan: 10,
+						host: 254,
+						fqdn: 'www.google.com',
+					},
+				},
+			}],
+			preferredUplink: 'bestForVoIP',
+			vrf: { id: '12345' },
+			failOverCriterion: 'poorPerformance',
+			performanceClass: { type: 'custom', builtinPerformanceClassName: 'VoIP', customPerformanceClassId: '123456' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  activeActiveAutoVpnEnabled?: boolean,
+  defaultUplink?: string,
+  loadBalancingEnabled?: boolean,
+  failoverAndFailback?: {
+    immediate: {
+      enabled: boolean
+    }
+  },
+  wanTrafficUplinkPreferences?: {
+    trafficFilters: {
+      type: custom,
+      value: {
+        protocol?: any | icmp6 | tcp | udp,
+        source: JsonValue,
+        destination: JsonValue
+      }
+    }[],
+    preferredUplink: string,
+    vrf?: {
+      id: string | number
+    }
+  }[],
+  vpnTrafficUplinkPreferences?: {
+    trafficFilters: {
+      type: application | applicationCategory | custom,
+      value: {
+        id?: string | number,
+        protocol?: any | icmp | icmp6 | tcp | udp,
+        source?: JsonValue,
+        destination?: JsonValue
+      }
+    }[],
+    preferredUplink: string,
+    vrf?: {
+      id: string | number
+    },
+    failOverCriterion?: poorPerformance | uplinkDown,
+    performanceClass?: {
+      type: builtin | custom,
+      builtinPerformanceClassName?: VoIP,
+      customPerformanceClassId?: string | number
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeActiveAutoVpnEnabled` | `boolean \| null` | No | — |
+| `defaultUplink` | `string \| null` | No | — |
+| `loadBalancingEnabled` | `boolean \| null` | No | — |
+| `failoverAndFailback` | `object \| null` | No | — |
+| `wanTrafficUplinkPreferences` | `object[] \| null` | No | — |
+| `vpnTrafficUplinkPreferences` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="failoverAndFailback full type">
+
+```text
+{
+  immediate?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wanTrafficUplinkPreferences full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="vpnTrafficUplinkPreferences full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkVlan
+
+`appliance.updateNetworkVlan`
+
+Update a VLAN. OAuth needs sdwan:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.appliance.updateNetworkVlan({
+	networkId: '123',
+	vlanId: '123',
+	body: {
+		network: { id: 'N_24329156', name: 'Main Office' },
+		name: 'My VLAN',
+		applianceIp: '192.168.1.2',
+		subnet: '192.168.1.0/24',
+		groupPolicyId: '101',
+		templateVlanType: 'same',
+		cidr: '192.168.1.0/24',
+		mask: 28,
+		fixedIpAssignments: {
+			'22:33:44:55:66:77': { ip: '1.2.3.4', name: 'Some client name' },
+		},
+		reservedIpRanges: [{ start: '192.168.1.0', end: '192.168.1.1', comment: 'A reserved IP range' }],
+		dnsNameservers: 'google_dns',
+		dhcpHandling: 'Run a DHCP server',
+		dhcpLeaseTime: '1 day',
+		dhcpBootOptionsEnabled: false,
+		dhcpBootNextServer: '1.2.3.4',
+		dhcpBootFilename: 'sample.file',
+		dhcpOptions: [{ code: '5', type: 'text', value: 'five' }],
+		ipv6: {
+			enabled: true,
+			prefixAssignments: [{
+				autonomous: false,
+				disabled: false,
+				staticPrefix: '2001:db8:3c4d:15::/64',
+				staticApplianceIp6: '2001:db8:3c4d:15::1',
+				origin: {
+					type: 'internet',
+					interfaces: ['wan0'],
+				},
+			}],
+		},
+		mandatoryDhcp: { enabled: true },
+		vpn: {
+			advertisement: { enabled: true },
+		},
+		adaptivePolicyGroupId: '1234',
+		sgt: { id: 1234 },
+		vrf: { id: '1000', name: 'VRF BLUE' },
+		uplinks: [{
+			interface: 'wan1',
+			nat: { enabled: true },
+		}],
+		dhcpRelayServerIps: ['192.168.1.0', '192.168.128.0'],
+		vpnNatSubnet: '192.168.1.0/24',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `vlanId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  subnet?: string,
+  applianceIp?: string,
+  groupPolicyId?: string | number | null,
+  vpnNatSubnet?: string,
+  dhcpHandling?: Do not respond to DHCP requests | Relay DHCP to another server | Run a DHCP server,
+  dhcpRelayServerIps?: string[],
+  dhcpLeaseTime?: 1 day | 1 hour | 1 week | 12 hours | 30 minutes | 4 hours,
+  dhcpBootOptionsEnabled?: boolean,
+  dhcpBootNextServer?: string,
+  dhcpBootFilename?: string,
+  fixedIpAssignments?: {
+    22:33:44:55:66:77?: {
+      ip?: string,
+      name?: string
+    }
+  },
+  reservedIpRanges?: {
+    start: string,
+    end: string,
+    comment: string
+  }[],
+  dnsNameservers?: string,
+  dhcpOptions?: {
+    code: string,
+    type: hex | integer | ip | text,
+    value: string
+  }[],
+  templateVlanType?: same | unique,
+  cidr?: string,
+  mask?: number,
+  ipv6?: {
+    enabled?: boolean,
+    prefixAssignments?: {
+      autonomous?: boolean,
+      staticPrefix?: string | null,
+      staticApplianceIp6?: string | null,
+      origin?: {
+        type: independent | internet,
+        interfaces?: string[]
+      },
+      disabled?: boolean
+    }[]
+  },
+  mandatoryDhcp?: {
+    enabled?: boolean
+  },
+  sgt?: {
+    id?: number | string | null
+  },
+  vrf?: {
+    id?: string | number | null,
+    name?: string
+  } | null,
+  uplinks?: {
+    interface: string,
+    nat: {
+      enabled: boolean
+    }
+  }[],
+  network?: {
+    id?: string | number,
+    name?: string
+  },
+  vpn?: {
+    advertisement?: {
+      enabled?: boolean
+    }
+  },
+  adaptivePolicyGroupId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `interfaceId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `subnet` | `string \| null` | No | — |
+| `applianceIp` | `string \| null` | No | — |
+| `groupPolicyId` | `string \| number \| null` | No | — |
+| `templateVlanType` | `string \| null` | No | — |
+| `cidr` | `string \| null` | No | — |
+| `mask` | `number \| string \| null` | No | — |
+| `dhcpRelayServerIps` | `string[] \| null` | No | — |
+| `dhcpHandling` | `string \| null` | No | — |
+| `dhcpLeaseTime` | `string \| null` | No | — |
+| `dhcpBootOptionsEnabled` | `boolean \| null` | No | — |
+| `dhcpBootNextServer` | `string \| null` | No | — |
+| `dhcpBootFilename` | `string \| null` | No | — |
+| `fixedIpAssignments` | `Record<string, JsonValue> \| null` | No | — |
+| `reservedIpRanges` | `object[] \| null` | No | — |
+| `dnsNameservers` | `string \| null` | No | — |
+| `dhcpOptions` | `object[] \| null` | No | — |
+| `vpnNatSubnet` | `string \| null` | No | — |
+| `mandatoryDhcp` | `object \| null` | No | — |
+| `sgt` | `object \| null` | No | — |
+| `ipv6` | `object \| null` | No | — |
+| `vrf` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reservedIpRanges full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dhcpOptions full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mandatoryDhcp full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sgt full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ipv6 full type">
+
+```text
+{
+  enabled?: boolean | null,
+  prefixAssignments?: JsonValue[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vrf full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkVlansSettings
+
+`appliance.updateNetworkVlansSettings`
+
+Enable/Disable VLANs for the given network. OAuth needs sdwan:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.appliance.updateNetworkVlansSettings({
+	networkId: '123',
+	body: { vlansEnabled: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  vlansEnabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vlansEnabled` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateNetworkWarmSpare
+
+`appliance.updateNetworkWarmSpare`
+
+Update MX warm spare settings. OAuth needs sdwan:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.appliance.updateNetworkWarmSpare({
+	networkId: '123',
+	body: {
+		enabled: true,
+		spareSerial: 'Q234-ABCD-5678',
+		uplinkMode: 'virtual',
+		virtualIp1: '1.2.3.4',
+		virtualIp2: '1.2.3.4',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled: boolean,
+  spareSerial?: string,
+  uplinkMode?: string,
+  virtualIp1?: string,
+  virtualIp2?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `primarySerial` | `string \| null` | No | — |
+| `spareSerial` | `string \| null` | No | — |
+| `uplinkMode` | `string \| null` | No | — |
+| `wan1` | `object \| null` | No | — |
+| `wan2` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="wan1 full type">
+
+```text
+{
+  ip?: string | null,
+  subnet?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wan2 full type">
+
+```text
+{
+  ip?: string | null,
+  subnet?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOrganizationRoutingVrfsSettings
+
+`appliance.updateOrganizationRoutingVrfsSettings`
+
+Update the VRF setting for an organization. OAuth needs sdwan:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.appliance.updateOrganizationRoutingVrfsSettings({
+	organizationId: '123',
+	body: { enabled: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateOrganizationSecurityIntrusion
+
+`appliance.updateOrganizationSecurityIntrusion`
+
+Sets supported intrusion settings for an organization. OAuth needs sdwan:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.appliance.updateOrganizationSecurityIntrusion({
+	organizationId: '123',
+	body: {
+		allowedRules: [{ ruleId: 'meraki:intrusion/snort/GID/01/SID/688', message: 'SQL sa login failed' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  allowedRules: {
+    ruleId: string | number,
+    message?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowedRules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="allowedRules full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

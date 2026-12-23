@@ -1,0 +1,768 @@
+---
+title: "Cisco Meraki API: Devices"
+sidebarTitle: "Devices"
+description: "Cisco Meraki API reference for Devices: 11 `meraki.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cisco Meraki API reference](/plugins/meraki/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`devices.get`
+
+Return a single device. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.devices.get({ serial: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `lat` | `number \| string \| null` | No | — |
+| `lng` | `number \| string \| null` | No | — |
+| `address` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `networkId` | `string \| number \| null` | No | — |
+| `serial` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `mac` | `string \| null` | No | — |
+| `lanIp` | `string \| null` | No | — |
+| `firmware` | `string \| null` | No | — |
+| `floorPlanId` | `string \| number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `details` | `object[] \| null` | No | — |
+| `beaconIdParams` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="beaconIdParams full type">
+
+```text
+{
+  uuid?: string | null,
+  major?: number | string | null,
+  minor?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCellularSims
+
+`devices.getCellularSims`
+
+Return the SIM and APN configurations for a cellular device. OAuth needs sdwan:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.devices.getCellularSims({ serial: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sims` | `object[] \| null` | No | — |
+| `simOrdering` | `string[] \| null` | No | — |
+| `simFailover` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sims full type">
+
+```text
+{
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="simFailover full type">
+
+```text
+{
+  enabled?: boolean | null,
+  timeout?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLossAndLatencyHistory
+
+`devices.getLossAndLatencyHistory`
+
+Get the uplink loss percentage and latency in milliseconds, and goodput in kilobits per second for MX, MG and Z devices. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.devices.getLossAndLatencyHistory({ serial: 'sample', ip: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+| `t0` | `string` | No | — |
+| `t1` | `string` | No | — |
+| `timespan` | `number` | No | — |
+| `resolution` | `number` | No | — |
+| `uplink` | `cellular \| wan1 \| wan2 \| wan3 \| wan4` | No | — |
+| `ip` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  startTime?: string | null,
+  endTime?: string | null,
+  lossPercent?: number | string | null,
+  latencyMs?: number | string | null,
+  goodput?: number | string | null,
+  jitter?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getManagementInterface
+
+`devices.getManagementInterface`
+
+Return the management interface settings for a device. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.devices.getManagementInterface({ serial: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ddnsHostnames` | `object \| null` | No | — |
+| `wan1` | `object \| null` | No | — |
+| `wan2` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ddnsHostnames full type">
+
+```text
+{
+  activeDdnsHostname?: string | null,
+  ddnsHostnameWan1?: string | null,
+  ddnsHostnameWan2?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wan1 full type">
+
+```text
+{
+  wanEnabled?: string | null,
+  usingStaticIp?: boolean | null,
+  staticIp?: string | null,
+  staticSubnetMask?: string | null,
+  staticGatewayIp?: string | null,
+  staticDns?: string[] | null,
+  vlan?: number | string | null,
+  vrf?: {
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wan2 full type">
+
+```text
+{
+  wanEnabled?: string | null,
+  usingStaticIp?: boolean | null,
+  staticIp?: string | null,
+  staticSubnetMask?: string | null,
+  staticGatewayIp?: string | null,
+  staticDns?: string[] | null,
+  vlan?: number | string | null,
+  vrf?: {
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClients
+
+`devices.listClients`
+
+List the clients of a device, up to a maximum of a month ago. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.devices.listClients({ serial: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+| `t0` | `string` | No | — |
+| `timespan` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  mac?: string | null,
+  description?: string | null,
+  mdnsName?: string | null,
+  dhcpHostname?: string | null,
+  user?: string | null,
+  ip?: string | null,
+  vlan?: string | null,
+  namedVlan?: string | null,
+  switchport?: string | null,
+  adaptivePolicyGroup?: string | null,
+  usage?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLldpCdp
+
+`devices.listLldpCdp`
+
+List LLDP and CDP information for a device. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.devices.listLldpCdp({ serial: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceMac` | `string \| null` | No | — |
+| `ports` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## reboot
+
+`devices.reboot`
+
+Reboot a device. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.devices.reboot({ serial: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## revokeCertificate
+
+`devices.revokeCertificate`
+
+Revoke a device certificate. OAuth needs dashboard:iam:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.devices.revokeCertificate({
+	serial: 'sample',
+	certificateSerial: 'sample',
+	body: { reason: 'unspecified' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+| `certificateSerial` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason?: aACompromise | affiliationChanged | cACompromise | certificateHold | cessationOfOperation | keyCompromise | privilegeWithdrawn | removeFromCRL | superseded | unspecified
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  certificate?: {
+    id?: string | number | null
+  } | null,
+  serial?: string | null,
+  feature?: {
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`devices.update`
+
+Update the attributes of a device. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.devices.update({
+	serial: 'sample',
+	body: {
+		name: 'My AP',
+		tags: [' recently-added '],
+		lat: 37.4180951010362,
+		lng: -122.098531723022,
+		address: '1600 Pennsylvania Ave',
+		notes: 'My AP\'s note',
+		moveMapMarker: true,
+		switchProfileId: '1234',
+		floorPlanId: 'g_2176982374',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  tags?: string[],
+  lat?: number,
+  lng?: number,
+  address?: string | null,
+  notes?: string | null,
+  moveMapMarker?: boolean,
+  switchProfileId?: string | number | null,
+  floorPlanId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `lat` | `number \| string \| null` | No | — |
+| `lng` | `number \| string \| null` | No | — |
+| `address` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `networkId` | `string \| number \| null` | No | — |
+| `serial` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `mac` | `string \| null` | No | — |
+| `lanIp` | `string \| null` | No | — |
+| `firmware` | `string \| null` | No | — |
+| `floorPlanId` | `string \| number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `details` | `object[] \| null` | No | — |
+| `beaconIdParams` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="beaconIdParams full type">
+
+```text
+{
+  uuid?: string | null,
+  major?: number | string | null,
+  minor?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCellularSims
+
+`devices.updateCellularSims`
+
+Updates the SIM and APN configurations for a cellular device. OAuth needs sdwan:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.devices.updateCellularSims({
+	serial: 'sample',
+	body: {
+		sims: [{
+			slot: 'sim1',
+			isPrimary: false,
+			apns: [{
+				name: 'internet',
+				allowedIpTypes: ['ipv4', 'ipv6'],
+				authentication: { type: 'pap', username: 'milesmeraki', password: 'secret' },
+			}],
+			simOrder: 3,
+		}],
+		simOrdering: ['sim1', 'sim2', 'sim3'],
+		simFailover: { enabled: true, timeout: 300 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sims?: {
+    slot?: string,
+    isPrimary?: boolean,
+    apns?: {
+      name: string,
+      allowedIpTypes: string[],
+      authentication?: {
+        type?: chap | none | pap,
+        username?: string,
+        password?: string
+      }
+    }[],
+    simOrder?: number
+  }[],
+  simOrdering?: string[],
+  simFailover?: {
+    enabled?: boolean,
+    timeout?: number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sims` | `object[] \| null` | No | — |
+| `simOrdering` | `string[] \| null` | No | — |
+| `simFailover` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sims full type">
+
+```text
+{
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="simFailover full type">
+
+```text
+{
+  enabled?: boolean | null,
+  timeout?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateManagementInterface
+
+`devices.updateManagementInterface`
+
+Update the management interface settings for a device. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.devices.updateManagementInterface({
+	serial: 'sample',
+	body: {
+		wan1: {
+			wanEnabled: 'not configured',
+			usingStaticIp: true,
+			staticIp: '1.2.3.4',
+			staticGatewayIp: '1.2.3.1',
+			staticSubnetMask: '255.255.255.0',
+			staticDns: ['1.2.3.2', '1.2.3.3'],
+			vlan: 7,
+		},
+		wan2: {
+			wanEnabled: 'enabled',
+			usingStaticIp: false,
+			staticIp: '1.2.3.4',
+			staticGatewayIp: '1.2.3.1',
+			staticSubnetMask: '255.255.255.0',
+			staticDns: ['1.2.3.2', '1.2.3.3'],
+			vlan: 2,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  wan1?: {
+    wanEnabled?: disabled | enabled | not configured,
+    usingStaticIp?: boolean,
+    staticIp?: string,
+    staticGatewayIp?: string,
+    staticSubnetMask?: string,
+    staticDns?: string[],
+    vlan?: number | null
+  },
+  wan2?: {
+    wanEnabled?: disabled | enabled | not configured,
+    usingStaticIp?: boolean,
+    staticIp?: string,
+    staticGatewayIp?: string,
+    staticSubnetMask?: string,
+    staticDns?: string[],
+    vlan?: number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ddnsHostnames` | `object \| null` | No | — |
+| `wan1` | `object \| null` | No | — |
+| `wan2` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ddnsHostnames full type">
+
+```text
+{
+  activeDdnsHostname?: string | null,
+  ddnsHostnameWan1?: string | null,
+  ddnsHostnameWan2?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wan1 full type">
+
+```text
+{
+  wanEnabled?: string | null,
+  usingStaticIp?: boolean | null,
+  staticIp?: string | null,
+  staticSubnetMask?: string | null,
+  staticGatewayIp?: string | null,
+  staticDns?: string[] | null,
+  vlan?: number | string | null,
+  vrf?: {
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wan2 full type">
+
+```text
+{
+  wanEnabled?: string | null,
+  usingStaticIp?: boolean | null,
+  staticIp?: string | null,
+  staticSubnetMask?: string | null,
+  staticGatewayIp?: string | null,
+  staticDns?: string[] | null,
+  vlan?: number | string | null,
+  vrf?: {
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

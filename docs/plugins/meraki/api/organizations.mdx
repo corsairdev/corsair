@@ -1,0 +1,4255 @@
+---
+title: "Cisco Meraki API: Organizations"
+sidebarTitle: "Organizations"
+description: "Cisco Meraki API reference for Organizations: 71 `meraki.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cisco Meraki API reference](/plugins/meraki/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkNetworksGroupAssign
+
+`organizations.bulkNetworksGroupAssign`
+
+Add networks to a network group. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.bulkNetworksGroupAssign({
+	organizationId: '123',
+	groupId: '123',
+	body: {
+		networkIds: ['N_839506', 'N_17389'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `groupId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  networkIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkIds` | `string[] \| null` | No | — |
+
+
+
+---
+
+## claimIntoOrganizationInventory
+
+`organizations.claimIntoOrganizationInventory`
+
+Claim a list of devices, licenses, and/or orders into an organization inventory. OAuth needs dashboard:licensing:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.claimIntoOrganizationInventory({
+	organizationId: '123',
+	body: {
+		orders: ['4CXXXXXXX'],
+		serials: ['Q234-ABCD-5678'],
+		licenses: [{ key: 'Z2XXXXXXXXXX', mode: 'addDevices' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  orders?: string[],
+  serials?: string[],
+  licenses?: {
+    key: string,
+    mode?: addDevices | renew
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `string[] \| null` | No | — |
+| `serials` | `string[] \| null` | No | — |
+| `licenses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="licenses full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## combineNetworks
+
+`organizations.combineNetworks`
+
+Combine multiple networks into a single network. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.combineNetworks({
+	organizationId: '123',
+	body: {
+		name: 'Long Island Office',
+		networkIds: ['N_1234', 'N_5678'],
+		enrollmentString: 'my-enrollment-string',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  networkIds: string[],
+  enrollmentString?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resultingNetwork` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resultingNetwork full type">
+
+```text
+{
+  id?: string | number | null,
+  organizationId?: string | number | null,
+  name?: string | null,
+  productTypes?: string[] | null,
+  timeZone?: string | null,
+  tags?: string[] | null,
+  enrollmentString?: string | null,
+  url?: string | null,
+  notes?: string | null,
+  isBoundToConfigTemplate?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`organizations.create`
+
+Create a new organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.create({
+	body: {
+		name: 'My organization',
+		management: {
+			details: [{ name: 'MSP ID', value: '123456' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  management?: {
+    details?: {
+      name?: string,
+      value?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `api` | `object \| null` | No | — |
+| `licensing` | `object \| null` | No | — |
+| `cloud` | `object \| null` | No | — |
+| `management` | `object \| null` | No | — |
+| `privacy` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="api full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="licensing full type">
+
+```text
+{
+  model?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cloud full type">
+
+```text
+{
+  region?: {
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="management full type">
+
+```text
+{
+  details?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAdmin
+
+`organizations.createAdmin`
+
+Create a new dashboard administrator. OAuth needs dashboard:iam:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.createAdmin({
+	organizationId: '123',
+	body: {
+		email: 'miles@meraki.com',
+		name: 'Miles Meraki',
+		orgAccess: 'none',
+		tags: [{ tag: 'west', access: 'read-only' }],
+		networks: [{
+			id: 'N_24329156',
+			access: 'full',
+			packetCaptureAllowed: true,
+			switchPortTags: ['meraki-test', 'cisco-test'],
+		}],
+		authenticationMethod: 'Email',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  name: string,
+  orgAccess: enterprise | full | none | read-only,
+  tags?: {
+    tag: string,
+    access: full | guest-ambassador | monitor-only | read-only
+  }[],
+  networks?: {
+    id: string | number,
+    access: string,
+    packetCaptureAllowed?: boolean,
+    switchPortTags?: string[]
+  }[],
+  authenticationMethod?: Email
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `orgAccess` | `string \| null` | No | — |
+| `accountStatus` | `string \| null` | No | — |
+| `twoFactorAuthEnabled` | `boolean \| null` | No | — |
+| `hasApiKey` | `boolean \| null` | No | — |
+| `lastActive` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `networks` | `object[] \| null` | No | — |
+| `authenticationMethod` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="networks full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAlertsProfile
+
+`organizations.createAlertsProfile`
+
+Create an organization-wide alert configuration. OAuth needs sdwan:telemetry:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.createAlertsProfile({
+	organizationId: '123',
+	body: {
+		type: 'wanUtilization',
+		alertCondition: {
+			duration: 60,
+			window: 600,
+			bit_rate_bps: 10000,
+			loss_ratio: 0.1,
+			latency_ms: 100,
+			jitter_ms: 100,
+			mos: 3.5,
+			interface: 'wan1',
+		},
+		recipients: {
+			emails: ['admin@example.org'],
+			httpServerIds: ['aHR0cHM6Ly93d3cuZXhhbXBsZS5jb20vcGF0aA=='],
+		},
+		networkTags: ['tag1', 'tag2'],
+		description: 'WAN 1 high utilization',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: appOutage | voipJitter | voipMos | voipPacketLoss | wanLatency | wanPacketLoss | wanStatus | wanUtilization,
+  alertCondition: {
+    duration?: number,
+    window?: number,
+    bit_rate_bps?: number,
+    loss_ratio?: number,
+    latency_ms?: number,
+    jitter_ms?: number,
+    mos?: number,
+    interface?: cellular | wan1 | wan2 | wan3 | wan4
+  },
+  recipients: {
+    emails?: string[],
+    httpServerIds?: string[]
+  },
+  networkTags: string[],
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `alertCondition` | `object \| null` | No | — |
+| `recipients` | `object \| null` | No | — |
+| `networkTags` | `string[] \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alertCondition full type">
+
+```text
+{
+  duration?: number | string | null,
+  window?: number | string | null,
+  bit_rate_bps?: number | string | null,
+  interface?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  emails?: string[] | null,
+  httpServerIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createConfigTemplate
+
+`organizations.createConfigTemplate`
+
+Create a new configuration template. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.createConfigTemplate({
+	organizationId: '123',
+	body: { name: 'My config template', timeZone: 'America/Los_Angeles', copyFromNetworkId: 'N_24329156' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  timeZone?: string,
+  copyFromNetworkId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `productTypes` | `string[] \| null` | No | — |
+| `timeZone` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## createEarlyAccessFeaturesOptIn
+
+`organizations.createEarlyAccessFeaturesOptIn`
+
+Create a new early access feature opt-in for an organization. OAuth needs dashboard:iam:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.createEarlyAccessFeaturesOptIn({
+	organizationId: '123',
+	body: {
+		shortName: 'has_beta_api',
+		limitScopeToNetworks: ['N_12345'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  shortName: string,
+  limitScopeToNetworks?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `shortName` | `string \| null` | No | — |
+| `limitScopeToNetworks` | `object[] \| null` | No | — |
+| `optOutEligibility` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="limitScopeToNetworks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="optOutEligibility full type">
+
+```text
+{
+  eligible?: boolean | null,
+  reason?: string | null,
+  help?: {
+    url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInventoryDevicesSwapsBulk
+
+`organizations.createInventoryDevicesSwapsBulk`
+
+Swap the devices identified by devices.old with a devices.new, then perform the :afterAction on the devices.old. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.createInventoryDevicesSwapsBulk({
+	organizationId: '123',
+	body: {
+		swaps: [{
+			devices: { old: 'Q234-ABCD-5678', new: 'Q234-ABCD-5678' },
+			afterAction: 'remove from network',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  swaps: {
+    devices: {
+      old: string,
+      new: string
+    },
+    afterAction: release from organization inventory | remove from network
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number \| null` | No | — |
+| `swaps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="swaps full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createNetwork
+
+`organizations.createNetwork`
+
+Create a network. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.createNetwork({
+	organizationId: '123',
+	body: {
+		name: 'Main Office',
+		productTypes: ['appliance'],
+		tags: ['tag1', 'tag2'],
+		timeZone: 'America/Los_Angeles',
+		copyFromNetworkId: 'N_24329156',
+		notes: 'Additional description of the network',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  productTypes: (appliance | camera | campusGateway | cellularGateway | secureConnect | sensor | switch | systemsManager | wireless | wirelessController)[],
+  tags?: string[],
+  timeZone?: string,
+  copyFromNetworkId?: string | number,
+  notes?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `productTypes` | `string[] \| null` | No | — |
+| `timeZone` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `enrollmentString` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `isBoundToConfigTemplate` | `boolean \| null` | No | — |
+
+
+
+---
+
+## createNetworkMove
+
+`organizations.createNetworkMove`
+
+Move networks from one organization to another. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.createNetworkMove({
+	organizationId: '123',
+	body: {
+		network: { id: 'N_569142402909112097' },
+		organizations: {
+			target: { id: '146308' },
+		},
+		simulate: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  network: {
+    id: string | number
+  },
+  organizations: {
+    target: {
+      id: string | number
+    }
+  },
+  simulate?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moveId` | `string \| number \| null` | No | — |
+| `initiator` | `object \| null` | No | — |
+| `organizations` | `object \| null` | No | — |
+| `network` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `lastUpdatedAt` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="initiator full type">
+
+```text
+{
+  admin?: {
+    id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organizations full type">
+
+```text
+{
+  source?: {
+    id?: string | number | null
+  } | null,
+  target?: {
+    id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="network full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  status?: string | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createNetworksGroup
+
+`organizations.createNetworksGroup`
+
+Create a network group. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.createNetworksGroup({
+	organizationId: '123',
+	body: { name: 'Main campus' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## createPolicyObject
+
+`organizations.createPolicyObject`
+
+Creates a new Policy Object. OAuth needs dashboard:general:config:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.meraki.api.organizations.createPolicyObject({
+	organizationId: '123',
+	body: {
+		name: 'Web Servers - Datacenter 10',
+		category: 'network',
+		type: 'cidr',
+		cidr: '10.0.0.0/24',
+		fqdn: 'example.com',
+		mask: '255.255.0.0',
+		ip: '1.2.3.4',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  category: string,
+  type: adaptivePolicyIpv4Cidr | cidr | fqdn,
+  cidr?: string,
+  fqdn?: string,
+  mask?: string,
+  ip?: string,
+  groupIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `cidr` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `groupIds` | `string[] \| null` | No | — |
+| `networkIds` | `string[] \| null` | No | — |
+
+
+
+---
+
+## createPolicyObjectsGroup
+
+`organizations.createPolicyObjectsGroup`
+
+Creates a new Policy Object Group. OAuth needs dashboard:general:config:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.meraki.api.organizations.createPolicyObjectsGroup({
+	organizationId: '123',
+	body: { name: 'Web Servers - Datacenter 10', category: 'NetworkObjectGroup' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  category?: string,
+  objectIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `objectIds` | `(number \| string)[] \| null` | No | — |
+| `networkIds` | `string[] \| null` | No | — |
+
+
+
+---
+
+## deleteAdmin
+
+`organizations.deleteAdmin`
+
+Revoke all access for a dashboard administrator within this organization. OAuth needs dashboard:iam:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.deleteAdmin({ organizationId: '123', adminId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `adminId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteAlertsProfile
+
+`organizations.deleteAlertsProfile`
+
+Removes an organization-wide alert config. OAuth needs sdwan:telemetry:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.deleteAlertsProfile({ organizationId: '123', alertConfigId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `alertConfigId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteConfigTemplate
+
+`organizations.deleteConfigTemplate`
+
+Remove a configuration template. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.deleteConfigTemplate({ organizationId: '123', configTemplateId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `configTemplateId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteNetworksGroup
+
+`organizations.deleteNetworksGroup`
+
+Delete a network group. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.deleteNetworksGroup({ organizationId: '123', groupId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `groupId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deletePolicyObject
+
+`organizations.deletePolicyObject`
+
+Deletes a Policy Object. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.deletePolicyObject({ organizationId: '123', policyObjectId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `policyObjectId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deletePolicyObjectsGroup
+
+`organizations.deletePolicyObjectsGroup`
+
+Deletes a Policy Object Group. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.deletePolicyObjectsGroup({ organizationId: '123', policyObjectGroupId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `policyObjectGroupId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## disableIntegrationsXdrNetworks
+
+`organizations.disableIntegrationsXdrNetworks`
+
+Disable XDR on networks. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.disableIntegrationsXdrNetworks({
+	organizationId: '123',
+	body: {
+		networks: [{
+			networkId: 'N_1234567',
+			productTypes: ['appliance'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  networks: {
+    networkId: string | number,
+    productTypes: appliance[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="networks full type">
+
+```text
+{
+  networkId?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enableIntegrationsXdrNetworks
+
+`organizations.enableIntegrationsXdrNetworks`
+
+Enable XDR on networks. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.enableIntegrationsXdrNetworks({
+	organizationId: '123',
+	body: {
+		networks: [{
+			networkId: 'N_1234567',
+			productTypes: ['appliance'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  networks: {
+    networkId: string | number,
+    productTypes: appliance[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="networks full type">
+
+```text
+{
+  networkId?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`organizations.get`
+
+Return an organization. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.get({ organizationId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `api` | `object \| null` | No | — |
+| `licensing` | `object \| null` | No | — |
+| `cloud` | `object \| null` | No | — |
+| `management` | `object \| null` | No | — |
+| `privacy` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="api full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="licensing full type">
+
+```text
+{
+  model?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cloud full type">
+
+```text
+{
+  region?: {
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="management full type">
+
+```text
+{
+  details?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClientsBandwidthUsageHistory
+
+`organizations.getClientsBandwidthUsageHistory`
+
+Return data usage (in megabits per second) over time for all clients in the given organization within a given time range. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getClientsBandwidthUsageHistory({ organizationId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `networkTag` | `string` | No | — |
+| `deviceTag` | `string` | No | — |
+| `ssidName` | `string` | No | — |
+| `usageUplink` | `string` | No | — |
+| `t0` | `string` | No | — |
+| `t1` | `string` | No | — |
+| `timespan` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ts?: string | null,
+  total?: number | string | null,
+  upstream?: number | string | null,
+  downstream?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getClientsOverview
+
+`organizations.getClientsOverview`
+
+Return summary information around client data usage in MiB across the given organization. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getClientsOverview({ organizationId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `t0` | `string` | No | — |
+| `t1` | `string` | No | — |
+| `timespan` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage` | `object \| null` | No | — |
+| `counts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  overall?: {
+  } | null,
+  average?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClientsSearch
+
+`organizations.getClientsSearch`
+
+Return the client details in an organization. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getClientsSearch({ organizationId: '123', perPage: 10, mac: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+| `mac` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  clientId?: string | number | null,
+  mac?: string | null,
+  manufacturer?: string | null,
+  records?: {
+    ip?: string | null,
+    description?: string | null,
+    status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConfigTemplate
+
+`organizations.getConfigTemplate`
+
+Return a single configuration template. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getConfigTemplate({ organizationId: '123', configTemplateId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `configTemplateId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `productTypes` | `string[] \| null` | No | — |
+| `timeZone` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## getDevicesStatusesOverview
+
+`organizations.getDevicesStatusesOverview`
+
+Return an overview of current device statuses. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getDevicesStatusesOverview({
+	organizationId: '123',
+	productTypes: ['appliance'],
+	networkIds: ['sample'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `productTypes` | `(appliance \| camera \| campusGateway \| cellularGateway \| secureConnect \| sensor \| switch \| systemsManager \| wireless \| wirelessController)[]` | No | — |
+| `networkIds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `counts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="counts full type">
+
+```text
+{
+  byStatus?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDevicesUplinksLossAndLatency
+
+`organizations.getDevicesUplinksLossAndLatency`
+
+Return the uplink loss and latency for every MX in the organization from at latest 2 minutes ago. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getDevicesUplinksLossAndLatency({ organizationId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `t0` | `string` | No | — |
+| `t1` | `string` | No | — |
+| `timespan` | `number` | No | — |
+| `uplink` | `cellular \| wan1 \| wan2 \| wan3` | No | — |
+| `ip` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  networkId?: string | number | null,
+  serial?: string | null,
+  uplink?: string | null,
+  ip?: string | null,
+  timeSeries?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFirmwareUpgrades
+
+`organizations.getFirmwareUpgrades`
+
+Get firmware upgrade information for an organization. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getFirmwareUpgrades({
+	organizationId: '123',
+	perPage: 10,
+	status: ['sample'],
+	productTypes: ['sample'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+| `status` | `string[]` | No | — |
+| `productTypes` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  upgradeId?: string | number | null,
+  upgradeBatchId?: string | number | null,
+  network?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  status?: string | null,
+  time?: string | null,
+  completedAt?: string | null,
+  productTypes?: string | null,
+  toVersion?: {
+    id?: string | number | null
+  } | null,
+  fromVersion?: {
+    id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFirmwareUpgradesByDevice
+
+`organizations.getFirmwareUpgradesByDevice`
+
+Get firmware upgrade status for the filtered devices. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getFirmwareUpgradesByDevice({
+	organizationId: '123',
+	perPage: 10,
+	networkIds: ['sample'],
+	serials: ['sample'],
+	macs: ['sample'],
+	firmwareUpgradeBatchIds: ['sample'],
+	upgradeStatuses: ['canceled'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+| `networkIds` | `string[]` | No | — |
+| `serials` | `string[]` | No | — |
+| `macs` | `string[]` | No | — |
+| `firmwareUpgradeBatchIds` | `string[]` | No | — |
+| `upgradeStatuses` | `(canceled \| completed \| scheduled \| started)[]` | No | — |
+| `currentUpgradesOnly` | `boolean` | No | — |
+| `limitPerDevice` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  serial?: string | null,
+  name?: string | null,
+  deviceStatus?: string | null,
+  checkinFinishedAt?: string | null,
+  checkinStartedAt?: string | null,
+  detailedStatus?: string | null,
+  downloadFinishedAt?: string | null,
+  downloadStartedAt?: string | null,
+  downloadStatus?: string | null,
+  installFinishedAt?: string | null,
+  installStartedAt?: string | null,
+  installStatus?: string | null,
+  verifyFinishedAt?: string | null,
+  verifyStartedAt?: string | null,
+  verifyStatus?: string | null,
+  upgrade?: {
+    status?: string | null,
+    id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIntegrationsXdrNetworks
+
+`organizations.getIntegrationsXdrNetworks`
+
+Returns the networks in the organization that have XDR enabled. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getIntegrationsXdrNetworks({
+	organizationId: '123',
+	networkIds: ['sample'],
+	perPage: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `networkIds` | `string[]` | No | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  items: {
+    networkId?: string | number | null,
+    name?: string | null
+  }[],
+  meta?: {
+    counts?: {
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInventoryDevice
+
+`organizations.getInventoryDevice`
+
+Return a single device from the inventory of an organization. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getInventoryDevice({ organizationId: '123', serial: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `serial` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mac` | `string \| null` | No | — |
+| `serial` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `address` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `networkId` | `string \| number \| null` | No | — |
+| `orderNumber` | `string \| null` | No | — |
+| `claimedAt` | `string \| null` | No | — |
+| `licenseExpirationDate` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `productType` | `string \| null` | No | — |
+| `countryCode` | `string \| null` | No | — |
+| `details` | `object[] \| null` | No | — |
+| `eox` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="eox full type">
+
+```text
+{
+  status?: string | null,
+  endOfSaleAt?: string | null,
+  endOfSupportAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInventoryDevices
+
+`organizations.getInventoryDevices`
+
+Return the device inventory for an organization. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getInventoryDevices({
+	organizationId: '123',
+	perPage: 10,
+	macs: ['sample'],
+	networkIds: ['sample'],
+	serials: ['sample'],
+	models: ['sample'],
+	orderNumbers: ['sample'],
+	tags: ['sample'],
+	productTypes: ['appliance'],
+	eoxStatuses: ['endOfSale'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+| `usedState` | `unused \| used` | No | — |
+| `search` | `string` | No | — |
+| `macs` | `string[]` | No | — |
+| `networkIds` | `string[]` | No | — |
+| `serials` | `string[]` | No | — |
+| `models` | `string[]` | No | — |
+| `orderNumbers` | `string[]` | No | — |
+| `tags` | `string[]` | No | — |
+| `tagsFilterType` | `withAllTags \| withAnyTags` | No | — |
+| `productTypes` | `(appliance \| camera \| campusGateway \| cellularGateway \| secureConnect \| sensor \| switch \| systemsManager \| wireless \| wirelessController)[]` | No | — |
+| `eoxStatuses` | `(endOfSale \| endOfSupport \| nearEndOfSupport \| null)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  mac?: string | null,
+  serial?: string | null,
+  name?: string | null,
+  address?: string | null,
+  model?: string | null,
+  sku?: string | null,
+  networkId?: string | number | null,
+  orderNumber?: string | null,
+  claimedAt?: string | null,
+  licenseExpirationDate?: string | null,
+  tags?: string[] | null,
+  productType?: string | null,
+  countryCode?: string | null,
+  details?: JsonValue[] | null,
+  eox?: {
+    status?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInventoryDevicesEoxOverview
+
+`organizations.getInventoryDevicesEoxOverview`
+
+Fetch the EOX summary for an organization, including counts of devices that are end-of-sale, end-of-support, and end-of-support-soon. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getInventoryDevicesEoxOverview({ organizationId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `counts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="counts full type">
+
+```text
+{
+  byStatus?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNetworkMoves
+
+`organizations.getNetworkMoves`
+
+Return a list of network move operations in the organization. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getNetworkMoves({
+	organizationId: '123',
+	perPage: 10,
+	moveIds: ['sample'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+| `moveIds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  items: {
+  }[],
+  meta?: {
+    counts?: {
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPolicyObject
+
+`organizations.getPolicyObject`
+
+Shows details of a Policy Object. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getPolicyObject({ organizationId: '123', policyObjectId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `policyObjectId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `cidr` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `groupIds` | `string[] \| null` | No | — |
+| `networkIds` | `string[] \| null` | No | — |
+
+
+
+---
+
+## getPolicyObjectsGroup
+
+`organizations.getPolicyObjectsGroup`
+
+Shows details of a Policy Object Group. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getPolicyObjectsGroup({ organizationId: '123', policyObjectGroupId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `policyObjectGroupId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `objectIds` | `(number \| string)[] \| null` | No | — |
+| `networkIds` | `string[] \| null` | No | — |
+
+
+
+---
+
+## getSummaryTopAppliancesByUtilization
+
+`organizations.getSummaryTopAppliancesByUtilization`
+
+Return the top 10 appliances sorted by utilization over given time range. OAuth needs sdwan:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getSummaryTopAppliancesByUtilization({ organizationId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `networkTag` | `string` | No | — |
+| `deviceTag` | `string` | No | — |
+| `quantity` | `number` | No | — |
+| `ssidName` | `string` | No | — |
+| `usageUplink` | `string` | No | — |
+| `t0` | `string` | No | — |
+| `t1` | `string` | No | — |
+| `timespan` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  network?: {
+    name?: string | null,
+    id?: string | number | null
+  } | null,
+  name?: string | null,
+  mac?: string | null,
+  serial?: string | null,
+  model?: string | null,
+  utilization?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSummaryTopApplicationsByUsage
+
+`organizations.getSummaryTopApplicationsByUsage`
+
+Return the top applications sorted by data usage over given time range. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getSummaryTopApplicationsByUsage({ organizationId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `networkTag` | `string` | No | — |
+| `device` | `string` | No | — |
+| `networkId` | `string \| number` | No | — |
+| `quantity` | `number` | No | — |
+| `ssidName` | `string` | No | — |
+| `usageUplink` | `string` | No | — |
+| `t0` | `string` | No | — |
+| `t1` | `string` | No | — |
+| `timespan` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  application?: string | null,
+  total?: number | string | null,
+  downstream?: number | string | null,
+  upstream?: number | string | null,
+  percentage?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSummaryTopClientsByUsage
+
+`organizations.getSummaryTopClientsByUsage`
+
+Return metrics for organization's top 10 clients by data usage (in mb) over given time range. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getSummaryTopClientsByUsage({ organizationId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `networkTag` | `string` | No | — |
+| `deviceTag` | `string` | No | — |
+| `quantity` | `number` | No | — |
+| `ssidName` | `string` | No | — |
+| `usageUplink` | `string` | No | — |
+| `t0` | `string` | No | — |
+| `t1` | `string` | No | — |
+| `timespan` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  mac?: string | null,
+  id?: string | number | null,
+  network?: {
+    name?: string | null,
+    id?: string | number | null
+  } | null,
+  usage?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSummaryTopDevicesByUsage
+
+`organizations.getSummaryTopDevicesByUsage`
+
+Return metrics for organization's top 10 devices sorted by data usage over given time range. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getSummaryTopDevicesByUsage({ organizationId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `networkTag` | `string` | No | — |
+| `deviceTag` | `string` | No | — |
+| `quantity` | `number` | No | — |
+| `ssidName` | `string` | No | — |
+| `usageUplink` | `string` | No | — |
+| `t0` | `string` | No | — |
+| `t1` | `string` | No | — |
+| `timespan` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  model?: string | null,
+  serial?: string | null,
+  mac?: string | null,
+  productType?: string | null,
+  network?: {
+    name?: string | null,
+    id?: string | number | null
+  } | null,
+  usage?: {
+  } | null,
+  clients?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSummaryTopSsidsByUsage
+
+`organizations.getSummaryTopSsidsByUsage`
+
+Return metrics for organization's top 10 ssids by data usage over given time range. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getSummaryTopSsidsByUsage({ organizationId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `networkTag` | `string` | No | — |
+| `deviceTag` | `string` | No | — |
+| `quantity` | `number` | No | — |
+| `ssidName` | `string` | No | — |
+| `usageUplink` | `string` | No | — |
+| `t0` | `string` | No | — |
+| `t1` | `string` | No | — |
+| `timespan` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  usage?: {
+  } | null,
+  clients?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSummaryTopSwitchesByEnergyUsage
+
+`organizations.getSummaryTopSwitchesByEnergyUsage`
+
+Return metrics for organization's top 10 switches by energy usage over given time range. OAuth needs switch:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.getSummaryTopSwitchesByEnergyUsage({ organizationId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `networkTag` | `string` | No | — |
+| `deviceTag` | `string` | No | — |
+| `quantity` | `number` | No | — |
+| `ssidName` | `string` | No | — |
+| `usageUplink` | `string` | No | — |
+| `t0` | `string` | No | — |
+| `t1` | `string` | No | — |
+| `timespan` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  network?: {
+    name?: string | null,
+    id?: string | number | null
+  } | null,
+  name?: string | null,
+  mac?: string | null,
+  model?: string | null,
+  usage?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`organizations.list`
+
+List the organizations that the user has privileges on.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.list({ perPage: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  url?: string | null,
+  api?: {
+  } | null,
+  licensing?: {
+    model?: string | null
+  } | null,
+  cloud?: {
+  } | null,
+  management?: {
+  } | null,
+  privacy?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAdmins
+
+`organizations.listAdmins`
+
+List the dashboard administrators in this organization. OAuth needs dashboard:iam:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.listAdmins({
+	organizationId: '123',
+	networkIds: ['sample'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `networkIds` | `string[]` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  orgAccess?: string | null,
+  accountStatus?: string | null,
+  twoFactorAuthEnabled?: boolean | null,
+  hasApiKey?: boolean | null,
+  lastActive?: string | null,
+  tags?: JsonValue[] | null,
+  networks?: JsonValue[] | null,
+  authenticationMethod?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAlertsProfiles
+
+`organizations.listAlertsProfiles`
+
+List all organization-wide alert configurations. OAuth needs sdwan:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.listAlertsProfiles({ organizationId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  alertCondition?: {
+  } | null,
+  recipients?: {
+  } | null,
+  networkTags?: string[] | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listConfigTemplates
+
+`organizations.listConfigTemplates`
+
+List the configuration templates for this organization. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.listConfigTemplates({ organizationId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  productTypes?: string[] | null,
+  timeZone?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDevices
+
+`organizations.listDevices`
+
+List the devices in an organization that have been assigned to a network. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.listDevices({
+	organizationId: '123',
+	perPage: 10,
+	networkIds: ['sample'],
+	productTypes: ['appliance'],
+	tags: ['sample'],
+	macs: ['sample'],
+	serials: ['sample'],
+	sensorMetrics: ['apparentPower'],
+	sensorAlertProfileIds: ['sample'],
+	models: ['sample'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+| `configurationUpdatedAfter` | `string` | No | — |
+| `networkIds` | `string[]` | No | — |
+| `productTypes` | `(appliance \| camera \| campusGateway \| cellularGateway \| secureConnect \| sensor \| switch \| systemsManager \| wireless \| wirelessController)[]` | No | — |
+| `tags` | `string[]` | No | — |
+| `tagsFilterType` | `withAllTags \| withAnyTags` | No | — |
+| `name` | `string` | No | — |
+| `mac` | `string` | No | — |
+| `serial` | `string` | No | — |
+| `model` | `string` | No | — |
+| `macs` | `string[]` | No | — |
+| `serials` | `string[]` | No | — |
+| `sensorMetrics` | `(apparentPower \| battery \| button \| co2 \| current \| door \| downstreamPower \| energy \| frequency \| humidity \| indoorAirQuality \| noise \| pm25 \| powerFactor \| realPower \| remoteLockoutSwitch \| temperature \| tvoc \| voltage \| water)[]` | No | — |
+| `sensorAlertProfileIds` | `string[]` | No | — |
+| `models` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  lat?: number | string | null,
+  lng?: number | string | null,
+  address?: string | null,
+  notes?: string | null,
+  tags?: string[] | null,
+  networkId?: string | number | null,
+  serial?: string | null,
+  model?: string | null,
+  imei?: string | null,
+  mac?: string | null,
+  lanIp?: string | null,
+  firmware?: string | null,
+  productType?: string | null,
+  details?: JsonValue[] | null,
+  configurationUpdatedAt?: string | null,
+  conversion?: {
+    status?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDevicesAvailabilities
+
+`organizations.listDevicesAvailabilities`
+
+List the availability information for devices in an organization. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.listDevicesAvailabilities({
+	organizationId: '123',
+	perPage: 10,
+	networkIds: ['sample'],
+	productTypes: ['sample'],
+	serials: ['sample'],
+	tags: ['sample'],
+	statuses: ['alerting'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+| `networkIds` | `string[]` | No | — |
+| `productTypes` | `string[]` | No | — |
+| `serials` | `string[]` | No | — |
+| `tags` | `string[]` | No | — |
+| `tagsFilterType` | `withAllTags \| withAnyTags` | No | — |
+| `statuses` | `(alerting \| dormant \| offline \| online)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  mac?: string | null,
+  name?: string | null,
+  network?: {
+    id?: string | number | null
+  } | null,
+  productType?: string | null,
+  serial?: string | null,
+  status?: string | null,
+  tags?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDevicesAvailabilitiesChangeHistory
+
+`organizations.listDevicesAvailabilitiesChangeHistory`
+
+List the availability history information for devices in an organization. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.listDevicesAvailabilitiesChangeHistory({
+	organizationId: '123',
+	perPage: 10,
+	serials: ['sample'],
+	productTypes: ['sample'],
+	networkIds: ['sample'],
+	statuses: ['alerting'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+| `t0` | `string` | No | — |
+| `t1` | `string` | No | — |
+| `timespan` | `number` | No | — |
+| `serials` | `string[]` | No | — |
+| `productTypes` | `string[]` | No | — |
+| `networkIds` | `string[]` | No | — |
+| `statuses` | `(alerting \| dormant \| offline \| online)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ts?: string | null,
+  device?: {
+    serial?: string | null,
+    name?: string | null,
+    model?: string | null
+  } | null,
+  details?: {
+  } | null,
+  network?: {
+    id?: string | number | null,
+    name?: string | null,
+    url?: string | null,
+    tags?: JsonValue | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDevicesCellularDataProfiles
+
+`organizations.listDevicesCellularDataProfiles`
+
+List cellular data management profiles in this organization. OAuth needs sdwan:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.listDevicesCellularDataProfiles({
+	organizationId: '123',
+	profileIds: ['sample'],
+	serials: ['sample'],
+	perPage: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `profileIds` | `string[]` | No | — |
+| `serials` | `string[]` | No | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  items: {
+    name?: string | null,
+    description?: string | null
+  }[],
+  meta?: {
+    counts?: {
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDevicesProvisioningStatuses
+
+`organizations.listDevicesProvisioningStatuses`
+
+List the provisioning statuses information for devices in an organization. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.listDevicesProvisioningStatuses({
+	organizationId: '123',
+	perPage: 10,
+	networkIds: ['sample'],
+	productTypes: ['sample'],
+	serials: ['sample'],
+	tags: ['sample'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+| `networkIds` | `string[]` | No | — |
+| `productTypes` | `string[]` | No | — |
+| `serials` | `string[]` | No | — |
+| `status` | `complete \| incomplete \| unprovisioned` | No | — |
+| `tags` | `string[]` | No | — |
+| `tagsFilterType` | `withAllTags \| withAnyTags` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  mac?: string | null,
+  name?: string | null,
+  network?: {
+    id?: string | number | null
+  } | null,
+  productType?: string | null,
+  serial?: string | null,
+  status?: string | null,
+  tags?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDevicesUplinksAddressesByDevice
+
+`organizations.listDevicesUplinksAddressesByDevice`
+
+List the current uplink addresses for devices in an organization. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.listDevicesUplinksAddressesByDevice({
+	organizationId: '123',
+	perPage: 10,
+	networkIds: ['sample'],
+	productTypes: ['sample'],
+	serials: ['sample'],
+	tags: ['sample'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+| `networkIds` | `string[]` | No | — |
+| `productTypes` | `string[]` | No | — |
+| `serials` | `string[]` | No | — |
+| `tags` | `string[]` | No | — |
+| `tagsFilterType` | `withAllTags \| withAnyTags` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  mac?: string | null,
+  name?: string | null,
+  network?: {
+    id?: string | number | null
+  } | null,
+  productType?: string | null,
+  serial?: string | null,
+  tags?: string[] | null,
+  uplinks?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEarlyAccessFeatures
+
+`organizations.listEarlyAccessFeatures`
+
+List the available early access features for organization. OAuth needs dashboard:iam:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.listEarlyAccessFeatures({ organizationId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shortName?: string | null,
+  name?: string | null,
+  descriptions?: {
+  } | null,
+  topic?: string | null,
+  isOrgScopedOnly?: boolean | null,
+  documentationLink?: string | null,
+  supportLink?: string | null,
+  privacyLink?: string | null,
+  advantage?: boolean | null,
+  advantageTrial?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEarlyAccessFeaturesOptIns
+
+`organizations.listEarlyAccessFeaturesOptIns`
+
+List the early access feature opt-ins for an organization. OAuth needs dashboard:iam:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.listEarlyAccessFeaturesOptIns({ organizationId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `shortName` | `string \| null` | No | — |
+| `limitScopeToNetworks` | `object[] \| null` | No | — |
+| `optOutEligibility` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="limitScopeToNetworks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="optOutEligibility full type">
+
+```text
+{
+  eligible?: boolean | null,
+  reason?: string | null,
+  help?: {
+    url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNetworks
+
+`organizations.listNetworks`
+
+List the networks that the user has privileges on in an organization. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.listNetworks({
+	organizationId: '123',
+	tags: ['sample'],
+	productTypes: ['appliance'],
+	perPage: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `configTemplateId` | `string \| number` | No | — |
+| `isBoundToConfigTemplate` | `boolean` | No | — |
+| `tags` | `string[]` | No | — |
+| `tagsFilterType` | `withAllTags \| withAnyTags` | No | — |
+| `productTypes` | `(appliance \| camera \| campusGateway \| cellularGateway \| secureConnect \| sensor \| switch \| systemsManager \| wireless \| wirelessController)[]` | No | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  organizationId?: string | number | null,
+  name?: string | null,
+  productTypes?: string[] | null,
+  timeZone?: string | null,
+  tags?: string[] | null,
+  enrollmentString?: string | null,
+  url?: string | null,
+  notes?: string | null,
+  isBoundToConfigTemplate?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNetworksGroups
+
+`organizations.listNetworksGroups`
+
+List the network groups in an organization. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.listNetworksGroups({
+	organizationId: '123',
+	groupIds: ['sample'],
+	perPage: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `groupIds` | `string[]` | No | — |
+| `search` | `string` | No | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  items: {
+    name?: string | null
+  }[],
+  meta?: {
+    counts?: {
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNetworksGroupsOverviewByGroup
+
+`organizations.listNetworksGroupsOverviewByGroup`
+
+List the client and status overview information for the network groups in an organization. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.listNetworksGroupsOverviewByGroup({ organizationId: '123', perPage: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `sortBy` | `status` | No | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  items: {
+    name?: string | null
+  }[],
+  meta?: {
+    counts?: {
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPolicyObjects
+
+`organizations.listPolicyObjects`
+
+Lists Policy Objects belonging to the organization. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.listPolicyObjects({ organizationId: '123', perPage: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  category?: string | null,
+  type?: string | null,
+  cidr?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  groupIds?: string[] | null,
+  networkIds?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPolicyObjectsGroups
+
+`organizations.listPolicyObjectsGroups`
+
+Lists Policy Object Groups belonging to the organization. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.listPolicyObjectsGroups({ organizationId: '123', perPage: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  category?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  objectIds?: (number | string)[] | null,
+  networkIds?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSummaryTopNetworksByStatus
+
+`organizations.listSummaryTopNetworksByStatus`
+
+List the client and status overview information for the networks in an organization. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.listSummaryTopNetworksByStatus({ organizationId: '123', perPage: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `networkTag` | `string` | No | — |
+| `deviceTag` | `string` | No | — |
+| `quantity` | `number` | No | — |
+| `ssidName` | `string` | No | — |
+| `usageUplink` | `string` | No | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  networkId?: string | number | null,
+  name?: string | null,
+  url?: string | null,
+  tags?: string[] | null,
+  group?: {
+    id?: string | number | null
+  } | null,
+  clients?: {
+  } | null,
+  statuses?: {
+  } | null,
+  devices?: {
+  } | null,
+  permissions?: {
+  } | null,
+  productTypes?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUplinksStatuses
+
+`organizations.listUplinksStatuses`
+
+List the uplink status of every Meraki MX, MG and Z series devices in the organization. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.organizations.listUplinksStatuses({
+	organizationId: '123',
+	perPage: 10,
+	networkIds: ['sample'],
+	serials: ['sample'],
+	iccids: ['sample'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+| `networkIds` | `string[]` | No | — |
+| `serials` | `string[]` | No | — |
+| `iccids` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  networkId?: string | number | null,
+  serial?: string | null,
+  model?: string | null,
+  lastReportedAt?: string | null,
+  highAvailability?: {
+  } | null,
+  uplinks?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## releaseFromOrganizationInventory
+
+`organizations.releaseFromOrganizationInventory`
+
+Release a list of claimed devices from an organization. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.releaseFromOrganizationInventory({
+	organizationId: '123',
+	body: {
+		serials: ['Q234-ABCD-5678'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  serials?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serials` | `string[] \| null` | No | — |
+
+
+
+---
+
+## update
+
+`organizations.update`
+
+Update an organization. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.update({
+	organizationId: '123',
+	body: {
+		name: 'My organization',
+		management: {
+			details: [{ name: 'MSP ID', value: '123456' }],
+		},
+		api: { enabled: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  management?: {
+    details?: {
+      name?: string,
+      value?: string
+    }[]
+  },
+  api?: {
+    enabled?: boolean
+  },
+  privacy?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `api` | `object \| null` | No | — |
+| `licensing` | `object \| null` | No | — |
+| `cloud` | `object \| null` | No | — |
+| `management` | `object \| null` | No | — |
+| `privacy` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="api full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="licensing full type">
+
+```text
+{
+  model?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cloud full type">
+
+```text
+{
+  region?: {
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="management full type">
+
+```text
+{
+  details?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAdmin
+
+`organizations.updateAdmin`
+
+Update an administrator. OAuth needs dashboard:iam:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.updateAdmin({
+	organizationId: '123',
+	adminId: '123',
+	body: {
+		name: 'Miles Meraki',
+		orgAccess: 'none',
+		tags: [{ tag: 'west', access: 'read-only' }],
+		networks: [{
+			id: 'N_24329156',
+			access: 'full',
+			packetCaptureAllowed: true,
+			switchPortTags: ['meraki-test', 'cisco-test'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `adminId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  orgAccess?: enterprise | full | none | read-only,
+  tags?: {
+    tag: string,
+    access: full | guest-ambassador | monitor-only | read-only
+  }[],
+  networks?: {
+    id: string | number,
+    access: string,
+    packetCaptureAllowed?: boolean,
+    switchPortTags?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `orgAccess` | `string \| null` | No | — |
+| `accountStatus` | `string \| null` | No | — |
+| `twoFactorAuthEnabled` | `boolean \| null` | No | — |
+| `hasApiKey` | `boolean \| null` | No | — |
+| `lastActive` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `networks` | `object[] \| null` | No | — |
+| `authenticationMethod` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="networks full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAlertsProfile
+
+`organizations.updateAlertsProfile`
+
+Update an organization-wide alert config. OAuth needs sdwan:telemetry:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.updateAlertsProfile({
+	organizationId: '123',
+	alertConfigId: '123',
+	body: {
+		enabled: true,
+		type: 'wanUtilization',
+		alertCondition: {
+			duration: 60,
+			window: 600,
+			bit_rate_bps: 10000,
+			loss_ratio: 0.1,
+			latency_ms: 100,
+			jitter_ms: 100,
+			mos: 3.5,
+			interface: 'wan1',
+		},
+		recipients: {
+			emails: ['admin@example.org'],
+			httpServerIds: ['aHR0cHM6Ly93d3cuZXhhbXBsZS5jb20vcGF0aA=='],
+		},
+		networkTags: ['tag1', 'tag2'],
+		description: 'WAN 1 high utilization',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `alertConfigId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled?: boolean,
+  type?: appOutage | voipJitter | voipMos | voipPacketLoss | wanLatency | wanPacketLoss | wanStatus | wanUtilization,
+  alertCondition?: {
+    duration?: number,
+    window?: number,
+    bit_rate_bps?: number,
+    loss_ratio?: number,
+    latency_ms?: number,
+    jitter_ms?: number,
+    mos?: number,
+    interface?: cellular | wan1 | wan2 | wan3 | wan4
+  },
+  recipients?: {
+    emails?: string[],
+    httpServerIds?: string[]
+  },
+  networkTags?: string[],
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `alertCondition` | `object \| null` | No | — |
+| `recipients` | `object \| null` | No | — |
+| `networkTags` | `string[] \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alertCondition full type">
+
+```text
+{
+  duration?: number | string | null,
+  window?: number | string | null,
+  bit_rate_bps?: number | string | null,
+  interface?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  emails?: string[] | null,
+  httpServerIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateConfigTemplate
+
+`organizations.updateConfigTemplate`
+
+Update a configuration template. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.updateConfigTemplate({
+	organizationId: '123',
+	configTemplateId: '123',
+	body: { name: 'My config template', timeZone: 'America/Los_Angeles' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `configTemplateId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  timeZone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `productTypes` | `string[] \| null` | No | — |
+| `timeZone` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## updateNetworksGroup
+
+`organizations.updateNetworksGroup`
+
+Update a network group. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.updateNetworksGroup({
+	organizationId: '123',
+	groupId: '123',
+	body: { name: 'Main campus' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `groupId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## updatePolicyObject
+
+`organizations.updatePolicyObject`
+
+Updates a Policy Object. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.updatePolicyObject({
+	organizationId: '123',
+	policyObjectId: '123',
+	body: {
+		name: 'Web Servers - Datacenter 10',
+		cidr: '10.0.0.0/24',
+		fqdn: 'example.com',
+		mask: '255.255.0.0',
+		ip: '1.2.3.4',
+		groupIds: ['8'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `policyObjectId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  cidr?: string,
+  fqdn?: string,
+  mask?: string,
+  ip?: string,
+  groupIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `cidr` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `groupIds` | `string[] \| null` | No | — |
+| `networkIds` | `string[] \| null` | No | — |
+
+
+
+---
+
+## updatePolicyObjectsGroup
+
+`organizations.updatePolicyObjectsGroup`
+
+Updates a Policy Object Group. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.organizations.updatePolicyObjectsGroup({
+	organizationId: '123',
+	policyObjectGroupId: '123',
+	body: {
+		name: 'Web Servers - Datacenter 10',
+		objectIds: ['100'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `policyObjectGroupId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  objectIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `objectIds` | `(number \| string)[] \| null` | No | — |
+| `networkIds` | `string[] \| null` | No | — |
+
+
+
+---
+

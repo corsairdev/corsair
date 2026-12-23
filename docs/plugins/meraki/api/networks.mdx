@@ -1,0 +1,4815 @@
+---
+title: "Cisco Meraki API: Networks"
+sidebarTitle: "Networks"
+description: "Cisco Meraki API reference for Networks: 65 `meraki.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cisco Meraki API reference](/plugins/meraki/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bind
+
+`networks.bind`
+
+Bind a network to a template. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.bind({
+	networkId: '123',
+	body: { configTemplateId: 'N_23952905', autoBind: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  configTemplateId: string | number,
+  autoBind?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `productTypes` | `string[] \| null` | No | — |
+| `timeZone` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `enrollmentString` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `isBoundToConfigTemplate` | `boolean \| null` | No | — |
+| `configTemplateId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## claimDevices
+
+`networks.claimDevices`
+
+Claim devices into a network. (Note: for recently claimed devices, it may take a few minutes for API requests against that device to succeed). OAuth needs dashboard:licensing:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.claimDevices({
+	networkId: '123',
+	body: {
+		serials: ['Q234-ABCD-0001', 'Q234-ABCD-0002', 'Q234-ABCD-0003'],
+		detailsByDevice: [{
+			serial: 'Q234-ABCD-5678',
+			details: [{ name: 'username', value: 'milesmeraki' }],
+		}],
+		addAtomically: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `addAtomically` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  serials: string[],
+  detailsByDevice?: {
+    serial: string,
+    details: {
+      name: string,
+      value?: string
+    }[]
+  }[],
+  addAtomically?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serials` | `string[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  serial?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFirmwareUpgradesRollback
+
+`networks.createFirmwareUpgradesRollback`
+
+Rollback a Firmware Upgrade For A Network. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.createFirmwareUpgradesRollback({
+	networkId: '123',
+	body: {
+		product: 'switch',
+		time: '2020-10-21T02:00:00Z',
+		reasons: [{ category: 'performance', comment: 'Network was slower with the upgrade' }],
+		toVersion: { id: '7857' },
+		predownload: { enabled: false },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product?: appliance | camera | campusGateway | cellularGateway | secureConnect | switch | switchCatalyst | wireless | wirelessController,
+  time?: string,
+  reasons: {
+    category: broke old features | other | performance | stability | testing | unifying networks versions,
+    comment: string
+  }[],
+  toVersion?: {
+    id?: string | number
+  },
+  predownload?: {
+    enabled?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `upgradeBatchId` | `string \| number \| null` | No | — |
+| `time` | `string \| null` | No | — |
+| `toVersion` | `object \| null` | No | — |
+| `reasons` | `object[] \| null` | No | — |
+| `predownload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="toVersion full type">
+
+```text
+{
+  id?: string | number | null,
+  firmware?: string | null,
+  shortName?: string | null,
+  releaseType?: string | null,
+  releaseDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reasons full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="predownload full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFirmwareUpgradesStagedEvent
+
+`networks.createFirmwareUpgradesStagedEvent`
+
+Create a Staged Upgrade Event for a network. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.createFirmwareUpgradesStagedEvent({
+	networkId: '123',
+	body: {
+		products: {
+			switch: {
+				nextUpgrade: {
+					toVersion: { id: '1234' },
+				},
+			},
+			switchCatalyst: {
+				nextUpgrade: {
+					toVersion: { id: '4321' },
+				},
+			},
+		},
+		stages: [{
+			group: { id: '1234' },
+			milestones: { scheduledFor: '2018-02-11T00:00:00Z' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  products?: {
+    switch?: {
+      nextUpgrade?: {
+        toVersion?: {
+          id: string | number
+        }
+      }
+    },
+    switchCatalyst?: {
+      nextUpgrade?: {
+        toVersion?: {
+          id: string | number
+        }
+      }
+    }
+  },
+  stages: {
+    group?: {
+      id: string | number
+    },
+    milestones?: {
+      scheduledFor: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object \| null` | No | — |
+| `stages` | `object[] \| null` | No | — |
+| `reasons` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  switch?: {
+  } | null,
+  switchCatalyst?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stages full type">
+
+```text
+{
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reasons full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFirmwareUpgradesStagedGroup
+
+`networks.createFirmwareUpgradesStagedGroup`
+
+Create a Staged Upgrade Group for a network. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.createFirmwareUpgradesStagedGroup({
+	networkId: '123',
+	body: {
+		name: 'My Staged Upgrade Group',
+		description: 'The description of the group',
+		isDefault: false,
+		assignedDevices: {
+			devices: [{ serial: 'Q234-ABCD-5678', name: 'Device Name' }],
+			switchStacks: [{ id: '1234', name: 'Stack Name' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  isDefault: boolean,
+  assignedDevices?: {
+    devices?: {
+      serial: string,
+      name?: string
+    }[],
+    switchStacks?: {
+      id: string | number,
+      name?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `assignedDevices` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignedDevices full type">
+
+```text
+{
+  devices?: JsonValue[] | null,
+  switchStacks?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createGroupPolicy
+
+`networks.createGroupPolicy`
+
+Create a group policy. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.createGroupPolicy({
+	networkId: '123',
+	body: {
+		name: 'No video streaming',
+		scheduling: {
+			enabled: true,
+			monday: { active: true, from: '9:00', to: '17:00' },
+			tuesday: { active: true, from: '9:00', to: '17:00' },
+			wednesday: { active: true, from: '9:00', to: '17:00' },
+			thursday: { active: true, from: '9:00', to: '17:00' },
+			friday: { active: true, from: '9:00', to: '17:00' },
+			saturday: { active: true, from: '9:00', to: '17:00' },
+			sunday: { active: true, from: '9:00', to: '17:00' },
+		},
+		bandwidth: {
+			settings: 'custom',
+			bandwidthLimits: { limitUp: 1000000, limitDown: 1000000 },
+		},
+		firewallAndTrafficShaping: {
+			settings: 'custom',
+			trafficShapingRules: [{
+				definitions: [{ type: 'host', value: 'google.com' }],
+				perClientBandwidthLimits: {
+					settings: 'custom',
+					bandwidthLimits: { limitUp: 1000000, limitDown: 1000000 },
+				},
+				dscpTagValue: 0,
+				pcpTagValue: 0,
+				priority: 'normal',
+			}],
+			l3FirewallRules: [{
+				comment: 'Allow TCP traffic to subnet with HTTP servers.',
+				policy: 'allow',
+				protocol: 'tcp',
+				destPort: '443',
+				destCidr: '192.168.1.0/24',
+			}],
+			l7FirewallRules: [{ policy: 'deny', type: 'host', value: 'google.com' }],
+		},
+		contentFiltering: {
+			allowedUrlPatterns: {
+				settings: 'network default',
+				patterns: [],
+			},
+			blockedUrlPatterns: {
+				settings: 'append',
+				patterns: ['http://www.example.com', 'http://www.betting.com'],
+			},
+			blockedUrlCategories: {
+				settings: 'override',
+				categories: ['meraki:contentFiltering/category/1', 'meraki:contentFiltering/category/7'],
+			},
+		},
+		splashAuthSettings: 'bypass',
+		vlanTagging: { settings: 'custom', vlanId: '1' },
+		bonjourForwarding: {
+			settings: 'custom',
+			rules: [{
+				description: 'A simple bonjour rule',
+				vlanId: '1',
+				services: ['All Services'],
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  scheduling?: {
+    enabled?: boolean,
+    monday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    tuesday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    wednesday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    thursday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    friday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    saturday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    sunday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    }
+  },
+  bandwidth?: {
+    settings?: custom | ignore | network default,
+    bandwidthLimits?: {
+      limitUp?: number | null,
+      limitDown?: number | null
+    }
+  },
+  firewallAndTrafficShaping?: {
+    settings?: custom | ignore | network default,
+    trafficShapingRules?: {
+      definitions: {
+        type: application | applicationCategory | host | ipRange | localNet | port,
+        value: string
+      }[],
+      perClientBandwidthLimits?: {
+        settings?: string,
+        bandwidthLimits?: {
+          limitUp?: number,
+          limitDown?: number
+        }
+      },
+      dscpTagValue?: number | null,
+      pcpTagValue?: number | null,
+      priority?: string
+    }[],
+    l3FirewallRules?: {
+      comment?: string,
+      policy: string,
+      protocol: string,
+      destPort?: string,
+      destCidr: string
+    }[],
+    l7FirewallRules?: {
+      policy?: deny,
+      type?: application | applicationCategory | host | ipRange | port,
+      value?: string
+    }[]
+  },
+  contentFiltering?: {
+    allowedUrlPatterns?: {
+      settings?: append | network default | override,
+      patterns?: string[]
+    },
+    blockedUrlPatterns?: {
+      settings?: append | network default | override,
+      patterns?: string[]
+    },
+    blockedUrlCategories?: {
+      settings?: append | network default | override,
+      categories?: string[]
+    }
+  },
+  splashAuthSettings?: bypass | network default,
+  vlanTagging?: {
+    settings?: custom | ignore | network default,
+    vlanId?: string | number
+  },
+  bonjourForwarding?: {
+    settings?: custom | ignore | network default,
+    rules?: {
+      description?: string,
+      vlanId: string | number,
+      services: (AFP | AirPlay | All Services | Apple screen share | BitTorrent | Chromecast | FTP | Printers | SSH | Samba | Scanners | Spotify | iChat | iTunes)[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupPolicyId` | `string \| number \| null` | No | — |
+| `scheduling` | `object \| null` | No | — |
+| `bandwidth` | `object \| null` | No | — |
+| `firewallAndTrafficShaping` | `object \| null` | No | — |
+| `contentFiltering` | `object \| null` | No | — |
+| `splashAuthSettings` | `string \| null` | No | — |
+| `vlanTagging` | `object \| null` | No | — |
+| `bonjourForwarding` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scheduling full type">
+
+```text
+{
+  enabled?: boolean | null,
+  monday?: {
+  } | null,
+  tuesday?: {
+  } | null,
+  wednesday?: {
+  } | null,
+  thursday?: {
+  } | null,
+  friday?: {
+  } | null,
+  saturday?: {
+  } | null,
+  sunday?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bandwidth full type">
+
+```text
+{
+  settings?: string | null,
+  bandwidthLimits?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="firewallAndTrafficShaping full type">
+
+```text
+{
+  settings?: string | null,
+  trafficShapingRules?: JsonValue[] | null,
+  l3FirewallRules?: JsonValue[] | null,
+  l7FirewallRules?: JsonValue[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contentFiltering full type">
+
+```text
+{
+  allowedUrlPatterns?: {
+  } | null,
+  blockedUrlPatterns?: {
+  } | null,
+  blockedUrlCategories?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vlanTagging full type">
+
+```text
+{
+  settings?: string | null,
+  vlanId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bonjourForwarding full type">
+
+```text
+{
+  settings?: string | null,
+  rules?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createVlanProfile
+
+`networks.createVlanProfile`
+
+Create a VLAN profile for a network. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.createVlanProfile({
+	networkId: '123',
+	body: {
+		name: 'My VLAN profile name',
+		activeVlans: '1-1000',
+		vlanNames: [{
+			name: 'named-1',
+			vlanId: '1',
+			adaptivePolicyGroup: { id: '791' },
+		}],
+		vlanGroups: [{ name: 'named-group-1', vlanIds: '2,5-7' }],
+		iname: 'Profile1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  activeVlans?: string,
+  vlanNames: {
+    name: string,
+    vlanId: string | number,
+    adaptivePolicyGroup?: {
+      id?: string | number
+    }
+  }[],
+  vlanGroups: {
+    name: string,
+    vlanIds: string
+  }[],
+  iname: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `iname` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `activeVlans` | `string \| null` | No | — |
+| `vlanNames` | `object[] \| null` | No | — |
+| `vlanGroups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vlanNames full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="vlanGroups full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deferFirmwareUpgradesStagedEvents
+
+`networks.deferFirmwareUpgradesStagedEvents`
+
+Postpone by 1 week all pending staged upgrade stages for a network. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.deferFirmwareUpgradesStagedEvents({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object \| null` | No | — |
+| `stages` | `object[] \| null` | No | — |
+| `reasons` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  switch?: {
+  } | null,
+  switchCatalyst?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stages full type">
+
+```text
+{
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reasons full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`networks.delete`
+
+Delete a network. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.delete({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteFirmwareUpgradesStagedGroup
+
+`networks.deleteFirmwareUpgradesStagedGroup`
+
+Delete a Staged Upgrade Group. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.deleteFirmwareUpgradesStagedGroup({ networkId: '123', groupId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `groupId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteGroupPolicy
+
+`networks.deleteGroupPolicy`
+
+Delete a group policy. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.deleteGroupPolicy({ networkId: '123', groupPolicyId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `groupPolicyId` | `string \| number` | Yes | — |
+| `force` | `boolean` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteVlanProfile
+
+`networks.deleteVlanProfile`
+
+Delete a VLAN profile of a network. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.deleteVlanProfile({ networkId: '123', iname: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `iname` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`networks.get`
+
+Return a network. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.get({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `productTypes` | `string[] \| null` | No | — |
+| `timeZone` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `enrollmentString` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `isBoundToConfigTemplate` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getAlertsHistory
+
+`networks.getAlertsHistory`
+
+Return the alert history for this network. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getAlertsHistory({ networkId: '123', perPage: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  occurredAt?: string | null,
+  alertTypeId?: string | number | null,
+  alertType?: string | null,
+  device?: {
+    serial?: string | null
+  } | null,
+  destinations?: {
+  } | null,
+  alertData?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAlertsSettings
+
+`networks.getAlertsSettings`
+
+Return the alert configuration for this network. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getAlertsSettings({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaultDestinations` | `object \| null` | No | — |
+| `alerts` | `object[] \| null` | No | — |
+| `muting` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="defaultDestinations full type">
+
+```text
+{
+  emails?: string[] | null,
+  allAdmins?: boolean | null,
+  snmp?: boolean | null,
+  httpServerIds?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="alerts full type">
+
+```text
+{
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="muting full type">
+
+```text
+{
+  byPortSchedules?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBluetoothClient
+
+`networks.getBluetoothClient`
+
+Return a Bluetooth client. OAuth needs wireless:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getBluetoothClient({ networkId: '123', bluetoothClientId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `bluetoothClientId` | `string \| number` | Yes | — |
+| `includeConnectivityHistory` | `boolean` | No | — |
+| `connectivityHistoryTimespan` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `mac` | `string \| null` | No | — |
+| `networkId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `deviceName` | `string \| null` | No | — |
+| `manufacturer` | `string \| null` | No | — |
+| `lastSeen` | `number \| string \| null` | No | — |
+| `seenByDeviceMac` | `string \| null` | No | — |
+| `inSightAlert` | `boolean \| null` | No | — |
+| `outOfSightAlert` | `boolean \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+
+
+
+---
+
+## getClient
+
+`networks.getClient`
+
+Return the client associated with the given identifier. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getClient({ networkId: '123', clientId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `clientId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `mac` | `string \| null` | No | — |
+| `ip` | `string \| null` | No | — |
+| `ip6` | `string \| null` | No | — |
+| `ip6Local` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `firstSeen` | `number \| string \| null` | No | — |
+| `lastSeen` | `number \| string \| null` | No | — |
+| `manufacturer` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `os` | `string \| null` | No | — |
+| `user` | `string \| null` | No | — |
+| `vlan` | `string \| null` | No | — |
+| `namedVlan` | `string \| null` | No | — |
+| `ssid` | `string \| null` | No | — |
+| `switchport` | `string \| null` | No | — |
+| `wirelessCapabilities` | `string \| null` | No | — |
+| `smInstalled` | `boolean \| null` | No | — |
+| `recentDeviceMac` | `string \| null` | No | — |
+| `recentDeviceId` | `string \| number \| null` | No | — |
+| `recentDeviceName` | `string \| null` | No | — |
+| `recentDeviceSerial` | `string \| null` | No | — |
+| `recentDeviceConnection` | `string \| null` | No | — |
+| `clientVpnConnections` | `object[] \| null` | No | — |
+| `lldp` | `string[][] \| null` | No | — |
+| `cdp` | `string[][] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `deviceTypePrediction` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clientVpnConnections full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClientPolicy
+
+`networks.getClientPolicy`
+
+Return the policy assigned to a client on the network. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getClientPolicy({ networkId: '123', clientId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `clientId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mac` | `string \| null` | No | — |
+| `devicePolicy` | `string \| null` | No | — |
+| `groupPolicyId` | `string \| number \| null` | No | — |
+| `policiesBySsid` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policiesBySsid full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClientsApplicationUsage
+
+`networks.getClientsApplicationUsage`
+
+Return the application usage data for clients. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getClientsApplicationUsage({ networkId: '123', clients: 'sample', perPage: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `clients` | `string` | Yes | — |
+| `ssidNumber` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+| `t0` | `string` | No | — |
+| `t1` | `string` | No | — |
+| `timespan` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  clientId?: string | number | null,
+  clientIp?: string | null,
+  clientMac?: string | null,
+  applicationUsage?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClientsBandwidthUsageHistory
+
+`networks.getClientsBandwidthUsageHistory`
+
+Returns a timeseries of total traffic consumption rates for all clients on a network within a given timespan, in megabits per second. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getClientsBandwidthUsageHistory({ networkId: '123', perPage: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `t0` | `string` | No | — |
+| `t1` | `string` | No | — |
+| `timespan` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ts?: string | null,
+  total?: number | string | null,
+  upstream?: number | string | null,
+  downstream?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClientsOverview
+
+`networks.getClientsOverview`
+
+Return overview statistics for network clients. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getClientsOverview({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `t0` | `string` | No | — |
+| `t1` | `string` | No | — |
+| `timespan` | `number` | No | — |
+| `resolution` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `counts` | `object \| null` | No | — |
+| `usages` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | string | null,
+  withHeavyUsage?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usages full type">
+
+```text
+{
+  average?: number | string | null,
+  withHeavyUsageAverage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClientsUsageHistories
+
+`networks.getClientsUsageHistories`
+
+Return the usage histories for clients. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getClientsUsageHistories({ networkId: '123', clients: 'sample', perPage: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `clients` | `string` | Yes | — |
+| `ssidNumber` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+| `t0` | `string` | No | — |
+| `t1` | `string` | No | — |
+| `timespan` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  clientId?: string | number | null,
+  clientIp?: string | null,
+  clientMac?: string | null,
+  usageHistory?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClientTrafficHistory
+
+`networks.getClientTrafficHistory`
+
+Return the client's network traffic data over time. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getClientTrafficHistory({ networkId: '123', clientId: '123', perPage: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `clientId` | `string \| number` | Yes | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ts?: string | null,
+  application?: string | null,
+  destination?: string | null,
+  protocol?: string | null,
+  port?: number | string | null,
+  recv?: number | string | null,
+  sent?: number | string | null,
+  numFlows?: number | string | null,
+  activeSeconds?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClientUsageHistory
+
+`networks.getClientUsageHistory`
+
+Return the client's daily usage history. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getClientUsageHistory({ networkId: '123', clientId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `clientId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  received?: number | string | null,
+  sent?: number | string | null,
+  ts?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFirmwareUpgrades
+
+`networks.getFirmwareUpgrades`
+
+Get firmware upgrade information for a network. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getFirmwareUpgrades({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upgradeWindow` | `object \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `products` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="upgradeWindow full type">
+
+```text
+{
+  dayOfWeek?: string | null,
+  hourOfDay?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  wireless?: {
+  } | null,
+  appliance?: {
+  } | null,
+  switch?: {
+  } | null,
+  camera?: {
+  } | null,
+  cellularGateway?: {
+  } | null,
+  sensor?: {
+  } | null,
+  wirelessController?: {
+  } | null,
+  campusGateway?: {
+  } | null,
+  secureConnect?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFirmwareUpgradesStagedEvents
+
+`networks.getFirmwareUpgradesStagedEvents`
+
+Get the Staged Upgrade Event from a network. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getFirmwareUpgradesStagedEvents({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object \| null` | No | — |
+| `stages` | `object[] \| null` | No | — |
+| `reasons` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  switch?: {
+  } | null,
+  switchCatalyst?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stages full type">
+
+```text
+{
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reasons full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFirmwareUpgradesStagedGroup
+
+`networks.getFirmwareUpgradesStagedGroup`
+
+Get a Staged Upgrade Group from a network. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getFirmwareUpgradesStagedGroup({ networkId: '123', groupId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `groupId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `assignedDevices` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignedDevices full type">
+
+```text
+{
+  devices?: JsonValue[] | null,
+  switchStacks?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFirmwareUpgradesStagedStages
+
+`networks.getFirmwareUpgradesStagedStages`
+
+Order of Staged Upgrade Groups in a network. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getFirmwareUpgradesStagedStages({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  group?: {
+    id?: string | number | null,
+    name?: string | null,
+    description?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getGroupPolicy
+
+`networks.getGroupPolicy`
+
+Display a group policy. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getGroupPolicy({ networkId: '123', groupPolicyId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `groupPolicyId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupPolicyId` | `string \| number \| null` | No | — |
+| `scheduling` | `object \| null` | No | — |
+| `bandwidth` | `object \| null` | No | — |
+| `firewallAndTrafficShaping` | `object \| null` | No | — |
+| `contentFiltering` | `object \| null` | No | — |
+| `splashAuthSettings` | `string \| null` | No | — |
+| `vlanTagging` | `object \| null` | No | — |
+| `bonjourForwarding` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scheduling full type">
+
+```text
+{
+  enabled?: boolean | null,
+  monday?: {
+  } | null,
+  tuesday?: {
+  } | null,
+  wednesday?: {
+  } | null,
+  thursday?: {
+  } | null,
+  friday?: {
+  } | null,
+  saturday?: {
+  } | null,
+  sunday?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bandwidth full type">
+
+```text
+{
+  settings?: string | null,
+  bandwidthLimits?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="firewallAndTrafficShaping full type">
+
+```text
+{
+  settings?: string | null,
+  trafficShapingRules?: JsonValue[] | null,
+  l3FirewallRules?: JsonValue[] | null,
+  l7FirewallRules?: JsonValue[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contentFiltering full type">
+
+```text
+{
+  allowedUrlPatterns?: {
+  } | null,
+  blockedUrlPatterns?: {
+  } | null,
+  blockedUrlCategories?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vlanTagging full type">
+
+```text
+{
+  settings?: string | null,
+  vlanId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bonjourForwarding full type">
+
+```text
+{
+  settings?: string | null,
+  rules?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNetflow
+
+`networks.getNetflow`
+
+Return the NetFlow traffic reporting settings for a network. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getNetflow({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportingEnabled` | `boolean \| null` | No | — |
+| `collectorIp` | `string \| null` | No | — |
+| `collectorPort` | `number \| string \| null` | No | — |
+| `etaEnabled` | `boolean \| null` | No | — |
+| `etaDstPort` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getNetworkHealthChannelUtilization
+
+`networks.getNetworkHealthChannelUtilization`
+
+Get the channel utilization over each radio for all APs in a network. OAuth needs wireless:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getNetworkHealthChannelUtilization({ networkId: '123', perPage: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `t0` | `string` | No | — |
+| `t1` | `string` | No | — |
+| `timespan` | `number` | No | — |
+| `resolution` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  serial?: string | null,
+  model?: string | null,
+  tags?: string | null,
+  wifi0?: JsonValue[] | null,
+  wifi1?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`networks.getSettings`
+
+Return the settings for a network. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getSettings({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `localStatusPageEnabled` | `boolean \| null` | No | — |
+| `remoteStatusPageEnabled` | `boolean \| null` | No | — |
+| `localStatusPage` | `object \| null` | No | — |
+| `securePort` | `object \| null` | No | — |
+| `fips` | `object \| null` | No | — |
+| `namedVlans` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="localStatusPage full type">
+
+```text
+{
+  authentication?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="securePort full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fips full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="namedVlans full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTraffic
+
+`networks.getTraffic`
+
+Return the traffic analysis data for this network. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getTraffic({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `t0` | `string` | No | — |
+| `timespan` | `number` | No | — |
+| `deviceType` | `appliance \| combined \| switch \| wireless` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  application?: string | null,
+  destination?: string | null,
+  protocol?: string | null,
+  port?: number | string | null,
+  sent?: number | string | null,
+  recv?: number | string | null,
+  numClients?: number | string | null,
+  activeTime?: number | string | null,
+  flows?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTrafficAnalysis
+
+`networks.getTrafficAnalysis`
+
+Return the traffic analysis settings for a network. OAuth needs sdwan:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getTrafficAnalysis({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mode` | `string \| null` | No | — |
+| `customPieChartItems` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customPieChartItems full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrafficShapingApplicationCategories
+
+`networks.getTrafficShapingApplicationCategories`
+
+Returns the application categories for traffic shaping rules. OAuth needs sdwan:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getTrafficShapingApplicationCategories({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationCategories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applicationCategories full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrafficShapingDscpTaggingOptions
+
+`networks.getTrafficShapingDscpTaggingOptions`
+
+Returns the available DSCP tagging options for your traffic shaping rules. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getTrafficShapingDscpTaggingOptions({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  dscpTagValue?: number | string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getVlanProfile
+
+`networks.getVlanProfile`
+
+Get an existing VLAN profile of a network. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getVlanProfile({ networkId: '123', iname: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `iname` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `iname` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `activeVlans` | `string \| null` | No | — |
+| `vlanNames` | `object[] \| null` | No | — |
+| `vlanGroups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vlanNames full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="vlanGroups full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVlanProfilesAssignmentsByDevice
+
+`networks.getVlanProfilesAssignmentsByDevice`
+
+Get the assigned VLAN Profiles for devices in a network. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.getVlanProfilesAssignmentsByDevice({
+	networkId: '123',
+	perPage: 10,
+	serials: ['sample'],
+	productTypes: ['switch'],
+	stackIds: ['sample'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+| `serials` | `string[]` | No | — |
+| `productTypes` | `(switch \| wireless)[]` | No | — |
+| `stackIds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  serial?: string | null,
+  mac?: string | null,
+  productType?: string | null,
+  configurationSource?: string | null,
+  vlanProfile?: {
+    name?: string | null
+  } | null,
+  stack?: {
+    id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBluetoothClients
+
+`networks.listBluetoothClients`
+
+List the Bluetooth clients seen by APs in this network. OAuth needs wireless:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.listBluetoothClients({ networkId: '123', perPage: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `t0` | `string` | No | — |
+| `timespan` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+| `includeConnectivityHistory` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  mac?: string | null,
+  networkId?: string | number | null,
+  name?: string | null,
+  deviceName?: string | null,
+  manufacturer?: string | null,
+  lastSeen?: number | string | null,
+  seenByDeviceMac?: string | null,
+  inSightAlert?: boolean | null,
+  outOfSightAlert?: boolean | null,
+  tags?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClients
+
+`networks.listClients`
+
+List the clients that have used this network in the timespan. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.listClients({
+	networkId: '123',
+	perPage: 10,
+	statuses: ['Offline'],
+	recentDeviceConnections: ['Wired'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `t0` | `string` | No | — |
+| `timespan` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+| `statuses` | `(Offline \| Online)[]` | No | — |
+| `ip` | `string` | No | — |
+| `ip6` | `string` | No | — |
+| `ip6Local` | `string` | No | — |
+| `mac` | `string` | No | — |
+| `os` | `string` | No | — |
+| `pskGroup` | `string` | No | — |
+| `description` | `string` | No | — |
+| `vlan` | `string` | No | — |
+| `namedVlan` | `string` | No | — |
+| `recentDeviceConnections` | `(Wired \| Wireless)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  mac?: string | null,
+  ip?: string | null,
+  ip6?: string | null,
+  description?: string | null,
+  firstSeen?: number | string | null,
+  lastSeen?: number | string | null,
+  manufacturer?: string | null,
+  os?: string | null,
+  user?: string | null,
+  vlan?: string | null,
+  ssid?: string | null,
+  switchport?: string | null,
+  wirelessCapabilities?: string | null,
+  smInstalled?: boolean | null,
+  recentDeviceMac?: string | null,
+  status?: string | null,
+  usage?: {
+  } | null,
+  namedVlan?: string | null,
+  adaptivePolicyGroup?: string | null,
+  deviceTypePrediction?: string | null,
+  recentDeviceSerial?: string | null,
+  recentDeviceName?: string | null,
+  recentDeviceConnection?: string | null,
+  notes?: string | null,
+  ip6Local?: string | null,
+  groupPolicy8021x?: string | null,
+  pskGroup?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`networks.listEvents`
+
+List the events for the network. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.listEvents({
+	networkId: '123',
+	includedEventTypes: ['sample'],
+	excludedEventTypes: ['sample'],
+	perPage: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `productType` | `appliance \| camera \| campusGateway \| cellularGateway \| secureConnect \| switch \| systemsManager \| wireless \| wirelessController` | No | — |
+| `includedEventTypes` | `string[]` | No | — |
+| `excludedEventTypes` | `string[]` | No | — |
+| `deviceMac` | `string` | No | — |
+| `deviceSerial` | `string` | No | — |
+| `deviceName` | `string` | No | — |
+| `clientIp` | `string` | No | — |
+| `clientMac` | `string` | No | — |
+| `clientName` | `string` | No | — |
+| `smDeviceMac` | `string` | No | — |
+| `smDeviceName` | `string` | No | — |
+| `eventDetails` | `string` | No | — |
+| `eventSeverity` | `string` | No | — |
+| `isCatalyst` | `boolean` | No | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  message?: string | null,
+  pageStartAt?: string | null,
+  pageEndAt?: string | null,
+  events?: {
+    networkId?: string | number | null,
+    type?: string | null,
+    description?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEventsEventTypes
+
+`networks.listEventsEventTypes`
+
+List the event type to human-readable description. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.listEventsEventTypes({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  category?: string | null,
+  type?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFirmwareUpgradesStagedGroups
+
+`networks.listFirmwareUpgradesStagedGroups`
+
+List of Staged Upgrade Groups in a network. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.listFirmwareUpgradesStagedGroups({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  groupId?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  isDefault?: boolean | null,
+  assignedDevices?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listGroupPolicies
+
+`networks.listGroupPolicies`
+
+List the group policies in a network. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.listGroupPolicies({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  groupPolicyId?: string | number | null,
+  scheduling?: {
+  } | null,
+  bandwidth?: {
+  } | null,
+  firewallAndTrafficShaping?: {
+  } | null,
+  contentFiltering?: {
+  } | null,
+  splashAuthSettings?: string | null,
+  vlanTagging?: {
+  } | null,
+  bonjourForwarding?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTopologyLinkLayer
+
+`networks.listTopologyLinkLayer`
+
+List the LLDP and CDP information for all discovered devices and connections in a network. OAuth needs dashboard:general:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.listTopologyLinkLayer({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+| `errors` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  mac?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVlanProfiles
+
+`networks.listVlanProfiles`
+
+List VLAN profiles for a network. OAuth needs dashboard:general:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.networks.listVlanProfiles({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  iname?: string | null,
+  name?: string | null,
+  isDefault?: boolean | null,
+  activeVlans?: string | null,
+  vlanNames?: JsonValue[] | null,
+  vlanGroups?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## provisionClients
+
+`networks.provisionClients`
+
+Provisions a client with a name and policy. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.provisionClients({
+	networkId: '123',
+	body: {
+		clients: [{ mac: '00:11:22:33:44:55', name: 'Miles\'s phone' }],
+		devicePolicy: 'Group policy',
+		groupPolicyId: '101',
+		policiesBySecurityAppliance: { devicePolicy: 'Normal' },
+		policiesBySsid: {
+			0: { devicePolicy: 'Group policy', groupPolicyId: '101' },
+			1: { devicePolicy: 'Group policy', groupPolicyId: '101' },
+			2: { devicePolicy: 'Group policy', groupPolicyId: '101' },
+			3: { devicePolicy: 'Group policy', groupPolicyId: '101' },
+			4: { devicePolicy: 'Group policy', groupPolicyId: '101' },
+			5: { devicePolicy: 'Group policy', groupPolicyId: '101' },
+			6: { devicePolicy: 'Group policy', groupPolicyId: '101' },
+			7: { devicePolicy: 'Group policy', groupPolicyId: '101' },
+			8: { devicePolicy: 'Group policy', groupPolicyId: '101' },
+			9: { devicePolicy: 'Group policy', groupPolicyId: '101' },
+			10: { devicePolicy: 'Group policy', groupPolicyId: '101' },
+			11: { devicePolicy: 'Group policy', groupPolicyId: '101' },
+			12: { devicePolicy: 'Group policy', groupPolicyId: '101' },
+			13: { devicePolicy: 'Group policy', groupPolicyId: '101' },
+			14: { devicePolicy: 'Group policy', groupPolicyId: '101' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  clients: {
+    mac: string,
+    name?: string
+  }[],
+  devicePolicy: Allowed | Blocked | Group policy | Normal | Per connection,
+  groupPolicyId?: string | number,
+  policiesBySecurityAppliance?: {
+    devicePolicy: Allowed | Blocked | Normal
+  },
+  policiesBySsid?: {
+    0?: {
+      devicePolicy: Allowed | Blocked | Group policy | Normal,
+      groupPolicyId?: string | number
+    },
+    1?: {
+      devicePolicy: Allowed | Blocked | Group policy | Normal,
+      groupPolicyId?: string | number
+    },
+    2?: {
+      devicePolicy: Allowed | Blocked | Group policy | Normal,
+      groupPolicyId?: string | number
+    },
+    3?: {
+      devicePolicy: Allowed | Blocked | Group policy | Normal,
+      groupPolicyId?: string | number
+    },
+    4?: {
+      devicePolicy: Allowed | Blocked | Group policy | Normal,
+      groupPolicyId?: string | number
+    },
+    5?: {
+      devicePolicy: Allowed | Blocked | Group policy | Normal,
+      groupPolicyId?: string | number
+    },
+    6?: {
+      devicePolicy: Allowed | Blocked | Group policy | Normal,
+      groupPolicyId?: string | number
+    },
+    7?: {
+      devicePolicy: Allowed | Blocked | Group policy | Normal,
+      groupPolicyId?: string | number
+    },
+    8?: {
+      devicePolicy: Allowed | Blocked | Group policy | Normal,
+      groupPolicyId?: string | number
+    },
+    9?: {
+      devicePolicy: Allowed | Blocked | Group policy | Normal,
+      groupPolicyId?: string | number
+    },
+    10?: {
+      devicePolicy: Allowed | Blocked | Group policy | Normal,
+      groupPolicyId?: string | number
+    },
+    11?: {
+      devicePolicy: Allowed | Blocked | Group policy | Normal,
+      groupPolicyId?: string | number
+    },
+    12?: {
+      devicePolicy: Allowed | Blocked | Group policy | Normal,
+      groupPolicyId?: string | number
+    },
+    13?: {
+      devicePolicy: Allowed | Blocked | Group policy | Normal,
+      groupPolicyId?: string | number
+    },
+    14?: {
+      devicePolicy: Allowed | Blocked | Group policy | Normal,
+      groupPolicyId?: string | number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clients` | `object[] \| null` | No | — |
+| `devicePolicy` | `string \| null` | No | — |
+| `groupPolicyId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clients full type">
+
+```text
+{
+  mac?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reassignVlanProfilesAssignments
+
+`networks.reassignVlanProfilesAssignments`
+
+Update the assigned VLAN Profile for devices in a network. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.reassignVlanProfilesAssignments({
+	networkId: '123',
+	body: {
+		vlanProfile: { iname: 'Profile1' },
+		serials: ['Q234-ABCD-5678'],
+		stackIds: ['1234'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  vlanProfile?: {
+    iname: string
+  },
+  serials: string[],
+  stackIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vlanProfile` | `object \| null` | No | — |
+| `serials` | `string[] \| null` | No | — |
+| `stackIds` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vlanProfile full type">
+
+```text
+{
+  iname?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeDevices
+
+`networks.removeDevices`
+
+Remove a single device. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.removeDevices({
+	networkId: '123',
+	body: { serial: 'Q234-ABCD-5678' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  serial: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## rollbacksFirmwareUpgradesStagedEvents
+
+`networks.rollbacksFirmwareUpgradesStagedEvents`
+
+Rollback a Staged Upgrade Event for a network. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.rollbacksFirmwareUpgradesStagedEvents({
+	networkId: '123',
+	body: {
+		stages: [{
+			group: { id: '1234' },
+			milestones: { scheduledFor: '2018-02-11T00:00:00Z' },
+		}],
+		reasons: [{ category: 'performance', comment: 'Network was slower with the upgrade' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  stages: {
+    group?: {
+      id: string | number
+    },
+    milestones?: {
+      scheduledFor: string
+    }
+  }[],
+  reasons?: {
+    category: broke old features | other | performance | stability | testing | unifying networks versions,
+    comment: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object \| null` | No | — |
+| `stages` | `object[] \| null` | No | — |
+| `reasons` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  switch?: {
+  } | null,
+  switchCatalyst?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stages full type">
+
+```text
+{
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reasons full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## split
+
+`networks.split`
+
+Split a combined network into individual networks for each type of device. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.split({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resultingNetworks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resultingNetworks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  tags?: JsonValue | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unbind
+
+`networks.unbind`
+
+Unbind a network from a template. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.unbind({
+	networkId: '123',
+	body: { retainConfigs: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  retainConfigs?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `productTypes` | `string[] \| null` | No | — |
+| `timeZone` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `enrollmentString` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `isBoundToConfigTemplate` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`networks.update`
+
+Update a network. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.update({
+	networkId: '123',
+	body: {
+		name: 'Main Office',
+		timeZone: 'America/Los_Angeles',
+		tags: ['tag1', 'tag2'],
+		enrollmentString: 'my-enrollment-string',
+		notes: 'Additional description of the network',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  timeZone?: string,
+  tags?: string[],
+  enrollmentString?: string,
+  notes?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `productTypes` | `string[] \| null` | No | — |
+| `timeZone` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `enrollmentString` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `isBoundToConfigTemplate` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateAlertsSettings
+
+`networks.updateAlertsSettings`
+
+Update the alert configuration for this network. OAuth needs dashboard:general:telemetry:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.updateAlertsSettings({
+	networkId: '123',
+	body: {
+		defaultDestinations: {
+			emails: ['miles@meraki.com'],
+			allAdmins: true,
+			snmp: true,
+			httpServerIds: ['aHR0cHM6Ly93d3cuZXhhbXBsZS5jb20vd2ViaG9va3M='],
+		},
+		alerts: [{
+			type: 'gatewayDown',
+			enabled: true,
+			alertDestinations: {
+				emails: ['miles@meraki.com'],
+				smsNumbers: ['+15555555555'],
+				allAdmins: false,
+				snmp: false,
+				httpServerIds: ['aHR0cHM6Ly93d3cuZXhhbXBsZS5jb20vd2ViaG9va3M='],
+			},
+			filters: {
+				conditions: [{
+					type: 'temperature',
+					unit: 'celsius',
+					duration: 0,
+					direction: '+',
+					threshold: 72.5,
+				}],
+				failureType: '802.1X auth fail',
+				lookbackWindow: 360,
+				minDuration: 60,
+				name: 'Filter',
+				period: 1800,
+				priority: '',
+				regex: '[a-z]',
+				selector: '{"smartSensitivity":"medium","smartEnabled":false,"eventReminderPeriodSecs":10800}',
+				serials: ['Q234-ABCD-0001', 'Q234-ABCD-0002', 'Q234-ABCD-0003'],
+				ssidNum: 1,
+				tag: 'tag1',
+				threshold: 30,
+				timeout: 60,
+			},
+		}],
+		muting: {
+			byPortSchedules: { enabled: true },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  defaultDestinations?: {
+    emails?: string[],
+    allAdmins?: boolean,
+    snmp?: boolean,
+    httpServerIds?: string[]
+  },
+  alerts?: {
+    type: string,
+    enabled?: boolean,
+    alertDestinations?: {
+      emails?: string[],
+      smsNumbers?: string[],
+      allAdmins?: boolean,
+      snmp?: boolean,
+      httpServerIds?: string[]
+    },
+    filters?: {
+      conditions?: {
+        type?: string,
+        unit?: string | null,
+        duration?: number,
+        direction?: + | -,
+        threshold?: number
+      }[],
+      failureType?: string,
+      lookbackWindow?: number,
+      minDuration?: number,
+      name?: string,
+      period?: number,
+      priority?: string,
+      regex?: string,
+      selector?: string,
+      serials?: string[],
+      ssidNum?: number,
+      tag?: string,
+      threshold?: number,
+      timeout?: number
+    }
+  }[],
+  muting?: {
+    byPortSchedules?: {
+      enabled?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaultDestinations` | `object \| null` | No | — |
+| `alerts` | `object[] \| null` | No | — |
+| `muting` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="defaultDestinations full type">
+
+```text
+{
+  emails?: string[] | null,
+  allAdmins?: boolean | null,
+  snmp?: boolean | null,
+  httpServerIds?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="alerts full type">
+
+```text
+{
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="muting full type">
+
+```text
+{
+  byPortSchedules?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateClientPolicy
+
+`networks.updateClientPolicy`
+
+Update the policy assigned to a client on the network. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.updateClientPolicy({
+	networkId: '123',
+	clientId: '123',
+	body: { devicePolicy: 'Different policies by SSID', groupPolicyId: '101' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `clientId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  devicePolicy: string,
+  groupPolicyId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mac` | `string \| null` | No | — |
+| `devicePolicy` | `string \| null` | No | — |
+| `groupPolicyId` | `string \| number \| null` | No | — |
+| `policiesBySsid` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policiesBySsid full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFirmwareUpgrades
+
+`networks.updateFirmwareUpgrades`
+
+Update firmware upgrade information for a network. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.updateFirmwareUpgrades({
+	networkId: '123',
+	body: {
+		upgradeWindow: { dayOfWeek: 'sun', hourOfDay: '4:00' },
+		timezone: 'America/Los_Angeles',
+		products: {
+			wireless: {
+				nextUpgrade: {
+					strategy: 'minimizeUpgradeTime',
+					predownload: { enabled: false },
+					time: '2019-03-17T17:22:52Z',
+					toVersion: { id: '1000' },
+				},
+				participateInNextBetaRelease: false,
+			},
+			appliance: {
+				nextUpgrade: {
+					time: '2019-03-17T17:22:52Z',
+					toVersion: { id: '1001' },
+				},
+				participateInNextBetaRelease: false,
+			},
+			switch: {
+				nextUpgrade: {
+					time: '2019-03-17T17:22:52Z',
+					toVersion: { id: '1002' },
+				},
+				participateInNextBetaRelease: false,
+			},
+			camera: {
+				nextUpgrade: {
+					time: '2019-03-17T17:22:52Z',
+					toVersion: { id: '1003' },
+				},
+				participateInNextBetaRelease: false,
+			},
+			cellularGateway: {
+				nextUpgrade: {
+					time: '2019-03-17T17:22:52Z',
+					toVersion: { id: '1004' },
+				},
+				participateInNextBetaRelease: false,
+			},
+			sensor: {
+				nextUpgrade: {
+					time: '2019-03-17T17:22:52Z',
+					toVersion: { id: '1005' },
+				},
+				participateInNextBetaRelease: false,
+			},
+			wirelessController: {
+				nextUpgrade: {
+					time: '2019-03-17T17:22:52Z',
+					toVersion: { id: '1006' },
+				},
+				participateInNextBetaRelease: false,
+			},
+			campusGateway: {
+				nextUpgrade: {
+					strategy: 'minimizeUpgradeTime',
+					time: '2019-03-17T17:22:52Z',
+					toVersion: { id: '1007' },
+				},
+				participateInNextBetaRelease: false,
+			},
+			secureConnect: {
+				nextUpgrade: {
+					time: '2019-03-17T17:22:52Z',
+					toVersion: { id: '1008' },
+				},
+				participateInNextBetaRelease: false,
+			},
+			switchCatalyst: {
+				nextUpgrade: {
+					time: '2019-03-17T17:22:52Z',
+					toVersion: { id: '1234' },
+				},
+				participateInNextBetaRelease: false,
+			},
+		},
+		featureLossAcknowledgements: [{
+			networkId: 'N_1234',
+			productType: 'wireless',
+			removedFeatureCheckNames: ['snmp-auth-and-privacy-check'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  upgradeWindow?: {
+    dayOfWeek: fri | friday | mon | monday | sat | saturday | sun | sunday | thu | thursday | tue | tuesday | wed | wednesday,
+    hourOfDay: 0:00 | 10:00 | 11:00 | 12:00 | 13:00 | 14:00 | 15:00 | 16:00 | 17:00 | 18:00 | 19:00 | 1:00 | 20:00 | 21:00 | 22:00 | 23:00 | 2:00 | 3:00 | 4:00 | 5:00 | 6:00 | 7:00 | 8:00 | 9:00
+  },
+  timezone?: string,
+  products?: {
+    wireless?: {
+      nextUpgrade?: {
+        strategy?: minimizeClientDowntime | minimizeUpgradeTime,
+        predownload?: {
+          enabled?: boolean
+        },
+        time?: string,
+        toVersion?: {
+          id?: string | number
+        }
+      },
+      participateInNextBetaRelease?: boolean
+    },
+    appliance?: {
+      nextUpgrade?: {
+        time?: string,
+        toVersion?: {
+          id?: string | number
+        }
+      },
+      participateInNextBetaRelease?: boolean
+    },
+    switch?: {
+      nextUpgrade?: {
+        time?: string,
+        toVersion?: {
+          id?: string | number
+        }
+      },
+      participateInNextBetaRelease?: boolean
+    },
+    camera?: {
+      nextUpgrade?: {
+        time?: string,
+        toVersion?: {
+          id?: string | number
+        }
+      },
+      participateInNextBetaRelease?: boolean
+    },
+    cellularGateway?: {
+      nextUpgrade?: {
+        time?: string,
+        toVersion?: {
+          id?: string | number
+        }
+      },
+      participateInNextBetaRelease?: boolean
+    },
+    sensor?: {
+      nextUpgrade?: {
+        time?: string,
+        toVersion?: {
+          id?: string | number
+        }
+      },
+      participateInNextBetaRelease?: boolean
+    },
+    wirelessController?: {
+      nextUpgrade?: {
+        time?: string,
+        toVersion?: {
+          id?: string | number
+        }
+      },
+      participateInNextBetaRelease?: boolean
+    },
+    campusGateway?: {
+      nextUpgrade?: {
+        strategy?: minimizeClientDowntime | minimizeUpgradeTime,
+        time?: string,
+        toVersion?: {
+          id?: string | number
+        }
+      },
+      participateInNextBetaRelease?: boolean
+    },
+    secureConnect?: {
+      nextUpgrade?: {
+        time?: string,
+        toVersion?: {
+          id?: string | number
+        }
+      },
+      participateInNextBetaRelease?: boolean
+    },
+    switchCatalyst?: {
+      nextUpgrade?: {
+        time?: string,
+        toVersion?: {
+          id?: string | number
+        }
+      },
+      participateInNextBetaRelease?: boolean
+    }
+  },
+  featureLossAcknowledgements?: {
+    networkId: string | number,
+    productType?: appliance | camera | campusGateway | cellularGateway | secureConnect | sensor | switch | systemsManager | wireless | wirelessController,
+    removedFeatureCheckNames: snmp-auth-and-privacy-check[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upgradeWindow` | `object \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `products` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="upgradeWindow full type">
+
+```text
+{
+  dayOfWeek?: string | null,
+  hourOfDay?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  wireless?: {
+  } | null,
+  appliance?: {
+  } | null,
+  switch?: {
+  } | null,
+  camera?: {
+  } | null,
+  cellularGateway?: {
+  } | null,
+  sensor?: {
+  } | null,
+  wirelessController?: {
+  } | null,
+  campusGateway?: {
+  } | null,
+  secureConnect?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFirmwareUpgradesStagedEvents
+
+`networks.updateFirmwareUpgradesStagedEvents`
+
+Update the Staged Upgrade Event for a network. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.updateFirmwareUpgradesStagedEvents({
+	networkId: '123',
+	body: {
+		products: {
+			switchCatalyst: {},
+		},
+		stages: [{
+			group: { id: '1234' },
+			milestones: { scheduledFor: '2018-02-11T00:00:00Z' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  products?: {
+    switchCatalyst?: {
+      nextUpgrade?: Record<string, JsonValue>
+    }
+  },
+  stages: {
+    group?: {
+      id: string | number
+    },
+    milestones?: {
+      scheduledFor: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object \| null` | No | — |
+| `stages` | `object[] \| null` | No | — |
+| `reasons` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  switch?: {
+  } | null,
+  switchCatalyst?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stages full type">
+
+```text
+{
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reasons full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFirmwareUpgradesStagedGroup
+
+`networks.updateFirmwareUpgradesStagedGroup`
+
+Update a Staged Upgrade Group for a network. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.updateFirmwareUpgradesStagedGroup({
+	networkId: '123',
+	groupId: '123',
+	body: {
+		name: 'My Staged Upgrade Group',
+		description: 'The description of the group',
+		isDefault: false,
+		assignedDevices: {
+			devices: [{ serial: 'Q234-ABCD-5678', name: 'Device Name' }],
+			switchStacks: [{ id: '1234', name: 'Stack Name' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `groupId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  isDefault: boolean,
+  assignedDevices?: {
+    devices?: {
+      serial: string,
+      name?: string
+    }[],
+    switchStacks?: {
+      id: string | number,
+      name?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `assignedDevices` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignedDevices full type">
+
+```text
+{
+  devices?: JsonValue[] | null,
+  switchStacks?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFirmwareUpgradesStagedStages
+
+`networks.updateFirmwareUpgradesStagedStages`
+
+Assign Staged Upgrade Group order in the sequence. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.updateFirmwareUpgradesStagedStages({
+	networkId: '123',
+	body: {
+		_json: [{
+			group: { id: '1234' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  _json?: {
+    group?: {
+      id: string | number
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  group?: {
+    id?: string | number | null,
+    name?: string | null,
+    description?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateGroupPolicy
+
+`networks.updateGroupPolicy`
+
+Update a group policy. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.updateGroupPolicy({
+	networkId: '123',
+	groupPolicyId: '123',
+	body: {
+		name: 'No video streaming',
+		scheduling: {
+			enabled: true,
+			monday: { active: true, from: '9:00', to: '17:00' },
+			tuesday: { active: true, from: '9:00', to: '17:00' },
+			wednesday: { active: true, from: '9:00', to: '17:00' },
+			thursday: { active: true, from: '9:00', to: '17:00' },
+			friday: { active: true, from: '9:00', to: '17:00' },
+			saturday: { active: true, from: '9:00', to: '17:00' },
+			sunday: { active: true, from: '9:00', to: '17:00' },
+		},
+		bandwidth: {
+			settings: 'custom',
+			bandwidthLimits: { limitUp: 1000000, limitDown: 1000000 },
+		},
+		firewallAndTrafficShaping: {
+			settings: 'custom',
+			trafficShapingRules: [{
+				definitions: [{ type: 'host', value: 'google.com' }],
+				perClientBandwidthLimits: {
+					settings: 'custom',
+					bandwidthLimits: { limitUp: 1000000, limitDown: 1000000 },
+				},
+				dscpTagValue: 0,
+				pcpTagValue: 0,
+				priority: 'normal',
+			}],
+			l3FirewallRules: [{
+				comment: 'Allow TCP traffic to subnet with HTTP servers.',
+				policy: 'allow',
+				protocol: 'tcp',
+				destPort: '443',
+				destCidr: '192.168.1.0/24',
+			}],
+			l7FirewallRules: [{ policy: 'deny', type: 'host', value: 'google.com' }],
+		},
+		contentFiltering: {
+			allowedUrlPatterns: {
+				settings: 'network default',
+				patterns: [],
+			},
+			blockedUrlPatterns: {
+				settings: 'append',
+				patterns: ['http://www.example.com', 'http://www.betting.com'],
+			},
+			blockedUrlCategories: {
+				settings: 'override',
+				categories: ['meraki:contentFiltering/category/1', 'meraki:contentFiltering/category/7'],
+			},
+		},
+		splashAuthSettings: 'bypass',
+		vlanTagging: { settings: 'custom', vlanId: '1' },
+		bonjourForwarding: {
+			settings: 'custom',
+			rules: [{
+				description: 'A simple bonjour rule',
+				vlanId: '1',
+				services: ['All Services'],
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `groupPolicyId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  scheduling?: {
+    enabled?: boolean,
+    monday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    tuesday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    wednesday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    thursday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    friday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    saturday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    sunday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    }
+  },
+  bandwidth?: {
+    settings?: custom | ignore | network default,
+    bandwidthLimits?: {
+      limitUp?: number | null,
+      limitDown?: number | null
+    }
+  },
+  firewallAndTrafficShaping?: {
+    settings?: custom | ignore | network default,
+    trafficShapingRules?: {
+      definitions: {
+        type: application | applicationCategory | host | ipRange | localNet | port,
+        value: string
+      }[],
+      perClientBandwidthLimits?: {
+        settings?: string,
+        bandwidthLimits?: {
+          limitUp?: number,
+          limitDown?: number
+        }
+      },
+      dscpTagValue?: number | null,
+      pcpTagValue?: number | null,
+      priority?: string
+    }[],
+    l3FirewallRules?: {
+      comment?: string,
+      policy: string,
+      protocol: string,
+      destPort?: string,
+      destCidr: string
+    }[],
+    l7FirewallRules?: {
+      policy?: deny,
+      type?: application | applicationCategory | host | ipRange | port,
+      value?: string
+    }[]
+  },
+  contentFiltering?: {
+    allowedUrlPatterns?: {
+      settings?: append | network default | override,
+      patterns?: string[]
+    },
+    blockedUrlPatterns?: {
+      settings?: append | network default | override,
+      patterns?: string[]
+    },
+    blockedUrlCategories?: {
+      settings?: append | network default | override,
+      categories?: string[]
+    }
+  },
+  splashAuthSettings?: bypass | network default,
+  vlanTagging?: {
+    settings?: custom | ignore | network default,
+    vlanId?: string | number
+  },
+  bonjourForwarding?: {
+    settings?: custom | ignore | network default,
+    rules?: {
+      description?: string,
+      vlanId: string | number,
+      services: (AFP | AirPlay | All Services | Apple screen share | BitTorrent | Chromecast | FTP | Printers | SSH | Samba | Scanners | Spotify | iChat | iTunes)[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupPolicyId` | `string \| number \| null` | No | — |
+| `scheduling` | `object \| null` | No | — |
+| `bandwidth` | `object \| null` | No | — |
+| `firewallAndTrafficShaping` | `object \| null` | No | — |
+| `contentFiltering` | `object \| null` | No | — |
+| `splashAuthSettings` | `string \| null` | No | — |
+| `vlanTagging` | `object \| null` | No | — |
+| `bonjourForwarding` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scheduling full type">
+
+```text
+{
+  enabled?: boolean | null,
+  monday?: {
+  } | null,
+  tuesday?: {
+  } | null,
+  wednesday?: {
+  } | null,
+  thursday?: {
+  } | null,
+  friday?: {
+  } | null,
+  saturday?: {
+  } | null,
+  sunday?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bandwidth full type">
+
+```text
+{
+  settings?: string | null,
+  bandwidthLimits?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="firewallAndTrafficShaping full type">
+
+```text
+{
+  settings?: string | null,
+  trafficShapingRules?: JsonValue[] | null,
+  l3FirewallRules?: JsonValue[] | null,
+  l7FirewallRules?: JsonValue[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contentFiltering full type">
+
+```text
+{
+  allowedUrlPatterns?: {
+  } | null,
+  blockedUrlPatterns?: {
+  } | null,
+  blockedUrlCategories?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vlanTagging full type">
+
+```text
+{
+  settings?: string | null,
+  vlanId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bonjourForwarding full type">
+
+```text
+{
+  settings?: string | null,
+  rules?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetflow
+
+`networks.updateNetflow`
+
+Update the NetFlow traffic reporting settings for a network. OAuth needs dashboard:general:telemetry:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.updateNetflow({
+	networkId: '123',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reportingEnabled?: boolean,
+  collectorIp?: string,
+  collectorPort?: number,
+  etaEnabled?: boolean,
+  etaDstPort?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportingEnabled` | `boolean \| null` | No | — |
+| `collectorIp` | `string \| null` | No | — |
+| `collectorPort` | `number \| string \| null` | No | — |
+| `etaEnabled` | `boolean \| null` | No | — |
+| `etaDstPort` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## updateSettings
+
+`networks.updateSettings`
+
+Update the settings for a network. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.updateSettings({
+	networkId: '123',
+	body: {
+		localStatusPageEnabled: true,
+		remoteStatusPageEnabled: true,
+		localStatusPage: {
+			authentication: { enabled: false, username: 'admin', password: 'miles123' },
+		},
+		securePort: { enabled: false },
+		namedVlans: { enabled: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  localStatusPageEnabled?: boolean,
+  remoteStatusPageEnabled?: boolean,
+  localStatusPage?: {
+    authentication?: {
+      enabled?: boolean,
+      username?: string | null,
+      password?: string | null
+    }
+  },
+  securePort?: {
+    enabled?: boolean
+  },
+  namedVlans?: {
+    enabled: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `localStatusPageEnabled` | `boolean \| null` | No | — |
+| `remoteStatusPageEnabled` | `boolean \| null` | No | — |
+| `localStatusPage` | `object \| null` | No | — |
+| `securePort` | `object \| null` | No | — |
+| `fips` | `object \| null` | No | — |
+| `namedVlans` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="localStatusPage full type">
+
+```text
+{
+  authentication?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="securePort full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fips full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="namedVlans full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTrafficAnalysis
+
+`networks.updateTrafficAnalysis`
+
+Update the traffic analysis settings for a network. OAuth needs sdwan:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.updateTrafficAnalysis({
+	networkId: '123',
+	body: {
+		mode: 'disabled',
+		customPieChartItems: [{ name: 'Item from hostname', type: 'host', value: 'example.com' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mode?: basic | detailed | disabled,
+  customPieChartItems?: {
+    name: string,
+    type: host | ipRange | port,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mode` | `string \| null` | No | — |
+| `customPieChartItems` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customPieChartItems full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateVlanProfile
+
+`networks.updateVlanProfile`
+
+Update an existing VLAN profile of a network. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.updateVlanProfile({
+	networkId: '123',
+	iname: 'sample',
+	body: {
+		name: 'My VLAN profile name',
+		activeVlans: '1-1000',
+		vlanNames: [{
+			name: 'named-1',
+			vlanId: '1',
+			adaptivePolicyGroup: { id: '791' },
+		}],
+		vlanGroups: [{ name: 'named-group-1', vlanIds: '2,5-7' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `iname` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  activeVlans?: string,
+  vlanNames: {
+    name: string,
+    vlanId: string | number,
+    adaptivePolicyGroup?: {
+      id?: string | number
+    }
+  }[],
+  vlanGroups: {
+    name: string,
+    vlanIds: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `iname` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `activeVlans` | `string \| null` | No | — |
+| `vlanNames` | `object[] \| null` | No | — |
+| `vlanGroups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vlanNames full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="vlanGroups full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## vmxDevicesClaim
+
+`networks.vmxDevicesClaim`
+
+Claim a vMX into a network. OAuth needs dashboard:general:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.networks.vmxDevicesClaim({
+	networkId: '123',
+	body: { size: 'small' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  size: 100 | large | medium | small | xlarge
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `lat` | `number \| string \| null` | No | — |
+| `lng` | `number \| string \| null` | No | — |
+| `address` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `networkId` | `string \| number \| null` | No | — |
+| `serial` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `imei` | `string \| null` | No | — |
+| `mac` | `string \| null` | No | — |
+| `lanIp` | `string \| null` | No | — |
+| `firmware` | `string \| null` | No | — |
+| `productType` | `string \| null` | No | — |
+| `details` | `object[] \| null` | No | — |
+| `configurationUpdatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
