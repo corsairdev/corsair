@@ -44,7 +44,17 @@ it.each(cases)(
 						),
 			);
 		const result = await run({ key } as never, c.args as never);
-		expect(result).toEqual(c.response);
+		if (
+			['users.current', 'users.updateProfile', 'users.updateAvatar'].includes(
+				c.id,
+			)
+		) {
+			expect(c.response).toHaveProperty('comet_channel');
+			expect(result).not.toHaveProperty('comet_channel');
+			const expected = { ...(c.response as object) };
+			Reflect.deleteProperty(expected, 'comet_channel');
+			expect(result).toEqual(expected);
+		} else expect(result).toEqual(c.response);
 		expect(spy).toHaveBeenCalledTimes(1);
 		const [url, init] = spy.mock.calls[0]!;
 		expect(String(url)).toBe(c.url);
@@ -87,6 +97,7 @@ it('removes only the top-level session credential', async () => {
 	const data = {
 		id: 1,
 		token: 'token',
+		comet_channel: 'private',
 		contact_info: 'secret',
 		profile: { token: 'owned' },
 	};

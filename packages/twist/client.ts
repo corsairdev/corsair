@@ -112,8 +112,10 @@ export async function send(
 			id === 'users.current' ||
 			id === 'users.updateProfile' ||
 			id === 'users.updateAvatar'
-		)
+		) {
 			Reflect.deleteProperty(value, 'token');
+			Reflect.deleteProperty(value, 'comet_channel');
+		}
 		if (id === 'urlJoin.get' && 'url' in value) return { enabled: !!value.url };
 		const code =
 			'error_code' in value

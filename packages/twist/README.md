@@ -14,7 +14,7 @@ For public use, [create a general integration](https://twist.com/app_console/cre
 
 The full integration requests user:write for profile and presence, workspaces:write for teams and members, notifications:write for preferences, attachments:write for files and search:read for search. The channels:remove, threads:remove, comments:remove, messages:remove, groups:remove and reactions:remove permissions include reading, editing and deletion in their respective areas.
 
-Start with workspaces.list and pass the chosen workspace_id to channels.list. Workspace membership uses the replacement v4 endpoints in the [v3 reference](https://developer.twist.com/v3/#workspace-users). Pass recipients explicitly before posting. Use comments.add with thread_action set to close or reopen. Reuse a temp_id where supported when retrying an interrupted request.
+Start with workspaces.list and pass the chosen workspace_id to channels.list. Workspace membership uses the replacement v4 endpoints in the [v3 reference](https://developer.twist.com/v3/#workspace-users). Pass recipients explicitly before posting. Use comments.add with thread_action set to close or reopen. After an interrupted send, check the thread before sending again. Temporary IDs do not guarantee safe retries.
 
 Upload an attachment with a fresh UUID as attachment_id and pass the result in attachments when posting. Avatars support up to 10 MiB and attachments up to 100 MiB. Use hooks.subscribe only with your own HTTPS receiver. Twist does not document signed delivery. Treat invitation links and loop-in addresses as credentials.
 

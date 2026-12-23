@@ -19,7 +19,7 @@ const usersRecord = z.looseObject({
 	avatar_id: identifier.nullish(),
 	avatar_urls: z.looseObject({}).nullish(),
 	id: identifier.nullish(),
-	comet_channel: z.string().nullish(),
+
 	lang: z.string().nullish(),
 	away_mode: z.looseObject({}).nullish(),
 	first_name: z.string().nullish(),

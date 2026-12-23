@@ -10,7 +10,7 @@ For public use, [create a general integration](https://twist.com/app_console/cre
 
 The full integration requests user:write for profile and presence, workspaces:write for teams and members, notifications:write for preferences, attachments:write for files and search:read for search. The channels:remove, threads:remove, comments:remove, messages:remove, groups:remove and reactions:remove permissions include reading, editing and deletion in their respective areas.
 
-Start with workspaces.list and pass the chosen workspace_id to channels.list. Workspace membership uses the replacement v4 endpoints in the [v3 reference](https://developer.twist.com/v3/#workspace-users). Pass recipients explicitly before posting. Use comments.add with thread_action set to close or reopen. Reuse a temp_id where supported when retrying an interrupted request.
+Start with workspaces.list and pass the chosen workspace_id to channels.list. Workspace membership uses the replacement v4 endpoints in the [v3 reference](https://developer.twist.com/v3/#workspace-users). Pass recipients explicitly before posting. Use comments.add with thread_action set to close or reopen. After an interrupted send, check the thread before sending again. Temporary IDs do not guarantee safe retries.
 
 Upload an attachment with a fresh UUID as attachment_id and pass the result in attachments when posting. Avatars support up to 10 MiB and attachments up to 100 MiB. Use hooks.subscribe only with your own HTTPS receiver. Twist does not document signed delivery. Treat invitation links and loop-in addresses as credentials.
 
@@ -74,7 +74,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="OAuth 2.0 (Recommended)">
 
-Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Twist OAuth app.
+Create a general integration in the Twist app console, register the redirect and use the client ID and secret. Twist accepts one comma-separated scope string. Reconnect after revocation.
 
 ```ts
 twist({
@@ -87,7 +87,7 @@ More: [OAuth 2.0](/concepts/oauth)
 </Tab>
 <Tab title="Managed OAuth">
 
-No setup required. Corsair hosts the OAuth app for **Twist** — your tenants connect through Hub when they sign in.
+Managed sign-in requires a Corsair app registration and a Hub provider for twist. Until both are enabled, use your own OAuth app.
 
 ```ts
 twist({
