@@ -14,10 +14,12 @@ const credentials = z.object({
 });
 const caution = ' Check the shop before retrying.';
 const media = 'application/vnd.api+json';
+// Check the untrusted JSON value before indexing any returned field.
 function record(v: unknown): v is Record<string, unknown> {
 	return !!v && typeof v === 'object' && !Array.isArray(v);
 }
 // The product password is a store access credential. Variables and notes belong to the merchant.
+// Single and collection documents both need sanitizing before output validation.
 function sanitize(result: unknown) {
 	if (!record(result)) return result;
 	const resources = [
@@ -29,10 +31,12 @@ function sanitize(result: unknown) {
 			Reflect.deleteProperty(item.attributes, 'password');
 	return result;
 }
+// Shared JSON:API inputs can omit IDs or provide arrays of strings or numbers.
 function relationship(type: string, ids: unknown) {
 	if (!Array.isArray(ids)) return undefined;
 	return { data: ids.map((id) => ({ type, id: String(id) })) };
 }
+// Each operation has its own validated body and relationship keys.
 function content(id: Id, args: Record<string, unknown>) {
 	const { resource: type, idKey } = routes[id];
 	if (id.endsWith('.reorder')) return relationship(type, args.ids);
@@ -51,6 +55,7 @@ function content(id: Id, args: Record<string, unknown>) {
 		},
 	};
 }
+// Error bodies can be absent or contain vendor-specific JSON.
 function failure(id: Id, res: Response, body: unknown) {
 	const detail =
 		record(body) && Array.isArray(body.errors) ? body.errors[0] : undefined;
@@ -97,6 +102,7 @@ function failure(id: Id, res: Response, body: unknown) {
 export async function send(
 	key: z.input<typeof credentials>,
 	id: Id,
+	// The transport accepts the union of all endpoint-specific field sets.
 	args: Record<string, unknown>,
 ) {
 	const auth = credentials.safeParse(key);
@@ -166,6 +172,7 @@ export async function send(
 			? { data: { id: resource, type: routes[id].resource } }
 			: null;
 	}
+	// A response has no trusted shape before parsing by the operation schema.
 	let value: unknown;
 	try {
 		value = JSON.parse(raw);

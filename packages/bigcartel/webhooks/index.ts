@@ -69,6 +69,7 @@ const eventSchema = delivery.transform(({ account_id, type, payload }) => {
 		updatedAt: item?.attributes?.updated_at,
 	};
 });
+// The binder supplies either raw text or an untrusted decoded event.
 function parse(body: unknown) {
 	try {
 		const parsed = reference.safeParse(
@@ -119,6 +120,7 @@ export const webhookContract: PluginWebhookContract = {
 };
 function receive(
 	event: keyof typeof events,
+	// The handler validates each incoming payload before accessing its resource references.
 ): CorsairWebhook<BigcartelContext, unknown, z.output<typeof reference>> {
 	return {
 		match: (req) => parse(req.body)?.action === events[event],

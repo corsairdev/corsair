@@ -36,6 +36,7 @@ export function operation<K extends Id>(
 				userAgent: ctx.options.userAgent,
 			},
 			id,
+			// The schema was selected by operation ID, so its keys differ at runtime.
 			input.data as Record<string, unknown>,
 		);
 		const output = outputs[id].safeParse(raw);

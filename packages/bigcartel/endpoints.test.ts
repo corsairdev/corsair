@@ -11,9 +11,11 @@ type Case = {
 	method: string;
 	path: string;
 	args: object;
+	// The fixture covers unrelated resource bodies and bodyless requests.
 	body: unknown;
 	query: string[][];
 	status: number;
+	// The vendor returns resource documents, collections and empty responses.
 	result: unknown;
 };
 // Big Cartel v1 request and response examples, omitting product passwords.
