@@ -40,6 +40,11 @@ const delivery = z.object({
 	type: z.enum(Object.keys(events) as (keyof typeof events)[]),
 	payload: z.union([id, z.object({ data: resource }), resource]).nullish(),
 });
+const reference = delivery.omit({ payload: true }).extend({
+	resourceId: id,
+	orderId: id.optional(),
+	updatedAt: z.string().nullish(),
+});
 const eventSchema = delivery.transform(({ account_id, type, payload }) => {
 	const item =
 		payload && typeof payload === 'object'
@@ -66,10 +71,10 @@ const eventSchema = delivery.transform(({ account_id, type, payload }) => {
 });
 function parse(body: unknown) {
 	try {
-		const parsed = eventSchema.safeParse(
-			typeof body === 'string' ? JSON.parse(body) : body,
+		const parsed = reference.safeParse(
+			eventSchema.parse(typeof body === 'string' ? JSON.parse(body) : body),
 		);
-		if (parsed.success && parsed.data.resourceId !== undefined)
+		if (parsed.success)
 			return { action: events[parsed.data.type], data: parsed.data };
 	} catch {
 		return;
@@ -114,7 +119,7 @@ export const webhookContract: PluginWebhookContract = {
 };
 function receive(
 	event: keyof typeof events,
-): CorsairWebhook<BigcartelContext, unknown, z.output<typeof eventSchema>> {
+): CorsairWebhook<BigcartelContext, unknown, z.output<typeof reference>> {
 	return {
 		match: (req) => parse(req.body)?.action === events[event],
 		handler: async (ctx, req) => {
@@ -171,8 +176,8 @@ export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, name]) => [
 		name,
 		{
-			payload: eventSchema,
-			response: eventSchema,
+			payload: delivery,
+			response: reference,
 			description: 'Big Cartel ' + event + ' with shop and resource IDs.',
 		},
 	]),

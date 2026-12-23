@@ -29,7 +29,15 @@ export function operation<K extends Id>(
 							: 'request')),
 			);
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
-		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
+		const raw = await send(
+			{
+				token: ctx.key,
+				shopId: await ctx.keys?.get_shop_id(),
+				userAgent: ctx.options.userAgent,
+			},
+			id,
+			input.data as Record<string, unknown>,
+		);
 		const output = outputs[id].safeParse(raw);
 		if (!output.success)
 			throw new Error(

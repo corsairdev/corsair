@@ -1,0 +1,360 @@
+---
+title: "Big Cartel API: Shipments"
+sidebarTitle: "Shipments"
+description: "Big Cartel API reference for Shipments: 5 `bigcartel.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Big Cartel API reference](/plugins/bigcartel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shipments.create`
+
+Create a shipment with line quantities. Choose whether to email the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigcartel.api.shipments.create({
+	orderId: 'LMFN-543196',
+	attributes: {
+		carrier: 'USPS',
+		tracking_number: '1234567',
+		tracking_url: 'https://trackingurl.com/1234567',
+		notify_customer: true,
+		items: [{ quantity: 1, order_line_item_id: 12345 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string \| number` | Yes | — |
+| `attributes` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  carrier?: string | null,
+  tracking_number?: string | null,
+  tracking_url?: string | null,
+  notify_customer: boolean,
+  items: {
+    quantity: number,
+    order_line_item_id: string | number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: Record<string, JsonValue> | null,
+  meta?: {
+    count?: string | number | null
+  } | null,
+  included?: {
+    id: string | number,
+    type: string,
+    attributes?: Record<string, JsonValue> | null
+  }[] | null,
+  data?: {
+    id: string | number,
+    type: string,
+    attributes?: Record<string, JsonValue> | null
+  } | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`shipments.delete`
+
+Remove a shipment from an order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigcartel.api.shipments.delete({ orderId: 'LMFN-543196', shipmentId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string \| number` | Yes | — |
+| `shipmentId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: Record<string, JsonValue> | null,
+  meta?: {
+    count?: string | number | null
+  } | null,
+  included?: {
+    id: string | number,
+    type: string,
+    attributes?: Record<string, JsonValue> | null
+  }[] | null,
+  data?: {
+    id: string | number,
+    type: string,
+    attributes?: Record<string, JsonValue> | null
+  } | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`shipments.get`
+
+Read one shipment with tracking details and line items.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcartel.api.shipments.get({ orderId: 'LMFN-543196', shipmentId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string \| number` | Yes | — |
+| `shipmentId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `Record<string, JsonValue> \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes: {
+    carrier?: string | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    last_notified_at?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shipments.list`
+
+List shipments and their items for one order.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcartel.api.shipments.list({ orderId: 'LMFN-543196' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `Record<string, JsonValue> \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes: {
+    carrier?: string | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    last_notified_at?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`shipments.update`
+
+Replace shipment items and update tracking details. Include all items to retain and choose whether to notify the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigcartel.api.shipments.update({
+	orderId: 'LMFN-543196',
+	shipmentId: 1,
+	attributes: {
+		carrier: 'USPS',
+		tracking_number: '1234567',
+		tracking_url: 'https://trackingurl.com/1234567',
+		items: [{ quantity: 1, order_line_item_id: 12345 }],
+		notify_customer: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string \| number` | Yes | — |
+| `shipmentId` | `string \| number` | Yes | — |
+| `attributes` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  carrier?: string | null,
+  tracking_number?: string | null,
+  tracking_url?: string | null,
+  notify_customer?: boolean,
+  items: {
+    quantity: number,
+    order_line_item_id: string | number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: Record<string, JsonValue> | null,
+  meta?: {
+    count?: string | number | null
+  } | null,
+  included?: {
+    id: string | number,
+    type: string,
+    attributes?: Record<string, JsonValue> | null
+  }[] | null,
+  data?: {
+    id: string | number,
+    type: string,
+    attributes?: Record<string, JsonValue> | null
+  } | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

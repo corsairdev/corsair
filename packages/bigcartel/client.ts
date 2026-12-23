@@ -94,8 +94,12 @@ function failure(id: Id, res: Response, body: unknown) {
 		{ retryAfter: Number.isFinite(ms) ? Math.max(0, ms) : undefined },
 	);
 }
-export async function send(key: string, id: Id, args: Record<string, unknown>) {
-	const auth = credentials.safeParse(JSON.parse(key));
+export async function send(
+	key: z.input<typeof credentials>,
+	id: Id,
+	args: Record<string, unknown>,
+) {
+	const auth = credentials.safeParse(key);
 	if (!auth.success)
 		throw new Error(
 			'Invalid Big Cartel token or User-Agent. Include app/version and (contact URL or email).',

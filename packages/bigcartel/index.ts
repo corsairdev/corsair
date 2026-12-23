@@ -129,8 +129,7 @@ export function bigcartel<const T extends BigcartelPluginOptions>(
 					: await ctx.keys.get_access_token();
 			if (!token || /[^\x21-\x7e]/.test(token))
 				throw new AuthMissingError('bigcartel', options.authType);
-			const shopId = await ctx.keys.get_shop_id();
-			return JSON.stringify({ token, shopId, userAgent: options.userAgent });
+			return token;
 		},
 	};
 }
