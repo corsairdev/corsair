@@ -106,14 +106,15 @@ export const routes = {
 		path: '/upload',
 		method: 'POST',
 		description:
-			'Edit a file name, alternative text, folder or caption without replacing the file.',
+			'Edit a file name, alternative text or caption without replacing the file.',
 		riskLevel: 'write',
 		empty: false,
 	},
 	'media.upload': {
 		path: '/upload',
 		method: 'POST',
-		description: 'Upload a new media file.',
+		description:
+			'Upload a media file. Set folder to a folder ID or null for the library root. Omit it for API Uploads.',
 		riskLevel: 'write',
 		empty: false,
 	},

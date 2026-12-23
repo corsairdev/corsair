@@ -218,3 +218,39 @@ it('refuses invalid collection paths and missing list envelopes', async () => {
 		api.collections.list({ contentType: 'posts' }),
 	).rejects.toThrow();
 });
+
+it.each([2, null, undefined])(
+	'sends folder %s separately for new files',
+	async (folder) => {
+		const file = {
+			base64: 'YQ==',
+			filename: 'a.txt',
+			contentType: 'text/plain',
+		};
+		mock.mockResolvedValueOnce(Response.json([{ id: 1 }], { status: 201 }));
+		await api.media.upload({
+			body: { file, folder, fileInfo: { caption: 'Summer' } },
+		});
+		const body = mock.mock.calls[0]![1]?.body as FormData;
+		expect(body.get('folder')).toBe(
+			folder === undefined ? null : String(folder),
+		);
+		expect(body.get('fileInfo')).toBe(JSON.stringify({ caption: 'Summer' }));
+	},
+);
+it.each(['media.replace', 'media.updateInfo'] as const)(
+	'rejects folder changes in %s',
+	async (id) => {
+		const body = id === 'media.replace' ? { file: { base64: 'YQ==' } } : {};
+		await expect(
+			call(id, { id: 8, body: { ...body, fileInfo: { folder: 2 } } }),
+		).rejects.toThrow();
+		await expect(
+			call(id, {
+				id: 8,
+				body: { ...body, folder: 2, fileInfo: { caption: 'Summer' } },
+			}),
+		).rejects.toThrow();
+		expect(mock).not.toHaveBeenCalled();
+	},
+);

@@ -344,7 +344,6 @@ export const strapiEndpointInputSchemas = {
 					name: z.string().min(1).optional(),
 					alternativeText: z.string().nullish(),
 					caption: z.string().nullish(),
-					folder: z.number().int().positive().nullish(),
 				}),
 			}),
 		}),
@@ -353,12 +352,12 @@ export const strapiEndpointInputSchemas = {
 		z.strictObject({
 			body: z.strictObject({
 				file: FileInputSchema,
+				folder: z.number().int().positive().nullish(),
 				fileInfo: z
 					.strictObject({
 						name: z.string().min(1).optional(),
 						alternativeText: z.string().nullish(),
 						caption: z.string().nullish(),
-						folder: z.number().int().positive().nullish(),
 					})
 					.optional(),
 			}),
@@ -374,7 +373,6 @@ export const strapiEndpointInputSchemas = {
 						name: z.string().min(1).optional(),
 						alternativeText: z.string().nullish(),
 						caption: z.string().nullish(),
-						folder: z.number().int().positive().nullish(),
 					})
 					.optional(),
 			}),

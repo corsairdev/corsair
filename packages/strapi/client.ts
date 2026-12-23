@@ -163,10 +163,17 @@ export async function send(
 	for (const [k, value] of Object.entries(fields)) append(url, k, value);
 	let payload: string | FormData | undefined;
 	if (id === 'media.upload' || id === 'media.replace') {
-		const data = body as { file: unknown; fileInfo?: object };
+		const data = body as {
+			file: unknown;
+			folder?: number | null;
+			fileInfo?: object;
+		};
 		const file = await resolveFileInput(FileInputSchema.parse(data.file));
 		const form = new FormData();
 		form.append('files', file.file, file.filename);
+		// New uploads take the folder separately. The literal "null" selects the library root.
+		if (id === 'media.upload' && data.folder !== undefined)
+			form.append('folder', String(data.folder));
 		if (data.fileInfo) form.append('fileInfo', JSON.stringify(data.fileInfo));
 		payload = form;
 	} else if (body !== undefined) {
