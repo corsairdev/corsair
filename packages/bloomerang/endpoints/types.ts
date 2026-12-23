@@ -3352,67 +3352,73 @@ export const bloomerangEndpointOutputSchemas = {
 	'pledges.previewInstallments': z.array(
 		z.looseObject({ Date: z.json().nullish(), Amount: z.json().nullish() }),
 	),
-	'pledges.listPayments': z.looseObject({
-		Id: identifier.nullish(),
-		DesignationNumber: numeric.nullish(),
-		TransactionId: identifier.nullish(),
-		Amount: numeric.nullish(),
-		NonDeductibleAmount: numeric.nullish(),
-		Note: scalar.nullish(),
-		AcknowledgementStatus: scalar.nullish(),
-		AcknowledgementInteractionIds: z.array(z.json()).nullish(),
-		Fund: z
-			.looseObject({ Id: z.json().nullish(), Name: z.json().nullish() })
-			.nullish(),
-		QuickbooksAccount: z
-			.looseObject({ Id: z.json().nullish(), Name: z.json().nullish() })
-			.nullish(),
-		Campaign: z
-			.looseObject({ Id: z.json().nullish(), Name: z.json().nullish() })
-			.nullish(),
-		Appeal: z
-			.looseObject({ Id: z.json().nullish(), Name: z.json().nullish() })
-			.nullish(),
-		Tribute: z
-			.looseObject({ Id: z.json().nullish(), Name: z.json().nullish() })
-			.nullish(),
-		TributeType: scalar.nullish(),
-		SoftCreditIds: z.array(z.json()).nullish(),
-		Raised: numeric.nullish(),
-		Revenue: numeric.nullish(),
-		IsPledgePaymentViaSoftCredit: z.union([z.boolean(), numeric]).nullish(),
-		RaisedCalculationMode: scalar.nullish(),
-		AttachmentIds: z.array(z.json()).nullish(),
-		CustomValues: z.array(z.json()).nullish(),
-		QuickBooksOnlineStatus: scalar.nullish(),
-		AuditTrail: z
-			.looseObject({
-				CreatedDate: z.json().nullish(),
-				CreatedName: z.json().nullish(),
-				LastModifiedDate: z.json().nullish(),
-				LastModifiedName: z.json().nullish(),
-			})
-			.nullish(),
-		Fundraiser: z
-			.looseObject({
-				FundraiserName: z.json().nullish(),
-				AccountId: z.json().nullish(),
-				UserId: z.json().nullish(),
-			})
-			.nullish(),
-		Type: scalar.nullish(),
-		PledgeId: identifier.nullish(),
-	}),
-	'pledges.listPaymentFailures': z.looseObject({
-		Id: identifier.nullish(),
-		PledgeId: identifier.nullish(),
-		InstallmentId: identifier.nullish(),
-		Date: scalar.nullish(),
-		Amount: numeric.nullish(),
-		Reason: scalar.nullish(),
-		IsResolved: z.union([z.boolean(), numeric]).nullish(),
-		IsSuppressed: z.union([z.boolean(), numeric]).nullish(),
-	}),
+	'pledges.listPayments': z.union([
+		z.array(map),
+		z.looseObject({
+			Id: identifier,
+			DesignationNumber: numeric.nullish(),
+			TransactionId: identifier.nullish(),
+			Amount: numeric.nullish(),
+			NonDeductibleAmount: numeric.nullish(),
+			Note: scalar.nullish(),
+			AcknowledgementStatus: scalar.nullish(),
+			AcknowledgementInteractionIds: z.array(z.json()).nullish(),
+			Fund: z
+				.looseObject({ Id: z.json().nullish(), Name: z.json().nullish() })
+				.nullish(),
+			QuickbooksAccount: z
+				.looseObject({ Id: z.json().nullish(), Name: z.json().nullish() })
+				.nullish(),
+			Campaign: z
+				.looseObject({ Id: z.json().nullish(), Name: z.json().nullish() })
+				.nullish(),
+			Appeal: z
+				.looseObject({ Id: z.json().nullish(), Name: z.json().nullish() })
+				.nullish(),
+			Tribute: z
+				.looseObject({ Id: z.json().nullish(), Name: z.json().nullish() })
+				.nullish(),
+			TributeType: scalar.nullish(),
+			SoftCreditIds: z.array(z.json()).nullish(),
+			Raised: numeric.nullish(),
+			Revenue: numeric.nullish(),
+			IsPledgePaymentViaSoftCredit: z.union([z.boolean(), numeric]).nullish(),
+			RaisedCalculationMode: scalar.nullish(),
+			AttachmentIds: z.array(z.json()).nullish(),
+			CustomValues: z.array(z.json()).nullish(),
+			QuickBooksOnlineStatus: scalar.nullish(),
+			AuditTrail: z
+				.looseObject({
+					CreatedDate: z.json().nullish(),
+					CreatedName: z.json().nullish(),
+					LastModifiedDate: z.json().nullish(),
+					LastModifiedName: z.json().nullish(),
+				})
+				.nullish(),
+			Fundraiser: z
+				.looseObject({
+					FundraiserName: z.json().nullish(),
+					AccountId: z.json().nullish(),
+					UserId: z.json().nullish(),
+				})
+				.nullish(),
+			Type: scalar.nullish(),
+			PledgeId: identifier.nullish(),
+		}),
+	]),
+	'pledges.listPaymentFailures': z.union([
+		z.array(map),
+		z.looseObject({
+			Id: identifier,
+			PledgeId: identifier.nullish(),
+			InstallmentId: identifier.nullish(),
+			Date: scalar.nullish(),
+			Amount: numeric.nullish(),
+			Reason: scalar.nullish(),
+			IsResolved: z.union([z.boolean(), numeric]).nullish(),
+			IsSuppressed: z.union([z.boolean(), numeric]).nullish(),
+		}),
+	]),
 	'pledges.writeOff': z.looseObject({
 		Id: identifier.nullish(),
 		DesignationNumber: numeric.nullish(),

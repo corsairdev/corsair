@@ -108,3 +108,35 @@ it('retries one refused request, saving the rotated refresh token', async () => 
 		db.cleanup();
 	}
 });
+
+it('uses a Hub-backed customer grant without local client credentials', async () => {
+	const plugin = bloomerang({
+		...options,
+		authType: 'oauth_2',
+		key: 'ignored',
+	});
+	const ctx = {
+		authType: 'oauth_2',
+		tenantId: 'default',
+		hasExplicitAccount: true,
+		hub: {
+			apiUrl: 'https://hub.test',
+			projectApiKey: 'fixture',
+			signingSecret: 'fixture',
+		},
+		keys: {
+			get_integration_credentials: async () => ({
+				client_id: null,
+				client_secret: null,
+			}),
+			get_access_token: async () => 'account-token',
+			get_refresh_token: async () => null,
+			get_expires_at: async () => null,
+		},
+	};
+	const value = await plugin.keyBuilder!(ctx as never, 'endpoint');
+	expect(JSON.parse(value)).toMatchObject({
+		key: 'account-token',
+		oauth: true,
+	});
+});

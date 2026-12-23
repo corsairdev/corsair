@@ -120,7 +120,22 @@ export async function send(
 		const text = await read(res);
 		if (!text && route.empty) return null;
 
-		return JSON.parse(text);
+		const data = JSON.parse(text);
+		// WalletItem.PaymentMethodToken is a saved processor credential. Wallet item IDs remain usable.
+		if (
+			id === 'walletItems.list' ||
+			id === 'walletItems.get' ||
+			id === 'walletItems.create'
+		) {
+			const items =
+				id === 'walletItems.list' && Array.isArray(data?.Results)
+					? data.Results
+					: [data];
+			for (const item of items)
+				if (item && typeof item === 'object')
+					Reflect.deleteProperty(item, 'PaymentMethodToken');
+		}
+		return data;
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
 		const reason =

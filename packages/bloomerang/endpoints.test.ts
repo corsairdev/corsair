@@ -151,3 +151,43 @@ it('requires financial OAuth before a refund is sent', async () => {
 	);
 	expect(mock).not.toHaveBeenCalled();
 });
+
+it('rejects a missing result for pledges.listPayments', () => {
+	expect(
+		bloomerangEndpointSchemas['pledges.listPayments'].output.safeParse({})
+			.success,
+	).toBe(false);
+});
+
+it('accepts an empty pledges.listPayments array', () => {
+	expect(
+		bloomerangEndpointSchemas['pledges.listPayments'].output.parse([]),
+	).toEqual([]);
+});
+
+it('rejects a missing result for pledges.listPaymentFailures', () => {
+	expect(
+		bloomerangEndpointSchemas['pledges.listPaymentFailures'].output.safeParse(
+			{},
+		).success,
+	).toBe(false);
+});
+
+it('accepts an empty pledges.listPaymentFailures array', () => {
+	expect(
+		bloomerangEndpointSchemas['pledges.listPaymentFailures'].output.parse([]),
+	).toEqual([]);
+});
+
+it('omits saved processor tokens from wallet records but preserves identifiers', async () => {
+	const row = {
+		Id: 5,
+		PaymentMethodToken: 'private',
+		CustomValues: { Token: 'own' },
+	};
+	mock.mockResolvedValueOnce(Response.json(row));
+	expect(await call('walletItems.get', { id: 5 })).toEqual({
+		Id: 5,
+		CustomValues: { Token: 'own' },
+	});
+});
