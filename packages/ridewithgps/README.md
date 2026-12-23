@@ -32,3 +32,5 @@ Club members, points of interest and experiences require an organization. Save a
 Register one [webhook URL](https://ridewithgps.com/api/v1/doc/webhooks) per client and select the notification groups. Use the API secret as `webhookSecret` and the ID from `users.current` as `userId` on a single-user backend. Store `webhook_secret` and `rwgps_user_id` per account in a database. The signing secret is separate from the OAuth secret.
 
 Pass raw signed deliveries to each applicable account. The `changes.received` handler filters mixed batches by user before invoking hooks. Acknowledge within a second. Notifications can be lost. Periodically call `sync.changes` with the previous `meta.rwgps_datetime` as `since`.
+
+For a shared multi-tenant callback, call processRideWithGPSBatch(client, headers, rawBody, signingSecret). It checks the signature and repeats the original delivery once per distinct rider so the SDK can resolve saved account links. Each account also verifies its stored webhook_secret and filters by rwgps_user_id.

@@ -32,6 +32,7 @@ it('exchanges the code with the registered client in the request body', async ()
 				response.emit('end');
 			},
 		};
+		// The mock implements only the HTTP overload used in this exchange.
 	}) as unknown as typeof https.request);
 	const tokens = await exchangeCodeForTokens(
 		'code',
@@ -123,5 +124,33 @@ it.each(['oauth_2', 'managed'] as const)(
 		await expect(
 			createCorsair({ plugins: [app] }).ridewithgps.api.users.current({}),
 		).rejects.toThrow('auth-missing');
+	},
+);
+
+it.each(['oauth_2', 'managed'] as const)(
+	'uses a hub-stored %s grant without local app credentials',
+	async (authType) => {
+		const plugin = ridewithgps({
+			authType,
+			...{ key: 'ignored', webhookSecret: 'ignored' },
+		});
+		const ctx = {
+			authType,
+			tenantId: 'default',
+			hasExplicitAccount: false,
+			hub: {
+				apiUrl: 'https://hub.test',
+				projectApiKey: 'test',
+				signingSecret: 'test',
+			},
+			keys: {
+				get_access_token: async () => 'hub-access',
+				get_refresh_token: async () => null,
+				get_expires_at: async () => String(Date.now() + 3600000),
+				get_integration_credentials: async () => ({}),
+			},
+		};
+		const key = await plugin.keyBuilder!(ctx as never, 'endpoint');
+		expect(key).toBe('hub-access');
 	},
 );

@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { processWebhook } from 'corsair';
 import type {
 	CorsairWebhook,
 	PluginWebhookContract,
@@ -87,7 +88,10 @@ function select(key: string, request: Request) {
 	const notifications = data?.notifications.filter(
 		(n) => String(n.user_id) === user,
 	);
-	if (notifications?.length) return { notifications };
+	if (!notifications) return;
+	if (request.query?.rider && request.query.rider !== user)
+		return { notifications: [] };
+	return { notifications };
 }
 const received: CorsairWebhook<
 	RideWithGPSContext,
@@ -102,7 +106,7 @@ const received: CorsairWebhook<
 			: {
 					success: false,
 					statusCode: 401,
-					error: 'Invalid signature or no changes for this account',
+					error: 'Invalid signature or missing user ID',
 				};
 	},
 };
@@ -120,7 +124,7 @@ type Hooks = RideWithGPSPlugin<RideWithGPSPluginOptions>['webhookHooks'];
 export function protect(hooks: Hooks): Hooks {
 	const hook = hooks?.changes?.received;
 	const before = hook?.before;
-	if (!before) return hooks;
+	if (!hook) return hooks;
 	return {
 		changes: {
 			received: {
@@ -128,6 +132,9 @@ export function protect(hooks: Hooks): Hooks {
 				before: async (ctx, request) => {
 					const data = select(ctx.key, request);
 					if (!data) return { ctx, args: request, continue: true };
+					if (!data.notifications.length)
+						return { ctx, args: request, continue: false };
+					if (!before) return { ctx, args: request, continue: true };
 					const next = await before(ctx, {
 						...request,
 						rawBody: undefined,
@@ -138,4 +145,47 @@ export function protect(hooks: Hooks): Hooks {
 			},
 		},
 	};
+}
+
+// Core accepts one routing key per delivery. For mixed batches the helper
+// below makes one lookup per distinct rider without changing signed bytes.
+function riders(body: unknown) {
+	return new Set(parse(body)?.notifications.map((n) => String(n.user_id)));
+}
+export function matchTenant(request: RawWebhookRequest) {
+	const ids = riders(request.body);
+	const selected =
+		request.query?.rider ?? (ids.size === 1 ? [...ids][0] : undefined);
+	return typeof selected === 'string' && ids.has(selected)
+		? { linkType: 'rwgps_user_id', externalId: selected }
+		: null;
+}
+export async function processRideWithGPSBatch(
+	client: Parameters<typeof processWebhook>[0],
+	headers: Parameters<typeof processWebhook>[1],
+	rawBody: string,
+	signingSecret: string,
+) {
+	const normalized: RawWebhookRequest['headers'] =
+		headers instanceof Headers
+			? Object.fromEntries(headers.entries())
+			: headers;
+	if (!verify(normalized, rawBody, signingSecret))
+		throw new Error('Invalid Ride with GPS signature');
+	const ids = riders(rawBody);
+	if (!ids.size) throw new Error('Invalid Ride with GPS delivery');
+	const outcomes = [];
+	for (const rider of ids) {
+		const result = await processWebhook(
+			client,
+			headers,
+			rawBody,
+			{ rider },
+			{ plugin: 'ridewithgps' },
+		);
+		// A full result contains the original mixed delivery. Expose only the
+		// status and account-filtered response to the caller.
+		outcomes.push({ rider, response: result.response });
+	}
+	return outcomes;
 }

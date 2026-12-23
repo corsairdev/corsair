@@ -17,6 +17,7 @@ import { errorHandlers } from './error-handlers';
 import { RideWithGPSSchema } from './schema';
 import {
 	match,
+	matchTenant,
 	protect,
 	webhookContract,
 	webhookSchemas,
@@ -98,6 +99,7 @@ export function ridewithgps<const T extends RideWithGPSPluginOptions>(
 		>,
 		endpointSchemas: endpointSchemas,
 		pluginWebhookMatcher: match,
+		pluginTenantWebhookMatcher: matchTenant,
 		oauthWebhookTenantLinkResolver: async (tokens) =>
 			typeof tokens.user_id === 'number' || typeof tokens.user_id === 'string'
 				? { linkType: 'rwgps_user_id', externalId: String(tokens.user_id) }
@@ -172,3 +174,5 @@ export {
 	ridewithgpsEndpointInputSchemas,
 	ridewithgpsEndpointOutputSchemas,
 } from './endpoints/types';
+
+export { processRideWithGPSBatch } from './webhooks';

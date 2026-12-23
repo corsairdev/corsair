@@ -6,14 +6,16 @@ docsUrl: https://ridewithgps.com/api/v1/doc
 recommendedAuth: oauth_2
 connect:
   fields:
-    api_key: { required: true, label: API key, placeholder: Copy the key from your Ride with GPS API client }
-    auth_token: { required: true, label: Authentication token, placeholder: Use the token for this user and API client }
-    webhook_secret: { needed_for: webhook verification, label: API secret, placeholder: Copy the API secret from the client page }
-    rwgps_user_id: { needed_for: webhook filtering, label: User ID, placeholder: Use the ID returned by users.current }
+    api_key: { required: true, label: API key }
+    auth_token: { required: true, label: Authentication token }
+    webhook_secret: { needed_for: webhook verification, label: API secret }
+    rwgps_user_id: { needed_for: webhook filtering, label: User ID }
   check:
     op: users.current
     args: {}
 overviewNote: |
+  For a shared multi-tenant callback, call processRideWithGPSBatch(client, headers, rawBody, signingSecret). It checks the signature and repeats the original delivery once per distinct rider so the SDK can resolve saved account links. Each account also verifies its stored webhook_secret and filters by rwgps_user_id.
+
   For other riders, [register your own client](https://ridewithgps.com/api/api_clients) with the exact redirect URI and use `oauth_2`. The user grant covers reading and changing content. The [token response](https://ridewithgps.com/api/v1/doc/authentication) has no refresh token. Sign in again if access is revoked.
 
   For your own account use `api_key` with an API key and the corresponding authentication token. An organization administrator can create both on the client page. For personal scripts, obtain your token directly using the documented authentication flow. Never give Corsair a password. Only organizations can use club members, points of interest or experiences.

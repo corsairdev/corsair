@@ -9,9 +9,11 @@ type Case = {
 	id: string;
 	method: string;
 	path: string;
+	// Keys depend on the selected route and its validated input schema.
 	args: Record<string, unknown>;
 	form: boolean;
 	status: number;
+	// Request and response shapes vary by operation and are checked at runtime.
 	response: unknown;
 	query: string[][];
 };
@@ -31,6 +33,7 @@ it.each(cases)('$id follows the published request and response', async (c) => {
 	const run = (
 		endpoints[group] as Record<
 			string,
+			// Each operation validates the decoded reply with its own response schema.
 			(ctx: never, args: never) => Promise<unknown>
 		>
 	)[action]!;
@@ -188,3 +191,21 @@ it.each(['fit', 'tcx', 'kml'] as const)(
 		);
 	},
 );
+
+it('encodes a null track description as an empty multipart field', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 403 }));
+	await expect(
+		endpoints.routes.replaceTrack({ key } as never, {
+			id: '123',
+			body: {
+				file: { filename: 'a.gpx', base64: 'PGdweC8+' },
+				'route[description]': null,
+			},
+		}),
+	).rejects.toMatchObject({ status: 403 });
+	expect(
+		(spy.mock.calls[0]?.[1]?.body as FormData).get('route[description]'),
+	).toBe('');
+});

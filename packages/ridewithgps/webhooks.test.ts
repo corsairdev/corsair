@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
-import { ridewithgps } from './index';
+import { processRideWithGPSBatch, ridewithgps } from './index';
 import { webhookContract } from './webhooks';
 
 // https://ridewithgps.com/api/v1/doc/webhooks.md, raw vendor example, digest computed separately with its Python recipe.
@@ -61,4 +61,43 @@ it('checks raw bytes and isolates mixed batches before running user hooks', asyn
 	]);
 	await processWebhook(client, headers, rawBody + ' ');
 	expect(after).toHaveBeenCalledTimes(1);
+});
+
+it('looks up every distinct rider and acknowledges authenticated empty selections', async () => {
+	const before = jest.fn((ctx, args) => ({ ctx, args, continue: true }));
+	const after = jest.fn();
+	const plugin = ridewithgps({
+		webhookSecret: 'fixture',
+		userId: '3',
+		webhookHooks: { changes: { received: { before, after } } },
+	});
+	const ids = [
+		...new Set<string>(
+			JSON.parse(rawBody).notifications.map((n: { user_id: number }) =>
+				String(n.user_id),
+			),
+		),
+	];
+	const client = createCorsair({ plugins: [plugin] });
+	const results = await processRideWithGPSBatch(
+		client,
+		headers,
+		rawBody,
+		'fixture',
+	);
+	expect(results.map((r) => r.rider)).toEqual(ids);
+	for (const rider of ids)
+		expect(
+			plugin.pluginTenantWebhookMatcher!({
+				headers,
+				body: rawBody,
+				query: { rider },
+			}),
+		).toEqual({ linkType: 'rwgps_user_id', externalId: rider });
+	expect(results.every((r) => r.response?.success)).toBe(true);
+	expect(before).toHaveBeenCalledTimes(1);
+	expect(after).toHaveBeenCalledTimes(1);
+	await expect(
+		processRideWithGPSBatch(client, headers, rawBody, 'wrong'),
+	).rejects.toThrow('signature');
 });

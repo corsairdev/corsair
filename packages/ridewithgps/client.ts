@@ -24,11 +24,12 @@ async function upload(fields: Fields) {
 	for (const [key, value] of Object.entries(fields)) {
 		if (key === 'file' || value === undefined) continue;
 		for (const item of Array.isArray(value) ? value : [value])
-			data.append(key, String(item));
+			data.append(key, item === null ? '' : String(item));
 	}
 	return data;
 }
 
+// Request and response shapes vary by operation and are checked at runtime.
 async function requestBody(form: boolean, body: unknown) {
 	if (!object(body)) return;
 	if (form) return upload(body);
@@ -90,6 +91,7 @@ export async function send(
 	key: string,
 	id: Id,
 	args: Fields,
+	// Each operation validates the decoded reply with its own response schema.
 ): Promise<unknown> {
 	const basic = /^Basic [A-Za-z0-9+/]+=*$/.test(key);
 	if (!key || (!basic && /[^!-~]/.test(key)))
@@ -164,6 +166,7 @@ export async function send(
 			filename: id.split('.')[0] + '-' + String(args.id) + '.' + format,
 		});
 	}
+	// Request and response shapes vary by operation and are checked at runtime.
 	let data: unknown;
 	try {
 		const text = await response.text();
