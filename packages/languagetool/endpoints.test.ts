@@ -160,7 +160,12 @@ it('rejects ambiguous or missing input before using quota', async () => {
 it('does not expose credentials in errors or replay after throttling', async () => {
 	const fetcher = jest
 		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(new Response('writer@example.org', { status: 429 }))
+		.mockResolvedValueOnce(
+			new Response('writer@example.org', {
+				status: 429,
+				headers: { 'retry-after': '61' },
+			}),
+		)
 		.mockRejectedValueOnce(new Error('test+access&word'));
 	await expect(api.dictionary.list({})).rejects.toMatchObject({
 		status: 429,
@@ -196,4 +201,29 @@ it('preserves false results for idempotent changes and warns on uncertain ones',
 	await expect(api.dictionary.remove({ word: 'Corsair' })).rejects.toThrow(
 		'Check the outcome',
 	);
+});
+it.each(['two words', 'two\twords', 'trailing\n'])(
+	'refuses whitespace in additions before sending %j',
+	async (word) => {
+		const fetcher = jest.spyOn(globalThis, 'fetch');
+		await expect(api.dictionary.add({ word })).rejects.toThrow(
+			'Invalid LanguageTool input',
+		);
+		expect(fetcher).not.toHaveBeenCalled();
+	},
+);
+it('discards error streams and retries only a throttled read', async () => {
+	const cancel = jest.fn();
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(new ReadableStream({ cancel }), {
+				status: 429,
+				headers: { 'retry-after': '0' },
+			}),
+		)
+		.mockResolvedValueOnce(Response.json({ words: [] }));
+	expect(await api.dictionary.list({})).toEqual({ words: [] });
+	expect(fetcher).toHaveBeenCalledTimes(2);
+	expect(cancel).toHaveBeenCalledTimes(1);
 });

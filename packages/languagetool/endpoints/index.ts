@@ -137,7 +137,7 @@ const operations = {
 		'read',
 	),
 	'dictionary.add': operation(
-		entry,
+		entry.extend({ word: nonempty.regex(/^\S+$/) }),
 		z.looseObject({ added: z.boolean() }),
 		'Save a word. Returns added=false if already present.',
 		(fields) => ({ path: 'words/add', fields }),
