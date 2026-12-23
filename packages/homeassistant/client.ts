@@ -50,7 +50,11 @@ export async function request(
 				'Home Assistant request failed (' +
 					res.status +
 					').' +
-					(res.status >= 500 || res.status === 408 ? hint : ''),
+					(res.status >= 500 ||
+					res.status === 408 ||
+					(res.status === 401 && path.startsWith('services/'))
+						? hint
+						: ''),
 				{ retryAfter: Number.isFinite(retryAfter) ? retryAfter : undefined },
 			);
 		}

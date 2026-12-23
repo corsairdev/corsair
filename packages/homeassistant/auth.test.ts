@@ -291,3 +291,15 @@ it('refuses to commit a grant after a server change during the exchange', async 
 	);
 	expect(save).not.toHaveBeenCalled();
 });
+it('preserves a proxy path resembling a dashboard when given the explicit API URL', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(status));
+	const app = createCorsair({
+		plugins: [
+			homeassistant({ key: 'access', baseUrl: baseUrl + '/home/ha/api/' }),
+		],
+	});
+	await app.homeassistant.api.system.status({});
+	expect(fetcher.mock.calls[0]?.[0]).toBe(baseUrl + '/home/ha/api/');
+});

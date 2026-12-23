@@ -192,7 +192,7 @@ it('rejects a logbook context with an entity before sending', async () => {
 	).rejects.toThrow('context_id');
 	expect(fetcher).not.toHaveBeenCalled();
 });
-it('renews a rejected single action once and never replays a second 401', async () => {
+it('does not replay a service that may have partially executed before a 401', async () => {
 	const fetcher = jest
 		.spyOn(globalThis, 'fetch')
 		.mockImplementation(async () => new Response(null, { status: 401 }));
@@ -211,9 +211,6 @@ it('renews a rejected single action once and never replays a second 401', async 
 			data: { entity_id: 'light.kitchen' },
 		}),
 	).rejects.toMatchObject({ status: 401 });
-	expect(refresh).toHaveBeenCalledTimes(1);
-	expect(fetcher).toHaveBeenCalledTimes(2);
-	expect(
-		new Headers(fetcher.mock.calls[1]?.[1]?.headers).get('authorization'),
-	).toBe('Bearer renewed');
+	expect(refresh).not.toHaveBeenCalled();
+	expect(fetcher).toHaveBeenCalledTimes(1);
 });

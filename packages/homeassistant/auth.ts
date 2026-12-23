@@ -2,7 +2,7 @@ import type { AccountKeyManagerFor } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { z } from 'zod';
 
-export function instance(value?: string | null) {
+export function instance(value?: string | null, canonical = false) {
 	const raw = value?.trim();
 	if (!raw || /[\\\r\n\t]/.test(raw))
 		throw new AuthMissingError('homeassistant', 'base_url');
@@ -20,12 +20,18 @@ export function instance(value?: string | null) {
 				))
 		)
 			throw new Error();
+		// Explicit API URLs disambiguate proxy paths that look like UI panels.
+		// Packed credentials and refreshes already carry a normalized root.
+		if (canonical) return url.origin + url.pathname.replace(/\/+$/, '');
+		if (/\/api\/?$/.test(url.pathname))
+			return (
+				url.origin + url.pathname.replace(/\/api\/?$/, '').replace(/\/+$/, '')
+			);
 		const path = url.pathname
 			.replace(
 				/\/(?:home|energy|history|map|light|climate|security|logbook|todo|calendar|lovelace|dashboard-[\w-]+|profile|config|developer-tools|auth\/authorize)(?:\/.*)?$/,
 				'',
 			)
-			.replace(/\/api\/?$/, '')
 			.replace(/\/+$/, '');
 		return url.origin + path;
 	} catch {
@@ -45,7 +51,7 @@ export function unpack(key: string) {
 		const value = z
 			.object({ base: z.string(), access: token })
 			.parse(JSON.parse(key));
-		return { base: instance(value.base), access: value.access };
+		return { base: instance(value.base, true), access: value.access };
 	} catch {
 		throw new AuthMissingError('homeassistant', 'api_key');
 	}
@@ -57,7 +63,7 @@ const grant = z.object({
 });
 async function exchange(base: string, params: Record<string, string>) {
 	try {
-		const res = await fetch(instance(base) + '/auth/token', {
+		const res = await fetch(instance(base, true) + '/auth/token', {
 			method: 'POST',
 			redirect: 'error',
 			headers: {
@@ -85,7 +91,7 @@ export function exchangeHomeAssistantCode(
 	code: string,
 	verifier: string,
 ) {
-	return exchange(baseUrl, {
+	return exchange(instance(baseUrl), {
 		grant_type: 'authorization_code',
 		client_id: clientId,
 		code,

@@ -28,11 +28,12 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 		const refresh = (
 			ctx as HomeAssistantContext & { _refreshAuth?: () => Promise<string> }
 		)._refreshAuth;
-		// Reads are renewed by core. A rejected write has exactly one HTTP request.
+		// A service may report a permission failure after earlier script steps ran.
 		const value = await request(ctx.key, wire, changing).catch(
 			async (error) => {
 				if (
 					!changing ||
+					wire.path.startsWith('services/') ||
 					!refresh ||
 					!(error instanceof ApiError) ||
 					error.status !== 401
