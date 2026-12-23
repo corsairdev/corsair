@@ -48,7 +48,7 @@ pnpm add @corsair-dev/judgeme
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Auth: the store's private API token (the default), OAuth with your own Judge.me app (`oauth_2`), or sign-in through Corsair Hub (`managed`). Set `authType` on the plugin factory to pick one.
 
 ## Webhooks
 
