@@ -5,7 +5,8 @@ const uuid = z.string().regex(/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i);
 const name = z.string().regex(/^[A-Za-z_][\w-]*$/);
 const type = z
 	.string()
-	.regex(/^[\w-]+--[\w-]+$/)
+	.max(255)
+	.refine((v) => v.split('--').every((part) => /^[\w-]+$/.test(part)))
 	.refine(
 		(s) =>
 			s.split('--').length === 2 &&
@@ -100,7 +101,7 @@ const related = z.looseObject({
 });
 const acknowledgement = z.union([
 	z.null(),
-	z.looseObject({ data: z.json() }),
+	related,
 	z.looseObject({ meta: object }),
 	z.looseObject({ links: object }),
 ]);
@@ -165,7 +166,7 @@ export const drupalEndpointOutputSchemas = {
 	'site.discover': discovered,
 	'resources.list': many,
 	'resources.get': one,
-	'resources.create': acknowledgement,
+	'resources.create': one,
 	'resources.update': acknowledgement,
 	'resources.delete': acknowledgement,
 	'nodes.list': many,
@@ -180,7 +181,7 @@ export const drupalEndpointOutputSchemas = {
 	'users.get': one,
 	'files.list': many,
 	'files.get': one,
-	'nodes.createDraft': acknowledgement,
+	'nodes.createDraft': one,
 	'nodes.publish': acknowledgement,
 	'nodes.unpublish': acknowledgement,
 	'relationships.get': related,
@@ -188,6 +189,6 @@ export const drupalEndpointOutputSchemas = {
 	'relationships.add': acknowledgement,
 	'relationships.replace': acknowledgement,
 	'relationships.remove': acknowledgement,
-	'files.upload': acknowledgement,
-	'files.uploadToEntity': acknowledgement,
+	'files.upload': one,
+	'files.uploadToEntity': one,
 };

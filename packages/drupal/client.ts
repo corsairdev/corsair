@@ -70,6 +70,7 @@ const bundles: Record<string, string> = {
 function appendFilter(
 	params: URLSearchParams,
 	name: string,
+	// Filters can contain arbitrarily nested conditions and lists.
 	value: unknown,
 	depth = 0,
 ) {
@@ -87,6 +88,7 @@ function appendFilter(
 			typeof value === 'boolean' ? (value ? '1' : '0') : String(value),
 		);
 }
+// The transport spans endpoints with different schema-validated requests and replies.
 function query(args: Record<string, unknown>) {
 	const params = new URLSearchParams();
 	for (const name of ['limit', 'offset'])
@@ -102,6 +104,7 @@ function query(args: Record<string, unknown>) {
 	appendFilter(params, 'filter', args.filter);
 	return params.size ? '?' + params : '';
 }
+// Narrow vendor JSON before accessing optional credential fields.
 function clean(data: unknown) {
 	if (!data || typeof data !== 'object') return;
 	const resource = Reflect.get(data, 'data');
@@ -125,7 +128,9 @@ function clean(data: unknown) {
 export async function send(
 	key: string,
 	id: Id,
+	// The transport spans endpoints with different schema-validated requests and replies.
 	args: Record<string, unknown>,
+	// The transport spans endpoints with different schema-validated requests and replies.
 ): Promise<unknown> {
 	const { server, authorization } = z
 		.object({
@@ -211,7 +216,23 @@ export async function send(
 			413: 'Check the site upload limit.',
 			422: 'Check required fields, text formats and relationships.',
 		};
-		throw failure(method, id, response, message[response.status], change);
+		// JSON:API error detail and links can contain customer data.
+		const raw = await read(response)
+			.then((bytes) => JSON.parse(bytes.toString()))
+			.catch(() => null);
+		const code = z
+			.string()
+			.regex(/^(?:[A-Za-z][A-Za-z0-9_.-]{1,62}|[0-9]{3,5}|[a-f0-9-]{36})$/)
+			.safeParse(raw?.errors?.[0]?.code);
+		throw failure(
+			method,
+			id,
+			response,
+			[message[response.status], code.success ? code.data : undefined]
+				.filter(Boolean)
+				.join(' '),
+			change,
+		);
 	}
 	if (response.status === 204) return null;
 	const bytes = await read(response).catch((e) => {
@@ -221,7 +242,8 @@ export async function send(
 				: 'Incomplete Drupal response.') + (change ? caution : ''),
 		);
 	});
-	if (!bytes.length) return change ? null : undefined;
+	if (!bytes.length) return undefined;
+	// The endpoint validates decoded JSON with its own response schema.
 	let data: unknown;
 	try {
 		data = JSON.parse(bytes.toString());

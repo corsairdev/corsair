@@ -65,7 +65,12 @@ async function rotate(
 			throw new Error('Drupal token renewal could not connect.');
 		});
 		if (!result.ok) {
-			refused = true;
+			refused =
+				result.status === 400 || result.status === 401 || result.status === 403;
+			if (!refused)
+				throw new Error(
+					'Drupal token renewal returned HTTP ' + result.status + '.',
+				);
 			throw new AuthMissingError('drupal', 'oauth_2');
 		}
 		const parsed = grant.safeParse(await result.json().catch(() => null));
@@ -120,5 +125,17 @@ export async function oauth(ctx: Context, server: string) {
 		if (refresh) ctx._refreshAuth = renew;
 		return pack(access);
 	}
-	return renew();
+	const renewed = await renew();
+	// A proactive rotation consumes the old refresh token. On a later 401 use the saved successor.
+	ctx._refreshAuth = async () => {
+		const [current, next] = await Promise.all([
+			keys.get_access_token(),
+			keys.get_refresh_token(),
+		]);
+		if (!current || !next)
+			throw new AuthMissingError('drupal', 'refresh_token');
+		if (pack(current) !== renewed) return pack(current);
+		return pack(await rotate(keys, server, current, next, account));
+	};
+	return renewed;
 }

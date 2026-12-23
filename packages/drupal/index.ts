@@ -131,14 +131,15 @@ export function drupal<const T extends DrupalPluginOptions>(
 					throw new AuthMissingError('drupal', 'server_url');
 				return oauth(ctx, site);
 			}
-			const server = host ?? (fallback ? configured : undefined);
+			// A Basic password must never be paired with a different account's site.
+			const storedPassword = await storedValue(() => ctx.keys?.get_api_key?.());
+			const local = fallback && !host && !storedPassword;
+			const server = local ? configured : host;
 			if (!server) throw new AuthMissingError('drupal', 'server_url');
 			const username =
 				(await storedValue(() => ctx.keys?.get_username?.())) ??
-				(fallback ? options.username : undefined);
-			const password =
-				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
+				(local ? options.username : undefined);
+			const password = local ? options.key : storedPassword;
 			if (!username?.trim() || /[:\x00-\x1f\x7f]/.test(username))
 				throw new AuthMissingError('drupal', 'username');
 			if (!password?.trim() || /[\x00-\x1f\x7f]/.test(password))

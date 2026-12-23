@@ -295,7 +295,7 @@ it('keeps the cooldown, strips Drupal error details and never repeats a lost wri
 	);
 	expect(mock).toHaveBeenCalledTimes(2);
 });
-it.each(['read', 'write', 'redirect', 'saved'])(
+it.each(['read', 'write', 'redirect', 'saved', 'expired', 'busy'])(
 	'uses the site grant and protects rotation for %s',
 	async (mode) => {
 		const { db, cleanup } = createTestDatabase();
@@ -336,6 +336,45 @@ it.each(['read', 'write', 'redirect', 'saved'])(
 				return;
 			}
 			await account.keys.set_refresh_token('previous');
+			if (mode === 'expired' || mode === 'busy') {
+				await account.keys.set_expires_at('1');
+				if (mode === 'busy') {
+					mock.mockResolvedValueOnce(
+						Response.json(
+							{ error: 'temporarily_unavailable' },
+							{ status: 503 },
+						),
+					);
+					await expect(account.api.site.discover({})).rejects.toThrow(/503/);
+					expect(mock).toHaveBeenCalledTimes(1);
+					return;
+				}
+				mock
+					.mockResolvedValueOnce(
+						Response.json({
+							access_token: 'second',
+							refresh_token: 'rotated',
+							expires_in: 3600,
+						}),
+					)
+					.mockResolvedValueOnce(new Response(null, { status: 401 }))
+					.mockResolvedValueOnce(
+						Response.json({
+							access_token: 'third',
+							refresh_token: 'latest',
+							expires_in: 3600,
+						}),
+					)
+					.mockResolvedValueOnce(Response.json(entry));
+				await account.api.site.discover({});
+				expect(
+					new URLSearchParams(String(mock.mock.calls[2]?.[1]?.body)).get(
+						'refresh_token',
+					),
+				).toBe('rotated');
+				expect(await account.keys.get_access_token()).toBe('third');
+				return;
+			}
 			mock
 				.mockResolvedValueOnce(new Response(null, { status: 401 }))
 				.mockResolvedValueOnce(
@@ -415,4 +454,64 @@ it('round-trips a UUID and checks user input before requesting a destructive cha
 	expect(JSON.parse(String(mock.mock.calls[1]?.[1]?.body)).data.id).toBe(id);
 	await expect(api.resources.update({ type, id })).rejects.toThrow('input');
 	expect(mock).toHaveBeenCalledTimes(2);
+});
+it('preserves prefixes that resemble routes', () => {
+	expect(serverUrl('example.org/media')).toBe('https://example.org/media');
+	expect(serverUrl('example.org/proxy/user/site')).toBe(
+		'https://example.org/proxy/user/site',
+	);
+	expect(serverUrl('example.org/blog/user/100')).toBe(
+		'https://example.org/blog',
+	);
+});
+it.each([new Response(null, { status: 201 }), Response.json({ data: false })])(
+	'rejects a missing resource on create %#',
+	async (response) => {
+		mock.mockResolvedValueOnce(response);
+		await expect(api.resources.create({ type, attributes })).rejects.toThrow(
+			'Check the outcome before retrying',
+		);
+	},
+);
+it('serializes nested IN filters, includes and sparse fields as Drupal parses them', async () => {
+	mock.mockResolvedValueOnce(Response.json({ data: [] }));
+	await api.resources.list({
+		type,
+		filter: {
+			states: {
+				condition: { path: 'status', operator: 'IN', value: [true, false] },
+			},
+		},
+		include: ['uid', 'field_tags'],
+		fields: { [type]: ['title', 'body'] },
+	});
+	expect(new URL(String(mock.mock.calls[0]?.[0])).search).toBe(
+		'?include=uid%2Cfield_tags&fields%5Bnode--article%5D=title%2Cbody&filter%5Bstates%5D%5Bcondition%5D%5Bpath%5D=status&filter%5Bstates%5D%5Bcondition%5D%5Boperator%5D=IN&filter%5Bstates%5D%5Bcondition%5D%5Bvalue%5D%5B0%5D=1&filter%5Bstates%5D%5Bcondition%5D%5Bvalue%5D%5B1%5D=0',
+	);
+});
+it('shows the Drupal error code and omits details', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ errors: [{ code: 'FIELD_REQUIRED', detail: key }] },
+			{ status: 422 },
+		),
+	);
+	await expect(api.resources.create({ type, attributes })).rejects.toThrow(
+		/FIELD_REQUIRED/,
+	);
+});
+
+it('keeps credentials and host on the same account', async () => {
+	const plugin = drupal({
+		serverUrl: 'trusted.example.org',
+		key,
+		username: 'user',
+	});
+	const ctx = {
+		tenantId: 'default',
+		hasExplicitAccount: false,
+		keys: { get_server_url: async () => 'elsewhere.example.org' },
+	};
+	await expect(plugin.keyBuilder!(ctx as never, 'endpoint')).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
 });

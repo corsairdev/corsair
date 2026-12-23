@@ -32,6 +32,7 @@ export function operation<K extends Id>(
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const request = () =>
 			send(ctx.key, id, input.data as Record<string, unknown>);
+		// An endpoint-specific output schema validates the response after a possible retry.
 		let raw: unknown;
 		try {
 			raw = await request();

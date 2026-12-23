@@ -25,7 +25,7 @@ export function serverUrl(input: string) {
 	)
 		throw invalid();
 	const prefix = url.pathname.split(
-		/\/(?:jsonapi|node|user|admin|taxonomy\/term|media|oauth|index\.php)(?:\/|$)/i,
+		/\/(?:jsonapi|admin|(?:node|media)\/(?:\d+|add)|user\/(?:\d+|login|register|password)|taxonomy\/term\/\d+|oauth\/(?:token|authorize)|index\.php)(?:\/|$)/i,
 	)[0]!;
 	return url.origin + prefix.replace(/\/+$/, '');
 }
