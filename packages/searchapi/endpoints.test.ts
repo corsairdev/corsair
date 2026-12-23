@@ -334,6 +334,15 @@ describe('searchapi', () => {
 		});
 	});
 
+	it('waits as long as SearchAPI does for a slow engine', async () => {
+		mockRequest.mockResolvedValue({
+			search_metadata: { id: 'search_s', status: 'Success' },
+			search_parameters: { engine: 'gemini' },
+		});
+		await runSearch(context('k'), { engine: 'gemini', q: 'x' });
+		expect(mockRequest.mock.calls[0]?.[0]?.TIMEOUT).toBeGreaterThan(90_000);
+	});
+
 	it('accepts a date range as time_period', async () => {
 		mockRequest.mockResolvedValue({
 			search_metadata: { id: 'search_r', status: 'Success' },

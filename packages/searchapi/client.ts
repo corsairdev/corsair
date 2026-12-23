@@ -7,6 +7,10 @@ import { ApiError, request } from 'corsair/http';
 
 export const SEARCHAPI_BASE = 'https://www.searchapi.io';
 
+// SearchAPI gives up on a search after 90 seconds, and charges for one that finishes after we stop waiting. Most take
+// 1 to 10; kayak_flights has taken 22 and gemini 46, past core's default of 20.
+const TIMEOUT_MS = 95_000;
+
 const NO_TRANSPORT_RETRIES: RateLimitConfig = {
 	enabled: true,
 	maxRetries: 0,
@@ -32,6 +36,7 @@ async function send<T>(
 		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
+		TIMEOUT: TIMEOUT_MS,
 		// In a header, not SearchAPI's api_key query parameter: URLs end up in logs and error messages.
 		HEADERS: { Accept: accept, Authorization: `Bearer ${key}` },
 	};
