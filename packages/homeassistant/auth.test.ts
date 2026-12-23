@@ -158,6 +158,7 @@ it('guards a refreshed account and installs a second renewal for a rejected fres
 		.mockResolvedValue({ lease: 'lease', accountId: 'account' });
 	const ctx: { _refreshAuth?: () => Promise<string> } = {};
 	const keys = {
+		get_base_url: async () => baseUrl,
 		get_access_token: async () => 'old',
 		get_refresh_token: async () => 'refresh',
 		get_expires_at: async () => '1',
@@ -198,4 +199,26 @@ it('guards a refreshed account and installs a second renewal for a rejected fres
 		accessToken: 'fresh',
 		refreshToken: 'rotated',
 	});
+});
+
+it('does not send an OAuth grant if the instance changed during key selection', async () => {
+	const build = homeassistant({ authType: 'oauth_2', baseUrl }).keyBuilder!;
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	const keys = {
+		get_base_url: jest
+			.fn()
+			.mockResolvedValueOnce(baseUrl)
+			.mockResolvedValueOnce('https://new.example.org'),
+		get_integration_credentials: async () => ({ client_id: client }),
+		get_access_token: async () => 'other-instance',
+		get_refresh_token: async () => 'other-refresh',
+		get_expires_at: async () => null,
+	};
+	await expect(
+		build(
+			{ tenantId: 'north', authType: 'oauth_2', keys } as never,
+			'endpoint',
+		),
+	).rejects.toThrow('base_url');
+	expect(fetcher).not.toHaveBeenCalled();
 });

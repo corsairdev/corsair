@@ -104,19 +104,24 @@ type Keys = Pick<
 	| 'claimOAuthRefresh'
 	| 'saveManagedTokens'
 	| 'failOAuthRefresh'
->;
+> & { get_base_url: () => Promise<string | null> };
 export async function localGrant(
 	keys: Keys,
 	base: string,
 	client: string,
 	ctx: object,
+	defaultBase?: string,
 ) {
-	const [accountId, accessToken, refreshToken, expiresAt] = await Promise.all([
-		keys.getManagedAccountId?.(),
-		keys.get_access_token(),
-		keys.get_refresh_token(),
-		keys.get_expires_at(),
-	]);
+	const [accountId, accessToken, refreshToken, expiresAt, host] =
+		await Promise.all([
+			keys.getManagedAccountId?.(),
+			keys.get_access_token(),
+			keys.get_refresh_token(),
+			keys.get_expires_at(),
+			keys.get_base_url(),
+		]);
+	if (instance(host ?? defaultBase) !== base)
+		throw new AuthMissingError('homeassistant', 'base_url');
 	async function renew(access: string | null, refresh: string | null) {
 		if (!refresh || !keys.claimOAuthRefresh || !keys.saveManagedTokens)
 			throw new AuthMissingError('homeassistant', 'oauth_2');
