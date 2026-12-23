@@ -530,7 +530,7 @@ export const routes = {
 		path: '/{account}/zones/{zone}/batch',
 		query: [],
 		description:
-			'Apply changes to live DNS records. Types can include HTTPS, SVCB and TLSA. Omitting integrated_zones can propagate changes to connected providers.',
+			'Apply changes to live DNS records. Types can include HTTPS, SVCB and TLSA. Zones linked to Integrated DNS Providers do not support batch changes.',
 		riskLevel: 'destructive',
 	},
 	'records.checkDistribution': {

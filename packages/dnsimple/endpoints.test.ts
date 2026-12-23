@@ -24,18 +24,21 @@ it.each(cases)(
 	'$id sends the expected request and decodes the response',
 	async (c) => {
 		const [group, action] = c.id.split('.') as [keyof typeof endpoints, string];
-		const run = (
-			endpoints[group] as Record<
-				string,
-				// Each operation validates the decoded reply with its own response schema.
-				(ctx: never, args: never) => Promise<unknown>
-			>
-		)[action]!;
+		const run =
+			// The fixture selects a handler dynamically, so its input type is known only at runtime.
+			(
+				endpoints[group] as Record<
+					string,
+					// Each operation validates the decoded reply with its own response schema.
+					(ctx: never, args: never) => Promise<unknown>
+				>
+			)[action]!;
 		const spy = jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(
 				c.response === null ? new Response(null) : Response.json(c.response),
 			);
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		const result = await run({ key } as never, c.args as never);
 		expect(result).toEqual(c.response);
 		expect(spy).toHaveBeenCalledTimes(1);
@@ -63,6 +66,7 @@ it.each(additional)('$id accepts alternate published examples', (c) => {
 	else expect(schema.output.parse(c.response)).toEqual(c.response);
 });
 it('checks paths, preserves apex record names and rejects empty list envelopes', async () => {
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	const ctx = { key } as never;
 	await expect(
 		endpoints.domains.get(ctx, { account: 1, domain: '..' }),
@@ -82,6 +86,7 @@ it('does not replay a registration after a service error', async () => {
 			),
 		);
 	await expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		endpoints.registrar.register({ key } as never, {
 			account: 1,
 			domain: 'example.com',
@@ -101,6 +106,7 @@ it('masks only callback passwords and leaves ordinary zone content intact', asyn
 		}),
 	);
 	expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		await endpoints.webhooks.list({ key } as never, { account: 1 }),
 	).toEqual({
 		data: [{ id: 1, url: 'https://user:***@example.org/hooks/a?filter=1' }],
@@ -110,6 +116,7 @@ it('masks only callback passwords and leaves ordinary zone content intact', asyn
 	};
 	spy.mockResolvedValueOnce(Response.json(value));
 	expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		await endpoints.records.get({ key } as never, {
 			account: 1,
 			zone: 'example.org',
@@ -122,6 +129,7 @@ it('passes page controls to accounts.list', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(new Response(null, { status: 403 }));
 	await expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		endpoints.accounts.list({ key } as never, { page: 2, per_page: 10 }),
 	).rejects.toMatchObject({ status: 403 });
 	const url = new URL(String(spy.mock.calls.at(-1)?.[0]));
@@ -135,6 +143,7 @@ it('passes page controls to webhooks.list', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(new Response(null, { status: 403 }));
 	await expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		endpoints.webhooks.list({ key } as never, {
 			account: 1010,
 			sort: 'id:asc',
@@ -157,6 +166,7 @@ it.each(['register', 'transfer', 'renew', 'restore'] as const)(
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(new Response(null, { status: 202 }));
 		await expect(
+			// The test supplies only the credential and callbacks this handler reads from the bound context.
 			endpoints.registrar[action]({ key } as never, input as never),
 		).resolves.toEqual({ status: 'pending' });
 		expect(spy).toHaveBeenCalledTimes(1);
@@ -167,6 +177,7 @@ it('preserves comma-delimited analytics groupings and sort columns', async () =>
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(new Response(null, { status: 403 }));
 	await expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		endpoints.analytics.query({ key } as never, {
 			account: 1385,
 			groupings: 'date,zone_name',
