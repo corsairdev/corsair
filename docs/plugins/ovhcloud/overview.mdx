@@ -1,0 +1,135 @@
+---
+title: "OVHcloud plugin"
+sidebarTitle: "Overview"
+description: "Manage DNS zones and records, domains, VPS and dedicated servers, and Public Cloud projects in OVHcloud."
+---
+
+Use **OVHcloud** through Corsair: one client, typed API calls.
+
+Create a regional application at https://auth.eu.ovhcloud.com/api/createApp or its CA or US equivalent. Use its application key and secret, then approve a dedicated consumer key with only the rights you need, including GET /me. Use the same region for all three values. Keep your system clock synchronized. Start with domain.getZones or cloud.getProjects. List calls often return IDs. Fetch each record before editing it and refresh the zone to publish DNS edits. Server actions can interrupt service or start billing. Check task IDs before retrying.
+
+See the [OVHcloud API reference](https://eu.api.ovh.com/v1/).
+
+**What you get:**
+
+- 400 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/ovhcloud better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/ovhcloud better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/ovhcloud better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/ovhcloud better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { ovhcloud } from '@corsair-dev/ovhcloud';
+
+export const corsair = createCorsair({
+	plugins: [
+		ovhcloud({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the OVHcloud credentials for the selected tenant and account. Supply `api_key`, `application_secret`, `consumer_key`, `region`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+ovhcloud({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'ovhcloud',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get details about your nichandle.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ovhcloud.api.account.getDetails({});
+```
+
+
+**`cloud.activateInstanceMonthlyBilling`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ovhcloud.api.cloud.activateInstanceMonthlyBilling({ serviceName: 'sample', instanceId: '123' });
+```
+
+
+See the full list on the [API](/plugins/ovhcloud/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/ovhcloud/api">
+    Every `ovhcloud.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
