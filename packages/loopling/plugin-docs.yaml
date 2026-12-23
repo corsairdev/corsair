@@ -1,0 +1,51 @@
+displayName: loopling
+domain: loopling.ai
+category: ai
+docsUrl: https://loopling.ai/developers/docs
+description: Generate videos from text or images with Seedance, Kling, PixVerse and other models through one API.
+recommendedAuth: api_key
+connect:
+  check:
+    op: account.get
+overviewNote: |
+  Create a key at [loopling.ai/developers/keys](https://loopling.ai/developers/keys). Videos are paid from that account's balance.
+
+  `models.list` says which resolutions, lengths and frames each model takes and its price per second. `videos.create` starts a video and returns its `id`. Read it with `videos.get`, no faster than every 5 seconds or a tenth of its `estimated_seconds`, whichever is longer, until `status` is `succeeded`, `failed` or `cancelled`. While it is queued or running, `deadline_at` is the latest moment it ends; it can move later, so go by the last read. Giving up early does not stop a video, and it is still charged if it succeeds.
+
+  Every `videos.create` says in `max_price_usd` what it may cost at most. The plugin works the price out before it sends anything, from the price per second in `models.list` times the seconds, rounded up to the cent, and refuses the call when it is higher.
+
+  `video.url` is a signed link that needs no API key, so don't send yours with the download. If a download fails, `videos.get` gives the link again at no cost. `usd_payg_charged` is what the video cost, and is missing until the video has ended.
+
+  Every `videos.create` carries an `Idempotency-Key`, and the plugin's own retries repeat it, so a lost connection never starts a second video. A workflow step that can run twice should pass its own `idempotency_key`.
+
+  The plugin adds `"metadata": {"client": "corsair"}` to each video, so loopling can tell which client it came from. It sends nothing about you or your users.
+examples:
+  read:
+    path: models.list
+    title: Find a model
+  write:
+    path: videos.create
+    title: Start a video
+    args:
+      model: happywan
+      prompt: A paper boat drifts across a calm pond at sunrise
+      resolution: 480p
+      duration: 5
+      max_price_usd: 0.5
+apiNotes:
+  videos.create: Paid. The estimate is held at once and charged when the video succeeds; a failed or cancelled one costs nothing. For image to video, pass `first_frame_url`, and `last_frame_url` where the model takes one.
+  videos.cancel: Works until the model has taken the video. After that loopling answers 409, and the video runs to its end.
+  files.upload: Free. Pass the returned `id` as `first_frame_url` or `last_frame_url`. An image that already has a public URL needs no upload.
+apiExamples:
+  account.get:
+    args: {}
+  files.upload:
+    args: {"file": "https://example.com/first-frame.png"}
+  models.list:
+    args: {}
+  videos.create:
+    args: {"model": "happywan", "prompt": "The boat drifts away from the camera", "first_frame_url": "https://example.com/first-frame.png", "resolution": "480p", "duration": 5, "max_price_usd": 0.5}
+  videos.get:
+    args: {"id": "vgen_0b7c6f1e-2d4a-4e8b-9c3f-5a1d7e2b8c40"}
+  videos.cancel:
+    args: {"id": "vgen_0b7c6f1e-2d4a-4e8b-9c3f-5a1d7e2b8c40"}

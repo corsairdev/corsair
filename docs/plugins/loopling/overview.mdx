@@ -1,0 +1,145 @@
+---
+title: "loopling plugin"
+sidebarTitle: "Overview"
+description: "Generate videos from text or images with Seedance, Kling, PixVerse and other models through one API."
+---
+
+Use **loopling** through Corsair: one client, typed API calls.
+
+Create a key at [loopling.ai/developers/keys](https://loopling.ai/developers/keys). Videos are paid from that account's balance.
+
+`models.list` says which resolutions, lengths and frames each model takes and its price per second. `videos.create` starts a video and returns its `id`. Read it with `videos.get`, no faster than every 5 seconds or a tenth of its `estimated_seconds`, whichever is longer, until `status` is `succeeded`, `failed` or `cancelled`. While it is queued or running, `deadline_at` is the latest moment it ends; it can move later, so go by the last read. Giving up early does not stop a video, and it is still charged if it succeeds.
+
+Every `videos.create` says in `max_price_usd` what it may cost at most. The plugin works the price out before it sends anything, from the price per second in `models.list` times the seconds, rounded up to the cent, and refuses the call when it is higher.
+
+`video.url` is a signed link that needs no API key, so don't send yours with the download. If a download fails, `videos.get` gives the link again at no cost. `usd_payg_charged` is what the video cost, and is missing until the video has ended.
+
+Every `videos.create` carries an `Idempotency-Key`, and the plugin's own retries repeat it, so a lost connection never starts a second video. A workflow step that can run twice should pass its own `idempotency_key`.
+
+The plugin adds `"metadata": {"client": "corsair"}` to each video, so loopling can tell which client it came from. It sends nothing about you or your users.
+
+**What you get:**
+
+- 6 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/loopling better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/loopling better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/loopling better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/loopling better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { loopling } from '@corsair-dev/loopling';
+
+export const corsair = createCorsair({
+	plugins: [
+		loopling(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the loopling credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+loopling()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'loopling',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find a model**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.loopling.api.models.list({});
+```
+
+
+**Start a video**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.loopling.api.videos.create({
+	model: 'happywan',
+	prompt: 'A paper boat drifts across a calm pond at sunrise',
+	resolution: '480p',
+	duration: 5,
+	max_price_usd: 0.5,
+});
+```
+
+
+See the full list on the [API](/plugins/loopling/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/loopling/api">
+    Every `loopling.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

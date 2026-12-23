@@ -1,0 +1,406 @@
+---
+title: "loopling API reference"
+sidebarTitle: "API"
+description: "API reference for the loopling plugin in Corsair: every `loopling.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Get the balance of the account the API key belongs to
+
+**Risk:** `read`
+
+```ts
+await corsair.loopling.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `object` | Yes | — |
+| `ink` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="key full type">
+
+```text
+{
+  name?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="ink full type">
+
+```text
+{
+  balance: number,
+  usd_payg_equivalent: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Files
+
+### upload
+
+`files.upload`
+
+Upload an image to use as a first or last frame; returns its file id
+
+**Risk:** `write`
+
+```ts
+await corsair.loopling.api.files.upload({ file: 'https://example.com/first-frame.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The image: a public URL, or &#123;base64, contentType&#125;. JPEG, PNG, WebP, GIF or HEIC, up to 20 MiB. |
+
+Free. Pass the returned `id` as `first_frame_url` or `last_frame_url`. An image that already has a public URL needs no upload.
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `kind` | `string` | No | — |
+| `content_type` | `string` | No | — |
+| `bytes` | `number` | No | — |
+
+
+
+---
+
+## Models
+
+### list
+
+`models.list`
+
+List the video models on sale with their resolutions, lengths, frame support and price per second
+
+**Risk:** `read`
+
+```ts
+await corsair.loopling.api.models.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  label: string,
+  pricing: {
+    usd_payg_per_second: Record<string, number>
+  },
+  constraints: {
+    resolutions: string[],
+    aspect_ratios: string[],
+    duration_seconds: {
+      min: number,
+      max: number
+    },
+    max_prompt_chars: number,
+    frames: boolean,
+    last_frame?: boolean,
+    sound_always: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Videos
+
+### cancel
+
+`videos.cancel`
+
+Cancel a video that has not started rendering; refused once it has
+
+**Risk:** `write`
+
+```ts
+await corsair.loopling.api.videos.cancel({ id: 'vgen_0b7c6f1e-2d4a-4e8b-9c3f-5a1d7e2b8c40' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id videos.create returned, vgen_… |
+
+Works until the model has taken the video. After that loopling answers 409, and the video runs to its end.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `queued \| running \| succeeded \| failed \| cancelled` | Yes | — |
+| `model` | `string` | No | — |
+| `created_at` | `string` | No | — |
+| `completed_at` | `string` | No | — |
+| `progress` | `number` | No | — |
+| `estimated_seconds` | `number` | No | — |
+| `deadline_at` | `string` | No | While queued or running: the latest moment it ends |
+| `seed` | `number \| null` | No | — |
+| `usd_payg_reserved` | `number` | No | — |
+| `usd_payg_charged` | `number` | No | What it cost in US dollars. Missing until it has ended |
+| `video` | `object` | No | — |
+| `error` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="video full type">
+
+```text
+{
+  url: string,
+  expires_at: string,
+  content_type?: string,
+  duration_seconds?: number,
+  resolution?: string,
+  aspect_ratio?: string,
+  size_bytes?: number
+}
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  message: string,
+  param?: string,
+  reason?: string,
+  retryable?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`videos.create`
+
+Start a video from text or from an image as its first frame, for at most max_price_usd; returns its id. Charged when the video succeeds
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loopling.api.videos.create({
+	model: 'happywan',
+	prompt: 'The boat drifts away from the camera',
+	first_frame_url: 'https://example.com/first-frame.png',
+	resolution: '480p',
+	duration: 5,
+	max_price_usd: 0.5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | A model id from models.list |
+| `prompt` | `string` | No | What happens in the video. With a first frame, some models can do without |
+| `resolution` | `string` | Yes | One of the model's constraints.resolutions, such as 720p |
+| `aspect_ratio` | `string` | No | One of the model's constraints.aspect_ratios. Default 16:9 for text to video |
+| `duration` | `number` | Yes | Seconds, within the model's constraints.duration_seconds |
+| `max_price_usd` | `number` | Yes | The most this video may cost, in US dollars. Its price is the model's price per second in models.list times duration, rounded up to the cent. When that is more, the call is refused before anything is sent |
+| `generate_audio` | `boolean` | No | Default true. A model whose constraints.sound_always is true refuses false |
+| `seed` | `number` | No | — |
+| `first_frame_url` | `string` | No | A public https URL of an image, or a file_… id from files.upload |
+| `last_frame_url` | `string` | No | A public https URL of an image, or a file_… id from files.upload |
+| `idempotency_key` | `string` | No | Your own id for this video. The same key never starts a second one, so pass it when a step can run twice |
+
+Paid. The estimate is held at once and charged when the video succeeds; a failed or cancelled one costs nothing. For image to video, pass `first_frame_url`, and `last_frame_url` where the model takes one.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `queued \| running \| succeeded \| failed \| cancelled` | Yes | — |
+| `model` | `string` | No | — |
+| `created_at` | `string` | No | — |
+| `completed_at` | `string` | No | — |
+| `progress` | `number` | No | — |
+| `estimated_seconds` | `number` | No | — |
+| `deadline_at` | `string` | No | While queued or running: the latest moment it ends |
+| `seed` | `number \| null` | No | — |
+| `usd_payg_reserved` | `number` | No | — |
+| `usd_payg_charged` | `number` | No | What it cost in US dollars. Missing until it has ended |
+| `video` | `object` | No | — |
+| `error` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="video full type">
+
+```text
+{
+  url: string,
+  expires_at: string,
+  content_type?: string,
+  duration_seconds?: number,
+  resolution?: string,
+  aspect_ratio?: string,
+  size_bytes?: number
+}
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  message: string,
+  param?: string,
+  reason?: string,
+  retryable?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`videos.get`
+
+Get a video: its status, progress and, once it has succeeded, a download link and what it cost
+
+**Risk:** `read`
+
+```ts
+await corsair.loopling.api.videos.get({ id: 'vgen_0b7c6f1e-2d4a-4e8b-9c3f-5a1d7e2b8c40' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id videos.create returned, vgen_… |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `queued \| running \| succeeded \| failed \| cancelled` | Yes | — |
+| `model` | `string` | No | — |
+| `created_at` | `string` | No | — |
+| `completed_at` | `string` | No | — |
+| `progress` | `number` | No | — |
+| `estimated_seconds` | `number` | No | — |
+| `deadline_at` | `string` | No | While queued or running: the latest moment it ends |
+| `seed` | `number \| null` | No | — |
+| `usd_payg_reserved` | `number` | No | — |
+| `usd_payg_charged` | `number` | No | What it cost in US dollars. Missing until it has ended |
+| `video` | `object` | No | — |
+| `error` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="video full type">
+
+```text
+{
+  url: string,
+  expires_at: string,
+  content_type?: string,
+  duration_seconds?: number,
+  resolution?: string,
+  aspect_ratio?: string,
+  size_bytes?: number
+}
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  message: string,
+  param?: string,
+  reason?: string,
+  retryable?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
