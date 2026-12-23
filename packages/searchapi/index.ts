@@ -178,6 +178,8 @@ export function searchapi<const T extends SearchApiPluginOptions>(
 		errorHandlers: { ...errorHandlers, ...options.errorHandlers },
 		keyBuilder: async (ctx: SearchApiKeyBuilderContext, source) => {
 			if (source === 'endpoint' && options.key) return options.key;
+			// engines.list and engines.get read the list in this package, so they work before a key is saved.
+			if (ctx.meteredOperationId?.startsWith('engines.')) return '';
 			if (source === 'endpoint' && ctx.authType === 'managed_pricing') {
 				return resolveManagedPricingApiKey(ctx, {
 					plugin: 'searchapi',

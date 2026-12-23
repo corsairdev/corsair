@@ -334,6 +334,21 @@ describe('searchapi', () => {
 		});
 	});
 
+	it('accepts a date range as time_period', async () => {
+		mockRequest.mockResolvedValue({
+			search_metadata: { id: 'search_r', status: 'Success' },
+			search_parameters: { engine: 'duckduckgo_light' },
+		});
+		await runSearch(context('k'), {
+			engine: 'duckduckgo_light',
+			q: 'coffee',
+			time_period: '2026-12-01..2026-12-20',
+		});
+		expect(mockRequest.mock.calls[0]?.[1]?.query).toMatchObject({
+			time_period: '2026-12-01..2026-12-20',
+		});
+	});
+
 	it('says why a search came back empty', async () => {
 		mockRequest.mockResolvedValue({
 			search_metadata: { id: 'search_e', status: 'Success' },

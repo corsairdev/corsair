@@ -91,6 +91,35 @@ const reply = {
 	],
 };
 
+describe('searchapi with no key saved', () => {
+	it('finds engines, and asks for a key only when a search runs', async () => {
+		const net = mockNetwork(reply);
+		const testDb = createTestDatabase();
+		await createIntegrationAndAccount(testDb.db, 'searchapi', 'default');
+		const corsair = createCorsair({
+			plugins: [searchapi()],
+			database: testDb.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		try {
+			const { engines } = await corsair.searchapi.api.engines.list({
+				search: 'google flights',
+			});
+			expect(engines[0]?.id).toBe('google_flights');
+			const { engine } = await corsair.searchapi.api.engines.get({
+				engine: 'google_flights',
+			});
+			expect(engine.params.length).toBeGreaterThan(0);
+			await expect(
+				corsair.searchapi.api.searches.run({ engine: 'google', q: 'coffee' }),
+			).rejects.toThrow();
+			expect(net.toProvider()).toHaveLength(0);
+		} finally {
+			testDb.cleanup();
+		}
+	});
+});
+
 describe('searchapi on managed pricing', () => {
 	it('asks Hub for a key for the operation and sends that key in the header', async () => {
 		const net = mockNetwork(reply);

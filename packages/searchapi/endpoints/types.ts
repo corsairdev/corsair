@@ -56,10 +56,10 @@ export const SearchInputSchema = z
 			),
 		time_period: z
 			.string()
-			.regex(/^[a-z0-9_]+$/)
+			.min(1)
 			.optional()
 			.describe(
-				'last_hour, last_day, last_week, last_month or last_year on Google. Other engines have their own; see engines.get.',
+				'last_hour, last_day, last_week, last_month or last_year on Google. Other engines have their own, some with dates such as 2026-12-01..2026-12-20; see engines.get.',
 			),
 		params: z
 			.record(
