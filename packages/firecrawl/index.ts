@@ -15,6 +15,7 @@ import {
 	resolveManagedPricingApiKey,
 } from 'corsair/hub';
 import {
+	AccountEndpoints,
 	AgentEndpoints,
 	CrawlEndpoints,
 	MapEndpoints,
@@ -71,6 +72,9 @@ const firecrawlEndpointsNested = {
 		get: AgentEndpoints.get,
 		cancel: AgentEndpoints.cancel,
 	},
+	account: {
+		creditUsage: AccountEndpoints.creditUsage,
+	},
 } as const;
 
 export type FirecrawlPluginOptions = {
@@ -109,6 +113,7 @@ export type FirecrawlEndpoints = {
 	agentStart: FirecrawlEndpoint<'agentStart'>;
 	agentGet: FirecrawlEndpoint<'agentGet'>;
 	agentCancel: FirecrawlEndpoint<'agentCancel'>;
+	accountCreditUsage: FirecrawlEndpoint<'accountCreditUsage'>;
 };
 
 const firecrawlWebhooksNested = {
@@ -176,6 +181,10 @@ export const firecrawlEndpointSchemas = {
 	'agent.cancel': {
 		input: FirecrawlEndpointInputSchemas.agentCancel,
 		output: FirecrawlEndpointOutputSchemas.agentCancel,
+	},
+	'account.creditUsage': {
+		input: FirecrawlEndpointInputSchemas.accountCreditUsage,
+		output: FirecrawlEndpointOutputSchemas.accountCreditUsage,
 	},
 } as const;
 
@@ -292,6 +301,10 @@ const firecrawlEndpointMeta = {
 	'agent.cancel': {
 		riskLevel: 'write',
 		description: 'Cancel an in-flight agent job',
+	},
+	'account.creditUsage': {
+		riskLevel: 'read',
+		description: "Get the team's remaining credits",
 	},
 } satisfies RequiredPluginEndpointMeta<typeof firecrawlEndpointsNested>;
 
