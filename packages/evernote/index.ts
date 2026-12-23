@@ -13,7 +13,7 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { resolveManagedAccessToken } from 'corsair/hub';
 
 import {
@@ -113,6 +113,11 @@ export function evernote<const T extends EvernotePluginOptions>(
 			)
 				throw new AuthMissingError('evernote', 'oauth_2');
 			const { client_id } = await ctx.keys.get_integration_credentials();
+			if (!client_id && ctx.hub)
+				return getOAuthAccessToken(ctx, {
+					plugin: 'evernote',
+					tokenUrl: 'https://accounts.evernote.com/auth/token',
+				});
 			if (!client_id) throw new AuthMissingError('evernote', 'client_id');
 			return localGrant(ctx.keys, client_id, ctx);
 		},

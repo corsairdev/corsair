@@ -388,3 +388,98 @@ it('handles SSE delimiters split over multiple chunks', async () => {
 		await request('access', { tool: 'search_notes', args: {} }, false),
 	).toEqual(content);
 });
+it.each(['managed', 'oauth_2'] as const)(
+	'reads a saved %s token with no local application credentials',
+	async (authType) => {
+		const fetcher = jest.spyOn(globalThis, 'fetch');
+		const ctx = {
+			tenantId: 'north',
+			authType,
+			hasExplicitAccount: true,
+			hub: {},
+			keys: {
+				get_access_token: async () => 'saved-access',
+				get_refresh_token: async () => null,
+				get_expires_at: async () => null,
+				get_integration_credentials: async () => ({}),
+			},
+		};
+		expect(
+			await evernote({ authType }).keyBuilder!(ctx as never, 'endpoint'),
+		).toBe('saved-access');
+		expect(fetcher).not.toHaveBeenCalled();
+	},
+);
+it('limits move and tag batches to five and fifty notes', () => {
+	for (const [schema, limit, fields] of [
+		[
+			evernoteEndpointSchemas['notes.move'].input,
+			5,
+			{ destinationNotebookId: 'target' },
+		],
+		[
+			evernoteEndpointSchemas['notes.updateTags'].input,
+			50,
+			{ tagIdsToAdd: ['tag'] },
+		],
+	] as const) {
+		const noteIds = Array.from({ length: limit }, (_, i) => String(i));
+		expect(schema.safeParse({ ...fields, noteIds }).success).toBe(true);
+		expect(
+			schema.safeParse({ ...fields, noteIds: [...noteIds, 'extra'] }).success,
+		).toBe(false);
+	}
+});
+it.each([
+	['find text not found', 'could not find'],
+	['found twice', 'multiple matches'],
+	['invalid ENML', 'rejected the ENML'],
+	['paid plan required', 'supported paid plan'],
+])('explains %s without returning private content', async (text, reason) => {
+	connection().mockResolvedValueOnce(
+		Response.json({
+			jsonrpc: '2.0',
+			id: 2,
+			result: {
+				isError: true,
+				content: [{ type: 'text', text: text + ' private note' }],
+			},
+		}),
+	);
+	await expect(
+		request('access', { tool: 'edit_note', args: {} }, true),
+	).rejects.toMatchObject({ message: expect.stringContaining(reason) });
+});
+it.each([
+	[429, 'failed'],
+	[503, 'unknown'],
+] as const)(
+	'keeps the status and clears only a confirmed refresh refusal (%s)',
+	async (status, outcome) => {
+		const fail = jest.fn().mockResolvedValue(undefined);
+		const keys = {
+			get_access_token: async () => 'old',
+			get_refresh_token: async () => 'refresh',
+			get_expires_at: async () => '1',
+			claimOAuthRefresh: async () => ({ lease: 'claim', accountId: 'id' }),
+			saveManagedTokens: jest.fn(),
+			failOAuthRefresh: fail,
+		};
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response('private', { status, headers: { 'Retry-After': '2' } }),
+			);
+		const { localGrant } = await import('./auth');
+		await expect(localGrant(keys, 'client', {})).rejects.toMatchObject({
+			status,
+			retryAfter: 2000,
+			message: expect.not.stringContaining('private'),
+		});
+		expect(fail).toHaveBeenCalledWith(
+			expect.objectContaining({ lease: 'claim' }),
+			outcome,
+		);
+		expect(keys.saveManagedTokens).not.toHaveBeenCalled();
+	},
+);

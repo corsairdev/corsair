@@ -1,5 +1,6 @@
 import type { AccountKeyManagerFor } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 
 const token = z.string().regex(/^[!-~]+$/);
@@ -25,9 +26,27 @@ async function exchange(params: Record<string, string>) {
 		});
 		if (res.ok) return grant.parse(await res.json());
 		void res.body?.cancel().catch(() => {});
-		if (res.status === 429 || res.status >= 500)
-			throw new Error('Token service unavailable');
-	} catch {
+		if (res.status !== 400 && res.status !== 401 && res.status !== 403) {
+			const retry = res.headers.get('retry-after');
+			const wait =
+				retry && /^\d+$/.test(retry)
+					? Number(retry) * 1000
+					: Date.parse(retry ?? '') - Date.now();
+			throw new ApiError(
+				{ url: '/auth/token', method: 'POST' },
+				{
+					url: '/auth/token',
+					status: res.status,
+					statusText: 'Token exchange failed',
+					ok: false,
+					body: undefined,
+				},
+				'Evernote token exchange failed (' + res.status + ').',
+				{ retryAfter: Number.isFinite(wait) ? Math.max(0, wait) : undefined },
+			);
+		}
+	} catch (error) {
+		if (error instanceof ApiError) throw error;
 		throw new Error(
 			'Evernote token exchange failed. Check the client or retry later.',
 		);
@@ -98,7 +117,10 @@ export async function localGrant(keys: Keys, client: string, ctx: object) {
 			await keys
 				.failOAuthRefresh?.(
 					expected,
-					error instanceof AuthMissingError ? 'failed' : 'unknown',
+					error instanceof AuthMissingError ||
+						(error instanceof ApiError && error.status === 429)
+						? 'failed'
+						: 'unknown',
 				)
 				.catch(() => {});
 			throw error;

@@ -128,7 +128,7 @@ function session(access: string) {
 			if (
 				z.object({ isError: z.literal(true) }).safeParse(reply.result).success
 			)
-				throw new RpcError('Evernote rejected the tool request.' + hint);
+				throw new RpcError(toolError(reply.result, hint));
 			return reply.result;
 		} catch (error) {
 			if (error instanceof ApiError || error instanceof RpcError) throw error;
@@ -142,6 +142,34 @@ function session(access: string) {
 	return rpc;
 }
 class RpcError extends Error {}
+// Match documented reasons only. MCP text can contain private note fragments.
+function toolError(result: unknown, hint: string) {
+	const parsed = z
+		.object({ content: z.array(z.object({ text: z.string().optional() })) })
+		.safeParse(result);
+	const reason = parsed.success
+		? parsed.data.content.map((c) => c.text).join(' ')
+		: '';
+	if (
+		/ambiguous|multiple matches|more than once|found twice|not unique/i.test(
+			reason,
+		)
+	)
+		return 'Evernote found multiple matches. Provide a unique text anchor.';
+	if (
+		/(?:find|text|anchor|match).{0,32}not found|no matching text/i.test(reason)
+	)
+		return 'Evernote could not find the specified text.';
+	if (/invalid ENML|malformed ENML|ENML.{0,30}invalid/i.test(reason))
+		return 'Evernote rejected the ENML markup.';
+	if (
+		/paid plan|plan required|upgrade your plan|subscription required/i.test(
+			reason,
+		)
+	)
+		return 'Evernote requires a supported paid plan.';
+	return 'Evernote rejected the tool request.' + hint;
+}
 function storage(url: string) {
 	const target = new URL(url);
 	if (

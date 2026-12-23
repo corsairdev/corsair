@@ -176,12 +176,12 @@ const operations = {
 		result,
 		'Restore a trashed note to its notebook. Find it with the query intrash:true.',
 		(args) => ({ tool: 'restore_note', args }),
-		'destructive',
+		'write',
 	),
 	'notes.move': operation(
 		z
 			.strictObject({
-				noteIds: id.array().min(1),
+				noteIds: id.array().min(1).max(5),
 				destinationNotebookId: id.optional(),
 				destinationWorkspaceId: id.optional(),
 			})
@@ -196,7 +196,7 @@ const operations = {
 	'notes.updateTags': operation(
 		z
 			.strictObject({
-				noteIds: id.array().min(1),
+				noteIds: id.array().min(1).max(50),
 				tagIdsToAdd: id.array().optional(),
 				tagIdsToRemove: id.array().optional(),
 			})
