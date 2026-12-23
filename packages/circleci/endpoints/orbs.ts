@@ -1,142 +1,193 @@
 import { logEventFromContext } from 'corsair/core';
-import type { CircleCIEndpoints } from '../index';
+import type { CircleCIContext, CircleCIEndpoints } from '../index';
 import { auditPayload } from './logging';
-import { circleCIGraphQLCall, circleCIV3ListCall, compact } from './shared';
+import {
+	circleCIV3Call,
+	circleCIV3ListCall,
+	compact,
+	isNotFound,
+} from './shared';
 import type { CircleCIEndpointOutputs } from './types';
+import {
+	OrbCategoryEntity,
+	OrbPackageEntity,
+	OrbValidationEntity,
+	OrbVersionEntity,
+	parseV3,
+	toPageInfo,
+} from './v3-entities';
 
 /**
- * The orb registry: orbs, orb versions, categories and namespace listings.
+ * The orb registry: orbs, orb versions, categories and namespace listings, all
+ * on API v3.
  *
  * Deliberately not mirrored anywhere in this plugin - it is a shared public
  * catalogue, not this account's data, the same reasoning that kept Habitica's
  * content catalogue out of its mirror. Every read here goes to the API.
- *
- * Most of this family is GraphQL, confirmed live with introspection disabled
- * by reading field-not-found and missing-argument errors rather than a
- * schema dump - see `CIRCLECI-PLAN.md` for the individual probes.
  */
 
-/** Fetches an orb's metadata, versions and visibility by its full reference. */
+/** How many versions `getDetails` returns. v3 embeds up to 100. */
+const MAX_VERSIONS = 20;
+
+/**
+ * Looks an orb up by its exact `namespace/orb-name`. An unknown name answers
+ * 200 with an empty list, not a 404.
+ *
+ * A blank name is answered here: v3 treats a blank filter as no filter and
+ * would return the first orb of the whole registry.
+ */
+async function findOrb(
+	ctx: CircleCIContext,
+	name: string,
+): Promise<OrbPackageEntity | undefined> {
+	if (!name) return undefined;
+	const { items } = await circleCIV3ListCall<unknown>(ctx, 'orb/packages', {
+		query: { 'filter[name]': name },
+	});
+	return items.length > 0
+		? parseV3(OrbPackageEntity, items[0], 'an orb')
+		: undefined;
+}
+
+/** An orb's published versions, newest first. */
+function versionsOf(orb: OrbPackageEntity): { id: string; version: string }[] {
+	return (orb.references?.orb_versions ?? []).map(({ id, attributes }) => ({
+		id,
+		version: attributes.version,
+	}));
+}
+
+/**
+ * Resolves an orb version reference and reads its source.
+ *
+ * `filter[ref]` takes what an orb import takes: an exact version, a partial
+ * one (`@7`), `@volatile` or a `@dev:` label. An unknown reference answers 404.
+ * The published spec marks `filter[orb_id]` as required on this route, but a
+ * request with `filter[ref]` alone is accepted, and is what `circleci-cli`
+ * sends.
+ *
+ * The lookup leaves the source out, so it takes a second request.
+ */
+async function findOrbVersion(
+	ctx: CircleCIContext,
+	ref: string,
+): Promise<CircleCIEndpointOutputs['orbGetVersion'] | undefined> {
+	if (!ref) return undefined;
+
+	let matches: unknown[];
+	try {
+		const found = await circleCIV3ListCall<unknown>(ctx, 'orb/versions', {
+			query: { 'filter[ref]': ref },
+		});
+		matches = found.items;
+	} catch (error) {
+		if (isNotFound(error)) return undefined;
+		throw error;
+	}
+	if (matches.length === 0) return undefined;
+
+	const { id } = parseV3(OrbVersionEntity, matches[0], 'an orb version');
+	const { attributes } = parseV3(
+		OrbVersionEntity,
+		await circleCIV3Call<unknown>(
+			ctx,
+			`orb/versions/${encodeURIComponent(id)}`,
+			{ query: { include: 'source' } },
+		),
+		'an orb version',
+	);
+	return { id, version: attributes.version, source: attributes.source };
+}
+
+/** Fetches an orb's metadata, its latest versions and visibility by its full reference. */
 export const getDetails: CircleCIEndpoints['orbGetDetails'] = async (
 	ctx,
 	input,
 ) => {
-	const result = await circleCIGraphQLCall<{
-		orb: CircleCIEndpointOutputs['orbGetDetails'] | null;
-	}>(
-		ctx,
-		`query($name: String!) { orb(name: $name) { id name isPrivate versions(count: 20) { id version } } }`,
-		{ name: input.name },
-	);
+	const orb = await findOrb(ctx, input.name);
 
 	await logEventFromContext(
 		ctx,
 		'circleci.orbs.getDetails',
-		{ ...auditPayload(input, ['name']), found: result.orb !== null },
+		{ ...auditPayload(input, ['name']), found: orb !== undefined },
 		'completed',
 	);
-	if (!result.orb) throw new Error(`Orb not found: ${input.name}`);
-	return result.orb;
+	if (!orb) throw new Error(`Orb not found: ${input.name}`);
+	return {
+		id: orb.id,
+		name: orb.attributes.name,
+		isPrivate: orb.attributes.is_private,
+		versions: versionsOf(orb).slice(0, MAX_VERSIONS),
+	};
 };
 
 /**
  * Fetches one orb version's metadata and source YAML.
  *
- * **Same route as `querySource` below, deliberately.** `CIRCLECI_GET_ORB_VERSION`
- * and `CIRCLECI_QUERY_ORB_SOURCE` are two catalog ids over one GraphQL field,
- * `orbVersion(orbVersionRef:)`, which returns `{id, version, source}` as a
- * unit - a GraphQL selection set could narrow either call to fewer fields, but
- * both catalog operations' own output shapes declare all three, so there is
- * nothing to gain by splitting the query. Same treatment as the
- * `LIST_INSIGHTS_SUMMARY`/`QUERY_PLAN_METRICS` alias in `insights.ts`: kept as
- * two operations because the catalog lists them as two, each with its own
- * audit event, rather than collapsed into one.
+ * **Same requests as `querySource` below, deliberately.**
+ * `CIRCLECI_GET_ORB_VERSION` and `CIRCLECI_QUERY_ORB_SOURCE` are two catalog
+ * ids whose output shapes both declare id, version and source. Same treatment
+ * as the `LIST_INSIGHTS_SUMMARY`/`QUERY_PLAN_METRICS` alias in `insights.ts`:
+ * kept as two operations because the catalog lists them as two, each with its
+ * own audit event, rather than collapsed into one.
  */
 export const getVersion: CircleCIEndpoints['orbGetVersion'] = async (
 	ctx,
 	input,
 ) => {
-	const result = await circleCIGraphQLCall<{
-		orbVersion: CircleCIEndpointOutputs['orbGetVersion'] | null;
-	}>(
-		ctx,
-		`query($ref: String!) { orbVersion(orbVersionRef: $ref) { id version source } }`,
-		{ ref: input.orbVersionRef },
-	);
+	const version = await findOrbVersion(ctx, input.orbVersionRef);
 
 	await logEventFromContext(
 		ctx,
 		'circleci.orbs.getVersion',
 		{
 			...auditPayload(input, ['orbVersionRef']),
-			found: result.orbVersion !== null,
+			found: version !== undefined,
 		},
 		'completed',
 	);
-	if (!result.orbVersion) {
+	if (!version) {
 		throw new Error(`Orb version not found: ${input.orbVersionRef}`);
 	}
-	return result.orbVersion;
+	return version;
 };
 
-/** Fetches an orb's id (and its namespace's id) by name. */
+/** Fetches an orb's id by name. */
 export const queryId: CircleCIEndpoints['orbQueryId'] = async (ctx, input) => {
-	const result = await circleCIGraphQLCall<{
-		orb: CircleCIEndpointOutputs['orbQueryId'] | null;
-	}>(ctx, `query($name: String!) { orb(name: $name) { id name } }`, {
-		name: input.name,
-	});
+	const orb = await findOrb(ctx, input.name);
 
 	await logEventFromContext(
 		ctx,
 		'circleci.orbs.queryId',
-		{ ...auditPayload(input, ['name']), found: result.orb !== null },
+		{ ...auditPayload(input, ['name']), found: orb !== undefined },
 		'completed',
 	);
-	if (!result.orb) throw new Error(`Orb not found: ${input.name}`);
-	return result.orb;
+	if (!orb) throw new Error(`Orb not found: ${input.name}`);
+	return { id: orb.id, name: orb.attributes.name };
 };
 
-/**
- * Checks whether an orb exists and, if so, its visibility.
- *
- * `orb(name:)` answers a nonexistent name with `data: {orb: null}` and no
- * `errors` entry - confirmed live against a deliberately fake orb name - so a
- * null orb is the existence signal, not an error to catch.
- */
+/** Checks whether an orb exists and, if so, its visibility. */
 export const queryExists: CircleCIEndpoints['orbQueryExists'] = async (
 	ctx,
 	input,
 ) => {
-	const result = await circleCIGraphQLCall<{
-		orb: { id: string; isPrivate: boolean | null } | null;
-	}>(ctx, `query($name: String!) { orb(name: $name) { id isPrivate } }`, {
-		name: input.name,
-	});
+	const orb = await findOrb(ctx, input.name);
 
 	await logEventFromContext(
 		ctx,
 		'circleci.orbs.queryExists',
-		{ ...auditPayload(input, ['name']), exists: result.orb !== null },
+		{ ...auditPayload(input, ['name']), exists: orb !== undefined },
 		'completed',
 	);
-	return { exists: result.orb !== null, isPrivate: result.orb?.isPrivate };
+	return { exists: orb !== undefined, isPrivate: orb?.attributes.is_private };
 };
 
 /** Fetches an orb's latest published version. */
 export const queryLatestVersion: CircleCIEndpoints['orbQueryLatestVersion'] =
 	async (ctx, input) => {
-		const result = await circleCIGraphQLCall<{
-			orb: {
-				versions: CircleCIEndpointOutputs['orbQueryLatestVersion'][];
-			} | null;
-		}>(
-			ctx,
-			`query($name: String!) { orb(name: $name) { versions(count: 1) { id version } } }`,
-			{ name: input.name },
-		);
+		const orb = await findOrb(ctx, input.name);
+		const latest = orb && versionsOf(orb)[0];
 
-		const latest = result.orb?.versions?.[0];
 		await logEventFromContext(
 			ctx,
 			'circleci.orbs.queryLatestVersion',
@@ -151,64 +202,46 @@ export const queryLatestVersion: CircleCIEndpoints['orbQueryLatestVersion'] =
 /**
  * Fetches an orb version's source YAML.
  *
- * Same route as `getVersion` above - see that function's doc comment for why.
+ * Same requests as `getVersion` above - see that function's doc comment for
+ * why.
  */
 export const querySource: CircleCIEndpoints['orbQuerySource'] = async (
 	ctx,
 	input,
 ) => {
-	const result = await circleCIGraphQLCall<{
-		orbVersion: CircleCIEndpointOutputs['orbQuerySource'] | null;
-	}>(
-		ctx,
-		`query($ref: String!) { orbVersion(orbVersionRef: $ref) { id version source } }`,
-		{ ref: input.orbVersionRef },
-	);
+	const version = await findOrbVersion(ctx, input.orbVersionRef);
 
 	await logEventFromContext(
 		ctx,
 		'circleci.orbs.querySource',
 		{
 			...auditPayload(input, ['orbVersionRef']),
-			found: result.orbVersion !== null,
+			found: version !== undefined,
 		},
 		'completed',
 	);
-	if (!result.orbVersion) {
+	if (!version) {
 		throw new Error(`Orb version not found: ${input.orbVersionRef}`);
 	}
-	return result.orbVersion;
+	return version;
 };
 
 /**
- * Lists orbs across the whole registry, paginated.
- *
- * Requests `pageInfo { hasNextPage endCursor }` alongside the edges and
- * returns it to the caller - the same two fields `queryCategoryId` below
- * already reads to keep paging internally, confirmed live to exist on this
- * connection. An earlier version of this function accepted `first`/`after`
- * as input but never requested or returned `pageInfo`, so a caller had no
- * way to know whether more orbs existed or what cursor to ask for next. Pass
- * the returned `endCursor` back as this operation's `after` input to
- * continue.
+ * Lists orbs across the whole registry, paginated: 100 a page unless `first`
+ * says otherwise, 1000 at most. Pass the returned `endCursor` back as this
+ * operation's `after` input to continue.
  */
 export const listOrbs: CircleCIEndpoints['orbListOrbs'] = async (
 	ctx,
 	input,
 ) => {
-	const result = await circleCIGraphQLCall<{
-		orbs: {
-			edges: {
-				node: CircleCIEndpointOutputs['orbListOrbs']['items'][number];
-			}[];
-			pageInfo?: { hasNextPage: boolean; endCursor: string | null };
-		};
-	}>(
-		ctx,
-		`query($first: Int, $after: String) { orbs(first: $first, after: $after) { edges { node { id name isPrivate } } pageInfo { hasNextPage endCursor } } }`,
-		compact({ first: input.first, after: input.after }),
-	);
-	const items = result.orbs.edges.map((edge) => edge.node);
+	const result = await circleCIV3ListCall<unknown>(ctx, 'orb/packages', {
+		query: compact({ 'page[limit]': input.first, 'page[cursor]': input.after }),
+	});
+	const items = result.items.map((item) => {
+		const { id, attributes } = parseV3(OrbPackageEntity, item, 'an orb');
+		return { id, name: attributes.name, isPrivate: attributes.is_private };
+	});
 
 	await logEventFromContext(
 		ctx,
@@ -216,52 +249,56 @@ export const listOrbs: CircleCIEndpoints['orbListOrbs'] = async (
 		{ ...auditPayload(input, []), returned: items.length },
 		'completed',
 	);
-	return { items, pageInfo: result.orbs.pageInfo };
+	return { items, pageInfo: toPageInfo(result.page) };
 };
 
+/** Reads one page of categories. */
+async function categoryPage(
+	ctx: CircleCIContext,
+	input: { first?: number; after?: string },
+) {
+	const result = await circleCIV3ListCall<unknown>(ctx, 'orb/categories', {
+		query: compact({ 'page[limit]': input.first, 'page[cursor]': input.after }),
+	});
+	return {
+		items: result.items.map((item) => {
+			const { id, attributes } = parseV3(
+				OrbCategoryEntity,
+				item,
+				'an orb category',
+			);
+			return { id, name: attributes.name };
+		}),
+		pageInfo: toPageInfo(result.page),
+	};
+}
+
 /**
- * Lists orb categories, paginated.
- *
- * Same `pageInfo` treatment as `listOrbs` above - see its doc comment. Pass
- * the returned `endCursor` back as this operation's `after` input to
- * continue.
+ * Lists orb categories, paginated: 500 a page at most. Pass the returned
+ * `endCursor` back as this operation's `after` input to continue.
  */
 export const listCategories: CircleCIEndpoints['orbListCategories'] = async (
 	ctx,
 	input,
 ) => {
-	const result = await circleCIGraphQLCall<{
-		orbCategories: {
-			edges: {
-				node: CircleCIEndpointOutputs['orbListCategories']['items'][number];
-			}[];
-			pageInfo?: { hasNextPage: boolean; endCursor: string | null };
-		};
-	}>(
-		ctx,
-		`query($first: Int, $after: String) { orbCategories(first: $first, after: $after) { edges { node { id name } } pageInfo { hasNextPage endCursor } } }`,
-		compact({ first: input.first, after: input.after }),
-	);
-	const items = result.orbCategories.edges.map((edge) => edge.node);
+	const result = await categoryPage(ctx, input);
 
 	await logEventFromContext(
 		ctx,
 		'circleci.orbs.listCategories',
-		{ returned: items.length },
+		{ returned: result.items.length },
 		'completed',
 	);
-	return { items, pageInfo: result.orbCategories.pageInfo };
+	return result;
 };
 
 /**
  * Fetches a category's id by name.
  *
- * The catalog describes this as a name lookup, but `orbCategories` only
- * accepts `first`/`after` - confirmed live from the server's own
- * `"defined-arguments":["first","after"]` error on an unknown `name`
- * argument. There is no server-side name filter, so this pages through the
- * full list and filters client-side - capped at 500 to bound the cost of a
- * name that does not exist, which would otherwise page to the end regardless.
+ * There is no server-side name filter: `orb/categories` ignores
+ * `filter[name]` and answers with every category, confirmed live 2026-12-23.
+ * So this pages through the full list and matches the name itself - capped at
+ * 500 to bound the cost of a name that does not exist.
  */
 export const queryCategoryId: CircleCIEndpoints['orbQueryCategoryId'] = async (
 	ctx,
@@ -274,44 +311,21 @@ export const queryCategoryId: CircleCIEndpoints['orbQueryCategoryId'] = async (
 	let found: CircleCIEndpointOutputs['orbQueryCategoryId'] | undefined;
 
 	while (scanned < MAX_SCANNED) {
-		const page = await circleCIGraphQLCall<{
-			orbCategories: {
-				edges: { node: { id: string; name: string } }[];
-				pageInfo?: { hasNextPage: boolean; endCursor: string | null };
-			};
-		}>(
-			ctx,
-			`query($first: Int, $after: String) {
-				orbCategories(first: $first, after: $after) {
-					edges { node { id name } }
-					pageInfo { hasNextPage endCursor }
-				}
-			}`,
-			compact({ first: PAGE_SIZE, after }),
-		);
+		const { items, pageInfo } = await categoryPage(ctx, {
+			first: PAGE_SIZE,
+			after,
+		});
 
-		scanned += page.orbCategories.edges.length;
-		found = page.orbCategories.edges.find(
-			(e) => e.node.name === input.name,
-		)?.node;
+		scanned += items.length;
+		found = items.find((category) => category.name === input.name);
 		if (found) break;
 
-		// A page with no edges has nothing left to gain from continuing, even
-		// if `hasNextPage` claims otherwise - guards against looping forever on
-		// a bound (`scanned`) that a zero-edge page never advances.
-		if (page.orbCategories.edges.length === 0) break;
-		if (!page.orbCategories.pageInfo?.hasNextPage) break;
-
-		const nextCursor = page.orbCategories.pageInfo.endCursor ?? undefined;
-		// A missing cursor, or one identical to the one just used, cannot move
-		// this loop forward: `endCursor: null` would restart from the first
-		// page (`after` resets to `undefined`), and a repeated cursor would
-		// refetch the same page - either way, real pagination has stopped even
-		// though the server claims `hasNextPage: true`. Confirmed introspection
-		// is disabled on this schema, so this is defended against rather than
-		// assumed impossible.
-		if (nextCursor === undefined || nextCursor === after) break;
-		after = nextCursor;
+		// An empty page never advances `scanned`, and a repeated cursor would
+		// fetch the same page again, so both end the loop even if the server
+		// says there is more.
+		const next = pageInfo.endCursor;
+		if (items.length === 0 || next === null || next === after) break;
+		after = next;
 	}
 
 	await logEventFromContext(
@@ -364,29 +378,33 @@ export const listNamespaceOrbs: CircleCIEndpoints['orbListNamespaceOrbs'] =
 	};
 
 /**
- * Validates orb YAML using the `orbConfig` GraphQL query - confirmed live,
- * matching the catalog description's explicit "using the orbConfig GraphQL
- * query" rather than the REST v3 `orb/packages/validate` route, which
- * validates a different thing (an orb about to be published, not an
- * arbitrary YAML string).
+ * Validates orb YAML. Nothing is published or stored.
+ *
+ * `sourceYaml` is the YAML that was sent: v3 returns only the processed form,
+ * and what this operation has always returned there is the input unchanged.
  */
 export const validateConfig: CircleCIEndpoints['orbValidateConfig'] = async (
 	ctx,
 	input,
 ) => {
-	const result = await circleCIGraphQLCall<{
-		orbConfig: CircleCIEndpointOutputs['orbValidateConfig'];
-	}>(
-		ctx,
-		`query($yaml: String!) { orbConfig(orbYaml: $yaml) { valid errors { message } sourceYaml } }`,
-		{ yaml: input.orbYaml },
+	const { attributes } = parseV3(
+		OrbValidationEntity,
+		await circleCIV3Call<unknown>(ctx, 'orb/packages/validate', {
+			method: 'POST',
+			body: { yaml: input.orbYaml },
+		}),
+		'an orb validation',
 	);
 
 	await logEventFromContext(
 		ctx,
 		'circleci.orbs.validateConfig',
-		{ valid: result.orbConfig.valid },
+		{ valid: attributes.is_valid },
 		'completed',
 	);
-	return result.orbConfig;
+	return {
+		valid: attributes.is_valid,
+		errors: (attributes.errors ?? []).map((message) => ({ message })),
+		sourceYaml: input.orbYaml,
+	};
 };

@@ -1,7 +1,6 @@
 /**
- * Covers every operation: the transport and route it calls (or the GraphQL
- * query/mutation field and variables it sends), what it mirrors, and what
- * reaches the event log.
+ * Covers every operation: the transport and route it calls, what it sends,
+ * what it returns, what it mirrors, and what reaches the event log.
  *
  * The coverage sweep at the end asserts that the operations exercised here
  * are precisely the operations registered, so an operation cannot be added
@@ -9,10 +8,10 @@
  */
 import { logEventFromContext } from 'corsair/core';
 import {
-	CIRCLECI_GRAPHQL_URL,
 	CIRCLECI_V1_BASE,
 	CIRCLECI_V2_BASE,
 	CIRCLECI_V3_BASE,
+	CircleCIAPIError,
 } from './client';
 import {
 	Contexts,
@@ -34,7 +33,8 @@ import {
 	User,
 	Workflows,
 } from './endpoints';
-import { circleCIEndpointMeta } from './index';
+import { CircleCIEndpointOutputSchemas } from './endpoints/types';
+import { circleCIEndpointMeta, circleci } from './index';
 
 jest.mock('corsair/core', () => ({
 	...jest.requireActual('corsair/core'),
@@ -140,13 +140,42 @@ function sentBody(): Record<string, unknown> {
 	return captured?.body ? JSON.parse(captured.body) : {};
 }
 
-/** For GraphQL calls: the query string and parsed variables that were sent. */
-function graphQLSent(): { query: string; variables: Record<string, unknown> } {
-	const body = sentBody();
-	return {
-		query: String(body.query ?? ''),
-		variables: (body.variables as Record<string, unknown>) ?? {},
-	};
+type Sent = {
+	method: string;
+	url: string;
+	path: string;
+	query: Record<string, string>;
+	body?: unknown;
+	headers: Headers;
+};
+
+/**
+ * Answers each successive request with the next response, repeating the last
+ * one once exhausted, and records what was sent.
+ */
+function mockResponses(
+	...responses: { status?: number; payload?: unknown }[]
+): Sent[] {
+	const sent: Sent[] = [];
+	global.fetch = (async (input: unknown, init?: RequestInit) => {
+		const url = new URL(String(input));
+		sent.push({
+			method: init?.method ?? 'GET',
+			url: `${url.origin}${url.pathname}`,
+			path: url.pathname.replace('/api/v3/', ''),
+			query: Object.fromEntries(url.searchParams),
+			body: typeof init?.body === 'string' ? JSON.parse(init.body) : undefined,
+			headers: new Headers(init?.headers),
+		});
+		const { status = 200, payload } = responses[
+			Math.min(sent.length, responses.length) - 1
+		] ?? { payload: {} };
+		return new Response(status === 204 ? null : JSON.stringify(payload), {
+			status,
+			headers: { 'Content-Type': 'application/json; charset=utf-8' },
+		});
+	}) as unknown as typeof global.fetch;
+	return sent;
 }
 
 const ORG_ID = 'org-1';
@@ -157,12 +186,77 @@ type Case = {
 	meta: string;
 	run: (ctx: Ctx) => Promise<unknown>;
 	payload: unknown;
-	transport: 'v2' | 'v3' | 'v1.1' | 'graphql';
+	transport: 'v2' | 'v3' | 'v1.1';
 	method?: string;
 	path?: string;
+	expectQuery?: Record<string, string>;
 	expectBody?: Record<string, unknown>;
-	graphqlField?: string;
 };
+
+// ---- API v3 payloads, in the shape circleci.com returned on 2026-12-23 ----
+
+const contextPayload = {
+	data: {
+		id: CONTEXT_ID,
+		attributes: { name: 'ctx', created_at: '2026-01-01T00:00:00Z' },
+		references: { org: { id: ORG_ID } },
+	},
+};
+
+const storedVariablePayload = {
+	data: {
+		attributes: {
+			name: 'X',
+			created_at: '2026-01-01T00:00:00Z',
+			updated_at: '2026-01-02T00:00:00Z',
+		},
+		references: { context: { id: CONTEXT_ID } },
+	},
+};
+
+const orbPackage = {
+	id: 'o-1',
+	attributes: {
+		name: 'circleci/node',
+		is_private: false,
+		is_listed: true,
+		last_30_days_build_count: 10,
+		last_30_days_project_count: 5,
+		last_30_days_org_count: 2,
+	},
+	references: {
+		namespace: { id: 'ns-1' },
+		orb_versions: [
+			{
+				id: 'v-2',
+				attributes: {
+					version: '7.3.0',
+					created_at: '2026-12-02T15:32:29.983Z',
+				},
+			},
+			{
+				id: 'v-1',
+				attributes: {
+					version: '7.2.1',
+					created_at: '2025-10-20T17:50:48.733Z',
+				},
+			},
+		],
+	},
+};
+
+const orbVersion = {
+	id: 'v-1',
+	attributes: { version: '7.1.0', created_at: '2025-02-05T14:06:34.228Z' },
+	references: { orb_package: { id: 'o-1' } },
+};
+
+const orbVersionWithSource = {
+	...orbVersion,
+	attributes: { ...orbVersion.attributes, source: 'version: 2.1\n' },
+};
+
+const notFoundPayload = { error: { id: 'e-1', title: 'Not Found.' } };
 
 const cases: Case[] = [
 	// ---- contexts (REST v2) ----
@@ -237,7 +331,7 @@ const cases: Case[] = [
 		path: `context/${CONTEXT_ID}/restrictions/r-1`,
 	},
 
-	// ---- contexts (GraphQL) ----
+	// ---- contexts (v3, contextsGraphQL ids) ----
 	{
 		meta: 'contextsGraphQL.create',
 		run: (c) =>
@@ -246,25 +340,35 @@ const cases: Case[] = [
 				ownerId: ORG_ID,
 				ownerType: 'organization',
 			}),
-		payload: {
-			data: { createContext: { context: { id: CONTEXT_ID, name: 'ctx' } } },
+		payload: contextPayload,
+		transport: 'v3',
+		method: 'POST',
+		path: 'contexts',
+		expectQuery: {},
+		expectBody: {
+			data: {
+				attributes: { name: 'ctx' },
+				references: { org: { id: ORG_ID } },
+			},
 		},
-		transport: 'graphql',
-		graphqlField: 'createContext',
 	},
 	{
 		meta: 'contextsGraphQL.delete',
 		run: (c) => ContextsGraphQL.remove(c, { contextId: CONTEXT_ID }),
-		payload: { data: { __typename: 'DeleteContextPayload' } },
-		transport: 'graphql',
-		graphqlField: 'deleteContext',
+		payload: {},
+		transport: 'v3',
+		method: 'DELETE',
+		path: `contexts/${CONTEXT_ID}`,
+		expectQuery: {},
 	},
 	{
 		meta: 'contextsGraphQL.query',
 		run: (c) => ContextsGraphQL.query(c, { contextId: CONTEXT_ID }),
-		payload: { data: { context: { id: CONTEXT_ID } } },
-		transport: 'graphql',
-		graphqlField: 'context',
+		payload: contextPayload,
+		transport: 'v3',
+		method: 'GET',
+		path: `contexts/${CONTEXT_ID}`,
+		expectQuery: {},
 	},
 	{
 		meta: 'contextsGraphQL.storeEnvVar',
@@ -274,17 +378,22 @@ const cases: Case[] = [
 				variable: 'X',
 				value: 'secret',
 			}),
-		payload: { data: { __typename: 'StoreEnvironmentVariablePayload' } },
-		transport: 'graphql',
-		graphqlField: 'storeEnvironmentVariable',
+		payload: storedVariablePayload,
+		transport: 'v3',
+		method: 'POST',
+		path: `contexts/${CONTEXT_ID}/env-vars/set`,
+		expectQuery: {},
+		expectBody: { name: 'X', value: 'secret' },
 	},
 	{
 		meta: 'contextsGraphQL.removeEnvVar',
 		run: (c) =>
 			ContextsGraphQL.removeEnvVar(c, { contextId: CONTEXT_ID, variable: 'X' }),
-		payload: { data: { __typename: 'RemoveEnvironmentVariablePayload' } },
-		transport: 'graphql',
-		graphqlField: 'removeEnvironmentVariable',
+		payload: {},
+		transport: 'v3',
+		method: 'DELETE',
+		path: `contexts/${CONTEXT_ID}/env-vars`,
+		expectQuery: { 'filter[name]': 'X' },
 	},
 
 	// ---- groups (v2) ----
@@ -665,16 +774,23 @@ const cases: Case[] = [
 		path: 'me/collaborations',
 	},
 
-	// ---- organization (GraphQL) ----
+	// ---- organization (v3) ----
 	{
 		meta: 'organization.get',
 		run: (c) => Organization.get(c, { id: ORG_ID }),
-		payload: { data: { organization: { id: ORG_ID, name: 'Acme' } } },
-		transport: 'graphql',
-		graphqlField: 'organization',
+		payload: {
+			data: {
+				id: ORG_ID,
+				attributes: { name: 'Acme', vcs: { provider: 'github' } },
+			},
+		},
+		transport: 'v3',
+		method: 'GET',
+		path: `orgs/${ORG_ID}`,
+		expectQuery: {},
 	},
 
-	// ---- namespace (v3 + graphql) ----
+	// ---- namespace (v3) ----
 	{
 		meta: 'namespace.queryExists',
 		run: (c) => Namespaces.queryExists(c, { name: 'circleci' }),
@@ -687,84 +803,71 @@ const cases: Case[] = [
 	// name to an id, then act on it) - the single-mock table above answers every
 	// request identically, so their route is asserted in the dedicated
 	// multi-request test near the bottom of this file instead.
-	{
-		meta: 'namespace.deleteAlias',
-		run: (c) => Namespaces.deleteAlias(c, { name: 'circleci' }),
-		payload: { data: { deleteNamespaceAlias: { errors: [] } } },
-		transport: 'graphql',
-		graphqlField: 'deleteNamespaceAlias',
-	},
 
-	// ---- orbs (GraphQL) ----
+	// ---- orbs (v3) ----
+	// orbs.getVersion and orbs.querySource also make two requests - see below.
 	{
 		meta: 'orbs.getDetails',
 		run: (c) => Orbs.getDetails(c, { name: 'circleci/node' }),
-		payload: { data: { orb: { id: 'o-1', name: 'circleci/node' } } },
-		transport: 'graphql',
-		graphqlField: 'orb',
-	},
-	{
-		meta: 'orbs.getVersion',
-		run: (c) => Orbs.getVersion(c, { orbVersionRef: 'circleci/node@1.0.0' }),
-		payload: { data: { orbVersion: { id: 'v-1' } } },
-		transport: 'graphql',
-		graphqlField: 'orbVersion',
+		payload: { data: [orbPackage] },
+		transport: 'v3',
+		method: 'GET',
+		path: 'orb/packages',
+		expectQuery: { 'filter[name]': 'circleci/node' },
 	},
 	{
 		meta: 'orbs.queryId',
 		run: (c) => Orbs.queryId(c, { name: 'circleci/node' }),
-		payload: { data: { orb: { id: 'o-1' } } },
-		transport: 'graphql',
-		graphqlField: 'orb',
+		payload: { data: [orbPackage] },
+		transport: 'v3',
+		method: 'GET',
+		path: 'orb/packages',
+		expectQuery: { 'filter[name]': 'circleci/node' },
 	},
 	{
 		meta: 'orbs.queryExists',
 		run: (c) => Orbs.queryExists(c, { name: 'circleci/node' }),
-		payload: { data: { orb: { id: 'o-1', isPrivate: false } } },
-		transport: 'graphql',
-		graphqlField: 'orb',
+		payload: { data: [orbPackage] },
+		transport: 'v3',
+		method: 'GET',
+		path: 'orb/packages',
+		expectQuery: { 'filter[name]': 'circleci/node' },
 	},
 	{
 		meta: 'orbs.queryLatestVersion',
 		run: (c) => Orbs.queryLatestVersion(c, { name: 'circleci/node' }),
-		payload: { data: { orb: { versions: [{ id: 'v-1', version: '1.0.0' }] } } },
-		transport: 'graphql',
-		graphqlField: 'orb',
-	},
-	{
-		meta: 'orbs.querySource',
-		run: (c) => Orbs.querySource(c, { orbVersionRef: 'circleci/node@1.0.0' }),
-		payload: { data: { orbVersion: { id: 'v-1', source: 'version: 2.1' } } },
-		transport: 'graphql',
-		graphqlField: 'orbVersion',
+		payload: { data: [orbPackage] },
+		transport: 'v3',
+		method: 'GET',
+		path: 'orb/packages',
+		expectQuery: { 'filter[name]': 'circleci/node' },
 	},
 	{
 		meta: 'orbs.listOrbs',
-		run: (c) => Orbs.listOrbs(c, {}),
-		payload: { data: { orbs: { edges: [] } } },
-		transport: 'graphql',
-		graphqlField: 'orbs',
+		run: (c) => Orbs.listOrbs(c, { first: 5, after: 'cursor-0' }),
+		payload: { data: [orbPackage] },
+		transport: 'v3',
+		method: 'GET',
+		path: 'orb/packages',
+		expectQuery: { 'page[limit]': '5', 'page[cursor]': 'cursor-0' },
 	},
 	{
 		meta: 'orbs.listCategories',
-		run: (c) => Orbs.listCategories(c, {}),
-		payload: { data: { orbCategories: { edges: [] } } },
-		transport: 'graphql',
-		graphqlField: 'orbCategories',
+		run: (c) => Orbs.listCategories(c, { first: 5, after: 'cursor-0' }),
+		payload: { data: [{ id: 'cat-1', attributes: { name: 'Build' } }] },
+		transport: 'v3',
+		method: 'GET',
+		path: 'orb/categories',
+		expectQuery: { 'page[limit]': '5', 'page[cursor]': 'cursor-0' },
 	},
 	{
 		meta: 'orbs.queryCategoryId',
 		run: (c) => Orbs.queryCategoryId(c, { name: 'Deployment' }),
-		payload: {
-			data: {
-				orbCategories: {
-					edges: [{ node: { id: 'cat-1', name: 'Deployment' } }],
-					pageInfo: { hasNextPage: false, endCursor: null },
-				},
-			},
-		},
-		transport: 'graphql',
-		graphqlField: 'orbCategories',
+		payload: { data: [{ id: 'cat-1', attributes: { name: 'Deployment' } }] },
+		transport: 'v3',
+		method: 'GET',
+		path: 'orb/categories',
+		expectQuery: { 'page[limit]': '50' },
 	},
 	{
 		meta: 'orbs.listNamespaceOrbs',
@@ -778,12 +881,13 @@ const cases: Case[] = [
 		meta: 'orbs.validateConfig',
 		run: (c) => Orbs.validateConfig(c, { orbYaml: 'version: 2.1' }),
 		payload: {
-			data: {
-				orbConfig: { valid: true, errors: [], sourceYaml: 'version: 2.1' },
-			},
+			data: { attributes: { is_valid: true, output_yaml: 'version: 2.1\n' } },
 		},
-		transport: 'graphql',
-		graphqlField: 'orbConfig',
+		transport: 'v3',
+		method: 'POST',
+		path: 'orb/packages/validate',
+		expectQuery: {},
+		expectBody: { yaml: 'version: 2.1' },
 	},
 
 	// ---- runners (v3) ----
@@ -811,22 +915,20 @@ describe('every operation calls the transport and route it claims to', () => {
 
 			expect(captured).toBeDefined();
 
-			if (testCase.transport === 'graphql') {
-				expect(captured?.url).toBe(CIRCLECI_GRAPHQL_URL);
-				const sent = graphQLSent();
-				expect(sent.query).toContain(`${testCase.graphqlField}(`);
-			} else {
-				expect(captured?.method).toBe(testCase.method);
-				expect(calledPath()).toBe(testCase.path);
-				const base =
-					testCase.transport === 'v2'
-						? CIRCLECI_V2_BASE
-						: testCase.transport === 'v3'
-							? CIRCLECI_V3_BASE
-							: CIRCLECI_V1_BASE;
-				expect(captured?.url.startsWith(base)).toBe(true);
-			}
+			expect(captured?.method).toBe(testCase.method);
+			expect(calledPath()).toBe(testCase.path);
+			const base =
+				testCase.transport === 'v2'
+					? CIRCLECI_V2_BASE
+					: testCase.transport === 'v3'
+						? CIRCLECI_V3_BASE
+						: CIRCLECI_V1_BASE;
+			expect(captured?.url.startsWith(base)).toBe(true);
+			expect(captured?.headers.authorization).toBe('Bearer CCIPAT_test-token');
 
+			if (testCase.expectQuery) {
+				expect(Object.fromEntries(query())).toEqual(testCase.expectQuery);
+			}
 			if (testCase.expectBody) {
 				expect(sentBody()).toEqual(testCase.expectBody);
 			}
@@ -835,13 +937,17 @@ describe('every operation calls the transport and route it claims to', () => {
 });
 
 /**
- * `namespace.delete` and `namespace.rename` each make two requests (resolve
- * the name to an id, then act on it), so the single-mock case table cannot
- * cover them - they get their own multi-request test near the bottom of this
- * file instead. Named here so the coverage sweep still proves every
- * registered operation has a test somewhere, not just in `cases`.
+ * These each make two requests (resolve a name or reference to an id, then act
+ * on it), so the single-mock case table cannot cover them - they get their own
+ * multi-request tests below instead. Named here so the coverage sweep still
+ * proves every registered operation has a test somewhere, not just in `cases`.
  */
-const MANUALLY_COVERED = ['namespace.delete', 'namespace.rename'];
+const MANUALLY_COVERED = [
+	'namespace.delete',
+	'namespace.rename',
+	'orbs.getVersion',
+	'orbs.querySource',
+];
 
 describe('coverage sweep', () => {
 	it('exercises precisely the operations that are registered', () => {
@@ -852,8 +958,23 @@ describe('coverage sweep', () => {
 		expect(exercised).toEqual(registered);
 	});
 
-	it('registers exactly the 65 operations the catalog lists', () => {
-		expect(Object.keys(circleCIEndpointMeta)).toHaveLength(65);
+	it('registers 64 operations: the catalog minus the namespace alias one', () => {
+		expect(Object.keys(circleCIEndpointMeta)).toHaveLength(64);
+		// Only CircleCI's GraphQL API could remove a namespace alias. It shuts
+		// down on 2027-01-01 and neither v2 nor v3 has a route for it.
+		expect(circleCIEndpointMeta).not.toHaveProperty(['namespace.deleteAlias']);
+		expect(circleci().endpoints?.namespace).not.toHaveProperty('deleteAlias');
+	});
+
+	it('never calls the GraphQL API CircleCI shuts down on 2027-01-01', async () => {
+		const urls: string[] = [];
+		for (const testCase of cases) {
+			mockFetch(testCase.payload);
+			await testCase.run(makeCtx().ctx);
+			urls.push(captured?.url ?? '');
+		}
+		expect(urls).toHaveLength(cases.length);
+		expect(urls.filter((url) => url.includes('graphql'))).toEqual([]);
 	});
 });
 
@@ -868,47 +989,52 @@ describe('mirroring', () => {
 		);
 	});
 
-	it('caches a context created via GraphQL, normalising createdAt to the mirror created_at field', async () => {
+	it('caches a context created on v3, normalising createdAt to the mirror created_at field', async () => {
 		const { ctx, db } = makeCtx();
-		mockFetch({
-			data: {
-				createContext: {
-					context: { id: CONTEXT_ID, name: 'ctx', createdAt: '2026-01-01' },
-				},
-			},
-		});
+		mockFetch(contextPayload, { status: 201 });
 		await ContextsGraphQL.create(ctx, {
 			contextName: 'ctx',
 			ownerId: ORG_ID,
 			ownerType: 'organization',
 		});
-		expect(db.contexts.upsertByEntityId).toHaveBeenCalledWith(
-			CONTEXT_ID,
-			expect.objectContaining({ id: CONTEXT_ID, created_at: '2026-01-01' }),
-		);
-	});
-
-	it('caches a context read via GraphQL the same way its REST v2 twin does', async () => {
-		const { ctx, db } = makeCtx();
-		mockFetch({
-			data: {
-				context: { id: CONTEXT_ID, name: 'ctx', createdAt: '2026-01-01' },
-			},
+		expect(db.contexts.upsertByEntityId).toHaveBeenCalledWith(CONTEXT_ID, {
+			id: CONTEXT_ID,
+			name: 'ctx',
+			created_at: '2026-01-01T00:00:00Z',
 		});
-		await ContextsGraphQL.query(ctx, { contextId: CONTEXT_ID });
-		expect(db.contexts.upsertByEntityId).toHaveBeenCalledWith(
-			CONTEXT_ID,
-			expect.objectContaining({ id: CONTEXT_ID, created_at: '2026-01-01' }),
-		);
 	});
 
-	it('evicts a deleted context (GraphQL), and treats the eviction as required', async () => {
+	it('caches a context read on v3 the same way its v2 twin does', async () => {
 		const { ctx, db } = makeCtx();
+		mockFetch(contextPayload);
+		await ContextsGraphQL.query(ctx, { contextId: CONTEXT_ID });
+		expect(db.contexts.upsertByEntityId).toHaveBeenCalledWith(CONTEXT_ID, {
+			id: CONTEXT_ID,
+			name: 'ctx',
+			created_at: '2026-01-01T00:00:00Z',
+		});
+	});
+
+	it('evicts a deleted context, and treats the eviction as required', async () => {
+		const { ctx, db } = makeCtx();
+		mockResponses({ status: 204 });
+		await ContextsGraphQL.remove(ctx, { contextId: CONTEXT_ID });
+		expect(db.contexts.deleteByEntityId).toHaveBeenCalledWith(CONTEXT_ID);
+
 		db.contexts.deleteByEntityId.mockRejectedValueOnce(new Error('db down'));
-		mockFetch({ data: { __typename: 'DeleteContextPayload' } });
 		await expect(
 			ContextsGraphQL.remove(ctx, { contextId: CONTEXT_ID }),
-		).rejects.toThrow();
+		).rejects.toThrow('db down');
+	});
+
+	it('keeps the mirrored context when CircleCI refuses the delete', async () => {
+		const { ctx, db } = makeCtx();
+		mockResponses({ status: 404, payload: notFoundPayload });
+		await expect(
+			ContextsGraphQL.remove(ctx, { contextId: CONTEXT_ID }),
+		).rejects.toMatchObject({ status: 404 });
+		expect(db.contexts.deleteByEntityId).not.toHaveBeenCalled();
+		expect(mockLogEvent).not.toHaveBeenCalled();
 	});
 
 	describe('a required eviction failing must not erase the record that the remote delete already succeeded', () => {
@@ -924,7 +1050,7 @@ describe('mirroring', () => {
 				eventType: 'circleci.contexts.deleteGraphQL',
 				run: (ctx: Ctx) =>
 					ContextsGraphQL.remove(ctx, { contextId: CONTEXT_ID }),
-				payload: { data: { __typename: 'DeleteContextPayload' } },
+				payload: {},
 			},
 			{
 				label: 'groups.delete',
@@ -1078,7 +1204,7 @@ describe('mirroring', () => {
 
 	it('does not mirror orbs or namespaces - they are a shared registry, not account data', async () => {
 		const { ctx, db } = makeCtx();
-		mockFetch({ data: { orb: { id: 'o-1', name: 'circleci/node' } } });
+		mockFetch({ data: [orbPackage] });
 		await Orbs.getDetails(ctx, { name: 'circleci/node' });
 		for (const store of Object.values(db)) {
 			expect(store.upsertByEntityId).not.toHaveBeenCalled();
@@ -1104,7 +1230,22 @@ describe('what reaches the event log', () => {
 		);
 	});
 
-	it('never logs a project env var value, on either transport', async () => {
+	it('never logs a context env var value stored on v3', async () => {
+		const { ctx } = makeCtx();
+		mockFetch(storedVariablePayload);
+		await ContextsGraphQL.storeEnvVar(ctx, {
+			contextId: CONTEXT_ID,
+			variable: 'X',
+			value: 'a-real-secret-value',
+		});
+		expect(loggedPayload()).toEqual({
+			contextId: CONTEXT_ID,
+			variable: 'X',
+			fields: ['contextId', 'variable', 'value'],
+		});
+	});
+
+	it('never logs a project env var value', async () => {
 		const { ctx } = makeCtx();
 		mockFetch({ name: 'X', value: 'xxxxcret' });
 		await ProjectEnvVars.create(ctx, {
@@ -1120,9 +1261,7 @@ describe('what reaches the event log', () => {
 	it('never logs orb YAML source', async () => {
 		const { ctx } = makeCtx();
 		const yaml = 'version: 2.1\ndescription: something proprietary';
-		mockFetch({
-			data: { orbConfig: { valid: true, errors: [], sourceYaml: yaml } },
-		});
+		mockFetch({ data: { attributes: { is_valid: true, output_yaml: yaml } } });
 		await Orbs.validateConfig(ctx, { orbYaml: yaml });
 		expect(JSON.stringify(loggedPayload())).not.toContain('proprietary');
 	});
@@ -1176,62 +1315,276 @@ describe('the v1.1 job routes never surface the commit author email', () => {
 	});
 });
 
-describe('GraphQL existence checks distinguish null from error', () => {
-	it('orbs.queryExists reports false on a null orb, not a thrown error', async () => {
-		const { ctx } = makeCtx();
-		mockFetch({ data: { orb: null } });
-		const result = await Orbs.queryExists(ctx, { name: 'not/real' });
-		expect(result.exists).toBe(false);
+describe('operations that moved from GraphQL to v3 return the shape they always did', () => {
+	const run = async <K extends keyof typeof CircleCIEndpointOutputSchemas>(
+		schema: K,
+		operation: (ctx: Ctx) => Promise<unknown>,
+	) => {
+		const result = await operation(makeCtx().ctx);
+		expect(
+			CircleCIEndpointOutputSchemas[schema].safeParse(result).success,
+		).toBe(true);
+		return result;
+	};
+
+	it('orbs.getDetails: camelCase, newest version first', async () => {
+		mockResponses({ payload: { data: [orbPackage] } });
+		expect(
+			await run('orbGetDetails', (c) =>
+				Orbs.getDetails(c, { name: 'circleci/node' }),
+			),
+		).toEqual({
+			id: 'o-1',
+			name: 'circleci/node',
+			isPrivate: false,
+			versions: [
+				{ id: 'v-2', version: '7.3.0' },
+				{ id: 'v-1', version: '7.2.1' },
+			],
+		});
 	});
 
-	it('orbs.getDetails throws a clear error on a null orb rather than returning null silently', async () => {
-		const { ctx } = makeCtx();
-		mockFetch({ data: { orb: null } });
-		await expect(Orbs.getDetails(ctx, { name: 'not/real' })).rejects.toThrow(
-			/not found/i,
-		);
+	it('orbs.getDetails: still 20 versions, though v3 embeds up to 100', async () => {
+		const orb_versions = Array.from({ length: 100 }, (_, i) => ({
+			id: `v-${i}`,
+			attributes: { version: `1.0.${100 - i}` },
+		}));
+		mockResponses({
+			payload: { data: [{ ...orbPackage, references: { orb_versions } }] },
+		});
+		const { versions } = await Orbs.getDetails(makeCtx().ctx, {
+			name: 'circleci/node',
+		});
+		expect(versions).toHaveLength(20);
+		expect(versions?.[0]).toEqual({ id: 'v-0', version: '1.0.100' });
 	});
-});
 
-describe('namespace.deleteAlias reads its own business-error field, not just the transport-level errors[]', () => {
-	// `deleteNamespaceAlias` reports failure inside its own mutation payload
-	// (`{errors: [...]}`) rather than through the top-level GraphQL errors[]
-	// array `circleCIGraphQLCall` already throws on - a 200 with an empty
-	// `data.deleteNamespaceAlias.errors` is what CircleCI answers on genuine
-	// failure. An earlier version of this function never read that field, so
-	// it logged 'completed' and returned the error payload as a success.
-	it('throws when the mutation payload carries a business error, and does not log completed', async () => {
-		const { ctx } = makeCtx();
-		mockFetch({
-			data: {
-				deleteNamespaceAlias: {
-					errors: [{ message: 'Namespace not found with name "ghost"' }],
+	it('orbs.queryId, queryExists and queryLatestVersion', async () => {
+		const input = { name: 'circleci/node' };
+		mockResponses({ payload: { data: [orbPackage] } });
+		expect(await run('orbQueryId', (c) => Orbs.queryId(c, input))).toEqual({
+			id: 'o-1',
+			name: 'circleci/node',
+		});
+		expect(
+			await run('orbQueryExists', (c) => Orbs.queryExists(c, input)),
+		).toEqual({ exists: true, isPrivate: false });
+		expect(
+			await run('orbQueryLatestVersion', (c) =>
+				Orbs.queryLatestVersion(c, input),
+			),
+		).toEqual({ id: 'v-2', version: '7.3.0' });
+	});
+
+	it('orbs.validateConfig: valid YAML has an empty errors list, though v3 leaves it out', async () => {
+		mockResponses({
+			payload: {
+				data: { attributes: { is_valid: true, output_yaml: 'processed' } },
+			},
+		});
+		expect(
+			await run('orbValidateConfig', (c) =>
+				Orbs.validateConfig(c, { orbYaml: 'version: 2.1' }),
+			),
+		).toEqual({ valid: true, errors: [], sourceYaml: 'version: 2.1' });
+	});
+
+	it('orbs.validateConfig: each v3 error string becomes {message}', async () => {
+		mockResponses({
+			payload: {
+				data: { attributes: { is_valid: false, errors: ['bad key', 'no'] } },
+			},
+		});
+		expect(
+			await run('orbValidateConfig', (c) =>
+				Orbs.validateConfig(c, { orbYaml: 'nope: 1' }),
+			),
+		).toEqual({
+			valid: false,
+			errors: [{ message: 'bad key' }, { message: 'no' }],
+			sourceYaml: 'nope: 1',
+		});
+	});
+
+	it('organization.get: id and name', async () => {
+		mockResponses({
+			payload: {
+				data: {
+					id: ORG_ID,
+					attributes: { name: 'Acme', avatar: { url: 'https://x.test/a.png' } },
 				},
 			},
 		});
-		await expect(
-			Namespaces.deleteAlias(ctx, { name: 'ghost' }),
-		).rejects.toThrow(/ghost/);
-		expect(mockLogEvent).not.toHaveBeenCalledWith(
-			expect.anything(),
-			'circleci.namespace.deleteAlias',
-			expect.anything(),
-			'completed',
-		);
+		expect(
+			await run('organizationGet', (c) => Organization.get(c, { id: ORG_ID })),
+		).toEqual({ id: ORG_ID, name: 'Acme' });
 	});
 
-	it('succeeds and logs completed when errors is empty', async () => {
+	it('contextsGraphQL.create and query: createdAt, not created_at', async () => {
+		const expected = {
+			id: CONTEXT_ID,
+			name: 'ctx',
+			createdAt: '2026-01-01T00:00:00Z',
+		};
+		mockResponses({ status: 201, payload: contextPayload });
+		expect(
+			await run('contextsCreateGraphQL', (c) =>
+				ContextsGraphQL.create(c, {
+					contextName: 'ctx',
+					ownerId: ORG_ID,
+					ownerType: 'organization',
+				}),
+			),
+		).toEqual(expected);
+		expect(
+			await run('contextsQuery', (c) =>
+				ContextsGraphQL.query(c, { contextId: CONTEXT_ID }),
+			),
+		).toEqual(expected);
+	});
+
+	it('contextsGraphQL writes answer {} - a 204 has no body, and a stored variable echoes nothing back', async () => {
+		mockResponses({ status: 204 });
+		expect(
+			await run('contextsDeleteGraphQL', (c) =>
+				ContextsGraphQL.remove(c, { contextId: CONTEXT_ID }),
+			),
+		).toEqual({});
+		expect(
+			await run('contextsRemoveEnvVar', (c) =>
+				ContextsGraphQL.removeEnvVar(c, {
+					contextId: CONTEXT_ID,
+					variable: 'X',
+				}),
+			),
+		).toEqual({});
+
+		mockResponses({ payload: storedVariablePayload });
+		expect(
+			await run('contextsStoreEnvVar', (c) =>
+				ContextsGraphQL.storeEnvVar(c, {
+					contextId: CONTEXT_ID,
+					variable: 'X',
+					value: 'secret',
+				}),
+			),
+		).toEqual({});
+	});
+});
+
+describe('an orb that does not exist', () => {
+	it('is an empty list on v3: queryExists says false, the others throw', async () => {
+		const input = { name: 'not/real' };
 		const { ctx } = makeCtx();
-		mockFetch({ data: { deleteNamespaceAlias: { errors: [] } } });
+		mockResponses({ payload: { data: [] } });
+		await expect(Orbs.queryExists(ctx, input)).resolves.toEqual({
+			exists: false,
+			isPrivate: undefined,
+		});
+		for (const run of [
+			Orbs.getDetails,
+			Orbs.queryId,
+			Orbs.queryLatestVersion,
+		]) {
+			await expect(run(ctx, input)).rejects.toThrow(/not found.*not\/real/i);
+		}
+	});
+
+	it('a blank name never reaches v3, which would answer with the first orb in the registry', async () => {
+		const { ctx } = makeCtx();
+		const sent = mockResponses({ payload: { data: [orbPackage] } });
+		await expect(Orbs.queryExists(ctx, { name: '' })).resolves.toMatchObject({
+			exists: false,
+		});
+		await expect(Orbs.queryId(ctx, { name: '' })).rejects.toThrow(/not found/i);
+		expect(sent).toHaveLength(0);
+	});
+
+	it('an orb with nothing published has no latest version', async () => {
+		const { ctx } = makeCtx();
+		mockResponses({
+			payload: { data: [{ ...orbPackage, references: {} }] },
+		});
 		await expect(
-			Namespaces.deleteAlias(ctx, { name: 'circleci' }),
-		).resolves.toEqual({});
-		expect(mockLogEvent).toHaveBeenCalledWith(
-			expect.anything(),
-			'circleci.namespace.deleteAlias',
-			expect.anything(),
-			'completed',
-		);
+			Orbs.queryLatestVersion(ctx, { name: 'circleci/node' }),
+		).rejects.toThrow(/no versions/i);
+		await expect(
+			Orbs.getDetails(ctx, { name: 'circleci/node' }),
+		).resolves.toMatchObject({ versions: [] });
+	});
+});
+
+describe('failures on the v3 routes', () => {
+	const calls: [string, (ctx: Ctx) => Promise<unknown>][] = cases
+		.filter((c) => /^(contextsGraphQL|organization|orbs)\./.test(c.meta))
+		.map((c) => [c.meta, c.run]);
+
+	it('covers every operation that moved except the two-step ones', () => {
+		// 5 contexts, 1 organization and 9 orb operations. The other two orb
+		// operations are in MANUALLY_COVERED.
+		expect(calls).toHaveLength(15);
+	});
+
+	for (const [meta, run] of calls) {
+		it(`${meta}: keeps CircleCI's status and does not log completed`, async () => {
+			mockResponses({
+				status: 403,
+				payload: { error: { id: 'e-1', title: 'Forbidden' } },
+			});
+			const error = await run(makeCtx().ctx).catch((e: unknown) => e);
+			expect(error).toBeInstanceOf(CircleCIAPIError);
+			expect(error).toMatchObject({ status: 403 });
+			expect(mockLogEvent).not.toHaveBeenCalled();
+		});
+	}
+
+	it('a payload of the wrong shape throws, naming the fields and not their values', async () => {
+		const { ctx, db } = makeCtx();
+		mockResponses({
+			payload: {
+				data: { id: CONTEXT_ID, attributes: { name: 7, note: 'pii' } },
+			},
+		});
+		const error = (await ContextsGraphQL.query(ctx, {
+			contextId: CONTEXT_ID,
+		}).catch((e: unknown) => e)) as Error;
+		expect(error).toBeInstanceOf(CircleCIAPIError);
+		expect(error.message).toContain('attributes.name, attributes.created_at');
+		expect(error.message).not.toContain('pii');
+		expect(db.contexts.upsertByEntityId).not.toHaveBeenCalled();
+	});
+});
+
+describe('what the v3 context routes are not sent', () => {
+	it('an account owner is refused: v3 would read its id as an organization', async () => {
+		const sent = mockResponses({ status: 201, payload: contextPayload });
+		await expect(
+			ContextsGraphQL.create(makeCtx().ctx, {
+				contextName: 'ctx',
+				ownerId: 'account-1',
+				ownerType: 'account',
+			}),
+		).rejects.toThrow(/organization/);
+		expect(sent).toHaveLength(0);
+	});
+
+	it('a blank variable name is refused: the DELETE addresses the whole env-vars collection', async () => {
+		const sent = mockResponses({ status: 204 });
+		await expect(
+			ContextsGraphQL.removeEnvVar(makeCtx().ctx, {
+				contextId: CONTEXT_ID,
+				variable: '',
+			}),
+		).rejects.toThrow(/name of the environment variable/);
+		expect(sent).toHaveLength(0);
+	});
+
+	it('an id cannot change the route it goes to', async () => {
+		const { ctx } = makeCtx();
+		const sent = mockResponses({ status: 204 });
+		await ContextsGraphQL.remove(ctx, { contextId: 'a/../b?c=d' });
+		expect(sent[0]?.path).toBe('contexts/a%2F..%2Fb%3Fc%3Dd');
+		expect(sent[0]?.query).toEqual({});
 	});
 });
 
@@ -1269,43 +1622,80 @@ describe('the LIST_INSIGHTS_SUMMARY / QUERY_PLAN_METRICS alias', () => {
 });
 
 describe('the GET_ORB_VERSION / QUERY_ORB_SOURCE alias', () => {
-	it('both catalog ids send the identical GraphQL query', async () => {
-		const { ctx } = makeCtx();
+	const twoSteps = () =>
+		mockResponses(
+			{ payload: { data: [orbVersion] } },
+			{ payload: { data: orbVersionWithSource } },
+		);
+	const input = { orbVersionRef: 'circleci/node@7.1.0' };
 
-		mockFetch({
-			data: { orbVersion: { id: 'v-1', version: '1.0.0', source: 'x' } },
-		});
-		await Orbs.getVersion(ctx, { orbVersionRef: 'circleci/node@1.0.0' });
-		const versionQuery = graphQLSent().query;
+	it('both catalog ids resolve the reference, then read the source by id', async () => {
+		for (const run of [Orbs.getVersion, Orbs.querySource]) {
+			const { ctx } = makeCtx();
+			const sent = twoSteps();
 
-		mockFetch({
-			data: { orbVersion: { id: 'v-1', version: '1.0.0', source: 'x' } },
-		});
-		await Orbs.querySource(ctx, { orbVersionRef: 'circleci/node@1.0.0' });
-		const sourceQuery = graphQLSent().query;
+			await expect(run(ctx, input)).resolves.toEqual({
+				id: 'v-1',
+				version: '7.1.0',
+				source: 'version: 2.1\n',
+			});
 
-		expect(versionQuery).toBe(sourceQuery);
+			expect(
+				sent.map(({ method, url, query }) => [method, url, query]),
+			).toEqual([
+				[
+					'GET',
+					`${CIRCLECI_V3_BASE}/orb/versions`,
+					{ 'filter[ref]': 'circleci/node@7.1.0' },
+				],
+				['GET', `${CIRCLECI_V3_BASE}/orb/versions/v-1`, { include: 'source' }],
+			]);
+			for (const { headers } of sent) {
+				expect(headers.get('authorization')).toBe('Bearer CCIPAT_test-token');
+			}
+		}
 	});
 
 	it('gives each alias its own audit event', async () => {
 		const { ctx } = makeCtx();
 
-		mockFetch({
-			data: { orbVersion: { id: 'v-1', version: '1.0.0', source: 'x' } },
-		});
-		await Orbs.getVersion(ctx, { orbVersionRef: 'circleci/node@1.0.0' });
-		const first = mockLogEvent.mock.calls[0]?.[1];
+		twoSteps();
+		await Orbs.getVersion(ctx, input);
+		twoSteps();
+		await Orbs.querySource(ctx, input);
 
-		mockLogEvent.mockClear();
-		mockFetch({
-			data: { orbVersion: { id: 'v-1', version: '1.0.0', source: 'x' } },
-		});
-		await Orbs.querySource(ctx, { orbVersionRef: 'circleci/node@1.0.0' });
-		const second = mockLogEvent.mock.calls[0]?.[1];
+		expect(mockLogEvent.mock.calls.map(([, event]) => event)).toEqual([
+			'circleci.orbs.getVersion',
+			'circleci.orbs.querySource',
+		]);
+	});
 
-		expect(first).toBe('circleci.orbs.getVersion');
-		expect(second).toBe('circleci.orbs.querySource');
-		expect(first).not.toBe(second);
+	it('an unknown reference (404) reads as "not found" and stops there', async () => {
+		for (const run of [Orbs.getVersion, Orbs.querySource]) {
+			const { ctx } = makeCtx();
+			const sent = mockResponses({ status: 404, payload: notFoundPayload });
+			await expect(run(ctx, input)).rejects.toThrow(
+				'Orb version not found: circleci/node@7.1.0',
+			);
+			expect(sent).toHaveLength(1);
+		}
+	});
+
+	it('a blank reference is not found, without a request', async () => {
+		const { ctx } = makeCtx();
+		const sent = mockResponses({ payload: { data: [] } });
+		await expect(Orbs.getVersion(ctx, { orbVersionRef: '' })).rejects.toThrow(
+			/not found/i,
+		);
+		expect(sent).toHaveLength(0);
+	});
+
+	it('any other failure keeps its status instead of reading as "not found"', async () => {
+		const { ctx } = makeCtx();
+		mockResponses({ status: 403, payload: { message: 'Forbidden' } });
+		const error = await Orbs.getVersion(ctx, input).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(CircleCIAPIError);
+		expect(error).toMatchObject({ status: 403 });
 	});
 });
 
@@ -1356,92 +1746,68 @@ describe('namespace.delete and namespace.rename resolve the name to an id first'
 	});
 });
 
-/** Answers each successive request with the next payload in `payloads`, repeating the last one once exhausted. */
-function mockSequence(payloads: unknown[]) {
-	let call = 0;
-	global.fetch = (async () => {
-		const payload = payloads[Math.min(call, payloads.length - 1)];
-		call++;
-		return {
-			ok: true,
-			status: 200,
-			statusText: 'OK',
-			headers: new Headers({ 'Content-Type': 'application/json' }),
-			json: async () => payload,
-			text: async () => JSON.stringify(payload),
-		};
-	}) as unknown as typeof global.fetch;
-	return () => call;
-}
-
 describe('orbs.queryCategoryId actually pages, not just on a single response', () => {
+	const page = (name: string, next?: string) => ({
+		payload: {
+			data: name ? [{ id: `id-${name}`, attributes: { name } }] : [],
+			...(next ? { page: { next } } : {}),
+		},
+	});
+
 	it('finds a match on the second page after the first has none', async () => {
 		const { ctx } = makeCtx();
-		const callCount = mockSequence([
-			{
-				data: {
-					orbCategories: {
-						edges: [{ node: { id: 'c-1', name: 'Testing' } }],
-						pageInfo: { hasNextPage: true, endCursor: 'cursor-1' },
-					},
-				},
-			},
-			{
-				data: {
-					orbCategories: {
-						edges: [{ node: { id: 'c-2', name: 'Deployment' } }],
-						pageInfo: { hasNextPage: false, endCursor: null },
-					},
-				},
-			},
-		]);
+		const sent = mockResponses(page('Testing', 'cursor-1'), page('Deployment'));
 		const result = await Orbs.queryCategoryId(ctx, { name: 'Deployment' });
-		expect(result).toEqual({ id: 'c-2', name: 'Deployment' });
-		expect(callCount()).toBe(2);
+		expect(result).toEqual({ id: 'id-Deployment', name: 'Deployment' });
+		expect(sent.map((s) => s.query['page[cursor]'])).toEqual([
+			undefined,
+			'cursor-1',
+		]);
 	});
 
 	it('exhausts every page and throws when no page matches', async () => {
 		const { ctx } = makeCtx();
-		mockSequence([
-			{
-				data: {
-					orbCategories: {
-						edges: [{ node: { id: 'c-1', name: 'Testing' } }],
-						pageInfo: { hasNextPage: false, endCursor: null },
-					},
-				},
-			},
-		]);
+		mockResponses(page('Testing'));
 		await expect(
 			Orbs.queryCategoryId(ctx, { name: 'DoesNotExist' }),
 		).rejects.toThrow(/not found/i);
 	});
 
-	it('a page with no edges stops the loop rather than looping on a bound it never advances', async () => {
+	it('matches the name itself, since the route ignores filter[name] and answers with every category', async () => {
 		const { ctx } = makeCtx();
-		const callCount = mockSequence([
-			{
-				data: {
-					orbCategories: {
-						edges: [],
-						pageInfo: { hasNextPage: true, endCursor: 'cursor-1' },
-					},
-				},
+		mockResponses({
+			payload: {
+				data: [
+					{ id: 'c-1', attributes: { name: 'Artifacts/Registry' } },
+					{ id: 'c-2', attributes: { name: 'Build' } },
+				],
 			},
-		]);
+		});
+		await expect(Orbs.queryCategoryId(ctx, { name: 'Build' })).resolves.toEqual(
+			{ id: 'c-2', name: 'Build' },
+		);
+	});
+
+	it('stops on an empty page or a repeated cursor instead of looping', async () => {
+		const { ctx } = makeCtx();
+		const empty = mockResponses(page('', 'cursor-1'));
 		await expect(
 			Orbs.queryCategoryId(ctx, { name: 'Deployment' }),
 		).rejects.toThrow(/not found/i);
-		// One call, not the MAX_SCANNED/PAGE_SIZE ceiling worth of calls a
-		// stuck loop would have made.
-		expect(callCount()).toBe(1);
+		expect(empty).toHaveLength(1);
+
+		const repeated = mockResponses(page('Testing', 'cursor-1'));
+		await expect(
+			Orbs.queryCategoryId(ctx, { name: 'Deployment' }),
+		).rejects.toThrow(/not found/i);
+		expect(repeated).toHaveLength(2);
 	});
 });
 
 /**
  * Every one of these list operations used to return a bare array, so a
  * response carrying a real continuation cursor - `next_page_token` on v2,
- * `page.next` on v3, `pageInfo` on GraphQL - had that cursor silently
+ * `page.next` on v3 - had that cursor silently
  * discarded: a caller had no way to tell an incomplete page from the whole
  * collection, and no way to ask for the rest. Each case here mocks a
  * response where the cursor is present and non-null, and asserts it survives
@@ -1523,37 +1889,43 @@ describe('list operations surface the pagination cursor CircleCI returns', () =>
 		expect(result.next_page_token).toBe('cursor-1');
 	});
 
-	it('orbs.listOrbs: requests pageInfo and returns it', async () => {
+	it('orbs.listOrbs: returns page.next as endCursor, and it works as `after`', async () => {
 		const { ctx } = makeCtx();
-		mockFetch({
-			data: {
-				orbs: {
-					edges: [{ node: { id: 'o-1', name: 'x', isPrivate: false } }],
-					pageInfo: { hasNextPage: true, endCursor: 'cursor-1' },
-				},
-			},
+		const sent = mockResponses(
+			{ payload: { data: [orbPackage], page: { next: 'cursor-1' } } },
+			// The last page has no `page` object at all.
+			{ payload: { data: [orbPackage] } },
+		);
+		const first = await Orbs.listOrbs(ctx, {});
+		expect(first).toEqual({
+			items: [{ id: 'o-1', name: 'circleci/node', isPrivate: false }],
+			pageInfo: { hasNextPage: true, endCursor: 'cursor-1' },
 		});
-		const result = await Orbs.listOrbs(ctx, {});
-		expect(graphQLSent().query).toContain('pageInfo');
-		expect(result.pageInfo).toEqual({
-			hasNextPage: true,
-			endCursor: 'cursor-1',
+
+		const last = await Orbs.listOrbs(ctx, {
+			after: first.pageInfo?.endCursor ?? undefined,
 		});
+		expect(last.pageInfo).toEqual({ hasNextPage: false, endCursor: null });
+		expect(sent.map((s) => s.query)).toEqual([
+			{},
+			{ 'page[cursor]': 'cursor-1' },
+		]);
 	});
 
-	it('orbs.listCategories: requests pageInfo and returns it', async () => {
+	it('orbs.listCategories: returns page.next as endCursor', async () => {
 		const { ctx } = makeCtx();
-		mockFetch({
-			data: {
-				orbCategories: {
-					edges: [{ node: { id: 'c-1', name: 'x' } }],
-					pageInfo: { hasNextPage: false, endCursor: null },
-				},
-			},
+		const data = [{ id: 'c-1', attributes: { name: 'Build' } }];
+		mockResponses(
+			{ payload: { data, page: { next: 'cursor-1', prev: null } } },
+			{ payload: { data, page: { next: null, prev: 'cursor-0' } } },
+		);
+		await expect(Orbs.listCategories(ctx, {})).resolves.toEqual({
+			items: [{ id: 'c-1', name: 'Build' }],
+			pageInfo: { hasNextPage: true, endCursor: 'cursor-1' },
 		});
-		const result = await Orbs.listCategories(ctx, {});
-		expect(graphQLSent().query).toContain('pageInfo');
-		expect(result.pageInfo).toEqual({ hasNextPage: false, endCursor: null });
+		await expect(Orbs.listCategories(ctx, {})).resolves.toMatchObject({
+			pageInfo: { hasNextPage: false, endCursor: null },
+		});
 	});
 
 	it('orbs.listNamespaceOrbs: returns the v3 page object rather than discarding it', async () => {
@@ -1593,7 +1965,7 @@ describe('list operations surface the pagination cursor CircleCI returns', () =>
 	// See the dedicated regression test below instead.
 });
 
-describe('runners.list reads the real flat {items} envelope, not the JSON:API {data, page} shape orb/packages uses', () => {
+describe('runners.list reads the real flat {items} envelope, not the {data, page} shape orb/packages uses', () => {
 	it('returns the items a mocked {items: [...]} response carries', async () => {
 		const { ctx } = makeCtx();
 		mockFetch({ items: [{ id: 'r-1', hostname: 'runner-1' }] });

@@ -51,7 +51,7 @@ export type CircleCIPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof circleCIEndpointsNested>;
 };
 
-/** CircleCI authenticates with a single personal API token across all four transports. */
+/** CircleCI authenticates with a single personal API token across all three transports. */
 export const circleCIAuthConfig = {
 	api_key: { account: [] as const },
 } as const satisfies PluginAuthConfig;
@@ -145,7 +145,6 @@ export type CircleCIEndpoints = {
 	namespaceQueryExists: CircleCIEndpoint<'namespaceQueryExists'>;
 	namespaceDelete: CircleCIEndpoint<'namespaceDelete'>;
 	namespaceRename: CircleCIEndpoint<'namespaceRename'>;
-	namespaceDeleteAlias: CircleCIEndpoint<'namespaceDeleteAlias'>;
 
 	orbGetDetails: CircleCIEndpoint<'orbGetDetails'>;
 	orbGetVersion: CircleCIEndpoint<'orbGetVersion'>;
@@ -246,7 +245,6 @@ const circleCIEndpointsNested = {
 		queryExists: Namespaces.queryExists,
 		delete: Namespaces.remove,
 		rename: Namespaces.rename,
-		deleteAlias: Namespaces.deleteAlias,
 	},
 	orbs: {
 		getDetails: Orbs.getDetails,
@@ -490,10 +488,6 @@ export const circleCIEndpointSchemas = {
 		input: CircleCIEndpointInputSchemas.namespaceRename,
 		output: CircleCIEndpointOutputSchemas.namespaceRename,
 	},
-	'namespace.deleteAlias': {
-		input: CircleCIEndpointInputSchemas.namespaceDeleteAlias,
-		output: CircleCIEndpointOutputSchemas.namespaceDeleteAlias,
-	},
 
 	'orbs.getDetails': {
 		input: CircleCIEndpointInputSchemas.orbGetDetails,
@@ -564,11 +558,11 @@ const defaultAuthType = 'api_key' as const satisfies AuthTypes;
 export const circleCIEndpointMeta = {
 	'contexts.create': {
 		riskLevel: 'write',
-		description: 'Create a context (REST)',
+		description: 'Create a context (API v2)',
 	},
 	'contexts.get': {
 		riskLevel: 'read',
-		description: 'Retrieve a context by id',
+		description: 'Retrieve a context by id (API v2)',
 	},
 	'contexts.listEnvVars': {
 		riskLevel: 'read',
@@ -576,7 +570,7 @@ export const circleCIEndpointMeta = {
 	},
 	'contexts.upsertEnvVar': {
 		riskLevel: 'write',
-		description: 'Add or update a context environment variable (REST)',
+		description: 'Add or update a context environment variable (API v2)',
 	},
 	'contexts.createRestriction': {
 		riskLevel: 'write',
@@ -589,24 +583,23 @@ export const circleCIEndpointMeta = {
 
 	'contextsGraphQL.create': {
 		riskLevel: 'write',
-		description: 'Create a context (GraphQL)',
+		description: 'Create a context (API v3)',
 	},
 	'contextsGraphQL.delete': {
 		riskLevel: 'destructive',
-		description:
-			'Permanently delete a context and its environment variables (GraphQL)',
+		description: 'Permanently delete a context and its environment variables',
 	},
 	'contextsGraphQL.query': {
 		riskLevel: 'read',
-		description: 'Retrieve a context by id (GraphQL)',
+		description: 'Retrieve a context by id (API v3)',
 	},
 	'contextsGraphQL.storeEnvVar': {
 		riskLevel: 'write',
-		description: 'Add or update a context environment variable (GraphQL)',
+		description: 'Add or update a context environment variable (API v3)',
 	},
 	'contextsGraphQL.removeEnvVar': {
 		riskLevel: 'destructive',
-		description: 'Remove a context environment variable (GraphQL)',
+		description: 'Remove a context environment variable',
 	},
 
 	'groups.create': {
@@ -772,7 +765,7 @@ export const circleCIEndpointMeta = {
 
 	'organization.get': {
 		riskLevel: 'read',
-		description: 'Retrieve an organization by id (GraphQL)',
+		description: 'Retrieve an organization by id',
 	},
 
 	'namespace.queryExists': {
@@ -784,10 +777,6 @@ export const circleCIEndpointMeta = {
 		description: 'Permanently delete a namespace and all its orbs',
 	},
 	'namespace.rename': { riskLevel: 'write', description: 'Rename a namespace' },
-	'namespace.deleteAlias': {
-		riskLevel: 'destructive',
-		description: 'Remove a namespace alias (GraphQL)',
-	},
 
 	'orbs.getDetails': {
 		riskLevel: 'read',
@@ -859,16 +848,18 @@ export type ExternalCircleCIPlugin<T extends CircleCIPluginOptions> =
  *
  * **No webhooks.** The catalog lists no triggers, and CircleCI's own webhook
  * feature (event delivery for pipeline/workflow completion) is not part of
- * the 65 catalog operations at all - unlike Habitica, this integration does
+ * the catalog operations at all - unlike Habitica, this integration does
  * not even expose webhook management as ordinary operations, because the
  * catalog never asked for it.
  *
- * **Four transports, one credential.** See `client.ts` for the full account:
- * REST v2 (documented), REST v3 (orbs/namespaces/jobs/runners, undocumented
- * but confirmed live from `circleci-cli`'s own source), GraphQL
- * (`graphql-unstable`, introspection disabled, confirmed live by reading
- * error messages), and legacy v1.1 (the only transport that resolves a job by
- * its plain number). One personal API token authenticates all four.
+ * **Three transports, one credential.** See `client.ts` for the full account:
+ * REST v2, API v3 (contexts, organizations, orbs, namespaces, runners) and
+ * legacy v1.1 (the only transport that resolves a job by its plain number).
+ * One personal API token authenticates all three.
+ *
+ * **64 of the catalog's 65 operations.** The missing one removed a namespace
+ * alias. Only CircleCI's GraphQL API could do that, it shuts down on
+ * 2027-01-01, and neither v2 nor v3 has a route for it.
  */
 export function circleci<const T extends CircleCIPluginOptions>(
 	incomingOptions: CircleCIPluginOptions & T = {} as CircleCIPluginOptions & T,

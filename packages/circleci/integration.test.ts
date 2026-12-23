@@ -11,7 +11,7 @@
  * determined live (see `client.ts`), so this suite paces conservatively
  * rather than risk a 429 mid-run.
  *
- * Covers all four transports with real requests: v2, v3, GraphQL and v1.1.
+ * Covers v2 and v3 with real requests.
  * Read-only throughout except two create-then-delete probes (a context, a
  * project env var), both cleaned up in `finally`.
  *
@@ -24,9 +24,6 @@
  * - `pipelines.trigger` - starts a real CI run and spends build minutes.
  * - `usageExport.create` - the catalog documents a 10/hour rate limit
  *   independent of this suite's own pacing.
- * - `contextsGraphQL.delete` / `removeEnvVar` / `storeEnvironmentVariable` -
- *   confirmed working during recon against a real context; not repeated here
- *   to keep this suite's total request count well under the budget.
  *
  * To run:
  *   CIRCLECI_TOKEN=<token> CIRCLECI_ORG_ID=<uuid> CIRCLECI_PROJECT_SLUG=<gh/org/repo> pnpm test:live
@@ -75,6 +72,18 @@ function makeCtx() {
 
 const PROBE = 'corsair-integration-probe-delete-me';
 
+async function removeProbeContext(
+	ctx: ReturnType<typeof makeCtx>,
+	contextId: string | undefined,
+) {
+	if (!contextId) return;
+	await paced(() => ContextsGraphQL.remove(ctx, { contextId })).catch(
+		(error) => {
+			console.error('failed to clean up probe context', contextId, error);
+		},
+	);
+}
+
 describeLive('CircleCI live API', () => {
 	describe('v2 - the shape of what comes back', () => {
 		it('returns the authenticated user', async () => {
@@ -116,7 +125,7 @@ describeLive('CircleCI live API', () => {
 		});
 	});
 
-	describe('v3 - the undocumented base, confirmed reachable', () => {
+	describe('v3 - namespaces', () => {
 		it('a real namespace exists', async () => {
 			const ctx = makeCtx();
 			const result = await paced(() =>
@@ -136,7 +145,7 @@ describeLive('CircleCI live API', () => {
 		});
 	});
 
-	describe('GraphQL - introspection disabled, confirmed live via real fields', () => {
+	describe('v3 - orbs and organizations', () => {
 		it('a well-known public orb resolves', async () => {
 			const ctx = makeCtx();
 			const orb = await paced(() =>
@@ -156,7 +165,34 @@ describeLive('CircleCI live API', () => {
 			expect(result.exists).toBe(false);
 		});
 
-		it('validates real orb YAML via the orbConfig query', async () => {
+		it('reads the source of an orb version, by its reference', async () => {
+			const ctx = makeCtx();
+			const version = await paced(() =>
+				Orbs.getVersion(ctx, { orbVersionRef: 'circleci/node@7.1.0' }),
+			);
+			expect(version.version).toBe('7.1.0');
+			expect(version.source).toContain('version: 2.1');
+		});
+
+		it('lists orbs and categories, and pages with the returned cursor', async () => {
+			const ctx = makeCtx();
+			const first = await paced(() => Orbs.listOrbs(ctx, { first: 2 }));
+			expect(first.items).toHaveLength(2);
+			const second = await paced(() =>
+				Orbs.listOrbs(ctx, {
+					first: 2,
+					after: first.pageInfo?.endCursor ?? undefined,
+				}),
+			);
+			expect(second.items[0]?.id).not.toBe(first.items[1]?.id);
+
+			const category = await paced(() =>
+				Orbs.queryCategoryId(ctx, { name: 'Build' }),
+			);
+			expect(category.name).toBe('Build');
+		});
+
+		it('validates real orb YAML', async () => {
 			const ctx = makeCtx();
 			const result = await paced(() =>
 				Orbs.validateConfig(ctx, { orbYaml: 'version: 2.1' }),
@@ -172,7 +208,7 @@ describeLive('CircleCI live API', () => {
 	});
 
 	describe('a write, created and cleaned up', () => {
-		it('creates, reads, and deletes a context (REST v2)', async () => {
+		it('creates, reads, and deletes a context (v2)', async () => {
 			const ctx = makeCtx();
 			let contextId: string | undefined;
 			try {
@@ -191,17 +227,49 @@ describeLive('CircleCI live API', () => {
 				);
 				expect(read.name).toBe(PROBE);
 			} finally {
-				if (contextId) {
-					// The REST DELETE route, confirmed live during recon to answer
-					// 403 - not 404 - for a context that no longer exists. Cleanup
-					// here uses the GraphQL delete instead, which is what the recon
-					// confirmed actually removes a context.
-					await paced(() =>
-						ContextsGraphQL.remove(ctx, { contextId: contextId ?? '' }),
-					).catch((error) => {
-						console.error('failed to clean up probe context', contextId, error);
-					});
-				}
+				await removeProbeContext(ctx, contextId);
+			}
+		});
+
+		it('creates, reads, fills, empties and deletes a context (v3)', async () => {
+			const ctx = makeCtx();
+			let contextId: string | undefined;
+			try {
+				const created = await paced(() =>
+					ContextsGraphQL.create(ctx, {
+						contextName: `${PROBE}-v3`,
+						ownerId: orgId ?? '',
+						ownerType: 'organization',
+					}),
+				);
+				contextId = created.id ?? undefined;
+				const id = contextId ?? '';
+
+				await expect(
+					paced(() => ContextsGraphQL.query(ctx, { contextId: id })),
+				).resolves.toMatchObject({ id, name: `${PROBE}-v3` });
+
+				const names = async () =>
+					(
+						await paced(() => Contexts.listEnvVars(ctx, { contextId: id }))
+					).items.map((item) => item.variable);
+				await paced(() =>
+					ContextsGraphQL.storeEnvVar(ctx, {
+						contextId: id,
+						variable: 'CORSAIR_INTEGRATION_PROBE',
+						value: 'placeholder',
+					}),
+				);
+				expect(await names()).toEqual(['CORSAIR_INTEGRATION_PROBE']);
+				await paced(() =>
+					ContextsGraphQL.removeEnvVar(ctx, {
+						contextId: id,
+						variable: 'CORSAIR_INTEGRATION_PROBE',
+					}),
+				);
+				expect(await names()).toEqual([]);
+			} finally {
+				await removeProbeContext(ctx, contextId);
 			}
 		});
 
