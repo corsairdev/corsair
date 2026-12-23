@@ -1,0 +1,333 @@
+---
+title: "Bitrise API: Pipelines"
+sidebarTitle: "Pipelines"
+description: "Bitrise API reference for Pipelines: 5 `bitrise.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrise API reference](/plugins/bitrise/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## abort
+
+`pipelines.abort`
+
+Aborts a pipeline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.pipelines.abort({
+	'app-slug': 'sample',
+	'pipeline-id': '123',
+	body: { abort_reason: 'sample', abort_with_success: false, skip_notifications: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `pipeline-id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  abort_reason: string,
+  abort_with_success: boolean,
+  skip_notifications: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`pipelines.get`
+
+Get a pipeline of a given app.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.pipelines.get({ 'app-slug': 'sample', 'pipeline-id': '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `pipeline-id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `abort_reason` | `string \| null` | No | — |
+| `app` | `object \| null` | No | — |
+| `attempts` | `object[] \| null` | No | — |
+| `credit_cost` | `JsonValue \| null` | No | — |
+| `current_attempt_id` | `string \| number \| null` | No | — |
+| `finished_at` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `number_in_app_scope` | `number \| string \| null` | No | — |
+| `put_on_hold_at` | `JsonValue \| null` | No | — |
+| `rebuildable` | `boolean \| null` | No | — |
+| `stages` | `object[] \| null` | No | — |
+| `started_at` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `trigger_params` | `object \| null` | No | — |
+| `triggered_at` | `string \| null` | No | — |
+| `triggered_by` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `workflows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attempts full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stages full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trigger_params full type">
+
+```text
+{
+  branch?: string | null,
+  branch_dest?: string | null,
+  branch_dest_repo_owner?: string | null,
+  branch_repo_owner?: string | null,
+  commit_hash?: string | null,
+  commit_message?: string | null,
+  commit_messages?: string[] | null,
+  commit_paths?: JsonValue[] | null,
+  environments?: JsonValue[] | null,
+  pull_request_author?: string | null,
+  pull_request_head_branch?: string | null,
+  pull_request_id?: string | number | null,
+  pull_request_merge_branch?: string | null,
+  pull_request_repository_url?: string | null,
+  pull_request_unverified_merge_branch?: string | null,
+  tag?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workflows full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pipelines.list`
+
+List all pipelines and standalone builds of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.pipelines.list({ 'app-slug': 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `branch` | `string` | No | — |
+| `build_number` | `number` | No | — |
+| `commit_message` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `next` | `string` | No | — |
+| `pipeline` | `string` | No | — |
+| `status` | `string` | No | — |
+| `trigger_event_type` | `string` | No | — |
+| `workflow` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  next?: string | null,
+  page_item_limit?: number | string | null,
+  total_item_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`pipelines.listAll`
+
+List all pipelines/standalone builds.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.pipelines.listAll({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner_slug` | `string` | No | — |
+| `status` | `string` | No | — |
+| `next` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  next?: string | null,
+  page_item_limit?: number | string | null,
+  total_item_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rebuild
+
+`pipelines.rebuild`
+
+Rebuilds a pipeline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.pipelines.rebuild({
+	'app-slug': 'sample',
+	'pipeline-id': '123',
+	body: { partial: false, triggered_by: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `pipeline-id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  partial?: boolean,
+  triggered_by?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

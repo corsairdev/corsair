@@ -1,0 +1,283 @@
+---
+title: "Bitrise API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Bitrise API reference for Webhooks: 5 `bitrise.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrise API reference](/plugins/bitrise/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create an outgoing webhook for an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.webhooks.create({
+	'app-slug': 'sample',
+	body: {
+		events: ['sample'],
+		secret: 'sample',
+		url: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  events: string[],
+  headers?: Record<string, JsonValue>,
+  secret: string,
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  events?: string[] | null,
+  registered_by_addon?: boolean | null,
+  slug?: string | null,
+  updated_at?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete an outgoing webhook of an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.webhooks.delete({ 'app-slug': 'sample', 'app-webhook-slug': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `app-webhook-slug` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  events?: string[] | null,
+  registered_by_addon?: boolean | null,
+  slug?: string | null,
+  updated_at?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the outgoing webhooks of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.webhooks.list({ 'app-slug': 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `next` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  updated_at?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  next?: string | null,
+  page_item_limit?: number | string | null,
+  total_item_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redeliver
+
+`webhooks.redeliver`
+
+Re-deliver the webhook delivery items of an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.webhooks.redeliver({ 'app-slug': 'sample', 'app-webhook-slug': 'sample', 'webhook-delivery-item-slug': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `app-webhook-slug` | `string \| number` | Yes | — |
+| `webhook-delivery-item-slug` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Replace an outgoing webhook. Supply its destination and headers again because reads omit both.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.webhooks.update({
+	'app-slug': 'sample',
+	'app-webhook-slug': 'sample',
+	body: {
+		events: ['sample'],
+		url: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `app-webhook-slug` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  events: string[],
+  headers?: Record<string, JsonValue>,
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  events?: string[] | null,
+  registered_by_addon?: boolean | null,
+  slug?: string | null,
+  updated_at?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
