@@ -276,6 +276,8 @@ async function request(
 	}
 	if (!response.ok) reject(id, response, record(data) ? data.error : undefined);
 	if (record(data)) {
+		if (!change && !Object.keys(data).length)
+			throw new Error('Empty Kraken ' + id + ' response.');
 		// A Spot warning, individual batch rejection or fill alongside an error must remain visible.
 		const errors = Array.isArray(data.error) ? data.error : [];
 		const fatal = errors.find(

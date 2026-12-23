@@ -14,7 +14,7 @@ Create a [dedicated API key](https://support.kraken.com/articles/360041395271-us
 
 Start with read access. Look up a symbol with `markets.getTradableAssetPairs` or `instruments.getInstruments`. Pass decimal strings for Spot prices and volume. Test a Spot order with `validate: true`. Grant trading or withdrawal permissions only when required.
 
-Check the returned statuses and every batch entry before retrying. A transport error can follow an executed trade. For a wallet transfer, keep its original UUID in `idempotencyKey` and reuse the identical body. For another transfer, choose a new UUID. Reports up to 128 MiB are supported.
+Check the returned statuses and every batch entry before retrying. A transport error can follow an executed trade. For `transfers.createAccountTransfer`, choose a new UUID for each transfer. If you need to retry that transfer, keep the original `idempotencyKey` and identical body. Futures transfers do not accept this header. Reports up to 128 MiB are supported.
 
 ## Endpoints
 

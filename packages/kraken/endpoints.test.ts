@@ -224,3 +224,12 @@ it('uses increasing nonces and preserves customer asset names', async () => {
 	);
 	expect(values[1]).toBeGreaterThan(values[0]);
 });
+it('does not mistake a missing list for a successful empty page', async () => {
+	mock
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(Response.json({ deposits: [] }));
+	await expect(spot.funding.listDeposits({})).rejects.toThrow('Empty Kraken');
+	await expect(spot.funding.listDeposits({})).resolves.toEqual({
+		deposits: [],
+	});
+});

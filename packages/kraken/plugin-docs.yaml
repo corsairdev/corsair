@@ -15,7 +15,7 @@ overviewNote: |
 
   Start with Query funds for balances, Query open or closed orders and trades for order history, Query ledger entries for ledgers or Export data for reports. Grant Create and modify orders or Cancel and close orders only for trading. Grant deposit, withdrawal, transfer and address permissions separately and only for jobs that require them. Futures needs General read-only for private data, full access for trading and separate transfer permissions for moving funds.
 
-  Use asset pairs and instruments to look up symbols. Spot amounts are decimal strings. Use validate on new Spot orders for a dry run. Check error, result, sendStatus and individual batch entries before resubmitting. Reuse the same idempotencyKey and body when retrying a wallet transfer. An ambiguous response can mean the transaction completed. Check history first. Use the returned cursor or continuationToken for the next page. Export downloads support up to 128 MiB.
+  Use asset pairs and instruments to look up symbols. Spot amounts are decimal strings. Use validate on new Spot orders for a dry run. Check error, result, sendStatus and individual batch entries before resubmitting. For transfers.createAccountTransfer, reuse the same idempotencyKey and body only for a retry of the same transfer. Futures transfers do not accept this header. An ambiguous response can mean the transaction completed. Check history first. Use the returned cursor or continuationToken for the next page. Export downloads support up to 128 MiB.
 
   [Kraken Exchange REST reference](https://docs.kraken.com/exchange/guides/overview)
 examples:
@@ -99,7 +99,7 @@ apiExamples:
   orders.cancelAllOrdersAfter:
     args: {"timeout":60}
   orders.addOrderBatch:
-    args: {"orders":[{"close":{"ordertype":"stop-loss-limit","price":"37000","price2":"36000"},"ordertype":"limit","price":"40000","price2":"string","timeinforce":"GTC","type":"buy","cl_ord_id":"6d1b345e-2821-40e2-ad83-4ecb18a06876","volume":"1.2"},{"ordertype":"limit","price":"42000","starttm":"string","timeinforce":"GTC","type":"sell","cl_ord_id":"da8e4ad59b78481c93e589746b0cf91","volume":"1.2"}],"pair":"BTC/USD","validate":true,"deadline":"2023-09-24T14:15:22Z"}
+    args: {"orders":[{"close":{"ordertype":"stop-loss-limit","price":"37000","price2":"36000"},"ordertype":"limit","price":"40000","timeinforce":"GTC","type":"buy","cl_ord_id":"6d1b345e-2821-40e2-ad83-4ecb18a06876","volume":"1.2"},{"ordertype":"limit","price":"42000","timeinforce":"GTC","type":"sell","cl_ord_id":"da8e4ad59b78481c93e589746b0cf91","volume":"1.2"}],"pair":"BTC/USD","validate":true}
   orders.cancelOrderBatch:
     args: {"orders":["OHYO67-6LP66-HMQ437"]}
   orders.addGroup:
@@ -281,7 +281,7 @@ apiExamples:
   quotes.getOpenRfqsForAccount:
     args: {}
   quotes.createUserRfq:
-    args: {"json":{"legs":[{"tradeable":"PF_XBTUSD","size":1}],"expiry":"2026-09-14T15:00:00Z"}}
+    args: {"json":{"legs":[{"tradeable":"PF_XBTUSD","size":1}]}}
   quotes.cancelUserRfq:
     args: {"rfqUid":"bc8491a7-3871-4241-a27f-814a551218fd"}
   quotes.acceptRfqOffer:
