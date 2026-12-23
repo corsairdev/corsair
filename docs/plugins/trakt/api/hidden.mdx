@@ -1,0 +1,354 @@
+---
+title: "Trakt API: Hidden"
+sidebarTitle: "Hidden"
+description: "Trakt API reference for Hidden: 3 `trakt.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Trakt API reference](/plugins/trakt/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`hidden.add`
+
+Hide titles from one part of Trakt. The `dropped` section marks shows as dropped.
+
+**Risk:** `write`
+
+```ts
+await corsair.trakt.api.hidden.add({
+	section: 'dropped',
+	data: {
+		shows: [{
+			ids: { trakt: 1 },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section` | `calendar \| progress_watched \| progress_collected \| recommendations \| comments \| dropped` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  movies?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  shows?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  seasons?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  added: Record<string, number>,
+  not_found: Record<string, (number | string | {
+    ids?: Record<string, number | string | null>
+  })[]>,
+  existing?: Record<string, number>,
+  updated?: Record<string, number>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`hidden.list`
+
+Read the titles you hid from one part of Trakt. Trakt lists a dropped show only if you had started it.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.hidden.list({ section: 'dropped', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section` | `calendar \| progress_watched \| progress_collected \| recommendations \| comments \| dropped` | Yes | — |
+| `type` | `movie \| show \| season \| user` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  hidden_at: string,
+  type: string,
+  user?: {
+    username: string,
+    private: boolean,
+    name?: string | null,
+    ids: {
+      slug: string | null,
+      trakt?: number
+    },
+    vip?: boolean,
+    joined_at?: string | null,
+    about?: string | null
+  },
+  movie?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  show?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  episode?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    season: number,
+    number: number,
+    title: string | null,
+    first_aired?: string | null,
+    runtime?: number | null,
+    overview?: string | null
+  },
+  person?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    biography?: string | null,
+    birthday?: string | null,
+    death?: string | null,
+    birthplace?: string | null
+  },
+  season?: {
+    number: number,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    episode_count?: number | null,
+    title?: string | null,
+    aired_episodes?: number | null,
+    overview?: string | null
+  },
+  list?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    description?: string | null,
+    privacy?: string,
+    item_count?: number,
+    sort_by?: string,
+    sort_how?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`hidden.remove`
+
+Show hidden titles again.
+
+**Risk:** `write`
+
+```ts
+await corsair.trakt.api.hidden.remove({
+	section: 'dropped',
+	data: {
+		shows: [{
+			ids: { trakt: 1 },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section` | `calendar \| progress_watched \| progress_collected \| recommendations \| comments \| dropped` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  movies?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  shows?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  seasons?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  deleted: Record<string, number>,
+  not_found: Record<string, (number | string | {
+    ids?: Record<string, number | string | null>
+  })[]>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

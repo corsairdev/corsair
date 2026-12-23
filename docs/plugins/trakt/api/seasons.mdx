@@ -1,13 +1,89 @@
 ---
 title: "Trakt API: Seasons"
 sidebarTitle: "Seasons"
-description: "Trakt API reference for Seasons: 7 `trakt.api.*` operations with input and output types."
+description: "Trakt API reference for Seasons: 11 `trakt.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Trakt API reference](/plugins/trakt/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## comments
+
+`seasons.comments`
+
+Read comments and reviews on a season.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.seasons.comments({
+	id: 'breaking-bad',
+	season: 1,
+	sort: 'likes',
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `season` | `number` | Yes | — |
+| `sort` | `newest \| oldest \| likes \| replies \| highest \| lowest \| plays` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: number,
+  comment: string,
+  spoiler: boolean,
+  review: boolean,
+  parent_id?: number | null,
+  created_at: string,
+  updated_at?: string | null,
+  replies: number,
+  likes: number,
+  user: {
+    username: string,
+    private: boolean,
+    name?: string | null,
+    ids: {
+      slug: string | null,
+      trakt?: number
+    },
+    vip?: boolean,
+    joined_at?: string | null,
+    about?: string | null
+  },
+  user_rating?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ## episodes
 
@@ -174,6 +250,87 @@ await corsair.trakt.api.seasons.list({ id: 'breaking-bad' });
   title?: string | null,
   aired_episodes?: number | null,
   overview?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lists
+
+`seasons.lists`
+
+Find public lists that contain a season.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.seasons.lists({
+	id: 'breaking-bad',
+	season: 1,
+	type: 'all',
+	sort: 'popular',
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `season` | `number` | Yes | — |
+| `type` | `all \| personal \| official \| watchlist \| favorites` | Yes | — |
+| `sort` | `popular \| likes \| comments \| items \| added \| updated` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  name: string,
+  ids: {
+    trakt: number,
+    slug?: string | null,
+    tmdb?: number | null,
+    tvdb?: number | null,
+    imdb?: string | null
+  },
+  description?: string | null,
+  privacy?: string,
+  item_count?: number,
+  sort_by?: string,
+  sort_how?: string,
+  user?: {
+    username: string,
+    private: boolean,
+    name?: string | null,
+    ids: {
+      slug: string | null,
+      trakt?: number
+    },
+    vip?: boolean,
+    joined_at?: string | null,
+    about?: string | null
+  } | null
 }[]
 ```
 </Accordion>
@@ -691,6 +848,113 @@ await corsair.trakt.api.seasons.translations({ id: 'breaking-bad', season: 1 });
   title?: string | null,
   overview?: string | null,
   tagline?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## videos
+
+`seasons.videos`
+
+Find trailers and clips for a season.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.seasons.videos({ id: 'breaking-bad', season: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `season` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  title?: string | null,
+  url: string,
+  type: string,
+  site?: string,
+  official?: boolean,
+  published_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## watching
+
+`seasons.watching`
+
+See who is watching a season right now.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.seasons.watching({ id: 'breaking-bad', season: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `season` | `number` | Yes | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  username: string,
+  private: boolean,
+  name?: string | null,
+  ids: {
+    slug: string | null,
+    trakt?: number
+  },
+  vip?: boolean,
+  joined_at?: string | null,
+  about?: string | null
 }[]
 ```
 </Accordion>

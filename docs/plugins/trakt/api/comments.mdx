@@ -1,0 +1,1330 @@
+---
+title: "Trakt API: Comments"
+sidebarTitle: "Comments"
+description: "Trakt API reference for Comments: 13 `trakt.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Trakt API reference](/plugins/trakt/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Post a public comment on one title or list. Trakt requires at least five words.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trakt.api.comments.create({
+	data: {
+		movie: {
+			ids: { trakt: 1 },
+		},
+		comment: 'Worth watching twice, the score is great.',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  comment: string,
+  spoiler: boolean,
+  movie?: {
+    ids: {
+      trakt: number
+    }
+  },
+  show?: {
+    ids: {
+      trakt: number
+    }
+  },
+  season?: {
+    ids: {
+      trakt: number
+    }
+  },
+  episode?: {
+    ids: {
+      trakt: number
+    }
+  },
+  list?: {
+    ids: {
+      trakt: number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: number,
+  comment: string,
+  spoiler: boolean,
+  review: boolean,
+  parent_id?: number | null,
+  created_at: string,
+  updated_at?: string | null,
+  replies: number,
+  likes: number,
+  user: {
+    username: string,
+    private: boolean,
+    name?: string | null,
+    ids: {
+      slug: string | null,
+      trakt?: number
+    },
+    vip?: boolean,
+    joined_at?: string | null,
+    about?: string | null
+  },
+  user_rating?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Delete one of your comments. Its replies go with it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trakt.api.comments.delete({ id: 267 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: 204
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`comments.get`
+
+Read a comment or reply.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.comments.get({ id: 267 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: number,
+  comment: string,
+  spoiler: boolean,
+  review: boolean,
+  parent_id?: number | null,
+  created_at: string,
+  updated_at?: string | null,
+  replies: number,
+  likes: number,
+  user: {
+    username: string,
+    private: boolean,
+    name?: string | null,
+    ids: {
+      slug: string | null,
+      trakt?: number
+    },
+    vip?: boolean,
+    joined_at?: string | null,
+    about?: string | null
+  },
+  user_rating?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## item
+
+`comments.item`
+
+Read the title or list a comment is about.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.comments.item({ id: 267 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  type: string,
+  movie?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  show?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  episode?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    season: number,
+    number: number,
+    title: string | null,
+    first_aired?: string | null,
+    runtime?: number | null,
+    overview?: string | null
+  },
+  person?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    biography?: string | null,
+    birthday?: string | null,
+    death?: string | null,
+    birthplace?: string | null
+  },
+  season?: {
+    number: number,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    episode_count?: number | null,
+    title?: string | null,
+    aired_episodes?: number | null,
+    overview?: string | null
+  },
+  list?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    description?: string | null,
+    privacy?: string,
+    item_count?: number,
+    sort_by?: string,
+    sort_how?: string,
+    user?: {
+      username: string,
+      private: boolean,
+      name?: string | null,
+      ids: {
+        slug: string | null,
+        trakt?: number
+      },
+      vip?: boolean,
+      joined_at?: string | null,
+      about?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## like
+
+`comments.like`
+
+Like a comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.trakt.api.comments.like({ id: 267 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: 204
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## likes
+
+`comments.likes`
+
+See who liked a comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.comments.likes({ id: 267, limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  liked_at: string,
+  user: {
+    username: string,
+    private: boolean,
+    name?: string | null,
+    ids: {
+      slug: string | null,
+      trakt?: number
+    },
+    vip?: boolean,
+    joined_at?: string | null,
+    about?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recent
+
+`comments.recent`
+
+Read the newest comments across Trakt.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.comments.recent({ comment_type: 'all', type: 'movies', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_type` | `all \| reviews \| shouts` | Yes | — |
+| `type` | `all \| movies \| shows \| seasons \| episodes \| lists` | Yes | — |
+| `include_replies` | `boolean` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  type: string,
+  comment: {
+    id: number,
+    comment: string,
+    spoiler: boolean,
+    review: boolean,
+    parent_id?: number | null,
+    created_at: string,
+    updated_at?: string | null,
+    replies: number,
+    likes: number,
+    user: {
+      username: string,
+      private: boolean,
+      name?: string | null,
+      ids: {
+        slug: string | null,
+        trakt?: number
+      },
+      vip?: boolean,
+      joined_at?: string | null,
+      about?: string | null
+    },
+    user_rating?: number | null
+  },
+  movie?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  show?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  episode?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    season: number,
+    number: number,
+    title: string | null,
+    first_aired?: string | null,
+    runtime?: number | null,
+    overview?: string | null
+  },
+  person?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    biography?: string | null,
+    birthday?: string | null,
+    death?: string | null,
+    birthplace?: string | null
+  },
+  season?: {
+    number: number,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    episode_count?: number | null,
+    title?: string | null,
+    aired_episodes?: number | null,
+    overview?: string | null
+  },
+  list?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    description?: string | null,
+    privacy?: string,
+    item_count?: number,
+    sort_by?: string,
+    sort_how?: string,
+    user?: {
+      username: string,
+      private: boolean,
+      name?: string | null,
+      ids: {
+        slug: string | null,
+        trakt?: number
+      },
+      vip?: boolean,
+      joined_at?: string | null,
+      about?: string | null
+    } | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replies
+
+`comments.replies`
+
+Read the replies to a comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.comments.replies({ id: 267, limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: number,
+  comment: string,
+  spoiler: boolean,
+  review: boolean,
+  parent_id?: number | null,
+  created_at: string,
+  updated_at?: string | null,
+  replies: number,
+  likes: number,
+  user: {
+    username: string,
+    private: boolean,
+    name?: string | null,
+    ids: {
+      slug: string | null,
+      trakt?: number
+    },
+    vip?: boolean,
+    joined_at?: string | null,
+    about?: string | null
+  },
+  user_rating?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reply
+
+`comments.reply`
+
+Post a public reply to a comment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trakt.api.comments.reply({
+	id: 267,
+	data: { comment: 'Worth watching twice, the score is great.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  comment: string,
+  spoiler: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: number,
+  comment: string,
+  spoiler: boolean,
+  review: boolean,
+  parent_id?: number | null,
+  created_at: string,
+  updated_at?: string | null,
+  replies: number,
+  likes: number,
+  user: {
+    username: string,
+    private: boolean,
+    name?: string | null,
+    ids: {
+      slug: string | null,
+      trakt?: number
+    },
+    vip?: boolean,
+    joined_at?: string | null,
+    about?: string | null
+  },
+  user_rating?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trending
+
+`comments.trending`
+
+Read comments with the most activity in the last week across Trakt.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.comments.trending({ comment_type: 'all', type: 'all', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_type` | `all \| reviews \| shouts` | Yes | — |
+| `type` | `all \| movies \| shows \| seasons \| episodes \| lists` | Yes | — |
+| `include_replies` | `boolean` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  type: string,
+  comment: {
+    id: number,
+    comment: string,
+    spoiler: boolean,
+    review: boolean,
+    parent_id?: number | null,
+    created_at: string,
+    updated_at?: string | null,
+    replies: number,
+    likes: number,
+    user: {
+      username: string,
+      private: boolean,
+      name?: string | null,
+      ids: {
+        slug: string | null,
+        trakt?: number
+      },
+      vip?: boolean,
+      joined_at?: string | null,
+      about?: string | null
+    },
+    user_rating?: number | null
+  },
+  movie?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  show?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  episode?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    season: number,
+    number: number,
+    title: string | null,
+    first_aired?: string | null,
+    runtime?: number | null,
+    overview?: string | null
+  },
+  person?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    biography?: string | null,
+    birthday?: string | null,
+    death?: string | null,
+    birthplace?: string | null
+  },
+  season?: {
+    number: number,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    episode_count?: number | null,
+    title?: string | null,
+    aired_episodes?: number | null,
+    overview?: string | null
+  },
+  list?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    description?: string | null,
+    privacy?: string,
+    item_count?: number,
+    sort_by?: string,
+    sort_how?: string,
+    user?: {
+      username: string,
+      private: boolean,
+      name?: string | null,
+      ids: {
+        slug: string | null,
+        trakt?: number
+      },
+      vip?: boolean,
+      joined_at?: string | null,
+      about?: string | null
+    } | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlike
+
+`comments.unlike`
+
+Remove your like from a comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.trakt.api.comments.unlike({ id: 267 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: 204
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`comments.update`
+
+Edit one of your comments or replies.
+
+**Risk:** `write`
+
+```ts
+await corsair.trakt.api.comments.update({
+	id: 267,
+	data: { comment: 'Worth watching twice, the score is great.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  comment: string,
+  spoiler?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: number,
+  comment: string,
+  spoiler: boolean,
+  review: boolean,
+  parent_id?: number | null,
+  created_at: string,
+  updated_at?: string | null,
+  replies: number,
+  likes: number,
+  user: {
+    username: string,
+    private: boolean,
+    name?: string | null,
+    ids: {
+      slug: string | null,
+      trakt?: number
+    },
+    vip?: boolean,
+    joined_at?: string | null,
+    about?: string | null
+  },
+  user_rating?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updates
+
+`comments.updates`
+
+Read recently edited comments across Trakt.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.comments.updates({ comment_type: 'all', type: 'all', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_type` | `all \| reviews \| shouts` | Yes | — |
+| `type` | `all \| movies \| shows \| seasons \| episodes \| lists` | Yes | — |
+| `include_replies` | `boolean` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  type: string,
+  comment: {
+    id: number,
+    comment: string,
+    spoiler: boolean,
+    review: boolean,
+    parent_id?: number | null,
+    created_at: string,
+    updated_at?: string | null,
+    replies: number,
+    likes: number,
+    user: {
+      username: string,
+      private: boolean,
+      name?: string | null,
+      ids: {
+        slug: string | null,
+        trakt?: number
+      },
+      vip?: boolean,
+      joined_at?: string | null,
+      about?: string | null
+    },
+    user_rating?: number | null
+  },
+  movie?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  show?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  episode?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    season: number,
+    number: number,
+    title: string | null,
+    first_aired?: string | null,
+    runtime?: number | null,
+    overview?: string | null
+  },
+  person?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    biography?: string | null,
+    birthday?: string | null,
+    death?: string | null,
+    birthplace?: string | null
+  },
+  season?: {
+    number: number,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    episode_count?: number | null,
+    title?: string | null,
+    aired_episodes?: number | null,
+    overview?: string | null
+  },
+  list?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    description?: string | null,
+    privacy?: string,
+    item_count?: number,
+    sort_by?: string,
+    sort_how?: string,
+    user?: {
+      username: string,
+      private: boolean,
+      name?: string | null,
+      ids: {
+        slug: string | null,
+        trakt?: number
+      },
+      vip?: boolean,
+      joined_at?: string | null,
+      about?: string | null
+    } | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

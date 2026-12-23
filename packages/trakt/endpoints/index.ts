@@ -1,54 +1,22 @@
-import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
-import type { Request } from '../client';
-import { request } from '../client';
-import type { TraktContext } from '../index';
+import { community } from './community';
+import {
+	extended,
+	flag,
+	id,
+	item,
+	nonnegative,
+	operation,
+	positive,
+	score,
+	segment,
+	sorting,
+	text,
+	time,
+} from './operation';
 import * as r from './resources';
+import { tracking } from './tracking';
 
-type Risk = 'read' | 'write' | 'destructive';
-type Route<I extends z.ZodType, O extends z.ZodType> = {
-	input: I;
-	output: r.Page<O>;
-	description: string;
-	riskLevel: Risk;
-	endpoint: CorsairEndpoint<TraktContext, z.input<I>, z.output<r.Page<O>>>;
-};
-
-function operation<I extends z.ZodType, O extends z.ZodType>(
-	input: I,
-	schema: O,
-	description: string,
-	route: (input: z.output<I>) => Request,
-	riskLevel: Risk = 'read',
-): Route<I, O> {
-	const output = r.page(schema);
-	const endpoint: Route<I, O>['endpoint'] = async (ctx, args) => {
-		const parsed = input.safeParse(args);
-		if (!parsed.success)
-			throw new Error('Invalid Trakt request. Check the operation parameters.');
-		const options = route(parsed.data);
-		const response = await request(ctx.key, options);
-		const result = output.safeParse(response);
-		if (!result.success)
-			throw new Error(
-				'Invalid Trakt response. Verify the result before retrying a change.',
-			);
-		return result.data;
-	};
-	return { input, output, description, riskLevel, endpoint };
-}
-
-function segment(value: string | number) {
-	return encodeURIComponent(String(value));
-}
-
-const text = z.string().trim().min(1);
-const id = z.union([z.string().regex(/^[A-Za-z0-9_-]+$/), z.int().positive()]);
-const nonnegative = z.int().nonnegative(),
-	positive = z.int().positive(),
-	score = positive.max(10),
-	flag = z.boolean().optional(),
-	time = z.iso.datetime({ offset: true });
 const media = z.enum(['movies', 'shows']),
 	historyType = z.enum(['movies', 'shows', 'episodes']),
 	mediaType = z.enum(['movies', 'shows', 'seasons', 'episodes']);
@@ -57,32 +25,6 @@ const searchTypes = z
 	.regex(
 		/^(movie|show|episode|person|list)(,(movie|show|episode|person|list))*$/,
 	);
-const extended = z.enum(['full', 'min', 'full,images', 'images']);
-const sorting = {
-	sort_by: z.enum([
-		'rank',
-		'added',
-		'title',
-		'released',
-		'runtime',
-		'popularity',
-		'percentage',
-		'votes',
-		'my_rating',
-	]),
-	sort_how: z.enum(['asc', 'desc']),
-};
-const ids = z
-	.strictObject({
-		trakt: positive.optional(),
-		imdb: z
-			.string()
-			.regex(/^tt[0-9]+$/)
-			.optional(),
-		tmdb: positive.optional(),
-		tvdb: positive.optional(),
-	})
-	.refine((data) => Object.values(data).some(Boolean));
 const batch = <S extends z.ZodType>(record: S) =>
 	z
 		.strictObject({
@@ -92,7 +34,6 @@ const batch = <S extends z.ZodType>(record: S) =>
 			episodes: z.array(record).min(1).optional(),
 		})
 		.refine((data) => Object.values(data).some(Boolean));
-const item = z.strictObject({ ids });
 const changes = batch(item);
 const favorites = z
 	.strictObject({
@@ -195,7 +136,7 @@ const listBody = z.strictObject({
 	sort_how: sorting.sort_how.optional(),
 });
 
-const operations = {
+const base = {
 	'catalog.genres': operation(
 		z.strictObject({ type: media, extended: extended.optional() }),
 		r.genre.array(),
@@ -1369,15 +1310,19 @@ const operations = {
 		'read',
 	),
 };
+const operations = { ...base, ...community, ...tracking };
 export const traktEndpoints = {
 	catalog: {
 		genres: operations['catalog.genres'].endpoint,
 		languages: operations['catalog.languages'].endpoint,
 		countries: operations['catalog.countries'].endpoint,
+		certifications: operations['catalog.certifications'].endpoint,
+		networks: operations['catalog.networks'].endpoint,
 	},
 	search: {
 		text: operations['search.text'].endpoint,
 		byId: operations['search.byId'].endpoint,
+		exact: operations['search.exact'].endpoint,
 	},
 	movies: {
 		get: operations['movies.get'].endpoint,
@@ -1397,10 +1342,17 @@ export const traktEndpoints = {
 		favorited: operations['movies.favorited'].endpoint,
 		boxOffice: operations['movies.boxOffice'].endpoint,
 		releases: operations['movies.releases'].endpoint,
+		comments: operations['movies.comments'].endpoint,
+		lists: operations['movies.lists'].endpoint,
+		watching: operations['movies.watching'].endpoint,
+		studios: operations['movies.studios'].endpoint,
+		updates: operations['movies.updates'].endpoint,
 	},
 	recommendations: {
 		movies: operations['recommendations.movies'].endpoint,
 		shows: operations['recommendations.shows'].endpoint,
+		hideMovie: operations['recommendations.hideMovie'].endpoint,
+		hideShow: operations['recommendations.hideShow'].endpoint,
 	},
 	shows: {
 		get: operations['shows.get'].endpoint,
@@ -1422,6 +1374,12 @@ export const traktEndpoints = {
 		lastEpisode: operations['shows.lastEpisode'].endpoint,
 		watchProgress: operations['shows.watchProgress'].endpoint,
 		collectionProgress: operations['shows.collectionProgress'].endpoint,
+		comments: operations['shows.comments'].endpoint,
+		lists: operations['shows.lists'].endpoint,
+		watching: operations['shows.watching'].endpoint,
+		studios: operations['shows.studios'].endpoint,
+		certifications: operations['shows.certifications'].endpoint,
+		updates: operations['shows.updates'].endpoint,
 	},
 	seasons: {
 		list: operations['seasons.list'].endpoint,
@@ -1431,6 +1389,10 @@ export const traktEndpoints = {
 		stats: operations['seasons.stats'].endpoint,
 		translations: operations['seasons.translations'].endpoint,
 		people: operations['seasons.people'].endpoint,
+		comments: operations['seasons.comments'].endpoint,
+		lists: operations['seasons.lists'].endpoint,
+		videos: operations['seasons.videos'].endpoint,
+		watching: operations['seasons.watching'].endpoint,
 	},
 	episodes: {
 		get: operations['episodes.get'].endpoint,
@@ -1438,11 +1400,17 @@ export const traktEndpoints = {
 		stats: operations['episodes.stats'].endpoint,
 		translations: operations['episodes.translations'].endpoint,
 		people: operations['episodes.people'].endpoint,
+		comments: operations['episodes.comments'].endpoint,
+		lists: operations['episodes.lists'].endpoint,
+		videos: operations['episodes.videos'].endpoint,
+		watching: operations['episodes.watching'].endpoint,
 	},
 	people: {
 		get: operations['people.get'].endpoint,
 		shows: operations['people.shows'].endpoint,
 		movies: operations['people.movies'].endpoint,
+		lists: operations['people.lists'].endpoint,
+		updates: operations['people.updates'].endpoint,
 	},
 	calendars: {
 		movies: operations['calendars.movies'].endpoint,
@@ -1451,11 +1419,34 @@ export const traktEndpoints = {
 		newShows: operations['calendars.newShows'].endpoint,
 		premieres: operations['calendars.premieres'].endpoint,
 		finales: operations['calendars.finales'].endpoint,
+		streaming: operations['calendars.streaming'].endpoint,
+		media: operations['calendars.media'].endpoint,
 	},
 	users: {
 		me: operations['users.me'].endpoint,
 		get: operations['users.get'].endpoint,
 		stats: operations['users.stats'].endpoint,
+		followers: operations['users.followers'].endpoint,
+		following: operations['users.following'].endpoint,
+		friends: operations['users.friends'].endpoint,
+		watching: operations['users.watching'].endpoint,
+		history: operations['users.history'].endpoint,
+		ratings: operations['users.ratings'].endpoint,
+		watchlist: operations['users.watchlist'].endpoint,
+		favorites: operations['users.favorites'].endpoint,
+		collection: operations['users.collection'].endpoint,
+		watched: operations['users.watched'].endpoint,
+		comments: operations['users.comments'].endpoint,
+		likes: operations['users.likes'].endpoint,
+		notes: operations['users.notes'].endpoint,
+		lists: operations['users.lists'].endpoint,
+		collaborations: operations['users.collaborations'].endpoint,
+		follow: operations['users.follow'].endpoint,
+		unfollow: operations['users.unfollow'].endpoint,
+		followRequests: operations['users.followRequests'].endpoint,
+		pendingFollows: operations['users.pendingFollows'].endpoint,
+		approveFollow: operations['users.approveFollow'].endpoint,
+		denyFollow: operations['users.denyFollow'].endpoint,
 	},
 	sync: {
 		activities: operations['sync.activities'].endpoint,
@@ -1479,6 +1470,12 @@ export const traktEndpoints = {
 		removeRatings: operations['sync.removeRatings'].endpoint,
 		recent: operations['sync.recent'].endpoint,
 		allRatings: operations['sync.allRatings'].endpoint,
+		reorderWatchlist: operations['sync.reorderWatchlist'].endpoint,
+		updateWatchlistItem: operations['sync.updateWatchlistItem'].endpoint,
+		reorderFavorites: operations['sync.reorderFavorites'].endpoint,
+		updateFavoritesItem: operations['sync.updateFavoritesItem'].endpoint,
+		upNext: operations['sync.upNext'].endpoint,
+		watchedProgress: operations['sync.watchedProgress'].endpoint,
 	},
 	lists: {
 		mine: operations['lists.mine'].endpoint,
@@ -1489,6 +1486,58 @@ export const traktEndpoints = {
 		delete: operations['lists.delete'].endpoint,
 		addItems: operations['lists.addItems'].endpoint,
 		removeItems: operations['lists.removeItems'].endpoint,
+		trending: operations['lists.trending'].endpoint,
+		popular: operations['lists.popular'].endpoint,
+		getPublic: operations['lists.getPublic'].endpoint,
+		publicItems: operations['lists.publicItems'].endpoint,
+		comments: operations['lists.comments'].endpoint,
+		like: operations['lists.like'].endpoint,
+		unlike: operations['lists.unlike'].endpoint,
+		reorder: operations['lists.reorder'].endpoint,
+		reorderItems: operations['lists.reorderItems'].endpoint,
+		updateItem: operations['lists.updateItem'].endpoint,
+		likes: operations['lists.likes'].endpoint,
+	},
+	comments: {
+		trending: operations['comments.trending'].endpoint,
+		recent: operations['comments.recent'].endpoint,
+		get: operations['comments.get'].endpoint,
+		item: operations['comments.item'].endpoint,
+		replies: operations['comments.replies'].endpoint,
+		create: operations['comments.create'].endpoint,
+		reply: operations['comments.reply'].endpoint,
+		update: operations['comments.update'].endpoint,
+		delete: operations['comments.delete'].endpoint,
+		like: operations['comments.like'].endpoint,
+		unlike: operations['comments.unlike'].endpoint,
+		updates: operations['comments.updates'].endpoint,
+		likes: operations['comments.likes'].endpoint,
+	},
+	notes: {
+		create: operations['notes.create'].endpoint,
+		get: operations['notes.get'].endpoint,
+		item: operations['notes.item'].endpoint,
+		update: operations['notes.update'].endpoint,
+		delete: operations['notes.delete'].endpoint,
+	},
+	checkin: {
+		start: operations['checkin.start'].endpoint,
+		cancel: operations['checkin.cancel'].endpoint,
+	},
+	scrobble: {
+		start: operations['scrobble.start'].endpoint,
+		pause: operations['scrobble.pause'].endpoint,
+		stop: operations['scrobble.stop'].endpoint,
+	},
+	hidden: {
+		list: operations['hidden.list'].endpoint,
+		add: operations['hidden.add'].endpoint,
+		remove: operations['hidden.remove'].endpoint,
+	},
+	media: {
+		trending: operations['media.trending'].endpoint,
+		popular: operations['media.popular'].endpoint,
+		anticipated: operations['media.anticipated'].endpoint,
 	},
 };
 type Operations = typeof operations;
