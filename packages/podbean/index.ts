@@ -148,8 +148,6 @@ export function podbean<const T extends PodbeanPluginOptions>(
 			const token = await access(app, secret, podcast ?? undefined);
 			Object.assign(ctx, {
 				_refreshAuth: () => access(app, secret, podcast ?? undefined, token),
-				_forgetRejectedToken: () =>
-					access(app, secret, podcast ?? undefined, token, true),
 			});
 			return token;
 		},

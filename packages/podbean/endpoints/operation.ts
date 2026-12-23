@@ -1,5 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import { ApiError } from 'corsair/http';
+
 import type { z } from 'zod';
 import { request } from '../client';
 import type { PodbeanContext } from '../index';
@@ -12,6 +12,7 @@ export type Call = {
 	path: string;
 	mode: string;
 	write: boolean;
+	// Each route validates a different object before passing its fields to this shared client.
 	args: Record<string, unknown>;
 };
 export function operation<I extends z.ZodObject, O extends z.ZodType>(
@@ -38,22 +39,15 @@ export function operation<I extends z.ZodObject, O extends z.ZodType>(
 			throw new Error('Invalid Podbean input at ' + field);
 		}
 		const write = riskLevel !== 'read';
-		const result = await request(ctx.key, {
-			id,
-			method,
-			path,
-			mode,
-			write,
-			args: checked.data,
-		}).catch(async (error: unknown) => {
-			// Core renews reads. A rejected change must wait for a new user action.
-			if (write && error instanceof ApiError && error.status === 401) {
-				await (
-					ctx as { _forgetRejectedToken?: () => Promise<string> }
-				)._forgetRejectedToken?.();
-			}
-			throw error;
-		});
+		// Core renews reads. Writes retry only the Podbean request that rejected authentication.
+		const refresh = (
+			ctx as PodbeanContext & { _refreshAuth?: () => Promise<string> }
+		)._refreshAuth;
+		const result = await request(
+			ctx.key,
+			{ id, method, path, mode, write, args: checked.data },
+			write ? refresh : undefined,
+		);
 		const value = output.safeParse(result);
 		if (!value.success)
 			throw new Error(

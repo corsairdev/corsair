@@ -1,9 +1,13 @@
 import type { FileInput } from 'corsair/http';
-import { resolveFileInput } from 'corsair/http';
+import { ApiError, resolveFileInput } from 'corsair/http';
 import { z } from 'zod';
 import type { Call } from './endpoints/operation';
 import { failure, limit, read, send } from './transport';
-export async function request(key: string, c: Call) {
+export async function request(
+	key: string,
+	c: Call,
+	refresh?: () => Promise<string>,
+) {
 	if (!key || /[^!-~]/.test(key)) throw new Error('Invalid Podbean token');
 	const { episodeId, file, ...args } = c.args;
 	if (
@@ -23,7 +27,7 @@ export async function request(key: string, c: Call) {
 		'user-agent': 'Corsair/1.0',
 	});
 	const params = new URLSearchParams();
-	if (c.id !== 'embed.get') params.set('access_token', key);
+
 	if (c.mode === 'draft') params.set('status', 'draft');
 	const upload = file
 		? await resolveFileInput(file as FileInput, { maxBytes: limit })
@@ -47,31 +51,45 @@ export async function request(key: string, c: Call) {
 			for (const entry of value) params.append(field + '[]', String(entry));
 		} else if (value !== undefined) params.set(field, String(value));
 	}
-	if (c.method === 'GET') url.search = params.toString();
-	else headers.set('content-type', 'application/x-www-form-urlencoded');
-	const r = await send(
-		c,
-		url,
-		headers,
-		c.method === 'GET' ? undefined : params,
-	);
-	const text = await read(c, r);
-	let result;
-	try {
-		result = JSON.parse(String(text));
-	} catch {
-		throw failure(c, r);
-	}
-	if (
-		typeof result?.error === 'string' &&
-		typeof result.error_description === 'string'
-	)
-		throw failure(
+	// File resolution happens once. Never replay a PUT to the separate storage host.
+	async function authorized(token: string) {
+		if (!token || /[^!-~]/.test(token))
+			throw new Error('Invalid Podbean token');
+		const form = new URLSearchParams(params);
+		if (c.id !== 'embed.get') form.set('access_token', token);
+		const endpoint = new URL(url);
+		if (c.method === 'GET') endpoint.search = form.toString();
+		else headers.set('content-type', 'application/x-www-form-urlencoded');
+		const r = await send(
 			c,
-			r,
-			result.error === 'invalid_token' ? 401 : 400,
-			result.error,
+			endpoint,
+			headers,
+			c.method === 'GET' ? undefined : form,
 		);
+		const text = await read(c, r);
+		let value;
+		try {
+			value = JSON.parse(String(text));
+		} catch {
+			throw failure(c, r);
+		}
+		if (
+			typeof value?.error === 'string' &&
+			typeof value.error_description === 'string'
+		)
+			throw failure(
+				c,
+				r,
+				value.error === 'invalid_token' ? 401 : 400,
+				value.error,
+			);
+		return { r, result: value };
+	}
+	const { r, result } = await authorized(key).catch(async (error) => {
+		if (!refresh || !(error instanceof ApiError) || error.status !== 401)
+			throw error;
+		return authorized(await refresh());
+	});
 	if (upload) {
 		const receipt = z
 			.object({ presigned_url: z.url(), file_key: z.string().min(1) })

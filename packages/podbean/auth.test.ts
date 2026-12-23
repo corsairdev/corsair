@@ -56,7 +56,7 @@ it('shares a grant, renews invalid_token once, and preserves the selected podcas
 		await expect(build({ ...ctx, ...overrides })).rejects.toThrow();
 });
 
-it('forgets a rejected grant without replaying the write', async () => {
+it('renews the client grant once on an explicit invalid_token refusal', async () => {
 	const api = createCorsair({
 		plugins: [podbean({ clientId: 'example', key: 'sample' })],
 	}).podbean.api;
@@ -75,8 +75,7 @@ it('forgets a rejected grant without replaying the write', async () => {
 			Response.json({ access_token: 'new', expires_in: 600 }),
 		)
 		.mockResolvedValueOnce(Response.json({ podcast: { title: 'Show' } }));
-	await expect(api.podcast.update({ title: 'Show' })).rejects.toThrow();
-	expect(spy).toHaveBeenCalledTimes(2);
+
 	await api.podcast.update({ title: 'Show' });
 	expect(spy).toHaveBeenCalledTimes(4);
 	expect(String(spy.mock.calls[2]?.[0])).toBe(
@@ -87,4 +86,36 @@ it('forgets a rejected grant without replaying the write', async () => {
 			'access_token',
 		),
 	).toBe('new');
+});
+
+it('stops after a second refusal and never replays a storage failure', async () => {
+	const api = createCorsair({
+		plugins: [podbean({ clientId: 'example', key: 'sample' })],
+	}).podbean.api;
+	const refused = () =>
+		Response.json({ error: 'invalid_token' }, { status: 401 });
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'one', expires_in: 600 }),
+		)
+		.mockResolvedValueOnce(refused())
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'two', expires_in: 600 }),
+		)
+		.mockResolvedValueOnce(refused());
+	await expect(api.podcast.update({ title: 'Demo' })).rejects.toThrow();
+	expect(spy).toHaveBeenCalledTimes(4);
+	spy
+		.mockResolvedValueOnce(
+			Response.json({
+				file_key: 'abc',
+				presigned_url: 'https://s3.amazonaws.com/example/abc',
+			}),
+		)
+		.mockResolvedValueOnce(refused());
+	await expect(
+		api.files.upload({ file: { filename: 'abc.mp3', base64: 'SGk=' } }),
+	).rejects.toThrow();
+	expect(spy).toHaveBeenCalledTimes(6);
 });

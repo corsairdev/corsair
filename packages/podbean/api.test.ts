@@ -23,12 +23,8 @@ if (!live)
 		});
 		await sdk.keys.podbean.issue_new_dek();
 		await sdk.podbean.keys.issue_new_dek();
-		const setters = sdk.podbean.keys as unknown as Record<
-			string,
-			(v: string) => Promise<void>
-		>;
-		for (const [field, v] of Object.entries(fields))
-			await setters['set_' + field]!(v!);
+		await sdk.podbean.keys.set_api_key(fields.api_key!);
+		await sdk.podbean.keys.set_client_id(fields.client_id!);
 		expect(await sdk.podbean.api.podcast.get({})).toBeDefined();
 	} finally {
 		await db.db.destroy();

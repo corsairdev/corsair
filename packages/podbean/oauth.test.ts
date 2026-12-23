@@ -1,4 +1,3 @@
-// The HTTPS mock only implements the request methods used during code exchange.
 import { EventEmitter } from 'node:events';
 import { createCorsair, exchangeCodeForTokens } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
@@ -9,6 +8,7 @@ const tokenUrl = 'https://api.podbean.com/v1/oauth/token';
 it('exchanges an authorization code on the configured server', async () => {
 	const write = jest.fn();
 	const https = require('node:https') as typeof import('node:https');
+	// Only the overload and stream events used by the SDK are implemented by this HTTPS double.
 	const request = jest.spyOn(https, 'request').mockImplementation(((
 		opts: object,
 		cb: (r: EventEmitter) => void,
@@ -151,3 +151,77 @@ it.each(['oauth_2', 'managed'] as const)(
 		expect(spy).not.toHaveBeenCalled();
 	},
 );
+
+it('retries a refused OAuth write once through the SDK and keeps the original publication date', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'podbean', 'default');
+		const sdk = createCorsair({
+			plugins: [config],
+			database: db,
+			kek: Buffer.alloc(32, 4).toString('base64'),
+		});
+		await sdk.keys.podbean.issue_new_dek();
+		await sdk.keys.podbean.set_client_id('client');
+		await sdk.keys.podbean.set_client_secret('sample');
+		const { keys, api } = sdk.podbean;
+		await keys.issue_new_dek();
+		await keys.set_access_token('first');
+		await keys.set_refresh_token('previous');
+		await keys.set_expires_at(String(Date.now() + 3600000));
+		const episode = {
+			id: 'IWPNG2FB3F',
+			title: 'Good day',
+			publish_time: 1488276731,
+			extra_field: 'retained',
+		};
+		const spy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ episode }))
+			.mockResolvedValueOnce(
+				Response.json({ error: 'invalid_token' }, { status: 401 }),
+			)
+			.mockResolvedValueOnce(
+				Response.json({
+					access_token: 'second',
+					refresh_token: 'rotated',
+					expires_in: 3600,
+				}),
+			)
+			.mockResolvedValueOnce(Response.json({ episode }));
+		const read = await api.episodes.get({ episodeId: episode.id });
+		expect(read.episode).toEqual(episode);
+		const published: string | number | null | undefined =
+			read.episode.publish_time;
+		await api.episodes.update({
+			episodeId: episode.id,
+			title: 'Edited',
+			content: 'Text',
+			status: 'publish',
+			publish_timestamp: published ?? undefined,
+		});
+		expect(spy).toHaveBeenCalledTimes(4);
+		expect(String(spy.mock.calls[2]?.[0])).toBe(tokenUrl);
+		expect(await keys.get_refresh_token()).toBe('rotated');
+		for (const [i, access_token] of [
+			[1, 'first'],
+			[3, 'second'],
+		] as const) {
+			const [url, init] = spy.mock.calls[i]!;
+			expect(String(url)).toBe(
+				'https://api.podbean.com/v1/episodes/IWPNG2FB3F',
+			);
+			expect(
+				Object.fromEntries(new URLSearchParams(String(init?.body))),
+			).toEqual({
+				access_token,
+				title: 'Edited',
+				content: 'Text',
+				status: 'publish',
+				publish_timestamp: '1488276731',
+			});
+		}
+	} finally {
+		cleanup();
+	}
+});

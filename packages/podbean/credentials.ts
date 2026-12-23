@@ -63,16 +63,11 @@ export function credentials() {
 		secret: string,
 		podcast?: string,
 		refused?: string,
-		invalidateOnly = false,
 	) {
 		const id = createHash('sha256')
 			.update(JSON.stringify([app, secret, podcast]))
 			.digest('hex');
 		const stored = cache.get(id);
-		if (invalidateOnly) {
-			if (stored?.token === refused) cache.delete(id);
-			return '';
-		}
 		if (stored && stored.token !== refused && stored.until > Date.now())
 			return stored.token;
 		if (stored) cache.delete(id);

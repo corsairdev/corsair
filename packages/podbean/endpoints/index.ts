@@ -10,6 +10,7 @@ const text = z.string().min(1),
 import { FileInputSchema } from 'corsair/http';
 
 const episode = z.looseObject({
+	publish_time: num.nullish(),
 	id,
 	title: z.string().nullish(),
 	content: z.string().nullish(),
