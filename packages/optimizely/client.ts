@@ -53,6 +53,7 @@ export async function send(
 	});
 	if (
 		id === 'webhooks.create' &&
+		// The webhook create schema validated the project identifier in the request body.
 		String((args.body as Fields).project_id) !== String(args.project_id)
 	)
 		throw new Error('Webhook project IDs must match');
@@ -95,7 +96,8 @@ export async function send(
 		const failureBody: unknown = await response.json().catch(() => undefined);
 		const problem =
 			failureBody && typeof failureBody === 'object'
-				? (failureBody as Fields)
+				? // The object check above allows looking up vendor-specific error fields.
+					(failureBody as Fields)
 				: {};
 		const code = [errorCode(problem, key), safeCode(problem.uuid, key)]
 			.filter(Boolean)
@@ -143,7 +145,28 @@ export async function send(
 			}
 			chunks.push(value);
 		}
-		return toFileOutput(Buffer.concat(chunks, total), 'text/csv', {
+		const bytes = Buffer.concat(chunks, total);
+		const media = response.headers
+			.get('content-type')
+			?.split(';')[0]
+			?.trim()
+			.toLowerCase();
+		const prefix = bytes.subarray(0, 4096).toString('utf8').trimStart();
+		if (
+			!total ||
+			!prefix ||
+			(media &&
+				![
+					'text/csv',
+					'application/csv',
+					'text/plain',
+					'application/octet-stream',
+				].includes(media)) ||
+			/^(?:<|\{|\[)/.test(prefix)
+		)
+			throw new Error('Invalid Optimizely CSV');
+		return toFileOutput(bytes, 'text/csv', {
+			maxBytes: max,
 			filename: id.replace('.', '-') + '.csv',
 		});
 	}
@@ -186,10 +209,22 @@ export async function send(
 			if (typeof row.url === 'string') {
 				try {
 					const url = new URL(row.url);
+					let masked = false;
 					if (url.password) {
 						url.password = '***';
-						row.url = url.href;
+						masked = true;
 					}
+					for (const name of new Set(url.searchParams.keys())) {
+						if (
+							/^(?:access[_-]?token|api[_-]?key|auth(?:orization)?|bearer|code|key|password|secret|sig(?:nature)?|token|x-amz-(?:signature|credential|security-token))$/i.test(
+								name,
+							)
+						) {
+							url.searchParams.set(name, '***');
+							masked = true;
+						}
+					}
+					if (masked) row.url = url.href;
 				} catch {
 					Reflect.deleteProperty(row, 'url');
 				}

@@ -252,7 +252,7 @@ export const routes = {
 		path: '/experiments',
 		query: ['action'],
 		description:
-			'Create the experiment. The start and publish actions change the live website for targeted visitors. Pause stops delivery.',
+			'Create the experiment. Publish stages changes. Visitors see published changes only while the experiment is running. Start makes the experiment live for targeted visitors. Pause stops delivery.',
 		riskLevel: 'destructive',
 		csv: false,
 		accept: 'application/json',
@@ -262,7 +262,7 @@ export const routes = {
 		path: '/experiments/{experiment_id}',
 		query: ['action'],
 		description:
-			'Update the experiment. The start and publish actions change the live website for targeted visitors. Pause stops delivery. Resume restores delivery. Unarchive requires an empty body.',
+			'Update the experiment. Publish stages changes. Visitors see published changes only while the experiment is running. Start makes the experiment live for targeted visitors. Pause stops delivery. Resume restores delivery. Unarchive requires an empty body.',
 		riskLevel: 'destructive',
 		csv: false,
 		accept: 'application/json',

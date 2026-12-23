@@ -4,6 +4,7 @@ const credential = (token: string) => token;
 afterEach(() => jest.restoreAllMocks());
 it('renews a rejected write once and surfaces the second refusal', async () => {
 	const refresh = jest.fn(async () => credential('fresh'));
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	const ctx = { key: credential('stale'), _refreshAuth: refresh } as never;
 	const spy = jest
 		.spyOn(globalThis, 'fetch')
@@ -19,6 +20,7 @@ it('renews a rejected write once and surfaces the second refusal', async () => {
 	await expect(
 		endpoints.attributes.create(ctx, {
 			body: { key: 'subscriber_status', project_id: 17738411154 },
+			// This fixture exercises the runtime schema directly, bypassing the bound client’s input type.
 		} as never),
 	).rejects.toThrow('auth.revoked');
 	expect(refresh).toHaveBeenCalledTimes(1);
@@ -29,6 +31,7 @@ it('renews a rejected write once and surfaces the second refusal', async () => {
 });
 it('does not renew on a permission refusal or replay an uncertain write', async () => {
 	const refresh = jest.fn(async () => credential('fresh'));
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	const ctx = { key: credential('stale'), _refreshAuth: refresh } as never;
 	const spy = jest
 		.spyOn(globalThis, 'fetch')
@@ -39,11 +42,13 @@ it('does not renew on a permission refusal or replay an uncertain write', async 
 	await expect(
 		endpoints.attributes.create(ctx, {
 			body: { key: 'subscriber_status', project_id: 17738411154 },
+			// This fixture exercises the runtime schema directly, bypassing the bound client’s input type.
 		} as never),
 	).rejects.toMatchObject({ status: 403 });
 	await expect(
 		endpoints.attributes.create(ctx, {
 			body: { key: 'subscriber_status', project_id: 17738411154 },
+			// This fixture exercises the runtime schema directly, bypassing the bound client’s input type.
 		} as never),
 	).rejects.toThrow('Check the outcome');
 	expect(refresh).not.toHaveBeenCalled();
@@ -54,6 +59,7 @@ it('sends repeated project filters and the specified CSV search fields', async (
 	const spy = jest
 		.spyOn(globalThis, 'fetch')
 		.mockImplementation(async () => Response.json([]));
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	const ctx = { key: 'mock' } as never;
 	await endpoints.projects.list(ctx, { filter: ['a', 'b'] });
 	await endpoints.search.query(ctx, {

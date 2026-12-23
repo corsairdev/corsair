@@ -1,5 +1,6 @@
 import { endpointSchemas, endpoints } from './endpoints';
 
+// The test supplies only the credential and callbacks this handler reads from the bound context.
 const ctx = { key: 'mock' } as never;
 it.each(['start', 'publish', 'pause', 'resume', 'unarchive'] as const)(
 	'sends an empty JSON object for %s',
@@ -48,7 +49,10 @@ it('reports support UUIDs, preserves callback addresses and cancels oversize dow
 			Response.json({ uuid: 'id-123', code: 400 }, { status: 400 }),
 		)
 		.mockResolvedValueOnce(
-			Response.json({ id: 1, url: 'https://u:pass@example.org/hook?q=1' }),
+			Response.json({
+				id: 1,
+				url: 'https://u:pass@example.org/hook?q=1&token=private&token=duplicate&API_KEY=hidden',
+			}),
 		);
 	await expect(
 		endpoints.experiments.exportResults(ctx, { experiment_id: 1 }),
@@ -57,7 +61,9 @@ it('reports support UUIDs, preserves callback addresses and cancels oversize dow
 	await expect(endpoints.projects.list(ctx, {})).rejects.toThrow('id-123');
 	await expect(
 		endpoints.webhooks.get(ctx, { webhook_id: 1 }),
-	).resolves.toMatchObject({ url: 'https://u:***@example.org/hook?q=1' });
+	).resolves.toMatchObject({
+		url: 'https://u:***@example.org/hook?q=1&token=***&API_KEY=***',
+	});
 });
 
 import { routes } from './endpoints/routes';
@@ -89,3 +95,11 @@ it('keeps consequential actions and their approval text visible', () => {
 
 	expect(routes['projects.create'].riskLevel).toBe('write');
 });
+
+it.each(['experiments.create', 'experiments.update'] as const)(
+	'distinguishes staging from starting on %s',
+	(id) =>
+		expect(routes[id].description).toContain(
+			'only while the experiment is running',
+		),
+);

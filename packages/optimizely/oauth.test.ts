@@ -87,6 +87,7 @@ it.each(['managed', 'oauth_2'] as const)(
 			const app = client.keys.optimizely;
 			await app.issue_new_dek();
 			if (authType === 'oauth_2') {
+				// The runtime auth mode determines which credential setters exist on this test client.
 				const credentials = app as typeof app & {
 					set_client_id: (s: string) => Promise<void>;
 					set_client_secret: (s: string) => Promise<void>;
@@ -172,6 +173,7 @@ it.each(['oauth_2', 'managed'] as const)(
 				get_integration_credentials: async () => ({}),
 			},
 		};
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		const key = await plugin.keyBuilder!(ctx as never, 'endpoint');
 		expect(key).toBe('hub-access');
 	},

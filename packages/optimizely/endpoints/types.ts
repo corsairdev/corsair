@@ -1362,6 +1362,7 @@ export const optimizelyEndpointOutputSchemas = {
 		.refine((v) => Object.keys(v).length > 0),
 	'experiments.results': z
 		.looseObject({
+			classicResultsUrl: z.url().optional(),
 			confidence_threshold: z.number().nullish(),
 			end_time: z.string().nullish(),
 			experiment_id: identifier.nullish(),
@@ -2039,7 +2040,9 @@ export const optimizelyEndpointOutputSchemas = {
 			id: identifier,
 			project_id: identifier.nullish(),
 			name: z.string().nullish(),
-			key: z.string().nullish(),
+			url: z.url().nullish(),
+			active: z.boolean().nullish(),
+			description: z.string().nullish(),
 		}),
 	),
 	'webhooks.create': z
@@ -2047,7 +2050,9 @@ export const optimizelyEndpointOutputSchemas = {
 			id: identifier,
 			project_id: identifier.nullish(),
 			name: z.string().nullish(),
-			key: z.string().nullish(),
+			url: z.url().nullish(),
+			active: z.boolean().nullish(),
+			description: z.string().nullish(),
 		})
 		.nullable(),
 	'webhooks.remove': z.null(),
@@ -2055,14 +2060,18 @@ export const optimizelyEndpointOutputSchemas = {
 		id: identifier,
 		project_id: identifier.nullish(),
 		name: z.string().nullish(),
-		key: z.string().nullish(),
+		url: z.url().nullish(),
+		active: z.boolean().nullish(),
+		description: z.string().nullish(),
 	}),
 	'webhooks.update': z
 		.looseObject({
 			id: identifier,
 			project_id: identifier.nullish(),
 			name: z.string().nullish(),
-			key: z.string().nullish(),
+			url: z.url().nullish(),
+			active: z.boolean().nullish(),
+			description: z.string().nullish(),
 		})
 		.nullable(),
 	'attributes.updateDescription': z
