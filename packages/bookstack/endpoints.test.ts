@@ -196,7 +196,7 @@ it('preserves raw includes when editing a page and limits search counts', async 
 		html: row.raw_html,
 	});
 	expect(plugin.endpointMeta?.['pages.editText']?.description).toMatch(
-		/raw_html.*Markdown/,
+		/raw_html.*Markdown.*non-empty/,
 	);
 	expect(
 		bookstackEndpointSchemas['search.all'].input.safeParse({

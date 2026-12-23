@@ -36,3 +36,9 @@ it('preserves an installation directory', () => {
 	])
 		expect(() => serverRoot(bad)).toThrow();
 });
+
+it('allows an installation under a route-like prefix', () => {
+	for (const folder of ['books/guide', 'api/docs', 'shelves/reference'])
+		expect(serverRoot(server + '/' + folder + '/')).toBe(server + '/' + folder);
+	expect(serverRoot(server + '/books/guide')).toBe(server + '/books/guide');
+});

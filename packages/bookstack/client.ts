@@ -18,14 +18,17 @@ export function serverRoot(value: string) {
 				!['localhost', '127.0.0.1', '[::1]'].includes(u.hostname))
 		)
 			throw new Error();
+		// A trailing slash explicitly names the installation root, even under /api/docs/.
+		const path = u.pathname;
+		let end = path.length;
+		while (end > 0 && path[end - 1] === '/') end--;
+		if (end < path.length) return u.origin + path.slice(0, end);
 		return (
 			u.origin +
-			u.pathname
-				.replace(
-					/\/(?:api\/docs|my-account\/api-tokens|settings\/users\/[^/]+\/edit|(?:books|shelves)\/[^/]+(?:\/page\/[^/]+|\/page|\/chapter\/[^/]+)?)\/?$/,
-					'',
-				)
-				.replace(/\/+$/, '')
+			path.replace(
+				/\/(?:api\/docs|my-account\/api-tokens|settings\/users\/[^/]+\/edit|(?:books|shelves)\/[^/]+(?:\/page\/[^/]+|\/page|\/chapter\/[^/]+))$/,
+				'',
+			)
 		);
 	} catch {
 		throw new Error('Invalid BookStack server URL');

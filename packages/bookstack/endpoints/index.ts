@@ -99,7 +99,7 @@ export const operations = {
 			changelog: z.string().optional(),
 		}),
 		item,
-		'Use raw_html from pages.get for HTML edits to preserve includes. Saving HTML clears Markdown, so edit markdown instead when present. Supplied tags replace the full list. Changing the parent moves the page.',
+		'Use raw_html from pages.get for HTML edits to preserve includes. Saving HTML clears Markdown, so use markdown only for non-empty Markdown content. For empty markdown, edit raw_html. Supplied tags replace the full list. Changing the parent moves the page.',
 		'',
 	),
 	'pages.editText': operation(
@@ -116,7 +116,7 @@ export const operations = {
 			changelog: z.string().optional(),
 		}),
 		item,
-		'Use raw_html from pages.get for HTML edits to preserve includes. Saving HTML clears Markdown, so edit markdown instead when present.',
+		'Use raw_html from pages.get for HTML edits to preserve includes. Saving HTML clears Markdown, so use markdown only for non-empty Markdown content. For empty markdown, edit raw_html.',
 		'',
 	),
 	'pages.delete': operation(

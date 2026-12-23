@@ -4,7 +4,7 @@ Search and edit BookStack pages, organize books and shelves, export content, man
 
 ## Connect
 
-Use BookStack v26.12.1 or newer. Your role needs Access System API. Under your profile, open API Tokens, create a token and save its ID and secret. Copy your HTTPS site address including any installation folder. Use count and offset until you reach total. Pass filters as a field or field:operator map, for example {"name:like":"%guide%"}. Search uses page numbers. Use pages.editText for text alone. Full update operations can move content, replace whole tag lists or remove covers. The upload limit is 50,000 KiB and the download limit is 256 MiB. Files use a URL or a Corsair file. Attachment links remain URLs.
+End the installation address with a slash to keep every folder, including /api/docs/. Use BookStack v26.12.1 or newer. Your role needs Access System API. Under your profile, open API Tokens, create a token and save its ID and secret. Copy your HTTPS site address including any installation folder. Use count and offset until you reach total. Pass filters as a field or field:operator map, for example {"name:like":"%guide%"}. Search uses page numbers. Use pages.editText for text alone. Full update operations can move content, replace whole tag lists or remove covers. The upload limit is 50,000 KiB and the download limit is 256 MiB. Files use a URL or a Corsair file. Attachment links remain URLs.
 
 Covers the documented content and administration endpoints except for the three API documentation routes. BookStack sends unsigned webhook requests. HTML returned by pages, revisions and comments needs sanitizing before display.
 
@@ -27,8 +27,8 @@ await sdk.bookstack.api.books.list({})
 | `pages.list` | read | Get a listing of pages visible to the user. |
 | `pages.create` | write | Create a new page in the system. |
 | `pages.get` | read | View the details of a single page. |
-| `pages.update` | destructive | Use raw_html from pages.get for HTML edits to preserve includes. Saving HTML clears Markdown, so edit markdown instead when present. Supplied tags replace the full list. Changing the parent moves the page. |
-| `pages.editText` | write | Use raw_html from pages.get for HTML edits to preserve includes. Saving HTML clears Markdown, so edit markdown instead when present. |
+| `pages.update` | destructive | Use raw_html from pages.get for HTML edits to preserve includes. Saving HTML clears Markdown, so use markdown only for non-empty Markdown content. For empty markdown, edit raw_html. Supplied tags replace the full list. Changing the parent moves the page. |
+| `pages.editText` | write | Use raw_html from pages.get for HTML edits to preserve includes. Saving HTML clears Markdown, so use markdown only for non-empty Markdown content. For empty markdown, edit raw_html. |
 | `pages.delete` | destructive | Delete a page. |
 | `pages.exportHtml` | read | Export a page as a contained HTML file. |
 | `pages.exportPdf` | read | Export a page as a PDF file. |
