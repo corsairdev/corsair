@@ -484,7 +484,7 @@ it('rejects replies it does not recognise', async () => {
 it.each([
 	['devices.list', 1010, 401, /new one at tuya\.ai/],
 	['devices.list', 10010, 401, /new one at tuya\.ai/],
-	['devices.list', 429, 429, /Wait a few seconds/],
+	['devices.rename', 429, 429, /Wait a few seconds/],
 	['devices.setProperties', 1199, 429, /Wait a few seconds/],
 	['devices.model', 40000903, 404, /no model/],
 	['devices.rename', 'DEVICE_NOT_EXIST_V2', 404, /not found/],
@@ -503,8 +503,8 @@ it.each([
 	expect(f).toHaveBeenCalledTimes(1);
 });
 
-it('repeats a read Tuya calls too frequent, three tries at most', async () => {
-	const f = stub(refuse(1199), refuse(1199), reply({ homes: [] }));
+it('repeats a refused read, three tries at most', async () => {
+	const f = stub(refuse(1199), refuse(429), reply({ homes: [] }));
 	await expect(connect().api.homes.list({})).resolves.toEqual([]);
 	expect(f).toHaveBeenCalledTimes(3);
 	jest.restoreAllMocks();
@@ -513,6 +513,30 @@ it('repeats a read Tuya calls too frequent, three tries at most', async () => {
 		status: 429,
 	});
 	expect(g).toHaveBeenCalledTimes(3);
+}, 15000);
+
+it('repeats the camera link lookup, which Tuya takes as a POST', async () => {
+	const f = stub(refuse(1199), reply({ status: 'NOT_READY' }));
+	expect(await call(connect().api, 'cameras.result')).toEqual({
+		status: 'NOT_READY',
+	});
+	expect(f).toHaveBeenCalledTimes(2);
+});
+
+it('waits as long as Tuya asks, and gives up at once when that is long', async () => {
+	const busy = (seconds: string) =>
+		new Response('', { status: 429, headers: { 'Retry-After': seconds } });
+	stub(busy('2'), reply({ homes: [] }));
+	const started = Date.now();
+	await connect().api.homes.list({});
+	expect(Date.now() - started).toBeGreaterThanOrEqual(1990);
+	jest.restoreAllMocks();
+	const f = stub(busy('60'));
+	await expect(connect().api.homes.list({})).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 60000,
+	});
+	expect(f).toHaveBeenCalledTimes(1);
 });
 
 it('never repeats a command that failed', async () => {

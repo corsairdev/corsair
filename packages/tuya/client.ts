@@ -55,6 +55,8 @@ export type Request = {
 	body?: object;
 	/** What to do when it isn't known whether Tuya acted. Device commands have their own. */
 	unsure?: string;
+	/** A read that Tuya takes as a POST, so it is safe to send again. */
+	reads?: true;
 };
 
 function decode(key: string) {
@@ -246,7 +248,18 @@ async function accessToken(
 	}
 }
 
-const TOO_FREQUENT = 1199;
+// Longer than this and the caller should hear about it instead of waiting.
+const LONGEST_WAIT = 5000;
+/** How long to wait before a refused read is worth repeating, or undefined when it isn't. */
+function waitFor(error: ApiError, attempt: number) {
+	const code = error.body?.code;
+	// 1199 is what Tuya sends in practice, and its docs name 429. A gateway may send no code.
+	if (error.status !== 429 || ![1199, 429, undefined].includes(code))
+		return undefined;
+	// Spread out calls that were refused together.
+	const wait = (error.retryAfter ?? attempt * 1000) + Math.random() * 1000;
+	return wait <= LONGEST_WAIT + 1000 ? wait : undefined;
+}
 async function sendPersonal(key: string, request: Request) {
 	const region = personalRegions.get(key.slice(3, 5).toUpperCase());
 	const origin = region && origins.get(region);
@@ -261,14 +274,14 @@ async function sendPersonal(key: string, request: Request) {
 		dispatch(origin, wire, { Authorization: 'Bearer ' + key }, personalFailure);
 	// Tuya refuses more than about six calls a second. Reading several devices at
 	// once gets there, so a read waits its turn. A command is never repeated.
-	for (const seconds of wire.method === 'GET' ? [1, 2] : []) {
+	const reads = wire.method === 'GET' || request.reads;
+	for (const turn of reads ? [1, 2] : []) {
 		try {
 			return await attempt();
 		} catch (error) {
-			if (!(error instanceof ApiError) || error.body?.code !== TOO_FREQUENT)
-				throw error;
-			// Spread out calls that were refused together.
-			await sleep((seconds + Math.random()) * 1000);
+			const wait = error instanceof ApiError ? waitFor(error, turn) : undefined;
+			if (wait === undefined) throw error;
+			await sleep(wait);
 		}
 	}
 	return attempt();

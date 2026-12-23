@@ -294,6 +294,7 @@ export const cameras = {
 		}),
 		({ privacy_consent, ...a }) => ({
 			path: own + '/ipc/' + a.device_id + '/capture/resolve',
+			reads: true,
 			unsure: '',
 			body: {
 				resolve_json: JSON.stringify({
