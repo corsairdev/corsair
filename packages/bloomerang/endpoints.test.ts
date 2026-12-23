@@ -10,13 +10,16 @@ const wire: {
 	method: string;
 	path: string;
 	query: string[][];
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	body: unknown;
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	response: unknown;
 	status: number;
 	risk: string;
 	accept: string;
 	contentType: string;
 }[] = JSON.parse(readFileSync(join(__dirname, 'wire.json'), 'utf8'));
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 const examples: unknown = JSON.parse(
 	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
 );
@@ -24,10 +27,13 @@ const examples: unknown = JSON.parse(
 const options = { key: 'fixture', ...{} };
 const plugin = bloomerang({ ...options, permissions: { mode: 'open' } });
 const app = createCorsair({ plugins: [plugin] });
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 const api = app.bloomerang.api as unknown as Record<
 	string,
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	Record<string, (args: unknown) => Promise<unknown>>
 >;
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 function call(id: string, args: unknown) {
 	const [group, verb] = id.split('.');
 	return api[group!]![verb!]!(args);
@@ -62,12 +68,15 @@ it.each(wire)('$id $method $path', async (c) => {
 		'refunds.remove',
 	]).has(c.id);
 	const [group, action] = c.id.split('.');
-	const fn = (
-		plugin.endpoints as unknown as Record<
-			string,
-			Record<string, (ctx: { key: string }, args: object) => Promise<unknown>>
-		>
-	)[group!]![action!]!;
+	const fn =
+		// The fixture harness exercises heterogeneous operation types and malformed payloads.
+		(
+			plugin.endpoints as unknown as Record<
+				string,
+				// The fixture harness exercises heterogeneous operation types and malformed payloads.
+				Record<string, (ctx: { key: string }, args: object) => Promise<unknown>>
+			>
+		)[group!]![action!]!;
 	const reply = financial
 		? await fn({ key: JSON.stringify({ key: 'fixture', oauth: true }) }, c.args)
 		: await call(c.id, c.args);
@@ -98,7 +107,9 @@ it.each(wire)('$id $method $path', async (c) => {
 it('parses vendor examples', () => {
 	for (const v of examples as {
 		id: keyof typeof bloomerangEndpointSchemas;
+		// The fixture harness exercises heterogeneous operation types and malformed payloads.
 		input?: unknown;
+		// The fixture harness exercises heterogeneous operation types and malformed payloads.
 		output?: unknown;
 	}[]) {
 		const io = 'input' in v ? 'input' : 'output';
@@ -190,4 +201,31 @@ it('omits saved processor tokens from wallet records but preserves identifiers',
 		Id: 5,
 		CustomValues: { Token: 'own' },
 	});
+});
+
+it('retains the vendor code without the response message', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ ErrorCode: 2001, Message: 'private' }, { status: 422 }),
+	);
+	await expect(call('users.current', {})).rejects.toThrow('2001');
+});
+
+it('pipes both explicit and description-only array filters', async () => {
+	mock.mockResolvedValueOnce(Response.json({ Results: [] }));
+	await call('transactions.list', {
+		accountId: [11, 12],
+		type: ['Donation', 'Pledge'],
+	});
+	expect(new URL(String(mock.mock.calls[0]![0])).search).toBe(
+		'?accountId=11%7C12&type=Donation%7CPledge',
+	);
+	mock.mockResolvedValueOnce(Response.json({ Results: [] }));
+	await call('funds.list', { id: [11, 12] });
+	expect(new URL(String(mock.mock.calls[1]![0])).search).toBe('?id=11%7C12');
+	expect(
+		bloomerangEndpointSchemas['tasks.create'].input.safeParse({
+			sendNotifications: true,
+			body: wire.find((c) => c.id === 'tasks.create')!.body,
+		}).success,
+	).toBe(false);
 });

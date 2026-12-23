@@ -4,7 +4,7 @@ Find constituents and households, record donations, update fundraising campaigns
 
 ## Connect
 
-Copy your private API key from the CRM user settings. Verify the connection with users.current. For OAuth register your application and callback with Bloomerang by email. Use the StandardEditFinancialData grant for the transaction, soft credit and refund mutations.
+Recording gifts requires OAuth. API keys can only read gifts. Copy your private API key from the CRM user settings. Verify the connection with users.current. For OAuth register your application and callback with Bloomerang by email. Use the StandardEditFinancialData grant for the transaction, soft credit and refund mutations.
 
 Install `@corsair-dev/bloomerang` and `corsair`. Keep credentials on your server.
 

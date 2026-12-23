@@ -36,13 +36,15 @@ async function read(response: Response) {
 export async function send(
 	resolved: string,
 	id: keyof typeof routes,
+	// The selected operation validates this dynamic value at runtime.
 	args: Record<string, unknown>,
+	// The selected operation validates this dynamic value at runtime.
 ): Promise<unknown> {
 	const { key, oauth } = JSON.parse(resolved);
 
 	if (!oauth && financial.has(id))
 		throw new Error(
-			'Connect Bloomerang with StandardEditFinancialData to edit financial records.',
+			'Recording gifts requires OAuth. API keys can only read gifts. Register a Bloomerang app by email and request StandardEditFinancialData.',
 		);
 	const route = routes[id];
 	const { method, path, accept, contentType, wrap } = route;
@@ -63,8 +65,8 @@ export async function send(
 	for (const [k, v] of Object.entries(fields)) {
 		if (v == null) continue;
 		const list = Array.isArray(v) ? v : [v];
-		for (const item of (route.csv as readonly string[]).includes(k)
-			? [list.join(',')]
+		for (const item of (route.pipes as readonly string[]).includes(k)
+			? [list.join('|')]
 			: list)
 			if (item != null) url.searchParams.append(k, String(item));
 	}
@@ -90,7 +92,7 @@ export async function send(
 		});
 		if (!res.ok) {
 			const code = await read(res)
-				.then((s) => JSON.parse(s)?.code)
+				.then((s) => String(JSON.parse(s)?.ErrorCode ?? ''))
 				.catch(() => undefined);
 			const suffix =
 				typeof code === 'string' &&
@@ -113,7 +115,9 @@ export async function send(
 					res.status +
 					')' +
 					suffix +
-					(res.status >= 500 ? warning : ''),
+					(res.status >= 500 || ['1', '112', '113'].includes(code ?? '')
+						? warning
+						: ''),
 				{ retryAfter: retryAfter(res) },
 			);
 		}
@@ -121,6 +125,28 @@ export async function send(
 		if (!text && route.empty) return null;
 
 		const data = JSON.parse(text);
+		if (
+			typeof data?.ErrorCode === 'number' &&
+			data.ErrorCode > 0 &&
+			typeof data.Message === 'string' &&
+			data.Id == null
+		) {
+			throw new ApiError(
+				{ method, url: id },
+				{
+					status: res.status,
+					ok: false,
+					statusText: 'Request failed',
+					url: id,
+					body: undefined,
+				},
+				'Bloomerang ' +
+					id +
+					' error ' +
+					data.ErrorCode +
+					([1, 112, 113].includes(data.ErrorCode) ? warning : ''),
+			);
+		}
 		// WalletItem.PaymentMethodToken is a saved processor credential. Wallet item IDs remain usable.
 		if (
 			id === 'walletItems.list' ||

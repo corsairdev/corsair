@@ -1,7 +1,7 @@
 ---
 title: "Bloomerang API: Tasks"
 sidebarTitle: "Tasks"
-description: "Bloomerang API reference for Tasks: 6 `bloomerang.api.*` operations with input and output types."
+description: "Bloomerang API reference for Tasks: 7 `bloomerang.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -15,7 +15,7 @@ Part of the [Bloomerang API reference](/plugins/bloomerang/api), which lists eve
 
 Completes an Active task; fails if it is already completed. With saveAsInteraction=true (the default) it also creates an interaction, which requires the task to have a constituent.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.bloomerang.api.tasks.complete({ id: 12 });
@@ -71,7 +71,7 @@ await corsair.bloomerang.api.tasks.complete({ id: 12 });
 
 `tasks.create`
 
-Creates a task
+Create a task without sending email.
 
 **Risk:** `write`
 
@@ -90,7 +90,95 @@ await corsair.bloomerang.api.tasks.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `sendNotifications` | `boolean` | No | — |
+| `sendNotifications` | `false` | No | Defaults to false. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  DueDate: string,
+  Subject: string,
+  Note?: string | null,
+  Channel: string,
+  Purpose?: string | null,
+  UserId: number | string,
+  AccountId?: number | string | null,
+  Attachments?: {
+    Guid?: string | null,
+    Name?: string | null,
+    Extension?: string | null,
+    Url?: string | null,
+    Id?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `AccountId` | `number \| string \| null` | No | — |
+| `Status` | `number \| string \| boolean \| null` | No | — |
+| `CompletedDate` | `number \| string \| boolean \| null` | No | — |
+| `DueDate` | `number \| string \| boolean \| null` | No | — |
+| `Subject` | `number \| string \| boolean \| null` | No | — |
+| `Note` | `number \| string \| boolean \| null` | No | — |
+| `Channel` | `number \| string \| boolean \| null` | No | — |
+| `Purpose` | `number \| string \| boolean \| null` | No | — |
+| `UserId` | `number \| string \| null` | No | — |
+| `InteractionId` | `number \| string \| null` | No | — |
+| `AttachmentIds` | `JsonValue[] \| null` | No | — |
+| `AuditTrail` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="AuditTrail full type">
+
+```text
+{
+  CreatedDate?: JsonValue | null,
+  CreatedName?: JsonValue | null,
+  LastModifiedDate?: JsonValue | null,
+  LastModifiedName?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAndNotify
+
+`tasks.createAndNotify`
+
+Create a task and email the assigned user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bloomerang.api.tasks.createAndNotify({
+	body: {
+		DueDate: '2026-12-15',
+		Subject: 'support',
+		Channel: 'Email',
+		UserId: 12,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sendNotifications` | `true` | No | Defaults to true. |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -220,7 +308,16 @@ Gets a list of tasks.
 **Risk:** `read`
 
 ```ts
-await corsair.bloomerang.api.tasks.list({ skip: 0, take: 10 });
+await corsair.bloomerang.api.tasks.list({
+	skip: 0,
+	take: 10,
+	status: ['11', '12'],
+	assignee: [11, 12],
+	channel: ['11', '12'],
+	purpose: ['11', '12'],
+	constituent: [11, 12],
+	id: ['11', '12'],
+});
 ```
 
 **Input**
@@ -292,7 +389,7 @@ await corsair.bloomerang.api.tasks.remove({ id: 12 });
 
 `tasks.update`
 
-Updates a task Send the complete record to avoid losing omitted values.
+Updates a task
 
 **Risk:** `destructive`
 

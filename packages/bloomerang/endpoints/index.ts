@@ -207,6 +207,7 @@ export const endpoints = {
 		update: operation('tasks.update'),
 		remove: operation('tasks.remove'),
 		complete: operation('tasks.complete'),
+		createAndNotify: operation('tasks.createAndNotify'),
 	},
 	customFields: {
 		listCategories: operation('customFields.listCategories'),

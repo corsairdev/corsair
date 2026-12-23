@@ -1841,7 +1841,7 @@ export const bloomerangEndpointInputSchemas = {
 		orderDirection: z.string().optional(),
 	}),
 	'tasks.create': z.strictObject({
-		sendNotifications: z.boolean().optional(),
+		sendNotifications: z.literal(false).default(false),
 		body: z.strictObject({
 			DueDate: z.string(),
 			Subject: z.string(),
@@ -1915,6 +1915,29 @@ export const bloomerangEndpointInputSchemas = {
 	'groups.list': z.strictObject({
 		skip: z.number().optional(),
 		take: z.number().optional(),
+	}),
+	'tasks.createAndNotify': z.strictObject({
+		sendNotifications: z.literal(true).default(true),
+		body: z.strictObject({
+			DueDate: z.string(),
+			Subject: z.string(),
+			Note: z.string().nullish(),
+			Channel: z.string(),
+			Purpose: z.string().nullish(),
+			UserId: identifier,
+			AccountId: identifier.nullish(),
+			Attachments: z
+				.array(
+					z.looseObject({
+						Guid: z.string().nullish(),
+						Name: z.string().nullish(),
+						Extension: z.string().nullish(),
+						Url: z.string().nullish(),
+						Id: identifier.nullish(),
+					}),
+				)
+				.nullish(),
+		}),
 	}),
 };
 export const bloomerangEndpointOutputSchemas = {
@@ -4024,5 +4047,27 @@ export const bloomerangEndpointOutputSchemas = {
 		TotalFiltered: numeric.nullish(),
 		Start: numeric.nullish(),
 		ResultCount: numeric.nullish(),
+	}),
+	'tasks.createAndNotify': z.looseObject({
+		Id: identifier.nullish(),
+		AccountId: identifier.nullish(),
+		Status: scalar.nullish(),
+		CompletedDate: scalar.nullish(),
+		DueDate: scalar.nullish(),
+		Subject: scalar.nullish(),
+		Note: scalar.nullish(),
+		Channel: scalar.nullish(),
+		Purpose: scalar.nullish(),
+		UserId: identifier.nullish(),
+		InteractionId: identifier.nullish(),
+		AttachmentIds: z.array(z.json()).nullish(),
+		AuditTrail: z
+			.looseObject({
+				CreatedDate: z.json().nullish(),
+				CreatedName: z.json().nullish(),
+				LastModifiedDate: z.json().nullish(),
+				LastModifiedName: z.json().nullish(),
+			})
+			.nullish(),
 	}),
 };
