@@ -209,7 +209,7 @@ describe('photo credits', () => {
 		expect(sent.links?.download_location).toBe(photo.links.download_location);
 	});
 
-	it('sends the download_location of a returned photo back unchanged', async () => {
+	it('tracks a returned photo at its own download_location, ixid included', async () => {
 		queue(photo);
 		const out = await credited.photos.get({ assetSlug: photo.id });
 		const downloadLocation =
