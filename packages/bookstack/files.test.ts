@@ -42,3 +42,17 @@ it('round-trips customer tag names and text', async () => {
 	await api.pages.update({ id: 1, tags: page.tags as typeof tags });
 	expect(JSON.parse(String(spy.mock.calls[1]?.[1]?.body))).toEqual({ tags });
 });
+
+it('accepts an empty initial tag list on a multipart creation', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ id: 1, name: 'Guide', tags: [] }));
+	await api.books.create({
+		name: 'Guide',
+		tags: [],
+		image: { filename: 'cover.png', base64: 'SGk=' },
+	});
+	const body = spy.mock.calls[0]?.[1]?.body as FormData;
+	expect(body.has('tags')).toBe(false);
+	expect(body.get('image')).toBeInstanceOf(File);
+});

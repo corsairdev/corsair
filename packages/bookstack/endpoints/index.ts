@@ -9,11 +9,24 @@ const text = z.string().min(1),
 
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 
-const item = z.looseObject({ id, name: z.string().nullish() });
 const tag = z.strictObject({
 	name: text,
 	value: z.string().nullish(),
 	order: z.int().optional(),
+});
+const item = z.looseObject({
+	id,
+	name: z.string().nullish(),
+	slug: z.string().nullish(),
+	html: z.string().nullish(),
+	markdown: z.string().nullish(),
+	tags: tag.array().nullish(),
+	book_id: id.nullish(),
+	chapter_id: id.nullish(),
+	description: z.string().nullish(),
+	url: z.string().nullish(),
+	created_at: z.string().nullish(),
+	updated_at: z.string().nullish(),
 });
 const rights = { view: flag, create: flag, update: flag, delete: flag };
 const page = z.looseObject({

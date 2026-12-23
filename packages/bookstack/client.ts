@@ -22,7 +22,7 @@ export function serverRoot(value: string) {
 			u.origin +
 			u.pathname
 				.replace(
-					/\/(?:api(?:\/docs)?|(?:books|shelves|my-account|settings\/users|login)(?:\/.*)?)\/?$/,
+					/\/(?:api\/docs|my-account\/api-tokens|settings\/users\/[^/]+\/edit|(?:books|shelves)\/[^/]+(?:\/page\/[^/]+|\/page|\/chapter\/[^/]+)?)\/?$/,
 					'',
 				)
 				.replace(/\/+$/, '')
@@ -80,6 +80,7 @@ export async function request(key: string, c: Call) {
 			method = 'POST';
 		}
 		for (const [k, v] of Object.entries(args)) {
+			if (c.method === 'POST' && Array.isArray(v) && !v.length) continue;
 			if (k === 'file' || k === 'image')
 				form.set(
 					k,

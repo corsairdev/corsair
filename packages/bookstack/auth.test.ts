@@ -27,6 +27,8 @@ it('preserves an installation directory', () => {
 		'/my-account/api-tokens#new',
 	])
 		expect(serverRoot(server + path)).toBe(server);
+	for (const folder of ['books', 'shelves', 'api', 'login', 'my-account'])
+		expect(serverRoot(server + '/' + folder)).toBe(server + '/' + folder);
 	for (const bad of [
 		'https://user@example.org',
 		'http://example.org',
