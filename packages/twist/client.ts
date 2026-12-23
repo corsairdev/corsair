@@ -104,10 +104,27 @@ export async function send(
 		)
 			Reflect.deleteProperty(value, 'token');
 		if (id === 'urlJoin.get' && 'url' in value) return { enabled: !!value.url };
-		if ('error_code' in value && typeof value.error_code === 'number')
+		const code =
+			'error_code' in value
+				? value.error_code
+				: 'error' in value && Array.isArray(value.error)
+					? value.error[0]
+					: undefined;
+		if (typeof code === 'number') {
+			// Twist maps codes 201 and 204 to server failures. Unknown outcomes
+			// must not invite replay of a potentially completed send.
+			const refused =
+				[19, 20, 200, 202, 203, 205, 213, 406].includes(code) ||
+				(code >= 101 && code <= 133 && code !== 123);
 			throw new Error(
-				'Twist ' + id + ' failed with code ' + value.error_code + warning,
+				'Twist ' +
+					id +
+					' failed with code ' +
+					code +
+					'.' +
+					(refused ? ' Request refused.' : warning),
 			);
+		}
 	}
 	return value;
 }

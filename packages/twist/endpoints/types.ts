@@ -31,7 +31,7 @@ const usersRecord = z.looseObject({
 	snooze_dnd_end: z.json().nullish(),
 	snoozed: z.boolean().nullish(),
 	email: z.string().nullish(),
-	setup_pending: z.boolean().nullish(),
+	setup_pending: z.union([z.number().int(), z.boolean()]).nullish(),
 	snooze_until: z.number().nullish(),
 });
 const workspacesRecord = z.looseObject({
@@ -59,7 +59,7 @@ const workspaceUsersRecord = z.looseObject({
 	profession: z.string().nullish(),
 	removed: z.boolean().nullish(),
 	restricted: z.boolean().nullish(),
-	setup_pending: z.boolean().nullish(),
+	setup_pending: z.union([z.number().int(), z.boolean()]).nullish(),
 	short_name: z.string().nullish(),
 	time_format: z.string().nullish(),
 	timezone: z.string().nullish(),
@@ -246,7 +246,11 @@ export const twistEndpointInputSchemas = {
 		snooze_dnd_start: text.optional(),
 		snooze_dnd_end: text.optional(),
 		away_mode: z
-			.strictObject({ type: text, date_from: text, date_to: text.optional() })
+			.strictObject({
+				type: text.optional(),
+				date_from: text.optional(),
+				date_to: text.optional(),
+			})
 			.optional(),
 		off_days: z.array(integer).optional(),
 	}),

@@ -20,7 +20,7 @@ Upload an attachment with a fresh UUID as attachment_id and pass the result in a
 
 ## Find teams
 
-After authorizing the account, use the same Corsair database and encryption key that store its grant.
+For the default account, use the database and encryption key that store its grant. If Hub holds your client secret, include the same Hub configuration you used to connect. For a named tenant, call the API on the client returned by withTenant for that tenant.
 
 ```ts
 import { createCorsair } from 'corsair/core';
@@ -28,6 +28,7 @@ import { twist } from '@corsair-dev/twist';
 
 const client = createCorsair({
   database,
+  hub, // Omit for locally stored OAuth app credentials.
   kek,
   plugins: [twist({ authType: 'oauth_2' })],
 });
@@ -39,4 +40,4 @@ if (team?.id) {
 }
 ```
 
-See the [Twist API reference](https://developer.twist.com/v3/) and [Corsair operation examples](https://docs.corsair.dev/plugins/twist).
+See the [Twist API reference](https://developer.twist.com/v3/) and [Corsair operation examples](https://docs.corsair.dev/plugins/twist/api).

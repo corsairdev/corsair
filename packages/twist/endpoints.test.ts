@@ -124,3 +124,28 @@ it('treats conversation removal via GET as a mutation and avoids a retry', async
 	});
 	expect(fetch).toHaveBeenCalledTimes(1);
 });
+it('accepts the documented integer and Boolean setup flags and partial away mode', () => {
+	for (const setup_pending of [1, false])
+		expect(
+			endpointSchemas['users.current'].output.safeParse({
+				id: 12,
+				setup_pending,
+			}).success,
+		).toBe(true);
+	expect(
+		endpointSchemas['users.updateProfile'].input.safeParse({
+			away_mode: { date_to: '2027-01-08' },
+		}).success,
+	).toBe(true);
+});
+it.each([201, 204, 999, 109])(
+	'distinguishes embedded Twist error %s from a successful send',
+	async (code) => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ error: [code, 'redacted'] }));
+		await expect(
+			endpoints.users.updateProfile({ key: 'demo' } as never, { name: 'Jane' }),
+		).rejects.toThrow(code === 109 ? 'Request refused' : 'Check the outcome');
+	},
+);
