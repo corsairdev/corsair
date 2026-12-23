@@ -10,10 +10,13 @@ type Example = {
 	risk: string;
 	headers: Record<string, string>;
 	query: Record<string, string>;
+	// Captured bodies can be JSON, multipart entries, raw bytes or an empty request.
 	body: unknown;
 	raw: boolean;
+	// The mock also serves file bytes and responses with no body.
 	reply: unknown;
 	code: number;
+	// Each operation validates its own result before comparison with this fixture.
 	expected?: unknown;
 };
 const cases = require('./wire.json') as Record<string, Example>;
@@ -25,12 +28,13 @@ const plugin = redmine(options);
 const api = createCorsair({ plugins: [plugin] }).redmine.api;
 const invoke = (name: string, args: object) => {
 	const [g, m] = name.split('.');
-	return (
-		api as unknown as Record<
-			string,
-			Record<string, (x: object) => Promise<unknown>>
-		>
-	)[g!]![m!]!(args);
+	// Fixture names are resolved at runtime. The endpoint's schema checks the arguments.
+	const group = Reflect.get(api, g!);
+	const action = Reflect.get(group, m!);
+	if (typeof action !== 'function')
+		throw new Error('Missing fixture operation');
+	// The operation is chosen from the fixture, so its result type varies by row.
+	return action(args) as Promise<unknown>;
 };
 afterEach(() => jest.restoreAllMocks());
 it('covers every registered operation', () =>
@@ -71,9 +75,13 @@ it.each(Object.entries(cases))('%s', async (name, c) => {
 	expect(init?.redirect).toBe('manual');
 	const headers = new Headers(init?.headers);
 	expect(Object.fromEntries(headers)).toEqual(c.headers);
+	// Normalization below replaces the fetch body with its decoded representation.
 	let body: unknown = init?.body ?? null;
 	if (body instanceof FormData) {
-		const parts: Record<string, unknown> = {};
+		const parts: Record<
+			string,
+			string | { filename: string; content: string }
+		> = {};
 		for (const [k, v] of body)
 			parts[k] =
 				typeof v === 'string'
@@ -172,4 +180,45 @@ it('preserves the full installation path on a projects host', () => {
 	expect(
 		redmine({ server: 'https://host/projects/redmine' }).oauthConfig?.authUrl,
 	).toBe('https://host/projects/redmine/oauth/authorize');
+});
+
+it('validates issue details, nested custom fields and extension properties', async () => {
+	const issue = {
+		id: 1,
+		description: null,
+		custom_fields: [
+			{
+				id: 4,
+				name: 'Status',
+				value: ['A', 'B'],
+				multiple: true,
+				source: 'custom',
+			},
+		],
+		status: { id: 1, name: 'New', is_closed: false },
+		assigned_to: null,
+		extra: { category: 'external' },
+	};
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ issues: [issue] }))
+		.mockResolvedValueOnce(Response.json({ issue }));
+	const listed = await api.issues.list({});
+	const subject: string | null | undefined = listed.issues[0]?.description;
+	expect(subject).toBeNull();
+	const result = await api.issues.get({ id: 1 });
+	const field: string | undefined = result.issue.custom_fields?.[0]?.name;
+	expect(field).toBe('Status');
+	expect(result.issue).toEqual(issue);
+	expect(spy).toHaveBeenCalledTimes(2);
+	expect(
+		redmineEndpointSchemas['issues.get'].output.safeParse({
+			issue: { id: 1, description: 42 },
+		}).success,
+	).toBe(false);
+	expect(
+		redmineEndpointSchemas['issues.list'].output.safeParse({
+			issues: [{ id: 1, custom_fields: 'invalid' }],
+		}).success,
+	).toBe(false);
 });

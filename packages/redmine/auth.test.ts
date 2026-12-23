@@ -52,8 +52,8 @@ it('round-trips custom values and note text', async () => {
 	await api.issues.update({
 		id: 1,
 		issue: {
-			description: String(issue.description),
-			custom_fields: issue.custom_fields as typeof custom_fields,
+			description: issue.description,
+			custom_fields: issue.custom_fields ?? undefined,
 		},
 	});
 	expect(JSON.parse(String(spy.mock.calls[1]?.[1]?.body))).toEqual({
@@ -77,4 +77,12 @@ it('keeps route-like installation names and uses the attachment filename', async
 		filename: 'Project Plan.txt',
 		text: 'Example',
 	});
+});
+
+it('treats an explicit trailing slash as the installation root', () => {
+	expect(serverRoot(server + '/issues/123/')).toBe(server + '/issues/123');
+	expect(serverRoot(server + '/issues/123')).toBe(server);
+	expect(serverRoot(server + '/projects/guide/wiki/')).toBe(
+		server + '/projects/guide/wiki',
+	);
 });

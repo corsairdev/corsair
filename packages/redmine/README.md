@@ -4,7 +4,7 @@ Manage Redmine issues, projects, wiki pages, attachments, time entries, news and
 
 ## Connect
 
-Use Redmine 6.1 with REST enabled. Copy the installation URL and the API key under My account. HTTPS is required except on loopback. Start with projects.list and issues.list. Use offset and limit with total_count on paged lists. Upload attachments first. Pass the token, filename and content_type in issue.uploads. For files.create use file.token and file.filename. Supply wiki page titles as plain text. Deleting issues, notifying watchers and changing access need approval.
+Use Redmine 6.1 with REST enabled. End the installation URL with a slash to keep every folder when the path looks like an issue or project page. Copy the installation URL and the API key under My account. HTTPS is required except on loopback. Start with projects.list and issues.list. Use offset and limit with total_count on paged lists. Upload attachments first. Pass the token, filename and content_type in issue.uploads. For files.create use file.token and file.filename. Supply wiki page titles as plain text. Deleting issues, notifying watchers and changing access need approval.
 
 Redmine requires an API key for account.update. For OAuth, have an administrator register the client at /oauth/applications on that installation. Set server on the plugin and in the account. Register the exact HTTPS callback. Use the server’s permission names as scopes. Project and membership operations use project, member and version permissions. Issues, relations, watchers, news, wiki, time and file operations use their matching permissions. Admin is needed for user and group administration. Override scopes to omit capabilities you do not need.
 

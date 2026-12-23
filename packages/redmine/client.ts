@@ -18,14 +18,17 @@ export function serverRoot(value: string) {
 				!['localhost', '127.0.0.1', '[::1]'].includes(u.hostname))
 		)
 			throw new Error();
+		// A trailing slash explicitly selects an installation root even when it resembles a UI route.
+		const path = u.pathname;
+		let end = path.length;
+		while (end > 0 && path[end - 1] === '/') end--;
+		if (end < path.length) return u.origin + path.slice(0, end);
 		return (
 			u.origin +
-			u.pathname
-				.replace(
-					/\/(?:my\/(?:account|page)|projects\/[^/]+\/(?:issues|activity|wiki|news|settings)(?:\/.*)?|issues\/\d+|oauth\/applications)\/?$/,
-					'',
-				)
-				.replace(/\/+$/, '')
+			path.replace(
+				/\/(?:my\/(?:account|page)|projects\/[^/]+\/(?:issues|activity|wiki|news|settings)(?:\/.*)?|issues\/\d+|oauth\/applications)$/,
+				'',
+			)
 		);
 	} catch {
 		throw new Error('Invalid Redmine server URL');

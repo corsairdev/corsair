@@ -23,12 +23,8 @@ if (!live)
 		});
 		await sdk.keys.redmine.issue_new_dek();
 		await sdk.redmine.keys.issue_new_dek();
-		const setters = sdk.redmine.keys as unknown as Record<
-			string,
-			(v: string) => Promise<void>
-		>;
-		for (const [field, v] of Object.entries(fields))
-			await setters['set_' + field]!(v!);
+		await sdk.redmine.keys.set_api_key(fields.api_key!);
+		await sdk.redmine.keys.set_server(fields.server!);
 		expect(await sdk.redmine.api.account.get({})).toBeDefined();
 	} finally {
 		await db.db.destroy();
