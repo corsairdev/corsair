@@ -10,6 +10,7 @@ const fields: Record<string, Record<string, string>> = models;
 const wire: [string, string, string, string, string, string][] = JSON.parse(
 	readFileSync(__dirname + '/wire.json', 'utf8'),
 );
+// Keys depend on the selected route and its validated input schema.
 const examples: Record<string, unknown> = JSON.parse(
 	readFileSync(__dirname + '/examples.json', 'utf8'),
 );
@@ -37,19 +38,21 @@ it.each(wire)(
 	'%s sends the specified verb, path and media types',
 	async (id, method, path, accept, content) => {
 		const route = routes[id]!;
+		// Keys depend on the selected route and its validated input schema.
 		const args: Record<string, unknown> = {};
 		for (const [name, [where, type, , choices]] of Object.entries(
 			route.parameters,
 		)) {
 			args[name] =
 				(type === 'string' ? choices?.[0] : undefined) ??
-				(where === 'query' ? probe(type) : 'sample');
+				(where === 'query' || type === 'integer' ? probe(type) : 'sample');
 		}
 		if (route.body) args.body = probe(route.body);
 		const [group, action] = id.split('.') as [keyof typeof endpoints, string];
 		const run = (
 			endpoints[group] as Record<
 				string,
+				// Each operation validates the decoded reply with its own response schema.
 				(ctx: never, args: never) => Promise<unknown>
 			>
 		)[action]!;
@@ -78,6 +81,7 @@ it.each(Object.entries(examples))(
 	'accepts published Swagger properties for %s',
 	(name, sample) => {
 		for (const [prop, value] of Object.entries(
+			// Keys depend on the selected route and its validated input schema.
 			sample as Record<string, unknown>,
 		)) {
 			const code = fields[name]![prop]!.replace(/^!/, '');
@@ -150,4 +154,39 @@ it('flags ambiguous mutations without including vendor errors', async () => {
 		await expect(
 			send(key, 'routing.postRoutingSkills', { body: { name: 'demo' } }),
 		).rejects.toThrow(/^(?!.*private).*Check the outcome/);
+});
+
+it('accepts array search nodes and empty command objects but rejects missing lists', () => {
+	expect(
+		schema('@JsonSearchResponse').safeParse({ results: [{ id: 1 }] }).success,
+	).toBe(true);
+	expect(schema('@JsonSearchResponse').safeParse({ results: [] }).success).toBe(
+		true,
+	);
+	expect(
+		endpointSchemas['groups.postGroupMembers']!.output.safeParse({}).success,
+	).toBe(true);
+	expect(endpointSchemas['users.list']!.output.safeParse({}).success).toBe(
+		false,
+	);
+});
+it('returns the download location and preserves customer map keys', async () => {
+	const url = 'https://files.test/content';
+	const data = { status: 500, code: 'example', message: 'not an error' };
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 302, headers: { location: url } }),
+		)
+		.mockResolvedValueOnce(Response.json(data));
+	await expect(
+		endpoints.downloads.getDownload({ key } as never, { downloadId: 'abc' }),
+	).resolves.toEqual({ url });
+	await expect(
+		endpoints.architect.getFlowsDatatableRow({ key } as never, {
+			datatableId: 'a',
+			rowId: 'b',
+		}),
+	).resolves.toEqual(data);
+	expect(spy).toHaveBeenCalledTimes(2);
 });

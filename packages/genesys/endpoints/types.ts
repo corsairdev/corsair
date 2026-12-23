@@ -25,6 +25,9 @@ const primitives: Record<string, z.ZodType> = {
 	empty: z.null(),
 };
 export function schema(code: string, input = false): z.ZodType {
+	// Jackson generic JSON nodes are opaque in Swagger. ArrayNode serializes as an array.
+	if (code === '@ArrayNode') return z.array(json);
+	if (code === '@JsonNode') return json;
 	const key = (input ? 'i' : 'o') + code;
 	const saved = cache.get(key);
 	if (saved) return saved;
@@ -65,7 +68,8 @@ export function schema(code: string, input = false): z.ZodType {
 // visible to introspection instead of inlining a recursive graph thousands
 // of times. Validate every nested resource against the same cached model.
 function nested(code: string, input: boolean): z.ZodType {
-	if (!code.includes('@')) return schema(code, input);
+	if (!code.includes('@') || code === '@ArrayNode' || code === '@JsonNode')
+		return schema(code, input);
 	if (code.startsWith('[')) return z.array(nested(code.slice(1), input));
 	if (code.startsWith('{'))
 		return z.record(z.string(), nested(code.slice(1), input));
@@ -81,7 +85,9 @@ export function inputFor(route: Route) {
 	)) {
 		let field =
 			where === 'path'
-				? pathId
+				? type === 'integer'
+					? z.union([z.number().int(), z.string().regex(/^-?\d+$/)])
+					: pathId
 				: where === 'header'
 					? safeHeader
 					: schema(type, true);
@@ -89,7 +95,19 @@ export function inputFor(route: Route) {
 		fields[name] = required ? field : field.optional();
 	}
 	if (route.body) {
-		const payload = schema(route.body, true);
+		let payload = schema(route.body, true);
+		// Reject unknown top-level fields on low-risk edits. Open maps inside
+		// custom attributes and schema definitions keep their customer-defined keys.
+		if (route.riskLevel === 'write' && route.body.startsWith('@')) {
+			const fields = definitions[route.body.slice(1)]!;
+			if (Object.keys(fields).length)
+				payload = payload.refine(
+					(value) =>
+						!!value &&
+						typeof value === 'object' &&
+						Object.keys(value).every((k) => Object.hasOwn(fields, k)),
+				);
+		}
 		fields.body = route.required ? payload : payload.optional();
 	}
 	return z.strictObject(fields);
@@ -102,12 +120,14 @@ export function outputFor(route: Route) {
 		results.push(z.null());
 	if (route.path === '/api/v2/audits/query/{transactionId}/results')
 		results.push(z.object({ downloadUrl: z.url() }));
+	const allowsEmpty = Object.values(route.success).includes('@Empty');
 	const reply = results.length === 1 ? results[0]! : z.union(results);
 	return reply.refine(
 		(data) =>
 			!data ||
 			typeof data !== 'object' ||
 			Array.isArray(data) ||
+			allowsEmpty ||
 			Object.keys(data).length > 0,
 	);
 }
@@ -132,10 +152,12 @@ const privateFields: Record<string, string[]> = {
 };
 export function scrub(
 	code: string,
+	// Request and response shapes vary by operation and are checked at runtime.
 	value: unknown,
 	createdSecret = false,
 ): void {
 	if (!value || typeof value !== 'object') return;
+	// Keys depend on the selected route and its validated input schema.
 	const row = value as Record<string, unknown>;
 	if (code.startsWith('!')) return scrub(code.slice(1), value);
 	if (code.startsWith('{') || code.startsWith('[')) {

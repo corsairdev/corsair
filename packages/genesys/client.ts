@@ -4,6 +4,7 @@ import { routes } from './endpoints/routes';
 import { scrub } from './endpoints/types';
 import { regionHost } from './regions';
 
+// Keys depend on the selected route and its validated input schema.
 type Fields = Record<string, unknown>;
 function retryAfter(r: Response) {
 	const h = r.headers.get('retry-after');
@@ -16,6 +17,7 @@ export async function send(
 	id: string,
 	args: Fields,
 	subscription = false,
+	// Each operation validates the decoded reply with its own response schema.
 ): Promise<unknown> {
 	const { token, region } = JSON.parse(key || '{}') as {
 		token: string;
@@ -76,29 +78,42 @@ export async function send(
 	}
 	if (
 		response.status === 302 &&
-		id === 'audit.getAuditsQueryTransactionIdResults'
+		(id === 'audit.getAuditsQueryTransactionIdResults' ||
+			id === 'downloads.getDownload')
 	) {
 		const downloadUrl = response.headers.get('location');
-		if (downloadUrl && /^https:\/\//i.test(downloadUrl)) return { downloadUrl };
+		if (downloadUrl && /^https:\/\//i.test(downloadUrl))
+			return id === 'downloads.getDownload'
+				? { url: downloadUrl }
+				: { downloadUrl };
 	}
 	if (response.status === 304 && parameters['If-None-Match']) return null;
 	if (!response.ok) throw failure(response.status);
 	try {
 		const raw = await response.text();
 		if (route.accept === 'text/plain') return raw;
+		// Request and response shapes vary by operation and are checked at runtime.
 		const value: unknown = raw.trim() ? JSON.parse(raw) : null;
+		// A data-table row is an arbitrary customer map, including status and code.
+		const resource =
+			route.success[response.status] ?? Object.values(route.success)[0]!;
 		if (
+			resource.startsWith('@') &&
+			resource !== '@JsonNode' &&
 			value &&
 			typeof value === 'object' &&
 			'status' in value &&
 			'code' in value &&
+			typeof value.code === 'string' &&
+			'message' in value &&
+			typeof value.message === 'string' &&
 			typeof value.status === 'number' &&
 			value.status >= 400
 		)
 			throw failure(value.status);
 		if (!subscription)
 			scrub(
-				route.success[response.status] ?? Object.values(route.success)[0]!,
+				resource,
 				value,
 				id === 'oauth.postOauthClientSecret' || id === 'oauth.postOauthClients',
 			);

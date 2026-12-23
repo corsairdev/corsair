@@ -26,6 +26,7 @@ const result = z.object({
 	type: z.string(),
 	conversationId: z.string().optional(),
 });
+// Request and response shapes vary by operation and are checked at runtime.
 function parse(value: unknown) {
 	try {
 		return payload.safeParse(
@@ -110,6 +111,7 @@ const base = 'ConversationsMessagingIntegrationsOpen';
 async function call(
 	ctx: Context,
 	verb: 'get' | 'delete' | 'post',
+	// Keys depend on the selected route and its validated input schema.
 	args: Record<string, unknown>,
 ) {
 	try {
@@ -183,7 +185,7 @@ async function subscribe(
 		prefix +
 		createHmac('sha256', secret).update(target).digest('hex').slice(0, 24);
 	const stale: z.infer<typeof row>[] = [];
-	let found: string | undefined;
+	let found: z.infer<typeof row> | undefined;
 	for (let pageNumber = 1; ; pageNumber++) {
 		const list = page.parse(
 			await call(ctx, 'get', { pageNumber, pageSize: 100 }),
@@ -196,7 +198,7 @@ async function subscribe(
 			)
 				continue;
 			if (!found && entry.name === name && entry.createStatus !== 'Error')
-				found = entry.id;
+				found = entry;
 			else stale.push(entry);
 		}
 		if (!list.nextUri && pageNumber >= (list.pageCount ?? 1)) break;
@@ -206,7 +208,7 @@ async function subscribe(
 			);
 	}
 	for (const entry of stale) await remove(ctx, entry.id, entry.name);
-	if (found) return { vendorId: found };
+	if (found) return confirmed(ctx, found, name);
 	const created = z
 		.object({ id: integrationId, createStatus: z.string().nullish() })
 		.safeParse(
@@ -218,11 +220,49 @@ async function subscribe(
 				},
 			}),
 		);
-	if (!created.success || created.data.createStatus === 'Error')
+	if (!created.success)
 		throw new Error(
 			'Open Messaging setup incomplete. Check the outcome before retrying.',
 		);
-	return { vendorId: created.data.id };
+	return confirmed(ctx, created.data, name);
+}
+async function confirmed(
+	ctx: Context,
+	created: { id: string; createStatus?: string | null },
+	name: string,
+) {
+	const vendorId = created.id;
+	let status = created.createStatus;
+	// Creation can be asynchronous. Leave a still-pending integration intact
+	// for the next attempt, but never report it ready or create a duplicate.
+	for (
+		let attempt = 0;
+		attempt < 5 && (!status || status === 'Initiated');
+		attempt++
+	) {
+		if (attempt)
+			await new Promise((resolve) =>
+				setTimeout(resolve, 250 * 2 ** (attempt - 1)),
+			);
+		const result = await call(ctx, 'get', { integrationId: vendorId });
+		if (!result) continue;
+		const current = row.parse(result);
+		if (
+			current.name !== name ||
+			current.id !== vendorId ||
+			!name.startsWith(marker(current.outboundNotificationWebhookUrl))
+		)
+			throw new Error('Open Messaging ownership changed during setup');
+		status = current.createStatus;
+	}
+	if (status === 'Completed') return { vendorId };
+	if (status === 'Error') {
+		await remove(ctx, vendorId, name);
+		throw new Error('Genesys reported failed integration creation');
+	}
+	throw new Error(
+		'Open Messaging setup is pending. Check the outcome before retrying.',
+	);
 }
 export const webhookContract = {
 	verify: ({ headers, rawBody }, secret) => verify(headers, rawBody, secret),

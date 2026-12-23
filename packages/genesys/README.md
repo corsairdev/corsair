@@ -34,4 +34,4 @@ const client = createCorsair({
 await client.genesys.api.users.current({});
 ```
 
-See the [Genesys API reference](https://developer.genesys.cloud/platform/api/) and [Corsair operation examples](https://docs.corsair.dev/plugins/genesys).
+See the [Genesys API reference](https://developer.genesys.cloud/platform/api/) and [Corsair operation examples](https://docs.corsair.dev/plugins/genesys/api).

@@ -11,10 +11,46 @@ import {
 
 type Operation = CorsairEndpoint<
 	GenesysContext,
+	// Keys depend on the selected route and its validated input schema.
 	Record<string, unknown>,
 	z.infer<ReturnType<typeof z.json>>
 >;
-type Tree = { [G in keyof Names]: { [A in Names[G]]: Operation } };
+// The most frequently used reads also expose named properties to TypeScript.
+type Resource = { id?: string | null; name?: string | null };
+type User = Resource & {
+	email?: string | null;
+	version?: number | null;
+	state?: string | null;
+	department?: string | null;
+};
+type Queue = Resource & {
+	description?: string | null;
+	memberCount?: number | null;
+};
+type Page<T> = {
+	entities: T[];
+	pageNumber?: number | null;
+	pageSize?: number | null;
+	pageCount?: number | null;
+	total?: number | null;
+	nextUri?: string | null;
+};
+type Reads = {
+	users: { current: User; get: User; list: Page<User> };
+	organization: { current: Resource };
+	routing: { getQueue: Queue; listQueues: Page<Queue> };
+	downloads: { getDownload: { url?: string | null } };
+};
+type Tree = {
+	[G in keyof Names]: {
+		[A in Names[G]]: G extends keyof Reads
+			? A extends keyof Reads[G]
+				? // The input schemas vary by action and are validated in the handler below.
+					CorsairEndpoint<GenesysContext, Record<string, unknown>, Reads[G][A]>
+				: Operation
+			: Operation;
+	};
+};
 type Entry = { input: z.ZodType; output: z.ZodType };
 type Meta = {
 	description: string;

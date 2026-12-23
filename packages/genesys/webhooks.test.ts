@@ -50,9 +50,15 @@ it('pages, reuses its own integration, replaces failed setup and leaves other re
 	spy
 		.mockResolvedValueOnce(Response.json(first))
 		.mockResolvedValueOnce(Response.json({ entities: [], pageCount: 2 }))
-		.mockResolvedValueOnce(Response.json({ id: 'own' }));
+		.mockResolvedValueOnce(
+			Response.json({ id: 'own', createStatus: 'Completed' }),
+		);
 	const current = await contract.subscribe(ctx, input);
-	const own = { id: 'own', ...JSON.parse(String(spy.mock.calls[2]![1]?.body)) };
+	const own = {
+		id: 'own',
+		createStatus: 'Completed',
+		...JSON.parse(String(spy.mock.calls[2]![1]?.body)),
+	};
 	expect(own.outboundNotificationWebhookSignatureSecretToken).toBe(secret);
 	expect(String(spy.mock.calls[1]![0])).toContain('pageNumber=2');
 	spy.mockResolvedValueOnce(Response.json({ entities: [own] }));
@@ -69,7 +75,9 @@ it('pages, reuses its own integration, replaces failed setup and leaves other re
 		)
 		.mockResolvedValueOnce(Response.json(own))
 		.mockResolvedValueOnce(new Response(null, { status: 204 }))
-		.mockResolvedValueOnce(Response.json({ id: 'new' }));
+		.mockResolvedValueOnce(
+			Response.json({ id: 'new', createStatus: 'Completed' }),
+		);
 	await expect(contract.subscribe(ctx, input)).resolves.toEqual({
 		vendorId: 'new',
 	});
@@ -95,3 +103,37 @@ it('distinguishes 404 from missing permissions and malformed lists', async () =>
 	});
 	await expect(contract.subscribe(ctx, input)).rejects.toThrow();
 });
+
+it.each(['Completed', 'Error'])(
+	'checks asynchronous Open Messaging creation and cleans up failures (%s)',
+	async (createStatus) => {
+		const spy = jest.spyOn(globalThis, 'fetch');
+		function current() {
+			return Response.json({
+				id: 'our-id',
+				...JSON.parse(String(spy.mock.calls[1]![1]?.body)),
+				createStatus,
+			});
+		}
+		spy
+			.mockResolvedValueOnce(Response.json({ entities: [] }))
+			.mockResolvedValueOnce(
+				Response.json(
+					{ id: 'our-id', createStatus: 'Initiated' },
+					{ status: 202 },
+				),
+			)
+			.mockImplementationOnce(async () => current())
+			.mockImplementationOnce(async () => current())
+			.mockResolvedValueOnce(new Response(null, { status: 204 }));
+		const pending = contract.subscribe(ctx, input);
+		if (createStatus === 'Completed')
+			await expect(pending).resolves.toEqual({ vendorId: 'our-id' });
+		else await expect(pending).rejects.toThrow('failed integration creation');
+		expect(spy.mock.calls.map(([, init]) => init?.method)).toEqual(
+			createStatus === 'Completed'
+				? ['GET', 'POST', 'GET']
+				: ['GET', 'POST', 'GET', 'GET', 'DELETE'],
+		);
+	},
+);
