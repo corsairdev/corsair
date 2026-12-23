@@ -17,7 +17,7 @@ const queues = new Map<string, Promise<void>>();
 let last = 0;
 
 // Sign and dispatch one request at a time per key so later nonces cannot arrive first.
-async function queue(key: string, run: () => Promise<unknown>) {
+async function queue<T>(key: string, run: () => Promise<T>) {
 	const hash = createHash('sha256').update(key).digest('hex');
 	const previous = queues.get(hash);
 	const next = Promise.withResolvers<void>();
@@ -30,6 +30,7 @@ async function queue(key: string, run: () => Promise<unknown>) {
 		if (queues.get(hash) === next.promise) queues.delete(hash);
 	}
 }
+// Nested objects, arrays and scalar API parameters share this recursive form encoder.
 function append(params: URLSearchParams, name: string, value: unknown) {
 	if (value === undefined) return;
 	if (Array.isArray(value)) {
@@ -121,10 +122,12 @@ function failure(
 		{ retryAfter: Number.isFinite(delay) ? Math.max(0, delay) : undefined },
 	);
 }
+// Guard untrusted provider data before reading response fields.
 function record(value: unknown): value is Record<string, unknown> {
 	return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 // Only expose documented codes. Suffixes can contain identifiers and private request arguments.
+// Codes can be missing or have an unexpected wire type.
 function diagnostic(code: unknown) {
 	if (typeof code !== 'string') return '';
 	return code.split(':').slice(0, 2).join(':').trim();
@@ -193,6 +196,7 @@ const uncertainCodes = new Set([
 	'unknownError',
 	'transferFailed',
 ]);
+// Spot and Futures encode rejection codes differently. Only allowlisted strings reach errors.
 function reject(id: Id, response: Response, code: unknown) {
 	const message = diagnostic(code);
 	const refused = definite(message);
@@ -230,6 +234,7 @@ function reject(id: Id, response: Response, code: unknown) {
 async function request(
 	account: Account,
 	id: Id,
+	// The route selects the runtime input schema before the shared transport runs.
 	args: Record<string, unknown>,
 ) {
 	const {
@@ -294,6 +299,7 @@ async function request(
 	}).catch(() => {
 		throw new Error('Kraken connection interrupted.' + (change ? caution : ''));
 	});
+	// A stream can reject with any value, including non-Error objects.
 	const bytes = await read(response).catch((error: unknown) => {
 		throw new Error(
 			(error instanceof RangeError
@@ -334,6 +340,7 @@ async function request(
 			text: type.startsWith('text/'),
 		});
 	}
+	// JSON is untrusted until the operation validates its own response schema.
 	let data: unknown;
 	try {
 		data = JSON.parse(bytes.toString());
@@ -341,6 +348,32 @@ async function request(
 		if (!response.ok)
 			throw failure(id, response, 'Check credentials and request parameters.');
 		throw new Error('Invalid Kraken response.' + (change ? caution : ''));
+	}
+	// Keep the original envelope and leg indices for reconciliation. A confirmed
+	// placement takes precedence even when another leg failed.
+	if (id === 'orders.addOrderBatch' && record(data)) {
+		const legs =
+			record(data.result) && Array.isArray(data.result.orders)
+				? data.result.orders
+				: [];
+		const placed = legs.some((leg) => record(leg) && leg.txid);
+		const errors = Array.isArray(data.error) ? data.error.flat() : [];
+		for (const leg of legs) {
+			if (!record(leg) || !leg.error) continue;
+			for (const reason of [leg.error].flat())
+				if (typeof reason === 'string' && reason && !reason.startsWith('W'))
+					errors.push(reason.includes(':') ? reason : 'EOrder:' + reason);
+		}
+		const fatal = errors.filter(
+			(code) => typeof code === 'string' && code.startsWith('E'),
+		);
+		if (placed) return data;
+		if (fatal.length)
+			reject(
+				id,
+				response,
+				fatal.find((code) => !definite(diagnostic(code))) ?? fatal[0],
+			);
 	}
 	if (!response.ok) {
 		const code = record(data) ? data.error : undefined;
@@ -350,7 +383,7 @@ async function request(
 		if (!change && !Object.keys(data).length)
 			throw new Error('Empty Kraken ' + id + ' response.');
 		// A Spot warning, individual batch rejection or fill alongside an error must remain visible.
-		const errors = Array.isArray(data.error) ? data.error : [];
+		const errors = Array.isArray(data.error) ? data.error.flat() : [];
 		const fatal = errors.find(
 			(value) => typeof value === 'string' && value.startsWith('E'),
 		);
@@ -393,6 +426,7 @@ async function request(
 	}
 	return data;
 }
+// All route-specific request types share this transport after validation.
 export async function send(key: string, id: Id, args: Record<string, unknown>) {
 	const account = credentials.parse(JSON.parse(key));
 	const target =

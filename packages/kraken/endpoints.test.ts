@@ -12,6 +12,7 @@ type Case = {
 	method: string;
 	url: string;
 	auth: string;
+	// The fixture table covers every response shape, including binary exports.
 	reply: unknown;
 	query?: string[][];
 	form?: string[][];
@@ -353,4 +354,47 @@ it('matches the published Kraken AddOrder form signature', () => {
 		vector.nonce,
 	);
 	expect('API-Sign' in headers && headers['API-Sign']).toBe(vector.expected);
+});
+const leg = { ordertype: 'market', volume: '1', type: 'buy' } as const;
+const batch = () =>
+	spot.orders.addOrderBatch({
+		pair: 'XBTUSD',
+		orders: [leg, leg],
+		validate: true,
+	});
+it.each([
+	{ error: [['EOrder:Insufficient funds']] },
+	{ error: [['EOrder:Insufficient funds']], result: { orders: [] } },
+	{ error: [], result: { orders: [{ error: 'EOrder:Insufficient funds' }] } },
+	{
+		error: [['EOrder:Insufficient funds']],
+		result: { orders: [{ error: 'Insufficient funds' }] },
+	},
+])('reports refused Spot batch or legs %#', async (reply) => {
+	mock.mockResolvedValueOnce(Response.json(reply));
+	await expect(batch()).rejects.toThrow(/Insufficient funds/);
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+it('checks the outcome of a nested deadline error', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			error: [['EOrder:Insufficient funds'], ['EService:Deadline elapsed']],
+		}),
+	);
+	await expect(batch()).rejects.toThrow(/Check your order/);
+});
+it('preserves every placed ID and refused leg together', async () => {
+	const reply = {
+		error: [[], ['EOrder:Insufficient funds']],
+		result: { orders: [{ txid: 'first' }, { error: 'Insufficient funds' }] },
+	};
+	mock.mockResolvedValueOnce(Response.json(reply));
+	expect(await batch()).toEqual(reply);
+});
+it('accepts flat warnings on the grouped order book', async () => {
+	const reply = { error: ['WGeneral:Warning'], result: { bids: [], asks: [] } };
+	mock.mockResolvedValueOnce(Response.json(reply));
+	expect(await spot.markets.getGroupedOrderBook({ pair: 'XBTUSD' })).toEqual(
+		reply,
+	);
 });

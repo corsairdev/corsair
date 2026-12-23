@@ -14,9 +14,9 @@ Create a [dedicated API key](https://support.kraken.com/articles/360041395271-us
 
 Start with read access. Look up a symbol with `markets.getTradableAssetPairs` or `instruments.getInstruments`. Pass decimal strings for Spot prices and volume. Test a Spot order with `validate: true`. Grant trading or withdrawal permissions only when required.
 
-Check the returned statuses and every batch entry before retrying. A transport error can follow an executed trade. For `transfers.createAccountTransfer`, choose a new UUID for each transfer. If you need to retry that transfer, keep the original `idempotencyKey` and identical body. Futures transfers do not accept this header. Reports up to 128 MiB are supported.
+Check the returned statuses and every batch entry before retrying. A transport error can follow an executed trade. For `transfers.createAccountTransfer`, choose a new UUID for each transfer. If you need to retry that transfer, keep the original `idempotencyKey` and identical body. Use a fresh UUID for each new transfer. The same intent is deduplicated for at least 72 hours. Without a key, duplicate prevention is not guaranteed. Every retry needs a fresh nonce and signature. Check status before retrying a pending transfer. Futures transfers do not accept this header. Reports up to 128 MiB are supported.
 
-Use orders.addGroup for conditional closes. Configure a small nonce window when concurrent workers share a key. Check open orders and account history before retrying a timeout.
+Use orders.addGroup for conditional closes. Use a separate key per worker. If workers must share one key, serialize signed requests through one coordinator with a strictly increasing nonce. A nonce window cannot prevent duplicate nonces. Check open orders and account history before retrying a timeout.
 
 ## Endpoints
 

@@ -1430,7 +1430,7 @@ export const krakenEndpointOutputSchemas = {
 					)
 					.nullish(),
 			}),
-			error: z.array(z.array(z.string())).nullish(),
+			error: z.array(z.string()).nullish(),
 		}),
 		noActivity,
 	]),
@@ -1449,7 +1449,7 @@ export const krakenEndpointOutputSchemas = {
 				)
 				.nullish(),
 		}),
-		error: z.array(z.array(z.string())).nullish(),
+		error: z.array(z.string()).nullish(),
 	}),
 	'markets.getRecentTrades': z.looseObject({
 		result: z.looseObject({ last: scalar.nullish() }),
@@ -1792,7 +1792,7 @@ export const krakenEndpointOutputSchemas = {
 					txid: z.array(scalar).nullish(),
 				})
 				.nullish(),
-			error: z.array(z.array(z.string())).nullish(),
+			error: z.array(z.string()).nullish(),
 		}),
 		z.record(z.string(), z.json()),
 		z.null(),
@@ -1800,7 +1800,7 @@ export const krakenEndpointOutputSchemas = {
 	'orders.amendOrder': z.union([
 		z.looseObject({
 			result: z.looseObject({ amend_id: scalar.nullish() }).nullish(),
-			error: z.array(z.array(z.string())).nullish(),
+			error: z.array(z.string()).nullish(),
 		}),
 		z.record(z.string(), z.json()),
 		z.null(),
@@ -1813,7 +1813,7 @@ export const krakenEndpointOutputSchemas = {
 					pending: z.boolean().nullish(),
 				})
 				.nullish(),
-			error: z.array(z.array(z.string())).nullish(),
+			error: z.array(z.string()).nullish(),
 		}),
 		z.record(z.string(), z.json()),
 		z.null(),
@@ -1826,7 +1826,7 @@ export const krakenEndpointOutputSchemas = {
 					pending: z.boolean().nullish(),
 				})
 				.nullish(),
-			error: z.array(z.array(z.string())).nullish(),
+			error: z.array(z.string()).nullish(),
 		}),
 		z.record(z.string(), z.json()),
 		z.null(),
@@ -1859,7 +1859,9 @@ export const krakenEndpointOutputSchemas = {
 						.nullish(),
 				})
 				.nullish(),
-			error: z.array(z.array(z.string())).nullish(),
+			error: z
+				.union([z.array(z.string()), z.array(z.array(z.string()))])
+				.nullish(),
 		}),
 		z.record(z.string(), z.json()),
 		z.null(),
