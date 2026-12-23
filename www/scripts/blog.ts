@@ -116,10 +116,10 @@ async function save(target: string, method: 'POST' | 'PUT') {
 	);
 	// The file now holds this version, so it can be edited and updated again.
 	// Read again: it may have been edited while the post was sent.
-	const { version } = saved;
+	const { version, updatedAt } = saved;
 	fs.writeFileSync(
 		file,
-		matter.stringify(matter.read(file, { engines }), { version }),
+		matter.stringify(matter.read(file, { engines }), { version, updatedAt }),
 	);
 }
 

@@ -60,6 +60,12 @@ export const postInput = z
 		author: text.default('Corsair Team'),
 		status: z.enum(['draft', 'published']).default('published'),
 		publishedAt: z.coerce.date().nullish(),
+		// The "Updated" date readers and search engines see. A pulled post names
+		// it, so it stays through a small fix. Without one it is the time of saving.
+		updatedAt: z.coerce
+			.date()
+			.refine((date) => date.getTime() <= Date.now(), 'is in the future')
+			.nullish(),
 		metaTitle: text.optional(),
 		metaDescription: text.optional(),
 		keywords: z.array(text).default([]),
@@ -89,14 +95,15 @@ export function parsePostInput(input: unknown) {
 	return { ...post, body: body as PortableTextBlock[] };
 }
 
-type Stored = Pick<
-	typeof blogPost.$inferSelect,
-	'slug' | 'title' | 'status' | 'updatedAt'
->;
+type Stored = typeof blogPost.$inferSelect;
 
-/** Which post, and which edit of it, a pulled file holds. */
-export function versionOf(post: Pick<Stored, 'slug' | 'updatedAt'>): string {
-	return `${post.slug}@${post.updatedAt.toISOString()}`;
+/**
+ * Which post, and which edit of it, a pulled file holds. Made from the whole
+ * row as the database returns it, so any change to the post changes it.
+ */
+export function versionOf(post: Stored): string {
+	const hash = createHash('sha256').update(JSON.stringify(post)).digest('hex');
+	return `${post.slug}@${hash.slice(0, 16)}`;
 }
 
 /**
@@ -131,13 +138,18 @@ export function refusal(
 
 /**
  * True when saving `next` would change nothing. A save whose answer got lost is
- * sent again, and has to end like the first one.
+ * sent again, and has to end like the first one. `updatedAt` is the date the
+ * post names, if it names one.
  */
 export function isSaved(
-	next: typeof blogPost.$inferSelect,
-	stored: typeof blogPost.$inferSelect,
+	next: Stored,
+	stored: Stored,
+	updatedAt?: Date | null,
 ): boolean {
-	return isDeepStrictEqual({ ...next, updatedAt: stored.updatedAt }, stored);
+	return isDeepStrictEqual(
+		{ ...next, updatedAt: updatedAt ?? stored.updatedAt },
+		stored,
+	);
 }
 
 /** The names of every stored image a post points to. */
@@ -154,13 +166,12 @@ export function imageNamesOf(post: ReturnType<typeof parsePostInput>) {
 }
 
 /** A stored post in the form it is published from, empty fields left out. */
-export function toPostInput(
-	post: typeof blogPost.$inferSelect,
-): z.input<typeof postInput> {
-	const { body, updatedAt: _, publishedAt, ...fields } = post;
+export function toPostInput(post: Stored): z.input<typeof postInput> {
+	const { body, publishedAt, updatedAt, ...fields } = post;
 	const filled = Object.entries({
 		...fields,
 		publishedAt: publishedAt?.toISOString(),
+		updatedAt: updatedAt.toISOString(),
 	}).filter(
 		([, value]) => value != null && !(Array.isArray(value) && !value.length),
 	);

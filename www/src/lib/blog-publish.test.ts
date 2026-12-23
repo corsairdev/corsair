@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { blogPost } from '@/db/blog-schema';
 import {
 	imageName,
 	imageNamesOf,
@@ -18,6 +19,31 @@ const post = {
 	description: 'Connect Oura to Claude.',
 	markdown: 'Hello.\n\n![Setup](/blog-images/abc.png)',
 };
+
+/** `post` as the database holds it. */
+function row(
+	change: Partial<typeof blogPost.$inferSelect> = {},
+): typeof blogPost.$inferSelect {
+	const { slug, title, description } = post;
+	return {
+		slug,
+		title,
+		description,
+		author: 'Corsair Team',
+		body: parsePostInput(post).body,
+		status: 'published',
+		publishedAt: new Date('2026-12-01T10:00:00Z'),
+		updatedAt: new Date('2026-12-02T10:00:00Z'),
+		metaTitle: null,
+		metaDescription: null,
+		keywords: ['oura mcp'],
+		faqs: [],
+		coverImage: null,
+		coverAlt: null,
+		shareImage: null,
+		...change,
+	};
+}
 
 function request(authorization?: string) {
 	return new Request('https://corsair.dev/api/blog/posts', {
@@ -77,6 +103,15 @@ describe('parsePostInput', () => {
 		);
 	});
 
+	it('reads the date readers see as "Updated", never one still to come', () => {
+		const named = (updatedAt?: string | null) =>
+			parsePostInput({ ...post, updatedAt }).updatedAt;
+		assert.deepEqual(named('2026-12-10'), new Date('2026-12-10'));
+		assert.equal(named(null), null);
+		assert.equal(named(), undefined);
+		assert.throws(() => named('2999-01-01'), /future/);
+	});
+
 	it('refuses a bad slug, a misspelled field and an image that was not uploaded', () => {
 		assert.throws(() => parsePostInput({ ...post, slug: 'Oura MCP' }), /slug/);
 		assert.throws(
@@ -91,10 +126,8 @@ describe('parsePostInput', () => {
 });
 
 describe('refusal', () => {
-	const updatedAt = new Date('2026-12-23T09:00:00.123Z');
-	const live = { slug: 'oura-mcp', title: 'Oura', updatedAt } as const;
-	const stored = { ...live, status: 'published' } as const;
-	const draft = { ...live, status: 'draft' } as const;
+	const stored = row();
+	const draft = row({ status: 'draft' });
 	const edit = { ...stored, version: versionOf(stored) };
 
 	it('never puts a new post over one that exists', () => {
@@ -105,8 +138,7 @@ describe('refusal', () => {
 
 	it('updates only the post that was pulled', () => {
 		assert.equal(refusal('update', edit, stored), null);
-		// Imported posts share update times, so the time alone isn't enough.
-		const other = { ...stored, slug: 'splitwise-mcp' };
+		const other = row({ slug: 'splitwise-mcp' });
 		assert.match(
 			refusal('update', { ...edit, slug: other.slug }, other) ?? '',
 			/edit of "oura-mcp"/,
@@ -119,47 +151,38 @@ describe('refusal', () => {
 	});
 
 	it('refuses an edit of a post that changed since it was pulled', () => {
-		const newer = { ...stored, updatedAt: new Date('2026-12-23T09:05:00Z') };
+		// The "Updated" date stays the same through a small fix.
+		const newer = row({ title: 'Oura MCP, fixed' });
 		assert.match(refusal('update', edit, newer) ?? '', /changed after/);
 	});
 
 	it('never takes a live post down', () => {
-		const toDraft = { ...edit, status: 'draft' } as const;
+		const toDraft = { ...edit, status: 'draft' as const };
 		assert.match(refusal('update', toDraft, stored) ?? '', /down/);
-		assert.equal(refusal('update', toDraft, draft), null);
+		const draftEdit = { ...draft, version: versionOf(draft) };
+		assert.equal(refusal('update', draftEdit, draft), null);
 	});
 });
 
 describe('isSaved', () => {
+	const next = row({ updatedAt: new Date('2026-12-02T10:00:00Z') });
+	const stored = {
+		...next,
+		// What a database gives back after JSON.
+		body: JSON.parse(JSON.stringify(next.body)),
+		updatedAt: new Date('2026-12-02T09:59:00Z'),
+	};
+
 	it('knows a save that was sent twice, whatever its time', () => {
-		const { body, slug, title, description } = parsePostInput(post);
-		const next = {
-			slug,
-			title,
-			description,
-			author: 'Corsair Team',
-			body,
-			status: 'published' as const,
-			publishedAt: new Date('2026-12-01T10:00:00Z'),
-			updatedAt: new Date('2026-12-02T10:00:00Z'),
-			metaTitle: null,
-			metaDescription: null,
-			keywords: ['oura mcp'],
-			faqs: [],
-			coverImage: null,
-			coverAlt: null,
-			shareImage: null,
-		};
-		const stored = {
-			...next,
-			// What a database gives back after JSON.
-			body: JSON.parse(JSON.stringify(body)),
-			updatedAt: new Date('2026-12-02T09:59:00Z'),
-		};
 		assert.equal(isSaved(next, stored), true);
 		assert.equal(isSaved({ ...next, title: 'Other' }, stored), false);
 		assert.equal(isSaved({ ...next, status: 'draft' }, stored), false);
 		assert.equal(isSaved({ ...next, body: [] }, stored), false);
+	});
+
+	it('saves a post whose only change is the date it names', () => {
+		assert.equal(isSaved(next, stored, next.updatedAt), false);
+		assert.equal(isSaved(next, stored, stored.updatedAt), true);
 	});
 });
 
@@ -176,28 +199,14 @@ describe('imageNamesOf', () => {
 
 describe('toPostInput', () => {
 	it('gives back what the post was published from', () => {
-		const { publishedAt, ...parsed } = parsePostInput({
-			...post,
-			publishedAt: '2026-12-01T10:00:00.000Z',
-			keywords: ['oura mcp'],
-			faqs: [{ question: 'Free?', answer: 'Yes.' }],
-		});
-		const stored = {
-			...parsed,
-			publishedAt: publishedAt ?? null,
-			updatedAt: new Date('2026-12-02T10:00:00.000Z'),
-			metaTitle: null,
-			metaDescription: null,
-			coverImage: null,
-			coverAlt: null,
-			shareImage: null,
-		};
+		const stored = row({ faqs: [{ question: 'Free?', answer: 'Yes.' }] });
 		assert.deepEqual(toPostInput(stored), {
 			...post,
-			version: 'oura-mcp@2026-12-02T10:00:00.000Z',
+			version: versionOf(stored),
 			author: 'Corsair Team',
 			status: 'published',
 			publishedAt: '2026-12-01T10:00:00.000Z',
+			updatedAt: '2026-12-02T10:00:00.000Z',
 			keywords: ['oura mcp'],
 			faqs: [{ question: 'Free?', answer: 'Yes.' }],
 		});

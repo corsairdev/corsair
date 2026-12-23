@@ -154,6 +154,16 @@ describe('blocksFromMarkdown', () => {
 		assert.equal(new Set(keys).size, keys.length);
 	});
 
+	it('refuses a table row with more cells than there are headings', () => {
+		const table = (row: string) => `| a | b |\n| --- | --- |\n${row}`;
+		for (const row of ['| 1 | 2 | 3 |', '1 | 2 | 3', '| `x | y` | 2 |']) {
+			assert.throws(() => blocksFromMarkdown(table(row)), /more cells/, row);
+		}
+		for (const row of ['| 1 | 2 |', '1 | 2', '| 1 |', '| `x \\| y` | 2 |']) {
+			assert.equal(blocksFromMarkdown(table(row)).length, 1, row);
+		}
+	});
+
 	it('keeps a table, with links, code, bold and a "|" in its cells', () => {
 		const table = [
 			'| | Default | **One** tool |',
