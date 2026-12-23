@@ -1,5 +1,6 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { routes } from './endpoints/routes';
 
 export const errorHandlers = {
 	RATE_LIMIT: {
@@ -9,7 +10,8 @@ export const errorHandlers = {
 		handler: async (error?: Error) => {
 			if (
 				!(error instanceof ApiError) ||
-				error.request.method !== 'GET' ||
+				routes[error.request.url as keyof typeof routes]?.riskLevel !==
+					'read' ||
 				(error.retryAfter ?? 0) > 60_000
 			)
 				return { maxRetries: 0 };

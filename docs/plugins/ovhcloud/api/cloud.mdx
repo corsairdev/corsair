@@ -1,7 +1,7 @@
 ---
 title: "OVHcloud API: Cloud"
 sidebarTitle: "Cloud"
-description: "OVHcloud API reference for Cloud: 101 `ovhcloud.api.*` operations with input and output types."
+description: "OVHcloud API reference for Cloud: 103 `ovhcloud.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -395,7 +395,7 @@ await corsair.ovhcloud.api.cloud.changeRegionQuotas({
 
 `cloud.createColdArchiveContainerOnRegion`
 
-Create S3™* compatible cold archive container.
+Create S3™* compatible cold archive container. Unavailable in US.
 
 **Risk:** `destructive`
 
@@ -527,7 +527,7 @@ await corsair.ovhcloud.api.cloud.createColdArchiveContainerOnRegion({
 
 `cloud.createInstance`
 
-Create a new instance.
+Provision a billable instance. Find the SSH key ID with cloud.listSshKeys. Check instance state before retrying.
 
 **Risk:** `destructive`
 
@@ -688,7 +688,7 @@ await corsair.ovhcloud.api.cloud.createInstance({
 
 Create a group.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.ovhcloud.api.cloud.createInstanceGroup({
@@ -2149,6 +2149,46 @@ await corsair.ovhcloud.api.cloud.deleteVolumeSnapshot({ serviceName: 'sample', s
 
 ---
 
+## describeProject
+
+`cloud.describeProject`
+
+Edit the project description without changing the quota.
+
+**Risk:** `write`
+
+```ts
+await corsair.ovhcloud.api.cloud.describeProject({
+	serviceName: 'sample',
+	body: { description: 'Staging environment' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceName` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
 ## detachVolume
 
 `cloud.detachVolume`
@@ -2213,7 +2253,7 @@ await corsair.ovhcloud.api.cloud.detachVolume({
 
 Alter an instance.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.ovhcloud.api.cloud.editInstance({
@@ -2255,7 +2295,7 @@ await corsair.ovhcloud.api.cloud.editInstance({
 
 Rename private network.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.ovhcloud.api.cloud.editNetworkPrivate({
@@ -2295,7 +2335,7 @@ await corsair.ovhcloud.api.cloud.editNetworkPrivate({
 
 `cloud.editProject`
 
-Alter this object properties.
+Change project settings, including manual quota management. Use cloud.describeProject to edit just the description.
 
 **Risk:** `destructive`
 
@@ -2338,7 +2378,7 @@ await corsair.ovhcloud.api.cloud.editProject({
 
 Update a volume.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.ovhcloud.api.cloud.editVolume({
@@ -3358,7 +3398,7 @@ await corsair.ovhcloud.api.cloud.getAvailableRegions({ serviceName: 'sample' });
 
 `cloud.getColdArchiveContainersOnRegion`
 
-Get cold archive containers.
+Get cold archive containers. Unavailable in US.
 
 **Risk:** `read`
 
@@ -5119,6 +5159,46 @@ await corsair.ovhcloud.api.cloud.getVrack({ serviceName: 'sample' });
 | `id` | `string \| number \| null` | No | — |
 | `name` | `string \| null` | No | — |
 
+
+
+---
+
+## listSshKeys
+
+`cloud.listSshKeys`
+
+List public SSH keys and their IDs for provisioning instances.
+
+**Risk:** `read`
+
+```ts
+await corsair.ovhcloud.api.cloud.listSshKeys({ serviceName: 'project', region: 'GRA11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceName` | `string \| number` | Yes | — |
+| `region` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  publicKey?: string | null,
+  regions?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---

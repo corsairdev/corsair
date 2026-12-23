@@ -1,7 +1,7 @@
 ---
 title: "OVHcloud API: Vps"
 sidebarTitle: "Vps"
-description: "OVHcloud API reference for Vps: 52 `ovhcloud.api.*` operations with input and output types."
+description: "OVHcloud API reference for Vps: 53 `ovhcloud.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -63,7 +63,7 @@ await corsair.ovhcloud.api.vps.cancelMigration2020({ serviceName: 'sample' });
 
 `vps.changeContact`
 
-Initiate a contact change procedure for this VPS service.
+Initiate a contact change procedure for this VPS service. Unavailable in US.
 
 **Risk:** `destructive`
 
@@ -435,9 +435,9 @@ await corsair.ovhcloud.api.vps.detachAutomatedBackup({
 
 `vps.downloadSnapshot`
 
-Generate a download URL for the VPS snapshot.
+Request a download link to a snapshot of the entire VPS disk. Anyone with this link may read its contents.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.ovhcloud.api.vps.downloadSnapshot({ serviceName: 'sample' });
@@ -466,7 +466,7 @@ await corsair.ovhcloud.api.vps.downloadSnapshot({ serviceName: 'sample' });
 
 `vps.edit`
 
-Edit properties of the given VPS.
+Change VPS startup or monitoring settings. Use vps.rename for display name changes only.
 
 **Risk:** `destructive`
 
@@ -927,7 +927,7 @@ await corsair.ovhcloud.api.vps.getAutomatedBackupRestorePoints({ serviceName: 's
 
 `vps.getBackupFtp`
 
-Retrieve Backup FTP configuration for this VPS.
+Retrieve Backup FTP configuration for this VPS. Unavailable in US.
 
 **Risk:** `read`
 
@@ -1082,7 +1082,19 @@ await corsair.ovhcloud.api.vps.getDiskMonitoring({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `unit` | `string \| null` | No | — |
-| `value` | `number \| string \| null` | No | — |
+| `values` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  timestamp: number | string,
+  value?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -1513,7 +1525,7 @@ await corsair.ovhcloud.api.vps.list({});
 
 `vps.listAvailableUpgrades`
 
-List models this VPS can be upgraded to.
+List models this VPS can be upgraded to. Unavailable in US.
 
 **Risk:** `read`
 
@@ -1558,7 +1570,7 @@ await corsair.ovhcloud.api.vps.listAvailableUpgrades({ serviceName: 'sample' });
 
 `vps.listBackupFtpAuthorizableBlocks`
 
-List IP blocks that can be used in the Backup FTP ACL.
+List IP blocks that can be used in the Backup FTP ACL. Unavailable in US.
 
 **Risk:** `read`
 
@@ -1736,6 +1748,46 @@ await corsair.ovhcloud.api.vps.reboot({ serviceName: 'sample' });
 | `state` | `string \| null` | No | — |
 | `type` | `string \| null` | No | — |
 
+
+
+---
+
+## rename
+
+`vps.rename`
+
+Change only the VPS display name.
+
+**Risk:** `write`
+
+```ts
+await corsair.ovhcloud.api.vps.rename({
+	serviceName: 'sample',
+	body: { displayName: 'staging' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceName` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  displayName: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
 
 
 ---

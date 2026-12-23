@@ -225,6 +225,7 @@ export const endpoints = {
 		listTasks: operation('vps.listTasks'),
 		getTaskV1: operation('vps.getTaskV1'),
 		terminate: operation('vps.terminate'),
+		rename: operation('vps.rename'),
 	},
 	dedicated: {
 		listServers: operation('dedicated.listServers'),
@@ -461,6 +462,8 @@ export const endpoints = {
 		createVolumeSnapshot: operation('cloud.createVolumeSnapshot'),
 		upsizeVolume: operation('cloud.upsizeVolume'),
 		getVrack: operation('cloud.getVrack'),
+		describeProject: operation('cloud.describeProject'),
+		listSshKeys: operation('cloud.listSshKeys'),
 	},
 	vrack: { getEligibleServices: operation('vrack.getEligibleServices') },
 	hosting: {

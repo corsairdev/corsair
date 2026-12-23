@@ -7798,6 +7798,21 @@ export const ovhcloudEndpointInputSchemas = {
 	),
 	'hosting.deleteWebSsl': z.lazy(() => z.strictObject({ serviceName: pathId })),
 	'hosting.getWebSsl': z.lazy(() => z.strictObject({ serviceName: pathId })),
+	'vps.rename': z.lazy(() =>
+		z.strictObject({
+			serviceName: pathId,
+			body: z.strictObject({ displayName: z.string().nullable() }),
+		}),
+	),
+	'cloud.describeProject': z.lazy(() =>
+		z.strictObject({
+			serviceName: pathId,
+			body: z.strictObject({ description: z.string().nullable() }),
+		}),
+	),
+	'cloud.listSshKeys': z.lazy(() =>
+		z.strictObject({ serviceName: pathId, region: z.string().optional() }),
+	),
 };
 export const ovhcloudEndpointOutputSchemas = {
 	'account.getDetails': z.lazy(() =>
@@ -8881,7 +8896,12 @@ export const ovhcloudEndpointOutputSchemas = {
 	),
 	'vps.editDisk': z.lazy(() => z.null()),
 	'vps.getDiskMonitoring': z.lazy(() =>
-		z.looseObject({ unit: z.string().nullish(), value: numeric.nullish() }),
+		z.looseObject({
+			unit: z.string().nullish(),
+			values: z.array(
+				z.looseObject({ timestamp: numeric, value: numeric.nullish() }),
+			),
+		}),
 	),
 	'vps.getDiskUsage': z.lazy(() =>
 		z.looseObject({ unit: z.string().nullish(), value: numeric.nullish() }),
@@ -11944,7 +11964,6 @@ export const ovhcloudEndpointOutputSchemas = {
 			status: z.string().nullish(),
 			taskId: identifier.nullish(),
 			type: z.string().nullish(),
-			value: z.string().nullish(),
 		}),
 	),
 	'hosting.editWebEnvVar': z.lazy(() =>
@@ -12029,5 +12048,17 @@ export const ovhcloudEndpointOutputSchemas = {
 			taskId: identifier.nullish(),
 			type: z.string().nullish(),
 		}),
+	),
+	'vps.rename': z.lazy(() => z.null()),
+	'cloud.describeProject': z.lazy(() => z.null()),
+	'cloud.listSshKeys': z.lazy(() =>
+		z.array(
+			z.looseObject({
+				id: identifier,
+				name: z.string().nullish(),
+				publicKey: z.string().nullish(),
+				regions: z.array(z.string()).nullish(),
+			}),
+		),
 	),
 };

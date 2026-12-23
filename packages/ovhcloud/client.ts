@@ -22,6 +22,8 @@ import { routes } from './endpoints/routes';
 function errorCode(text: string, credential: string) {
 	try {
 		const data: {
+			class?: unknown;
+			message?: unknown;
 			code?: unknown;
 			id?: unknown;
 			status?: unknown;
@@ -29,7 +31,9 @@ function errorCode(text: string, credential: string) {
 			name?: unknown;
 			error?: { code?: unknown };
 		} = JSON.parse(text);
-		const code = data.error?.code ?? data.code;
+		if (data.message === 'Query out of time')
+			return ' Check your system clock and synchronize it with OVHcloud.';
+		const code = data.class ?? data.error?.code ?? data.code;
 		if (typeof code !== 'string' && typeof code !== 'number') return '';
 		const value = String(code);
 		return /^[A-Za-z0-9_.:-]{1,96}$/.test(value) && value !== credential
@@ -89,6 +93,8 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 		'cloud.reinstallInstance': ['rescuePassword'],
 		'cloud.resizeInstance': ['rescuePassword'],
 		'hosting.getWeb': ['token'],
+		'hosting.getWebEnvVar': ['value'],
+		'cloud.listSshKeys': ['privateKey'],
 	};
 function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
 	function omit(
