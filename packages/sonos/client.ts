@@ -87,10 +87,32 @@ export async function send(
 		);
 	}
 
+	let value: unknown;
 	try {
 		const text = await response.text();
-		return text.trim() ? JSON.parse(text) : null;
+		value = text.trim() ? JSON.parse(text) : null;
 	} catch {
 		throw new Error('Sonos ' + id + ' returned an invalid response.' + warning);
 	}
+	if (
+		value &&
+		typeof value === 'object' &&
+		'errorCode' in value &&
+		typeof value.errorCode === 'string'
+	) {
+		const clear = [
+			'ERROR_INVALID_PARAMETER',
+			'ERROR_MISSING_PARAMETERS',
+			'ERROR_INVALID_OBJECT_ID',
+			'ERROR_INVALID_SYNTAX',
+			'ERROR_UNSUPPORTED_COMMAND',
+			'ERROR_UNSUPPORTED_NAMESPACE',
+			'ERROR_NOT_CAPABLE',
+			'ERROR_NO_CONTENT',
+		].includes(value.errorCode);
+		throw new Error(
+			'Sonos ' + id + ' failed.' + (clear ? ' Request refused.' : warning),
+		);
+	}
+	return value;
 }

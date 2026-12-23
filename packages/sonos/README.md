@@ -18,7 +18,7 @@ For [notifications](https://docs.sonos.com/docs/subscribe), set a separate HTTPS
 
 ## Find connected households
 
-After authorizing the account, use the same Corsair database and encryption key that store its grant.
+For the default account, use the database and encryption key that store its grant. If Hub holds your client secret, include the same Hub configuration you used to connect. For a named tenant, call the API on the client returned by withTenant for that tenant.
 
 ```ts
 import { createCorsair } from 'corsair/core';
@@ -26,6 +26,7 @@ import { sonos } from '@corsair-dev/sonos';
 
 const client = createCorsair({
   database,
+  hub, // Omit for locally stored OAuth app credentials.
   kek,
   plugins: [sonos({ authType: 'oauth_2' })],
 });
@@ -37,4 +38,4 @@ if (home?.id) {
 }
 ```
 
-See the [Sonos API reference](https://docs.sonos.com/reference/about-control-api) and [Corsair operation examples](https://docs.corsair.dev/plugins/sonos).
+See the [Sonos API reference](https://docs.sonos.com/reference/about-control-api) and [Corsair operation examples](https://docs.corsair.dev/plugins/sonos/api).

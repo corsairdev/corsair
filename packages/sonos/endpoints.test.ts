@@ -94,3 +94,18 @@ it('reports the published 499 playback error', async () => {
 		endpoints.playback.play({ key } as never, { groupId: 'g' }),
 	).rejects.toThrow('ERROR_NO_CONTENT');
 });
+it.each(['ERROR_COMMAND_FAILED', 'ERROR_INVALID_SYNTAX'])(
+	'does not accept an embedded %s as a completed command',
+	async (errorCode) => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ errorCode }));
+		await expect(
+			endpoints.playback.pause({ key: 'test' } as never, { groupId: 'group' }),
+		).rejects.toThrow(
+			errorCode === 'ERROR_COMMAND_FAILED'
+				? 'Check the outcome'
+				: 'Request refused',
+		);
+	},
+);

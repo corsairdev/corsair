@@ -156,3 +156,31 @@ it.each(['managed', 'oauth_2'] as const)(
 		);
 	},
 );
+
+it.each(['oauth_2', 'managed'] as const)(
+	'uses a hub-stored %s grant without local app credentials',
+	async (authType) => {
+		const plugin = sonos({
+			authType,
+			...{ key: 'ignored', webhookSecret: 'ignored' },
+		});
+		const ctx = {
+			authType,
+			tenantId: 'default',
+			hasExplicitAccount: false,
+			hub: {
+				apiUrl: 'https://hub.test',
+				projectApiKey: 'test',
+				signingSecret: 'test',
+			},
+			keys: {
+				get_access_token: async () => 'hub-access',
+				get_refresh_token: async () => null,
+				get_expires_at: async () => String(Date.now() + 3600000),
+				get_integration_credentials: async () => ({}),
+			},
+		};
+		const key = await plugin.keyBuilder!(ctx as never, 'endpoint');
+		expect(key).toBe('hub-access');
+	},
+);
