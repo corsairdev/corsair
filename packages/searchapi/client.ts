@@ -83,7 +83,11 @@ function withReason(error: ApiError, key: string): ApiError {
 	const said = asRecord(error.body)?.error;
 	let reason = typeof said === 'string' ? said : undefined;
 	if (reason && key) reason = reason.split(key).join('[redacted]');
-	reason = reason?.replace(EMAIL_PATTERN, '[email]').slice(0, 300);
+	// Cut once before the email scan, which is slow on a very long text, and again after it.
+	reason = reason
+		?.slice(0, 1000)
+		.replace(EMAIL_PATTERN, '[email]')
+		.slice(0, 300);
 	const path = (url: string | undefined) => url?.split('?')[0] ?? '';
 	return new ApiError(
 		{ method: error.request.method, url: path(error.request.url) },

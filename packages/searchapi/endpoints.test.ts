@@ -358,6 +358,26 @@ describe('searchapi', () => {
 		});
 	});
 
+	it('shortens a very long reason quickly', async () => {
+		mockRequest.mockRejectedValue(
+			new ApiError(
+				{ method: 'GET', url: '/api/v1/me' },
+				{
+					url: 'https://www.searchapi.io/api/v1/me',
+					ok: false,
+					status: 500,
+					statusText: 'Error',
+					body: { error: 'a'.repeat(200_000) },
+				},
+				'Error',
+			),
+		);
+		const started = Date.now();
+		const error = await getAccount(context('k'), {}).catch((e: Error) => e);
+		expect(Date.now() - started).toBeLessThan(1000);
+		expect((error as Error).message.length).toBeLessThan(350);
+	});
+
 	it('refuses a malformed key without repeating it', async () => {
 		const error = await getAccount(context('sek\nrit'), {}).catch(
 			(e: unknown) => e,
