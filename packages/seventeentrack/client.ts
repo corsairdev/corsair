@@ -1,0 +1,82 @@
+import { AuthMissingError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { routes } from './endpoints/routes';
+
+const caution = ' Check the outcome before retrying.';
+// The transport examines only the error envelope. Each operation validates its own success body.
+export async function send(
+	key: string,
+	id: keyof typeof routes,
+	args: Record<string, unknown>,
+): Promise<unknown> {
+	if (!key || /[^\x21-\x7e]/.test(key))
+		throw new AuthMissingError('seventeentrack', 'api_key');
+	const { path, riskLevel } = routes[id];
+	const change = riskLevel !== 'read';
+	const response = await fetch('https://api.17track.net' + path, {
+		method: 'POST',
+		redirect: 'manual',
+		credentials: 'omit',
+		headers: {
+			Accept: 'application/json',
+			'Content-Type': 'application/json',
+			'17token': key,
+		},
+		body: JSON.stringify(args.items ?? args),
+		signal: AbortSignal.timeout(60000),
+	}).catch(() => {
+		throw new Error('17TRACK connection failed.' + (change ? caution : ''));
+	});
+	const value = await response.json().catch(() => undefined);
+	const data = value?.data;
+	const accepted = Array.isArray(data?.accepted) && data.accepted.length > 0;
+	if (accepted) return value;
+	const rejected = data?.rejected?.[0]?.error?.code;
+	const reason = data?.errors?.[0]?.code ?? rejected ?? value?.code;
+	if (
+		!response.ok ||
+		data?.errors?.length ||
+		data?.rejected?.length ||
+		(value?.code != null && Number(value.code) !== 0)
+	) {
+		const code =
+			typeof reason === 'number' || typeof reason === 'string'
+				? String(reason)
+				: '';
+		const safe =
+			/^-?\d{1,10}$/.test(code) && code !== key && code !== '0' ? code : '';
+		const status = !response.ok
+			? response.status
+			: ['-18010001', '-18010002', '-18010004', '-18010005'].includes(safe)
+				? 401
+				: safe === '-18010003'
+					? 500
+					: 400;
+		const raw = response.headers.get('retry-after');
+		const delay =
+			raw === null
+				? NaN
+				: /^\d+$/.test(raw)
+					? Number(raw) * 1000
+					: Date.parse(raw) - Date.now();
+		throw new ApiError(
+			{ method: 'POST', url: id },
+			{
+				ok: false,
+				status,
+				statusText: 'Request refused',
+				url: id,
+				body: undefined,
+			},
+			'17TRACK ' +
+				id +
+				' (' +
+				status +
+				')' +
+				(safe ? ' ' + safe : '') +
+				(change && status >= 500 ? caution : ''),
+			{ retryAfter: Number.isFinite(delay) ? Math.max(0, delay) : undefined },
+		);
+	}
+	return value;
+}

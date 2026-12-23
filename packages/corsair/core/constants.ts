@@ -1379,6 +1379,7 @@ export const BaseProviders = [
 	'sevdesk',
 	'sevenio',
 	'sevenshifts',
+	'seventeentrack',
 	'sharefile',
 	'sharepoint',
 	'shipbob',
@@ -3107,6 +3108,7 @@ export const ProviderDisplayNames = {
 	sevdesk: 'Sevdesk',
 	sevenio: 'SevenIo',
 	sevenshifts: '7shifts',
+	seventeentrack: '17TRACK',
 	sharefile: 'ShareFile',
 	sharepoint: 'SharePoint',
 	shipbob: 'ShipBob',
@@ -4842,6 +4844,7 @@ export type AllProviders =
 	| 'sevdesk'
 	| 'sevenio'
 	| 'sevenshifts'
+	| 'seventeentrack'
 	| 'sharefile'
 	| 'sharepoint'
 	| 'shipbob'
