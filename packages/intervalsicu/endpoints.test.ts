@@ -118,3 +118,22 @@ for (const [
 			).toEqual(body);
 	});
 }
+it('clears intervals only with a destructive full replacement', async () => {
+	const name = 'activities.replaceIntervals';
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(cases[name].fixture));
+	const args = { id: 'i1234', body: [] };
+	await expect(invoke(name, args)).resolves.toEqual(cases[name].fixture);
+	expect(plugin.endpointMeta?.[name]?.riskLevel).toBe('destructive');
+	const [url, init] = fetcher.mock.calls[0]!;
+	expect(String(url)).toBe(
+		'https://intervals.icu/api/v1/activity/i1234/intervals?all=true',
+	);
+	expect(init?.method).toBe('PUT');
+	expect(init?.body).toBe('[]');
+	await expect(invoke('activities.updateIntervals', args)).rejects.toThrow(
+		'body',
+	);
+	expect(fetcher).toHaveBeenCalledTimes(1);
+});

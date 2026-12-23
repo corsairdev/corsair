@@ -2295,9 +2295,9 @@ const operations = {
 		'write',
 	),
 	'activities.replaceIntervals': operation(
-		z.strictObject({ id: segment, body: z.array(inputInterval).min(1) }),
+		z.strictObject({ id: segment, body: z.array(inputInterval) }),
 		resultIntervalsDTO,
-		'Replace all intervals for this activity. Omitted intervals disappear.',
+		'Replace all intervals for this activity. Omitted intervals disappear. An empty array clears every interval.',
 		(a) => ({
 			path: '/api/v1/activity/' + part(a.id) + '/intervals',
 			method: 'PUT',
