@@ -1,16 +1,6 @@
 import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
 import { request } from 'corsair/http';
 
-export class FirecrawlAPIError extends Error {
-	constructor(
-		message: string,
-		public readonly code?: string,
-	) {
-		super(message);
-		this.name = 'FirecrawlAPIError';
-	}
-}
-
 /** Firecrawl v2 API — paths use the `v2/...` prefix (e.g. `v2/scrape`). */
 const FIRECRAWL_API_BASE = 'https://api.firecrawl.dev';
 
@@ -47,12 +37,5 @@ export async function makeFirecrawlRequest<T>(
 		query: method === 'GET' ? query : undefined,
 	};
 
-	try {
-		return await request<T>(config, requestOptions);
-	} catch (error) {
-		if (error instanceof Error) {
-			throw new FirecrawlAPIError(error.message);
-		}
-		throw new FirecrawlAPIError('Unknown error');
-	}
+	return request<T>(config, requestOptions);
 }
