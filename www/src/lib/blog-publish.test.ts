@@ -72,6 +72,15 @@ describe('imageName', () => {
 		assert.notEqual(imageName(Buffer.from('b'), 'image/png'), name);
 		assert.equal(imageName(Buffer.from('a'), 'image/svg+xml'), null);
 	});
+
+	it('starts with words from the file name, so image search can read it', () => {
+		const name = imageName(Buffer.from('a'), 'image/png', 'X API prices_2026');
+		assert.match(name ?? '', /^x-api-prices-2026-[0-9a-f]{12}\.png$/);
+		assert.match(
+			imageName(Buffer.from('a'), 'image/png', '../..') ?? '',
+			/^[0-9a-f]{40}\.png$/,
+		);
+	});
 });
 
 describe('parsePostInput', () => {

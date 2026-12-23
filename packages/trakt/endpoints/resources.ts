@@ -91,6 +91,8 @@ export const rating = obj({
 	votes: n.nullable(),
 	distribution: z.record(str, n).nullish(),
 });
+// Trakt answers a season with its own score under `trakt`, next to other sites' scores.
+export const seasonRating = z.union([obj({ trakt: rating }), rating]);
 export const stats = obj({
 	watchers: n,
 	plays: n,
@@ -260,3 +262,111 @@ export const added = obj({
 	updated: counts.optional(),
 });
 export const removed = obj({ deleted: counts, not_found: missing });
+
+/** Someone else's account, without the age, gender and location Trakt also sends. */
+export const profile = z.object({
+	username: str,
+	private: b,
+	name: str.nullish(),
+	ids: z.object({ slug: str.nullable(), trakt: n.optional() }),
+	vip: b.optional(),
+	joined_at: str.nullish(),
+	about: str.nullish(),
+});
+export const comment = obj({
+	id: n,
+	comment: str,
+	spoiler: b,
+	review: b,
+	parent_id: n.nullish(),
+	created_at: str,
+	updated_at: str.nullish(),
+	replies: n,
+	likes: n,
+	user: profile,
+	user_rating: n.nullish(),
+});
+export const publicList = list.extend({ user: profile.nullish() });
+const attached = { ...media, list: publicList.optional() };
+export const commented = obj({ type: str, comment, ...attached });
+export const attachment = obj({ type: str, ...attached });
+export const note = obj({
+	id: n,
+	notes: str,
+	privacy: str,
+	spoiler: b,
+	created_at: str,
+	updated_at: str.nullish(),
+	user: profile,
+});
+export const noted = obj({ type: str, note, ...media });
+export const follower = obj({ followed_at: str, user: profile });
+export const friend = obj({ friends_at: str, user: profile });
+export const followRequest = obj({
+	id: n,
+	requested_at: str.nullish(),
+	user: profile,
+});
+export const followed = obj({ approved_at: str.nullish(), user: profile });
+export const watching = obj({
+	started_at: str,
+	expires_at: str,
+	action: str,
+	type: str,
+	...media,
+});
+export const hidden = obj({
+	hidden_at: str,
+	type: str,
+	user: profile.optional(),
+	...media,
+});
+export const rankedList = obj({
+	like_count: n,
+	comment_count: n,
+	list: publicList,
+});
+export const showProgress = obj({
+	show: title,
+	progress: obj({
+		aired: n,
+		completed: n,
+		next_episode: episode.nullish(),
+		last_episode: episode.nullish(),
+		last_watched_at: str.nullish(),
+	}),
+});
+export const reordered = obj({
+	updated: n,
+	skipped_ids: z.array(n),
+});
+export const liked = obj({
+	liked_at: str,
+	type: str,
+	comment: comment.optional(),
+	list: publicList.optional(),
+});
+/** An entry in a mixed release calendar, either a movie or an episode. */
+export const upcoming = z.union([
+	obj({ movie: title, released: str }),
+	obj({ show: title, episode, first_aired: str }),
+]);
+export const checkin = obj({ id: n, watched_at: str, ...media });
+export const scrobble = obj({ id: n, action: str, progress: n, ...media });
+export const liker = obj({ liked_at: str, user: profile });
+export const studio = obj({
+	name: str,
+	country: str.nullish(),
+	ids: obj({ trakt: n, slug: str.nullish(), tmdb: n.nullish() }),
+});
+export const network = obj({
+	name: str,
+	country: str.nullish(),
+	ids: obj({ trakt: n, tmdb: n.nullish() }),
+});
+export const certification = obj({ certification: str, country: str });
+export const certifications = z.record(
+	str,
+	z.array(obj({ name: str, slug: str, description: str.nullish() })),
+);
+export const updated = obj({ updated_at: str, ...media });

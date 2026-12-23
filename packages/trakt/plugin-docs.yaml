@@ -1,8 +1,8 @@
 displayName: Trakt
 domain: trakt.tv
 category: entertainment
-description: "Discover movies, series and people. Manage Trakt watchlists, ratings, viewing history, collections and personal lists."
-recommendedAuth: oauth_2
+description: "Discover movies, series and people. Track what you watch, and manage Trakt watchlists, ratings, history, collections, lists, comments and notes."
+recommendedAuth: managed
 connect:
   fields:
     api_key: { label: Trakt client ID, required: true }
@@ -11,15 +11,23 @@ connect:
     op: catalog.genres
     args: { type: movies }
 overviewNote: |
-  Register an application in the [Trakt developer portal](https://developer.trakt.tv/). Supply the client ID as the API key for public catalog calls. For personal data and changes select `oauth_2`, store the client ID and client secret on your server and save the registered redirect URL. When Hub handles the exchange, it supplies the client ID on the account as `app_id` and retains the client secret. Trakt uses PKCE, a separate authorization host and single-use refresh tokens. Corsair stores the replacement token after each refresh. A self-hosted client can instead pair the same client ID with an already authorized user token using `accessToken`. Replace that token yourself on expiry.
+  Three ways to connect:
 
-  Look up titles with `search.text` or `search.byId`. Use the returned Trakt ID or slug for summaries. Set `extended` to `full` for details. When pagination headers are available, advance `page` up to `pageCount` and keep the same `limit`. Episode lookups without a next or previous episode return a status marker of 204.
+  - **`managed`**: people sign in with Trakt through Corsair Hub, for their watchlist, history, ratings, collection and lists. There is no app to register.
+  - **`oauth_2`**: the same sign-in through your own Trakt app. Register it in the [Trakt developer portal](https://developer.trakt.tv/) with the redirect URL `https://auth.corsair.dev/oauth/callback`. Hub needs only the client ID, because Trakt signs people in with PKCE and gives new apps no client secret. It sends the client ID with the account as `app_id`.
+  - **`api_key`** (the default): your Trakt app's client ID, with no sign-in. It reads the public catalog. Add an authorized `accessToken` for the same app to reach personal data, and replace it yourself when it expires.
+
+  Trakt refresh tokens work once. Corsair stores the replacement after each refresh.
+
+  Look up titles with `search.text` or `search.byId`. Use the returned Trakt ID or slug for summaries. Set `extended` to `full` for details. When pagination headers are available, advance `page` up to `pageCount` and keep the same `limit`. Episode lookups without a next or previous episode, and `lists.get` for a list that does not exist, return a status marker of 204.
 
   Before changing collection metadata, call `sync.collection` with `extended: "metadata"`. Read `metadata` on each movie or each episode in `seasons`. Include all values you want to retain in `sync.addCollection` because Trakt clears omitted fields.
 
   Check `sync.activities` before requesting changes. Batch writes report missing entries in `result.not_found`. Inspect that field before considering a change complete. Removing history by title can remove multiple plays. Use individual history IDs to target specific plays. The API has no documented signed webhooks.
 
-  Follow the [API use policy](https://developer.trakt.tv/docs/api-use-policy). Use personal data only as authorized. Avoid bulk harvesting, cache displayed images, respect endpoint restrictions and display attribution as required. Some operations can require access beyond the standard tier.
+  Comments and replies are public. Notes are private unless you set `privacy`. `lists.get` and `lists.items` read your own lists, and `lists.getPublic` and `lists.publicItems` read anyone's public list by its Trakt ID. Pass `me` as the `id` in `users.*` for the connected account.
+
+  Follow the [API use policy](https://developer.trakt.tv/docs/api-use-policy). Use personal data only as authorized. Avoid bulk harvesting, cache displayed images, respect endpoint restrictions and display attribution as required. Corsair uses Trakt but is not endorsed or certified by Trakt. Some operations can require access beyond the standard tier.
 examples:
   read:
     path: movies.get
@@ -221,4 +229,194 @@ apiExamples:
   sync.recent:
     args: {"limit": 2}
   sync.allRatings:
+    args: {"limit": 2}
+  movies.comments:
+    args: {"id": "tron-legacy-2010", "sort": "likes", "limit": 2}
+  movies.lists:
+    args: {"id": "tron-legacy-2010", "type": "all", "sort": "popular", "limit": 2}
+  shows.comments:
+    args: {"id": "breaking-bad", "sort": "likes", "limit": 2}
+  shows.lists:
+    args: {"id": "breaking-bad", "type": "all", "sort": "popular", "limit": 2}
+  seasons.comments:
+    args: {"id": "breaking-bad", "season": 1, "sort": "likes", "limit": 2}
+  seasons.lists:
+    args: {"id": "breaking-bad", "season": 1, "type": "all", "sort": "popular", "limit": 2}
+  episodes.comments:
+    args: {"id": "breaking-bad", "season": 1, "episode": 1, "sort": "likes", "limit": 2}
+  episodes.lists:
+    args: {"id": "breaking-bad", "season": 1, "episode": 1, "type": "all", "sort": "popular", "limit": 2}
+  people.lists:
+    args: {"id": "bryan-cranston", "type": "all", "sort": "popular", "limit": 2}
+  comments.trending:
+    args: {"comment_type": "all", "type": "all", "limit": 2}
+  comments.recent:
+    args: {"comment_type": "all", "type": "movies", "limit": 2}
+  comments.get:
+    args: {"id": 267}
+  comments.item:
+    args: {"id": 267}
+  comments.replies:
+    args: {"id": 267, "limit": 2}
+  comments.create:
+    args: {"data": {"movie": {"ids": {"trakt": 1}}, "comment": "Worth watching twice, the score is great."}}
+  comments.reply:
+    args: {"id": 267, "data": {"comment": "Worth watching twice, the score is great."}}
+  comments.update:
+    args: {"id": 267, "data": {"comment": "Worth watching twice, the score is great."}}
+  comments.delete:
+    args: {"id": 267}
+  comments.like:
+    args: {"id": 267}
+  comments.unlike:
+    args: {"id": 267}
+  notes.create:
+    args: {"data": {"movie": {"ids": {"trakt": 1}}, "notes": "Watch with Sam"}}
+  notes.get:
+    args: {"id": 7}
+  notes.item:
+    args: {"id": 7}
+  notes.update:
+    args: {"id": 7, "data": {"notes": "Watch with Sam"}}
+  notes.delete:
+    args: {"id": 7}
+  users.followers:
+    args: {"id": "sean", "limit": 2}
+  users.following:
+    args: {"id": "sean", "limit": 2}
+  users.friends:
+    args: {"id": "sean", "limit": 2}
+  users.watching:
+    args: {"id": "me"}
+  users.history:
+    args: {"id": "sean", "type": "movies", "limit": 2}
+  users.ratings:
+    args: {"id": "sean", "type": "movies", "limit": 2}
+  users.watchlist:
+    args: {"id": "sean", "type": "movies", "sort_by": "rank", "sort_how": "asc", "limit": 2}
+  users.favorites:
+    args: {"id": "sean", "type": "movies", "sort_by": "rank", "sort_how": "asc", "limit": 2}
+  users.collection:
+    args: {"id": "sean", "type": "movies", "limit": 2}
+  users.watched:
+    args: {"id": "sean", "type": "movies", "limit": 2}
+  users.comments:
+    args: {"id": "sean", "comment_type": "all", "type": "all", "include_replies": "only", "limit": 2}
+  users.likes:
+    args: {"id": "sean", "type": "lists", "limit": 2}
+  users.notes:
+    args: {"id": "me", "type": "all", "limit": 2}
+  users.lists:
+    args: {"id": "sean", "limit": 2}
+  users.collaborations:
+    args: {"id": "sean", "limit": 2}
+  users.follow:
+    args: {"id": "sean"}
+  users.unfollow:
+    args: {"id": "sean"}
+  users.followRequests:
+    args: {}
+  users.pendingFollows:
+    args: {}
+  users.approveFollow:
+    args: {"id": 3}
+  users.denyFollow:
+    args: {"id": 3}
+  lists.trending:
+    args: {"limit": 2}
+  lists.popular:
+    args: {"limit": 2}
+  lists.getPublic:
+    args: {"id": 2142753}
+  lists.publicItems:
+    args: {"id": 2142753, "type": "movie", "sort_by": "rank", "sort_how": "asc", "limit": 2}
+  lists.comments:
+    args: {"id": 2142753, "sort": "newest", "limit": 2}
+  lists.like:
+    args: {"id": 2142753}
+  lists.unlike:
+    args: {"id": 2142753}
+  lists.reorder:
+    args: {"rank": [42, 41]}
+  lists.reorderItems:
+    args: {"list_id": 42, "rank": [9, 8]}
+  lists.updateItem:
+    args: {"list_id": 42, "item_id": 9, "notes": "With Sam"}
+  sync.reorderWatchlist:
+    args: {"rank": [9, 8]}
+  sync.updateWatchlistItem:
+    args: {"item_id": 9, "notes": "With Sam"}
+  sync.reorderFavorites:
+    args: {"rank": [9, 8]}
+  sync.updateFavoritesItem:
+    args: {"item_id": 9, "notes": "With Sam"}
+  sync.upNext:
+    args: {"limit": 2}
+  sync.watchedProgress:
+    args: {"hide_completed": true, "limit": 2}
+  checkin.start:
+    args: {"data": {"movie": {"ids": {"trakt": 1}}}}
+  checkin.cancel:
+    args: {}
+  scrobble.start:
+    args: {"data": {"movie": {"ids": {"trakt": 1}}, "progress": 5}}
+  scrobble.pause:
+    args: {"data": {"movie": {"ids": {"trakt": 1}}, "progress": 10}}
+  scrobble.stop:
+    args: {"data": {"movie": {"ids": {"trakt": 1}}, "progress": 12}}
+  hidden.list:
+    args: {"section": "dropped", "limit": 2}
+  hidden.add:
+    args: {"section": "dropped", "data": {"shows": [{"ids": {"trakt": 1}}]}}
+  hidden.remove:
+    args: {"section": "dropped", "data": {"shows": [{"ids": {"trakt": 1}}]}}
+  recommendations.hideMovie:
+    args: {"id": "tron-legacy-2010"}
+  recommendations.hideShow:
+    args: {"id": "breaking-bad"}
+  calendars.streaming:
+    args: {"target": "all", "start_date": "2026-01-01", "days": 7}
+  calendars.media:
+    args: {"target": "all", "start_date": "2026-01-01", "days": 7}
+  media.trending:
+    args: {"limit": 2}
+  media.popular:
+    args: {"limit": 2}
+  media.anticipated:
+    args: {"limit": 2}
+  seasons.videos:
+    args: {"id": "breaking-bad", "season": 1}
+  episodes.videos:
+    args: {"id": "breaking-bad", "season": 1, "episode": 1}
+  search.exact:
+    args: {"type": "movie", "query": "tron", "limit": 2}
+  movies.watching:
+    args: {"id": "tron-legacy-2010"}
+  shows.watching:
+    args: {"id": "breaking-bad"}
+  seasons.watching:
+    args: {"id": "breaking-bad", "season": 1}
+  episodes.watching:
+    args: {"id": "breaking-bad", "season": 1, "episode": 1}
+  comments.updates:
+    args: {"comment_type": "all", "type": "all", "limit": 2}
+  comments.likes:
+    args: {"id": 267, "limit": 2}
+  lists.likes:
+    args: {"id": 2142753, "limit": 2}
+  movies.studios:
+    args: {"id": "tron-legacy-2010"}
+  shows.studios:
+    args: {"id": "breaking-bad"}
+  shows.certifications:
+    args: {"id": "breaking-bad"}
+  movies.updates:
+    args: {"start_date": "2026-12-22", "limit": 2}
+  shows.updates:
+    args: {"start_date": "2026-12-22", "limit": 2}
+  people.updates:
+    args: {"start_date": "2026-12-22", "limit": 2}
+  catalog.certifications:
+    args: {"type": "movies"}
+  catalog.networks:
     args: {"limit": 2}

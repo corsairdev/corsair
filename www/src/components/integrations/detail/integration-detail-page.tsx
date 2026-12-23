@@ -11,6 +11,7 @@ import { clientPagesFor, getClientPage } from '@/lib/client-pages';
 import { getWorksWith } from '@/lib/combined-integrations';
 import type { ConnectMethod } from '@/lib/connect-method';
 import { permissionsAnswer } from '@/lib/connect-method';
+import { integrationAsks } from '@/lib/integration-asks';
 import {
 	countActions,
 	limitCapabilityGroups,
@@ -83,7 +84,9 @@ export async function IntegrationDetailPage({
 	);
 
 	const worksWith = await getWorksWith(integration.id);
-	const hasUseCases = useCasesForApp(integration.id).length > 0;
+	const hasUseCases =
+		useCasesForApp(integration.id).length > 0 ||
+		integrationAsks(integration.id).length > 0;
 	const toolTotal = countActions(allOperations);
 	const triggerTotal = countActions(triggers);
 	const toc: ReadingTocItem[] = [

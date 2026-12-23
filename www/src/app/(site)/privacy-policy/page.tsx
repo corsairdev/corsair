@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = 'team@corsair.dev';
-const LAST_UPDATED = 'December 19, 2026';
+const LAST_UPDATED = 'December 23, 2026';
 const LOG_RETENTION_PERIOD = '90 days';
 
 export default function PrivacyPolicyPage() {
@@ -383,6 +383,35 @@ export default function PrivacyPolicyPage() {
 					</p>
 				</LegalSubsection>
 
+				<LegalSubsection title="Trakt">
+					<p>
+						When you connect your Trakt account, Corsair sends Trakt your access
+						token and what each request needs: the title, list, or user you ask
+						about, and any change you ask for, such as a watchlist entry, a play
+						in your history, a rating, a list, a note, a check-in, or a comment.
+						Trakt sends back the answer, and Corsair passes it to the AI
+						assistant or Customer Application that asked. Corsair stores your
+						Trakt sign-in tokens and username. It does not keep a copy of your
+						Trakt watchlist, history, ratings, or lists. The activity record and
+						workflow runs described below follow their own rules.
+					</p>
+					<p>
+						To disconnect, remove the Trakt connection in Corsair. Corsair then
+						deletes its Trakt tokens. You can also remove Corsair&apos;s access
+						on Trakt&apos;s{' '}
+						<a
+							href="https://app.trakt.tv/settings/apps/connected"
+							target="_blank"
+							rel="noopener noreferrer"
+							className={legalLinkClassName}
+						>
+							connected apps page
+						</a>
+						, or email {CONTACT_EMAIL} to have your data deleted. Corsair uses
+						Trakt but is not endorsed or certified by Trakt.
+					</p>
+				</LegalSubsection>
+
 				<LegalSubsection title="Using Corsair from ChatGPT, Claude, and other assistants">
 					<p>
 						When you connect an AI assistant to Corsair, it sends us your
@@ -519,10 +548,11 @@ export default function PrivacyPolicyPage() {
 					account (Gmail, Google Calendar, Google Drive, Google Docs, Google
 					Sheets, Google Slides, Google Forms, YouTube, Google Photos, Google
 					Tasks, Google Contacts, Google Meet, Google Chat, Google Analytics,
-					Google Search Console, Google Ads, Google Apps Script, or Google
-					Health, which includes Fitbit) to a Customer Application through
-					Corsair. For that data, it takes precedence over any other part of
-					this policy.
+					Google Search Console, Google Ads, Google Apps Script, Google Play
+					Console, Google AdSense, Google Tag Manager, Google Merchant Center,
+					or Google Health, which includes Fitbit) to a Customer Application
+					through Corsair. For that data, it takes precedence over any other
+					part of this policy.
 				</p>
 
 				<LegalSubsection title="What we access">
@@ -546,11 +576,16 @@ export default function PrivacyPolicyPage() {
 						managing Google Chat spaces and their members, sending messages,
 						adding or removing reactions, and, when a Customer uses its own
 						Google app, reading, editing, and deleting messages; viewing Google
-						Ads reports and managing Google Ads accounts and campaigns; and
-						viewing, creating, editing, and deploying Google Apps Script
-						projects, and viewing their runs and usage. The Google Health and
-						YouTube parts at the end of this section describe access to that
-						data.
+						Ads reports and managing Google Ads accounts and campaigns; viewing,
+						creating, editing, and deploying Google Apps Script projects, and
+						viewing their runs and usage; managing Google Play app releases,
+						store listings, products, subscriptions, and orders, and reading and
+						replying to reviews; viewing Google AdSense accounts, sites, ad
+						units, and earnings reports; viewing, editing, and publishing Google
+						Tag Manager containers, and managing their accounts and users; and
+						viewing and managing Google Merchant Center accounts, products,
+						inventory, promotions, and reports. The Google Health and YouTube
+						parts at the end of this section describe access to that data.
 					</p>
 				</LegalSubsection>
 

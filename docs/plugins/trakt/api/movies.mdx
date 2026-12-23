@@ -1,7 +1,7 @@
 ---
 title: "Trakt API: Movies"
 sidebarTitle: "Movies"
-description: "Trakt API reference for Movies: 17 `trakt.api.*` operations with input and output types."
+description: "Trakt API reference for Movies: 22 `trakt.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -317,6 +317,76 @@ await corsair.trakt.api.movies.collected({ period: 'weekly', limit: 2 });
 
 ---
 
+## comments
+
+`movies.comments`
+
+Read comments and reviews on a movie.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.movies.comments({ id: 'tron-legacy-2010', sort: 'likes', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `sort` | `newest \| oldest \| likes \| replies \| highest \| lowest \| plays` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: number,
+  comment: string,
+  spoiler: boolean,
+  review: boolean,
+  parent_id?: number | null,
+  created_at: string,
+  updated_at?: string | null,
+  replies: number,
+  likes: number,
+  user: {
+    username: string,
+    private: boolean,
+    name?: string | null,
+    ids: {
+      slug: string | null,
+      trakt?: number
+    },
+    vip?: boolean,
+    joined_at?: string | null,
+    about?: string | null
+  },
+  user_rating?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## favorited
 
 `movies.favorited`
@@ -467,6 +537,85 @@ await corsair.trakt.api.movies.get({ id: 'tron-legacy-2010' });
   network?: string | null,
   trailer?: string | null
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lists
+
+`movies.lists`
+
+Find public lists that contain a movie.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.movies.lists({
+	id: 'tron-legacy-2010',
+	type: 'all',
+	sort: 'popular',
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `all \| personal \| official \| watchlist \| favorites` | Yes | — |
+| `sort` | `popular \| likes \| comments \| items \| added \| updated` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  name: string,
+  ids: {
+    trakt: number,
+    slug?: string | null,
+    tmdb?: number | null,
+    tvdb?: number | null,
+    imdb?: string | null
+  },
+  description?: string | null,
+  privacy?: string,
+  item_count?: number,
+  sort_by?: string,
+  sort_how?: string,
+  user?: {
+    username: string,
+    private: boolean,
+    name?: string | null,
+    ids: {
+      slug: string | null,
+      trakt?: number
+    },
+    vip?: boolean,
+    joined_at?: string | null,
+    about?: string | null
+  } | null
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -1217,6 +1366,57 @@ await corsair.trakt.api.movies.stats({ id: 'tron-legacy-2010' });
 
 ---
 
+## studios
+
+`movies.studios`
+
+Read the studios behind a movie.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.movies.studios({ id: 'tron-legacy-2010' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  name: string,
+  country?: string | null,
+  ids: {
+    trakt: number,
+    slug?: string | null,
+    tmdb?: number | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## translations
 
 `movies.translations`
@@ -1366,6 +1566,154 @@ await corsair.trakt.api.movies.trending({ limit: 2 });
 
 ---
 
+## updates
+
+`movies.updates`
+
+Find movies changed on Trakt since a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.movies.updates({ start_date: '2026-12-22', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  updated_at: string,
+  movie?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  show?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  episode?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    season: number,
+    number: number,
+    title: string | null,
+    first_aired?: string | null,
+    runtime?: number | null,
+    overview?: string | null
+  },
+  person?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    biography?: string | null,
+    birthday?: string | null,
+    death?: string | null,
+    birthplace?: string | null
+  },
+  season?: {
+    number: number,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    episode_count?: number | null,
+    title?: string | null,
+    aired_episodes?: number | null,
+    overview?: string | null
+  },
+  list?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    description?: string | null,
+    privacy?: string,
+    item_count?: number,
+    sort_by?: string,
+    sort_how?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## videos
 
 `movies.videos`
@@ -1504,6 +1852,61 @@ await corsair.trakt.api.movies.watched({ period: 'weekly', limit: 2 });
   play_count: number,
   collected_count: number
 })[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## watching
+
+`movies.watching`
+
+See who is watching a movie right now.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.movies.watching({ id: 'tron-legacy-2010' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  username: string,
+  private: boolean,
+  name?: string | null,
+  ids: {
+    slug: string | null,
+    trakt?: number
+  },
+  vip?: boolean,
+  joined_at?: string | null,
+  about?: string | null
+}[]
 ```
 </Accordion>
 </AccordionGroup>

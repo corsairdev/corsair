@@ -60,6 +60,37 @@ it('retains the Merchant API request reason', async () => {
 	);
 });
 
+it('creates a data source without a name, which Google assigns', async () => {
+	const body = {
+		displayName: 'API products',
+		primaryProductDataSource: {
+			contentLanguage: 'en',
+			feedLabel: 'US',
+			countries: ['US'],
+		},
+	};
+	const response = {
+		...body,
+		name: 'accounts/123456/dataSources/104628',
+		dataSourceId: '104628',
+		input: 'API',
+	};
+	const http = mockHttp().mockResolvedValueOnce(Response.json(response));
+	expect(
+		await execute('dataSources.create', ctx, {
+			parent: 'accounts/123456',
+			body,
+		}),
+	).toEqual(response);
+	expectRequest(
+		http,
+		0,
+		'POST',
+		'https://merchantapi.googleapis.com/datasources/v1/accounts/123456/dataSources',
+		body,
+	);
+});
+
 it('inserts a product input against the specified API data source', async () => {
 	const body = {
 		offerId: 'sku-123',

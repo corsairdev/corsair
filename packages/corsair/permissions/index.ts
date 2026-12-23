@@ -1,4 +1,8 @@
-import type { CorsairPermissionsNamespace } from '../core/permissions';
+import type {
+	CorsairPermissionsNamespace,
+	HeldCall,
+} from '../core/permissions';
+import { runHeldCall } from '../core/permissions';
 import type { CorsairDatabase } from '../db/kysely/database';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -87,8 +91,8 @@ function getInternalDb(corsair: CorsairInstance): CorsairDatabase | undefined {
  * 1. Fetches the permission record via corsair.permissions.find_by_permission_id
  * 2. Validates the record is approved (human has signed off) and not expired
  * 3. Resolves the tenant-scoped corsair instance (via withTenant if multi-tenant)
- * 4. Sets status to 'executing' via corsair.permissions.set_executing
- * 5. Navigates corsair[plugin].api[...endpoint path] to find the bound function
+ * 4. Navigates corsair[plugin].api[...endpoint path] to find the bound function
+ * 5. Takes the approval via corsair.permissions.set_executing; stops if another call has it
  * 6. Calls the function with the stored args (JSON-parsed)
  * 7. Sets status to 'completed' via corsair.permissions.set_completed
  * 8. Returns the result, or an error object if the endpoint gracefully exits
@@ -132,6 +136,7 @@ export async function executePermission(
 				.updateTable('corsair_permissions')
 				.set({ status: 'expired', updated_at: new Date() })
 				.where('id', '=', permission.id)
+				.where('status', '=', 'approved')
 				.execute();
 		}
 		console.error(
@@ -186,26 +191,68 @@ export async function executePermission(
 		};
 	}
 
-	// Mark as executing — the bound endpoint's enforcePermission recognises this status
-	// and allows the call through. Completion is set explicitly below after the endpoint returns.
-	await corsair.permissions.set_executing(permission.id);
+	// Take the approval before running anything: the agent's retry or a second
+	// executePermission may have read the same approved record.
+	if (!(await corsair.permissions.set_executing(permission.id))) {
+		return {
+			plugin: permission.plugin,
+			endpoint: permission.endpoint,
+			result: null,
+			error: `executePermission: permission '${permission.id}' can no longer be used: another call has used it, or it has expired.`,
+		};
+	}
 
+	const db = getInternalDb(corsair);
+	let held: HeldCall | undefined;
 	try {
 		const parsedArgs =
 			typeof permission.args === 'string'
 				? JSON.parse(permission.args)
 				: permission.args;
-		const result = await endpointFn(parsedArgs);
+		held = {
+			pluginId: permission.plugin,
+			endpointPath: permission.endpoint,
+			tenantId,
+			argsJson: JSON.stringify(parsedArgs),
+			state: 'waiting',
+		};
+		const result = await runHeldCall(held, () => endpointFn(parsedArgs));
+		if (held.state === 'taken') {
+			// A before hook stopped the call, so the approval was not used. Not
+			// left to the catch below: once released, the record may be another
+			// call's, and that would mark it failed.
+			try {
+				await db?.db
+					.updateTable('corsair_permissions')
+					.set({ status: 'approved', updated_at: new Date() })
+					.where('id', '=', permission.id)
+					.where('status', '=', 'executing')
+					.execute();
+			} catch (error) {
+				console.error(
+					`executePermission: could not give back permission '${permission.id}':`,
+					error,
+				);
+			}
+			return {
+				plugin: permission.plugin,
+				endpoint: permission.endpoint,
+				result: null,
+				error: `executePermission: a before hook stopped '${permission.endpoint}', so it did not run. The approval has not been used.`,
+			};
+		}
 		await corsair.permissions.set_completed(permission.id);
 		return { plugin: permission.plugin, endpoint: permission.endpoint, result };
 	} catch (error) {
 		const errorMessage = error instanceof Error ? error.message : String(error);
-		const db = getInternalDb(corsair);
+		// The action ran if its endpoint returned, whatever threw after it.
+		const status = held?.state === 'returned' ? 'completed' : 'failed';
 		if (db) {
 			await db.db
 				.updateTable('corsair_permissions')
-				.set({ status: 'failed', error: errorMessage, updated_at: new Date() })
+				.set({ status, error: errorMessage, updated_at: new Date() })
 				.where('id', '=', permission.id)
+				.where('status', '=', 'executing')
 				.execute();
 		}
 		return {

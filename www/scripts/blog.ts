@@ -6,7 +6,8 @@
 //
 // All need BLOG_PUBLISH_TOKEN. The file starts with the post's fields (slug,
 // title, description, ...; the list is `postInput` in src/lib/blog-publish.ts).
-// Images are paths next to the file; publishing uploads them first.
+// Images are paths next to the file; publishing uploads them first. Name an
+// image file in words: its web address keeps them, and image search reads them.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -71,7 +72,8 @@ async function upload(image: string, folder: string): Promise<string> {
 	if (body.length > 4_000_000) {
 		throw new Error(`${image} is over 4 MB. Make it smaller first.`);
 	}
-	return (await call('/api/blog/images', { type, body })).src;
+	const name = encodeURIComponent(path.parse(file).name);
+	return (await call(`/api/blog/images?name=${name}`, { type, body })).src;
 }
 
 // A file that starts with `---js` would otherwise run as code on this machine.

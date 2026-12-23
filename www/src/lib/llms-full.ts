@@ -167,9 +167,8 @@ const HEADINGS: Record<string, string> = {
 
 /**
  * Portable Text to markdown, for the block types a post holds.
- * `forEditing` keeps what a reader doesn't need and an editor does: image
- * addresses, a code block's file name and line breaks. blocksFromMarkdown reads
- * that back.
+ * `forEditing` keeps what a reader doesn't need and an editor does: a code
+ * block's file name and line breaks. blocksFromMarkdown reads that back.
  */
 export function portableTextToMarkdown(
 	blocks: PortableBlock[],
@@ -201,16 +200,12 @@ export function portableTextToMarkdown(
 			continue;
 		}
 		if (block._type === 'image') {
-			if (forEditing) {
-				const quoted = block.caption?.replace(/["\\]/g, '\\$&');
-				const caption = quoted ? ` "${quoted}"` : '';
-				const alt =
-					block.alt?.replace(/[[\]\\*_`<]|&(?=#?\w+;)/g, '\\$&') ?? '';
-				out.push(`![${alt}](${block.src}${caption})`);
-				continue;
-			}
-			const text = block.caption || block.alt;
-			if (text) out.push(`[Image: ${text}]`);
+			if (!block.src) continue;
+			const src = forEditing ? block.src : new URL(block.src, SITE).href;
+			const quoted = block.caption?.replace(/["\\]/g, '\\$&');
+			const caption = quoted ? ` "${quoted}"` : '';
+			const alt = block.alt?.replace(/[[\]\\*_`<]|&(?=#?\w+;)/g, '\\$&') ?? '';
+			out.push(`![${alt}](${src}${caption})`);
 			continue;
 		}
 		if (block._type === 'table') {

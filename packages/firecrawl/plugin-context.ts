@@ -20,7 +20,7 @@ import type {
  * Runtime options still use `FirecrawlPluginOptions` from `index.ts`.
  */
 type FirecrawlPluginOptionsForContext = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
 	key?: string;
 	webhookSecret?: string;
 	hooks?: unknown;

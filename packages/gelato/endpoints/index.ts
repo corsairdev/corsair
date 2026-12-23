@@ -11,6 +11,8 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 	input: Input,
 	output: Output,
 	wire: (args: z.output<Input>) => Request,
+	// Reads Gelato's reply when it can differ from the published output.
+	received?: z.ZodType<z.output<Output>>,
 ) {
 	const endpoint: CorsairEndpoint<
 		GelatoContext,
@@ -23,7 +25,9 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 			throw new Error(`Invalid Gelato ${id} input (${issue?.code})`);
 		}
 		const payload = await send(ctx.key, id, wire(parsed.data));
-		const result = output.safeParse(payload);
+		const result = received
+			? received.safeParse(payload)
+			: output.safeParse(payload);
 		if (!result.success)
 			throw new Error(
 				`Invalid or empty Gelato ${id} response.${riskLevel === 'read' ? '' : ' Check the outcome before retrying.'}`,
@@ -39,10 +43,30 @@ const segment = text.regex(/^[A-Za-z0-9_-]+$/);
 const country = text.regex(/^[A-Z]{2}$/);
 const currency = text.regex(/^[A-Z]{3}$/);
 const catalog = z.object({ catalogUid: text, title: text });
+const attributeValues = z.array(
+	z.object({ productAttributeValueUid: text, title: z.string() }),
+);
+const catalogDetail = <Values extends z.ZodType>(values: Values) =>
+	catalog.extend({
+		productAttributes: z.array(
+			z.object({ productAttributeUid: text, title: text, values }),
+		),
+	});
+// Gelato sends most value lists as arrays, but keys some of them by value UID.
+// Each value repeats its UID, so dropping the keys loses nothing.
+const receivedValues = z.preprocess(
+	(values) =>
+		values && typeof values === 'object' && !Array.isArray(values)
+			? Object.values(values)
+			: values,
+	attributeValues,
+);
 const product = z.object({
 	productUid: text,
 	attributes: z.record(z.string(), z.string()),
-	weight: z.object({ value: z.number(), measureUnit: text }).nullish(),
+	weight: z
+		.object({ value: z.number().nullable(), measureUnit: text.nullable() })
+		.nullish(),
 });
 const dim = z.union([z.number(), z.string()]);
 const area = z
@@ -138,7 +162,10 @@ const operations = {
 		'read',
 		'List available print catalogs.',
 		z.strictObject({}),
-		z.array(catalog),
+		z.object({
+			data: z.array(catalog),
+			pagination: z.object({ total: z.int(), offset: z.int() }).optional(),
+		}),
 		() => ({ method: 'GET', path: `/catalogs` }),
 	),
 	'catalogs.get': operation(
@@ -146,21 +173,12 @@ const operations = {
 		'read',
 		'Inspect supported attributes and values for a catalog.',
 		z.strictObject({ uid: segment }),
-		catalog.extend({
-			productAttributes: z.array(
-				z.object({
-					productAttributeUid: text,
-					title: text,
-					values: z.array(
-						z.object({ productAttributeValueUid: text, title: text }),
-					),
-				}),
-			),
-		}),
+		catalogDetail(attributeValues),
 		(args) => ({
 			method: 'GET',
 			path: `/catalogs/${encodeURIComponent(String(args.uid))}`,
 		}),
+		catalogDetail(receivedValues),
 	),
 	'products.search': operation(
 		'products.search',

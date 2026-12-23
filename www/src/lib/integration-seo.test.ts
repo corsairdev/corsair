@@ -38,6 +38,16 @@ const gmailOps: IntegrationCapabilityGroup[] = [
 ];
 
 describe('integrationMetaTitle', () => {
+	it('leads with Fitbit for the fitbit page', () => {
+		const title = integrationMetaTitle('Google Health (Fitbit)', 'fitbit');
+		assert.equal(title, 'Fitbit MCP Server (Google Health) for AI Agents');
+		assert.ok(title.length <= 50);
+		assert.match(
+			integrationMetaTitle('Google Health (Fitbit)'),
+			/^Google Health/,
+		);
+	});
+
 	it('names the clients when the title fits in 50 characters', () => {
 		assert.equal(
 			integrationMetaTitle('Gmail'),

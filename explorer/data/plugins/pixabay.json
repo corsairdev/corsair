@@ -1,0 +1,724 @@
+{
+  "id": "pixabay",
+  "displayName": "Pixabay",
+  "description": "Pixabay is a library of free stock photos, illustrations, vector graphics and videos. This plugin searches them, reads one by id and downloads the files, with the creator to credit.",
+  "npmPackageName": "@corsair-dev/pixabay",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 6,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://pixabay.com/api/docs/",
+  "category": "design",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Pixabay API key",
+        "placeholder": "Sign in at pixabay.com/api/docs to see yours"
+      }
+    },
+    "check": {
+      "op": "photos.search",
+      "args": {
+        "per_page": 3
+      },
+      "refused": {
+        "status": 400,
+        "says": "invalid api key"
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "pixabay.api.photos.download",
+      "shortPath": "photos.download",
+      "description": "Download an image in the size you pick, up to 25 MB, with who to credit. If Pixabay refuses the download, give the user the page link in the error. For images someone will use, not for copying in bulk",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "photoId",
+            "optional": false,
+            "type": "number",
+            "description": "Image id"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "original | full_hd | large | medium | tiny | vector",
+            "description": "Which size to download, one of the names under src. Defaults to the largest your Pixabay account gives: large (1280 px), or original for an approved account"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          },
+          {
+            "key": "photo",
+            "optional": false,
+            "type": "{ id: number, url: string, creator?: string | null, creator_url?: string | null, size: original | full_hd | large | medium | tiny | vector, alt?: string | null }",
+            "description": "The image and who to credit"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pixabay.api.photos.get",
+      "shortPath": "photos.get",
+      "description": "Read one image by id, with its creator, its page and temporary links to each size",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "photoId",
+            "optional": false,
+            "type": "number",
+            "description": "Image id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Image id"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "What it is, e.g. photo, illustration or vector/svg"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number | null",
+            "description": "Width of the original in pixels"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number | null",
+            "description": "Height of the original in pixels"
+          },
+          {
+            "key": "file_size",
+            "optional": true,
+            "type": "number | null",
+            "description": "Size of the original in bytes"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Its page on Pixabay, to link to"
+          },
+          {
+            "key": "photographer",
+            "optional": true,
+            "type": "string | null",
+            "description": "Who made it, to credit"
+          },
+          {
+            "key": "photographer_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The creator's Pixabay profile"
+          },
+          {
+            "key": "photographer_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Creator id"
+          },
+          {
+            "key": "alt",
+            "optional": true,
+            "type": "string | null",
+            "description": "What it shows, when Pixabay says"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]",
+            "description": "Tags"
+          },
+          {
+            "key": "src",
+            "optional": false,
+            "type": "{ original?: string | null, full_hd?: string | null, large?: string | null, medium?: string | null, tiny?: string | null, vector?: string | null }",
+            "description": "Temporary links, for showing results. Do not leave them in a page or document: Pixabay does not allow permanent hotlinking of images"
+          },
+          {
+            "key": "views",
+            "optional": true,
+            "type": "number | null",
+            "description": "Times viewed"
+          },
+          {
+            "key": "downloads",
+            "optional": true,
+            "type": "number | null",
+            "description": "Times downloaded"
+          },
+          {
+            "key": "likes",
+            "optional": true,
+            "type": "number | null",
+            "description": "Likes"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "number | null",
+            "description": "Comments"
+          },
+          {
+            "key": "is_ai_generated",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether it was made with AI, when Pixabay says"
+          },
+          {
+            "key": "no_ai_training",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the creator asked that it not be used to train AI, when Pixabay says"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pixabay.api.photos.search",
+      "shortPath": "photos.search",
+      "description": "Search free stock photos, illustrations and vector graphics by query, type, orientation, colour, category and language. Say the results are from Pixabay and credit the creator. The image links are temporary, so download an image to keep it",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "What to search for, at most 100 characters. Without it the other filters apply to the whole library"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "cs | da | de | en | es | fr | id | it | hu | nl | no | pl | pt | ro | sk | fi | sv | tr | vi | th | bg | ru | el | ja | ko | zh",
+            "description": "Language the query is written in. Defaults to en"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "backgrounds | fashion | nature | science | education | feelings | health | people | religion | places | animals | industry | computer | food | sports | transportation | travel | buildings | business | music",
+            "description": "Only this category"
+          },
+          {
+            "key": "min_width",
+            "optional": true,
+            "type": "number",
+            "description": "Minimum width in pixels"
+          },
+          {
+            "key": "min_height",
+            "optional": true,
+            "type": "number",
+            "description": "Minimum height in pixels"
+          },
+          {
+            "key": "editors_choice",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only results with an Editor's Choice award"
+          },
+          {
+            "key": "safesearch",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only results suitable for all ages. Pixabay leaves this off unless you set it to true"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "popular | latest",
+            "description": "Popular first (the default) or latest first"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number. The API serves the first 500 results of a search and refuses a page past them"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, 3 to 200. Defaults to 20"
+          },
+          {
+            "key": "image_type",
+            "optional": true,
+            "type": "all | photo | illustration | vector",
+            "description": "photo for photographs only. Defaults to all, which mixes in illustrations and vector graphics"
+          },
+          {
+            "key": "orientation",
+            "optional": true,
+            "type": "all | landscape | portrait | horizontal | vertical",
+            "description": "landscape or portrait. Pixabay calls them horizontal and vertical, which work too"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "grayscale | transparent | red | orange | yellow | green | turquoise | blue | lilac | pink | white | gray | black | brown | (grayscale | transparent | red | orange | yellow | green | turquoise | blue | lilac | pink | white | gray | black | brown)[]",
+            "description": "One colour property, or a list to find images with all of them: grayscale, transparent, red, orange, yellow, green, turquoise, blue, lilac, pink, white, gray, black, brown"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "photos",
+            "optional": false,
+            "type": "{ id: number, type?: string | null, width?: number | null, height?: number | null, file_size?: number | null, url: string, photographer?: string | null, photographer_url?: string | null, photographer_id?: number | null, alt?: string | null, tags: string[], src: { original?: string | null, full_hd?: string | null, large?: string | null, medium?: string | null, tiny?: string | null, vector?: string | null }, views?: number | null, downloads?: number | null, likes?: number | null, comments?: number | null, is_ai_generated?: boolean | null, no_ai_training?: boolean | null }[]",
+            "description": "Images on this page"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number",
+            "description": "Page returned"
+          },
+          {
+            "key": "per_page",
+            "optional": false,
+            "type": "number",
+            "description": "Results asked for per page"
+          },
+          {
+            "key": "total_results",
+            "optional": false,
+            "type": "number",
+            "description": "Everything that matches on Pixabay"
+          },
+          {
+            "key": "reachable_results",
+            "optional": false,
+            "type": "number",
+            "description": "How many of those the API can page through, at most 500"
+          },
+          {
+            "key": "next_page",
+            "optional": false,
+            "type": "number | null",
+            "description": "Number of the next page, to pass as page. Null on the last one"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pixabay.api.videos.download",
+      "shortPath": "videos.download",
+      "description": "Download a video file, the largest up to 25 MB unless you pick one, with who to credit. If Pixabay refuses the download, give the user the page link in the error. For videos someone will use, not for copying in bulk",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "videoId",
+            "optional": false,
+            "type": "number",
+            "description": "Video id"
+          },
+          {
+            "key": "quality",
+            "optional": true,
+            "type": "large | medium | small | tiny",
+            "description": "Which size to download, one of the qualities under video_files. Defaults to the largest one up to 25 MB"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          },
+          {
+            "key": "video",
+            "optional": false,
+            "type": "{ id: number, url: string, creator?: string | null, creator_url?: string | null, quality: large | medium | small | tiny, duration?: number | null, width?: number | null, height?: number | null }",
+            "description": "The video and who to credit"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pixabay.api.videos.get",
+      "shortPath": "videos.get",
+      "description": "Read one video by id, with its creator, its page and public links to each file",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "videoId",
+            "optional": false,
+            "type": "number",
+            "description": "Video id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Video id"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "film or animation"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number | null",
+            "description": "Width of the largest file in pixels"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number | null",
+            "description": "Height of the largest file in pixels"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Its page on Pixabay, to link to"
+          },
+          {
+            "key": "image",
+            "optional": true,
+            "type": "string | null",
+            "description": "Poster image URL"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null",
+            "description": "Duration in seconds"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "What it shows, when Pixabay says"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]",
+            "description": "Tags"
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id?: number | null, name?: string | null, url?: string | null }",
+            "description": "Video creator"
+          },
+          {
+            "key": "video_files",
+            "optional": false,
+            "type": "{ quality: large | medium | small | tiny, width?: number | null, height?: number | null, size?: number | null, link: string, thumbnail?: string | null }[]",
+            "description": "The file in each size it comes in, largest first"
+          },
+          {
+            "key": "views",
+            "optional": true,
+            "type": "number | null",
+            "description": "Times viewed"
+          },
+          {
+            "key": "downloads",
+            "optional": true,
+            "type": "number | null",
+            "description": "Times downloaded"
+          },
+          {
+            "key": "likes",
+            "optional": true,
+            "type": "number | null",
+            "description": "Likes"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "number | null",
+            "description": "Comments"
+          },
+          {
+            "key": "is_ai_generated",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether it was made with AI, when Pixabay says"
+          },
+          {
+            "key": "no_ai_training",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the creator asked that it not be used to train AI, when Pixabay says"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pixabay.api.videos.search",
+      "shortPath": "videos.search",
+      "description": "Search free stock videos by query, type, category and language. Say the results are from Pixabay and credit the creator",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "What to search for, at most 100 characters. Without it the other filters apply to the whole library"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "cs | da | de | en | es | fr | id | it | hu | nl | no | pl | pt | ro | sk | fi | sv | tr | vi | th | bg | ru | el | ja | ko | zh",
+            "description": "Language the query is written in. Defaults to en"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "backgrounds | fashion | nature | science | education | feelings | health | people | religion | places | animals | industry | computer | food | sports | transportation | travel | buildings | business | music",
+            "description": "Only this category"
+          },
+          {
+            "key": "min_width",
+            "optional": true,
+            "type": "number",
+            "description": "Minimum width in pixels"
+          },
+          {
+            "key": "min_height",
+            "optional": true,
+            "type": "number",
+            "description": "Minimum height in pixels"
+          },
+          {
+            "key": "editors_choice",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only results with an Editor's Choice award"
+          },
+          {
+            "key": "safesearch",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only results suitable for all ages. Pixabay leaves this off unless you set it to true"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "popular | latest",
+            "description": "Popular first (the default) or latest first"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number. The API serves the first 500 results of a search and refuses a page past them"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, 3 to 200. Defaults to 20"
+          },
+          {
+            "key": "video_type",
+            "optional": true,
+            "type": "all | film | animation",
+            "description": "film for footage, animation for animations. Defaults to all"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "videos",
+            "optional": false,
+            "type": "{ id: number, type?: string | null, width?: number | null, height?: number | null, url: string, image?: string | null, duration?: number | null, description?: string | null, tags: string[], user: { id?: number | null, name?: string | null, url?: string | null }, video_files: { quality: large | medium | small | tiny, width?: number | null, height?: number | null, size?: number | null, link: string, thumbnail?: string | null }[], views?: number | null, downloads?: number | null, likes?: number | null, comments?: number | null, is_ai_generated?: boolean | null, no_ai_training?: boolean | null }[]",
+            "description": "Videos on this page"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number",
+            "description": "Page returned"
+          },
+          {
+            "key": "per_page",
+            "optional": false,
+            "type": "number",
+            "description": "Results asked for per page"
+          },
+          {
+            "key": "total_results",
+            "optional": false,
+            "type": "number",
+            "description": "Everything that matches on Pixabay"
+          },
+          {
+            "key": "reachable_results",
+            "optional": false,
+            "type": "number",
+            "description": "How many of those the API can page through, at most 500"
+          },
+          {
+            "key": "next_page",
+            "optional": false,
+            "type": "number | null",
+            "description": "Number of the next page, to pass as page. Null on the last one"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

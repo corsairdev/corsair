@@ -1,0 +1,92 @@
+# Display copy for the docs, the catalog, corsair.dev and Hub.
+displayName: "Pixabay"
+description: "Pixabay is a library of free stock photos, illustrations, vector graphics and videos. This plugin searches them, reads one by id and downloads the files, with the creator to credit."
+domain: pixabay.com
+docsUrl: https://pixabay.com/api/docs/
+category: design
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Pixabay API key
+      placeholder: "Sign in at pixabay.com/api/docs to see yours"
+  check:
+    op: photos.search
+    args: { per_page: 3 }
+    refused: { status: 400, says: invalid api key }
+overviewNote: >
+  Every free Pixabay account has an API key. Sign in and open
+  https://pixabay.com/api/docs/, which shows yours under Search Images. Pass it
+  as `key`, or store it as `api_key`. Pixabay takes it only as a query
+  parameter, so the plugin keeps it out of every error, log line and result.
+
+  Without one, use Corsair Cloud with `authType: 'managed_pricing'`: calls run
+  on Corsair's Pixabay key, free. Do not pass `key` with it. That key is shared,
+  so Corsair limits how many calls each workspace makes an hour and a month.
+  With a database configured, Corsair tries to save each successful call's
+  arguments and result in `managed_result`.
+
+  Operations, inputs and results are named like the Pexels plugin's:
+  photos.search, photos.get, photos.download and the same three for videos, with
+  query, page and per_page going in, and photos or videos, page, per_page and
+  total_results coming back. What differs: images can be illustrations or vector
+  graphics unless image_type is photo, next_page is a page number and not a
+  link, a query has at most 100 characters, per_page is 3 to 200, and a filter
+  Pixabay doesn't have is refused by name.
+
+  Pixabay's rules. Tell people the results come from Pixabay wherever you show
+  them. Crediting the creator is optional under its license and appreciated;
+  every result carries the creator's name, their profile and the page to link
+  to. Image links are temporary and must not stay in a page or document, so
+  download an image you want to keep. Videos may be embedded, though Pixabay
+  recommends storing your own copy. Requests must be cached for 24 hours.
+  Corsair Cloud does that for searches and lookups on its own key. With your
+  own key the plugin does not: keep the answer to a search and reuse it. Do not
+  download in bulk.
+
+  Files up to 25 MB can be downloaded. On some networks Pixabay's website asks
+  for a browser check first, or limits downloads for a few minutes, and the
+  download fails. The error says which it was and gives the page where a person
+  can download the file. Searches and lookups are not affected.
+
+  Pixabay limits each key to 100 requests in 60 seconds. The plugin does not
+  retry a 429; the error says how many seconds to wait. A search reaches its
+  first 500 results. Full HD, original and vector files come back only for
+  accounts Pixabay has approved.
+
+  Every parameter is described in the official docs:
+  https://pixabay.com/api/docs/
+examples:
+  read:
+    path: photos.search
+    title: Search photos
+    args:
+      query: yellow flowers
+      image_type: photo
+      orientation: landscape
+  write:
+    path: videos.search
+    title: Search videos
+    args:
+      query: ocean waves
+apiExamples:
+  photos.search:
+    args: { query: yellow flowers, image_type: photo, orientation: landscape, per_page: 25 }
+  photos.get:
+    args: { photoId: 195893 }
+  photos.download:
+    args: { photoId: 195893, size: large }
+  videos.search:
+    args: { query: ocean waves, video_type: film, min_width: 1920 }
+  videos.get:
+    args: { videoId: 125 }
+  videos.download:
+    args: { videoId: 125, quality: small }
+apiNotes:
+  photos.search: 'Without image_type the results mix photos, illustrations and vector graphics; type says which each one is. Pixabay ignores a filter value it does not know and returns unfiltered results, so the plugin refuses one. The links under src are temporary.'
+  photos.get: 'original, full_hd and vector are missing under src unless Pixabay has approved your account for full resolution.'
+  photos.download: 'Without size it takes the largest file your account gets. The answer carries the file, its link as sourceUrl, and who to credit under photo. If Pixabay refuses the download, the error gives the page to download it from.'
+  videos.search: 'Pixabay has no orientation filter for videos. Compare width and height, or set min_height.'
+  videos.get: 'video_files lists every size with its dimensions and approximate bytes, largest first. Some videos have no large one.'
+  videos.download: 'Without quality it takes the largest file up to 25 MB. For a larger one, use its link from videos.get. If Pixabay refuses the download, the error gives the page to download it from.'

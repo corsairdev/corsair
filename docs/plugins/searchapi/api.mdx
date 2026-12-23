@@ -10,6 +10,75 @@ description: "API reference for the SearchAPI plugin in Corsair: every `searchap
 
 ## Account
 
+### analytics
+
+`account.analytics`
+
+Count your searches and their success rate, by engine and by day or hour.
+
+**Risk:** `read`
+
+```ts
+await corsair.searchapi.api.account.analytics({ time_period: 'last_week' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `engine` | `string` | No | Defaults to every engine. |
+| `bucket` | `daily \| hourly` | No | — |
+| `time_period` | `last_day \| last_week \| last_month \| last_6_months \| last_year` | No | Overrides time_period_min and time_period_max. |
+| `time_period_min` | `string` | No | A date or an RFC 3339 time. Defaults to one month ago. |
+| `time_period_max` | `string` | No | A date or an RFC 3339 time. Defaults to today. |
+
+GET /api/v1/search_analytics. The last month by day unless you set a period. Free.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object` | Yes | — |
+| `performance_by_engine` | `object[]` | Yes | — |
+| `buckets` | `Record<string, any>[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  total_searches: number,
+  total_success?: number | null,
+  total_errors?: number | null,
+  success_rate?: number | null,
+  error_rate?: number | null,
+  avg_speed_time_s?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="performance_by_engine full type">
+
+```text
+{
+  total_searches?: number,
+  total_success?: number | null,
+  total_errors?: number | null,
+  success_rate?: number | null,
+  error_rate?: number | null,
+  avg_speed_time_s?: number | null,
+  engine?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### get
 
 `account.get`
@@ -48,6 +117,160 @@ GET /api/v1/me. Stores the usage numbers on id account.
   periodStart?: string,
   periodEnd?: string
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Engines
+
+### get
+
+`engines.get`
+
+Read one engine's parameters: which are required, their types, defaults and allowed values. Uses no search.
+
+**Risk:** `read`
+
+```ts
+await corsair.searchapi.api.engines.get({ engine: 'google_flights' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `engine` | `string` | Yes | — |
+
+No call to SearchAPI. `values` is left out when there are more than 25 (country lists). `spec` links SearchAPI's OpenAPI file, with the parameters in full and the response fields.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `engine` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="engine full type">
+
+```text
+{
+  id: string,
+  title: string,
+  summary: string,
+  params: {
+    name: string,
+    required?: true,
+    type: string,
+    about: string,
+    default?: string | number | boolean,
+    values?: (string | number | boolean)[]
+  }[],
+  spec: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`engines.list`
+
+Find a SearchAPI engine by what it does (tiktok comments, flights, app reviews). Uses no search.
+
+**Risk:** `read`
+
+```ts
+await corsair.searchapi.api.engines.list({ search: 'tiktok comments' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Words that must all match, e.g. "tiktok comments" or "flights". |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+No call to SearchAPI. `search` matches engines that have every word. `required` names the parameters an engine can't run without; some engines need one of several instead. engines.get says so in those parameters' `about` where SearchAPI's description does, and `spec` has the full text.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `engines` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="engines full type">
+
+```text
+{
+  id: string,
+  title: string,
+  summary: string,
+  required: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Links
+
+### resolve
+
+`links.resolve`
+
+Turn the link_token values Google and Brave results carry into the pages they point to. Uses no search.
+
+**Risk:** `read`
+
+```ts
+await corsair.searchapi.api.links.resolve({ tokens: ['link_token_from_a_search'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `google \| brave` | No | Where the links came from. Defaults to google. |
+| `tokens` | `string[]` | Yes | link_token values (or website_token and the like) from a search, up to 25. |
+
+POST /api/v1/search with engine google_resolve or brave_resolve. Free, up to 25 tokens. A row that still has a link_token and no error isn't ready: send it again after retry_after seconds.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `retry_after` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  link?: string | null,
+  link_token?: string,
+  error?: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -135,6 +358,7 @@ GET /api/v1/searches/&#123;id&#125;. This is the json_url. Returns the same resu
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `search` | `object` | Yes | — |
+| `error` | `string` | No | — |
 | `results` | `object[]` | Yes | — |
 | `sections` | `Record<string, any>` | Yes | — |
 
@@ -157,6 +381,7 @@ GET /api/v1/searches/&#123;id&#125;. This is the json_url. Returns the same resu
   position?: number,
   title?: string,
   link?: string,
+  link_token?: string,
   displayed_link?: string,
   snippet?: string,
   date?: string,
@@ -207,7 +432,7 @@ GET /api/v1/searches/&#123;id&#125;.html. Returns the HTML and does not store it
 
 `searches.run`
 
-Run a search on any SearchAPI engine (google, google_news, bing, youtube, amazon_search, ...) with location, language, page and time filters. Returns organic results and every other section (answer box, AI overview, knowledge graph, news, local results). Uses one search credit. Results are not stored.
+Run a search on any of 411 SearchAPI engines: google, google_news, google_maps, google_flights, bing, youtube, amazon_search, tiktok_profile, instagram_profile, linkedin_jobs, chatgpt and more. Find the engine with engines.list and its parameters with engines.get. Returns organic results and every other section (answer box, AI overview, local results, profiles, prices). Uses one search.
 
 **Risk:** `read`
 
@@ -219,18 +444,18 @@ await corsair.searchapi.api.searches.run({ engine: 'google', q: 'coffee roasters
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `engine` | `string` | Yes | — |
-| `q` | `string` | No | — |
-| `location` | `string` | No | — |
-| `gl` | `string` | No | — |
-| `hl` | `string` | No | — |
+| `engine` | `string` | Yes | google, google_news, google_maps, bing, youtube, amazon_search and 400 more. Find one with engines.list. |
+| `q` | `string` | No | The search. Some engines take an id or a URL in params instead; engines.get says which. |
+| `location` | `string` | No | A canonical name from locations.list, e.g. "Austin,Texas,United States". |
+| `gl` | `string` | No | Country code, e.g. us. |
+| `hl` | `string` | No | Interface language, e.g. en. |
 | `device` | `desktop \| mobile \| tablet` | No | — |
 | `page` | `number` | No | — |
-| `safe` | `active \| blur \| off` | No | — |
-| `time_period` | `last_1_minute \| last_5_minutes \| last_15_minutes \| last_30_minutes \| last_hour \| last_day \| last_week \| last_month \| last_year` | No | — |
-| `params` | `Record<string, string \| number \| boolean>` | No | — |
+| `safe` | `string` | No | active, blur or off on Google. Other engines name them differently (on, moderate); see engines.get. |
+| `time_period` | `string` | No | last_hour, last_day, last_week, last_month or last_year on Google. Other engines have their own, some with dates such as 2026-12-01..2026-12-20; see engines.get. |
+| `params` | `Record<string, string \| number \| boolean>` | No | The engine's other parameters, as engines.get lists them, e.g. &#123; video_id: '...' &#125;. |
 
-GET /api/v1/search. engine picks the source (google, google_news, google_maps, bing, youtube, amazon_search and the others in searchapi.io/docs). location, gl, hl, device, page, safe and time_period are typed; any other parameter the engine documents goes in params (for example &#123; video_id &#125; for youtube_transcripts). results holds organic_results (position, title, link, snippet, date, source, domain); sections holds every other part of the answer under SearchAPI's own key (answer_box, ai_overview, knowledge_graph, related_questions, top_stories, local_results, pagination). Uses one search credit. Stores id, status, and engine; the query and results are not stored.
+GET /api/v1/search. q, location, gl, hl, device, page, safe and time_period are named; every other parameter goes in params, for example &#123; video_id &#125; for youtube_transcripts. results holds organic_results (position, title, link, snippet, date, source, domain). sections holds every other part of the answer under SearchAPI's own name: answer_box, ai_overview, local_results, trending_repositories, pagination. error says why a search has no results. Uses one search. Most take 1 to 10 seconds; AI answers and some travel sites can take 45, and SearchAPI gives up at 90. Stores id, status and engine, not the query or the results. With managed pricing, `managed_result` keeps both (see the overview).
 
 
 
@@ -239,6 +464,7 @@ GET /api/v1/search. engine picks the source (google, google_news, google_maps, b
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `search` | `object` | Yes | — |
+| `error` | `string` | No | — |
 | `results` | `object[]` | Yes | — |
 | `sections` | `Record<string, any>` | Yes | — |
 
@@ -261,6 +487,7 @@ GET /api/v1/search. engine picks the source (google, google_news, google_maps, b
   position?: number,
   title?: string,
   link?: string,
+  link_token?: string,
   displayed_link?: string,
   snippet?: string,
   date?: string,

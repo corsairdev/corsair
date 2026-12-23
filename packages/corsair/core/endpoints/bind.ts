@@ -43,6 +43,7 @@ import {
 	stricterMode,
 	stricterPolicy,
 	strictestMode,
+	takeHeldCall,
 } from '../permissions';
 import { PermissionRequiredError } from '../permissions/errors/permission-required';
 import type {
@@ -224,7 +225,15 @@ export function bindEndpointsRecursively({
 				}
 
 				// ── Permission guard ────────────────────────────────────────────────────────────────
-				let onPermissionComplete: (() => Promise<void>) | undefined;
+				// The approval this call runs on, if any. Every way the call can end
+				// below completes or settles it. One left out would not reopen the
+				// approval: the record stays taken, and a later call asks again.
+				let approval = takeHeldCall({
+					pluginId,
+					endpointPath: operationPath,
+					tenantId: tenantId ?? 'default',
+					args,
+				});
 				// A mode only tightens, so a caller naming one cannot relax what the
 				// server configured.
 				const callerMode = activeMode(pluginId, names);
@@ -257,7 +266,7 @@ export function bindEndpointsRecursively({
 					const {
 						result: permResult,
 						reason: permReason,
-						onComplete,
+						claim,
 						token: permToken,
 						id: permId,
 						expiresAt: permExpiresAt,
@@ -275,6 +284,7 @@ export function bindEndpointsRecursively({
 							: undefined,
 						tenantId,
 						approvalMode: permissionsOptions?.mode,
+						approvalHeld: approval !== undefined,
 					});
 					if (permResult === 'blocked') {
 						let msg: string;
@@ -287,6 +297,8 @@ export function bindEndpointsRecursively({
 								: `Action '${operationPath}' is blocked by the permission policy. Update the corsair config to allow it.`;
 						} else if (permReason === 'timeout') {
 							msg = `Action '${operationPath}' timed out waiting for approval.`;
+						} else if (permReason === 'used') {
+							msg = `Action '${operationPath}' was approved once, and an identical call is already using that approval. Check that call's result before asking to run it again.`;
 						} else if (permToken && permId) {
 							msg = await resolveAsyncApprovalMessage({
 								permissionsOptions,
@@ -314,12 +326,13 @@ export function bindEndpointsRecursively({
 						const errReason =
 							permReason === 'denied' ||
 							permReason === 'policy' ||
-							permReason === 'timeout'
+							permReason === 'timeout' ||
+							permReason === 'used'
 								? permReason
 								: 'pending';
 						throw new PermissionRequiredError(msg, errReason);
 					}
-					onPermissionComplete = onComplete;
+					approval ??= claim;
 				}
 
 				const call = async (
@@ -675,6 +688,7 @@ export function bindEndpointsRecursively({
 						key = await keyBuilder(endpointCtx, 'endpoint');
 					}
 				} catch (err) {
+					await approval?.settle();
 					await raiseAuthError(err);
 				}
 
@@ -733,10 +747,12 @@ export function bindEndpointsRecursively({
 					// caller gets an error, so the call is refunded like any other.
 					try {
 						res = await callWithAuthRetry({ ...endpointCtx, key }, args);
+						approval?.spend();
 						readAnswer(res);
 						await reportJob(args, res);
-						await onPermissionComplete?.();
+						await approval?.complete();
 					} catch (error) {
+						await approval?.settle();
 						await reportIfCharged(error);
 						// The endpoint found the stored credentials missing or revoked after
 						// the call: mint a connect link and mark the connection unverified,
@@ -781,6 +797,7 @@ export function bindEndpointsRecursively({
 								passToAfter: undefined,
 							};
 					if (beforeResult.continue === false) {
+						await approval?.settle();
 						// Charged for a call the hook then stopped: nothing ran.
 						await reportIfCharged(new Error('Stopped by a before hook'));
 						return;
@@ -803,6 +820,7 @@ export function bindEndpointsRecursively({
 					}
 					sentArgs = beforeResult.args;
 					res = await callWithAuthRetry(beforeResult.ctx, beforeResult.args);
+					approval?.spend();
 					readAnswer(res);
 					await reportJob(beforeResult.args, res);
 					await endpointHooks.after?.(
@@ -810,8 +828,9 @@ export function bindEndpointsRecursively({
 						res,
 						beforeResult.passToAfter,
 					);
-					await onPermissionComplete?.();
+					await approval?.complete();
 				} catch (error) {
+					await approval?.settle();
 					await reportIfCharged(error);
 					// The endpoint found the stored credentials missing or revoked after
 					// the call: mint a connect link and mark the connection unverified,

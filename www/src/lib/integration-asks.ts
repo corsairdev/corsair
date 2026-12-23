@@ -1,0 +1,67 @@
+/**
+ * Example requests for an app's page. Each one
+ * uses operations the plugin has (checked against explorer/data/plugins/<id>.json).
+ * Names are made up. They fill the "Try these" section after any written use
+ * cases; a page with an entry also heads its setup "How to connect <app> to
+ * Claude or ChatGPT", the words people search for.
+ */
+const ASKS: Record<string, string[]> = {
+	garmin: [
+		'Show my sleep and HRV for the last 7 days.',
+		'List my runs from last month and tell me which was the longest.',
+		'How did my Body Battery and stress look this week?',
+		'Compare my steps this week with last week.',
+	],
+	pexels: [
+		'Find 5 landscape photos of a quiet harbor at dawn.',
+		"Show today's curated photos and pick three for a newsletter header.",
+		'Search for short videos of city traffic at night.',
+		'List the featured collections and show the media in the first one.',
+	],
+	fitbit: [
+		'How many steps did I take each day last week?',
+		'Show my sleep records for the last 3 nights.',
+		'Which devices are paired to my account?',
+		'Log 500 ml of water for today.',
+	],
+	github: [
+		'List open pull requests in acme/website and summarize what each one changes.',
+		'Find issues that mention checkout and are labeled bug.',
+		'Show the review comments on pull request 42 in acme/website.',
+		'Create an issue in acme/website titled "Fix footer links on mobile".',
+	],
+	gmail: [
+		'Find unread emails from the last 2 days that mention an invoice and summarize them.',
+		'Draft a reply to the latest email from Maria Lopez. Do not send it.',
+		'List my labels and create one called Newsletters.',
+		'Download the PDF attached to the last email from Tom Reed.',
+	],
+	dribbble: [
+		'List my latest shots.',
+		'Create a project called Spring brand refresh.',
+		'Change the description of my shot called Harbor icons.',
+		'Which Dribbble account am I signed in as?',
+	],
+	slack: [
+		'Summarize what was said in #launch since yesterday.',
+		'Read the replies in the latest thread in #launch.',
+		'Post "Standup in 5 minutes" in #team.',
+		'Schedule a message to #ops for tomorrow at 9 am.',
+	],
+	whoop: [
+		'How was my recovery over the last 7 days?',
+		'List my workouts this week and the strain of each.',
+		'How long did I sleep last night?',
+		'Show my body measurements.',
+	],
+	googledrive: [
+		'Find files in my Drive with "budget" in the name.',
+		'Read the Launch plan doc and list its open questions.',
+		'Create a folder called Client notes.',
+		'Share the Launch plan doc with maria@example.com as a viewer.',
+	],
+};
+
+export function integrationAsks(id: string): string[] {
+	return ASKS[id] ?? [];
+}

@@ -4,6 +4,7 @@ import { unstable_cache } from 'next/cache';
 
 import { db } from '@/db';
 import { blogPost } from '@/db/blog-schema';
+import { postImages } from '@/lib/blog-blocks';
 import type { BlogFaq } from '@/lib/blog-seo';
 
 export type BlogPostMeta = {
@@ -23,6 +24,7 @@ export type BlogPost = BlogPostMeta & {
 	keywords: string[];
 	/** A site path, /blog-images/<name>. The cover when there is no share image. */
 	shareImage?: string;
+	coverImage?: string;
 	faqs: BlogFaq[];
 };
 
@@ -78,19 +80,29 @@ const isPublished = eq(blogPost.status, 'published');
 const newestFirst = [desc(blogPost.publishedAt), asc(blogPost.slug)];
 
 /** Every published post without its body, newest first. */
-export async function getAllPosts(): Promise<BlogPostMeta[]> {
+export async function getAllPosts(): Promise<
+	Array<BlogPostMeta & { images: string[] }>
+> {
 	if (blogIsEmpty()) return [];
 
 	return unstable_cache(
 		async () => {
 			const rows = await db
-				.select(metaColumns)
+				.select({
+					...metaColumns,
+					shareImage: blogPost.shareImage,
+					coverImage: blogPost.coverImage,
+					body: blogPost.body,
+				})
 				.from(blogPost)
 				.where(isPublished)
 				.orderBy(...newestFirst);
-			return filled(rows).map(toPostMeta);
+			return filled(rows).map((row) => ({
+				...toPostMeta(row),
+				images: postImages(row),
+			}));
 		},
-		['blog-posts'],
+		['blog-posts-with-images'],
 		cached,
 	)();
 }
@@ -150,6 +162,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
 				metaDescription: row.metaDescription ?? undefined,
 				keywords: row.keywords,
 				shareImage: row.shareImage ?? row.coverImage ?? undefined,
+				coverImage: row.coverImage ?? undefined,
 				faqs: row.faqs.map((faq, index) => ({ id: `faq-${index}`, ...faq })),
 			};
 		},

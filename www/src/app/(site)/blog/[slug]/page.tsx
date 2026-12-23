@@ -1,3 +1,4 @@
+import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -17,6 +18,7 @@ import {
 	getRelatedPosts,
 } from '@/lib/blog';
 import { appOfPostSlug } from '@/lib/blog-app';
+import { postImages } from '@/lib/blog-blocks';
 import { blogMarkdownPath } from '@/lib/blog-markdown';
 import { blockText, blogOutline, readingMinutes } from '@/lib/blog-outline';
 import {
@@ -107,7 +109,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
 		updatedAt: post.updatedAt,
 		keywords: post.keywords,
 		faqs: faqsVisibleInBody(post.faqs, post.body),
-		imageUrl: post.shareImage,
+		images: postImages(post),
 	});
 
 	const outline = blogOutline(post.body);
@@ -129,6 +131,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
 		getCatalogIntegrationsList().catch(() => []),
 	]);
 	const app = appOfPostSlug(post.slug, apps);
+	const connectHref = app ? hubMcpConnectUrl(app.id) : CLAIM_HREF;
 
 	return (
 		<main>
@@ -160,45 +163,33 @@ export default async function BlogArticlePage({ params }: PageProps) {
 							) : null}
 							<span>{minutes} min read</span>
 						</p>
-						{/* Readers scroll about a third of a post (PostHog, Dec 2026), so the end-of-post card alone
-						    was seen by almost nobody: 1,011 readers in two weeks, 8 reached Hub. */}
-						<p className="reading-note mt-4">
-							{app ? (
-								<>
-									<span>Want</span>{' '}
-									<span translate="no">{app.displayName}</span>{' '}
-									<span>
-										in Claude, ChatGPT or Cursor without running a server?
-										Corsair is one MCP address for 1,000+ apps.
-									</span>{' '}
-									<TrackedLink
-										cta={{
-											surface: 'blog_top',
-											post: post.slug,
-											plugin: app.id,
-										}}
-										href={hubMcpConnectUrl(app.id)}
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										<span>Connect</span>{' '}
-										<span translate="no">{app.displayName}</span>{' '}
-										<span>free →</span>
-									</TrackedLink>
-								</>
-							) : (
-								<>
-									Corsair is one MCP address for 1,000+ apps in Claude, ChatGPT
-									and Cursor: connect each app once, approve risky actions.{' '}
-									<TrackedLink
-										cta={{ surface: 'blog_top', post: post.slug }}
-										href={CLAIM_HREF}
-									>
-										Try it free →
-									</TrackedLink>
-								</>
-							)}
-						</p>
+						{/* Most readers stop long before the card that ends the post. */}
+						<div className="reading-actions">
+							<TrackedLink
+								cta={{
+									surface: 'blog_top',
+									post: post.slug,
+									...(app ? { plugin: app.id } : {}),
+								}}
+								href={connectHref}
+								className="reading-button"
+								data-variant="primary"
+							>
+								<span>
+									<span>Connect</span>{' '}
+									{app ? (
+										<span translate="no">{app.displayName}</span>
+									) : (
+										<span>your apps</span>
+									)}{' '}
+									<span>free</span>
+								</span>
+								<ArrowRight size={16} weight="bold" aria-hidden />
+							</TrackedLink>
+							<p className="reading-actions-note">
+								1,000+ apps in Claude, ChatGPT and Cursor. No server to run.
+							</p>
+						</div>
 					</>
 				}
 			>
@@ -230,7 +221,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
 								post: post.slug,
 								...(app ? { plugin: app.id } : {}),
 							}}
-							href={app ? hubMcpConnectUrl(app.id) : CLAIM_HREF}
+							href={connectHref}
 							className="reading-button"
 							data-variant="primary"
 						>

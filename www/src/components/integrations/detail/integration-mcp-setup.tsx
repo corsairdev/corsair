@@ -9,6 +9,7 @@ import { TrackedLink } from '@/components/site/tracked-link';
 import { clientPagesFor } from '@/lib/client-pages';
 import type { ConnectMethod } from '@/lib/connect-method';
 import { connectStep } from '@/lib/connect-method';
+import { integrationAsks } from '@/lib/integration-asks';
 import type { IntegrationDetailData } from '@/lib/integration-page.types';
 import {
 	countToolsByRisk,
@@ -123,14 +124,21 @@ export function IntegrationMcpSetup({
 	const { id, displayName } = integration;
 	const risk = countToolsByRisk(integration.operations);
 	const guides = clientPagesFor(id);
+	// Apps with example requests head the block with the words people search.
+	const howTo = integrationAsks(id).length > 0;
 
 	return (
 		<ReadingSection
 			id="connect"
 			title={
 				<>
-					<span>Connect</span> <span translate="no">{displayName}</span>{' '}
-					<span>to Claude, ChatGPT, Cursor or Codex</span>
+					<span>{howTo ? 'How to connect' : 'Connect'}</span>{' '}
+					<span translate="no">{displayName}</span>{' '}
+					<span>
+						{howTo
+							? 'to Claude or ChatGPT'
+							: 'to Claude, ChatGPT, Cursor or Codex'}
+					</span>
 				</>
 			}
 		>

@@ -10,6 +10,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 
 import {
 	traktEndpointMeta,
@@ -22,11 +23,12 @@ import { TraktSchema } from './schema';
 export const traktAuthConfig = {
 	api_key: { account: ['user_token'] as const },
 	oauth_2: { account: ['app_id'] as const },
+	managed: { account: ['app_id'] as const },
 } as const satisfies PluginAuthConfig;
 
 const tokenUrl = 'https://auth.trakt.tv/oauth/token';
 export type TraktPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/** Client ID used for the trakt-api-key header. */
 	key?: string;
 	/** Optional authorized user token for the same client ID in API key mode. */
@@ -108,7 +110,24 @@ export function trakt<const T extends TraktPluginOptions>(
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			let client: string | null | undefined;
 			let token: string | null | undefined;
-			if (ctx.authType === 'oauth_2') {
+			// The core 401 retry replaces ctx.key with the refresh result. Keep the client ID in that envelope.
+			const keepClientOnRefresh = () => {
+				const retry = ctx as { _refreshAuth?: () => Promise<string> };
+				const refresh = retry._refreshAuth;
+				if (refresh)
+					retry._refreshAuth = async () =>
+						JSON.stringify({ client, token: await refresh() });
+			};
+			if (options.authType === 'managed' || ctx.authType === 'managed') {
+				// A sign-in through Hub never falls back to a key from the options.
+				if (ctx.authType !== 'managed' || !ctx.keys)
+					throw new AuthMissingError('trakt', 'managed');
+				// Trakt wants the ID of the app that issued the token on every call. Hub sends it with the sign-in.
+				client = await ctx.keys.get_app_id();
+				if (!client) throw new AuthMissingError('trakt', 'managed');
+				token = await resolveManagedAccessToken(ctx, 'trakt');
+				keepClientOnRefresh();
+			} else if (ctx.authType === 'oauth_2') {
 				if (!ctx.keys) throw new AuthMissingError('trakt', 'oauth_2');
 				const credentials = await ctx.keys.get_integration_credentials();
 				// Hub sends the application ID with the account token. Its client secret stays on Hub.
@@ -128,12 +147,7 @@ export function trakt<const T extends TraktPluginOptions>(
 					bodyFormat: 'json',
 					...(redirect ? { extraParams: { redirect_uri: redirect } } : {}),
 				});
-				// The core 401 retry replaces ctx.key with the refresh result. Keep the client ID in that envelope.
-				const retry = ctx as { _refreshAuth?: () => Promise<string> };
-				const refresh = retry._refreshAuth;
-				if (refresh)
-					retry._refreshAuth = async () =>
-						JSON.stringify({ client, token: await refresh() });
+				keepClientOnRefresh();
 			} else {
 				if (options.authType === 'oauth_2')
 					throw new AuthMissingError('trakt', 'oauth_2');

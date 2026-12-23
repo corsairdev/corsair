@@ -119,7 +119,7 @@ const baseComponents: PortableTextComponents = {
 			);
 		},
 		table: ({ value }) => <Table rows={(value as TableBlock).rows} />,
-		image: ({ value }) => {
+		image: ({ value, index }) => {
 			const image = value as Partial<ImageBlock> | undefined;
 
 			if (!image?.src) {
@@ -137,6 +137,8 @@ const baseComponents: PortableTextComponents = {
 						height={675}
 						className="h-auto w-full rounded-[2px] border border-border"
 						sizes="(max-width: 768px) 100vw, 768px"
+						// A picture that opens the post is on the first screen.
+						priority={index === 0}
 					/>
 					{image.caption ? (
 						<figcaption>{image.caption}</figcaption>
