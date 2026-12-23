@@ -722,6 +722,48 @@ describe('usage and account', () => {
 describe('files.upload', () => {
 	const png = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
 
+	it.each([
+		[{}, 'image/png', 'cat.png'],
+		[
+			{ contentType: 'image/webp', fileName: 'mine.webp' },
+			'image/webp',
+			'mine.webp',
+		],
+	])(
+		'takes a file with its own type and name, unless given %j',
+		async (given, type, name) => {
+			mockRequest.mockResolvedValueOnce({
+				upload_url: 'https://storage.example/signed',
+				file_url: 'https://v3b.fal.media/files/b/x/cat.png',
+			});
+			const response = await filesUpload(ctx, {
+				file: {
+					base64: png,
+					filename: 'cat.png',
+					contentType: 'image/png; charset=binary',
+				},
+				...given,
+			});
+			expect(mockRequest.mock.calls[0]![3]).toMatchObject({
+				body: { content_type: type, file_name: name },
+			});
+			expect(Buffer.from(mockPut.mock.calls[0]![1]).toString('base64')).toBe(
+				png,
+			);
+			expect(mockPut.mock.calls[0]![2]).toBe(type);
+			expect(response).toMatchObject({ content_type: type, file_name: name });
+		},
+	);
+
+	it.each([
+		[{ file: 'data:image/png;base64,YWJj', contentBase64: 'YWJj' }, 'not both'],
+		[{ contentBase64: 'YWJj' }, 'needs contentType'],
+		[{}, 'Give the file'],
+	])('refuses %j before asking for a URL', async (input, message) => {
+		await expect(filesUpload(ctx, input)).rejects.toThrow(message);
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
+
 	it('initiates an upload, PUTs the bytes and returns the file URL', async () => {
 		mockRequest.mockResolvedValueOnce({
 			upload_url: 'https://storage.example/signed?sig=abc',

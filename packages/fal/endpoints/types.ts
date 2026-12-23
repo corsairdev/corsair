@@ -1,3 +1,4 @@
+import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 // ── Shared ──────────────────────────────────────────────────────────────────
@@ -571,15 +572,28 @@ export type AccountBillingResponse = z.infer<
 // ── files.upload ────────────────────────────────────────────────────────────
 
 const FilesUploadInputSchema = z.object({
+	file: FileInputSchema.optional().describe(
+		'The file, up to 90 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too. Give this or contentBase64.',
+	),
 	contentBase64: z
 		.string()
 		.min(1)
-		.describe('The file’s bytes, base64 encoded (a data: URL prefix is fine).'),
+		.optional()
+		.describe(
+			'The file’s bytes, base64 encoded (a data: URL prefix is fine), in place of file. Needs contentType.',
+		),
 	contentType: z
 		.string()
 		.min(3)
-		.describe('MIME type, for example image/png or audio/wav.'),
-	fileName: z.string().min(1).optional(),
+		.optional()
+		.describe(
+			'MIME type, for example image/png or audio/wav. With file, defaults to the file’s own type.',
+		),
+	fileName: z
+		.string()
+		.min(1)
+		.optional()
+		.describe('Defaults to the file’s own name.'),
 });
 
 export type FilesUploadInput = z.infer<typeof FilesUploadInputSchema>;
