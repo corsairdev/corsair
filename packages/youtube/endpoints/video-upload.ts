@@ -9,6 +9,14 @@ export const UPLOAD_MAX_BYTES = 100 * 1024 * 1024;
 /** People & Blogs, what YouTube's own upload page starts with. */
 const DEFAULT_CATEGORY = '22';
 
+/** How PDF, PNG, JPEG and GIF files start, whatever type they came with. */
+const NOT_VIDEO = [
+	[0x25, 0x50, 0x44, 0x46],
+	[0x89, 0x50, 0x4e, 0x47],
+	[0xff, 0xd8, 0xff],
+	[0x47, 0x49, 0x46, 0x38],
+];
+
 const SESSION_ORIGIN = 'https://www.googleapis.com';
 
 type VideoDetails = {
@@ -44,6 +52,8 @@ export async function uploadVideo(
 	const video = await resolveFileInput(file, {
 		maxBytes: UPLOAD_MAX_BYTES,
 		fallbackName: 'video.mp4',
+		// Core's 30 s is short for 100 MB.
+		timeoutMs: 120_000,
 	});
 	if (video.bytes.byteLength === 0) {
 		throw new Error('The video is empty. Nothing was uploaded.');
@@ -53,6 +63,11 @@ export async function uploadVideo(
 	if (/^\uFEFF?\s*<(!doctype|html|\?xml)/i.test(start)) {
 		throw new Error(
 			'That link returned a web page, not a video. Nothing was uploaded.',
+		);
+	}
+	if (NOT_VIDEO.some((sign) => sign.every((b, i) => video.bytes[i] === b))) {
+		throw new Error(
+			'That file is an image or a PDF, not a video. Nothing was uploaded.',
 		);
 	}
 	const stated = (video.contentType.split(';')[0] ?? '').trim();

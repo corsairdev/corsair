@@ -89,6 +89,15 @@ describe('videos.upload', () => {
 			},
 			'returned a web page',
 		],
+		[
+			{
+				file: {
+					base64: Buffer.from('%PDF-1.7').toString('base64'),
+					contentType: 'application/octet-stream',
+				},
+			},
+			'an image or a PDF, not a video',
+		],
 		[{ file: 'data:image/png;base64,YWJj' }, 'returned image/png, not a video'],
 	])(
 		'refuses %j before asking YouTube for anything',
