@@ -27,7 +27,7 @@ export const routes = {
 		path: '/devices/{serial}',
 		method: 'PUT',
 		description:
-			'Update the attributes of a device. OAuth needs dashboard:general:config:write.',
+			'Update a device. Changing AP tags can enable or disable wireless networks. OAuth needs dashboard:general:config:write.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -42,7 +42,7 @@ export const routes = {
 		path: '/networks/{networkId}',
 		method: 'PUT',
 		description:
-			'Update a network. OAuth needs dashboard:general:config:write.',
+			'Update a network. Tag changes can grant or revoke administrator access. OAuth needs dashboard:general:config:write.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -3225,7 +3225,7 @@ export const routes = {
 		path: '/devices/{serial}',
 		method: 'PUT',
 		description:
-			'Edit only the name, tags or notes and street address. OAuth needs dashboard:general:config:write.',
+			'Edit the name, notes or street address. Use devices.update to change tags. OAuth needs dashboard:general:config:write.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -3233,7 +3233,7 @@ export const routes = {
 		path: '/networks/{networkId}',
 		method: 'PUT',
 		description:
-			'Edit only the name, tags or notes. OAuth needs dashboard:general:config:write.',
+			'Edit the name or notes. Use networks.update to change tags. OAuth needs dashboard:general:config:write.',
 		riskLevel: 'write',
 		empty: false,
 	},

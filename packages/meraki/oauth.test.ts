@@ -68,8 +68,8 @@ it.each(['managed', 'oauth_2'] as const)(
 			await app.keys.meraki.issue_new_dek();
 			if (authType === 'oauth_2') {
 				const keys = app.keys.meraki as {
-					set_client_id: (v: string) => Promise<unknown>;
-					set_client_secret: (v: string) => Promise<unknown>;
+					set_client_id: (v: string) => Promise<void>;
+					set_client_secret: (v: string) => Promise<void>;
 				};
 				await keys.set_client_id('local');
 				await keys.set_client_secret('test');

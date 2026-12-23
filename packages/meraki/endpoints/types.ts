@@ -7415,7 +7415,7 @@ export const merakiEndpointInputSchemas = {
 			body: z
 				.strictObject({
 					name: z.string().optional(),
-					tags: z.array(z.string()).optional(),
+
 					notes: z.string().optional(),
 					address: z.string().optional(),
 				})
@@ -7428,7 +7428,7 @@ export const merakiEndpointInputSchemas = {
 			body: z
 				.strictObject({
 					name: z.string().optional(),
-					tags: z.array(z.string()).optional(),
+
 					notes: z.string().optional(),
 				})
 				.refine((v) => Object.keys(v).length > 0),
@@ -7440,7 +7440,7 @@ export const merakiEndpointInputSchemas = {
 			body: z.strictObject({
 				name: z.string(),
 				timeZone: z.string().optional(),
-				copyFromNetworkId: stringId.optional(),
+				copyFromNetworkId: pathId,
 			}),
 		}),
 	),
