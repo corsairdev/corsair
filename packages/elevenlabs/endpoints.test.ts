@@ -370,12 +370,11 @@ describe('forcedAlignment', () => {
 			link,
 			expect.objectContaining({ maxBytes: 100 * 1024 * 1024 }),
 		);
-		const sent = lastCall().form?.get('file') as File;
-		expect([sent.name, sent.type, sent.size]).toEqual([
-			'talk.mp3',
-			'audio/mpeg',
-			2,
-		]);
+		expect(lastCall().form?.get('file')).toMatchObject({
+			name: 'talk.mp3',
+			type: 'audio/mpeg',
+			size: 2,
+		});
 	});
 
 	it('names and types a file as asked', async () => {
@@ -386,8 +385,10 @@ describe('forcedAlignment', () => {
 			contentType: 'audio/wav',
 			text: 'Hi',
 		});
-		const sent = lastCall().form?.get('file') as File;
-		expect([sent.name, sent.type]).toEqual(['a.wav', 'audio/wav']);
+		expect(lastCall().form?.get('file')).toMatchObject({
+			name: 'a.wav',
+			type: 'audio/wav',
+		});
 	});
 
 	it.each([

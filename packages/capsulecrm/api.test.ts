@@ -637,20 +637,20 @@ describe('attachments', () => {
 	});
 
 	it('uploads a file with its own name and type', async () => {
-		const sent = jest.fn(async (_url: string, _init: RequestInit) =>
-			jsonResponse({ upload: { token: 'tok' } }),
+		const sent = jest.fn<Promise<Response>, Parameters<typeof fetch>>(
+			async () => jsonResponse({ upload: { token: 'tok' } }),
 		);
-		globalThis.fetch = sent as never;
+		globalThis.fetch = sent;
 		await attachmentsUpload(ctx, {
 			file: { base64: 'aGk=', filename: 'é.txt', contentType: 'text/plain' },
 		});
-		const init = sent.mock.calls[0]![1];
-		expect(init.headers).toMatchObject({
+		const init = sent.mock.calls[0]?.[1];
+		expect(init?.headers).toMatchObject({
 			'Content-Type': 'text/plain',
 			'Content-Length': '2',
 			'X-Attachment-Filename': '%C3%A9.txt',
 		});
-		expect(Buffer.from(init.body as Uint8Array).toString()).toBe('hi');
+		expect(await new Response(init?.body).text()).toBe('hi');
 	});
 
 	it('uploads a file by link', async () => {
@@ -660,16 +660,16 @@ describe('attachments', () => {
 			contentType: 'application/pdf',
 			file: new File([], 'quote.pdf'),
 		});
-		const sent = jest.fn(async (_url: string, _init: RequestInit) =>
-			jsonResponse({ upload: { token: 'tok' } }),
+		const sent = jest.fn<Promise<Response>, Parameters<typeof fetch>>(
+			async () => jsonResponse({ upload: { token: 'tok' } }),
 		);
-		globalThis.fetch = sent as never;
+		globalThis.fetch = sent;
 		const link = 'https://files.example.com/quote.pdf';
 		await attachmentsUpload(ctx, { file: link });
 		expect(resolveFileInput).toHaveBeenLastCalledWith(link, {
 			maxBytes: 25 * 1024 * 1024,
 		});
-		expect(sent.mock.calls[0]![1].headers).toMatchObject({
+		expect(sent.mock.calls[0]?.[1]?.headers).toMatchObject({
 			'Content-Length': '3',
 			'X-Attachment-Filename': 'quote.pdf',
 		});
