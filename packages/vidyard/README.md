@@ -100,7 +100,7 @@ await sdk.vidyard.api.roles.current({})
 | `tags.updatePlayerTags` | destructive | Update the tag list. This may remove omitted tags and change which videos appear in tag-based hub categories. Use tags.create to add one tag. |
 | `tags.updateVideoTags` | destructive | Update legacy video tags. This may remove omitted tags and change tag-based hub listings. Vidyard warns that results can be inconsistent. Prefer tags.updatePlayerTags. |
 | `teamUsers.list` | read | Gets a list of users in your account. |
-| `teams.list` | read | Gets a list of teams in your account. |
+| `teams.list` | read | List teams. Pass page and per_page to continue through summary.count results. |
 | `thumbnails.playerSelectedThumbnails` | read | Get a player's thumbnails. |
 | `thumbnails.get` | read | Legacy thumbnail lookup. Prefer thumbnails.videoThumbnails for the video. |
 | `thumbnails.showVideoSelectedThumbnail` | read | Get a video's selected thumbnail. |

@@ -20,12 +20,7 @@ if (!live)
 		});
 		await sdk.keys.vidyard.issue_new_dek();
 		await sdk.vidyard.keys.issue_new_dek();
-		const setters = sdk.vidyard.keys as unknown as Record<
-			string,
-			(v: string) => Promise<void>
-		>;
-		for (const [field, v] of Object.entries(fields))
-			await setters['set_' + field]!(v!);
+		await sdk.vidyard.keys.set_api_key(fields.api_key!);
 		expect(await sdk.vidyard.api.roles.current({})).toBeDefined();
 	} finally {
 		await db.db.destroy();

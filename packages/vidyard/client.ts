@@ -1,7 +1,8 @@
-// Only descend through documented Vidyard resource relations. Attribute values are customer data.
+// A reply may be a primitive, a resource or a collection. Only follow documented resource relations.
 function clean(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(clean);
 	if (!value || typeof value !== 'object') return value;
+	// Related record types have distinct schemas. Narrow only fields that need credential handling.
 	const row = { ...value } as Record<string, unknown>;
 	for (const k of ['auth_token', 'access_code', 'security_key'])
 		Reflect.deleteProperty(row, k);
@@ -86,6 +87,7 @@ export async function request(key: string, c: Call) {
 	const text = await read(c, r);
 	if (typeof text !== 'string') throw failure(c, r);
 	if (!text && c.method !== 'GET') return null;
+	// The endpoint validates the resource-specific JSON after credential fields are removed.
 	let result: unknown;
 	try {
 		result = JSON.parse(text);

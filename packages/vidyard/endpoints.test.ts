@@ -10,10 +10,13 @@ type Example = {
 	risk: string;
 	headers: Record<string, string>;
 	query: Record<string, string>;
+	// Captured bodies can be JSON, multipart entries, raw bytes or an empty request.
 	body: unknown;
 	raw: boolean;
+	// The mock also serves file bytes and responses with no body.
 	reply: unknown;
 	code: number;
+	// Each operation validates its own result before comparison with this fixture.
 	expected?: unknown;
 };
 const cases = require('./wire.json') as Record<string, Example>;
@@ -22,12 +25,13 @@ const plugin = vidyard(options);
 const api = createCorsair({ plugins: [plugin] }).vidyard.api;
 const invoke = (name: string, args: object) => {
 	const [g, m] = name.split('.');
-	return (
-		api as unknown as Record<
-			string,
-			Record<string, (x: object) => Promise<unknown>>
-		>
-	)[g!]![m!]!(args);
+	// Fixture names are resolved at runtime. The endpoint's schema checks the arguments.
+	const group = Reflect.get(api, g!);
+	const action = Reflect.get(group, m!);
+	if (typeof action !== 'function')
+		throw new Error('Missing fixture operation');
+	// The operation is chosen from the fixture, so its result type varies by row.
+	return action(args) as Promise<unknown>;
 };
 afterEach(() => jest.restoreAllMocks());
 it('covers every registered operation', () =>
@@ -68,9 +72,13 @@ it.each(Object.entries(cases))('%s', async (name, c) => {
 	expect(init?.redirect).toBe('manual');
 	const headers = new Headers(init?.headers);
 	expect(Object.fromEntries(headers)).toEqual(c.headers);
+	// Normalization below replaces the fetch body with its decoded representation.
 	let body: unknown = init?.body ?? null;
 	if (body instanceof FormData) {
-		const parts: Record<string, unknown> = {};
+		const parts: Record<
+			string,
+			string | { filename: string; content: string }
+		> = {};
 		for (const [k, v] of body)
 			parts[k] =
 				typeof v === 'string'
@@ -291,4 +299,68 @@ it('explains changes to published captions and hub listings before approval', ()
 		expect(plugin.endpointMeta?.[name]?.description).toMatch(/may remove/i);
 		expect(plugin.endpointMeta?.[name]?.description).toMatch(/hub/i);
 	}
+});
+
+it('requests the next team page and returns member and page details', async () => {
+	const page = {
+		teams: [
+			{
+				id: 8192,
+				name: 'My Team',
+				is_admin: false,
+				account_id: 992,
+				members: [{ id: 1, first_name: 'Jane', email: 'jane@example.com' }],
+				member_count: 1,
+			},
+		],
+		summary: { page: 2, per_page: 20, count: 80 },
+	};
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(page));
+	const result = await api.teams.list({
+		page: 2,
+		per_page: 20,
+		enable_query_team_members: true,
+	});
+	const url = new URL(String(spy.mock.calls[0]?.[0]));
+	expect(url.searchParams.get('page')).toBe('2');
+	expect(url.searchParams.get('per_page')).toBe('20');
+	expect(result).toEqual(page);
+	if (Array.isArray(result)) throw new Error('Expected the team page envelope');
+	const total: string | number | null | undefined = result.summary?.count;
+	expect(total).toBe(80);
+	expect(result.teams[0]?.members?.[0]?.first_name).toBe('Jane');
+});
+it('types WebVTT content, processing status and extra caption properties', async () => {
+	const content =
+		'WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nThis is a test caption.\n';
+	const track = {
+		id: 1011,
+		status: 'published',
+		language: 'en',
+		is_default: true,
+		extra: 'kept',
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ content }))
+		.mockResolvedValueOnce(Response.json({ status: 'in_process' }))
+		.mockResolvedValueOnce(Response.json(track));
+	const vtt: string = (await api.captions.content({ id: 1011 })).content;
+	const status: string = (await api.captions.getContentStatus({ id: 1011 }))
+		.status;
+	const item = await api.captions.get({ id: 1011 });
+	const language: string | null | undefined = item.language;
+	expect([vtt, status, language]).toEqual([content, 'in_process', 'en']);
+	expect(item).toEqual(track);
+	expect(
+		vidyardEndpointSchemas['captions.content'].output.safeParse({ content: 3 })
+			.success,
+	).toBe(false);
+	expect(
+		vidyardEndpointSchemas['captions.getContentStatus'].output.safeParse({
+			status: {},
+		}).success,
+	).toBe(false);
 });

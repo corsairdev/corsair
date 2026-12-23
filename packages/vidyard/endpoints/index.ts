@@ -13,6 +13,44 @@ const record = z.looseObject({
 	uuid: text.nullish(),
 });
 const entity = record.extend({ id });
+const team = record.extend({
+	is_admin: flag.nullish(),
+	account_id: id.nullish(),
+	created_at: num.nullish(),
+	updated_at: num.nullish(),
+	member_count: num.nullish(),
+	members: z
+		.looseObject({
+			id: id.optional(),
+			first_name: z.string().nullish(),
+			last_name: z.string().nullish(),
+			email: z.string().nullish(),
+		})
+		.array()
+		.nullish(),
+});
+const summary = z.looseObject({
+	page: num.nullish(),
+	per_page: num.nullish(),
+	count: num.nullish(),
+});
+const caption = record.extend({
+	status: z.string().nullish(),
+	language: z.string().nullish(),
+	plain_text: z.string().nullish(),
+	formatted_language_name: z.string().nullish(),
+	localized_language_name: z.string().nullish(),
+	is_default: flag.nullish(),
+	srt_url: z.string().nullish(),
+	vtt_url: z.string().nullish(),
+	txt_url: z.string().nullish(),
+	srt_download_url: z.string().nullish(),
+	vtt_download_url: z.string().nullish(),
+	txt_download_url: z.string().nullish(),
+	created_at: num.nullish(),
+	updated_at: num.nullish(),
+});
+
 const tag = z.strictObject({ name: text });
 const chapter = z.strictObject({
 	position: z.int(),
@@ -1162,12 +1200,17 @@ export const operations = {
 		'/teams',
 		z.strictObject({
 			admin: flag.optional(),
+			page: num.optional(),
+			per_page: num.optional(),
 			includes: z.string().optional(),
 			query: z.string().optional(),
 			enable_query_team_members: flag.optional(),
 		}),
-		z.union([record.array(), z.looseObject({ teams: record.array() })]),
-		'Gets a list of teams in your account.',
+		z.union([
+			team.array(),
+			z.looseObject({ teams: team.array(), summary: summary.nullish() }),
+		]),
+		'List teams. Pass page and per_page to continue through summary.count results.',
 		'',
 	),
 	'thumbnails.playerSelectedThumbnails': operation(
@@ -1290,7 +1333,7 @@ export const operations = {
 		'GET',
 		'/captions/:id/content',
 		z.strictObject({ id: id }),
-		record,
+		z.looseObject({ content: z.string() }),
 		'Get caption VTT content.',
 		'',
 	),
@@ -1300,7 +1343,7 @@ export const operations = {
 		'GET',
 		'/captions/:id/content/status',
 		z.strictObject({ id: id }),
-		record,
+		z.looseObject({ status: text }),
 		'Check VTT processing. A complete status means captions.content is ready.',
 		'',
 	),
@@ -1320,7 +1363,7 @@ export const operations = {
 			detected_language: z.string().optional(),
 			detected_language_confidence: num.optional(),
 		}),
-		z.union([record, z.null()]),
+		z.union([caption, z.null()]),
 		'Add a caption track from an SRT or VTT URL and optionally make it the default.',
 		'',
 	),
@@ -1330,7 +1373,7 @@ export const operations = {
 		'DELETE',
 		'/captions/:id',
 		z.strictObject({ id: id }),
-		z.union([record, z.null()]),
+		z.union([caption, z.null()]),
 		'Delete a caption.',
 		'',
 	),
@@ -1340,7 +1383,7 @@ export const operations = {
 		'PATCH',
 		'/captions/:id/draft',
 		z.strictObject({ id: id }),
-		z.union([record, z.null()]),
+		z.union([caption, z.null()]),
 		'Move a complete or published caption to draft. Viewers lose access to a published caption until you publish it again.',
 		'',
 	),
@@ -1355,7 +1398,7 @@ export const operations = {
 			order_by: z.string().optional(),
 			direction: z.string().optional(),
 		}),
-		record.array(),
+		caption.array(),
 		'Gets all captions for a video that satisfies the provided filtering and sorting parameters (if any).',
 		'',
 	),
@@ -1365,7 +1408,7 @@ export const operations = {
 		'PATCH',
 		'/captions/:id/publish',
 		z.strictObject({ id: id }),
-		z.union([record, z.null()]),
+		z.union([caption, z.null()]),
 		'Publish the draft captions to viewers.',
 		'',
 	),
@@ -1375,7 +1418,7 @@ export const operations = {
 		'GET',
 		'/captions/:id',
 		z.strictObject({ id: id }),
-		record,
+		caption,
 		'Get a caption.',
 		'',
 	),
@@ -1395,7 +1438,7 @@ export const operations = {
 			detected_language: z.string().optional(),
 			detected_language_confidence: num.optional(),
 		}),
-		z.union([record, z.null()]),
+		z.union([caption, z.null()]),
 		'Updates a caption.',
 		'',
 	),
