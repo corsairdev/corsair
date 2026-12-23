@@ -2744,6 +2744,8 @@ export const revenuecatEndpointInputSchemas = {
 		body: inputConfigureAppStoreServerNotificationsRequest.optional(),
 	}),
 	'apps.listPublicKeys': z.strictObject({
+		starting_after: z.string().min(1).optional(),
+		limit: z.number().int().positive().optional(),
 		project_id: segment,
 		app_id: segment,
 	}),
@@ -2751,7 +2753,11 @@ export const revenuecatEndpointInputSchemas = {
 		project_id: segment,
 		app_id: segment,
 	}),
-	'audiences.list': z.strictObject({ project_id: segment }),
+	'audiences.list': z.strictObject({
+		starting_after: z.string().min(1).optional(),
+		limit: z.number().int().positive().optional(),
+		project_id: segment,
+	}),
 	'audiences.create': z.strictObject({
 		project_id: segment,
 		body: inputCreateAudienceRequest,
@@ -3029,7 +3035,11 @@ export const revenuecatEndpointInputSchemas = {
 		project_id: segment,
 		body: inputCreateCustomerRequest,
 	}),
-	'customers.listBlocked': z.strictObject({ project_id: segment }),
+	'customers.listBlocked': z.strictObject({
+		starting_after: z.string().min(1).optional(),
+		limit: z.number().int().positive().optional(),
+		project_id: segment,
+	}),
 	'customers.unblock': z.strictObject({
 		project_id: segment,
 		customer_id: segment,

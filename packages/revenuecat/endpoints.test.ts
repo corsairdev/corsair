@@ -8,12 +8,14 @@ import { revenuecat } from './index';
 // JSON shapes vary by operation. The table exercises each public validator on its own fixture.
 type Case = {
 	id: string;
+	// Keys depend on the selected route and its validated input schema.
 	args: Record<string, unknown>;
 	path: string;
 	method: string;
 	status: number;
 	headers: Record<string, string>;
 	query: string[][];
+	// Request and response shapes vary by operation and are checked at runtime.
 	response: unknown;
 };
 const cases: Case[] = JSON.parse(
@@ -36,6 +38,7 @@ it.each(cases)('$id follows the v2 reference', async (c) => {
 	const run = (
 		endpoints[group] as Record<
 			string,
+			// Each operation validates the decoded reply with its own response schema.
 			(ctx: never, args: never) => Promise<unknown>
 		>
 	)[action]!;
@@ -54,6 +57,11 @@ it.each(cases)('$id follows the v2 reference', async (c) => {
 		} as http.ResolvedFile);
 	const spy = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(response);
 	const value = await run({ key } as never, c.args as never);
+	if (c.status === 302)
+		expect(http.resolveFileInput).toHaveBeenCalledWith(
+			expect.anything(),
+			expect.objectContaining({ httpsOnly: true }),
+		);
 	if (c.status === 302)
 		expect(value).toMatchObject({ filename: 'invoice.pdf', byteLength: 4 });
 	else if (c.response === null) expect(value).toBeNull();
@@ -110,7 +118,7 @@ it('removes only documented secrets from outbound webhook records', async () => 
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json({ items: [hook] }));
 	expect(await api.webhooks.list({ project_id: 'p' })).toEqual({
-		items: [{ id: 'h', url: 'https://user:***@example.org/path' }],
+		items: [{ id: 'h', url: 'https://example.org' }],
 	});
 });
 it('retains status and backoff but never the error body', async () => {
@@ -156,4 +164,88 @@ it('rejects paths, headers and unsafe edits before the network', async () => {
 			plugins: [revenuecat({ key: 'bad\nkey' })],
 		}).revenuecat.api.projects.list({}),
 	).rejects.toThrow('auth-missing');
+});
+it('passes page controls to apps.listPublicKeys', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 403 }));
+	await expect(
+		endpoints.apps.listPublicKeys({ key } as never, {
+			project_id: 'proj1ab2c3d4',
+			app_id: 'app1ab2c3d4',
+			starting_after: 'after-id',
+			limit: 10,
+		}),
+	).rejects.toMatchObject({ status: 403 });
+	const url = new URL(String(spy.mock.calls.at(-1)?.[0]));
+	expect(Object.fromEntries(url.searchParams)).toMatchObject({
+		starting_after: 'after-id',
+		limit: '10',
+	});
+});
+it('passes page controls to audiences.list', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 403 }));
+	await expect(
+		endpoints.audiences.list({ key } as never, {
+			project_id: 'proj1ab2c3d4',
+			starting_after: 'after-id',
+			limit: 10,
+		}),
+	).rejects.toMatchObject({ status: 403 });
+	const url = new URL(String(spy.mock.calls.at(-1)?.[0]));
+	expect(Object.fromEntries(url.searchParams)).toMatchObject({
+		starting_after: 'after-id',
+		limit: '10',
+	});
+});
+it('passes page controls to customers.listBlocked', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 403 }));
+	await expect(
+		endpoints.customers.listBlocked({ key } as never, {
+			project_id: 'proj1ab2c3d4',
+			starting_after: 'after-id',
+			limit: 10,
+		}),
+	).rejects.toMatchObject({ status: 403 });
+	const url = new URL(String(spy.mock.calls.at(-1)?.[0]));
+	expect(Object.fromEntries(url.searchParams)).toMatchObject({
+		starting_after: 'after-id',
+		limit: '10',
+	});
+});
+
+it('validates resolved asset media before sending and infers known filename types', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ id: 'asset' }));
+	const file = { filename: 'font.ttf', base64: 'QUJD' };
+	await expect(
+		api.assets.createMediaAsset({ project_id: 'p', body: { file } }),
+	).rejects.toThrow('Unsupported');
+	expect(spy).not.toHaveBeenCalled();
+	await api.assets.createFont({ project_id: 'p', body: { file } });
+	expect(JSON.parse(String(spy.mock.calls[0]?.[1]?.body))).toMatchObject({
+		content_type: 'font/ttf',
+	});
+});
+it('warns before replaying a mutation after an embedded server error', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ object: 'error', type: 'server_error' }),
+		);
+	await expect(
+		api.assets.createFont({
+			project_id: 'p',
+			body: {
+				filename: 'font.ttf',
+				content_type: 'font/ttf',
+				file_data_base64: 'QUJD',
+			},
+		}),
+	).rejects.toThrow('Check the outcome');
 });

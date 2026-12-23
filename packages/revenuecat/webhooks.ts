@@ -5,7 +5,11 @@ import type {
 	RawWebhookRequest,
 } from 'corsair/core';
 import { z } from 'zod';
-import type { RevenueCatContext } from './index';
+import type {
+	RevenueCatContext,
+	RevenueCatPlugin,
+	RevenueCatPluginOptions,
+} from './index.js';
 
 // https://www.revenuecat.com/docs/integrations/webhooks/event-types-and-fields
 const events = {
@@ -133,7 +137,7 @@ function webhook(
 					statusCode: 401,
 					error: 'Invalid RevenueCat signature',
 				};
-			const data = result.safeParse(parse(request.rawBody ?? request.payload));
+			const data = result.safeParse(parse(request.payload));
 			if (!data.success || data.data.type !== events[name])
 				return {
 					success: false,
@@ -159,3 +163,29 @@ export const webhookSchemas = Object.fromEntries(
 		},
 	]),
 );
+
+type Hooks = RevenueCatPlugin<RevenueCatPluginOptions>['webhookHooks'];
+// User hooks may transform the decoded payload, but must never see an
+// unauthenticated delivery or replace the bytes used for verification.
+export function protect(hooks: Hooks): Hooks {
+	if (!hooks?.events) return hooks;
+	const events = { ...hooks.events };
+	for (const name of names) {
+		const hook = events[name];
+		const before = hook?.before;
+		if (!before) continue;
+		events[name] = {
+			...hook,
+			before: async (ctx, request) => {
+				if (
+					!request.hubVerified &&
+					!verify(request.headers, request.rawBody, ctx.key)
+				)
+					return { ctx, args: request, continue: true };
+				const next = await before(ctx, request);
+				return { ...next, args: { ...request, payload: next.args.payload } };
+			},
+		};
+	}
+	return { events };
+}

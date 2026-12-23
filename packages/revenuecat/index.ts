@@ -12,11 +12,20 @@ import type {
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { resolveManagedAccessToken } from 'corsair/hub';
 
-import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
-import { errorHandlers } from './error-handlers';
-import { RevenueCatSchema } from './schema';
-import { match, webhookContract, webhookSchemas, webhooks } from './webhooks';
+import { endpointMeta, endpointSchemas, endpoints } from './endpoints/index.js';
+import { errorHandlers } from './error-handlers.js';
+import { RevenueCatSchema as schema } from './schema';
+import {
+	match,
+	protect,
+	webhookContract,
+	webhookSchemas,
+	webhooks,
+} from './webhooks.js';
 
+// Keep the public schema structural. The package validator requires this
+// directory import, which NodeNext consumers cannot resolve in declarations.
+const RevenueCatSchema = schema;
 const secret = { account: ['webhook_secret'] as const };
 export const revenuecatAuthConfig = {
 	api_key: secret,
@@ -103,7 +112,7 @@ export function revenuecat<const T extends RevenueCatPluginOptions>(
 		webhooks,
 		webhookSchemas,
 		webhookContract,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: protect(options.webhookHooks),
 		endpointMeta: endpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof endpoints
 		>,
@@ -139,7 +148,11 @@ export function revenuecat<const T extends RevenueCatPluginOptions>(
 			if (source === 'webhook') {
 				return (
 					(await stored(() => ctx.keys?.get_webhook_secret?.())) ??
-					(fallback ? options.webhookSecret : undefined) ??
+					(fallback &&
+					options.authType !== 'managed' &&
+					ctx.authType !== 'managed'
+						? options.webhookSecret
+						: undefined) ??
 					''
 				);
 			}
@@ -169,4 +182,4 @@ export function revenuecat<const T extends RevenueCatPluginOptions>(
 export {
 	revenuecatEndpointInputSchemas,
 	revenuecatEndpointOutputSchemas,
-} from './endpoints/types';
+} from './endpoints/types.js';

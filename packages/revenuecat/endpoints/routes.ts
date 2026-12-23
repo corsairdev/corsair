@@ -73,7 +73,7 @@ export const routes = {
 	'apps.listPublicKeys': {
 		method: 'GET',
 		path: '/projects/{project_id}/apps/{app_id}/public_api_keys',
-		query: [],
+		query: ['starting_after', 'limit'],
 		description:
 			'List app key IDs and environments without the key values. Requires project_configuration:apps:read.',
 		riskLevel: 'read',
@@ -89,7 +89,7 @@ export const routes = {
 	'audiences.list': {
 		method: 'GET',
 		path: '/projects/{project_id}/audiences',
-		query: [],
+		query: ['starting_after', 'limit'],
 		description: 'Get a list of Audiences. Requires audiences:audiences:read.',
 		riskLevel: 'read',
 	},
@@ -296,7 +296,7 @@ export const routes = {
 	'customers.listBlocked': {
 		method: 'GET',
 		path: '/projects/{project_id}/customers/blocked_customers',
-		query: [],
+		query: ['starting_after', 'limit'],
 		description:
 			'List blocked customers. Requires customer_information:customers:read.',
 		riskLevel: 'read',

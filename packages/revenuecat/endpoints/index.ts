@@ -1,12 +1,12 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import type { z } from 'zod';
-import { send } from '../client';
-import type { RevenueCatContext } from '../index';
-import { routes } from './routes';
+import { send } from '../client.js';
+import type { RevenueCatContext } from '../index.js';
+import { routes } from './routes.js';
 import {
 	revenuecatEndpointInputSchemas as inputs,
 	revenuecatEndpointOutputSchemas as outputs,
-} from './types';
+} from './types.js';
 
 type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;

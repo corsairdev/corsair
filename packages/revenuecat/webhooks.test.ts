@@ -28,14 +28,37 @@ it('verifies the exact bytes and timestamp and delivers only identifiers to hook
 	);
 	expect(webhookContract.eventName(request)).toBe('events.initialPurchase');
 	const after = jest.fn();
+	const seen = jest.fn();
 	const client = createCorsair({
 		plugins: [
 			revenuecat({
 				webhookSecret: 'fixture',
-				webhookHooks: { events: { initialPurchase: { after } } },
+				webhookHooks: {
+					events: {
+						initialPurchase: {
+							after,
+							before: (ctx, args) => {
+								seen();
+								return {
+									ctx,
+									args: {
+										...args,
+										payload: {
+											...args.payload,
+											event: { ...args.payload.event, app_user_id: 'edited' },
+										},
+									},
+									continue: true,
+								};
+							},
+						},
+					},
+				},
 			}),
 		],
 	});
+	await processWebhook(client, headers, rawBody + ' ');
+	expect(seen).not.toHaveBeenCalled();
 	const delivered = await processWebhook(client, headers, rawBody);
 	expect(delivered).toMatchObject({
 		action: 'events.initialPurchase',
@@ -48,6 +71,7 @@ it('verifies the exact bytes and timestamp and delivers only identifiers to hook
 	expect(event.data).toMatchObject({ id: 'UniqueIdentifierOfEvent' });
 	expect(event.data).not.toHaveProperty('subscriber_attributes');
 	expect(after).toHaveBeenCalledTimes(1);
+	expect(after.mock.calls[0][1].data.app_user_id).toBe('edited');
 	jest.spyOn(Date, 'now').mockReturnValue(1800000301000);
 	expect(webhookContract.verify(request, 'fixture')).toBe(false);
 });

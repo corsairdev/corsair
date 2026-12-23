@@ -1,7 +1,7 @@
 import { AuthMissingError } from 'corsair/core';
 import type { FileInput } from 'corsair/http';
 import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
-import { routes } from './endpoints/routes';
+import { routes } from './endpoints/routes.js';
 
 type Id = keyof typeof routes;
 // Metadata, store settings and paywall components can contain arbitrary JSON.
@@ -16,11 +16,7 @@ function clean(id: Id, item: unknown) {
 		Reflect.deleteProperty(item, 'signing_secret');
 		if (typeof item.url === 'string') {
 			try {
-				const target = new URL(item.url);
-				if (target.password) {
-					target.password = '***';
-					item.url = target.href;
-				}
+				item.url = new URL(item.url).origin;
 			} catch {
 				Reflect.deleteProperty(item, 'url');
 			}
@@ -38,6 +34,7 @@ function clean(id: Id, item: unknown) {
 		Reflect.deleteProperty(item, 'app_secret');
 	}
 }
+// Request and response shapes vary by operation and are checked at runtime.
 function scrub(id: Id, value: unknown) {
 	if (!object(value)) return value;
 	clean(id, value);
@@ -51,6 +48,7 @@ function retryAfter(r: Response) {
 	const ms = /^\d+$/.test(h) ? Number(h) * 1000 : Date.parse(h) - Date.now();
 	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
+// Request and response shapes vary by operation and are checked at runtime.
 async function content(id: Id, body: unknown) {
 	if (!object(body)) return body;
 	if (
@@ -60,9 +58,34 @@ async function content(id: Id, body: unknown) {
 		const file = await resolveFileInput(body.file as FileInput, {
 			maxBytes: (id === 'assets.createFont' ? 5 : 2) * 1024 * 1024,
 		});
+		const filename = String(body.filename ?? file.filename);
+		const ext = filename.split('.').pop()?.toLowerCase() ?? '';
+		const types: Record<string, string> = {
+			ttf: 'font/ttf',
+			otf: 'font/otf',
+			jpg: 'image/jpeg',
+			jpeg: 'image/jpeg',
+			png: 'image/png',
+			webp: 'image/webp',
+			heic: 'image/heic',
+			heif: 'image/heif',
+			avif: 'image/avif',
+		};
+		const media =
+			body.content_type ??
+			(!file.contentType || file.contentType === 'application/octet-stream'
+				? types[ext]
+				: file.contentType);
+		const kind = id === 'assets.createFont' ? 'font/' : 'image/';
+		if (
+			typeof media !== 'string' ||
+			!Object.values(types).includes(media) ||
+			!media.startsWith(kind)
+		)
+			throw new Error('Unsupported RevenueCat asset type');
 		return {
-			filename: body.filename ?? file.filename,
-			content_type: body.content_type ?? file.contentType,
+			filename,
+			content_type: media,
 			file_data_base64: Buffer.from(file.bytes).toString('base64'),
 		};
 	}
@@ -83,6 +106,7 @@ export async function send(
 	key: string,
 	id: Id,
 	args: Fields,
+	// Each operation validates the decoded reply with its own response schema.
 ): Promise<unknown> {
 	if (!key || /[^!-~]/.test(key))
 		throw new AuthMissingError('revenuecat', 'access_token');
@@ -130,12 +154,13 @@ export async function send(
 			throw new Error('Missing RevenueCat invoice location');
 		const file = await resolveFileInput(
 			{ url: location, filename: 'invoice.pdf' },
-			{ maxBytes: 32 * 1024 * 1024 },
+			{ maxBytes: 32 * 1024 * 1024, httpsOnly: true },
 		);
 		return toFileOutput(file.bytes, 'application/pdf', {
 			filename: 'invoice.pdf',
 		});
 	}
+	// Request and response shapes vary by operation and are checked at runtime.
 	let data: unknown;
 	try {
 		const text = await response.text();
@@ -171,7 +196,21 @@ export async function send(
 				status +
 				')' +
 				(code ? ' ' + code : '') +
-				(status >= 500 ? warning : ''),
+				(status >= 500 ||
+				status === 408 ||
+				(response.ok &&
+					(!code ||
+						![
+							'invalid_request',
+							'resource_not_found',
+							'unauthorized',
+							'forbidden',
+							'unprocessable_entity',
+							'resource_already_exists',
+							'rate_limit_exceeded',
+						].includes(code)))
+					? warning
+					: ''),
 			{ retryAfter: retryAfter(response) },
 		);
 	}
