@@ -1782,6 +1782,7 @@ export const BaseProviders = [
 	'textit',
 	'textrazor',
 	'theirstack',
+	'thejobsapi',
 	'theoddsapi',
 	'thesportsdb',
 	'thinkific',
@@ -3796,6 +3797,7 @@ export const ProviderDisplayNames = {
 	telegram: 'Telegram',
 	textit: 'TextIt',
 	theirstack: 'TheirStack',
+	thejobsapi: 'The Jobs API',
 	theoddsapi: 'The Odds API',
 	textrazor: 'TextRazor',
 	thesportsdb: 'TheSportsDB',
@@ -5819,6 +5821,7 @@ export type AllProviders =
 	| 'textit'
 	| 'textrazor'
 	| 'theirstack'
+	| 'thejobsapi'
 	| 'theoddsapi'
 	| 'thesportsdb'
 	| 'thinkific'

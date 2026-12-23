@@ -1,0 +1,304 @@
+---
+title: "The Jobs API API reference"
+sidebarTitle: "API"
+description: "API reference for the The Jobs API plugin in Corsair: every `thejobsapi.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Jobs
+
+### get
+
+`jobs.get`
+
+Get one job by id with its full description, whatever its status.
+
+**Risk:** `read`
+
+```ts
+await corsair.thejobsapi.api.jobs.get({ id: 1834 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job id, as returned by `jobs.search`. |
+
+Returns the job with `description_text`, `description_html` and `source_fields`, whatever its status: an expired job comes back with `status: "expired"`. An unknown id is a 404. Each successful call counts as one job.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `organization` | `string \| null` | No | The employer. |
+| `url` | `string \| null` | No | The original posting. |
+| `apply_url` | `string \| null` | No | Set when the employer publishes a separate application link. |
+| `source` | `string \| null` | No | Source system, for example "greenhouse". |
+| `source_type` | `string \| null` | No | — |
+| `board` | `string \| null` | No | — |
+| `status` | `string \| null` | No | "active" or "expired". |
+| `posted_at` | `string \| null` | No | The employer's date, when published. |
+| `first_seen_at` | `string \| null` | No | When the API first collected the job. |
+| `updated_at` | `string \| null` | No | — |
+| `expired_at` | `string \| null` | No | — |
+| `valid_through` | `string \| null` | No | — |
+| `locations` | `object[] \| null` | No | — |
+| `remote` | `boolean \| null` | No | — |
+| `work_arrangement` | `string \| null` | No | — |
+| `employment_types` | `string[] \| null` | No | — |
+| `salary` | `object \| null` | No | Present only when the employer stated it. Never estimated. |
+| `description_text` | `string \| null` | No | — |
+| `description_html` | `string \| null` | No | — |
+| `source_fields` | `object \| null` | No | Extra fields the employer published, with their source path. null when the source format is not supported yet. |
+| `text_status` | `string \| null` | No | "temporarily_unavailable" when the archived text could not be read for this call. |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  label?: string | null,
+  city?: string | null,
+  state?: string | null,
+  province?: string | null,
+  region?: string | null,
+  country?: string | null,
+  postal_code?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  precision?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="salary full type">
+
+```text
+{
+  min?: number | null,
+  max?: number | null,
+  currency?: string | null,
+  period?: string | null,
+  source?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`jobs.search`
+
+Search active jobs in one country (US, CA, GB, AU or DE), newest first, by title, keywords, place, source, job type, pay and remote. Returns one page and a `next_cursor`; a page can be short or empty while the cursor is still set.
+
+**Risk:** `read`
+
+```ts
+await corsair.thejobsapi.api.jobs.search({
+	country: 'US',
+	q: 'nurse',
+	state: ['TX'],
+	has_salary: true,
+	window: '7d',
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `US \| CA \| GB \| UK \| AU \| DE` | No | Country to read: US, CA, GB (or UK), AU or DE. Left out, the API reads the United States, or the one country of a single-country plan. |
+| `q` | `string` | No | Search the title, employer and description. All words must match unless joined with OR. Also "exact phrase", -exclude and prefix*. |
+| `title` | `string` | No | Search the title only, with the same syntax as `q`. |
+| `state` | `string[]` | No | United States: state codes or names, for example ["NY","TX"]. |
+| `province` | `string[]` | No | Canada: province or territory codes or names, for example ["ON","BC"]. |
+| `region` | `string[]` | No | UK nations (ENG, SCT, WLS, NIR), Australian states and territories (NSW, VIC, ...) or German Länder (BY, NW, ... or names). |
+| `city` | `string` | No | A city in the chosen country, ideally with its region: "Toronto, ON", "Houston, TX". An unknown or ambiguous city is a 400. |
+| `source` | `string[]` | No | Source systems, for example ["workday","greenhouse"]. `stats.get` lists them. |
+| `employment_type` | `(FULL_TIME \| PART_TIME \| CONTRACTOR \| TEMPORARY \| INTERN \| VOLUNTEER \| PER_DIEM)[]` | No | — |
+| `remote` | `boolean` | No | true for remote jobs only, false to leave them out. |
+| `has_salary` | `boolean` | No | true for jobs with a salary stated by the employer, false for jobs without. |
+| `window` | `1h \| 24h \| 7d \| 30d \| 6m` | No | Only jobs first seen within this time. |
+| `description` | `none \| text \| html \| both` | No | Adds `description_text` and/or `description_html` to each job. Default none. |
+| `limit` | `number` | No | Jobs per page, 1 to 1000. Default 20. Every job returned counts against the plan. |
+| `cursor` | `string` | No | The `next_cursor` of the previous page. Keep the same filters while paging. |
+
+Filters combine with AND. `q` and `title` accept `"an exact phrase"`, `OR`, `-exclude` and `prefix*`. `state` is for the United States, `province` for Canada and `region` for the United Kingdom, Australia and Germany. Each job returned is saved to the `jobs` table without its description text. See [Search jobs](https://thejobsapi.com/docs/jobs).
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | Pass back as `cursor` for the next page. null when there are no more results. A page can be short or empty while this is still set. |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  id: number,
+  title?: string | null,
+  organization?: string | null,
+  url?: string | null,
+  apply_url?: string | null,
+  source?: string | null,
+  source_type?: string | null,
+  board?: string | null,
+  status?: string | null,
+  posted_at?: string | null,
+  first_seen_at?: string | null,
+  updated_at?: string | null,
+  expired_at?: string | null,
+  valid_through?: string | null,
+  locations?: {
+    label?: string | null,
+    city?: string | null,
+    state?: string | null,
+    province?: string | null,
+    region?: string | null,
+    country?: string | null,
+    postal_code?: string | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    precision?: string | null
+  }[] | null,
+  remote?: boolean | null,
+  work_arrangement?: string | null,
+  employment_types?: string[] | null,
+  salary?: {
+    min?: number | null,
+    max?: number | null,
+    currency?: string | null,
+    period?: string | null,
+    source?: string | null
+  } | null,
+  description_text?: string | null,
+  description_html?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Stats
+
+### get
+
+`stats.get`
+
+Count active jobs per source and per state, province or region for one country.
+
+**Risk:** `read`
+
+```ts
+await corsair.thejobsapi.api.stats.get({ country: 'CA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `US \| CA \| GB \| UK \| AU \| DE` | No | Country to read: US, CA, GB (or UK), AU or DE. Left out, the API reads the United States, or the one country of a single-country plan. |
+
+Counts are active source records, so a job listed by two sources is counted under both. The region list is `by_state` for the United States, `by_province` for Canada and `by_region` for the United Kingdom, Australia and Germany. For a few minutes after a service restart the API answers 503 with `Retry-After`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string \| null` | No | — |
+| `generated_at` | `string \| null` | No | When the figures were computed. |
+| `by_source` | `object[] \| null` | No | — |
+| `by_state` | `object[] \| null` | No | United States. |
+| `by_province` | `object[] \| null` | No | Canada. |
+| `by_region` | `object[] \| null` | No | United Kingdom, Australia and Germany. |
+| `boards` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="by_source full type">
+
+```text
+{
+  active_jobs?: number | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="by_state full type">
+
+```text
+{
+  active_jobs?: number | null,
+  state?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="by_province full type">
+
+```text
+{
+  active_jobs?: number | null,
+  province?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="by_region full type">
+
+```text
+{
+  active_jobs?: number | null,
+  region?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="boards full type">
+
+```text
+{
+  system?: string | null,
+  boards?: number | null,
+  active?: number | null,
+  with_country_jobs?: number | null,
+  failing?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
