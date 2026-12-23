@@ -1,0 +1,232 @@
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import type {
+	CorsairWebhook,
+	PluginWebhookContract,
+	RawWebhookRequest,
+	WebhookSubscribeRequest,
+} from 'corsair/core';
+import { WebhookSubscribeError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { z } from 'zod';
+import { send } from './client';
+import type { GenesysContext } from './index';
+
+const payload = z.looseObject({
+	id: z.string().min(1),
+	type: z.string().min(1),
+	channel: z.looseObject({
+		platform: z.literal('Open'),
+		id: z.string().min(1),
+	}),
+	conversationId: z.string().optional(),
+});
+const result = z.object({
+	id: z.string(),
+	channelId: z.string(),
+	type: z.string(),
+	conversationId: z.string().optional(),
+});
+function parse(value: unknown) {
+	try {
+		return payload.safeParse(
+			typeof value === 'string' ? JSON.parse(value) : value,
+		).data;
+	} catch {
+		return undefined;
+	}
+}
+function signature(headers: RawWebhookRequest['headers']) {
+	const all = Object.entries(headers).filter(
+		([key]) => key.toLowerCase() === 'x-hub-signature-256',
+	);
+	const value = all[0]?.[1];
+	return all.length === 1 && typeof value === 'string' ? value : '';
+}
+function verify(
+	headers: RawWebhookRequest['headers'],
+	raw: string | undefined,
+	secret: string,
+) {
+	const value = signature(headers);
+	if (!raw || !secret || !/^sha256=[a-zA-Z0-9+/]{43}=$/.test(value))
+		return false;
+	const expected = createHmac('sha256', secret).update(raw).digest('base64');
+	return timingSafeEqual(Buffer.from(expected), Buffer.from(value.slice(7)));
+}
+export const match = (req: RawWebhookRequest) =>
+	!!signature(req.headers) && !!parse(req.body);
+const outbound: CorsairWebhook<
+	GenesysContext,
+	z.infer<typeof payload>,
+	z.infer<typeof result>
+> = {
+	match: (req) => !!parse(req.body),
+	handler: async (ctx, req) => {
+		const data = parse(req.rawBody ?? req.payload);
+		if (
+			!data ||
+			(!req.hubVerified && !verify(req.headers, req.rawBody, ctx.key))
+		)
+			return {
+				success: false,
+				statusCode: 401,
+				error: 'Invalid Genesys Open Messaging delivery',
+			};
+		return {
+			success: true,
+			data: {
+				id: data.id,
+				type: data.type,
+				conversationId: data.conversationId,
+				channelId: data.channel.id,
+			},
+		};
+	},
+};
+export const webhooks = { messages: { outbound } };
+export const webhookSchemas = {
+	'messages.outbound': {
+		payload,
+		response: result,
+		description:
+			'Outbound Open Messaging notification from the configured integration. Returns message and channel identifiers and the message type.',
+	},
+};
+
+type Context = { key: string };
+const integrationId = z.string().regex(/^[A-Za-z0-9_-]+$/);
+const row = z.object({
+	id: integrationId,
+	name: z.string(),
+	outboundNotificationWebhookUrl: z.string(),
+	createStatus: z.string().nullish(),
+});
+const page = z.object({
+	entities: z.array(row),
+	pageCount: z.number().int().nonnegative().nullish(),
+	nextUri: z.string().nullish(),
+});
+const base = 'ConversationsMessagingIntegrationsOpen';
+async function call(
+	ctx: Context,
+	verb: 'get' | 'delete' | 'post',
+	args: Record<string, unknown>,
+) {
+	try {
+		return await send(
+			ctx.key,
+			'conversations.' +
+				verb +
+				base +
+				('integrationId' in args ? 'IntegrationId' : ''),
+			args,
+			true,
+		);
+	} catch (e) {
+		if (e instanceof ApiError && e.status === 403)
+			throw new WebhookSubscribeError(
+				'missing_scope',
+				'Messaging integration ' +
+					{ post: 'add', get: 'view', delete: 'delete' }[verb] +
+					' permission required',
+			);
+		if (e instanceof ApiError && e.status === 404 && 'integrationId' in args)
+			return null;
+		throw e;
+	}
+}
+function marker(url: string) {
+	return (
+		'Corsair Open ' +
+		createHash('sha256').update(url).digest('hex').slice(0, 24) +
+		' '
+	);
+}
+async function remove(ctx: Context, id: string, expected?: string) {
+	const integrationId = integrationIdSchema(id);
+	const current = await call(ctx, 'get', { integrationId });
+	if (current === null) return;
+	const entry = row.parse(current);
+	const prefix = marker(entry.outboundNotificationWebhookUrl);
+	if (
+		entry.id !== id ||
+		!entry.name.startsWith(prefix) ||
+		!/^[0-9a-f]{24}$/.test(entry.name.slice(prefix.length)) ||
+		(expected && entry.name !== expected)
+	)
+		throw new Error(
+			'Refusing to remove an unrelated Open Messaging integration',
+		);
+	await call(ctx, 'delete', { integrationId });
+}
+function integrationIdSchema(value: string) {
+	return integrationId.parse(value);
+}
+async function subscribe(
+	ctx: Context,
+	{ target, secret }: WebhookSubscribeRequest,
+) {
+	const url = new URL(target);
+	if (
+		url.protocol !== 'https:' ||
+		url.port ||
+		url.username ||
+		url.password ||
+		url.hash ||
+		secret.length <= 15
+	)
+		throw new Error(
+			'Open Messaging requires HTTPS on port 443 and a signing secret longer than 15 characters',
+		);
+	const prefix = marker(target);
+	const name =
+		prefix +
+		createHmac('sha256', secret).update(target).digest('hex').slice(0, 24);
+	const stale: z.infer<typeof row>[] = [];
+	let found: string | undefined;
+	for (let pageNumber = 1; ; pageNumber++) {
+		const list = page.parse(
+			await call(ctx, 'get', { pageNumber, pageSize: 100 }),
+		);
+		for (const entry of list.entities) {
+			if (
+				entry.outboundNotificationWebhookUrl !== target ||
+				!entry.name.startsWith(prefix) ||
+				!/^[0-9a-f]{24}$/.test(entry.name.slice(prefix.length))
+			)
+				continue;
+			if (!found && entry.name === name && entry.createStatus !== 'Error')
+				found = entry.id;
+			else stale.push(entry);
+		}
+		if (!list.nextUri && pageNumber >= (list.pageCount ?? 1)) break;
+		if (pageNumber >= 1000)
+			throw new Error(
+				'Cannot establish the last page of Open Messaging integrations',
+			);
+	}
+	for (const entry of stale) await remove(ctx, entry.id, entry.name);
+	if (found) return { vendorId: found };
+	const created = z
+		.object({ id: integrationId, createStatus: z.string().nullish() })
+		.safeParse(
+			await call(ctx, 'post', {
+				body: {
+					name,
+					outboundNotificationWebhookUrl: target,
+					outboundNotificationWebhookSignatureSecretToken: secret,
+				},
+			}),
+		);
+	if (!created.success || created.data.createStatus === 'Error')
+		throw new Error(
+			'Open Messaging setup incomplete. Check the outcome before retrying.',
+		);
+	return { vendorId: created.data.id };
+}
+export const webhookContract = {
+	verify: ({ headers, rawBody }, secret) => verify(headers, rawBody, secret),
+	eventName: ({ rawBody }) => (parse(rawBody) ? 'messages.outbound' : null),
+	subscribe,
+	unsubscribe: (ctx: Context, { vendorId }) => remove(ctx, vendorId),
+} satisfies PluginWebhookContract;
