@@ -849,6 +849,8 @@ export const buildiumEndpointInputSchemas = {
 	}),
 	'rentalProperties.inactivate': z.strictObject({ propertyId: segment }),
 	'inventoryAndAssets.getAssetServiceHistory': z.strictObject({
+		offset: z.number().optional(),
+		limit: z.number().optional(),
 		inventoryAssetId: segment,
 	}),
 	'inventoryAndAssets.createAssetServiceHistory': z.strictObject({
@@ -1075,7 +1077,10 @@ export const buildiumEndpointInputSchemas = {
 				TotalAmount: z.number(),
 			}),
 		}),
-	'inventoryAndAssets.listAssetCategories': z.strictObject({}),
+	'inventoryAndAssets.listAssetCategories': z.strictObject({
+		offset: z.number().optional(),
+		limit: z.number().optional(),
+	}),
 	'ownershipAccountTransactions.updateOwnershipAccountLedgerPayment':
 		z.strictObject({
 			ownershipAccountId: segment,
@@ -1256,6 +1261,8 @@ export const buildiumEndpointInputSchemas = {
 	'inventoryAndAssets.getInventoryStorages': z.strictObject({
 		entitytype: z.string().optional(),
 		entityid: z.number().optional(),
+		offset: z.number().optional(),
+		limit: z.number().optional(),
 	}),
 	'leases.getNote': z.strictObject({ leaseId: segment, noteId: segment }),
 	'leases.updateNote': z.strictObject({
@@ -2804,6 +2811,8 @@ export const buildiumEndpointInputSchemas = {
 	'creditCardAccounts.list': z.strictObject({
 		creditcardaccountstatus: z.string().optional(),
 		name: z.string().optional(),
+		offset: z.number().optional(),
+		limit: z.number().optional(),
 	}),
 	'creditCardAccounts.create': z.strictObject({
 		body: z.strictObject({
@@ -2945,6 +2954,8 @@ export const buildiumEndpointInputSchemas = {
 		name: z.string().optional(),
 		groupid: z.number().optional(),
 		isactive: z.boolean().optional(),
+		offset: z.number().optional(),
+		limit: z.number().optional(),
 		entityType: segment,
 	}),
 	'customFields.createDefinition': z.strictObject({
@@ -2969,6 +2980,8 @@ export const buildiumEndpointInputSchemas = {
 		}),
 	}),
 	'customFields.getValues': z.strictObject({
+		offset: z.number().optional(),
+		limit: z.number().optional(),
 		entityType: segment,
 		entityId: segment,
 	}),
@@ -4078,6 +4091,8 @@ export const buildiumEndpointInputSchemas = {
 		priorities: z.array(z.string()).optional(),
 		assignedtoid: z.number().optional(),
 		tasktitle: z.string().optional(),
+		offset: z.number().optional(),
+		limit: z.number().optional(),
 	}),
 	'rentalOwnerRequests.createTask': z.strictObject({
 		body: z.strictObject({
@@ -5155,14 +5170,17 @@ export const buildiumEndpointOutputSchemas = {
 		IsCompany: z.union([z.boolean(), numeric]).nullish(),
 	}),
 	'applicationTransactions.getApplicationOutstandingBalances': page,
-	'architecturalRequests.getFilesHistoryPaged': z.looseObject({
-		Id: identifier.nullish(),
-		Title: scalar.nullish(),
-		PhysicalFileName: scalar.nullish(),
-		Size: numeric.nullish(),
-		ContentType: scalar.nullish(),
-		UploadedDateTime: scalar.nullish(),
-	}),
+	'architecturalRequests.getFilesHistoryPaged': z.union([
+		page,
+		z.looseObject({
+			Id: identifier,
+			Title: scalar.nullish(),
+			PhysicalFileName: scalar.nullish(),
+			Size: numeric.nullish(),
+			ContentType: scalar.nullish(),
+			UploadedDateTime: scalar.nullish(),
+		}),
+	]),
 	'ownershipAccountTransactions.getOwnershipAccountOutstandingBalances': page,
 	'associationUnits.list': page,
 	'associationUnits.create': z.looseObject({

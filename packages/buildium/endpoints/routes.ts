@@ -776,7 +776,8 @@ export const routes = {
 	'inventoryAndAssets.getAssetServiceHistory': {
 		method: 'GET',
 		path: '/v1/assetservicehistory/{inventoryAssetId}',
-		description: 'Retrieve asset service history',
+		description:
+			'Retrieve asset service history. Supply offset and limit when paging results.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -993,7 +994,8 @@ export const routes = {
 	'inventoryAndAssets.listAssetCategories': {
 		method: 'GET',
 		path: '/v1/assetcategories',
-		description: 'Retrieve all asset categories',
+		description:
+			'Retrieve all asset categories. Supply offset and limit when paging results.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1119,7 +1121,8 @@ export const routes = {
 	'inventoryAndAssets.getInventoryStorages': {
 		method: 'GET',
 		path: '/v1/inventorystorages',
-		description: 'Retrieve all inventory storages',
+		description:
+			'Retrieve all inventory storages. Supply offset and limit when paging results.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -3082,7 +3085,8 @@ export const routes = {
 	'creditCardAccounts.list': {
 		method: 'GET',
 		path: '/v1/creditcardaccounts',
-		description: 'Get all credit card accounts',
+		description:
+			'Get all credit card accounts. Supply offset and limit when paging results.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -3254,7 +3258,8 @@ export const routes = {
 	'customFields.getDefinitionsByEntityType': {
 		method: 'GET',
 		path: '/v1/customfields/entityType/{entityType}/definitions',
-		description: 'Retrieve all custom field definitions for an entity type',
+		description:
+			'Retrieve all custom field definitions for an entity type. Supply offset and limit when paging results.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -3276,7 +3281,8 @@ export const routes = {
 	'customFields.getValues': {
 		method: 'GET',
 		path: '/v1/customfields/entityType/{entityType}/entityId/{entityId}/values',
-		description: 'Retrieve custom field values for an entity',
+		description:
+			'Retrieve custom field values for an entity. Supply offset and limit when paging results.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -4653,7 +4659,8 @@ export const routes = {
 	'rentalOwnerRequests.listTasks': {
 		method: 'GET',
 		path: '/v1/tasks/rentalownerrequests',
-		description: 'Retrieve all rental owner requests',
+		description:
+			'Retrieve all rental owner requests. Supply offset and limit when paging results.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',

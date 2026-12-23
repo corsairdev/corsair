@@ -118,7 +118,12 @@ export async function send(
 		if (!text && route.empty) return null;
 
 		const data = JSON.parse(text);
-		if (paged.has(id)) {
+		// The file endpoint describes a single file but advertises collection paging and a total count.
+		if (
+			paged.has(id) ||
+			(id === 'architecturalRequests.getFilesHistoryPaged' &&
+				Array.isArray(data))
+		) {
 			const count = res.headers.get('x-total-count');
 			return {
 				items: data,

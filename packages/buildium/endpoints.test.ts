@@ -146,3 +146,26 @@ it('does not retry a payment on a dropped connection', async () => {
 	);
 	expect(mock).toHaveBeenCalledTimes(1);
 });
+
+it('keeps the total when architectural request files arrive as a page', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json([{ Id: 12, Title: 'Plan' }], {
+			headers: { 'X-Total-Count': '75' },
+		}),
+	);
+	expect(
+		await call('architecturalRequests.getFilesHistoryPaged', {
+			architecturalRequestId: 7,
+			limit: 1,
+			offset: 50,
+		}),
+	).toEqual({ items: [{ Id: 12, Title: 'Plan' }], total: 75 });
+});
+
+it('rejects a missing result for architecturalRequests.getFilesHistoryPaged', () => {
+	expect(
+		buildiumEndpointSchemas[
+			'architecturalRequests.getFilesHistoryPaged'
+		].output.safeParse({}).success,
+	).toBe(false);
+});
