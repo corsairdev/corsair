@@ -179,6 +179,7 @@ export const BaseProviders = [
 	'bluebeam',
 	'bluesky',
 	'boat',
+	'bolcom',
 	'boldsign',
 	'boloforms',
 	'boltiot',
@@ -1907,6 +1908,7 @@ export const ProviderDisplayNames = {
 	bluebeam: 'Bluebeam',
 	bluesky: 'Bluesky',
 	boat: 'Boat',
+	bolcom: 'bol Retailer API',
 	boldsign: 'Boldsign',
 	boloforms: 'Boloforms',
 	boltiot: 'Bolt IoT',
@@ -3642,6 +3644,7 @@ export type AllProviders =
 	| 'bluebeam'
 	| 'bluesky'
 	| 'boat'
+	| 'bolcom'
 	| 'boldsign'
 	| 'boloforms'
 	| 'boltiot'
