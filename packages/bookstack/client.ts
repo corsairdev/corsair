@@ -1,5 +1,6 @@
 // Form fields can be nested arrays of tags and permissions.
-import { type FileInput, resolveFileInput, toFileOutput } from 'corsair/http';
+import type { FileInput } from 'corsair/http';
+import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { Call } from './endpoints/operation';
 import { failure, limit, read, send } from './transport';
 export function serverRoot(value: string) {

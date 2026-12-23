@@ -1,0 +1,273 @@
+---
+title: "BookStack API: Attachments"
+sidebarTitle: "Attachments"
+description: "BookStack API reference for Attachments: 6 `bookstack.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [BookStack API reference](/plugins/bookstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`attachments.create`
+
+Create a new attachment in the system.
+
+**Risk:** `write`
+
+```ts
+await corsair.bookstack.api.attachments.create({ name: 'My uploaded attachment', uploaded_to: 8, link: 'https://link.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `uploaded_to` | `string \| number` | Yes | — |
+| `file` | `string \| object` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `link` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`attachments.delete`
+
+Delete an attachment of the given ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bookstack.api.attachments.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## editText
+
+`attachments.editText`
+
+Edit text without moving the item or replacing files or lists.
+
+**Risk:** `write`
+
+```ts
+await corsair.bookstack.api.attachments.editText({ id: 1, name: 'Guide' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`attachments.get`
+
+Get the details and content of a single attachment of the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.bookstack.api.attachments.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `content` | `string \| object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+string | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`attachments.list`
+
+Get a listing of attachments visible to the user.
+
+**Risk:** `read`
+
+```ts
+await corsair.bookstack.api.attachments.list({ count: 5, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `filter` | `Record<string, string \| number \| boolean>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`attachments.update`
+
+Update the details of a single attachment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bookstack.api.attachments.update({
+	id: 1,
+	name: 'My updated attachment',
+	uploaded_to: 4,
+	link: 'https://link.example.com/updated',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `uploaded_to` | `string \| number` | No | — |
+| `file` | `string \| object` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `link` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
