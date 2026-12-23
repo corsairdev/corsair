@@ -41,7 +41,7 @@ pnpm add @corsair-dev/kick
 
 ## Auth
 
-Auth: OAuth 2.0, API key (default OAuth 2.0). Set `authType` on the plugin factory to pick one.
+Auth: OAuth 2.0 with your own Kick app (the default), an app's client ID and secret (`api_key`), or sign-in through Corsair Hub (`managed`). Set `authType` on the plugin factory to pick one.
 
 ## Webhooks
 
