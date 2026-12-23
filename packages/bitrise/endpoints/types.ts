@@ -514,10 +514,10 @@ export const bitriseEndpointInputSchemas = {
 				comment: z.string().optional(),
 				filters: z
 					.strictObject({
-						branches: z.array(z.string()).optional(),
-						targets: z.array(z.string()).optional(),
+						branches: z.array(z.string()).nullish(),
+						targets: z.array(z.string()).nullish(),
 					})
-					.optional(),
+					.nullish(),
 				test_case_identifier: z.string().optional(),
 				test_case_name: z.string(),
 				test_suite_name: z.array(z.string()),
@@ -538,10 +538,10 @@ export const bitriseEndpointInputSchemas = {
 				comment: z.string().optional(),
 				filters: z
 					.strictObject({
-						branches: z.array(z.string()).optional(),
-						targets: z.array(z.string()).optional(),
+						branches: z.array(z.string()).nullish(),
+						targets: z.array(z.string()).nullish(),
 					})
-					.optional(),
+					.nullish(),
 			}),
 		}),
 	),
@@ -1606,7 +1606,16 @@ export const bitriseEndpointOutputSchemas = {
 				.nullish(),
 		}),
 	),
-	'builds.getAiSummary': z.lazy(() => z.null()),
+	// Swagger specifies JSON but leaves the fields of the failed-build analysis open.
+	'builds.getAiSummary': z.lazy(() =>
+		z.union([
+			z.string().min(1),
+			z.looseObject({
+				summary: z.string().nullish(),
+				data: z.json().optional(),
+			}),
+		]),
+	),
 	'groups.addGroupMember': z.lazy(() => z.null()),
 	'users.getProfile': z.lazy(() =>
 		z.looseObject({

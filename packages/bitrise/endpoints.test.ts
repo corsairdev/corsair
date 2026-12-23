@@ -197,3 +197,24 @@ it('keeps secret metadata but never its value', async () => {
 		await call('secrets.get', cases.find((x) => x.id === 'secrets.get')!.args),
 	).toEqual({ name: 'CI' });
 });
+
+it.each([
+	null,
+	{ branches: null, targets: ['primary'] },
+	{ branches: ['main'], targets: null },
+])('sends the quarantine filter reset %j', async (filters) => {
+	mock.mockResolvedValueOnce(Response.json({ id: 'test' }));
+	await api.quarantine.update({
+		'app-slug': 'app',
+		'quarantined-test-id': '123',
+		body: { filters },
+	});
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual({ filters });
+});
+it('returns the failed-build analysis instead of discarding it', async () => {
+	const summary = 'A build step timed out';
+	mock.mockResolvedValueOnce(Response.json({ data: { summary } }));
+	await expect(
+		api.builds.getAiSummary({ 'build-slug': 'run' }),
+	).resolves.toEqual({ data: { summary } });
+});

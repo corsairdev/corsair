@@ -529,7 +529,7 @@ export const routes = {
 		method: 'GET',
 		description: 'Get AI-generated summary of a failed build.',
 		riskLevel: 'read',
-		empty: true,
+		empty: false,
 	},
 	'groups.addGroupMember': {
 		path: '/groups/{group-slug}/add_member',
