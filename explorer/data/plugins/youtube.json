@@ -3055,7 +3055,7 @@
     {
       "path": "youtube.api.videos.upload",
       "shortPath": "videos.upload",
-      "description": "Upload a new video",
+      "description": "Upload a video file (file: a public URL, or {base64} for a small one; up to 100 MB) with its title, description and privacy",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -3064,17 +3064,11 @@
             "key": "title",
             "optional": false,
             "type": "string",
-            "description": "Video title"
-          },
-          {
-            "key": "categoryId",
-            "optional": false,
-            "type": "string",
-            "description": "Video category ID"
+            "description": "Video title, up to 100 characters"
           },
           {
             "key": "description",
-            "optional": false,
+            "optional": true,
             "type": "string",
             "description": "Video description"
           },
@@ -3082,19 +3076,31 @@
             "key": "privacyStatus",
             "optional": false,
             "type": "public | private | unlisted",
-            "description": "Privacy status"
+            "description": "Who can watch it"
+          },
+          {
+            "key": "categoryId",
+            "optional": true,
+            "type": "string",
+            "description": "Video category ID. Defaults to 22 (People & Blogs)."
           },
           {
             "key": "tags",
-            "optional": false,
+            "optional": true,
             "type": "string[]",
             "description": "Video tags"
           },
           {
+            "key": "file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The video, up to 100 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too."
+          },
+          {
             "key": "videoFilePath",
-            "optional": false,
+            "optional": true,
             "type": "{ name?: string, content_type?: string, s3_key?: string, s3_url?: string, storage_type?: string, content_length?: number }",
-            "description": "Video file reference"
+            "description": "Older form of file: its s3_url is the link to the video. Use file."
           }
         ]
       },
@@ -3102,9 +3108,39 @@
         "kind": "object",
         "fields": [
           {
-            "key": "response_data",
+            "key": "id",
             "optional": true,
-            "type": "any"
+            "type": "string"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "{ title?: string, description?: string, channelId?: string, channelTitle?: string, publishedAt?: string, thumbnails?: { default?: { url?: string, width?: number, height?: number }, medium?: { url?: string, width?: number, height?: number }, high?: { url?: string, width?: number, height?: number }, standard?: { url?: string, width?: number, height?: number }, maxres?: { url?: string, width?: number, height?: number } }, tags?: string[], categoryId?: string, defaultLanguage?: string, liveBroadcastContent?: string }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "{ privacyStatus?: string, uploadStatus?: string, publishAt?: string, license?: string, embeddable?: boolean, publicStatsViewable?: boolean }"
+          },
+          {
+            "key": "statistics",
+            "optional": true,
+            "type": "{ viewCount?: string, likeCount?: string, dislikeCount?: string, favoriteCount?: string, commentCount?: string }"
+          },
+          {
+            "key": "contentDetails",
+            "optional": true,
+            "type": "{ duration?: string, dimension?: string, definition?: string, caption?: string, licensedContent?: boolean }"
           }
         ]
       }
@@ -3112,7 +3148,7 @@
     {
       "path": "youtube.api.videos.uploadMultipart",
       "shortPath": "videos.uploadMultipart",
-      "description": "Upload a new video using multipart upload",
+      "description": "The same upload as videos.upload, answered as { video }. Use videos.upload",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -3121,23 +3157,11 @@
             "key": "title",
             "optional": false,
             "type": "string",
-            "description": "Video title"
-          },
-          {
-            "key": "videoFile",
-            "optional": false,
-            "type": "{ name?: string, content_type?: string, s3_key?: string, s3_url?: string, storage_type?: string, content_length?: number }",
-            "description": "Video file reference"
-          },
-          {
-            "key": "categoryId",
-            "optional": false,
-            "type": "string",
-            "description": "Video category ID"
+            "description": "Video title, up to 100 characters"
           },
           {
             "key": "description",
-            "optional": false,
+            "optional": true,
             "type": "string",
             "description": "Video description"
           },
@@ -3145,13 +3169,31 @@
             "key": "privacyStatus",
             "optional": false,
             "type": "public | private | unlisted",
-            "description": "Privacy status"
+            "description": "Who can watch it"
+          },
+          {
+            "key": "categoryId",
+            "optional": true,
+            "type": "string",
+            "description": "Video category ID. Defaults to 22 (People & Blogs)."
           },
           {
             "key": "tags",
             "optional": true,
             "type": "string[]",
             "description": "Video tags"
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The video, up to 100 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too."
+          },
+          {
+            "key": "videoFile",
+            "optional": true,
+            "type": "{ name?: string, content_type?: string, s3_key?: string, s3_url?: string, storage_type?: string, content_length?: number }",
+            "description": "Older form of file: its s3_url is the link to the video. Use file."
           }
         ]
       },
