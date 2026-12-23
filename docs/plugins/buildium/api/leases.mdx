@@ -1,0 +1,1611 @@
+---
+title: "Buildium API: Leases"
+sidebarTitle: "Leases"
+description: "Buildium API reference for Leases: 28 `buildium.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Buildium API reference](/plugins/buildium/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leases.create`
+
+Create a lease
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leases.create({
+	body: {
+		LeaseType: 'Fixed',
+		UnitId: 12,
+		LeaseFromDate: 'support',
+		SendWelcomeEmail: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  LeaseType: string,
+  UnitId: number | string,
+  LeaseFromDate: string,
+  LeaseToDate?: string | null,
+  SendWelcomeEmail: boolean,
+  Tenants?: {
+    FirstName: string,
+    LastName: string,
+    Email?: string | null,
+    AlternateEmail?: string | null,
+    PhoneNumbers?: {
+      Home?: string | null,
+      Work?: string | null,
+      Mobile?: string | null,
+      Fax?: string | null
+    } | null,
+    DateOfBirth?: string | null,
+    Comment?: string | null,
+    TaxId?: number | string | null,
+    EmergencyContact?: {
+      Name?: string | null,
+      RelationshipDescription?: string | null,
+      Phone?: string | null,
+      Email?: string | null
+    } | null,
+    Address: {
+      AddressLine1: string,
+      AddressLine2?: string | null,
+      AddressLine3?: string | null,
+      City?: string | null,
+      State?: string | null,
+      PostalCode: string,
+      Country: string
+    },
+    AlternateAddress?: {
+      AddressLine1: string,
+      AddressLine2?: string | null,
+      AddressLine3?: string | null,
+      City?: string | null,
+      State?: string | null,
+      PostalCode: string,
+      Country: string
+    } | null,
+    MailingPreference?: string | null
+  }[] | null,
+  TenantIds?: (number | string)[] | null,
+  ApplicantIds?: (number | string)[] | null,
+  Cosigners?: {
+    FirstName: string,
+    LastName: string,
+    Email?: string | null,
+    AlternateEmail?: string | null,
+    PhoneNumbers?: {
+      Home?: string | null,
+      Work?: string | null,
+      Mobile?: string | null,
+      Fax?: string | null
+    } | null,
+    Address?: {
+      AddressLine1: string,
+      AddressLine2?: string | null,
+      AddressLine3?: string | null,
+      City?: string | null,
+      State?: string | null,
+      PostalCode: string,
+      Country: string
+    } | null,
+    AlternateAddress?: {
+      AddressLine1: string,
+      AddressLine2?: string | null,
+      AddressLine3?: string | null,
+      City?: string | null,
+      State?: string | null,
+      PostalCode: string,
+      Country: string
+    } | null,
+    MailingPreference?: string | null
+  }[] | null,
+  Rent?: {
+    Cycle: string,
+    Charges: {
+      Amount: number,
+      GlAccountId: number | string,
+      NextDueDate: string,
+      Memo?: string | null
+    }[]
+  } | null,
+  SecurityDeposit?: {
+    DueDate: string,
+    Amount: number
+  } | null,
+  ProratedFirstMonthRent?: number | null,
+  ProratedLastMonthRent?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `PropertyId` | `number \| string \| null` | No | — |
+| `UnitId` | `number \| string \| null` | No | — |
+| `UnitNumber` | `number \| string \| boolean \| null` | No | — |
+| `LeaseFromDate` | `number \| string \| boolean \| null` | No | — |
+| `LeaseToDate` | `number \| string \| boolean \| null` | No | — |
+| `LeaseType` | `number \| string \| boolean \| null` | No | — |
+| `LeaseStatus` | `number \| string \| boolean \| null` | No | — |
+| `IsEvictionPending` | `boolean \| number \| string \| null` | No | — |
+| `TermType` | `number \| string \| boolean \| null` | No | — |
+| `RenewalOfferStatus` | `number \| string \| boolean \| null` | No | — |
+| `CurrentTenants` | `JsonValue[] \| null` | No | — |
+| `CurrentNumberOfOccupants` | `number \| string \| null` | No | — |
+| `AccountDetails` | `object \| null` | No | — |
+| `Cosigners` | `JsonValue[] \| null` | No | — |
+| `AutomaticallyMoveOutTenants` | `boolean \| number \| string \| null` | No | — |
+| `CreatedDateTime` | `number \| string \| boolean \| null` | No | — |
+| `LastUpdatedDateTime` | `number \| string \| boolean \| null` | No | — |
+| `MoveOutData` | `JsonValue[] \| null` | No | — |
+| `PaymentDueDay` | `number \| string \| null` | No | — |
+| `Tenants` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="AccountDetails full type">
+
+```text
+{
+  SecurityDeposit?: JsonValue | null,
+  Rent?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMoveOutData
+
+`leases.createMoveOutData`
+
+Create a move out
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leases.createMoveOutData({
+	leaseId: 12,
+	body: { TenantId: 12, MoveOutDate: 'support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TenantId: number | string,
+  MoveOutDate: string,
+  NoticeGivenDate?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TenantId` | `number \| string \| null` | No | — |
+| `MoveOutDate` | `number \| string \| boolean \| null` | No | — |
+| `NoticeGivenDate` | `number \| string \| boolean \| null` | No | — |
+
+
+
+---
+
+## createNote
+
+`leases.createNote`
+
+Create a note
+
+**Risk:** `write`
+
+```ts
+await corsair.buildium.api.leases.createNote({
+	leaseId: 12,
+	body: { Note: 'support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Note: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Note` | `number \| string \| boolean \| null` | No | — |
+| `LastUpdatedByUser` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="LastUpdatedByUser full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  FirstName?: JsonValue | null,
+  LastName?: JsonValue | null,
+  Href?: JsonValue | null,
+  UpdatedDateTime?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRenewal
+
+`leases.createRenewal`
+
+Create a lease renewal
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leases.createRenewal({
+	leaseId: 12,
+	body: {
+		LeaseType: 'Fixed',
+		Rent: {
+			Cycle: 'Monthly',
+			Charges: [{ Amount: 12, GlAccountId: 12, NextDueDate: 'support' }],
+		},
+		SendWelcomeEmail: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  LeaseType: string,
+  LeaseToDate?: string | null,
+  AutomaticallyMoveOutTenants?: boolean | null,
+  Rent: {
+    Cycle: string,
+    Charges: {
+      Amount: number,
+      GlAccountId: number | string,
+      NextDueDate: string,
+      Memo?: string | null
+    }[]
+  },
+  Cosigners?: {
+    FirstName: string,
+    LastName: string,
+    Email?: string | null,
+    AlternateEmail?: string | null,
+    PhoneNumbers?: {
+      Home?: string | null,
+      Work?: string | null,
+      Mobile?: string | null,
+      Fax?: string | null
+    } | null,
+    Address?: {
+      AddressLine1: string,
+      AddressLine2?: string | null,
+      AddressLine3?: string | null,
+      City?: string | null,
+      State?: string | null,
+      PostalCode: string,
+      Country: string
+    } | null,
+    AlternateAddress?: {
+      AddressLine1: string,
+      AddressLine2?: string | null,
+      AddressLine3?: string | null,
+      City?: string | null,
+      State?: string | null,
+      PostalCode: string,
+      Country: string
+    } | null,
+    MailingPreference?: string | null
+  }[] | null,
+  TenantIds?: (number | string)[] | null,
+  Tenants?: {
+    FirstName: string,
+    LastName: string,
+    Email?: string | null,
+    AlternateEmail?: string | null,
+    PhoneNumbers?: {
+      Home?: string | null,
+      Work?: string | null,
+      Mobile?: string | null,
+      Fax?: string | null
+    } | null,
+    DateOfBirth?: string | null,
+    Comment?: string | null,
+    TaxId?: number | string | null,
+    EmergencyContact?: {
+      Name?: string | null,
+      RelationshipDescription?: string | null,
+      Phone?: string | null,
+      Email?: string | null
+    } | null,
+    Address: {
+      AddressLine1: string,
+      AddressLine2?: string | null,
+      AddressLine3?: string | null,
+      City?: string | null,
+      State?: string | null,
+      PostalCode: string,
+      Country: string
+    },
+    AlternateAddress?: {
+      AddressLine1: string,
+      AddressLine2?: string | null,
+      AddressLine3?: string | null,
+      City?: string | null,
+      State?: string | null,
+      PostalCode: string,
+      Country: string
+    } | null,
+    MailingPreference?: string | null
+  }[] | null,
+  SendWelcomeEmail: boolean,
+  RecurringChargesToStop?: number[] | null,
+  RecurringChargesToCreate?: {
+    GLAccountId: number | string,
+    Amount: number,
+    Memo?: string | null,
+    FirstOccurrenceDate: string,
+    PostDaysInAdvance: number,
+    Frequency: string,
+    Duration?: string | null,
+    NumberOfOccurrences?: number | null
+  }[] | null,
+  RecurringChargesToUpdate?: {
+    Id: number | string,
+    GLAccountId: number | string,
+    Amount: number,
+    Memo?: string | null,
+    FirstOccurrenceDate: string,
+    PostDaysInAdvance: number,
+    Frequency: string,
+    Duration?: string | null,
+    NumberOfOccurrences?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `LeaseStatus` | `number \| string \| boolean \| null` | No | — |
+| `LeaseFromDate` | `number \| string \| boolean \| null` | No | — |
+| `LeaseToDate` | `number \| string \| boolean \| null` | No | — |
+| `LeaseType` | `number \| string \| boolean \| null` | No | — |
+| `Rent` | `number \| string \| null` | No | — |
+| `RentId` | `number \| string \| null` | No | — |
+| `TenantIds` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## createRentSchedule
+
+`leases.createRentSchedule`
+
+Create a rent schedule
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leases.createRentSchedule({
+	leaseId: 12,
+	body: {
+		RentCycle: 'Monthly',
+		BackdateCharges: false,
+		Charges: [{ GlAccountId: 12, Amount: 12, NextDueDate: 'support' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  StartDate?: string | null,
+  RentCycle: string,
+  BackdateCharges: boolean,
+  Charges: {
+    GlAccountId: number | string,
+    Amount: number,
+    Memo?: string | null,
+    PostDaysInAdvance?: number | null,
+    NextDueDate: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `StartDate` | `number \| string \| boolean \| null` | No | — |
+| `EndDate` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `RentCycle` | `number \| string \| boolean \| null` | No | — |
+| `BackdateCharges` | `boolean \| number \| string \| null` | No | — |
+| `CreatedDateTime` | `number \| string \| boolean \| null` | No | — |
+| `CreatedByUserId` | `number \| string \| null` | No | — |
+| `Charges` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`leases.get`
+
+Retrieve a lease
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leases.get({ leaseId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `PropertyId` | `number \| string \| null` | No | — |
+| `UnitId` | `number \| string \| null` | No | — |
+| `UnitNumber` | `number \| string \| boolean \| null` | No | — |
+| `LeaseFromDate` | `number \| string \| boolean \| null` | No | — |
+| `LeaseToDate` | `number \| string \| boolean \| null` | No | — |
+| `LeaseType` | `number \| string \| boolean \| null` | No | — |
+| `LeaseStatus` | `number \| string \| boolean \| null` | No | — |
+| `IsEvictionPending` | `boolean \| number \| string \| null` | No | — |
+| `TermType` | `number \| string \| boolean \| null` | No | — |
+| `RenewalOfferStatus` | `number \| string \| boolean \| null` | No | — |
+| `CurrentTenants` | `JsonValue[] \| null` | No | — |
+| `CurrentNumberOfOccupants` | `number \| string \| null` | No | — |
+| `AccountDetails` | `object \| null` | No | — |
+| `Cosigners` | `JsonValue[] \| null` | No | — |
+| `AutomaticallyMoveOutTenants` | `boolean \| number \| string \| null` | No | — |
+| `CreatedDateTime` | `number \| string \| boolean \| null` | No | — |
+| `LastUpdatedDateTime` | `number \| string \| boolean \| null` | No | — |
+| `MoveOutData` | `JsonValue[] \| null` | No | — |
+| `PaymentDueDay` | `number \| string \| null` | No | — |
+| `Tenants` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="AccountDetails full type">
+
+```text
+{
+  SecurityDeposit?: JsonValue | null,
+  Rent?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEpaySettings
+
+`leases.getEpaySettings`
+
+Retrieve ePay settings
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leases.getEpaySettings({ leaseId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EFTPayments` | `object \| null` | No | — |
+| `CreditCardPayments` | `object \| null` | No | — |
+| `OfflinePayments` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="EFTPayments full type">
+
+```text
+{
+  PaymentsEnabled?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="CreditCardPayments full type">
+
+```text
+{
+  PaymentsEnabled?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="OfflinePayments full type">
+
+```text
+{
+  DisplayInfoInResidentCenter?: JsonValue | null,
+  DisplayCompanyAddress?: JsonValue | null,
+  PaymentInstructions?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMoveOutData
+
+`leases.getMoveOutData`
+
+Retrieve a move out
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leases.getMoveOutData({ leaseId: 12, tenantId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `tenantId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TenantId` | `number \| string \| null` | No | — |
+| `MoveOutDate` | `number \| string \| boolean \| null` | No | — |
+| `NoticeGivenDate` | `number \| string \| boolean \| null` | No | — |
+
+
+
+---
+
+## getMoveOutInformation
+
+`leases.getMoveOutInformation`
+
+Retrieve all move outs
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leases.getMoveOutInformation({ offset: 0, limit: 10, leaseId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `leaseId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## getNote
+
+`leases.getNote`
+
+Retrieve a note
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leases.getNote({ leaseId: 12, noteId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `noteId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Note` | `number \| string \| boolean \| null` | No | — |
+| `LastUpdatedByUser` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="LastUpdatedByUser full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  FirstName?: JsonValue | null,
+  LastName?: JsonValue | null,
+  Href?: JsonValue | null,
+  UpdatedDateTime?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNotes
+
+`leases.getNotes`
+
+Retrieve all notes
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leases.getNotes({ offset: 0, limit: 10, leaseId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateddatetimefrom` | `string` | No | — |
+| `updateddatetimeto` | `string` | No | — |
+| `lastupdatedbyuserid` | `number` | No | — |
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `leaseId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## getPartialPaymentSettings
+
+`leases.getPartialPaymentSettings`
+
+Retrieve all partial payment settings for a lease
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leases.getPartialPaymentSettings({ leaseId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RequirePaymentsInFull` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## getRenewal
+
+`leases.getRenewal`
+
+Retrieve a renewal
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leases.getRenewal({ leaseId: 12, renewalId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `renewalId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `LeaseStatus` | `number \| string \| boolean \| null` | No | — |
+| `LeaseFromDate` | `number \| string \| boolean \| null` | No | — |
+| `LeaseToDate` | `number \| string \| boolean \| null` | No | — |
+| `LeaseType` | `number \| string \| boolean \| null` | No | — |
+| `Rent` | `number \| string \| null` | No | — |
+| `RentId` | `number \| string \| null` | No | — |
+| `TenantIds` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## getRenewalHistory
+
+`leases.getRenewalHistory`
+
+Retrieve all lease renewal history
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leases.getRenewalHistory({
+	leaseids: [12],
+	offset: 0,
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseids` | `number[]` | No | — |
+| `createddatetimefrom` | `string` | No | — |
+| `createddatetimeto` | `string` | No | — |
+| `lastupdatedfrom` | `string` | No | — |
+| `lastupdatedto` | `string` | No | — |
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## getRent
+
+`leases.getRent`
+
+Retrieve all rent schedules
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leases.getRent({ offset: 0, limit: 10, leaseId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `leaseId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## getRentById
+
+`leases.getRentById`
+
+Retrieve a rent schedule
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leases.getRentById({ leaseId: 12, rentId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `rentId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `StartDate` | `number \| string \| boolean \| null` | No | — |
+| `EndDate` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `RentCycle` | `number \| string \| boolean \| null` | No | — |
+| `BackdateCharges` | `boolean \| number \| string \| null` | No | — |
+| `CreatedDateTime` | `number \| string \| boolean \| null` | No | — |
+| `CreatedByUserId` | `number \| string \| null` | No | — |
+| `Charges` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## getRentersInsurancePolicies
+
+`leases.getRentersInsurancePolicies`
+
+Retrieve all insurance policies
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leases.getRentersInsurancePolicies({ offset: 0, limit: 10, leaseId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `leaseId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## getRentersInsurancePolicy
+
+`leases.getRentersInsurancePolicy`
+
+Retrieve an insurance policy
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leases.getRentersInsurancePolicy({ leaseId: 12, policyId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `policyId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `InsuranceCompany` | `number \| string \| boolean \| null` | No | — |
+| `CarrierType` | `number \| string \| boolean \| null` | No | — |
+| `PolicyIdentifier` | `number \| string \| boolean \| null` | No | — |
+| `EffectiveDate` | `number \| string \| boolean \| null` | No | — |
+| `ExpirationDate` | `number \| string \| boolean \| null` | No | — |
+| `CancellationDate` | `number \| string \| boolean \| null` | No | — |
+| `InsuredTenants` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## getRentPaged
+
+`leases.getRentPaged`
+
+Retrieve all rent schedules
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leases.getRentPaged({
+	leaseids: [12],
+	offset: 0,
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseids` | `number[]` | No | — |
+| `createddatetimefrom` | `string` | No | — |
+| `createddatetimeto` | `string` | No | — |
+| `lastupdatedfrom` | `string` | No | — |
+| `lastupdatedto` | `string` | No | — |
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`leases.list`
+
+Retrieve all leases
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leases.list({
+	propertyids: [12],
+	rentalownerids: [12],
+	leasetypes: ['None'],
+	leasestatuses: ['Active'],
+	offset: 0,
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyids` | `number[]` | No | — |
+| `rentalownerids` | `number[]` | No | — |
+| `unitnumber` | `string` | No | — |
+| `tenantname` | `string` | No | — |
+| `leasedatefrom` | `string` | No | — |
+| `leasedateto` | `string` | No | — |
+| `leasetypes` | `string[]` | No | — |
+| `leasestatuses` | `string[]` | No | — |
+| `createddatetimefrom` | `string` | No | — |
+| `createddatetimeto` | `string` | No | — |
+| `lastupdatedfrom` | `string` | No | — |
+| `lastupdatedto` | `string` | No | — |
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## listRenewals
+
+`leases.listRenewals`
+
+Retrieve all renewals
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leases.listRenewals({ offset: 0, limit: 10, leaseId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `leaseId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## listRenewalsForAllProperties
+
+`leases.listRenewalsForAllProperties`
+
+Retrieve all upcoming renewals
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leases.listRenewalsForAllProperties({
+	propertyids: [12],
+	rentalownerids: [12],
+	esignaturestatuses: ['Unknown'],
+	offset: 0,
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyids` | `number[]` | No | — |
+| `rentalownerids` | `number[]` | No | — |
+| `esignaturestatuses` | `string[]` | Yes | — |
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## patchPartialPaymentSettings
+
+`leases.patchPartialPaymentSettings`
+
+Update partial payment settings for a lease. Supply an ordered JSON Patch array.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leases.patchPartialPaymentSettings({
+	leaseId: 12,
+	body: [{ op: 'replace', path: '/myPath', value: 'myNewValue' }, { op: 'move', path: '/oldPath', value: '/newPath' }, { op: 'test', path: '/myCollection/0/value', value: '42' }, { op: 'replace', path: '/myCollection/0/value', value: '77' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: string,
+  path: string,
+  from?: string,
+  value?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RequirePaymentsInFull` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## undoTenantMoveout
+
+`leases.undoTenantMoveout`
+
+Delete a move out
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leases.undoTenantMoveout({ leaseId: 12, tenantId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `tenantId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| null`
+
+
+---
+
+## update
+
+`leases.update`
+
+Update a lease. This replaces the record. Include fields that should be kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leases.update({
+	leaseId: 12,
+	body: {
+		LeaseType: 'Fixed',
+		UnitId: 12,
+		LeaseFromDate: 'support',
+		IsEvictionPending: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  LeaseType: string,
+  UnitId: number | string,
+  LeaseFromDate: string,
+  LeaseToDate?: string | null,
+  IsEvictionPending: boolean,
+  AutomaticallyMoveOutTenants?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `PropertyId` | `number \| string \| null` | No | — |
+| `UnitId` | `number \| string \| null` | No | — |
+| `UnitNumber` | `number \| string \| boolean \| null` | No | — |
+| `LeaseFromDate` | `number \| string \| boolean \| null` | No | — |
+| `LeaseToDate` | `number \| string \| boolean \| null` | No | — |
+| `LeaseType` | `number \| string \| boolean \| null` | No | — |
+| `LeaseStatus` | `number \| string \| boolean \| null` | No | — |
+| `IsEvictionPending` | `boolean \| number \| string \| null` | No | — |
+| `TermType` | `number \| string \| boolean \| null` | No | — |
+| `RenewalOfferStatus` | `number \| string \| boolean \| null` | No | — |
+| `CurrentTenants` | `JsonValue[] \| null` | No | — |
+| `CurrentNumberOfOccupants` | `number \| string \| null` | No | — |
+| `AccountDetails` | `object \| null` | No | — |
+| `Cosigners` | `JsonValue[] \| null` | No | — |
+| `AutomaticallyMoveOutTenants` | `boolean \| number \| string \| null` | No | — |
+| `CreatedDateTime` | `number \| string \| boolean \| null` | No | — |
+| `LastUpdatedDateTime` | `number \| string \| boolean \| null` | No | — |
+| `MoveOutData` | `JsonValue[] \| null` | No | — |
+| `PaymentDueDay` | `number \| string \| null` | No | — |
+| `Tenants` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="AccountDetails full type">
+
+```text
+{
+  SecurityDeposit?: JsonValue | null,
+  Rent?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEpaySettings
+
+`leases.updateEpaySettings`
+
+Update ePay settings. This replaces the record. Include fields that should be kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leases.updateEpaySettings({
+	leaseId: 12,
+	body: {
+		EFTPayments: { PaymentsEnabled: false },
+		CreditCardPayments: { PaymentsEnabled: false },
+		OfflinePayments: { DisplayInfoInResidentCenter: false, DisplayCompanyAddress: false },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  EFTPayments: {
+    PaymentsEnabled: boolean
+  },
+  CreditCardPayments: {
+    PaymentsEnabled: boolean
+  },
+  OfflinePayments: {
+    DisplayInfoInResidentCenter: boolean,
+    DisplayCompanyAddress: boolean,
+    PaymentInstructions?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EFTPayments` | `object \| null` | No | — |
+| `CreditCardPayments` | `object \| null` | No | — |
+| `OfflinePayments` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="EFTPayments full type">
+
+```text
+{
+  PaymentsEnabled?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="CreditCardPayments full type">
+
+```text
+{
+  PaymentsEnabled?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="OfflinePayments full type">
+
+```text
+{
+  DisplayInfoInResidentCenter?: JsonValue | null,
+  DisplayCompanyAddress?: JsonValue | null,
+  PaymentInstructions?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNote
+
+`leases.updateNote`
+
+Update a note. This replaces the record. Include fields that should be kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leases.updateNote({
+	leaseId: 12,
+	noteId: 12,
+	body: { Note: 'support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `noteId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Note: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Note` | `number \| string \| boolean \| null` | No | — |
+| `LastUpdatedByUser` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="LastUpdatedByUser full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  FirstName?: JsonValue | null,
+  LastName?: JsonValue | null,
+  Href?: JsonValue | null,
+  UpdatedDateTime?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRentSchedule
+
+`leases.updateRentSchedule`
+
+Update a rent schedule. This replaces the record. Include fields that should be kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leases.updateRentSchedule({
+	leaseId: 12,
+	rentId: 12,
+	body: {
+		RentCycle: 'Monthly',
+		BackdateCharges: false,
+		Charges: [{ GlAccountId: 12, Amount: 12, NextDueDate: 'support' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `rentId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  RentCycle: string,
+  BackdateCharges: boolean,
+  Charges: {
+    GlAccountId: number | string,
+    Amount: number,
+    Memo?: string | null,
+    PostDaysInAdvance?: number | null,
+    NextDueDate: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `StartDate` | `number \| string \| boolean \| null` | No | — |
+| `EndDate` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `RentCycle` | `number \| string \| boolean \| null` | No | — |
+| `BackdateCharges` | `boolean \| number \| string \| null` | No | — |
+| `CreatedDateTime` | `number \| string \| boolean \| null` | No | — |
+| `CreatedByUserId` | `number \| string \| null` | No | — |
+| `Charges` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+

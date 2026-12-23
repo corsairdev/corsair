@@ -1,0 +1,669 @@
+---
+title: "Buildium API: Credit Card Accounts"
+sidebarTitle: "Credit Card Accounts"
+description: "Buildium API reference for Credit Card Accounts: 12 `buildium.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Buildium API reference](/plugins/buildium/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`creditCardAccounts.create`
+
+Create a credit card account. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.creditCardAccounts.create({
+	body: { Name: 'support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  Description?: string | null,
+  PaymentDueDay?: number | null,
+  CreditLimit?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `number \| string \| boolean \| null` | No | — |
+| `Description` | `number \| string \| boolean \| null` | No | — |
+| `PaymentDueDay` | `number \| string \| boolean \| null` | No | — |
+| `CreditLimit` | `number \| string \| null` | No | — |
+| `IsActive` | `boolean \| number \| string \| null` | No | — |
+| `Balance` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## createAccountPurchase
+
+`creditCardAccounts.createAccountPurchase`
+
+Create a credit card purchase. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.creditCardAccounts.createAccountPurchase({
+	creditCardAccountId: 12,
+	body: {
+		EntryDate: 'support',
+		PayeeUserId: 12,
+		Lines: [{
+			GLAccountId: 12,
+			AccountingEntity: { Id: 12, AccountingEntityType: 'Association' },
+			Amount: 12,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditCardAccountId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  EntryDate: string,
+  PayeeUserId: number | string,
+  Memo?: string | null,
+  Lines: {
+    GLAccountId: number | string,
+    AccountingEntity: {
+      Id: number | string,
+      AccountingEntityType: string,
+      UnitId?: number | string | null
+    },
+    Memo?: string | null,
+    Amount: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `EntryDate` | `number \| string \| boolean \| null` | No | — |
+| `Payee` | `object \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Payee full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  Type?: JsonValue | null,
+  Href?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createBalancePayment
+
+`creditCardAccounts.createBalancePayment`
+
+Create a credit card balance payment. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.creditCardAccounts.createBalancePayment({
+	creditCardAccountId: 12,
+	body: {
+		BankAccountId: 12,
+		EntryDate: 'support',
+		Lines: [{
+			AccountingEntity: { Id: 12, AccountingEntityType: 'Association' },
+			Amount: 12,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditCardAccountId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  BankAccountId: number | string,
+  EntryDate: string,
+  Memo?: string | null,
+  Lines: {
+    AccountingEntity: {
+      Id: number | string,
+      AccountingEntityType: string,
+      UnitId?: number | string | null
+    },
+    Amount: number,
+    Memo?: string | null,
+    ReferenceNumber?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `EntryDate` | `number \| string \| boolean \| null` | No | — |
+| `BankAccountId` | `number \| string \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## editBalancePayment
+
+`creditCardAccounts.editBalancePayment`
+
+Edit a credit card balance payment. This replaces the record. Include fields that should be kept.. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.creditCardAccounts.editBalancePayment({
+	creditCardAccountId: 12,
+	journalId: 12,
+	body: {
+		EntryDate: 'support',
+		Lines: [{
+			AccountingEntity: { Id: 12, AccountingEntityType: 'Association' },
+			Amount: 12,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditCardAccountId` | `number \| string` | Yes | — |
+| `journalId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  EntryDate: string,
+  Memo?: string | null,
+  Lines: {
+    AccountingEntity: {
+      Id: number | string,
+      AccountingEntityType: string,
+      UnitId?: number | string | null
+    },
+    Amount: number,
+    Memo?: string | null,
+    ReferenceNumber?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `EntryDate` | `number \| string \| boolean \| null` | No | — |
+| `BankAccountId` | `number \| string \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## editPurchase
+
+`creditCardAccounts.editPurchase`
+
+Edit a credit card purchase. This replaces the record. Include fields that should be kept.. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.creditCardAccounts.editPurchase({
+	creditCardAccountId: 12,
+	journalId: 12,
+	body: {
+		EntryDate: 'support',
+		PayeeUserId: 12,
+		Lines: [{
+			GLAccountId: 12,
+			AccountingEntity: { Id: 12, AccountingEntityType: 'Association' },
+			Amount: 12,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditCardAccountId` | `number \| string` | Yes | — |
+| `journalId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  EntryDate: string,
+  PayeeUserId: number | string,
+  Memo?: string | null,
+  Lines: {
+    GLAccountId: number | string,
+    AccountingEntity: {
+      Id: number | string,
+      AccountingEntityType: string,
+      UnitId?: number | string | null
+    },
+    Memo?: string | null,
+    Amount: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `EntryDate` | `number \| string \| boolean \| null` | No | — |
+| `Payee` | `object \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Payee full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  Type?: JsonValue | null,
+  Href?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`creditCardAccounts.get`
+
+Get a credit card account
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.creditCardAccounts.get({ creditCardAccountId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditCardAccountId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `number \| string \| boolean \| null` | No | — |
+| `Description` | `number \| string \| boolean \| null` | No | — |
+| `PaymentDueDay` | `number \| string \| boolean \| null` | No | — |
+| `CreditLimit` | `number \| string \| null` | No | — |
+| `IsActive` | `boolean \| number \| string \| null` | No | — |
+| `Balance` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getBalancePayment
+
+`creditCardAccounts.getBalancePayment`
+
+Retrieve a credit card balance payment
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.creditCardAccounts.getBalancePayment({ creditCardAccountId: 12, journalId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditCardAccountId` | `number \| string` | Yes | — |
+| `journalId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `EntryDate` | `number \| string \| boolean \| null` | No | — |
+| `BankAccountId` | `number \| string \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## getPurchase
+
+`creditCardAccounts.getPurchase`
+
+Retrieve a credit card purchase
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.creditCardAccounts.getPurchase({ creditCardAccountId: 12, journalId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditCardAccountId` | `number \| string` | Yes | — |
+| `journalId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `EntryDate` | `number \| string \| boolean \| null` | No | — |
+| `Payee` | `object \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Payee full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  Type?: JsonValue | null,
+  Href?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTransaction
+
+`creditCardAccounts.getTransaction`
+
+Retrieve a transaction
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.creditCardAccounts.getTransaction({ creditCardAccountId: 12, transactionId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditCardAccountId` | `number \| string` | Yes | — |
+| `transactionId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `EntryDate` | `number \| string \| boolean \| null` | No | — |
+| `TransactionType` | `number \| string \| boolean \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `Amount` | `number \| string \| null` | No | — |
+| `PaidBy` | `JsonValue[] \| null` | No | — |
+| `PaidTo` | `JsonValue[] \| null` | No | — |
+| `Balance` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getTransactions
+
+`creditCardAccounts.getTransactions`
+
+Retrieve all transactions
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.creditCardAccounts.getTransactions({
+	startdate: 'support',
+	enddate: 'support',
+	offset: 0,
+	limit: 10,
+	creditCardAccountId: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `selectionentityid` | `number` | No | — |
+| `selectionentitytype` | `string` | No | — |
+| `startdate` | `string` | Yes | — |
+| `enddate` | `string` | Yes | — |
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `creditCardAccountId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`creditCardAccounts.list`
+
+Get all credit card accounts
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.creditCardAccounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditcardaccountstatus` | `string` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  Name?: JsonValue | null,
+  Description?: JsonValue | null,
+  PaymentDueDay?: JsonValue | null,
+  CreditLimit?: JsonValue | null,
+  IsActive?: JsonValue | null,
+  Balance?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`creditCardAccounts.update`
+
+Update a credit card account. This replaces the record. Include fields that should be kept.. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.creditCardAccounts.update({
+	creditCardAccountId: 12,
+	body: { Name: 'support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditCardAccountId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  Description?: string | null,
+  PaymentDueDay?: number | null,
+  CreditLimit?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `number \| string \| boolean \| null` | No | — |
+| `Description` | `number \| string \| boolean \| null` | No | — |
+| `PaymentDueDay` | `number \| string \| boolean \| null` | No | — |
+| `CreditLimit` | `number \| string \| null` | No | — |
+| `IsActive` | `boolean \| number \| string \| null` | No | — |
+| `Balance` | `number \| string \| null` | No | — |
+
+
+
+---
+

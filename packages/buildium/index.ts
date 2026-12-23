@@ -24,15 +24,15 @@ import {
 } from './webhooks';
 
 export const buildiumAuthConfig = {
-	api_key: {account:["client_id"] as const},
+	api_key: { account: ['client_id'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type BuildiumPluginOptions = {
 	authType?: PickAuth<'api_key'>;
-	key?:string;
-clientId?:string;
-webhookSecret?:string;
-hooks?: BuildiumPlugin<BuildiumPluginOptions>['hooks'];
+	key?: string;
+	clientId?: string;
+	webhookSecret?: string;
+	hooks?: BuildiumPlugin<BuildiumPluginOptions>['hooks'];
 	webhookHooks?: SafeHooks;
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof endpoints>;
@@ -105,10 +105,7 @@ export function buildium<const T extends BuildiumPluginOptions>(
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
 		keyBuilder: async (
-			ctx: KeyBuilderContext<
-				BuildiumPluginOptions,
-				typeof buildiumAuthConfig
-			>,
+			ctx: KeyBuilderContext<BuildiumPluginOptions, typeof buildiumAuthConfig>,
 			source,
 		) => {
 			const fallback =
@@ -122,8 +119,17 @@ export function buildium<const T extends BuildiumPluginOptions>(
 				return secret;
 			}
 			if (source !== 'endpoint') return '';
-			const key=(await storedValue(()=>ctx.keys?.get_api_key?.()))??(fallback?options.key:undefined);
-if(!key||/[^!-~]/.test(key))throw new AuthMissingError('buildium','api_key');
-const clientId=(await storedValue(()=>ctx.keys?.get_client_id?.()))??(fallback?options.clientId:undefined);
-if(!clientId||/[^!-~]/.test(clientId))throw new AuthMissingError('buildium','client_id');
-return JSON.stringify({key,clientId});},};}
+			const key =
+				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
+				(fallback ? options.key : undefined);
+			if (!key || /[^!-~]/.test(key))
+				throw new AuthMissingError('buildium', 'api_key');
+			const clientId =
+				(await storedValue(() => ctx.keys?.get_client_id?.())) ??
+				(fallback ? options.clientId : undefined);
+			if (!clientId || /[^!-~]/.test(clientId))
+				throw new AuthMissingError('buildium', 'client_id');
+			return JSON.stringify({ key, clientId });
+		},
+	};
+}

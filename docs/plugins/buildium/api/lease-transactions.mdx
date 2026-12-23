@@ -1,0 +1,1506 @@
+---
+title: "Buildium API: Lease Transactions"
+sidebarTitle: "Lease Transactions"
+description: "Buildium API reference for Lease Transactions: 24 `buildium.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Buildium API reference](/plugins/buildium/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCharge
+
+`leaseTransactions.createCharge`
+
+Create a charge. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leaseTransactions.createCharge({
+	leaseId: 12,
+	body: { Date: '2026-12-01', Memo: 'support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Date?: string | null,
+  Memo?: string | null,
+  BillId?: number | string | null,
+  Lines?: {
+    Amount: number,
+    GLAccountId: number | string,
+    ReferenceNumber?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  Date?: JsonValue | null,
+  TransactionType?: JsonValue | null,
+  TransactionTypeEnum?: JsonValue | null,
+  TotalAmount?: JsonValue | null,
+  CheckNumber?: JsonValue | null,
+  LeaseId?: JsonValue | null,
+  PayeeTenantId?: JsonValue | null,
+  PaymentMethod?: JsonValue | null,
+  Journal?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createLeaseAutoAllocatedPayment
+
+`leaseTransactions.createLeaseAutoAllocatedPayment`
+
+Create a payment (auto allocated). This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leaseTransactions.createLeaseAutoAllocatedPayment({
+	leaseId: 12,
+	body: {
+		Date: '2026-12-01',
+		PaymentMethod: 'Check',
+		SendEmailReceipt: false,
+		TotalAmount: 12,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Date: string,
+  PaymentMethod: string,
+  PayeeUserId?: number | string | null,
+  Memo?: string | null,
+  ReferenceNumber?: string | null,
+  SendEmailReceipt: boolean,
+  TotalAmount: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `TransactionType` | `number \| string \| boolean \| null` | No | — |
+| `TransactionTypeEnum` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `CheckNumber` | `number \| string \| boolean \| null` | No | — |
+| `LeaseId` | `number \| string \| null` | No | — |
+| `PayeeTenantId` | `number \| string \| null` | No | — |
+| `PaymentMethod` | `number \| string \| boolean \| null` | No | — |
+| `Journal` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Journal full type">
+
+```text
+{
+  Memo?: JsonValue | null,
+  Lines?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLeaseChargeRecurringTransaction
+
+`leaseTransactions.createLeaseChargeRecurringTransaction`
+
+Create a recurring charge. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leaseTransactions.createLeaseChargeRecurringTransaction({
+	leaseId: 12,
+	body: {
+		GLAccountId: 12,
+		Amount: 12,
+		FirstOccurrenceDate: 'support',
+		PostDaysInAdvance: 12,
+		Frequency: 'Monthly',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  GLAccountId: number | string,
+  Amount: number,
+  Memo?: string | null,
+  FirstOccurrenceDate: string,
+  PostDaysInAdvance: number,
+  Frequency: string,
+  Duration?: string | null,
+  NumberOfOccurrences?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `LeaseId` | `number \| string \| null` | No | — |
+| `GLAccountId` | `number \| string \| null` | No | — |
+| `RentId` | `number \| string \| null` | No | — |
+| `Amount` | `number \| string \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `OccurrencesRemaining` | `number \| string \| null` | No | — |
+| `FirstOccurrenceDate` | `number \| string \| boolean \| null` | No | — |
+| `NextOccurrenceDate` | `number \| string \| boolean \| null` | No | — |
+| `PostDaysInAdvance` | `number \| string \| null` | No | — |
+| `Frequency` | `number \| string \| boolean \| null` | No | — |
+| `Duration` | `number \| string \| boolean \| null` | No | — |
+
+
+
+---
+
+## createLeaseCredit
+
+`leaseTransactions.createLeaseCredit`
+
+Create a credit. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leaseTransactions.createLeaseCredit({
+	leaseId: 12,
+	body: {
+		Date: '2026-12-01',
+		CreditType: 'WaiveUnpaid',
+		Lines: [{ Amount: 12, GlAccountId: 12 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Date: string,
+  Memo?: string | null,
+  CreditType: string,
+  OffsettingGLAccountId?: number | string | null,
+  Lines: {
+    Amount: number,
+    GlAccountId: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `TransactionType` | `number \| string \| boolean \| null` | No | — |
+| `TransactionTypeEnum` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `CheckNumber` | `number \| string \| boolean \| null` | No | — |
+| `LeaseId` | `number \| string \| null` | No | — |
+| `PayeeTenantId` | `number \| string \| null` | No | — |
+| `PaymentMethod` | `number \| string \| boolean \| null` | No | — |
+| `Journal` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Journal full type">
+
+```text
+{
+  Memo?: JsonValue | null,
+  Lines?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLeaseCreditRecurringTransaction
+
+`leaseTransactions.createLeaseCreditRecurringTransaction`
+
+Create a recurring credit. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leaseTransactions.createLeaseCreditRecurringTransaction({
+	leaseId: 12,
+	body: {
+		CreditType: 'WaiveUnpaid',
+		PostDaysInAdvance: 12,
+		Frequency: 'Monthly',
+		FirstOccurrenceDate: 'support',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  CreditType: string,
+  OffsettingGLAccountId?: number | string | null,
+  PostingRuleGlAccountId?: number | string | null,
+  Lines?: {
+    GLAccountId: number | string,
+    Amount: number
+  }[] | null,
+  PostDaysInAdvance: number,
+  Frequency: string,
+  Duration?: string | null,
+  NumberOfOccurrences?: number | null,
+  FirstOccurrenceDate: string,
+  Memo?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `LeaseId` | `number \| string \| null` | No | — |
+| `CreditType` | `number \| string \| boolean \| null` | No | — |
+| `OffsettingGLAccountId` | `number \| string \| null` | No | — |
+| `PostingRuleGLAccountId` | `number \| string \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+| `Amount` | `number \| string \| null` | No | — |
+| `OccurrencesRemaining` | `number \| string \| null` | No | — |
+| `FirstOccurrenceDate` | `number \| string \| boolean \| null` | No | — |
+| `NextOccurrenceDate` | `number \| string \| boolean \| null` | No | — |
+| `PostDaysInAdvance` | `number \| string \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `Frequency` | `number \| string \| boolean \| null` | No | — |
+| `Duration` | `number \| string \| boolean \| null` | No | — |
+
+
+
+---
+
+## createLeaseLedgerDepositWithholding
+
+`leaseTransactions.createLeaseLedgerDepositWithholding`
+
+Create a deposit withholding. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leaseTransactions.createLeaseLedgerDepositWithholding({
+	leaseId: 12,
+	body: { EntryDate: 'support', DepositLiabilityGLAccountId: 12 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  EntryDate: string,
+  DepositLiabilityGLAccountId: number | string,
+  Memo?: string | null,
+  Lines?: {
+    Amount: number,
+    GLAccountId: number | string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `TransactionType` | `number \| string \| boolean \| null` | No | — |
+| `TransactionTypeEnum` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `CheckNumber` | `number \| string \| boolean \| null` | No | — |
+| `LeaseId` | `number \| string \| null` | No | — |
+| `PayeeTenantId` | `number \| string \| null` | No | — |
+| `PaymentMethod` | `number \| string \| boolean \| null` | No | — |
+| `Journal` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Journal full type">
+
+```text
+{
+  Memo?: JsonValue | null,
+  Lines?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLeaseLedgerRefund
+
+`leaseTransactions.createLeaseLedgerRefund`
+
+Create a refund. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leaseTransactions.createLeaseLedgerRefund({
+	leaseId: 12,
+	body: {
+		Date: '2026-12-01',
+		PayeeUserIds: [12],
+		BankAccountId: 12,
+		Address: { AddressLine1: 'support', PostalCode: 'support', Country: 'Afghanistan' },
+		Lines: [{ Amount: 12, GLAccountId: 12 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Date: string,
+  PayeeUserIds: (number | string)[],
+  Memo?: string | null,
+  CheckNumber?: string | null,
+  BankAccountId: number | string,
+  Address: {
+    AddressLine1: string,
+    AddressLine2?: string | null,
+    AddressLine3?: string | null,
+    City?: string | null,
+    State?: string | null,
+    PostalCode: string,
+    Country: string
+  },
+  Lines: {
+    Amount: number,
+    GLAccountId: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `Payees` | `JsonValue[] \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `CheckNumber` | `number \| string \| boolean \| null` | No | — |
+| `BankAccountId` | `number \| string \| null` | No | — |
+| `Address` | `object \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Address full type">
+
+```text
+{
+  AddressLine1?: JsonValue | null,
+  AddressLine2?: JsonValue | null,
+  AddressLine3?: JsonValue | null,
+  City?: JsonValue | null,
+  State?: JsonValue | null,
+  PostalCode?: JsonValue | null,
+  Country?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLeaseRecurringPayment
+
+`leaseTransactions.createLeaseRecurringPayment`
+
+Create a recurring payment. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leaseTransactions.createLeaseRecurringPayment({
+	leaseId: 12,
+	body: {
+		PaymentMethod: 'Check',
+		FirstOccurrenceDate: 'support',
+		PostDaysInAdvance: 12,
+		Frequency: 'Monthly',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  PayerUserId?: number | string | null,
+  PaymentMethod: string,
+  Lines?: {
+    GLAccountId: number | string,
+    Amount: number
+  }[] | null,
+  Memo?: string | null,
+  FirstOccurrenceDate: string,
+  PostDaysInAdvance: number,
+  Frequency: string,
+  Duration?: string | null,
+  NumberOfOccurrences?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `LeaseId` | `number \| string \| null` | No | — |
+| `Payer` | `object \| null` | No | — |
+| `PaymentMethod` | `number \| string \| boolean \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+| `Amount` | `number \| string \| null` | No | — |
+| `OccurrencesRemaining` | `number \| string \| null` | No | — |
+| `FirstOccurrenceDate` | `number \| string \| boolean \| null` | No | — |
+| `NextOccurrenceDate` | `number \| string \| boolean \| null` | No | — |
+| `PostDaysInAdvance` | `number \| string \| null` | No | — |
+| `Frequency` | `number \| string \| boolean \| null` | No | — |
+| `Duration` | `number \| string \| boolean \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Payer full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  Name?: JsonValue | null,
+  Type?: JsonValue | null,
+  Href?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLeaseReversePayment
+
+`leaseTransactions.createLeaseReversePayment`
+
+Create a payment reversal. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leaseTransactions.createLeaseReversePayment({
+	leaseId: 12,
+	body: { EntryDate: 'support', PaymentTransactionId: 12 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  EntryDate: string,
+  PaymentTransactionId: number | string,
+  NSFCharge?: {
+    GLAccountId: number | string,
+    TotalAmount: number
+  } | null,
+  BankFee?: {
+    GLAccountId: number | string,
+    TotalAmount: number
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `TransactionType` | `number \| string \| boolean \| null` | No | — |
+| `TransactionTypeEnum` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `CheckNumber` | `number \| string \| boolean \| null` | No | — |
+| `LeaseId` | `number \| string \| null` | No | — |
+| `PayeeTenantId` | `number \| string \| null` | No | — |
+| `PaymentMethod` | `number \| string \| boolean \| null` | No | — |
+| `Journal` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Journal full type">
+
+```text
+{
+  Memo?: JsonValue | null,
+  Lines?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPayment
+
+`leaseTransactions.createPayment`
+
+Create a payment. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leaseTransactions.createPayment({
+	leaseId: 12,
+	body: {
+		Date: '2026-12-01',
+		PaymentMethod: 'Check',
+		SendEmailReceipt: false,
+		Lines: [{ Amount: 12, GLAccountId: 12 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Date: string,
+  PaymentMethod: string,
+  PayeeUserId?: number | string | null,
+  Memo?: string | null,
+  ReferenceNumber?: string | null,
+  SendEmailReceipt: boolean,
+  Lines: {
+    Amount: number,
+    GLAccountId: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `TransactionType` | `number \| string \| boolean \| null` | No | — |
+| `TransactionTypeEnum` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `CheckNumber` | `number \| string \| boolean \| null` | No | — |
+| `LeaseId` | `number \| string \| null` | No | — |
+| `PayeeTenantId` | `number \| string \| null` | No | — |
+| `PaymentMethod` | `number \| string \| boolean \| null` | No | — |
+| `Journal` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Journal full type">
+
+```text
+{
+  Memo?: JsonValue | null,
+  Lines?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCharge
+
+`leaseTransactions.getCharge`
+
+Retrieve a charge
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leaseTransactions.getCharge({ leaseId: 12, chargeId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `chargeId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `BillId` | `number \| string \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## getLeaseChargeRecurringTransaction
+
+`leaseTransactions.getLeaseChargeRecurringTransaction`
+
+Retrieve a recurring charge
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leaseTransactions.getLeaseChargeRecurringTransaction({ leaseId: 12, transactionId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `transactionId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `LeaseId` | `number \| string \| null` | No | — |
+| `GLAccountId` | `number \| string \| null` | No | — |
+| `RentId` | `number \| string \| null` | No | — |
+| `Amount` | `number \| string \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `OccurrencesRemaining` | `number \| string \| null` | No | — |
+| `FirstOccurrenceDate` | `number \| string \| boolean \| null` | No | — |
+| `NextOccurrenceDate` | `number \| string \| boolean \| null` | No | — |
+| `PostDaysInAdvance` | `number \| string \| null` | No | — |
+| `Frequency` | `number \| string \| boolean \| null` | No | — |
+| `Duration` | `number \| string \| boolean \| null` | No | — |
+
+
+
+---
+
+## getLeaseLedgerRefund
+
+`leaseTransactions.getLeaseLedgerRefund`
+
+Retrieve a refund
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leaseTransactions.getLeaseLedgerRefund({ leaseId: 12, refundId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `refundId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `Payees` | `JsonValue[] \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `CheckNumber` | `number \| string \| boolean \| null` | No | — |
+| `BankAccountId` | `number \| string \| null` | No | — |
+| `Address` | `object \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Address full type">
+
+```text
+{
+  AddressLine1?: JsonValue | null,
+  AddressLine2?: JsonValue | null,
+  AddressLine3?: JsonValue | null,
+  City?: JsonValue | null,
+  State?: JsonValue | null,
+  PostalCode?: JsonValue | null,
+  Country?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLeaseLedgers
+
+`leaseTransactions.getLeaseLedgers`
+
+Retrieve all lease transactions
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leaseTransactions.getLeaseLedgers({
+	transactiontypes: ['Bill'],
+	offset: 0,
+	limit: 10,
+	leaseId: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactiondatefrom` | `string` | No | — |
+| `transactiondateto` | `string` | No | — |
+| `transactiontypes` | `string[]` | No | — |
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `leaseId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## getLeaseLedgerTransaction
+
+`leaseTransactions.getLeaseLedgerTransaction`
+
+Retrieve a lease transaction
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leaseTransactions.getLeaseLedgerTransaction({ leaseId: 12, transactionId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `transactionId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `TransactionType` | `number \| string \| boolean \| null` | No | — |
+| `TransactionTypeEnum` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `CheckNumber` | `number \| string \| boolean \| null` | No | — |
+| `LeaseId` | `number \| string \| null` | No | — |
+| `PayeeTenantId` | `number \| string \| null` | No | — |
+| `PaymentMethod` | `number \| string \| boolean \| null` | No | — |
+| `Journal` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Journal full type">
+
+```text
+{
+  Memo?: JsonValue | null,
+  Lines?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLeaseOutstandingBalances
+
+`leaseTransactions.getLeaseOutstandingBalances`
+
+Retrieve all outstanding balances
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leaseTransactions.getLeaseOutstandingBalances({
+	leasestatuses: ['Active'],
+	leaseids: [12],
+	offset: 0,
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitytype` | `string` | No | — |
+| `entityid` | `number` | No | — |
+| `leasestatuses` | `string[]` | No | — |
+| `leaseids` | `number[]` | No | — |
+| `pastdueemail` | `string` | No | — |
+| `balanceduration` | `string` | No | — |
+| `evictionstatus` | `string` | No | — |
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## getLeaseRecurringCredit
+
+`leaseTransactions.getLeaseRecurringCredit`
+
+Retrieve a recurring credit
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leaseTransactions.getLeaseRecurringCredit({ leaseId: 12, transactionId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `transactionId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `LeaseId` | `number \| string \| null` | No | — |
+| `CreditType` | `number \| string \| boolean \| null` | No | — |
+| `OffsettingGLAccountId` | `number \| string \| null` | No | — |
+| `PostingRuleGLAccountId` | `number \| string \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+| `Amount` | `number \| string \| null` | No | — |
+| `OccurrencesRemaining` | `number \| string \| null` | No | — |
+| `FirstOccurrenceDate` | `number \| string \| boolean \| null` | No | — |
+| `NextOccurrenceDate` | `number \| string \| boolean \| null` | No | — |
+| `PostDaysInAdvance` | `number \| string \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `Frequency` | `number \| string \| boolean \| null` | No | — |
+| `Duration` | `number \| string \| boolean \| null` | No | — |
+
+
+
+---
+
+## getLeaseRecurringTransactions
+
+`leaseTransactions.getLeaseRecurringTransactions`
+
+Retrieve all recurring transactions
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leaseTransactions.getLeaseRecurringTransactions({ offset: 0, limit: 10, leaseId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `leaseId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## getRecurringLeasePayments
+
+`leaseTransactions.getRecurringLeasePayments`
+
+Retrieve a recurring payment
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leaseTransactions.getRecurringLeasePayments({ leaseId: 12, paymentId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `paymentId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `LeaseId` | `number \| string \| null` | No | — |
+| `Payer` | `object \| null` | No | — |
+| `PaymentMethod` | `number \| string \| boolean \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+| `Amount` | `number \| string \| null` | No | — |
+| `OccurrencesRemaining` | `number \| string \| null` | No | — |
+| `FirstOccurrenceDate` | `number \| string \| boolean \| null` | No | — |
+| `NextOccurrenceDate` | `number \| string \| boolean \| null` | No | — |
+| `PostDaysInAdvance` | `number \| string \| null` | No | — |
+| `Frequency` | `number \| string \| boolean \| null` | No | — |
+| `Duration` | `number \| string \| boolean \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Payer full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  Name?: JsonValue | null,
+  Type?: JsonValue | null,
+  Href?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecurringTransactionsForAllLeases
+
+`leaseTransactions.getRecurringTransactionsForAllLeases`
+
+Retrieve all recurring transactions for all leases
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leaseTransactions.getRecurringTransactionsForAllLeases({
+	leaseids: [12],
+	offset: 0,
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseids` | `number[]` | No | — |
+| `createddatetimefrom` | `string` | No | — |
+| `createddatetimeto` | `string` | No | — |
+| `lastupdatedfrom` | `string` | No | — |
+| `lastupdatedto` | `string` | No | — |
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## listCharges
+
+`leaseTransactions.listCharges`
+
+Retrieve all charges
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.leaseTransactions.listCharges({
+	billids: [12],
+	offset: 0,
+	limit: 10,
+	leaseId: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactiondatefrom` | `string` | No | — |
+| `transactiondateto` | `string` | No | — |
+| `billids` | `number[]` | No | — |
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `leaseId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## updateDepositWithholding
+
+`leaseTransactions.updateDepositWithholding`
+
+Update a deposit withholding. This replaces the record. Include fields that should be kept.. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leaseTransactions.updateDepositWithholding({
+	leaseId: 12,
+	depositId: 12,
+	body: { EntryDate: 'support', DepositLiabilityGLAccountId: 12 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `depositId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  EntryDate: string,
+  DepositLiabilityGLAccountId: number | string,
+  Memo?: string | null,
+  Lines?: {
+    Amount: number,
+    GLAccountId: number | string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `TransactionType` | `number \| string \| boolean \| null` | No | — |
+| `TransactionTypeEnum` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `CheckNumber` | `number \| string \| boolean \| null` | No | — |
+| `LeaseId` | `number \| string \| null` | No | — |
+| `PayeeTenantId` | `number \| string \| null` | No | — |
+| `PaymentMethod` | `number \| string \| boolean \| null` | No | — |
+| `Journal` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Journal full type">
+
+```text
+{
+  Memo?: JsonValue | null,
+  Lines?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLeaseCharge
+
+`leaseTransactions.updateLeaseCharge`
+
+Update a charge. This replaces the record. Include fields that should be kept.. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leaseTransactions.updateLeaseCharge({
+	leaseId: 12,
+	chargeId: 12,
+	body: {
+		Date: '2026-12-01',
+		Lines: [{ Amount: 12, GLAccountId: 12 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `chargeId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Date: string,
+  Memo?: string | null,
+  Lines: {
+    Amount: number,
+    GLAccountId: number | string,
+    ReferenceNumber?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `TransactionType` | `number \| string \| boolean \| null` | No | — |
+| `TransactionTypeEnum` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `CheckNumber` | `number \| string \| boolean \| null` | No | — |
+| `LeaseId` | `number \| string \| null` | No | — |
+| `PayeeTenantId` | `number \| string \| null` | No | — |
+| `PaymentMethod` | `number \| string \| boolean \| null` | No | — |
+| `Journal` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Journal full type">
+
+```text
+{
+  Memo?: JsonValue | null,
+  Lines?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLeaseLedgerPayment
+
+`leaseTransactions.updateLeaseLedgerPayment`
+
+Update a payment. This replaces the record. Include fields that should be kept.. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.leaseTransactions.updateLeaseLedgerPayment({
+	leaseId: 12,
+	paymentId: 12,
+	body: {
+		Date: '2026-12-01',
+		PaymentMethod: 'Check',
+		Lines: [{ Amount: 12, GLAccountId: 12 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaseId` | `number \| string` | Yes | — |
+| `paymentId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Date: string,
+  PaymentMethod: string,
+  PayeeUserId?: number | string | null,
+  Memo?: string | null,
+  ReferenceNumber?: string | null,
+  Lines: {
+    Amount: number,
+    GLAccountId: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `TransactionType` | `number \| string \| boolean \| null` | No | — |
+| `TransactionTypeEnum` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `CheckNumber` | `number \| string \| boolean \| null` | No | — |
+| `LeaseId` | `number \| string \| null` | No | — |
+| `PayeeTenantId` | `number \| string \| null` | No | — |
+| `PaymentMethod` | `number \| string \| boolean \| null` | No | — |
+| `Journal` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Journal full type">
+
+```text
+{
+  Memo?: JsonValue | null,
+  Lines?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
