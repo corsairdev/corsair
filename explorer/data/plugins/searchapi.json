@@ -1,13 +1,13 @@
 {
   "id": "searchapi",
   "displayName": "SearchAPI",
-  "description": "Read SearchAPI account usage and locations, run a search, and read a cached search.",
+  "description": "Search Google, Bing, YouTube, Amazon, TikTok, Instagram, LinkedIn jobs, flights, hotels and 400 more sites through SearchAPI, billed per search.",
   "npmPackageName": "@corsair-dev/searchapi",
   "authTypes": ["api_key"],
   "defaultAuthType": "api_key",
   "recommendedAuth": "api_key",
   "counts": {
-    "api": 5,
+    "api": 9,
     "webhooks": 0,
     "db": 3
   },
@@ -26,6 +26,66 @@
   },
   "api": [
     {
+      "path": "searchapi.api.account.analytics",
+      "shortPath": "account.analytics",
+      "description": "Count your searches and their success rate, by engine and by day or hour.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "engine",
+            "optional": true,
+            "type": "string",
+            "description": "Defaults to every engine."
+          },
+          {
+            "key": "bucket",
+            "optional": true,
+            "type": "daily | hourly"
+          },
+          {
+            "key": "time_period",
+            "optional": true,
+            "type": "last_day | last_week | last_month | last_6_months | last_year",
+            "description": "Overrides time_period_min and time_period_max."
+          },
+          {
+            "key": "time_period_min",
+            "optional": true,
+            "type": "string",
+            "description": "A date or an RFC 3339 time. Defaults to one month ago."
+          },
+          {
+            "key": "time_period_max",
+            "optional": true,
+            "type": "string",
+            "description": "A date or an RFC 3339 time. Defaults to today."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "summary",
+            "optional": false,
+            "type": "{ total_searches: number, total_success?: number | null, total_errors?: number | null, success_rate?: number | null, error_rate?: number | null, avg_speed_time_s?: number | null }"
+          },
+          {
+            "key": "performance_by_engine",
+            "optional": false,
+            "type": "{ total_searches?: number, total_success?: number | null, total_errors?: number | null, success_rate?: number | null, error_rate?: number | null, avg_speed_time_s?: number | null, engine?: string }[]"
+          },
+          {
+            "key": "buckets",
+            "optional": false,
+            "type": "Record<string, any>[]"
+          }
+        ]
+      }
+    },
+    {
       "path": "searchapi.api.account.get",
       "shortPath": "account.get",
       "description": "Read account usage and the hourly limit.",
@@ -41,6 +101,112 @@
             "key": "account",
             "optional": false,
             "type": "{ id: string, currentMonthUsage?: number, monthlyAllowance?: number, remainingCredits?: number, remainingSearches?: number, searchesThisHour?: number, hourlyRateLimit?: number, periodStart?: string, periodEnd?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "searchapi.api.engines.get",
+      "shortPath": "engines.get",
+      "description": "Read one engine's parameters: which are required, their types, defaults and allowed values. Uses no search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "engine",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "engine",
+            "optional": false,
+            "type": "{ id: string, title: string, summary: string, params: { name: string, required?: true, type: string, about: string, default?: string | number | boolean, values?: (string | number | boolean)[] }[], spec: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "searchapi.api.engines.list",
+      "shortPath": "engines.list",
+      "description": "Find a SearchAPI engine by what it does (tiktok comments, flights, app reviews). Uses no search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words that must all match, e.g. \"tiktok comments\" or \"flights\"."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "engines",
+            "optional": false,
+            "type": "{ id: string, title: string, summary: string, required: string[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "searchapi.api.links.resolve",
+      "shortPath": "links.resolve",
+      "description": "Turn the link_token values Google and Brave results carry into the pages they point to. Uses no search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "google | brave",
+            "description": "Where the links came from. Defaults to google."
+          },
+          {
+            "key": "tokens",
+            "optional": false,
+            "type": "string[]",
+            "description": "link_token values (or website_token and the like) from a search, up to 25."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": false,
+            "type": "{ link?: string | null, link_token?: string, error?: string }[]"
+          },
+          {
+            "key": "retry_after",
+            "optional": true,
+            "type": "number | null"
           }
         ]
       }
@@ -100,9 +266,14 @@
             "type": "{ id: string, status?: string, engine?: string }"
           },
           {
+            "key": "error",
+            "optional": true,
+            "type": "string"
+          },
+          {
             "key": "results",
             "optional": false,
-            "type": "{ position?: number, title?: string, link?: string, displayed_link?: string, snippet?: string, date?: string, source?: string, domain?: string }[]"
+            "type": "{ position?: number, title?: string, link?: string, link_token?: string, displayed_link?: string, snippet?: string, date?: string, source?: string, domain?: string }[]"
           },
           {
             "key": "sections",
@@ -141,7 +312,7 @@
     {
       "path": "searchapi.api.searches.run",
       "shortPath": "searches.run",
-      "description": "Run a search on any SearchAPI engine (google, google_news, bing, youtube, amazon_search, ...) with location, language, page and time filters. Returns organic results and every other section (answer box, AI overview, knowledge graph, news, local results). Uses one search credit. Results are not stored.",
+      "description": "Run a search on any of 411 SearchAPI engines: google, google_news, google_maps, google_flights, bing, youtube, amazon_search, tiktok_profile, instagram_profile, linkedin_jobs, chatgpt and more. Find the engine with engines.list and its parameters with engines.get. Returns organic results and every other section (answer box, AI overview, local results, profiles, prices). Uses one search.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -149,27 +320,32 @@
           {
             "key": "engine",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "google, google_news, google_maps, bing, youtube, amazon_search and 400 more. Find one with engines.list."
           },
           {
             "key": "q",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "The search. Some engines take an id or a URL in params instead; engines.get says which."
           },
           {
             "key": "location",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "A canonical name from locations.list, e.g. \"Austin,Texas,United States\"."
           },
           {
             "key": "gl",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Country code, e.g. us."
           },
           {
             "key": "hl",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Interface language, e.g. en."
           },
           {
             "key": "device",
@@ -184,17 +360,20 @@
           {
             "key": "safe",
             "optional": true,
-            "type": "active | blur | off"
+            "type": "string",
+            "description": "active, blur or off on Google. Other engines name them differently (on, moderate); see engines.get."
           },
           {
             "key": "time_period",
             "optional": true,
-            "type": "last_1_minute | last_5_minutes | last_15_minutes | last_30_minutes | last_hour | last_day | last_week | last_month | last_year"
+            "type": "string",
+            "description": "last_hour, last_day, last_week, last_month or last_year on Google. Other engines have their own, some with dates such as 2026-12-01..2026-12-20; see engines.get."
           },
           {
             "key": "params",
             "optional": true,
-            "type": "Record<string, string | number | boolean>"
+            "type": "Record<string, string | number | boolean>",
+            "description": "The engine's other parameters, as engines.get lists them, e.g. { video_id: '...' }."
           }
         ]
       },
@@ -207,9 +386,14 @@
             "type": "{ id: string, status?: string, engine?: string }"
           },
           {
+            "key": "error",
+            "optional": true,
+            "type": "string"
+          },
+          {
             "key": "results",
             "optional": false,
-            "type": "{ position?: number, title?: string, link?: string, displayed_link?: string, snippet?: string, date?: string, source?: string, domain?: string }[]"
+            "type": "{ position?: number, title?: string, link?: string, link_token?: string, displayed_link?: string, snippet?: string, date?: string, source?: string, domain?: string }[]"
           },
           {
             "key": "sections",
