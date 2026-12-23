@@ -139,6 +139,14 @@ describe('the key never leaves in an error', () => {
 		expect(printed(error)).not.toContain('private search probe');
 	});
 
+	it('a long body that quotes the key where the text is cut', async () => {
+		for (let before = 260; before <= 300; before++) {
+			respond(`${'x'.repeat(before)}${API_KEY} is blocked`, 403);
+			const error = await apiFailure(send());
+			expect(printed(error)).not.toContain(API_KEY.slice(0, 4));
+		}
+	});
+
 	it('a key that is written differently in a URL', async () => {
 		const odd = 'my key+with/signs';
 		respond(`bad ${encodeURIComponent(odd)} and ${odd}`, 400);

@@ -105,9 +105,13 @@ export async function makePixabayRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			const detail = withoutKey(
-				describePixabayError(error.body, error.statusText || 'request failed'),
-				apiKey,
+			// The key comes out before the text is cut to length. The other way
+			// round, a key across the cut would leave its first part behind.
+			const detail = describePixabayError(
+				typeof error.body === 'string'
+					? withoutKey(error.body, apiKey)
+					: undefined,
+				withoutKey(error.statusText || 'request failed', apiKey),
 			);
 			const wait =
 				error.status === 429 && error.retryAfter !== undefined
@@ -121,7 +125,7 @@ export async function makePixabayRequest(
 					url: path,
 					ok: false,
 					status: error.status,
-					statusText: error.statusText,
+					statusText: withoutKey(error.statusText, apiKey),
 					body: detail,
 				},
 				`Pixabay ${error.status}: ${detail}${wait && !/[.!?]$/.test(detail) ? '.' : ''}${wait}`,
