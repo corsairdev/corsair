@@ -182,3 +182,23 @@ it('uses no option credentials on a missing managed account', async () => {
 	).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
 });
+it.each(['pages.list', 'shipments.list'] as const)(
+	'%s requests the next page with the documented bracket keys',
+	async (id) => {
+		const fixture = cases.find((c) => c.id === id)!;
+		mock.mockResolvedValueOnce(Response.json(fixture.result));
+		const [group, action] = id.split('.');
+		await Reflect.get(
+			Reflect.get(api, group!),
+			action!,
+		)({ ...fixture.args, limit: 10, offset: 20 });
+		const url = new URL(String(mock.mock.calls[0]?.[0]));
+		expect(url.pathname).toContain(
+			id === 'pages.list' ? '/pages' : '/orders/LMFN-543196/shipments',
+		);
+		expect(Object.fromEntries(url.searchParams)).toEqual({
+			'page[limit]': '10',
+			'page[offset]': '20',
+		});
+	},
+);

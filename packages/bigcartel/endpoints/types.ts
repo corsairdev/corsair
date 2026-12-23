@@ -289,7 +289,7 @@ export const bigcartelEndpointInputSchemas = {
 		orderId: segment,
 		attributes: orderChanges,
 	}),
-	'pages.list': z.strictObject({}),
+	'pages.list': z.strictObject({ ...pageParams }),
 	'pages.get': z.strictObject({ pageId: segment }),
 	'pages.create': z.strictObject({ attributes: page }),
 	'pages.update': z.strictObject({ pageId: segment, attributes: page }),
@@ -304,7 +304,7 @@ export const bigcartelEndpointInputSchemas = {
 		attributes: productText,
 	}),
 	'products.reorder': z.strictObject({ ids, replaceAll: z.literal(true) }),
-	'shipments.list': z.strictObject({ orderId: segment }),
+	'shipments.list': z.strictObject({ orderId: segment, ...pageParams }),
 	'shipments.get': z.strictObject({ orderId: segment, shipmentId: segment }),
 	'shipments.create': z.strictObject({
 		orderId: segment,
