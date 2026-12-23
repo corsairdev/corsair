@@ -18,6 +18,7 @@ const types = {
 };
 async function upload(fields: Fields) {
 	const data = new FormData();
+	// The route schema already validated the file before the shared transport widened its type.
 	const file = await resolveFileInput(fields.file as FileInput, {
 		maxBytes: 64 * 1024 * 1024,
 	});
@@ -43,6 +44,7 @@ async function requestBody(form: boolean, body: unknown) {
 			if (value === undefined) continue;
 			const name = root + '[' + key + ']';
 			if (binary.includes(key) && value !== null) {
+				// The route schema already validated the file before the shared transport widened its type.
 				const file = await resolveFileInput(value as FileInput, {
 					maxBytes: 64 * 1024 * 1024,
 				});
@@ -137,7 +139,8 @@ export async function send(
 		const failureBody: unknown = await response.json().catch(() => undefined);
 		const problem =
 			failureBody && typeof failureBody === 'object'
-				? (failureBody as Fields)
+				? // The object check above allows looking up vendor-specific error fields.
+					(failureBody as Fields)
 				: {};
 		const code = errorCode(problem, key);
 		const status = response.status;
@@ -172,6 +175,7 @@ export async function send(
 		}
 		if (!size) throw new Error('Missing GPS file');
 		return toFileOutput(Buffer.concat(chunks), types[format], {
+			maxBytes: limit,
 			filename: id.split('.')[0] + '-' + String(args.id) + '.' + format,
 		});
 	}

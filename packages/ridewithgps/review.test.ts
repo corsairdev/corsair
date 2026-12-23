@@ -12,6 +12,7 @@ it('keeps only fixed refusal codes and required field names', async () => {
 		),
 	);
 	await expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		endpoints.users.current({ key: 'sample' } as never, {}),
 	).rejects.toThrow(/membership_required name is required\)$/);
 	expect(spy).toHaveBeenCalledTimes(1);
@@ -31,6 +32,7 @@ it('revokes an OAuth grant only with its own client ID, secret and token', async
 					client_secret: 'fixture',
 				}),
 			},
+			// The mock implements only the account methods used by the key builder.
 		} as never,
 		'endpoint',
 	);

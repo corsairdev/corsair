@@ -30,13 +30,15 @@ it('exercises every route', () =>
 	));
 it.each(cases)('$id follows the published request and response', async (c) => {
 	const [group, action] = c.id.split('.') as [keyof typeof endpoints, string];
-	const run = (
-		endpoints[group] as Record<
-			string,
-			// Each operation validates the decoded reply with its own response schema.
-			(ctx: never, args: never) => Promise<unknown>
-		>
-	)[action]!;
+	const run =
+		// The fixture selects a handler dynamically, so its input type is known only at runtime.
+		(
+			endpoints[group] as Record<
+				string,
+				// Each operation validates the decoded reply with its own response schema.
+				(ctx: never, args: never) => Promise<unknown>
+			>
+		)[action]!;
 	const file = c.id.endsWith('.download');
 	const reply = file
 		? new Response('<gpx/>')
@@ -44,6 +46,7 @@ it.each(cases)('$id follows the published request and response', async (c) => {
 			? new Response(null, { status: c.status })
 			: Response.json(c.response, { status: c.status });
 	const spy = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(reply);
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	const result = await run({ key } as never, c.args as never);
 	if (file)
 		expect(result).toMatchObject({
@@ -82,8 +85,10 @@ it.each(cases)('$id follows the published request and response', async (c) => {
 		!c.form && c.args.body ? 'application/json' : null,
 	);
 	if (c.form) {
+		// This request uses multipart encoding, while fetch types also allow other body and part formats.
 		const form = init?.body as FormData;
 		expect(form).toBeInstanceOf(FormData);
+		// This request uses multipart encoding, while fetch types also allow other body and part formats.
 		expect(await (form.get('file') as File).text()).toBe('<gpx/>');
 		for (const [k, v] of Object.entries(c.args.body as object))
 			if (k !== 'file')
@@ -114,6 +119,7 @@ it('keeps application text intact and safely edits only the named fields', async
 	await expect(
 		api.routes.editDetails({
 			id: 1,
+			// Exercise runtime validation with a body outside the declared input type.
 			body: { route: { ...route, visibility: 'public' } } as never,
 		}),
 	).rejects.toThrow();
@@ -165,8 +171,10 @@ it('encodes the documented guide PDF as a nested file field', async () => {
 			},
 		},
 	});
+	// This request uses multipart encoding, while fetch types also allow other body and part formats.
 	const body = spy.mock.calls[0]?.[1]?.body as FormData;
 	expect(body.get('guide_page[title]')).toBe('Map');
+	// This request uses multipart encoding, while fetch types also allow other body and part formats.
 	expect((body.get('guide_page[file]') as File).name).toBe('map.pdf');
 	expect(new Headers(spy.mock.calls[0]?.[1]?.headers).has('content-type')).toBe(
 		false,
@@ -197,6 +205,7 @@ it('encodes a null track description as an empty multipart field', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(new Response(null, { status: 403 }));
 	await expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		endpoints.routes.replaceTrack({ key } as never, {
 			id: '123',
 			body: {
@@ -206,6 +215,24 @@ it('encodes a null track description as an empty multipart field', async () => {
 		}),
 	).rejects.toMatchObject({ status: 403 });
 	expect(
+		// This request uses multipart encoding, while fetch types also allow other body and part formats.
 		(spy.mock.calls[0]?.[1]?.body as FormData).get('route[description]'),
 	).toBe('');
+});
+it('returns a full MiB without a host file sink for both GPS downloads', async () => {
+	const bytes = Buffer.alloc(1024 * 1024, 65);
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => new Response(bytes));
+	try {
+		for (const download of [api.routes.download, api.trips.download]) {
+			const file = await download({ id: 42, format: 'gpx' });
+			expect(file.contentOmitted).toBeUndefined();
+			expect(
+				file.text ?? Buffer.from(file.contentBase64!, 'base64').toString(),
+			).toEqual(bytes.toString());
+		}
+	} finally {
+		spy.mockRestore();
+	}
 });

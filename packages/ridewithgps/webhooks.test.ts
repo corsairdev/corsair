@@ -104,3 +104,82 @@ it.each([headers, new Headers(headers)])(
 		).rejects.toThrow('signature');
 	},
 );
+
+import { createHmac, randomBytes } from 'node:crypto';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+
+it('routes one signed batch through the saved accounts of two tenants without leaking changes', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'ridewithgps', 'west');
+		const first = await db
+			.selectFrom('corsair_accounts')
+			.selectAll()
+			.executeTakeFirstOrThrow();
+		await db
+			.insertInto('corsair_accounts')
+			.values({ ...first, id: 'east-account', tenant_id: 'east' })
+			.execute();
+		const before = jest.fn((ctx, args) => ({ ctx, args, continue: true }));
+		const after = jest.fn();
+		const client = createCorsair({
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+			multiTenancy: true,
+			plugins: [
+				ridewithgps({
+					webhookHooks: { changes: { received: { before, after } } },
+				}),
+			],
+		});
+		await client.keys.ridewithgps.issue_new_dek();
+		const riders = [
+			['west', '1'],
+			['east', '2'],
+		] as const;
+		for (const [tenant, rider] of riders) {
+			const keys = client.withTenant(tenant).ridewithgps.keys;
+			await keys.issue_new_dek();
+			await keys.set_rwgps_user_id(rider);
+			await keys.set_webhook_secret('fixture');
+		}
+		const notifications = JSON.parse(rawBody).notifications.slice(0, 2);
+		const batch = JSON.stringify({ notifications });
+		const signed = {
+			'x-rwgps-signature': createHmac('sha256', 'fixture')
+				.update(batch)
+				.digest('hex'),
+		};
+		const outcomes = await processRideWithGPSBatch(
+			client,
+			signed,
+			batch,
+			'fixture',
+		);
+		expect(outcomes.map((x) => x.response?.success)).toEqual([true, true]);
+		expect(before).toHaveBeenCalledTimes(2);
+		expect(after).toHaveBeenCalledTimes(2);
+		for (const [tenant, rider] of riders) {
+			const item = { user_id: Number(rider), item_id: 100 + Number(rider) };
+			const incoming = before.mock.calls.find(
+				([ctx]) => ctx.tenantId === tenant,
+			)?.[1];
+			const outgoing = after.mock.calls.find(
+				([ctx]) => ctx.tenantId === tenant,
+			)?.[1];
+			expect(incoming.rawBody).toBeUndefined();
+			expect(incoming.payload.notifications).toEqual([
+				expect.objectContaining(item),
+			]);
+			expect(outgoing.data.notifications).toEqual([
+				expect.objectContaining(item),
+			]);
+			// Core acknowledges fan-out without returning the individual payloads.
+			expect(outcomes.find((x) => x.rider === rider)?.response).toEqual({
+				success: true,
+			});
+		}
+	} finally {
+		cleanup();
+	}
+});
