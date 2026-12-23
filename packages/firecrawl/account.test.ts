@@ -21,6 +21,19 @@ afterEach(() => {
 	fetchMock.mockReset();
 });
 
+const creditUsage = (options: Parameters<typeof firecrawl>[0]) => {
+	const plugin = firecrawl(options);
+	const run = plugin.endpoints?.account.creditUsage as (
+		// unknown: a stub context, not the full plugin context.
+		ctx: unknown,
+		input: object,
+	) => Promise<unknown>;
+	return {
+		schemas: plugin.endpointSchemas?.['account.creditUsage'],
+		result: run({ key: 'test-key', db: {}, options: plugin.options }, {}),
+	};
+};
+
 it("account.creditUsage reads the team's balance", async () => {
 	const answer = {
 		success: true,
@@ -38,23 +51,22 @@ it("account.creditUsage reads the team's balance", async () => {
 				headers: { 'Content-Type': 'application/json' },
 			}),
 	);
-	const plugin = firecrawl();
-	const run = plugin.endpoints?.account.creditUsage as (
-		// unknown: a stub context, not the full plugin context.
-		ctx: unknown,
-		input: object,
-	) => Promise<unknown>;
+	const { schemas, result } = creditUsage({});
 
-	const result = await run({ key: 'test-key', db: {} }, {});
-
+	expect(await result).toEqual(answer);
 	const [url, init] = fetchMock.mock.calls[0] ?? [];
 	expect(url).toBe('https://api.firecrawl.dev/v2/team/credit-usage');
 	expect(init?.method).toBe('GET');
 	expect(new Headers(init?.headers).get('Authorization')).toBe(
 		'Bearer test-key',
 	);
-	expect(result).toEqual(answer);
-	const schemas = plugin.endpointSchemas?.['account.creditUsage'];
 	expect(schemas?.input?.parse({})).toEqual({});
 	expect(schemas?.output?.parse(answer)).toEqual(answer);
+});
+
+it("account.creditUsage never reads the shared account's balance", async () => {
+	const { result } = creditUsage({ authType: 'managed_pricing' });
+
+	await expect(result).rejects.toThrow(/isn't available with authType/);
+	expect(fetchMock).not.toHaveBeenCalled();
 });
