@@ -1584,16 +1584,19 @@ describe('what the v3 context routes are not sent', () => {
 		expect(sent).toHaveLength(0);
 	});
 
-	it('a blank variable name is refused: the DELETE addresses the whole env-vars collection', async () => {
-		const sent = mockResponses({ status: 204 });
-		await expect(
-			ContextsGraphQL.removeEnvVar(makeCtx().ctx, {
-				contextId: CONTEXT_ID,
-				variable: '',
-			}),
-		).rejects.toThrow(/name of the environment variable/);
-		expect(sent).toHaveLength(0);
-	});
+	it.each(['', '   '])(
+		'a blank variable name (%j) is refused: the DELETE addresses the whole env-vars collection',
+		async (variable) => {
+			const sent = mockResponses({ status: 204 });
+			await expect(
+				ContextsGraphQL.removeEnvVar(makeCtx().ctx, {
+					contextId: CONTEXT_ID,
+					variable,
+				}),
+			).rejects.toThrow(/name of the environment variable/);
+			expect(sent).toHaveLength(0);
+		},
+	);
 
 	it('an id cannot change the route it goes to', async () => {
 		const { ctx } = makeCtx();

@@ -184,7 +184,7 @@ export const removeEnvVar: CircleCIEndpoints['contextsRemoveEnvVar'] = async (
 	ctx,
 	input,
 ) => {
-	if (!input.variable) {
+	if (!input.variable.trim()) {
 		throw new Error('Pass the name of the environment variable to remove.');
 	}
 
