@@ -10,12 +10,12 @@ Use **Sonos** through Corsair: one client, typed API calls, and incoming webhook
 
 Start with households.list and pass a householdId to groups.getGroups. Group IDs can change when rooms regroup. Check player capabilities before playing clips or changing theater settings. Playback sessions need a cooperating music service. Send media credentials only to your own service over HTTPS. Don't record content or listening history.
 
-For [notifications](https://docs.sonos.com/docs/subscribe), set a separate HTTPS callback on the developer integration. For direct verification store the client ID immediately followed by the client secret as webhook_secret. Call subscribe on the namespace and target you need. Renew before three days and unsubscribe when finished. Route events to the account that subscribed to the signed target. Only the sequence, namespace, type and target are signed. Ignore the unsigned body and read current state through the API. Deduplicate by target, namespace and sequence.
+For [notifications](https://docs.sonos.com/docs/subscribe), set a separate HTTPS callback on the developer integration. For direct verification store the client ID immediately followed by the client secret as webhook_secret. Call subscribe on the namespace and target you need. When groups.coordinatorChanged arrives, read groups.getGroups again and resubscribe to the new group. Renew before three days and unsubscribe when finished. Route events to the account that subscribed to the signed target. Only the sequence, namespace, type and target are signed. Ignore the unsigned body and read current state through the API. Deduplicate by target, namespace and sequence.
 
 **What you get:**
 
-- 61 typed API operations
-- 11 incoming webhook event types
+- 63 typed API operations
+- 12 incoming webhook event types
 
 ## Setup
 
@@ -73,7 +73,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="OAuth 2.0 (Recommended)">
 
-Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Sonos OAuth app.
+Create a Sonos Control integration, register your exact HTTPS redirect and request playback-control-all. For events also register a callback URL on the integration.
 
 ```ts
 sonos({
@@ -86,7 +86,7 @@ More: [OAuth 2.0](/concepts/oauth)
 </Tab>
 <Tab title="Managed OAuth">
 
-No setup required. Corsair hosts the OAuth app for **Sonos** — your tenants connect through Hub when they sign in.
+Managed sign-in requires a Corsair app registration and a Hub provider for sonos. Until both are enabled, use your own OAuth app.
 
 ```ts
 sonos({
@@ -138,7 +138,7 @@ See the full list on the [API](/plugins/sonos/api) page.
 
 ## Webhooks
 
-This plugin registers **11** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+This plugin registers **12** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
 
 See [Webhooks](/plugins/sonos/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
 

@@ -16,6 +16,7 @@ const events = {
 		'versionChanged',
 		'householdId',
 	],
+	'groups.coordinatorChanged': ['global', 'groupCoordinatorChanged', null],
 	'groups.groups': ['groups', 'groups', 'householdId'],
 	'groupVolume.groupVolume': ['groupVolume', 'groupVolume', 'groupId'],
 	'playback.playbackStatus': ['playback', 'playbackStatus', 'groupId'],
@@ -76,16 +77,15 @@ function extract(headers: Headers) {
 		const [group, wire, target] = events[k];
 		return (
 			group === namespace &&
-			target === targetType &&
+			(target === null || target === targetType) &&
 			(wire === type || k === namespace + '.' + type)
 		);
 	});
-	if (event)
-		return {
-			event,
-			signature,
-			data: { sequence, namespace, type, targetType, targetId },
-		};
+	return {
+		event,
+		signature,
+		data: { sequence, namespace, type, targetType, targetId },
+	};
 }
 function verify(headers: Headers, secret: string) {
 	const parsed = extract(headers);
@@ -157,7 +157,10 @@ export const webhooks = {
 	favorites: {
 		favoritesVersionChange: hook('favorites.favoritesVersionChange'),
 	},
-	groups: { groups: hook('groups.groups') },
+	groups: {
+		coordinatorChanged: hook('groups.coordinatorChanged'),
+		groups: hook('groups.groups'),
+	},
 	groupVolume: { groupVolume: hook('groupVolume.groupVolume') },
 	playback: {
 		playbackStatus: hook('playback.playbackStatus'),

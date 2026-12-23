@@ -70,7 +70,7 @@ await corsair.sonos.api.audioClip.loadAudioClip({});
 
 `audioClip.subscribe`
 
-Start audioClip notifications for this target on the registered application callback.
+Start audioClip notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.
 
 **Risk:** `write`
 
@@ -97,7 +97,7 @@ await corsair.sonos.api.audioClip.subscribe({});
 
 Stop audioClip notifications for this target on the registered application callback.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.sonos.api.audioClip.unsubscribe({});
@@ -172,9 +172,9 @@ await corsair.sonos.api.favorites.getFavorites({});
 
 `favorites.loadFavorite`
 
-Load a favorite into the group queue. The selected action can replace the queue and start playback.
+Load a favorite, appending by default. Playback can start immediately.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.sonos.api.favorites.loadFavorite({});
@@ -193,7 +193,52 @@ await corsair.sonos.api.favorites.loadFavorite({});
 ```text
 {
   favoriteId: string,
-  action?: REPLACE | APPEND | INSERT | INSERT_NEXT | PLAY_NOW,
+  action?: APPEND | INSERT | INSERT_NEXT | PLAY_NOW,
+  playModes?: {
+    repeat?: boolean,
+    repeatOne?: boolean,
+    shuffle?: boolean,
+    crossfade?: boolean
+  },
+  playOnCompletion?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### replaceQueue
+
+`favorites.replaceQueue`
+
+Replace the entire queue with this favorite. Playback can start immediately.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.favorites.replaceQueue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  favoriteId: string,
+  action: REPLACE,
   playModes?: {
     repeat?: boolean,
     repeatOne?: boolean,
@@ -217,7 +262,7 @@ await corsair.sonos.api.favorites.loadFavorite({});
 
 `favorites.subscribe`
 
-Start favorites notifications for this target on the registered application callback.
+Start favorites notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.
 
 **Risk:** `write`
 
@@ -244,7 +289,7 @@ await corsair.sonos.api.favorites.subscribe({});
 
 Stop favorites notifications for this target on the registered application callback.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.sonos.api.favorites.unsubscribe({});
@@ -350,7 +395,7 @@ await corsair.sonos.api.groups.getGroups({ householdId: 'Sonos_HHID-4321' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `groups` | `object[]` | Yes | — |
+| `groups` | `object[] \| null` | Yes | — |
 | `players` | `object[] \| null` | No | — |
 | `partial` | `boolean \| null` | No | — |
 
@@ -365,7 +410,7 @@ await corsair.sonos.api.groups.getGroups({ householdId: 'Sonos_HHID-4321' });
   playbackState?: string | null,
   playerIds?: string[] | null,
   areaIds?: string[] | null
-}[]
+}[] | null
 ```
 </Accordion>
 
@@ -535,7 +580,7 @@ await corsair.sonos.api.groups.setGroupMembers({});
 
 `groups.subscribe`
 
-Start groups notifications for this target on the registered application callback.
+Start groups notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.
 
 **Risk:** `write`
 
@@ -562,7 +607,7 @@ await corsair.sonos.api.groups.subscribe({});
 
 Stop groups notifications for this target on the registered application callback.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.sonos.api.groups.unsubscribe({});
@@ -733,7 +778,7 @@ await corsair.sonos.api.groupVolume.setVolume({
 
 `groupVolume.subscribe`
 
-Start groupVolume notifications for this target on the registered application callback.
+Start groupVolume notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.
 
 **Risk:** `write`
 
@@ -760,7 +805,7 @@ await corsair.sonos.api.groupVolume.subscribe({ groupId: 'RINCON_000123456780014
 
 Stop groupVolume notifications for this target on the registered application callback.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.sonos.api.groupVolume.unsubscribe({});
@@ -915,7 +960,7 @@ await corsair.sonos.api.households.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `households` | `object[]` | Yes | — |
+| `households` | `object[] \| null` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="households full type">
@@ -926,7 +971,7 @@ await corsair.sonos.api.households.list({});
   name?: string | null,
   swVersion?: string | null,
   ownerLuid?: string | null
-}[]
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1333,7 +1378,7 @@ await corsair.sonos.api.playback.skipToPreviousTrack({});
 
 `playback.subscribe`
 
-Start playback notifications for this target on the registered application callback.
+Start playback notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.
 
 **Risk:** `write`
 
@@ -1385,7 +1430,7 @@ await corsair.sonos.api.playback.togglePlayPause({});
 
 Stop playback notifications for this target on the registered application callback.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.sonos.api.playback.unsubscribe({});
@@ -1864,7 +1909,7 @@ await corsair.sonos.api.playbackMetadata.getMetadataStatus({});
 
 `playbackMetadata.subscribe`
 
-Start playbackMetadata notifications for this target on the registered application callback.
+Start playbackMetadata notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.
 
 **Risk:** `write`
 
@@ -1891,7 +1936,7 @@ await corsair.sonos.api.playbackMetadata.subscribe({});
 
 Stop playbackMetadata notifications for this target on the registered application callback.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.sonos.api.playbackMetadata.unsubscribe({});
@@ -2260,7 +2305,7 @@ await corsair.sonos.api.playbackSession.refreshCloudQueue({});
 
 `playbackSession.seek`
 
-Seek to a position in the session queue item.
+Seek to a position in the session queue item. Sonos has not published this request body. Fields follow the corresponding playback command.
 
 **Risk:** `write`
 
@@ -2298,7 +2343,7 @@ await corsair.sonos.api.playbackSession.seek({});
 
 `playbackSession.seekRelative`
 
-Move within a session queue item by a signed offset.
+Move within a session queue item by a signed offset. Sonos has not published this request body. Fields follow the corresponding playback command.
 
 **Risk:** `write`
 
@@ -2505,7 +2550,7 @@ await corsair.sonos.api.playbackSession.skipToItem({});
 
 `playbackSession.subscribe`
 
-Start playbackSession notifications for this target on the registered application callback.
+Start playbackSession notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.
 
 **Risk:** `write`
 
@@ -2569,7 +2614,7 @@ await corsair.sonos.api.playbackSession.suspend({});
 
 Stop playbackSession notifications for this target on the registered application callback.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.sonos.api.playbackSession.unsubscribe({});
@@ -2776,7 +2821,7 @@ await corsair.sonos.api.playerVolume.setVolume({});
 
 `playerVolume.subscribe`
 
-Start playerVolume notifications for this target on the registered application callback.
+Start playerVolume notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.
 
 **Risk:** `write`
 
@@ -2828,7 +2873,7 @@ await corsair.sonos.api.playerVolume.unduck({});
 
 Stop playerVolume notifications for this target on the registered application callback.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.sonos.api.playerVolume.unsubscribe({});
@@ -2874,7 +2919,7 @@ await corsair.sonos.api.playlists.getPlaylists({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `version` | `string \| null` | No | — |
-| `playlists` | `object[]` | Yes | — |
+| `playlists` | `object[] \| null` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="playlists full type">
@@ -2885,7 +2930,7 @@ await corsair.sonos.api.playlists.getPlaylists({});
   name?: string | null,
   type?: string | null,
   trackCount?: number | string | null
-}[]
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -2898,9 +2943,9 @@ await corsair.sonos.api.playlists.getPlaylists({});
 
 `playlists.loadPlaylist`
 
-Load a saved playlist. The selected action can replace the queue and start playback.
+Load a playlist, appending by default. Playback can start immediately.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.sonos.api.playlists.loadPlaylist({});
@@ -2919,7 +2964,52 @@ await corsair.sonos.api.playlists.loadPlaylist({});
 ```text
 {
   playlistId: string,
-  action?: REPLACE | APPEND | INSERT | INSERT_NEXT | PLAY_NOW,
+  action?: APPEND | INSERT | INSERT_NEXT | PLAY_NOW,
+  playModes?: {
+    repeat?: boolean,
+    repeatOne?: boolean,
+    shuffle?: boolean,
+    crossfade?: boolean
+  },
+  playOnCompletion?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### replaceQueue
+
+`playlists.replaceQueue`
+
+Replace the entire queue with this playlist. Playback can start immediately.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.playlists.replaceQueue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  playlistId: string,
+  action: REPLACE,
   playModes?: {
     repeat?: boolean,
     repeatOne?: boolean,
@@ -2943,7 +3033,7 @@ await corsair.sonos.api.playlists.loadPlaylist({});
 
 `playlists.subscribe`
 
-Start playlists notifications for this target on the registered application callback.
+Start playlists notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.
 
 **Risk:** `write`
 
@@ -2970,7 +3060,7 @@ await corsair.sonos.api.playlists.subscribe({});
 
 Stop playlists notifications for this target on the registered application callback.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.sonos.api.playlists.unsubscribe({});

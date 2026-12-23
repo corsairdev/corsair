@@ -28,8 +28,24 @@ export const sonosEndpointInputSchemas = {
 		body: z.strictObject({
 			favoriteId: z.string().min(1).max(36),
 			action: z
-				.enum(['REPLACE', 'APPEND', 'INSERT', 'INSERT_NEXT', 'PLAY_NOW'])
+				.enum(['APPEND', 'INSERT', 'INSERT_NEXT', 'PLAY_NOW'])
 				.optional(),
+			playModes: z
+				.strictObject({
+					repeat: z.boolean().optional(),
+					repeatOne: z.boolean().optional(),
+					shuffle: z.boolean().optional(),
+					crossfade: z.boolean().optional(),
+				})
+				.optional(),
+			playOnCompletion: z.boolean().optional(),
+		}),
+	}),
+	'favorites.replaceQueue': z.strictObject({
+		groupId: segment,
+		body: z.strictObject({
+			favoriteId: z.string().min(1).max(36),
+			action: z.literal('REPLACE'),
 			playModes: z
 				.strictObject({
 					repeat: z.boolean().optional(),
@@ -712,8 +728,24 @@ export const sonosEndpointInputSchemas = {
 		body: z.strictObject({
 			playlistId: z.string().min(1).max(36),
 			action: z
-				.enum(['REPLACE', 'APPEND', 'INSERT', 'INSERT_NEXT', 'PLAY_NOW'])
+				.enum(['APPEND', 'INSERT', 'INSERT_NEXT', 'PLAY_NOW'])
 				.optional(),
+			playModes: z
+				.strictObject({
+					repeat: z.boolean().optional(),
+					repeatOne: z.boolean().optional(),
+					shuffle: z.boolean().optional(),
+					crossfade: z.boolean().optional(),
+				})
+				.optional(),
+			playOnCompletion: z.boolean().optional(),
+		}),
+	}),
+	'playlists.replaceQueue': z.strictObject({
+		groupId: segment,
+		body: z.strictObject({
+			playlistId: z.string().min(1).max(36),
+			action: z.literal('REPLACE'),
 			playModes: z
 				.strictObject({
 					repeat: z.boolean().optional(),
@@ -761,6 +793,7 @@ export const sonosEndpointOutputSchemas = {
 			}),
 		),
 	}),
+	'favorites.replaceQueue': z.looseObject({}).nullable(),
 	'favorites.loadFavorite': z.looseObject({}).nullable(),
 	'favorites.subscribe': z.looseObject({}).nullable(),
 	'favorites.unsubscribe': z.looseObject({}).nullable(),
@@ -779,16 +812,19 @@ export const sonosEndpointOutputSchemas = {
 		})
 		.nullable(),
 	'groups.getGroups': z.looseObject({
-		groups: z.array(
-			z.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				coordinatorId: z.string().nullish(),
-				playbackState: z.string().nullish(),
-				playerIds: z.array(z.string()).nullish(),
-				areaIds: z.array(z.string()).nullish(),
-			}),
-		),
+		groups: z
+			.array(
+				z.looseObject({
+					id: z.string().nullish(),
+					name: z.string().nullish(),
+					coordinatorId: z.string().nullish(),
+					playbackState: z.string().nullish(),
+					playerIds: z.array(z.string()).nullish(),
+					areaIds: z.array(z.string()).nullish(),
+				}),
+			)
+			.nullish()
+			.transform((items) => items ?? []),
 		players: z
 			.array(
 				z.looseObject({
@@ -891,14 +927,17 @@ export const sonosEndpointOutputSchemas = {
 		ownerLuid: z.string().nullish(),
 	}),
 	'households.list': z.looseObject({
-		households: z.array(
-			z.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				swVersion: z.string().nullish(),
-				ownerLuid: z.string().nullish(),
-			}),
-		),
+		households: z
+			.array(
+				z.looseObject({
+					id: z.string().nullish(),
+					name: z.string().nullish(),
+					swVersion: z.string().nullish(),
+					ownerLuid: z.string().nullish(),
+				}),
+			)
+			.nullish()
+			.transform((items) => items ?? []),
 	}),
 	'musicServiceAccounts.match': z
 		.looseObject({
@@ -1525,15 +1564,19 @@ export const sonosEndpointOutputSchemas = {
 	'playerVolume.unsubscribe': z.looseObject({}).nullable(),
 	'playlists.getPlaylists': z.looseObject({
 		version: z.string().nullish(),
-		playlists: z.array(
-			z.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				type: z.string().nullish(),
-				trackCount: z.union([z.number(), z.string()]).nullish(),
-			}),
-		),
+		playlists: z
+			.array(
+				z.looseObject({
+					id: z.string().nullish(),
+					name: z.string().nullish(),
+					type: z.string().nullish(),
+					trackCount: z.union([z.number(), z.string()]).nullish(),
+				}),
+			)
+			.nullish()
+			.transform((items) => items ?? []),
 	}),
+	'playlists.replaceQueue': z.looseObject({}).nullable(),
 	'playlists.loadPlaylist': z.looseObject({}).nullable(),
 	'playlists.subscribe': z.looseObject({}).nullable(),
 	'playlists.unsubscribe': z.looseObject({}).nullable(),

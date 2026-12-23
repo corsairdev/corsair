@@ -65,6 +65,7 @@ export const endpoints = {
 	favorites: {
 		getFavorites: operation('favorites.getFavorites'),
 		loadFavorite: operation('favorites.loadFavorite'),
+		replaceQueue: operation('favorites.replaceQueue'),
 		subscribe: operation('favorites.subscribe'),
 		unsubscribe: operation('favorites.unsubscribe'),
 	},
@@ -137,6 +138,7 @@ export const endpoints = {
 	playlists: {
 		getPlaylists: operation('playlists.getPlaylists'),
 		loadPlaylist: operation('playlists.loadPlaylist'),
+		replaceQueue: operation('playlists.replaceQueue'),
 		subscribe: operation('playlists.subscribe'),
 		unsubscribe: operation('playlists.unsubscribe'),
 	},

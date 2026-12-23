@@ -63,7 +63,14 @@ export async function send(
 			failure && typeof failure === 'object' && 'errorCode' in failure
 				? failure.errorCode
 				: undefined;
-		const reason = sonosCode(code, key);
+		const statusCode =
+			failure && typeof failure === 'object' && 'groupStatus' in failure
+				? failure.groupStatus
+				: undefined;
+		const reason =
+			statusCode === 'GROUP_STATUS_MOVED' || statusCode === 'GROUP_STATUS_GONE'
+				? ' ' + statusCode + '. Read groups.getGroups again and resubscribe.'
+				: sonosCode(code, key);
 		throw new ApiError(
 			{ method, url: id },
 			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
@@ -111,6 +118,13 @@ export async function send(
 				(clear ? ' Request refused.' : warning),
 		);
 	}
+	if (
+		value === null &&
+		['groups.getGroups', 'households.list', 'playlists.getPlaylists'].includes(
+			id,
+		)
+	)
+		return {};
 	return value;
 }
 

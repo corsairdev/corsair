@@ -68,7 +68,9 @@ it('rejects path traversal, bad volume and an unrelated response', async () => {
 			body: { volume: 101 },
 		}),
 	).rejects.toThrow('input');
-	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({}));
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ households: 42 }));
 	await expect(endpoints.households.list(ctx, {})).rejects.toThrow('response');
 });
 it('surfaces rate limits without replaying a command or leaking the response', async () => {

@@ -12,7 +12,7 @@ export const routes = {
 		path: '/players/{playerId}/audioClip/subscription',
 		query: [],
 		description:
-			'Start audioClip notifications for this target on the registered application callback.',
+			'Start audioClip notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.',
 		riskLevel: 'write',
 	},
 	'audioClip.unsubscribe': {
@@ -21,7 +21,7 @@ export const routes = {
 		query: [],
 		description:
 			'Stop audioClip notifications for this target on the registered application callback.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 	},
 	'favorites.getFavorites': {
 		method: 'GET',
@@ -35,7 +35,15 @@ export const routes = {
 		path: '/groups/{groupId}/favorites',
 		query: [],
 		description:
-			'Load a favorite into the group queue. The selected action can replace the queue and start playback.',
+			'Load a favorite, appending by default. Playback can start immediately.',
+		riskLevel: 'write',
+	},
+	'favorites.replaceQueue': {
+		method: 'POST',
+		path: '/groups/{groupId}/favorites',
+		query: [],
+		description:
+			'Replace the entire queue with this favorite. Playback can start immediately.',
 		riskLevel: 'destructive',
 	},
 	'favorites.subscribe': {
@@ -43,7 +51,7 @@ export const routes = {
 		path: '/households/{householdId}/favorites/subscription',
 		query: [],
 		description:
-			'Start favorites notifications for this target on the registered application callback.',
+			'Start favorites notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.',
 		riskLevel: 'write',
 	},
 	'favorites.unsubscribe': {
@@ -52,7 +60,7 @@ export const routes = {
 		query: [],
 		description:
 			'Stop favorites notifications for this target on the registered application callback.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 	},
 	'groups.createGroup': {
 		method: 'POST',
@@ -91,7 +99,7 @@ export const routes = {
 		path: '/households/{householdId}/groups/subscription',
 		query: [],
 		description:
-			'Start groups notifications for this target on the registered application callback.',
+			'Start groups notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.',
 		riskLevel: 'write',
 	},
 	'groups.unsubscribe': {
@@ -100,7 +108,7 @@ export const routes = {
 		query: [],
 		description:
 			'Stop groups notifications for this target on the registered application callback.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 	},
 	'groupVolume.getVolume': {
 		method: 'GET',
@@ -135,7 +143,7 @@ export const routes = {
 		path: '/groups/{groupId}/groupVolume/subscription',
 		query: [],
 		description:
-			'Start groupVolume notifications for this target on the registered application callback.',
+			'Start groupVolume notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.',
 		riskLevel: 'write',
 	},
 	'groupVolume.unsubscribe': {
@@ -144,7 +152,7 @@ export const routes = {
 		query: [],
 		description:
 			'Stop groupVolume notifications for this target on the registered application callback.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 	},
 	'homeTheater.getOptions': {
 		method: 'GET',
@@ -255,7 +263,7 @@ export const routes = {
 		path: '/groups/{groupId}/playback/subscription',
 		query: [],
 		description:
-			'Start playback notifications for this target on the registered application callback.',
+			'Start playback notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.',
 		riskLevel: 'write',
 	},
 	'playback.togglePlayPause': {
@@ -272,7 +280,7 @@ export const routes = {
 		query: [],
 		description:
 			'Stop playback notifications for this target on the registered application callback.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 	},
 	'playbackMetadata.getMetadataStatus': {
 		method: 'GET',
@@ -287,7 +295,7 @@ export const routes = {
 		path: '/groups/{groupId}/playbackMetadata/subscription',
 		query: [],
 		description:
-			'Start playbackMetadata notifications for this target on the registered application callback.',
+			'Start playbackMetadata notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.',
 		riskLevel: 'write',
 	},
 	'playbackMetadata.unsubscribe': {
@@ -296,7 +304,7 @@ export const routes = {
 		query: [],
 		description:
 			'Stop playbackMetadata notifications for this target on the registered application callback.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 	},
 	'playbackSession.createSession': {
 		method: 'POST',
@@ -334,14 +342,16 @@ export const routes = {
 		method: 'POST',
 		path: '/playbackSessions/{sessionId}/playbackSession/seek',
 		query: [],
-		description: 'Seek to a position in the session queue item.',
+		description:
+			'Seek to a position in the session queue item. Sonos has not published this request body. Fields follow the corresponding playback command.',
 		riskLevel: 'write',
 	},
 	'playbackSession.seekRelative': {
 		method: 'POST',
 		path: '/playbackSessions/{sessionId}/playbackSession/seekRelative',
 		query: [],
-		description: 'Move within a session queue item by a signed offset.',
+		description:
+			'Move within a session queue item by a signed offset. Sonos has not published this request body. Fields follow the corresponding playback command.',
 		riskLevel: 'write',
 	},
 	'playbackSession.skipToItem': {
@@ -357,7 +367,7 @@ export const routes = {
 		path: '/playbackSessions/{sessionId}/playbackSession/subscription',
 		query: [],
 		description:
-			'Start playbackSession notifications for this target on the registered application callback.',
+			'Start playbackSession notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.',
 		riskLevel: 'write',
 	},
 	'playbackSession.suspend': {
@@ -373,7 +383,7 @@ export const routes = {
 		query: [],
 		description:
 			'Stop playbackSession notifications for this target on the registered application callback.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 	},
 	'playerVolume.duck': {
 		method: 'POST',
@@ -417,7 +427,7 @@ export const routes = {
 		path: '/players/{playerId}/playerVolume/subscription',
 		query: [],
 		description:
-			'Start playerVolume notifications for this target on the registered application callback.',
+			'Start playerVolume notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.',
 		riskLevel: 'write',
 	},
 	'playerVolume.unduck': {
@@ -433,7 +443,7 @@ export const routes = {
 		query: [],
 		description:
 			'Stop playerVolume notifications for this target on the registered application callback.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 	},
 	'playlists.getPlaylists': {
 		method: 'GET',
@@ -447,7 +457,15 @@ export const routes = {
 		path: '/groups/{groupId}/playlists',
 		query: [],
 		description:
-			'Load a saved playlist. The selected action can replace the queue and start playback.',
+			'Load a playlist, appending by default. Playback can start immediately.',
+		riskLevel: 'write',
+	},
+	'playlists.replaceQueue': {
+		method: 'POST',
+		path: '/groups/{groupId}/playlists',
+		query: [],
+		description:
+			'Replace the entire queue with this playlist. Playback can start immediately.',
 		riskLevel: 'destructive',
 	},
 	'playlists.subscribe': {
@@ -455,7 +473,7 @@ export const routes = {
 		path: '/households/{householdId}/playlists/subscription',
 		query: [],
 		description:
-			'Start playlists notifications for this target on the registered application callback.',
+			'Start playlists notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.',
 		riskLevel: 'write',
 	},
 	'playlists.unsubscribe': {
@@ -464,6 +482,6 @@ export const routes = {
 		query: [],
 		description:
 			'Stop playlists notifications for this target on the registered application callback.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 	},
 } as const;
