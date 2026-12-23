@@ -30,7 +30,7 @@ export const routes = {
 		path: '/v3/{account_id}/shopper_activity/cart/batch',
 		query: [],
 		description:
-			'Create or update a batch of carts. May start automations or send email.',
+			'Create or update a batch of carts. May start automations or send email. Use major currency units such as 16.99 for monetary amounts.',
 		riskLevel: 'destructive',
 		media: 'application/json',
 	},
@@ -39,7 +39,7 @@ export const routes = {
 		path: '/v2/{account_id}/orders/batches',
 		query: [],
 		description:
-			'Create or update a batch of orders legacy. May start automations or send email.',
+			'Create or update a batch of orders legacy. May start automations or send email. Supply monetary amounts in cents (4999 for $49.99).',
 		riskLevel: 'destructive',
 		media: 'application/json',
 	},
@@ -48,7 +48,7 @@ export const routes = {
 		path: '/v3/{account_id}/shopper_activity/order/batch',
 		query: [],
 		description:
-			'Create or update a batch of orders. May start automations or send email.',
+			'Create or update a batch of orders. May start automations or send email. Use major currency units such as 16.99 for monetary amounts.',
 		riskLevel: 'destructive',
 		media: 'application/json',
 	},
@@ -89,7 +89,8 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/{account_id}/broadcasts',
 		query: [],
-		description: 'Create a draft single-email campaign.',
+		description:
+			'Create a draft single-email campaign. HTML must include {{ unsubscribe_url }} and {{ postal_address }} for CAN-SPAM compliance.',
 		riskLevel: 'write',
 		media: 'application/json',
 	},
@@ -105,7 +106,8 @@ export const routes = {
 		method: 'PATCH',
 		path: '/v2/{account_id}/broadcasts/{broadcast_id}',
 		query: [],
-		description: 'Edit a draft broadcast before scheduling.',
+		description:
+			'Edit a draft broadcast before scheduling. HTML must include {{ unsubscribe_url }} and {{ postal_address }} for CAN-SPAM compliance.',
 		riskLevel: 'write',
 		media: 'application/json',
 	},
@@ -162,7 +164,7 @@ export const routes = {
 	'campaigns.list': {
 		method: 'GET',
 		path: '/v2/{account_id}/campaigns',
-		query: ['status', 'sort', 'direction'],
+		query: ['status', 'sort', 'direction', 'page', 'per_page'],
 		description: 'List all email series campaigns.',
 		riskLevel: 'read',
 		media: 'application/json',
@@ -228,7 +230,7 @@ export const routes = {
 	'conversions.list': {
 		method: 'GET',
 		path: '/v2/{account_id}/goals',
-		query: ['status', 'sort', 'direction'],
+		query: ['status', 'sort', 'direction', 'page', 'per_page'],
 		description: 'List all conversions.',
 		riskLevel: 'read',
 		media: 'application/json',
@@ -293,7 +295,8 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/{account_id}/images',
 		query: [],
-		description: 'Import an image from a url.',
+		description:
+			'Import an image from a url. Requires the Images beta on this account.',
 		riskLevel: 'write',
 		media: 'application/json',
 	},
@@ -302,7 +305,7 @@ export const routes = {
 		path: '/v2/{account_id}/images/uploads',
 		query: [],
 		description:
-			'Upload one PNG, JPEG or GIF up to 10 MiB. Poll images.get with the returned image_id.',
+			'Upload one PNG, JPEG or GIF up to 10 MiB. Poll images.get with the returned image_id. Requires the Images beta on this account.',
 		riskLevel: 'write',
 		media: 'application/json',
 	},
@@ -371,7 +374,7 @@ export const routes = {
 		path: '/v2/{account_id}/orders',
 		query: [],
 		description:
-			'Create or update an order. May start automations or send email.',
+			'Create or update an order. May start automations or send email. Supply monetary amounts in cents (4999 for $49.99).',
 		riskLevel: 'destructive',
 		media: 'application/json',
 	},
@@ -380,7 +383,7 @@ export const routes = {
 		path: '/v2/{account_id}/refunds',
 		query: [],
 		description:
-			'Record a refund in Drip for a legacy order. This does not move funds.',
+			'Record a refund in Drip for a legacy order. This does not move funds. Supply monetary amounts in cents (4999 for $49.99).',
 		riskLevel: 'destructive',
 		media: 'application/json',
 	},
@@ -619,7 +622,7 @@ export const routes = {
 		path: '/v3/{account_id}/shopper_activity/cart',
 		query: [],
 		description:
-			'Create or update a cart. May start automations or send email.',
+			'Create or update a cart. May start automations or send email. Use major currency units such as 16.99 for monetary amounts.',
 		riskLevel: 'destructive',
 		media: 'application/json',
 	},
@@ -627,7 +630,8 @@ export const routes = {
 		method: 'POST',
 		path: '/v3/{account_id}/shopper_activity/order',
 		query: [],
-		description: 'Order activity. May start automations or send email.',
+		description:
+			'Order activity. May start automations or send email. Use major currency units such as 16.99 for monetary amounts.',
 		riskLevel: 'destructive',
 		media: 'application/json',
 	},

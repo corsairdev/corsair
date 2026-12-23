@@ -10,13 +10,15 @@ pnpm add corsair @corsair-dev/drip
 
 ## Connect
 
-Use this plugin only for your own private account. Copy your [personal API token](https://www.getdrip.com/user/edit) from Drip user settings. Public integrations require OAuth. The documented sign-in URL returned HTTP 404 during verification, so public connections are unavailable.
+Public integrations must use [OAuth](https://developer.drip.com/#oauth). Register a Drip application and configure the exact redirect URL. Request public and write. Corsair saves expiry and refresh tokens when issued. For private use, copy your [personal API token](https://www.getdrip.com/user/edit) from user settings.
+
+Images require the Images beta. Broadcast HTML requires an unsubscribe link and postal address.
 
 Start with accounts.list and pass the chosen account_id to account operations. Paginated responses include meta.page and meta.total_pages. Pass next_cursor from metrics.listClickers as cursor on the next request. Read the audience before replacing it. A filter of [[]] selects everyone. Scheduling can send immediately. Subscriber changes, tags and shopper events can trigger email or automation.
 
 Prefer shopper operations for new cart, order and product integrations. Batch imports take up to 1,000 records and may finish asynchronously. A refund record tracks a refund that already happened. It does not return money to a customer.
 
-Upload one PNG, JPEG or GIF up to 10 MiB with images.upload and poll images.get until ready or failed. Import a public HTTPS image with images.importUrl. Callback management returns the destination origin only, since the path and query can contain credentials. Drip documents no signature for event delivery.
+Upload one PNG, JPEG or GIF up to 10 MiB with images.upload and poll images.get until ready or failed. Import a public HTTPS image with images.importUrl. Webhook destination URLs retain their paths and queries. Embedded passwords are masked. Drip documents no signature for event delivery.
 
 ## Find an account
 

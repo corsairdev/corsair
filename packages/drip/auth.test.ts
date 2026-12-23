@@ -22,11 +22,19 @@ it('uses the saved private token and isolates option credentials', async () => {
 	])
 		await expect(resolve(c)).rejects.toThrow('auth-missing');
 });
-it('does not advertise a sign-in at the missing authorize endpoint', () => {
-	expect(drip().oauthConfig).toBeUndefined();
-	expect(Object.keys(drip().authConfig!)).toEqual(['api_key']);
+it('declares Drip metadata for public sign-in', () => {
+	expect(drip().oauthConfig).toMatchObject({
+		pkce: true,
+		scopes: ['public', 'write'],
+		tokenUrl: 'https://www.getdrip.com/oauth/token',
+		tokenAuthMethod: 'body',
+	});
+	expect(Object.keys(drip().authConfig!)).toEqual([
+		'api_key',
+		'oauth_2',
+		'managed',
+	]);
 });
-
 it('allows an option token without a database while refusing unsupported stored auth', async () => {
 	const app = drip({ key: 'token' });
 	const client = createCorsair({ plugins: [app] });

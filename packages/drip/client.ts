@@ -20,7 +20,8 @@ export async function send(
 	// Each operation validates the decoded reply with its own response schema.
 ): Promise<unknown> {
 	const basic = /^Basic [A-Za-z0-9+/]+=*$/.test(key);
-	if (!basic) throw new AuthMissingError('drip', 'api_key');
+	if (!basic && (!key || /[^!-~]/.test(key)))
+		throw new AuthMissingError('drip', 'api_key');
 	const { path, query, method, riskLevel } = routes[id];
 	const url = new URL(
 		'https://api.getdrip.com' +
@@ -36,7 +37,7 @@ export async function send(
 		else if (value !== undefined) url.searchParams.set(n, String(value));
 	}
 	const headers = new Headers({
-		Authorization: key,
+		Authorization: basic ? key : 'Bearer ' + key,
 		Accept: 'application/json',
 		'User-Agent': 'Corsair-Drip/0.1',
 	});
@@ -156,7 +157,11 @@ export async function send(
 			for (const row of checked.data.webhooks) {
 				if (row.post_url)
 					try {
-						row.post_url = new URL(row.post_url).origin;
+						const url = new URL(row.post_url);
+						if (url.password) {
+							url.password = '***';
+							row.post_url = url.href;
+						}
 					} catch {
 						Reflect.deleteProperty(row, 'post_url');
 					}
@@ -186,18 +191,46 @@ const receipt = z.object({
 // Only fixed machine codes can leave the transport. Messages may contain customer data.
 // Vendor failures may contain strings or numbers, or omit the code.
 function safeCode(value: unknown, credential: string) {
+	const raw = credential.startsWith('Basic ')
+		? Buffer.from(credential.slice(6), 'base64').toString('utf8').slice(0, -1)
+		: credential;
 	const code =
 		typeof value === 'string' || typeof value === 'number' ? String(value) : '';
-	return /^[A-Za-z0-9_.:-]{1,96}$/.test(code) && !code.includes(credential)
+	return /^[A-Za-z0-9_.:-]{1,96}$/.test(code) &&
+		!code.includes(credential) &&
+		!code.includes(raw)
 		? code
 		: '';
 }
 function errorCode(problem: Fields, credential: string) {
 	const first = Array.isArray(problem.errors) ? problem.errors[0] : undefined;
-	if (first && typeof first === 'object' && 'code' in first)
-		return safeCode(first.code, credential);
+	if (first && typeof first === 'object') {
+		const code = safeCode(first.code, credential);
+		const field = safeCode(first.attribute, credential);
+		return [code, field].filter(Boolean).join(' ');
+	}
 	return safeCode(
 		problem.code ?? problem.type ?? problem.errorcode,
 		credential,
 	);
+}
+
+export async function sendAuthorized(
+	ctx: { key: string; _refreshAuth?: () => Promise<string> },
+	id: Id,
+	args: Fields,
+) {
+	try {
+		return await send(ctx.key, id, args);
+	} catch (error) {
+		if (
+			!(error instanceof ApiError) ||
+			error.status !== 401 ||
+			!ctx._refreshAuth ||
+			routes[id].riskLevel === 'read'
+		)
+			throw error;
+		const fresh = await ctx._refreshAuth();
+		return send(fresh, id, args);
+	}
 }

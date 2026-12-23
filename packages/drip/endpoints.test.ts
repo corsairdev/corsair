@@ -52,7 +52,7 @@ it.each(cases)(
 				...payload,
 				webhooks: payload.webhooks.map((row) => ({
 					...row,
-					post_url: new URL(row.post_url).origin,
+					post_url: row.post_url,
 				})),
 			});
 		} else expect(result).toEqual(c.response);
@@ -110,17 +110,24 @@ it('keeps subscriber fields, including custom keys and text', async () => {
 		await endpoints.subscribers.list({ key } as never, { account_id: 'a' }),
 	).toEqual(value);
 });
-it('hides private callback paths and query tokens', async () => {
+it('masks embedded passwords and preserves callback paths and queries', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		Response.json({
 			webhooks: [
-				{ id: '1', post_url: 'https://example.com/private?key=hidden' },
+				{
+					id: '1',
+					post_url: 'https://user:secret@example.com/private?list=vip',
+				},
 			],
 		}),
 	);
 	expect(
 		await endpoints.webhooks.list({ key } as never, { account_id: 'a' }),
-	).toEqual({ webhooks: [{ id: '1', post_url: 'https://example.com' }] });
+	).toEqual({
+		webhooks: [
+			{ id: '1', post_url: 'https://user:***@example.com/private?list=vip' },
+		],
+	});
 });
 it('does not replay a throttle or echo vendor diagnostics', async () => {
 	const spy = jest

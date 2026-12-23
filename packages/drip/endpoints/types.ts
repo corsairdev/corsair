@@ -527,6 +527,8 @@ export const dripEndpointInputSchemas = {
 		broadcast_id: segment,
 	}),
 	'campaigns.list': z.strictObject({
+		page: z.number().int().positive().optional(),
+		per_page: z.number().int().positive().optional(),
 		account_id: segment,
 		status: text.optional(),
 		sort: text.optional(),
