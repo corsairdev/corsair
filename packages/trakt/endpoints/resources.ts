@@ -91,6 +91,8 @@ export const rating = obj({
 	votes: n.nullable(),
 	distribution: z.record(str, n).nullish(),
 });
+// Trakt answers a season with its own score under `trakt`, next to other sites' scores.
+export const seasonRating = z.union([obj({ trakt: rating }), rating]);
 export const stats = obj({
 	watchers: n,
 	plays: n,

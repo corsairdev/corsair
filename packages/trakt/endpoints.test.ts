@@ -121,7 +121,7 @@ it('rejects malformed requests before sending', async () => {
 	expect(wire).not.toHaveBeenCalled();
 });
 
-it('keeps pagination totals and the no-episode response', async () => {
+it('keeps pagination totals and the no-episode and no-list responses', async () => {
 	jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(
@@ -134,6 +134,7 @@ it('keeps pagination totals and the no-episode response', async () => {
 				},
 			}),
 		)
+		.mockResolvedValueOnce(new Response(null, { status: 204 }))
 		.mockResolvedValueOnce(new Response(null, { status: 204 }));
 	expect(await api.movies.trending({ page: 2, limit: 10 })).toEqual({
 		page: 2,
@@ -143,6 +144,9 @@ it('keeps pagination totals and the no-episode response', async () => {
 		result: [],
 	});
 	expect(await api.shows.nextEpisode({ id: 1 })).toEqual({
+		result: { status: 204 },
+	});
+	expect(await api.lists.get({ list_id: 'gone' })).toEqual({
 		result: { status: 204 },
 	});
 });
@@ -310,6 +314,117 @@ it('reads the application ID delivered with a Hub OAuth account and keeps it aft
 	} finally {
 		cleanup();
 	}
+});
+
+describe('sign-in through Hub', () => {
+	const setup = async () => {
+		const { db, cleanup } = createTestDatabase();
+		await createIntegrationAndAccount(db, 'trakt', 'north');
+		const app = createCorsair({
+			plugins: [
+				trakt({ authType: 'managed', key: 'inline', accessToken: 'inline' }),
+			],
+			database: db,
+			kek: Buffer.alloc(32, 7).toString('base64'),
+			multiTenancy: true,
+			hub: {
+				projectApiKey: 'test-project',
+				signingSecret: 'test-signature',
+				apiUrl: 'https://hub.example.test',
+			},
+		});
+		await app.keys.trakt.issue_new_dek();
+		const account = app.withTenant('north').trakt;
+		await account.keys.issue_new_dek();
+		const replies: Response[] = [];
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async (url) => {
+				const target = new URL(String(url));
+				if (target.origin === 'https://hub.example.test')
+					return target.pathname.endsWith('/oauth/refresh')
+						? Response.json({
+								access_token: 'renewed',
+								refresh_token: 'rotated',
+								expires_in: 604800,
+							})
+						: Response.json({ ok: true });
+				const next = replies.shift();
+				if (target.origin !== 'https://api.trakt.tv' || !next)
+					throw new Error('Unexpected request');
+				return next;
+			});
+		const deliver = (providerData: Record<string, string>) =>
+			processManagedOAuthDelivery(app, {
+				plugin: 'trakt',
+				tenantId: 'north',
+				authType: 'managed',
+				accessToken: 'delivered',
+				refreshToken: 'first',
+				expiresIn: 604800,
+				providerData,
+			});
+		const sent = () =>
+			wire.mock.calls
+				.filter(([url]) => String(url).startsWith('https://api.trakt.tv/'))
+				.map(([, init]) => {
+					const headers = new Headers(init?.headers);
+					return [headers.get('trakt-api-key'), headers.get('authorization')];
+				});
+		return {
+			account,
+			replies,
+			deliver,
+			sent,
+			// Status reports to Hub run in the background. Let them land before the mock goes.
+			cleanup: async () => {
+				await new Promise((resolve) => setTimeout(resolve, 50));
+				cleanup();
+			},
+		};
+	};
+
+	it("sends Corsair's app ID with the person's token and keeps both after a 401", async () => {
+		const { account, replies, deliver, sent, cleanup } = await setup();
+		try {
+			await deliver({ app_id: 'corsair-app' });
+			replies.push(
+				Response.json({}, { status: 401 }),
+				Response.json(cases['users.me'].fixture),
+			);
+			await account.api.users.me({});
+			expect(sent()).toEqual([
+				['corsair-app', 'Bearer delivered'],
+				['corsair-app', 'Bearer renewed'],
+			]);
+			expect(await account.keys.get_refresh_token()).toBe('rotated');
+		} finally {
+			await cleanup();
+		}
+	});
+
+	it('asks for a sign-in instead of using the key from the options', async () => {
+		const { account, deliver, sent, cleanup } = await setup();
+		try {
+			await expect(account.api.users.me({})).rejects.toBeInstanceOf(
+				AuthMissingError,
+			);
+			// A token without its app ID can't call Trakt.
+			await deliver({});
+			await expect(account.api.users.me({})).rejects.toThrow(
+				'auth-missing:trakt:managed',
+			);
+			const bare = createCorsair({
+				plugins: [trakt({ authType: 'managed', key: 'inline' })],
+			});
+			await expect(
+				bare.trakt.api.catalog.genres({ type: 'movies' }),
+			).rejects.toThrow('auth-missing:trakt:managed');
+			expect(sent()).toEqual([]);
+		} finally {
+			await cleanup();
+		}
+	});
 });
 
 it('reports malformed credential overrides without echoing their contents', async () => {

@@ -29,7 +29,7 @@ pnpm add @corsair-dev/trakt
 | `lists.addItems` | `trakt.api.lists.addItems` | `write` | Add personal list entries using title IDs. |
 | `lists.create` | `trakt.api.lists.create` | `write` | Create a personal list. |
 | `lists.delete` | `trakt.api.lists.delete` | `destructive` | Delete a personal list. |
-| `lists.get` | `trakt.api.lists.get` | `read` | Read one of your personal lists. |
+| `lists.get` | `trakt.api.lists.get` | `read` | Read one of your personal lists, or a 204 marker when it does not exist. |
 | `lists.items` | `trakt.api.lists.items` | `read` | Read sorted entries in a personal list. |
 | `lists.mine` | `trakt.api.lists.mine` | `read` | Read your personal lists. |
 | `lists.removeItems` | `trakt.api.lists.removeItems` | `destructive` | Remove personal list entries using title IDs. |
@@ -111,7 +111,7 @@ pnpm add @corsair-dev/trakt
 
 ## Auth
 
-Auth: API key, OAuth 2.0 (default API key). Set `authType` on the plugin factory to pick one.
+Auth: sign-in through Corsair Hub (`managed`), OAuth 2.0 with your own Trakt app (`oauth_2`), or an app's client ID (`api_key`, the default). Set `authType` on the plugin factory to pick one.
 
 ## Webhooks
 

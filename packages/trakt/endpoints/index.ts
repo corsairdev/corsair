@@ -757,7 +757,7 @@ const operations = {
 	),
 	'seasons.ratings': operation(
 		z.strictObject({ id, season: nonnegative, extended: extended.optional() }),
-		r.rating,
+		r.seasonRating,
 		'Read season ratings.',
 		({ id, season, ...query }) => ({
 			path: `shows/${segment(id)}/seasons/${segment(season)}/ratings`,
@@ -1256,12 +1256,13 @@ const operations = {
 	),
 	'lists.get': operation(
 		z.strictObject({ list_id: id, extended: extended.optional() }),
-		r.list,
-		'Read one of your personal lists.',
+		r.list.or(r.empty),
+		'Read one of your personal lists, or a 204 marker when it does not exist.',
 		({ list_id, ...query }) => ({
 			path: `users/me/lists/${segment(list_id)}`,
 			query,
 			auth: true,
+			allowEmpty: true,
 		}),
 		'read',
 	),
