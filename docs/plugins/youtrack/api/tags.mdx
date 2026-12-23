@@ -1,7 +1,7 @@
 ---
 title: "YouTrack API: Tags"
 sidebarTitle: "Tags"
-description: "YouTrack API reference for Tags: 6 `youtrack.api.*` operations with input and output types."
+description: "YouTrack API reference for Tags: 7 `youtrack.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,12 +13,62 @@ Part of the [YouTrack API reference](/plugins/youtrack/api), which lists every o
 
 `tags.create`
 
-Create tags.
+Create tags. Use fields to override the default projection.
+
+**Risk:** `write`
+
+```ts
+await corsair.youtrack.api.tags.create({
+	fields: 'id',
+	body: { name: 'Support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  color?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `$type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+
+
+
+---
+
+## createWithSharing
+
+`tags.createWithSharing`
+
+Create with explicit sharing rules. Other users may gain access.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.youtrack.api.tags.create({
+await corsair.youtrack.api.tags.createWithSharing({
 	fields: 'id',
 	body: { name: 'Support' },
 });
@@ -51,7 +101,7 @@ await corsair.youtrack.api.tags.create({
 
 `tags.get`
 
-Get tags.
+This resource lets you access and work with tags in YouTrack. Get tags. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -86,7 +136,7 @@ await corsair.youtrack.api.tags.get({ fields: 'id', id: 12 });
 
 `tags.list`
 
-List tags.
+This resource lets you access and work with tags in YouTrack. List tags. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -129,7 +179,7 @@ await corsair.youtrack.api.tags.list({ fields: 'id', $skip: 0, $top: 10 });
 
 `tags.listIssues`
 
-List issues in tags.
+This resource lets you get a list of issues that the specific tag is added to.The default issue sorting is `sort by: updated desc`.If you don't provide the `$top` parameter, the number of returned issues is limited to the Max issues to export value in the Global Settings of your YouTrack. List issues in tags. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -203,7 +253,7 @@ await corsair.youtrack.api.tags.remove({ id: 12 });
 
 `tags.update`
 
-Update tags.
+Update tags. Use fields to override the default projection.
 
 **Risk:** `destructive`
 

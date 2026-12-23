@@ -6,15 +6,15 @@ description: "Search issues, add comments, track time, apply commands and manage
 
 Use **YouTrack** through Corsair: one client, typed API calls.
 
-Use a permanent token from Profile → Account Security. Paste your YouTrack Cloud or self-hosted 2026.4 address, including any installation prefix. Use users.me to verify the connection.
+Use a permanent token from Profile → Account Security. Paste your YouTrack Cloud or self-hosted address, including any installation prefix. Use users.me to verify the connection.
 
-Use issues.list with a query and fields such as id,idReadable,summary. Without fields, YouTrack often returns only an ID. Use $skip and $top for pages. Use projects.list to find the project ID before issues.create. An edit can notify subscribers. For a confidential OAuth client set baseUrl and serviceId to your installation root and YouTrack service ID from Hub. Use the embedded Hub and register the exact callback. The Webhook Triggers app sends a static token without a body signature, so incoming webhooks are omitted.
+Use issues.list with a query and fields such as id,idReadable,summary. The plugin sends the default fields published by YouTrack. A separate Hub server requires a permanent token. Use $skip and $top for pages. Use projects.list to find the project ID before issues.create. An edit can notify subscribers. For a confidential OAuth client set baseUrl and serviceId to your installation root and YouTrack service ID from Hub. Issue calls predate the 2026.4 reference. OAuth clients require YouTrack 2026.2 or later. Use the embedded Hub and register the exact callback. The Webhook Triggers app sends a static token without a body signature, so incoming webhooks are omitted.
 
 [API reference](https://www.jetbrains.com/help/youtrack/devportal/youtrack-rest-api.html)
 
 **What you get:**
 
-- 275 typed API operations
+- 282 typed API operations
 
 ## Setup
 
@@ -131,7 +131,10 @@ await tenant.youtrack.api.users.me({});
 const tenant = corsair.withTenant('acme');
 await tenant.youtrack.api.agiles.create({
 	fields: 'id',
-	body: { name: 'Support' },
+	body: {
+		name: 'Support',
+		projects: [{ id: '0-0' }],
+	},
 });
 ```
 

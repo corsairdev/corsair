@@ -1,7 +1,7 @@
 ---
 title: "YouTrack API: Issues"
 sidebarTitle: "Issues"
-description: "YouTrack API reference for Issues: 49 `youtrack.api.*` operations with input and output types."
+description: "YouTrack API reference for Issues: 54 `youtrack.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [YouTrack API reference](/plugins/youtrack/api), which lists every o
 
 `issues.addTag`
 
-Add tag in issues.
+Add tag in issues. Use fields to override the default projection.
 
 **Risk:** `write`
 
@@ -64,7 +64,7 @@ await corsair.youtrack.api.issues.addTag({
 
 `issues.count`
 
-Count issues matching a query.
+Count issues matching a query. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -102,12 +102,73 @@ await corsair.youtrack.api.issues.count({
 
 `issues.create`
 
-Create issues and notify subscribers if enabled.
+Save this change without update notifications. Requires Apply Commands Silently permission. Use issues.createAndNotify to allow notifications.
+
+**Risk:** `write`
+
+```ts
+await corsair.youtrack.api.issues.create({
+	fields: 'id',
+	body: {
+		summary: 'Fix invoice layout',
+		project: { id: '0-1' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draftId` | `number \| string` | No | — |
+| `muteUpdateNotifications` | `true` | No | Defaults to true. |
+| `fields` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  summary: string,
+  description?: string | null,
+  project: {
+    id: number | string
+  },
+  customFields?: Record<string, JsonValue>[] | null,
+  tags?: Record<string, JsonValue>[] | null,
+  visibility?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `$type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+
+
+
+---
+
+## createAndNotify
+
+`issues.createAndNotify`
+
+Save this change and allow notifications to subscribers unless muteUpdateNotifications is true.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.youtrack.api.issues.create({
+await corsair.youtrack.api.issues.createAndNotify({
 	fields: 'id',
 	body: {
 		summary: 'Fix invoice layout',
@@ -163,12 +224,66 @@ await corsair.youtrack.api.issues.create({
 
 `issues.createComment`
 
-Add or change a comment that may notify subscribers.
+Save this change without update notifications. Requires Apply Commands Silently permission. Use issues.createCommentAndNotify to allow notifications.
+
+**Risk:** `write`
+
+```ts
+await corsair.youtrack.api.issues.createComment({
+	fields: 'id',
+	id: 12,
+	body: { text: 'Ready for review.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draftId` | `number \| string` | No | — |
+| `muteUpdateNotifications` | `true` | No | Defaults to true. |
+| `fields` | `string` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text: string,
+  visibility?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `$type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+
+
+
+---
+
+## createCommentAndNotify
+
+`issues.createCommentAndNotify`
+
+Save this change and allow notifications to subscribers unless muteUpdateNotifications is true.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.youtrack.api.issues.createComment({
+await corsair.youtrack.api.issues.createCommentAndNotify({
 	fields: 'id',
 	id: 12,
 	body: { text: 'Ready for review.' },
@@ -217,9 +332,9 @@ await corsair.youtrack.api.issues.createComment({
 
 `issues.createCommentReaction`
 
-Create comment reaction in issues.
+Create comment reaction in issues. Use fields to override the default projection.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.youtrack.api.issues.createCommentReaction({
@@ -259,7 +374,7 @@ await corsair.youtrack.api.issues.createCommentReaction({
 
 `issues.createVcsChange`
 
-Create vcs change in issues.
+Create vcs change in issues. Use fields to override the default projection.
 
 **Risk:** `destructive`
 
@@ -300,9 +415,9 @@ await corsair.youtrack.api.issues.createVcsChange({
 
 `issues.createWorkItem`
 
-Create work item in issues.
+Create work item in issues. Use fields to override the default projection.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.youtrack.api.issues.createWorkItem({
@@ -362,7 +477,7 @@ await corsair.youtrack.api.issues.createWorkItem({
 
 `issues.get`
 
-Get issues.
+Resource that provides access to issues. Get issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -397,12 +512,21 @@ await corsair.youtrack.api.issues.get({ fields: 'id', id: 12 });
 
 `issues.getActivitiesPage`
 
-Get activities page in issues.
+This resource provides access to the issue activities wrapping it to the page object.
+The main advantage of the page in comparison to a list of activities is cursors.
+The page provides boundary marks that allows continuing iteration over the activities from the place
+the page is finished. Get activities page in issues. Provide activity categories such as IssueCreatedCategory or CommentsCategory. Use fields to override the default projection.
 
 **Risk:** `read`
 
 ```ts
-await corsair.youtrack.api.issues.getActivitiesPage({ fields: 'id', id: 12 });
+await corsair.youtrack.api.issues.getActivitiesPage({
+	fields: 'id',
+	id: 12,
+	$top: 100,
+	cursor: 'A^B',
+	categories: 'IssueCreatedCategory,CommentsCategory',
+});
 ```
 
 **Input**
@@ -410,7 +534,7 @@ await corsair.youtrack.api.issues.getActivitiesPage({ fields: 'id', id: 12 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `$top` | `number` | No | — |
-| `categories` | `string` | No | — |
+| `categories` | `string` | Yes | — |
 | `reverse` | `boolean` | No | — |
 | `start` | `string` | No | — |
 | `end` | `string` | No | — |
@@ -440,7 +564,7 @@ await corsair.youtrack.api.issues.getActivitiesPage({ fields: 'id', id: 12 });
 
 `issues.getActivity`
 
-Get activity in issues.
+This resource lets you get the history of operations for a specific issue. Get activity in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -476,7 +600,7 @@ await corsair.youtrack.api.issues.getActivity({ fields: 'id', id: 12, activityIt
 
 `issues.getAttachment`
 
-Get attachment in issues.
+This resource lets you work with attachments in the specific issue. Get attachment in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -512,7 +636,7 @@ await corsair.youtrack.api.issues.getAttachment({ fields: 'id', id: 12, issueAtt
 
 `issues.getComment`
 
-Get comment in issues.
+This resource lets you work with comments of an issue. Get comment in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -548,7 +672,7 @@ await corsair.youtrack.api.issues.getComment({ fields: 'id', id: 12, issueCommen
 
 `issues.getCommentReaction`
 
-Get comment reaction in issues.
+This resource lets you work with reactions to an issue comment. Get comment reaction in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -590,7 +714,7 @@ await corsair.youtrack.api.issues.getCommentReaction({
 
 `issues.getCustomField`
 
-Get custom field in issues.
+This resource lets you work with custom fields of the issue. Get custom field in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -626,7 +750,7 @@ await corsair.youtrack.api.issues.getCustomField({ fields: 'id', id: 12, issueCu
 
 `issues.getLink`
 
-Get link in issues.
+This resource lets you read links of the issue. Get link in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -662,7 +786,7 @@ await corsair.youtrack.api.issues.getLink({ fields: 'id', id: 12, issueLinkId: 1
 
 `issues.getProject`
 
-Get project in issues.
+This resource lets you read the project where the issue belongs, and move the issue to another project. Get project in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -697,7 +821,7 @@ await corsair.youtrack.api.issues.getProject({ fields: 'id', id: 12 });
 
 `issues.getTag`
 
-Get tag in issues.
+This sub-resource lets you work with the tags that are added to the specific issue. Get tag in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -733,7 +857,7 @@ await corsair.youtrack.api.issues.getTag({ fields: 'id', id: 12, tagId: 12 });
 
 `issues.getTimeTracking`
 
-Get time tracking in issues.
+This sub-resource lets you read work items of an issue and time tracking status in the issue's project. Get time tracking in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -768,7 +892,7 @@ await corsair.youtrack.api.issues.getTimeTracking({ fields: 'id', id: 12 });
 
 `issues.getVcsChange`
 
-Get vcs change in issues.
+Get vcs change in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -804,7 +928,7 @@ await corsair.youtrack.api.issues.getVcsChange({ fields: 'id', id: 12, vcsChange
 
 `issues.getWorkItem`
 
-Get work item in issues.
+This resource lets you work with work items in the specific issue. Get work item in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -840,7 +964,7 @@ await corsair.youtrack.api.issues.getWorkItem({ fields: 'id', id: 12, issueWorkI
 
 `issues.linkIssue`
 
-Change the relationship between two issues.
+Link another issue. Get the directional link ID from issues.listLinks.
 
 **Risk:** `write`
 
@@ -894,7 +1018,7 @@ await corsair.youtrack.api.issues.linkIssue({
 
 `issues.list`
 
-Search issues with YouTrack query syntax and select fields.
+Resource that provides access to issues. Search issues with YouTrack query syntax and select fields. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -943,7 +1067,7 @@ await corsair.youtrack.api.issues.list({
 
 `issues.listActivities`
 
-List activities in issues.
+This resource lets you get the history of operations for a specific issue. List activities in issues. Provide activity categories such as IssueCreatedCategory or CommentsCategory. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -953,6 +1077,7 @@ await corsair.youtrack.api.issues.listActivities({
 	$skip: 0,
 	$top: 10,
 	id: 12,
+	categories: 'IssueCreatedCategory,CommentsCategory',
 });
 ```
 
@@ -960,7 +1085,7 @@ await corsair.youtrack.api.issues.listActivities({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `categories` | `string` | No | — |
+| `categories` | `string` | Yes | — |
 | `reverse` | `boolean` | No | — |
 | `start` | `string` | No | — |
 | `end` | `string` | No | — |
@@ -996,7 +1121,7 @@ await corsair.youtrack.api.issues.listActivities({
 
 `issues.listAttachments`
 
-List attachments in issues.
+This resource lets you work with attachments in the specific issue. List attachments in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -1044,7 +1169,7 @@ await corsair.youtrack.api.issues.listAttachments({
 
 `issues.listCommentReactions`
 
-List comment reactions in issues.
+This resource lets you work with reactions to an issue comment. List comment reactions in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -1094,7 +1219,7 @@ await corsair.youtrack.api.issues.listCommentReactions({
 
 `issues.listComments`
 
-List comments in issues.
+This resource lets you work with comments of an issue. List comments in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -1142,7 +1267,7 @@ await corsair.youtrack.api.issues.listComments({
 
 `issues.listCustomFields`
 
-List custom fields in issues.
+This resource lets you work with custom fields of the issue. List custom fields in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -1190,7 +1315,7 @@ await corsair.youtrack.api.issues.listCustomFields({
 
 `issues.listLinkedIssues`
 
-List linked issues in issues.
+This resource lets you read, add, and remove links to other issues for the current one. List linked issues in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -1240,7 +1365,7 @@ await corsair.youtrack.api.issues.listLinkedIssues({
 
 `issues.listLinks`
 
-List links in issues.
+This resource lets you read links of the issue. List links in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -1288,7 +1413,7 @@ await corsair.youtrack.api.issues.listLinks({
 
 `issues.listSprints`
 
-List sprints in issues.
+This resource lets you work with the sprints where the issue belongs. List sprints in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -1336,7 +1461,7 @@ await corsair.youtrack.api.issues.listSprints({
 
 `issues.listTags`
 
-List tags in issues.
+This sub-resource lets you work with the tags that are added to the specific issue. List tags in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -1384,7 +1509,7 @@ await corsair.youtrack.api.issues.listTags({
 
 `issues.listVcsChanges`
 
-List vcs changes in issues.
+List vcs changes in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -1432,7 +1557,7 @@ await corsair.youtrack.api.issues.listVcsChanges({
 
 `issues.listWorkItems`
 
-List work items in issues.
+This resource lets you work with work items in the specific issue. List work items in issues. Use fields to override the default projection.
 
 **Risk:** `read`
 
@@ -1689,12 +1814,71 @@ await corsair.youtrack.api.issues.unlinkIssue({ id: 12, issueLinkId: 12, issueId
 
 `issues.update`
 
-Update issues and notify subscribers if enabled.
+Save this change without update notifications. Requires Apply Commands Silently permission. Use issues.updateAndNotify to allow notifications.
+
+**Risk:** `write`
+
+```ts
+await corsair.youtrack.api.issues.update({
+	fields: 'id',
+	id: 12,
+	body: { summary: 'Fix invoice layout' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `muteUpdateNotifications` | `true` | No | Defaults to true. |
+| `fields` | `string` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  summary?: string | null,
+  description?: string | null,
+  project?: {
+    id: number | string
+  },
+  customFields?: Record<string, JsonValue>[] | null,
+  tags?: Record<string, JsonValue>[] | null,
+  visibility?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `$type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+
+
+
+---
+
+## updateAndNotify
+
+`issues.updateAndNotify`
+
+Save this change and allow notifications to subscribers unless muteUpdateNotifications is true.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.youtrack.api.issues.update({
+await corsair.youtrack.api.issues.updateAndNotify({
 	fields: 'id',
 	id: 12,
 	body: { summary: 'Fix invoice layout' },
@@ -1748,7 +1932,7 @@ await corsair.youtrack.api.issues.update({
 
 `issues.updateAttachment`
 
-Update attachment in issues.
+Update attachment in issues. Use fields to override the default projection.
 
 **Risk:** `destructive`
 
@@ -1790,12 +1974,67 @@ await corsair.youtrack.api.issues.updateAttachment({
 
 `issues.updateComment`
 
-Add or change a comment that may notify subscribers.
+Save this change without update notifications. Requires Apply Commands Silently permission. Use issues.updateCommentAndNotify to allow notifications.
+
+**Risk:** `write`
+
+```ts
+await corsair.youtrack.api.issues.updateComment({
+	fields: 'id',
+	id: 12,
+	issueCommentId: 12,
+	body: { text: 'Ready for review.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `muteUpdateNotifications` | `true` | No | Defaults to true. |
+| `fields` | `string` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `issueCommentId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text: string,
+  visibility?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `$type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+
+
+
+---
+
+## updateCommentAndNotify
+
+`issues.updateCommentAndNotify`
+
+Save this change and allow notifications to subscribers unless muteUpdateNotifications is true.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.youtrack.api.issues.updateComment({
+await corsair.youtrack.api.issues.updateCommentAndNotify({
 	fields: 'id',
 	id: 12,
 	issueCommentId: 12,
@@ -1845,12 +2084,55 @@ await corsair.youtrack.api.issues.updateComment({
 
 `issues.updateCustomField`
 
-Update custom field in issues.
+Save this change without update notifications. Requires Apply Commands Silently permission. Use issues.updateCustomFieldAndNotify to allow notifications.
+
+**Risk:** `write`
+
+```ts
+await corsair.youtrack.api.issues.updateCustomField({
+	fields: 'id',
+	id: 12,
+	issueCustomFieldId: 12,
+	body: { name: 'Support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `muteUpdateNotifications` | `true` | No | Defaults to true. |
+| `fields` | `string` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `issueCustomFieldId` | `number \| string` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `$type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+
+
+
+---
+
+## updateCustomFieldAndNotify
+
+`issues.updateCustomFieldAndNotify`
+
+Save this change and allow notifications to subscribers unless muteUpdateNotifications is true.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.youtrack.api.issues.updateCustomField({
+await corsair.youtrack.api.issues.updateCustomFieldAndNotify({
 	fields: 'id',
 	id: 12,
 	issueCustomFieldId: 12,
@@ -1888,7 +2170,7 @@ await corsair.youtrack.api.issues.updateCustomField({
 
 `issues.updateProject`
 
-Update project in issues.
+Update project in issues. Use fields to override the default projection.
 
 **Risk:** `destructive`
 
@@ -1929,7 +2211,7 @@ await corsair.youtrack.api.issues.updateProject({
 
 `issues.updateVcsChange`
 
-Update vcs change in issues.
+Update vcs change in issues. Use fields to override the default projection.
 
 **Risk:** `destructive`
 
@@ -1972,9 +2254,9 @@ await corsair.youtrack.api.issues.updateVcsChange({
 
 `issues.updateWorkItem`
 
-Update work item in issues.
+Update work item in issues. Use fields to override the default projection.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.youtrack.api.issues.updateWorkItem({
@@ -2036,7 +2318,7 @@ await corsair.youtrack.api.issues.updateWorkItem({
 
 `issues.uploadAttachments`
 
-Attach files to an issue. Users with access to the issue can see them.
+Attach files to an issue. Users with access to the issue can see them. Use fields to override the default projection.
 
 **Risk:** `destructive`
 

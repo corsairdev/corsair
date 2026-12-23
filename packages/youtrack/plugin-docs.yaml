@@ -2,8 +2,8 @@ displayName: YouTrack
 domain: jetbrains.com
 description: Search issues, add comments, track time, apply commands and manage YouTrack projects.
 category: projects
-readmeAuthLine: "Use a permanent token from Profile \u2192 Account Security. Paste your YouTrack Cloud or self-hosted 2026.4 address, including\
-  \ any installation prefix. Use users.me to verify the connection."
+readmeAuthLine: "Use a permanent token from Profile \u2192 Account Security. Paste your YouTrack Cloud or self-hosted address, including any installation\
+  \ prefix. Use users.me to verify the connection."
 recommendedAuth: api_key
 connect:
   fields:
@@ -15,12 +15,13 @@ connect:
       label: YouTrack URL
   check:
     op: users.me
-overviewNote: "Use a permanent token from Profile \u2192 Account Security. Paste your YouTrack Cloud or self-hosted 2026.4 address, including\
-  \ any installation prefix. Use users.me to verify the connection.\n\nUse issues.list with a query and fields such as id,idReadable,summary.\
-  \ Without fields, YouTrack often returns only an ID. Use $skip and $top for pages. Use projects.list to find the project ID before issues.create.\
-  \ An edit can notify subscribers. For a confidential OAuth client set baseUrl and serviceId to your installation root and YouTrack service ID\
-  \ from Hub. Use the embedded Hub and register the exact callback. The Webhook Triggers app sends a static token without a body signature, so\
-  \ incoming webhooks are omitted.\n\n[API reference](https://www.jetbrains.com/help/youtrack/devportal/youtrack-rest-api.html)"
+overviewNote: "Use a permanent token from Profile \u2192 Account Security. Paste your YouTrack Cloud or self-hosted address, including any installation\
+  \ prefix. Use users.me to verify the connection.\n\nUse issues.list with a query and fields such as id,idReadable,summary. The plugin sends\
+  \ the default fields published by YouTrack. A separate Hub server requires a permanent token. Use $skip and $top for pages. Use projects.list\
+  \ to find the project ID before issues.create. An edit can notify subscribers. For a confidential OAuth client set baseUrl and serviceId to\
+  \ your installation root and YouTrack service ID from Hub. Issue calls predate the 2026.4 reference. OAuth clients require YouTrack 2026.2 or\
+  \ later. Use the embedded Hub and register the exact callback. The Webhook Triggers app sends a static token without a body signature, so incoming\
+  \ webhooks are omitted.\n\n[API reference](https://www.jetbrains.com/help/youtrack/devportal/youtrack-rest-api.html)"
 examples:
   read:
     path: users.me
@@ -32,6 +33,7 @@ apiExamples:
       fields: id
       $skip: 0
       $top: 10
+      categories: IssueCreatedCategory,CommentsCategory
   activities.get:
     args:
       fields: id
@@ -39,6 +41,9 @@ apiExamples:
   activitiesPage.get:
     args:
       fields: id
+      $top: 100
+      cursor: A^B
+      categories: IssueCreatedCategory,CommentsCategory
   buildBundles.list:
     args:
       fields: id
@@ -694,6 +699,8 @@ apiExamples:
       fields: id
       body:
         name: Support
+        projects:
+        - id: 0-0
   agiles.get:
     args:
       fields: id
@@ -1024,6 +1031,7 @@ apiExamples:
       $skip: 0
       $top: 10
       id: 12
+      categories: IssueCreatedCategory,CommentsCategory
   issues.getActivity:
     args:
       fields: id
@@ -1033,6 +1041,9 @@ apiExamples:
     args:
       fields: id
       id: 12
+      $top: 100
+      cursor: A^B
+      categories: IssueCreatedCategory,CommentsCategory
   issues.listAttachments:
     args:
       fields: id
@@ -1410,7 +1421,8 @@ apiExamples:
       fields: id
       id: 12
       body:
-        periodFormat: MINUTES
+        periodFormat:
+          id: FULL
   users.listSavedQueries:
     args:
       fields: id
@@ -1435,3 +1447,47 @@ apiExamples:
     args:
       fields: id
       id: 12
+  issues.createAndNotify:
+    args:
+      fields: id
+      body:
+        summary: Fix invoice layout
+        project:
+          id: 0-1
+  issues.updateAndNotify:
+    args:
+      fields: id
+      id: 12
+      body:
+        summary: Fix invoice layout
+  issues.createCommentAndNotify:
+    args:
+      fields: id
+      id: 12
+      body:
+        text: Ready for review.
+  issues.updateCommentAndNotify:
+    args:
+      fields: id
+      id: 12
+      issueCommentId: 12
+      body:
+        text: Ready for review.
+  issues.updateCustomFieldAndNotify:
+    args:
+      fields: id
+      id: 12
+      issueCustomFieldId: 12
+      body:
+        name: Support
+  tags.createWithSharing:
+    args:
+      fields: id
+      body:
+        name: Support
+  savedQueries.createWithSharing:
+    args:
+      fields: id
+      body:
+        name: Support
+        query: 'project: Support'

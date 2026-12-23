@@ -3,7 +3,8 @@ export const routes = {
 	'activities.list': {
 		method: 'GET',
 		path: '/api/activities',
-		description: 'List activities.',
+		description:
+			'This resource provides access to the activities with the possibility to filter them by various parameters. List activities. Provide activity categories such as IssueCreatedCategory or CommentsCategory. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -14,7 +15,8 @@ export const routes = {
 	'activities.get': {
 		method: 'GET',
 		path: '/api/activities/{id}',
-		description: 'Get activities.',
+		description:
+			'This resource provides access to the activities with the possibility to filter them by various parameters. Get activities. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -25,7 +27,8 @@ export const routes = {
 	'activitiesPage.get': {
 		method: 'GET',
 		path: '/api/activitiesPage',
-		description: 'Get activities page.',
+		description:
+			'This resource provides access to issue-related activity that is wrapped inside a page object.\nThe main advantage of the page in comparison to a list of activities is cursors.\nThe page provides boundary marks that supports iteration over the activities from the place\nthe page is finished. Get activities page. Provide activity categories such as IssueCreatedCategory or CommentsCategory. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -36,7 +39,8 @@ export const routes = {
 	'buildBundles.list': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/build',
-		description: 'List build bundles.',
+		description:
+			'This resource provides operations with sets of builds. List build bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -47,7 +51,8 @@ export const routes = {
 	'buildBundles.create': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/build',
-		description: 'Create build bundles.',
+		description:
+			'Create build bundles. Use fields to override the default projection.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -58,7 +63,8 @@ export const routes = {
 	'buildBundles.get': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/build/{id}',
-		description: 'Get build bundles.',
+		description:
+			'This resource provides operations with sets of builds. Get build bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -69,7 +75,8 @@ export const routes = {
 	'buildBundles.update': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/build/{id}',
-		description: 'Update build bundles.',
+		description:
+			'Update build bundles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -91,7 +98,8 @@ export const routes = {
 	'buildBundles.listValues': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/build/{id}/values',
-		description: 'List values in build bundles.',
+		description:
+			'This resource lets you work with the values in a specific set of builds (build bundle). List values in build bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -102,7 +110,8 @@ export const routes = {
 	'buildBundles.createValue': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/build/{id}/values',
-		description: 'Create value in build bundles.',
+		description:
+			'Create value in build bundles. Use fields to override the default projection.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -113,7 +122,8 @@ export const routes = {
 	'buildBundles.getValue': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}',
-		description: 'Get value in build bundles.',
+		description:
+			'This resource lets you work with the values in a specific set of builds (build bundle). Get value in build bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -124,7 +134,8 @@ export const routes = {
 	'buildBundles.updateValue': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/build/{id}/values/{buildBundleElementId}',
-		description: 'Update value in build bundles.',
+		description:
+			'Update value in build bundles. Use fields to override the default projection.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -146,7 +157,8 @@ export const routes = {
 	'enumBundles.list': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/enum',
-		description: 'List enum bundles.',
+		description:
+			'This resource lets you work with a set of values of the `enum` type. List enum bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -157,7 +169,8 @@ export const routes = {
 	'enumBundles.create': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/enum',
-		description: 'Create enum bundles.',
+		description:
+			'Create enum bundles. Use fields to override the default projection.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -168,7 +181,8 @@ export const routes = {
 	'enumBundles.get': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/enum/{id}',
-		description: 'Get enum bundles.',
+		description:
+			'This resource lets you work with a set of values of the `enum` type. Get enum bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -179,7 +193,8 @@ export const routes = {
 	'enumBundles.update': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/enum/{id}',
-		description: 'Update enum bundles.',
+		description:
+			'Update enum bundles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -201,7 +216,8 @@ export const routes = {
 	'enumBundles.listValues': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/enum/{id}/values',
-		description: 'List values in enum bundles.',
+		description:
+			'This resource lets you work with the values in a specific set of enumerated values (enum bundle). List values in enum bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -212,7 +228,8 @@ export const routes = {
 	'enumBundles.createValue': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/enum/{id}/values',
-		description: 'Create value in enum bundles.',
+		description:
+			'Create value in enum bundles. Use fields to override the default projection.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -223,7 +240,8 @@ export const routes = {
 	'enumBundles.getValue': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}',
-		description: 'Get value in enum bundles.',
+		description:
+			'This resource lets you work with the values in a specific set of enumerated values (enum bundle). Get value in enum bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -234,7 +252,8 @@ export const routes = {
 	'enumBundles.updateValue': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/enum/{id}/values/{enumBundleElementId}',
-		description: 'Update value in enum bundles.',
+		description:
+			'Update value in enum bundles. Use fields to override the default projection.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -256,7 +275,8 @@ export const routes = {
 	'ownedFieldBundles.list': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/ownedField',
-		description: 'List owned field bundles.',
+		description:
+			'This resource provides operations with owned field bundles. List owned field bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -267,7 +287,8 @@ export const routes = {
 	'ownedFieldBundles.create': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/ownedField',
-		description: 'Create owned field bundles.',
+		description:
+			'Create owned field bundles. Use fields to override the default projection.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -278,7 +299,8 @@ export const routes = {
 	'ownedFieldBundles.get': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/ownedField/{id}',
-		description: 'Get owned field bundles.',
+		description:
+			'This resource provides operations with owned field bundles. Get owned field bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -289,7 +311,8 @@ export const routes = {
 	'ownedFieldBundles.update': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/ownedField/{id}',
-		description: 'Update owned field bundles.',
+		description:
+			'Update owned field bundles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -311,7 +334,8 @@ export const routes = {
 	'ownedFieldBundles.listValues': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/ownedField/{id}/values',
-		description: 'List values in owned field bundles.',
+		description:
+			'This resource lets you work with the values in a specific set of owned values (owned bundle). List values in owned field bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -322,7 +346,8 @@ export const routes = {
 	'ownedFieldBundles.createValue': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/ownedField/{id}/values',
-		description: 'Create value in owned field bundles.',
+		description:
+			'Create value in owned field bundles. Use fields to override the default projection.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -333,7 +358,8 @@ export const routes = {
 	'ownedFieldBundles.getValue': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}',
-		description: 'Get value in owned field bundles.',
+		description:
+			'This resource lets you work with the values in a specific set of owned values (owned bundle). Get value in owned field bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -344,7 +370,8 @@ export const routes = {
 	'ownedFieldBundles.updateValue': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/ownedField/{id}/values/{ownedBundleElementId}',
-		description: 'Update value in owned field bundles.',
+		description:
+			'Update value in owned field bundles. Use fields to override the default projection.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -366,7 +393,8 @@ export const routes = {
 	'stateBundles.list': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/state',
-		description: 'List state bundles.',
+		description:
+			'This resource provides operations with sets of values of the `state` type. List state bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -377,7 +405,8 @@ export const routes = {
 	'stateBundles.create': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/state',
-		description: 'Create state bundles.',
+		description:
+			'Create state bundles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -388,7 +417,8 @@ export const routes = {
 	'stateBundles.get': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/state/{id}',
-		description: 'Get state bundles.',
+		description:
+			'This resource provides operations with sets of values of the `state` type. Get state bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -399,7 +429,8 @@ export const routes = {
 	'stateBundles.update': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/state/{id}',
-		description: 'Update state bundles.',
+		description:
+			'Update state bundles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -421,7 +452,8 @@ export const routes = {
 	'stateBundles.listValues': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/state/{id}/values',
-		description: 'List values in state bundles.',
+		description:
+			'This resource lets you work with the values in a specific set of states (state bundle). List values in state bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -432,7 +464,8 @@ export const routes = {
 	'stateBundles.createValue': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/state/{id}/values',
-		description: 'Create value in state bundles.',
+		description:
+			'Create value in state bundles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -443,7 +476,8 @@ export const routes = {
 	'stateBundles.getValue': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}',
-		description: 'Get value in state bundles.',
+		description:
+			'This resource lets you work with the values in a specific set of states (state bundle). Get value in state bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -454,7 +488,8 @@ export const routes = {
 	'stateBundles.updateValue': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/state/{id}/values/{stateBundleElementId}',
-		description: 'Update value in state bundles.',
+		description:
+			'Update value in state bundles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -476,7 +511,8 @@ export const routes = {
 	'userBundles.list': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/user',
-		description: 'List user bundles.',
+		description:
+			'This resource lets you work with the sets of users in YouTrack. List user bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -487,7 +523,8 @@ export const routes = {
 	'userBundles.create': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/user',
-		description: 'Create user bundles.',
+		description:
+			'Create user bundles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -498,7 +535,8 @@ export const routes = {
 	'userBundles.get': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/user/{id}',
-		description: 'Get user bundles.',
+		description:
+			'This resource lets you work with the sets of users in YouTrack. Get user bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -509,7 +547,8 @@ export const routes = {
 	'userBundles.update': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/user/{id}',
-		description: 'Update user bundles.',
+		description:
+			'Update user bundles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -531,7 +570,8 @@ export const routes = {
 	'userBundles.listAggregatedUsers': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/user/{id}/aggregatedUsers',
-		description: 'List aggregated users in user bundles.',
+		description:
+			'This resource lets you read the list of all users that the specific bundle contains, both that were added as members of groups and individually. List aggregated users in user bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -542,7 +582,8 @@ export const routes = {
 	'userBundles.listGroups': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/user/{id}/groups',
-		description: 'List groups in user bundles.',
+		description:
+			'This resource lets you work with the user groups that are added to the specific set of users. List groups in user bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -553,7 +594,8 @@ export const routes = {
 	'userBundles.createGroup': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/user/{id}/groups',
-		description: 'Create group in user bundles.',
+		description:
+			'Create group in user bundles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -564,7 +606,8 @@ export const routes = {
 	'userBundles.getGroup': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/user/{id}/groups/{userGroupId}',
-		description: 'Get group in user bundles.',
+		description:
+			'This resource lets you work with the user groups that are added to the specific set of users. Get group in user bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -586,7 +629,8 @@ export const routes = {
 	'userBundles.listIndividuals': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/user/{id}/individuals',
-		description: 'List individuals in user bundles.',
+		description:
+			'This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle). List individuals in user bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -597,7 +641,8 @@ export const routes = {
 	'userBundles.createIndividual': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/user/{id}/individuals',
-		description: 'Create individual in user bundles.',
+		description:
+			'Create individual in user bundles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -608,7 +653,8 @@ export const routes = {
 	'userBundles.getIndividual': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/user/{id}/individuals/{userId}',
-		description: 'Get individual in user bundles.',
+		description:
+			'This resource lets you work with the user accounts that were added individually to a specific set of users (user bundle). Get individual in user bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -630,7 +676,8 @@ export const routes = {
 	'versionBundles.list': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/version',
-		description: 'List version bundles.',
+		description:
+			'This resource provides operations with version bundles. List version bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -641,7 +688,8 @@ export const routes = {
 	'versionBundles.create': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/version',
-		description: 'Create version bundles.',
+		description:
+			'Create version bundles. Use fields to override the default projection.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -652,7 +700,8 @@ export const routes = {
 	'versionBundles.get': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/version/{id}',
-		description: 'Get version bundles.',
+		description:
+			'This resource provides operations with version bundles. Get version bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -663,7 +712,8 @@ export const routes = {
 	'versionBundles.update': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/version/{id}',
-		description: 'Update version bundles.',
+		description:
+			'Update version bundles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -685,7 +735,8 @@ export const routes = {
 	'versionBundles.listValues': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/version/{id}/values',
-		description: 'List values in version bundles.',
+		description:
+			'This resource lets you work with the version values in a specific set of versions (version bundle). List values in version bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -696,7 +747,8 @@ export const routes = {
 	'versionBundles.createValue': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/version/{id}/values',
-		description: 'Create value in version bundles.',
+		description:
+			'Create value in version bundles. Use fields to override the default projection.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -707,7 +759,8 @@ export const routes = {
 	'versionBundles.getValue': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}',
-		description: 'Get value in version bundles.',
+		description:
+			'This resource lets you work with the version values in a specific set of versions (version bundle). Get value in version bundles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -718,7 +771,8 @@ export const routes = {
 	'versionBundles.updateValue': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/bundles/version/{id}/values/{versionBundleElementId}',
-		description: 'Update value in version bundles.',
+		description:
+			'Update value in version bundles. Use fields to override the default projection.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -740,7 +794,8 @@ export const routes = {
 	'customFields.list': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/customFields',
-		description: 'List custom fields.',
+		description:
+			'This resource lets you work with the custom fields. List custom fields. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -751,7 +806,8 @@ export const routes = {
 	'customFields.create': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/customFields',
-		description: 'Create custom fields.',
+		description:
+			'Create custom fields. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -762,7 +818,8 @@ export const routes = {
 	'customFields.get': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/customFields/{id}',
-		description: 'Get custom fields.',
+		description:
+			'This resource lets you work with the custom fields. Get custom fields. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -773,7 +830,8 @@ export const routes = {
 	'customFields.update': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/customFields/{id}',
-		description: 'Update custom fields.',
+		description:
+			'Update custom fields. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -795,7 +853,8 @@ export const routes = {
 	'customFields.getFieldDefault': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/customFields/{id}/fieldDefaults',
-		description: 'Get field default in custom fields.',
+		description:
+			'This resource lets you read and update default settings of a custom field in a project. Get field default in custom fields. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -806,7 +865,8 @@ export const routes = {
 	'customFields.updateFieldDefault': {
 		method: 'POST',
 		path: '/api/admin/customFieldSettings/customFields/{id}/fieldDefaults',
-		description: 'Update field default in custom fields.',
+		description:
+			'Update field default in custom fields. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -817,7 +877,8 @@ export const routes = {
 	'customFields.listInstances': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/customFields/{id}/instances',
-		description: 'List instances in custom fields.',
+		description:
+			'This resource lets you read a so called instances of the custom fields - settings of the custom field in each project that uses it. List instances in custom fields. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -828,7 +889,8 @@ export const routes = {
 	'types.list': {
 		method: 'GET',
 		path: '/api/admin/customFieldSettings/types',
-		description: 'List types.',
+		description:
+			'This resource lets you read the list of supported types of custom fields in YouTrack. List types. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -839,7 +901,8 @@ export const routes = {
 	'globalSettings.get': {
 		method: 'GET',
 		path: '/api/admin/globalSettings',
-		description: 'Get global settings.',
+		description:
+			'Provides operations with global application settings. Get global settings. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -850,7 +913,8 @@ export const routes = {
 	'globalSettings.update': {
 		method: 'POST',
 		path: '/api/admin/globalSettings',
-		description: 'Update global settings.',
+		description:
+			'Update global settings. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -861,7 +925,8 @@ export const routes = {
 	'globalSettings.getAppearanceSetting': {
 		method: 'GET',
 		path: '/api/admin/globalSettings/appearanceSettings',
-		description: 'Get appearance setting in global settings.',
+		description:
+			'This resource lets you work with the Visual settings of your YouTrack service. Get appearance setting in global settings. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -872,7 +937,8 @@ export const routes = {
 	'globalSettings.updateAppearanceSetting': {
 		method: 'POST',
 		path: '/api/admin/globalSettings/appearanceSettings',
-		description: 'Update appearance setting in global settings.',
+		description:
+			'Update appearance setting in global settings. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -883,7 +949,8 @@ export const routes = {
 	'globalSettings.getLocaleSetting': {
 		method: 'GET',
 		path: '/api/admin/globalSettings/localeSettings',
-		description: 'Get locale setting in global settings.',
+		description:
+			'This resource lets you work with the system language settings of your YouTrack service. Get locale setting in global settings. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -894,7 +961,8 @@ export const routes = {
 	'globalSettings.updateLocaleSetting': {
 		method: 'POST',
 		path: '/api/admin/globalSettings/localeSettings',
-		description: 'Update locale setting in global settings.',
+		description:
+			'Update locale setting in global settings. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -905,7 +973,8 @@ export const routes = {
 	'globalSettings.getNotificationSetting': {
 		method: 'GET',
 		path: '/api/admin/globalSettings/notificationSettings',
-		description: 'Get notification setting in global settings.',
+		description:
+			'This resource lets you work with the notification settings of your YouTrack service: read and configure Email server settings to enable notifications to users. Get notification setting in global settings. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -916,7 +985,8 @@ export const routes = {
 	'globalSettings.updateNotificationSetting': {
 		method: 'POST',
 		path: '/api/admin/globalSettings/notificationSettings',
-		description: 'Update notification setting in global settings.',
+		description:
+			'Update notification setting in global settings. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -927,7 +997,8 @@ export const routes = {
 	'globalSettings.getRestSetting': {
 		method: 'GET',
 		path: '/api/admin/globalSettings/restSettings',
-		description: 'Get rest setting in global settings.',
+		description:
+			'This resource lets you work with the Resource Sharing settings of your YouTrack service. Get rest setting in global settings. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -938,7 +1009,8 @@ export const routes = {
 	'globalSettings.updateRestSetting': {
 		method: 'POST',
 		path: '/api/admin/globalSettings/restSettings',
-		description: 'Update rest setting in global settings.',
+		description:
+			'Update rest setting in global settings. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -949,7 +1021,8 @@ export const routes = {
 	'globalSettings.getSystemSetting': {
 		method: 'GET',
 		path: '/api/admin/globalSettings/systemSettings',
-		description: 'Get system setting in global settings.',
+		description:
+			'This resource lets you work with the System settings of your YouTrack service. Get system setting in global settings. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -960,7 +1033,8 @@ export const routes = {
 	'globalSettings.updateSystemSetting': {
 		method: 'POST',
 		path: '/api/admin/globalSettings/systemSettings',
-		description: 'Update system setting in global settings.',
+		description:
+			'Update system setting in global settings. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -971,7 +1045,8 @@ export const routes = {
 	'organizations.list': {
 		method: 'GET',
 		path: '/api/admin/organizations',
-		description: 'List organizations.',
+		description:
+			'This resource lets you work with organizations in YouTrack. List organizations. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -982,7 +1057,8 @@ export const routes = {
 	'organizations.create': {
 		method: 'POST',
 		path: '/api/admin/organizations',
-		description: 'Create organizations.',
+		description:
+			'Create organizations. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -993,7 +1069,8 @@ export const routes = {
 	'organizations.get': {
 		method: 'GET',
 		path: '/api/admin/organizations/{id}',
-		description: 'Get organizations.',
+		description:
+			'This resource lets you work with organizations in YouTrack. Get organizations. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1004,7 +1081,8 @@ export const routes = {
 	'organizations.update': {
 		method: 'POST',
 		path: '/api/admin/organizations/{id}',
-		description: 'Update organizations.',
+		description:
+			'Update organizations. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1026,7 +1104,8 @@ export const routes = {
 	'projects.list': {
 		method: 'GET',
 		path: '/api/admin/projects',
-		description: 'List projects.',
+		description:
+			'This resource provides access to projects. List projects. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1037,7 +1116,8 @@ export const routes = {
 	'projects.create': {
 		method: 'POST',
 		path: '/api/admin/projects',
-		description: 'Create projects.',
+		description:
+			'Create projects. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1048,7 +1128,8 @@ export const routes = {
 	'projects.get': {
 		method: 'GET',
 		path: '/api/admin/projects/{id}',
-		description: 'Get projects.',
+		description:
+			'This resource provides access to projects. Get projects. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1059,7 +1140,8 @@ export const routes = {
 	'projects.update': {
 		method: 'POST',
 		path: '/api/admin/projects/{id}',
-		description: 'Update projects.',
+		description:
+			'Update projects. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1081,7 +1163,8 @@ export const routes = {
 	'projects.listArticles': {
 		method: 'GET',
 		path: '/api/admin/projects/{id}/articles',
-		description: 'List articles in projects.',
+		description:
+			'This resource lets you work with articles that belong to the project. List articles in projects. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1092,7 +1175,8 @@ export const routes = {
 	'projects.listCustomFields': {
 		method: 'GET',
 		path: '/api/admin/projects/{id}/customFields',
-		description: 'List custom fields in projects.',
+		description:
+			'This resource lets you access and configure custom fields in the specific project. List custom fields in projects. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1103,7 +1187,8 @@ export const routes = {
 	'projects.createCustomField': {
 		method: 'POST',
 		path: '/api/admin/projects/{id}/customFields',
-		description: 'Create custom field in projects.',
+		description:
+			'Create custom field in projects. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1114,7 +1199,8 @@ export const routes = {
 	'projects.getCustomField': {
 		method: 'GET',
 		path: '/api/admin/projects/{id}/customFields/{projectCustomFieldId}',
-		description: 'Get custom field in projects.',
+		description:
+			'This resource lets you access and configure custom fields in the specific project. Get custom field in projects. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1125,7 +1211,8 @@ export const routes = {
 	'projects.updateCustomField': {
 		method: 'POST',
 		path: '/api/admin/projects/{id}/customFields/{projectCustomFieldId}',
-		description: 'Update custom field in projects.',
+		description:
+			'Update custom field in projects. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1147,7 +1234,8 @@ export const routes = {
 	'projects.listIssues': {
 		method: 'GET',
 		path: '/api/admin/projects/{id}/issues',
-		description: 'List issues in projects.',
+		description:
+			'This resource lets you work with issues within the particular project. List issues in projects. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1158,7 +1246,8 @@ export const routes = {
 	'projects.createIssue': {
 		method: 'POST',
 		path: '/api/admin/projects/{id}/issues',
-		description: 'Create issue in projects.',
+		description:
+			'Create issue in projects. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1169,7 +1258,8 @@ export const routes = {
 	'projects.getIssue': {
 		method: 'GET',
 		path: '/api/admin/projects/{id}/issues/{issueId}',
-		description: 'Get issue in projects.',
+		description:
+			'This resource lets you work with issues within the particular project. Get issue in projects. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1180,7 +1270,8 @@ export const routes = {
 	'projects.updateIssue': {
 		method: 'POST',
 		path: '/api/admin/projects/{id}/issues/{issueId}',
-		description: 'Update issue in projects.',
+		description:
+			'Update issue in projects. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1202,7 +1293,8 @@ export const routes = {
 	'projects.getTeam': {
 		method: 'GET',
 		path: '/api/admin/projects/{id}/team',
-		description: 'Get team in projects.',
+		description:
+			'This resource lets you read and update the project team. Get team in projects. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1213,7 +1305,8 @@ export const routes = {
 	'projects.updateTeam': {
 		method: 'POST',
 		path: '/api/admin/projects/{id}/team',
-		description: 'Update team in projects.',
+		description:
+			'Update team in projects. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1224,7 +1317,8 @@ export const routes = {
 	'projects.listTeamGroups': {
 		method: 'GET',
 		path: '/api/admin/projects/{id}/team/groups',
-		description: 'List team groups in projects.',
+		description:
+			'This resource lets you work with the groups added to the project team. List team groups in projects. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1235,7 +1329,8 @@ export const routes = {
 	'projects.createTeamGroup': {
 		method: 'POST',
 		path: '/api/admin/projects/{id}/team/groups',
-		description: 'Create team group in projects.',
+		description:
+			'Create team group in projects. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1257,7 +1352,8 @@ export const routes = {
 	'projects.listTeamOwnUsers': {
 		method: 'GET',
 		path: '/api/admin/projects/{id}/team/ownUsers',
-		description: 'List team own users in projects.',
+		description:
+			'This resource lets you work with the users added to the project team directly. List team own users in projects. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1268,7 +1364,8 @@ export const routes = {
 	'projects.createTeamOwnUser': {
 		method: 'POST',
 		path: '/api/admin/projects/{id}/team/ownUsers',
-		description: 'Create team own user in projects.',
+		description:
+			'Create team own user in projects. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1290,7 +1387,8 @@ export const routes = {
 	'projects.listTeamUsers': {
 		method: 'GET',
 		path: '/api/admin/projects/{id}/team/users',
-		description: 'List team users in projects.',
+		description:
+			'This resource lets you read the users in the project team. List team users in projects. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1301,7 +1399,8 @@ export const routes = {
 	'projects.getTimeTrackingSetting': {
 		method: 'GET',
 		path: '/api/admin/projects/{id}/timeTrackingSettings',
-		description: 'Get time tracking setting in projects.',
+		description:
+			'This resource lets you configure the time tracking settings for the specific project. Get time tracking setting in projects. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1312,7 +1411,8 @@ export const routes = {
 	'projects.updateTimeTrackingSetting': {
 		method: 'POST',
 		path: '/api/admin/projects/{id}/timeTrackingSettings',
-		description: 'Update time tracking setting in projects.',
+		description:
+			'Update time tracking setting in projects. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1323,7 +1423,8 @@ export const routes = {
 	'projects.listTimeTrackingSettingsWorkItemTypes': {
 		method: 'GET',
 		path: '/api/admin/projects/{id}/timeTrackingSettings/workItemTypes',
-		description: 'List time tracking settings work item types in projects.',
+		description:
+			'This resource lets you configure work item types of the project. List time tracking settings work item types in projects. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1334,7 +1435,8 @@ export const routes = {
 	'projects.createTimeTrackingWorkItemType': {
 		method: 'POST',
 		path: '/api/admin/projects/{id}/timeTrackingSettings/workItemTypes',
-		description: 'Create time tracking work item type in projects.',
+		description:
+			'Create time tracking work item type in projects. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1345,7 +1447,8 @@ export const routes = {
 	'projects.getTimeTrackingSettingsWorkItemType': {
 		method: 'GET',
 		path: '/api/admin/projects/{id}/timeTrackingSettings/workItemTypes/{workItemTypeId}',
-		description: 'Get time tracking settings work item type in projects.',
+		description:
+			'This resource lets you configure work item types of the project. Get time tracking settings work item type in projects. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1367,7 +1470,8 @@ export const routes = {
 	'telemetry.get': {
 		method: 'GET',
 		path: '/api/admin/telemetry',
-		description: 'Get telemetry.',
+		description:
+			'This resource lets you get telemetry data of your YouTrack service. Get telemetry. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1378,7 +1482,8 @@ export const routes = {
 	'timeTrackingSettings.get': {
 		method: 'GET',
 		path: '/api/admin/timeTrackingSettings',
-		description: 'Get time tracking settings.',
+		description:
+			'This resource lets you configure system-wide time tracking settings. Get time tracking settings. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1389,7 +1494,8 @@ export const routes = {
 	'timeTrackingSettings.listWorkItemTypes': {
 		method: 'GET',
 		path: '/api/admin/timeTrackingSettings/workItemTypes',
-		description: 'List work item types in time tracking settings.',
+		description:
+			'This resource lets you read, update, and delete types of work items. List work item types in time tracking settings. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1400,7 +1506,8 @@ export const routes = {
 	'timeTrackingSettings.createWorkItemType': {
 		method: 'POST',
 		path: '/api/admin/timeTrackingSettings/workItemTypes',
-		description: 'Create work item type in time tracking settings.',
+		description:
+			'Create work item type in time tracking settings. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1411,7 +1518,8 @@ export const routes = {
 	'timeTrackingSettings.getWorkItemType': {
 		method: 'GET',
 		path: '/api/admin/timeTrackingSettings/workItemTypes/{workItemTypeId}',
-		description: 'Get work item type in time tracking settings.',
+		description:
+			'This resource lets you read, update, and delete types of work items. Get work item type in time tracking settings. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1422,7 +1530,8 @@ export const routes = {
 	'timeTrackingSettings.updateWorkItemType': {
 		method: 'POST',
 		path: '/api/admin/timeTrackingSettings/workItemTypes/{workItemTypeId}',
-		description: 'Update work item type in time tracking settings.',
+		description:
+			'Update work item type in time tracking settings. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1444,7 +1553,8 @@ export const routes = {
 	'timeTrackingSettings.getWorkTimeSetting': {
 		method: 'GET',
 		path: '/api/admin/timeTrackingSettings/workTimeSettings',
-		description: 'Get work time setting in time tracking settings.',
+		description:
+			'This resource lets you configure the system-wide work time settings. Get work time setting in time tracking settings. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1455,7 +1565,8 @@ export const routes = {
 	'timeTrackingSettings.updateWorkTimeSetting': {
 		method: 'POST',
 		path: '/api/admin/timeTrackingSettings/workTimeSettings',
-		description: 'Update work time setting in time tracking settings.',
+		description:
+			'Update work time setting in time tracking settings. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1466,7 +1577,8 @@ export const routes = {
 	'agiles.list': {
 		method: 'GET',
 		path: '/api/agiles',
-		description: 'List agiles.',
+		description:
+			'This resource lets you work with agile boards in YouTrack using the REST API. List agiles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1477,7 +1589,8 @@ export const routes = {
 	'agiles.create': {
 		method: 'POST',
 		path: '/api/agiles',
-		description: 'Create agiles.',
+		description:
+			'Create agiles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1488,7 +1601,8 @@ export const routes = {
 	'agiles.get': {
 		method: 'GET',
 		path: '/api/agiles/{id}',
-		description: 'Get agiles.',
+		description:
+			'This resource lets you work with agile boards in YouTrack using the REST API. Get agiles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1499,7 +1613,8 @@ export const routes = {
 	'agiles.update': {
 		method: 'POST',
 		path: '/api/agiles/{id}',
-		description: 'Update agiles.',
+		description:
+			'Update agiles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1521,7 +1636,8 @@ export const routes = {
 	'agiles.listSprints': {
 		method: 'GET',
 		path: '/api/agiles/{id}/sprints',
-		description: 'List sprints in agiles.',
+		description:
+			'This resource lets you work with sprints of the specific agile board. List sprints in agiles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1532,8 +1648,9 @@ export const routes = {
 	'agiles.createSprint': {
 		method: 'POST',
 		path: '/api/agiles/{id}/sprints',
-		description: 'Create sprint in agiles.',
-		riskLevel: 'destructive',
+		description:
+			'Create sprint in agiles. Use fields to override the default projection.',
+		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
 		wrap: '',
@@ -1543,7 +1660,8 @@ export const routes = {
 	'agiles.getSprint': {
 		method: 'GET',
 		path: '/api/agiles/{id}/sprints/{sprintId}',
-		description: 'Get sprint in agiles.',
+		description:
+			'This resource lets you work with sprints of the specific agile board. Get sprint in agiles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1554,8 +1672,9 @@ export const routes = {
 	'agiles.updateSprint': {
 		method: 'POST',
 		path: '/api/agiles/{id}/sprints/{sprintId}',
-		description: 'Update sprint in agiles.',
-		riskLevel: 'destructive',
+		description:
+			'Update sprint in agiles. Use fields to override the default projection.',
+		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
 		wrap: '',
@@ -1576,7 +1695,8 @@ export const routes = {
 	'articles.list': {
 		method: 'GET',
 		path: '/api/articles',
-		description: 'List articles.',
+		description:
+			'This resource lets you access articles in the YouTrack knowledge base. List articles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1587,7 +1707,8 @@ export const routes = {
 	'articles.create': {
 		method: 'POST',
 		path: '/api/articles',
-		description: 'Create articles.',
+		description:
+			'Create articles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1598,7 +1719,8 @@ export const routes = {
 	'articles.get': {
 		method: 'GET',
 		path: '/api/articles/{id}',
-		description: 'Get articles.',
+		description:
+			'This resource lets you access articles in the YouTrack knowledge base. Get articles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1609,7 +1731,8 @@ export const routes = {
 	'articles.update': {
 		method: 'POST',
 		path: '/api/articles/{id}',
-		description: 'Update articles.',
+		description:
+			'Update articles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1631,7 +1754,8 @@ export const routes = {
 	'articles.listAttachments': {
 		method: 'GET',
 		path: '/api/articles/{id}/attachments',
-		description: 'List attachments in articles.',
+		description:
+			'This resource lets you work with attachments in a specific article. List attachments in articles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1642,7 +1766,8 @@ export const routes = {
 	'articles.createAttachment': {
 		method: 'POST',
 		path: '/api/articles/{id}/attachments',
-		description: 'Create attachment in articles.',
+		description:
+			'Create attachment in articles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1653,7 +1778,8 @@ export const routes = {
 	'articles.getAttachment': {
 		method: 'GET',
 		path: '/api/articles/{id}/attachments/{articleAttachmentId}',
-		description: 'Get attachment in articles.',
+		description:
+			'This resource lets you work with attachments in a specific article. Get attachment in articles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1664,7 +1790,8 @@ export const routes = {
 	'articles.updateAttachment': {
 		method: 'POST',
 		path: '/api/articles/{id}/attachments/{articleAttachmentId}',
-		description: 'Update attachment in articles.',
+		description:
+			'Update attachment in articles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1686,7 +1813,8 @@ export const routes = {
 	'articles.listChildArticles': {
 		method: 'GET',
 		path: '/api/articles/{id}/childArticles',
-		description: 'List child articles in articles.',
+		description:
+			'This resource lets you work with the sub-articles of the current article. List child articles in articles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1697,7 +1825,8 @@ export const routes = {
 	'articles.createChildArticle': {
 		method: 'POST',
 		path: '/api/articles/{id}/childArticles',
-		description: 'Create child article in articles.',
+		description:
+			'Create child article in articles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1708,7 +1837,8 @@ export const routes = {
 	'articles.getChildArticle': {
 		method: 'GET',
 		path: '/api/articles/{id}/childArticles/{articleId}',
-		description: 'Get child article in articles.',
+		description:
+			'This resource lets you work with the sub-articles of the current article. Get child article in articles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1719,7 +1849,8 @@ export const routes = {
 	'articles.updateChildArticle': {
 		method: 'POST',
 		path: '/api/articles/{id}/childArticles/{articleId}',
-		description: 'Update child article in articles.',
+		description:
+			'Update child article in articles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1741,7 +1872,8 @@ export const routes = {
 	'articles.listComments': {
 		method: 'GET',
 		path: '/api/articles/{id}/comments',
-		description: 'List comments in articles.',
+		description:
+			'This resource lets you work with comments to an article. List comments in articles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1752,7 +1884,8 @@ export const routes = {
 	'articles.createComment': {
 		method: 'POST',
 		path: '/api/articles/{id}/comments',
-		description: 'Add or change a comment that may notify subscribers.',
+		description:
+			'Add or change a comment that may notify subscribers. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1763,7 +1896,8 @@ export const routes = {
 	'articles.getComment': {
 		method: 'GET',
 		path: '/api/articles/{id}/comments/{articleCommentId}',
-		description: 'Get comment in articles.',
+		description:
+			'This resource lets you work with comments to an article. Get comment in articles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1774,7 +1908,8 @@ export const routes = {
 	'articles.updateComment': {
 		method: 'POST',
 		path: '/api/articles/{id}/comments/{articleCommentId}',
-		description: 'Add or change a comment that may notify subscribers.',
+		description:
+			'Add or change a comment that may notify subscribers. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1796,7 +1931,8 @@ export const routes = {
 	'articles.listCommentReactions': {
 		method: 'GET',
 		path: '/api/articles/{id}/comments/{articleCommentId}/reactions',
-		description: 'List comment reactions in articles.',
+		description:
+			'This resource lets you work with reactions to an article comment. List comment reactions in articles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1807,8 +1943,9 @@ export const routes = {
 	'articles.createCommentReaction': {
 		method: 'POST',
 		path: '/api/articles/{id}/comments/{articleCommentId}/reactions',
-		description: 'Create comment reaction in articles.',
-		riskLevel: 'destructive',
+		description:
+			'Create comment reaction in articles. Use fields to override the default projection.',
+		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
 		wrap: '',
@@ -1818,7 +1955,8 @@ export const routes = {
 	'articles.getCommentReaction': {
 		method: 'GET',
 		path: '/api/articles/{id}/comments/{articleCommentId}/reactions/{reactionId}',
-		description: 'Get comment reaction in articles.',
+		description:
+			'This resource lets you work with reactions to an article comment. Get comment reaction in articles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1840,7 +1978,8 @@ export const routes = {
 	'articles.getParentArticle': {
 		method: 'GET',
 		path: '/api/articles/{id}/parentArticle',
-		description: 'Get parent article in articles.',
+		description:
+			'This resource lets you get the parent article of the current one. Get parent article in articles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1851,7 +1990,8 @@ export const routes = {
 	'articles.listTags': {
 		method: 'GET',
 		path: '/api/articles/{id}/tags',
-		description: 'List tags in articles.',
+		description:
+			'This sub-resource lets you work with the tags that are added to the specific article. List tags in articles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1862,8 +2002,9 @@ export const routes = {
 	'articles.addTag': {
 		method: 'POST',
 		path: '/api/articles/{id}/tags',
-		description: 'Add tag in articles.',
-		riskLevel: 'destructive',
+		description:
+			'Add tag in articles. Use fields to override the default projection.',
+		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
 		wrap: '',
@@ -1873,7 +2014,8 @@ export const routes = {
 	'articles.getTag': {
 		method: 'GET',
 		path: '/api/articles/{id}/tags/{tagId}',
-		description: 'Get tag in articles.',
+		description:
+			'This sub-resource lets you work with the tags that are added to the specific article. Get tag in articles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1895,7 +2037,8 @@ export const routes = {
 	'assignedRoles.list': {
 		method: 'GET',
 		path: '/api/assignedRoles',
-		description: 'List assigned roles.',
+		description:
+			'List assigned roles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1906,7 +2049,8 @@ export const routes = {
 	'assignedRoles.create': {
 		method: 'POST',
 		path: '/api/assignedRoles',
-		description: 'Create assigned roles.',
+		description:
+			'Create assigned roles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1917,7 +2061,8 @@ export const routes = {
 	'assignedRoles.get': {
 		method: 'GET',
 		path: '/api/assignedRoles/{id}',
-		description: 'Get assigned roles.',
+		description:
+			'Get assigned roles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1940,18 +2085,19 @@ export const routes = {
 		method: 'POST',
 		path: '/api/commands',
 		description:
-			'Apply a YouTrack command to the selected issues. The command can change access and send notifications.',
+			'Apply a YouTrack command to the selected issues. The command can change access and send notifications. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
 		wrap: '',
 		csv: [],
-		empty: false,
+		empty: true,
 	},
 	'commands.suggest': {
 		method: 'POST',
 		path: '/api/commands/assist',
-		description: 'Suggest in commands.',
+		description:
+			'Suggest in commands. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1962,7 +2108,7 @@ export const routes = {
 	'groups.list': {
 		method: 'GET',
 		path: '/api/groups',
-		description: 'List groups.',
+		description: 'List groups. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1973,7 +2119,8 @@ export const routes = {
 	'groups.create': {
 		method: 'POST',
 		path: '/api/groups',
-		description: 'Create groups.',
+		description:
+			'Create groups. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1984,7 +2131,7 @@ export const routes = {
 	'groups.get': {
 		method: 'GET',
 		path: '/api/groups/{id}',
-		description: 'Get groups.',
+		description: 'Get groups. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1995,7 +2142,8 @@ export const routes = {
 	'groups.update': {
 		method: 'POST',
 		path: '/api/groups/{id}',
-		description: 'Update groups.',
+		description:
+			'Update groups. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2017,7 +2165,8 @@ export const routes = {
 	'groups.listOwnUsers': {
 		method: 'GET',
 		path: '/api/groups/{id}/ownUsers',
-		description: 'List own users in groups.',
+		description:
+			'This resource lets you work with the users added to the user group directly. List own users in groups. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2028,7 +2177,8 @@ export const routes = {
 	'groups.updateOwnUser': {
 		method: 'POST',
 		path: '/api/groups/{id}/ownUsers/{userId}',
-		description: 'Update own user in groups.',
+		description:
+			'Update own user in groups. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2039,7 +2189,8 @@ export const routes = {
 	'groups.listSubGroups': {
 		method: 'GET',
 		path: '/api/groups/{id}/subGroups',
-		description: 'List sub groups in groups.',
+		description:
+			'The subgroups of the user group. List sub groups in groups. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2050,7 +2201,8 @@ export const routes = {
 	'groups.listUsers': {
 		method: 'GET',
 		path: '/api/groups/{id}/users',
-		description: 'List users in groups.',
+		description:
+			'This resource lets you work with the users in the group. List users in groups. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2061,7 +2213,8 @@ export const routes = {
 	'issueLinkTypes.list': {
 		method: 'GET',
 		path: '/api/issueLinkTypes',
-		description: 'List issue link types.',
+		description:
+			'This resource provides operations with issue link types. List issue link types. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2072,7 +2225,8 @@ export const routes = {
 	'issueLinkTypes.create': {
 		method: 'POST',
 		path: '/api/issueLinkTypes',
-		description: 'Create issue link types.',
+		description:
+			'Create issue link types. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2083,7 +2237,8 @@ export const routes = {
 	'issueLinkTypes.get': {
 		method: 'GET',
 		path: '/api/issueLinkTypes/{id}',
-		description: 'Get issue link types.',
+		description:
+			'This resource provides operations with issue link types. Get issue link types. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2094,7 +2249,8 @@ export const routes = {
 	'issueLinkTypes.update': {
 		method: 'POST',
 		path: '/api/issueLinkTypes/{id}',
-		description: 'Update issue link types.',
+		description:
+			'Update issue link types. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2116,7 +2272,8 @@ export const routes = {
 	'issues.list': {
 		method: 'GET',
 		path: '/api/issues',
-		description: 'Search issues with YouTrack query syntax and select fields.',
+		description:
+			'Resource that provides access to issues. Search issues with YouTrack query syntax and select fields. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2127,8 +2284,9 @@ export const routes = {
 	'issues.create': {
 		method: 'POST',
 		path: '/api/issues',
-		description: 'Create issues and notify subscribers if enabled.',
-		riskLevel: 'destructive',
+		description:
+			'Save this change without update notifications. Requires Apply Commands Silently permission. Use issues.createAndNotify to allow notifications.',
+		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
 		wrap: '',
@@ -2138,7 +2296,8 @@ export const routes = {
 	'issues.get': {
 		method: 'GET',
 		path: '/api/issues/{id}',
-		description: 'Get issues.',
+		description:
+			'Resource that provides access to issues. Get issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2149,8 +2308,9 @@ export const routes = {
 	'issues.update': {
 		method: 'POST',
 		path: '/api/issues/{id}',
-		description: 'Update issues and notify subscribers if enabled.',
-		riskLevel: 'destructive',
+		description:
+			'Save this change without update notifications. Requires Apply Commands Silently permission. Use issues.updateAndNotify to allow notifications.',
+		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
 		wrap: '',
@@ -2171,7 +2331,8 @@ export const routes = {
 	'issues.listActivities': {
 		method: 'GET',
 		path: '/api/issues/{id}/activities',
-		description: 'List activities in issues.',
+		description:
+			'This resource lets you get the history of operations for a specific issue. List activities in issues. Provide activity categories such as IssueCreatedCategory or CommentsCategory. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2182,7 +2343,8 @@ export const routes = {
 	'issues.getActivity': {
 		method: 'GET',
 		path: '/api/issues/{id}/activities/{activityItemId}',
-		description: 'Get activity in issues.',
+		description:
+			'This resource lets you get the history of operations for a specific issue. Get activity in issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2193,7 +2355,8 @@ export const routes = {
 	'issues.getActivitiesPage': {
 		method: 'GET',
 		path: '/api/issues/{id}/activitiesPage',
-		description: 'Get activities page in issues.',
+		description:
+			'This resource provides access to the issue activities wrapping it to the page object.\nThe main advantage of the page in comparison to a list of activities is cursors.\nThe page provides boundary marks that allows continuing iteration over the activities from the place\nthe page is finished. Get activities page in issues. Provide activity categories such as IssueCreatedCategory or CommentsCategory. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2204,7 +2367,8 @@ export const routes = {
 	'issues.listAttachments': {
 		method: 'GET',
 		path: '/api/issues/{id}/attachments',
-		description: 'List attachments in issues.',
+		description:
+			'This resource lets you work with attachments in the specific issue. List attachments in issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2216,7 +2380,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/issues/{id}/attachments',
 		description:
-			'Attach files to an issue. Users with access to the issue can see them.',
+			'Attach files to an issue. Users with access to the issue can see them. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'multipart/form-data',
@@ -2227,7 +2391,8 @@ export const routes = {
 	'issues.getAttachment': {
 		method: 'GET',
 		path: '/api/issues/{id}/attachments/{issueAttachmentId}',
-		description: 'Get attachment in issues.',
+		description:
+			'This resource lets you work with attachments in the specific issue. Get attachment in issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2238,7 +2403,8 @@ export const routes = {
 	'issues.updateAttachment': {
 		method: 'POST',
 		path: '/api/issues/{id}/attachments/{issueAttachmentId}',
-		description: 'Update attachment in issues.',
+		description:
+			'Update attachment in issues. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2260,7 +2426,8 @@ export const routes = {
 	'issues.listComments': {
 		method: 'GET',
 		path: '/api/issues/{id}/comments',
-		description: 'List comments in issues.',
+		description:
+			'This resource lets you work with comments of an issue. List comments in issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2271,8 +2438,9 @@ export const routes = {
 	'issues.createComment': {
 		method: 'POST',
 		path: '/api/issues/{id}/comments',
-		description: 'Add or change a comment that may notify subscribers.',
-		riskLevel: 'destructive',
+		description:
+			'Save this change without update notifications. Requires Apply Commands Silently permission. Use issues.createCommentAndNotify to allow notifications.',
+		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
 		wrap: '',
@@ -2282,7 +2450,8 @@ export const routes = {
 	'issues.getComment': {
 		method: 'GET',
 		path: '/api/issues/{id}/comments/{issueCommentId}',
-		description: 'Get comment in issues.',
+		description:
+			'This resource lets you work with comments of an issue. Get comment in issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2293,8 +2462,9 @@ export const routes = {
 	'issues.updateComment': {
 		method: 'POST',
 		path: '/api/issues/{id}/comments/{issueCommentId}',
-		description: 'Add or change a comment that may notify subscribers.',
-		riskLevel: 'destructive',
+		description:
+			'Save this change without update notifications. Requires Apply Commands Silently permission. Use issues.updateCommentAndNotify to allow notifications.',
+		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
 		wrap: '',
@@ -2315,7 +2485,8 @@ export const routes = {
 	'issues.listCommentReactions': {
 		method: 'GET',
 		path: '/api/issues/{id}/comments/{issueCommentId}/reactions',
-		description: 'List comment reactions in issues.',
+		description:
+			'This resource lets you work with reactions to an issue comment. List comment reactions in issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2326,8 +2497,9 @@ export const routes = {
 	'issues.createCommentReaction': {
 		method: 'POST',
 		path: '/api/issues/{id}/comments/{issueCommentId}/reactions',
-		description: 'Create comment reaction in issues.',
-		riskLevel: 'destructive',
+		description:
+			'Create comment reaction in issues. Use fields to override the default projection.',
+		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
 		wrap: '',
@@ -2337,7 +2509,8 @@ export const routes = {
 	'issues.getCommentReaction': {
 		method: 'GET',
 		path: '/api/issues/{id}/comments/{issueCommentId}/reactions/{reactionId}',
-		description: 'Get comment reaction in issues.',
+		description:
+			'This resource lets you work with reactions to an issue comment. Get comment reaction in issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2359,7 +2532,8 @@ export const routes = {
 	'issues.listCustomFields': {
 		method: 'GET',
 		path: '/api/issues/{id}/customFields',
-		description: 'List custom fields in issues.',
+		description:
+			'This resource lets you work with custom fields of the issue. List custom fields in issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2370,7 +2544,8 @@ export const routes = {
 	'issues.getCustomField': {
 		method: 'GET',
 		path: '/api/issues/{id}/customFields/{issueCustomFieldId}',
-		description: 'Get custom field in issues.',
+		description:
+			'This resource lets you work with custom fields of the issue. Get custom field in issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2381,8 +2556,9 @@ export const routes = {
 	'issues.updateCustomField': {
 		method: 'POST',
 		path: '/api/issues/{id}/customFields/{issueCustomFieldId}',
-		description: 'Update custom field in issues.',
-		riskLevel: 'destructive',
+		description:
+			'Save this change without update notifications. Requires Apply Commands Silently permission. Use issues.updateCustomFieldAndNotify to allow notifications.',
+		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
 		wrap: '',
@@ -2392,7 +2568,8 @@ export const routes = {
 	'issues.listLinks': {
 		method: 'GET',
 		path: '/api/issues/{id}/links',
-		description: 'List links in issues.',
+		description:
+			'This resource lets you read links of the issue. List links in issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2403,7 +2580,8 @@ export const routes = {
 	'issues.getLink': {
 		method: 'GET',
 		path: '/api/issues/{id}/links/{issueLinkId}',
-		description: 'Get link in issues.',
+		description:
+			'This resource lets you read links of the issue. Get link in issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2414,7 +2592,8 @@ export const routes = {
 	'issues.listLinkedIssues': {
 		method: 'GET',
 		path: '/api/issues/{id}/links/{issueLinkId}/issues',
-		description: 'List linked issues in issues.',
+		description:
+			'This resource lets you read, add, and remove links to other issues for the current one. List linked issues in issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2425,7 +2604,8 @@ export const routes = {
 	'issues.linkIssue': {
 		method: 'POST',
 		path: '/api/issues/{id}/links/{issueLinkId}/issues',
-		description: 'Change the relationship between two issues.',
+		description:
+			'Link another issue. Get the directional link ID from issues.listLinks.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2447,7 +2627,8 @@ export const routes = {
 	'issues.getProject': {
 		method: 'GET',
 		path: '/api/issues/{id}/project',
-		description: 'Get project in issues.',
+		description:
+			'This resource lets you read the project where the issue belongs, and move the issue to another project. Get project in issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2458,7 +2639,8 @@ export const routes = {
 	'issues.updateProject': {
 		method: 'POST',
 		path: '/api/issues/{id}/project',
-		description: 'Update project in issues.',
+		description:
+			'Update project in issues. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2469,7 +2651,8 @@ export const routes = {
 	'issues.listSprints': {
 		method: 'GET',
 		path: '/api/issues/{id}/sprints',
-		description: 'List sprints in issues.',
+		description:
+			'This resource lets you work with the sprints where the issue belongs. List sprints in issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2480,7 +2663,8 @@ export const routes = {
 	'issues.listTags': {
 		method: 'GET',
 		path: '/api/issues/{id}/tags',
-		description: 'List tags in issues.',
+		description:
+			'This sub-resource lets you work with the tags that are added to the specific issue. List tags in issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2491,7 +2675,8 @@ export const routes = {
 	'issues.addTag': {
 		method: 'POST',
 		path: '/api/issues/{id}/tags',
-		description: 'Add tag in issues.',
+		description:
+			'Add tag in issues. Use fields to override the default projection.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2502,7 +2687,8 @@ export const routes = {
 	'issues.getTag': {
 		method: 'GET',
 		path: '/api/issues/{id}/tags/{tagId}',
-		description: 'Get tag in issues.',
+		description:
+			'This sub-resource lets you work with the tags that are added to the specific issue. Get tag in issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2524,7 +2710,8 @@ export const routes = {
 	'issues.getTimeTracking': {
 		method: 'GET',
 		path: '/api/issues/{id}/timeTracking',
-		description: 'Get time tracking in issues.',
+		description:
+			"This sub-resource lets you read work items of an issue and time tracking status in the issue's project. Get time tracking in issues. Use fields to override the default projection.",
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2535,7 +2722,8 @@ export const routes = {
 	'issues.listWorkItems': {
 		method: 'GET',
 		path: '/api/issues/{id}/timeTracking/workItems',
-		description: 'List work items in issues.',
+		description:
+			'This resource lets you work with work items in the specific issue. List work items in issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2546,8 +2734,9 @@ export const routes = {
 	'issues.createWorkItem': {
 		method: 'POST',
 		path: '/api/issues/{id}/timeTracking/workItems',
-		description: 'Create work item in issues.',
-		riskLevel: 'destructive',
+		description:
+			'Create work item in issues. Use fields to override the default projection.',
+		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
 		wrap: '',
@@ -2557,7 +2746,8 @@ export const routes = {
 	'issues.getWorkItem': {
 		method: 'GET',
 		path: '/api/issues/{id}/timeTracking/workItems/{issueWorkItemId}',
-		description: 'Get work item in issues.',
+		description:
+			'This resource lets you work with work items in the specific issue. Get work item in issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2568,8 +2758,9 @@ export const routes = {
 	'issues.updateWorkItem': {
 		method: 'POST',
 		path: '/api/issues/{id}/timeTracking/workItems/{issueWorkItemId}',
-		description: 'Update work item in issues.',
-		riskLevel: 'destructive',
+		description:
+			'Update work item in issues. Use fields to override the default projection.',
+		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
 		wrap: '',
@@ -2590,7 +2781,8 @@ export const routes = {
 	'issues.listVcsChanges': {
 		method: 'GET',
 		path: '/api/issues/{id}/vcsChanges',
-		description: 'List vcs changes in issues.',
+		description:
+			'List vcs changes in issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2601,7 +2793,8 @@ export const routes = {
 	'issues.createVcsChange': {
 		method: 'POST',
 		path: '/api/issues/{id}/vcsChanges',
-		description: 'Create vcs change in issues.',
+		description:
+			'Create vcs change in issues. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2612,7 +2805,8 @@ export const routes = {
 	'issues.getVcsChange': {
 		method: 'GET',
 		path: '/api/issues/{id}/vcsChanges/{vcsChangeId}',
-		description: 'Get vcs change in issues.',
+		description:
+			'Get vcs change in issues. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2623,7 +2817,8 @@ export const routes = {
 	'issues.updateVcsChange': {
 		method: 'POST',
 		path: '/api/issues/{id}/vcsChanges/{vcsChangeId}',
-		description: 'Update vcs change in issues.',
+		description:
+			'Update vcs change in issues. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2645,7 +2840,8 @@ export const routes = {
 	'issues.count': {
 		method: 'POST',
 		path: '/api/issuesGetter/count',
-		description: 'Count issues matching a query.',
+		description:
+			'Count issues matching a query. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2656,7 +2852,8 @@ export const routes = {
 	'permissions.list': {
 		method: 'GET',
 		path: '/api/permissions',
-		description: 'List permissions.',
+		description:
+			'List permissions. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2667,7 +2864,7 @@ export const routes = {
 	'roles.list': {
 		method: 'GET',
 		path: '/api/roles',
-		description: 'List roles.',
+		description: 'List roles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2678,7 +2875,7 @@ export const routes = {
 	'roles.create': {
 		method: 'POST',
 		path: '/api/roles',
-		description: 'Create roles.',
+		description: 'Create roles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2689,7 +2886,7 @@ export const routes = {
 	'roles.get': {
 		method: 'GET',
 		path: '/api/roles/{id}',
-		description: 'Get roles.',
+		description: 'Get roles. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2700,7 +2897,7 @@ export const routes = {
 	'roles.update': {
 		method: 'POST',
 		path: '/api/roles/{id}',
-		description: 'Update roles.',
+		description: 'Update roles. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2722,7 +2919,8 @@ export const routes = {
 	'savedQueries.list': {
 		method: 'GET',
 		path: '/api/savedQueries',
-		description: 'List saved queries.',
+		description:
+			'This resource lets you access and work with saved searches in YouTrack. List saved queries. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2733,8 +2931,9 @@ export const routes = {
 	'savedQueries.create': {
 		method: 'POST',
 		path: '/api/savedQueries',
-		description: 'Create saved queries.',
-		riskLevel: 'destructive',
+		description:
+			'Create saved queries. Use fields to override the default projection.',
+		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
 		wrap: '',
@@ -2744,7 +2943,8 @@ export const routes = {
 	'savedQueries.get': {
 		method: 'GET',
 		path: '/api/savedQueries/{id}',
-		description: 'Get saved queries.',
+		description:
+			'This resource lets you access and work with saved searches in YouTrack. Get saved queries. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2755,7 +2955,8 @@ export const routes = {
 	'savedQueries.update': {
 		method: 'POST',
 		path: '/api/savedQueries/{id}',
-		description: 'Update saved queries.',
+		description:
+			'Update saved queries. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2777,7 +2978,8 @@ export const routes = {
 	'search.suggest': {
 		method: 'POST',
 		path: '/api/search/assist',
-		description: 'Suggest in search.',
+		description:
+			'Suggest in search. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2788,7 +2990,8 @@ export const routes = {
 	'tags.list': {
 		method: 'GET',
 		path: '/api/tags',
-		description: 'List tags.',
+		description:
+			'This resource lets you access and work with tags in YouTrack. List tags. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2799,8 +3002,8 @@ export const routes = {
 	'tags.create': {
 		method: 'POST',
 		path: '/api/tags',
-		description: 'Create tags.',
-		riskLevel: 'destructive',
+		description: 'Create tags. Use fields to override the default projection.',
+		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
 		wrap: '',
@@ -2810,7 +3013,8 @@ export const routes = {
 	'tags.get': {
 		method: 'GET',
 		path: '/api/tags/{id}',
-		description: 'Get tags.',
+		description:
+			'This resource lets you access and work with tags in YouTrack. Get tags. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2821,7 +3025,7 @@ export const routes = {
 	'tags.update': {
 		method: 'POST',
 		path: '/api/tags/{id}',
-		description: 'Update tags.',
+		description: 'Update tags. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2843,7 +3047,8 @@ export const routes = {
 	'tags.listIssues': {
 		method: 'GET',
 		path: '/api/tags/{id}/issues',
-		description: 'List issues in tags.',
+		description:
+			"This resource lets you get a list of issues that the specific tag is added to.The default issue sorting is `sort by: updated desc`.If you don't provide the `$top` parameter, the number of returned issues is limited to the Max issues to export value in the Global Settings of your YouTrack. List issues in tags. Use fields to override the default projection.",
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2854,7 +3059,7 @@ export const routes = {
 	'users.list': {
 		method: 'GET',
 		path: '/api/users',
-		description: 'List users.',
+		description: 'List users. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2865,7 +3070,7 @@ export const routes = {
 	'users.create': {
 		method: 'POST',
 		path: '/api/users',
-		description: 'Create users.',
+		description: 'Create users. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2876,7 +3081,7 @@ export const routes = {
 	'users.get': {
 		method: 'GET',
 		path: '/api/users/{id}',
-		description: 'Get users.',
+		description: 'Get users. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2887,7 +3092,7 @@ export const routes = {
 	'users.update': {
 		method: 'POST',
 		path: '/api/users/{id}',
-		description: 'Update users.',
+		description: 'Update users. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2909,7 +3114,8 @@ export const routes = {
 	'users.getProfilesGeneral': {
 		method: 'GET',
 		path: '/api/users/{id}/profiles/general',
-		description: 'Get profiles general in users.',
+		description:
+			'This resource lets you read and update general settings in the YouTrack profile of the specified user. Get profiles general in users. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2920,7 +3126,8 @@ export const routes = {
 	'users.updateProfilesGeneral': {
 		method: 'POST',
 		path: '/api/users/{id}/profiles/general',
-		description: 'Update profiles general in users.',
+		description:
+			'Update profiles general in users. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2931,7 +3138,8 @@ export const routes = {
 	'users.getProfilesNotification': {
 		method: 'GET',
 		path: '/api/users/{id}/profiles/notifications',
-		description: 'Get profiles notification in users.',
+		description:
+			'This resource lets you read and update notification settings in the profile of the specific user. Get profiles notification in users. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2942,7 +3150,8 @@ export const routes = {
 	'users.updateProfilesNotification': {
 		method: 'POST',
 		path: '/api/users/{id}/profiles/notifications',
-		description: 'Update profiles notification in users.',
+		description:
+			'Update profiles notification in users. Use fields to override the default projection.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2953,7 +3162,8 @@ export const routes = {
 	'users.getProfilesTimetracking': {
 		method: 'GET',
 		path: '/api/users/{id}/profiles/timetracking',
-		description: 'Get profiles timetracking in users.',
+		description:
+			"This resource lets you configure the time tracking settings in the user's profile. Get profiles timetracking in users. Use fields to override the default projection.",
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2964,7 +3174,8 @@ export const routes = {
 	'users.updateProfilesTimetracking': {
 		method: 'POST',
 		path: '/api/users/{id}/profiles/timetracking',
-		description: 'Update profiles timetracking in users.',
+		description:
+			'Update profiles timetracking in users. Use fields to override the default projection.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -2975,7 +3186,8 @@ export const routes = {
 	'users.listSavedQueries': {
 		method: 'GET',
 		path: '/api/users/{id}/savedQueries',
-		description: 'List saved queries in users.',
+		description:
+			'This resource lets you get the list of saved searches that the specific user created. List saved queries in users. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2986,7 +3198,8 @@ export const routes = {
 	'users.listTags': {
 		method: 'GET',
 		path: '/api/users/{id}/tags',
-		description: 'List tags in users.',
+		description:
+			'This resource lets you work with tags that belong to specific user. List tags in users. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -2997,7 +3210,8 @@ export const routes = {
 	'users.me': {
 		method: 'GET',
 		path: '/api/users/me',
-		description: 'Get the current YouTrack user.',
+		description:
+			'This resource lets you read the settings of your account and your own profile in YouTrack. Get the current YouTrack user. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -3008,7 +3222,8 @@ export const routes = {
 	'workItems.list': {
 		method: 'GET',
 		path: '/api/workItems',
-		description: 'List work items.',
+		description:
+			'Resource that provides access to work items. List work items. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -3019,10 +3234,95 @@ export const routes = {
 	'workItems.get': {
 		method: 'GET',
 		path: '/api/workItems/{id}',
-		description: 'Get work items.',
+		description:
+			'Resource that provides access to work items. Get work items. Use fields to override the default projection.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
+		wrap: '',
+		csv: [],
+		empty: false,
+	},
+	'issues.createAndNotify': {
+		method: 'POST',
+		path: '/api/issues',
+		description:
+			'Save this change and allow notifications to subscribers unless muteUpdateNotifications is true.',
+		riskLevel: 'destructive',
+		accept: 'application/json',
+		contentType: 'application/json',
+		wrap: '',
+		csv: [],
+		empty: false,
+	},
+	'issues.updateAndNotify': {
+		method: 'POST',
+		path: '/api/issues/{id}',
+		description:
+			'Save this change and allow notifications to subscribers unless muteUpdateNotifications is true.',
+		riskLevel: 'destructive',
+		accept: 'application/json',
+		contentType: 'application/json',
+		wrap: '',
+		csv: [],
+		empty: false,
+	},
+	'issues.createCommentAndNotify': {
+		method: 'POST',
+		path: '/api/issues/{id}/comments',
+		description:
+			'Save this change and allow notifications to subscribers unless muteUpdateNotifications is true.',
+		riskLevel: 'destructive',
+		accept: 'application/json',
+		contentType: 'application/json',
+		wrap: '',
+		csv: [],
+		empty: false,
+	},
+	'issues.updateCommentAndNotify': {
+		method: 'POST',
+		path: '/api/issues/{id}/comments/{issueCommentId}',
+		description:
+			'Save this change and allow notifications to subscribers unless muteUpdateNotifications is true.',
+		riskLevel: 'destructive',
+		accept: 'application/json',
+		contentType: 'application/json',
+		wrap: '',
+		csv: [],
+		empty: false,
+	},
+	'issues.updateCustomFieldAndNotify': {
+		method: 'POST',
+		path: '/api/issues/{id}/customFields/{issueCustomFieldId}',
+		description:
+			'Save this change and allow notifications to subscribers unless muteUpdateNotifications is true.',
+		riskLevel: 'destructive',
+		accept: 'application/json',
+		contentType: 'application/json',
+		wrap: '',
+		csv: [],
+		empty: false,
+	},
+	'tags.createWithSharing': {
+		method: 'POST',
+		path: '/api/tags',
+		description:
+			'Create with explicit sharing rules. Other users may gain access.',
+		riskLevel: 'destructive',
+		accept: 'application/json',
+		contentType: 'application/json',
+		wrap: '',
+		csv: [],
+		empty: false,
+	},
+	'savedQueries.createWithSharing': {
+		method: 'POST',
+		path: '/api/savedQueries',
+		description:
+			'Create with explicit sharing rules. Other users may gain access.',
+		riskLevel: 'destructive',
+		accept: 'application/json',
+		contentType: 'application/json',
 		wrap: '',
 		csv: [],
 		empty: false,

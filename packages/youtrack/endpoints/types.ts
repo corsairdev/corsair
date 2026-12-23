@@ -29,7 +29,7 @@ const entity = z.looseObject({
 
 export const youtrackEndpointInputSchemas = {
 	'activities.list': z.strictObject({
-		categories: z.string().optional(),
+		categories: z.string().min(1),
 		reverse: z.boolean().optional(),
 		start: z.string().optional(),
 		end: z.string().optional(),
@@ -45,7 +45,7 @@ export const youtrackEndpointInputSchemas = {
 	}),
 	'activitiesPage.get': z.strictObject({
 		$top: z.number().int().positive().optional(),
-		categories: z.string().optional(),
+		categories: z.string().min(1),
 		reverse: z.boolean().optional(),
 		start: z.string().optional(),
 		end: z.string().optional(),
@@ -927,7 +927,7 @@ export const youtrackEndpointInputSchemas = {
 	}),
 	'issues.create': z.strictObject({
 		draftId: identifier.optional(),
-		muteUpdateNotifications: z.boolean().optional(),
+		muteUpdateNotifications: z.literal(true).default(true),
 		fields: z.string().optional(),
 		body: issue.extend({
 			summary: z.string().min(1),
@@ -936,14 +936,14 @@ export const youtrackEndpointInputSchemas = {
 	}),
 	'issues.get': z.strictObject({ fields: z.string().optional(), id: segment }),
 	'issues.update': z.strictObject({
-		muteUpdateNotifications: z.boolean().optional(),
+		muteUpdateNotifications: z.literal(true).default(true),
 		fields: z.string().optional(),
 		id: segment,
 		body: issue,
 	}),
 	'issues.remove': z.strictObject({ id: segment }),
 	'issues.listActivities': z.strictObject({
-		categories: z.string().optional(),
+		categories: z.string().min(1),
 		reverse: z.boolean().optional(),
 		start: z.string().optional(),
 		end: z.string().optional(),
@@ -960,7 +960,7 @@ export const youtrackEndpointInputSchemas = {
 	}),
 	'issues.getActivitiesPage': z.strictObject({
 		$top: z.number().int().positive().optional(),
-		categories: z.string().optional(),
+		categories: z.string().min(1),
 		reverse: z.boolean().optional(),
 		start: z.string().optional(),
 		end: z.string().optional(),
@@ -1005,7 +1005,7 @@ export const youtrackEndpointInputSchemas = {
 	}),
 	'issues.createComment': z.strictObject({
 		draftId: identifier.optional(),
-		muteUpdateNotifications: z.boolean().optional(),
+		muteUpdateNotifications: z.literal(true).default(true),
 		fields: z.string().optional(),
 		id: segment,
 		body: z.looseObject({
@@ -1019,7 +1019,7 @@ export const youtrackEndpointInputSchemas = {
 		issueCommentId: segment,
 	}),
 	'issues.updateComment': z.strictObject({
-		muteUpdateNotifications: z.boolean().optional(),
+		muteUpdateNotifications: z.literal(true).default(true),
 		fields: z.string().optional(),
 		id: segment,
 		issueCommentId: segment,
@@ -1068,7 +1068,7 @@ export const youtrackEndpointInputSchemas = {
 		issueCustomFieldId: segment,
 	}),
 	'issues.updateCustomField': z.strictObject({
-		muteUpdateNotifications: z.boolean().optional(),
+		muteUpdateNotifications: z.literal(true).default(true),
 		fields: z.string().optional(),
 		id: segment,
 		issueCustomFieldId: segment,
@@ -1246,7 +1246,7 @@ export const youtrackEndpointInputSchemas = {
 	}),
 	'savedQueries.create': z.strictObject({
 		fields: z.string().optional(),
-		body: map,
+		body: z.strictObject({ name: z.string().min(1), query: z.string() }),
 	}),
 	'savedQueries.get': z.strictObject({
 		fields: z.string().optional(),
@@ -1268,7 +1268,10 @@ export const youtrackEndpointInputSchemas = {
 		$skip: z.number().optional(),
 		$top: z.number().optional(),
 	}),
-	'tags.create': z.strictObject({ fields: z.string().optional(), body: map }),
+	'tags.create': z.strictObject({
+		fields: z.string().optional(),
+		body: z.strictObject({ name: z.string().min(1), color: map.optional() }),
+	}),
 	'tags.get': z.strictObject({ fields: z.string().optional(), id: segment }),
 	'tags.update': z.strictObject({
 		fields: z.string().optional(),
@@ -1324,7 +1327,9 @@ export const youtrackEndpointInputSchemas = {
 	'users.updateProfilesTimetracking': z.strictObject({
 		fields: z.string().optional(),
 		id: segment,
-		body: z.strictObject({ periodFormat: z.string() }),
+		body: z.strictObject({
+			periodFormat: z.looseObject({ id: z.string().min(1) }),
+		}),
 	}),
 	'users.listSavedQueries': z.strictObject({
 		fields: z.string().optional(),
@@ -1358,6 +1363,56 @@ export const youtrackEndpointInputSchemas = {
 	'workItems.get': z.strictObject({
 		fields: z.string().optional(),
 		id: segment,
+	}),
+	'issues.createAndNotify': z.strictObject({
+		draftId: identifier.optional(),
+		muteUpdateNotifications: z.boolean().optional(),
+		fields: z.string().optional(),
+		body: issue.extend({
+			summary: z.string().min(1),
+			project: z.looseObject({ id: identifier }),
+		}),
+	}),
+	'issues.updateAndNotify': z.strictObject({
+		muteUpdateNotifications: z.boolean().optional(),
+		fields: z.string().optional(),
+		id: segment,
+		body: issue,
+	}),
+	'issues.createCommentAndNotify': z.strictObject({
+		draftId: identifier.optional(),
+		muteUpdateNotifications: z.boolean().optional(),
+		fields: z.string().optional(),
+		id: segment,
+		body: z.looseObject({
+			text: z.string().min(1),
+			visibility: map.optional(),
+		}),
+	}),
+	'issues.updateCommentAndNotify': z.strictObject({
+		muteUpdateNotifications: z.boolean().optional(),
+		fields: z.string().optional(),
+		id: segment,
+		issueCommentId: segment,
+		body: z.looseObject({
+			text: z.string().min(1),
+			visibility: map.optional(),
+		}),
+	}),
+	'issues.updateCustomFieldAndNotify': z.strictObject({
+		muteUpdateNotifications: z.boolean().optional(),
+		fields: z.string().optional(),
+		id: segment,
+		issueCustomFieldId: segment,
+		body: map,
+	}),
+	'tags.createWithSharing': z.strictObject({
+		fields: z.string().optional(),
+		body: map,
+	}),
+	'savedQueries.createWithSharing': z.strictObject({
+		fields: z.string().optional(),
+		body: map,
 	}),
 };
 export const youtrackEndpointOutputSchemas = {
@@ -1537,7 +1592,7 @@ export const youtrackEndpointOutputSchemas = {
 	'assignedRoles.create': entity,
 	'assignedRoles.get': entity,
 	'assignedRoles.remove': map.nullable(),
-	'commands.apply': entity,
+	'commands.apply': entity.nullable(),
 	'commands.suggest': entity,
 	'groups.list': z.array(entity),
 	'groups.create': entity,
@@ -1636,4 +1691,11 @@ export const youtrackEndpointOutputSchemas = {
 	'users.me': entity,
 	'workItems.list': z.array(entity),
 	'workItems.get': entity,
+	'issues.createAndNotify': entity,
+	'issues.updateAndNotify': entity,
+	'issues.createCommentAndNotify': entity,
+	'issues.updateCommentAndNotify': entity,
+	'issues.updateCustomFieldAndNotify': entity,
+	'tags.createWithSharing': entity,
+	'savedQueries.createWithSharing': entity,
 };

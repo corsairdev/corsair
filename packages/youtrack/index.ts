@@ -14,7 +14,7 @@ import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { YouTrackSchema } from './schema';
-import { server } from './server';
+import { hubOrigin, server } from './server';
 export const youtrackAuthConfig = {
 	oauth_2: { account: ['base_url'] as const },
 	api_key: { account: ['base_url'] as const },
@@ -82,9 +82,9 @@ export function youtrack<const T extends YouTrackPluginOptions>(
 	return {
 		oauthConfig: {
 			providerName: 'YouTrack',
-			authUrl: oauthOrigin + '/hub/api/rest/oauth2/auth',
-			tokenUrl: oauthOrigin + '/hub/api/rest/oauth2/token',
-			scopes: options.serviceId ? [options.serviceId] : [],
+			authUrl: hubOrigin(oauthOrigin) + '/hub/api/rest/oauth2/auth',
+			tokenUrl: hubOrigin(oauthOrigin) + '/hub/api/rest/oauth2/token',
+			scopes: [options.serviceId ?? 'YouTrack'],
 			authParams: { access_type: 'offline' },
 			tokenAuthMethod: 'basic',
 			requiresRegisteredRedirect: true,
@@ -140,7 +140,7 @@ export function youtrack<const T extends YouTrackPluginOptions>(
 				};
 				const token = await getOAuthAccessToken(ctx, {
 					plugin: 'youtrack',
-					tokenUrl: server(baseUrl) + '/hub/api/rest/oauth2/token',
+					tokenUrl: hubOrigin(server(baseUrl)) + '/hub/api/rest/oauth2/token',
 					tokenAuthMethod: 'basic',
 				});
 				const target = ctx as { _refreshAuth?: () => Promise<string> };

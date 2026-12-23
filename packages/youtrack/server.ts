@@ -22,8 +22,16 @@ export function server(raw: string) {
 		url.pathname
 			.replace(/\/+$/, '')
 			.replace(
-				/\/(?:api|issue|issues|agiles|articles|dashboard|admin|projects|users|hub|me|profile|settings|reports|timesheets)(?:\/.*)?$/,
+				/\/(?:api|issue|issues|agiles|articles|dashboard|admin|projects(?=\/)|users|hub|me|profile|settings|reports|timesheets)(?:\/.*)?$/,
 				'',
 			)
 	);
+}
+
+export function hubOrigin(base: string) {
+	const u = new URL(base);
+	return /\.(?:myjetbrains\.com|youtrack\.cloud)$/.test(u.hostname) &&
+		u.pathname === '/youtrack'
+		? u.origin
+		: base;
 }

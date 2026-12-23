@@ -10,13 +10,16 @@ const wire: {
 	method: string;
 	path: string;
 	query: string[][];
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	body: unknown;
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	response: unknown;
 	status: number;
 	risk: string;
 	accept: string;
 	contentType: string;
 }[] = JSON.parse(readFileSync(join(__dirname, 'wire.json'), 'utf8'));
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 const examples: unknown = JSON.parse(
 	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
 );
@@ -27,10 +30,13 @@ const options = {
 };
 const plugin = youtrack({ ...options, permissions: { mode: 'open' } });
 const app = createCorsair({ plugins: [plugin] });
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 const api = app.youtrack.api as unknown as Record<
 	string,
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	Record<string, (args: unknown) => Promise<unknown>>
 >;
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 function call(id: string, args: unknown) {
 	const [group, verb] = id.split('.');
 	return api[group!]![verb!]!(args);
@@ -70,7 +76,7 @@ it.each(wire)('$id $method $path', async (c) => {
 	expect(h.get('Accept')).toBe(c.accept);
 	if (c.contentType === 'multipart/form-data') {
 		expect(init?.body).toBeInstanceOf(FormData);
-		expect((init?.body as FormData).has('upload')).toBe(true);
+		expect((init?.body as FormData).has('upload1')).toBe(true);
 		return;
 	}
 	expect(h.get('Content-Type') ?? '').toBe(c.contentType);
@@ -82,7 +88,9 @@ it.each(wire)('$id $method $path', async (c) => {
 it('parses vendor examples', () => {
 	for (const v of examples as {
 		id: keyof typeof youtrackEndpointSchemas;
+		// The fixture harness exercises heterogeneous operation types and malformed payloads.
 		input?: unknown;
+		// The fixture harness exercises heterogeneous operation types and malformed payloads.
 		output?: unknown;
 	}[]) {
 		const io = 'input' in v ? 'input' : 'output';
@@ -173,4 +181,53 @@ it('omits embedded license material, keeping the mail settings certificate refer
 				'license(id,license),notificationSettings(emailSettings(sslKey(id,name)))',
 		}),
 	).toEqual({ license: { id: '1' }, notificationSettings });
+});
+
+it('retains the vendor code without the response message', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ error: 'invalid_query', message: 'private' },
+			{ status: 422 },
+		),
+	);
+	await expect(call('users.me', {})).rejects.toThrow('invalid_query');
+});
+
+it('accepts an empty command receipt, default projections and cloud Hub URLs', async () => {
+	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	expect(
+		await call('commands.apply', {
+			fields: '',
+			body: { query: 'State Fixed', issues: [{ id: '2-1' }] },
+		}),
+	).toBeNull();
+	mock.mockResolvedValueOnce(Response.json({ id: '2-1' }));
+	await call('issues.get', { id: 'YT-1' });
+	expect(
+		new URL(String(mock.mock.calls[1]![0])).searchParams.get('fields'),
+	).toContain('summary');
+	const cloud = youtrack({
+		authType: 'oauth_2',
+		baseUrl: 'https://acme.myjetbrains.com/youtrack/issues',
+	});
+	expect(cloud.oauthConfig?.authUrl).toBe(
+		'https://acme.myjetbrains.com/hub/api/rest/oauth2/auth',
+	);
+	expect(cloud.oauthConfig?.scopes).toEqual(['YouTrack']);
+	expect(
+		youtrack({ authType: 'oauth_2', baseUrl: 'https://example.org/projects' })
+			.oauthConfig?.tokenUrl,
+	).toContain('/projects/hub/');
+	expect(
+		youtrackEndpointSchemas['activities.list'].input.safeParse({}).success,
+	).toBe(false);
+});
+it('gives each upload a distinct field name', async () => {
+	mock.mockResolvedValueOnce(Response.json([]));
+	const file = { base64: 'SGVsbG8=', filename: 'a.txt' };
+	await call('issues.uploadAttachments', { id: 'YT-1', body: [file, file] });
+	expect([...(mock.mock.calls[0]![1]?.body as FormData).keys()]).toEqual([
+		'upload1',
+		'upload2',
+	]);
 });

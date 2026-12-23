@@ -345,6 +345,11 @@ export const endpoints = {
 		updateVcsChange: operation('issues.updateVcsChange'),
 		removeVcsChange: operation('issues.removeVcsChange'),
 		count: operation('issues.count'),
+		createAndNotify: operation('issues.createAndNotify'),
+		updateAndNotify: operation('issues.updateAndNotify'),
+		createCommentAndNotify: operation('issues.createCommentAndNotify'),
+		updateCommentAndNotify: operation('issues.updateCommentAndNotify'),
+		updateCustomFieldAndNotify: operation('issues.updateCustomFieldAndNotify'),
 	},
 	permissions: { list: operation('permissions.list') },
 	roles: {
@@ -360,6 +365,7 @@ export const endpoints = {
 		get: operation('savedQueries.get'),
 		update: operation('savedQueries.update'),
 		remove: operation('savedQueries.remove'),
+		createWithSharing: operation('savedQueries.createWithSharing'),
 	},
 	search: { suggest: operation('search.suggest') },
 	tags: {
@@ -369,6 +375,7 @@ export const endpoints = {
 		update: operation('tags.update'),
 		remove: operation('tags.remove'),
 		listIssues: operation('tags.listIssues'),
+		createWithSharing: operation('tags.createWithSharing'),
 	},
 	users: {
 		list: operation('users.list'),
