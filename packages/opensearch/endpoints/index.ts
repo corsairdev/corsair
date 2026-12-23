@@ -1,12 +1,12 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import type { z } from 'zod';
-import { send } from '../client';
-import type { OpensearchContext } from '../index';
-import { routes } from './routes';
+import { send } from '../client.js';
+import type { OpensearchContext } from '../index.js';
+import { routes } from './routes.js';
 import {
 	opensearchEndpointInputSchemas as inputs,
 	opensearchEndpointOutputSchemas as outputs,
-} from './types';
+} from './types.js';
 
 type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
@@ -425,7 +425,6 @@ export const endpoints = {
 	},
 	security: {
 		authinfo: operation('security.authinfo'),
-		cache: operation('security.cache'),
 		configUpgradeCheck: operation('security.configUpgradeCheck'),
 		createActionGroup: operation('security.createActionGroup'),
 		createActionGroups: operation('security.createActionGroups'),

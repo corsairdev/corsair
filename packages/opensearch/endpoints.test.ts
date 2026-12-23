@@ -340,3 +340,73 @@ it('keeps credentials and host on the same account', async () => {
 	await expect(plugin.keyBuilder!(ctx as never, 'endpoint')).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
 });
+it('requires approval for judgments that can invoke a paid model', () => {
+	expect(endpointMeta['searchRelevance.putJudgments'].riskLevel).toBe(
+		'destructive',
+	);
+	expect(endpointMeta['searchRelevance.putJudgments'].description).toMatch(
+		/paid/,
+	);
+});
+it('only offers the supported security cache flush', () => {
+	expect(endpointMeta).not.toHaveProperty(['security.cache']);
+	expect(endpointMeta['security.flushCache'].riskLevel).toBe('destructive');
+});
+it('removes destination credentials inside index-specific policy explanations', async () => {
+	const destination = {
+		custom_webhook: {
+			url: key,
+			header_params: { Authorization: key },
+			password: key,
+			query_params: { secret: key },
+			method: 'POST',
+		},
+	};
+	mock.mockResolvedValueOnce(
+		Response.json({
+			movies: {
+				policy: {
+					error_notification: { destination },
+					states: [{ actions: [{ notification: { destination } }] }],
+				},
+			},
+			total_managed_indices: 1,
+		}),
+	);
+	const result = await api.ism.explainPolicy({
+		index: 'movies',
+		show_policy: true,
+	});
+	expect(JSON.stringify(result)).not.toContain(key);
+	expect(JSON.stringify(result)).toContain('POST');
+});
+it.each([
+	[{ node_id: 'node1' }, 'node1/_all'],
+	[{ metric: 'jvm' }, '_all/jvm'],
+] as const)('handles a single node selector %j', async (args, expected) => {
+	mock.mockResolvedValueOnce(Response.json({ nodes: {} }));
+	await api.nodes.info(args);
+	expect(String(mock.mock.calls[0]?.[0])).toContain('/_nodes/' + expected);
+});
+it('simulates a named template without a body', async () => {
+	mock.mockResolvedValueOnce(Response.json({ template: {} }));
+	await api.indices.simulateTemplate({ name: 'movies' });
+	expect(mock.mock.calls[0]?.[1]?.body).toBeUndefined();
+	await expect(api.indices.simulateTemplate({})).rejects.toThrow();
+});
+it('renders and searches with inline object templates', async () => {
+	const body = { source: { query: { match_all: {} } } };
+	mock
+		.mockResolvedValueOnce(Response.json({ template_output: {} }))
+		.mockResolvedValueOnce(Response.json({ hits: { hits: [] } }));
+	await api.search.renderSearchTemplate({ body });
+	await api.search.searchTemplate({ body });
+	for (const [, init] of mock.mock.calls)
+		expect(JSON.parse(String(init?.body))).toEqual(body);
+});
+it('distinguishes missing JSON acknowledgements from a no-content status', async () => {
+	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	await expect(api.indices.close({ index: 'movies' })).rejects.toThrow(
+		/Check the outcome/,
+	);
+});

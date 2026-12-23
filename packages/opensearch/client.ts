@@ -1,6 +1,6 @@
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
-import { routes } from './endpoints/routes';
+import { routes } from './endpoints/routes.js';
 
 type Id = keyof typeof routes;
 const caution = ' Check the outcome before retrying.';
@@ -101,22 +101,32 @@ function safeResult(id: Id, data: unknown) {
 	if (id.startsWith('ism.')) {
 		for (const envelope of [
 			data,
+			...(id === 'ism.explainPolicy' ? Object.values(data) : []),
 			...(Array.isArray(data.policies) ? data.policies : []),
 		]) {
 			if (!record(envelope)) continue;
 			const wrapper = envelope.policy;
 			const policy =
 				record(wrapper) && record(wrapper.policy) ? wrapper.policy : wrapper;
-			if (!record(policy) || !record(policy.error_notification)) continue;
-			const target = policy.error_notification.destination;
-			if (!record(target)) continue;
-			for (const destination of ['slack', 'chime', 'custom_webhook'])
-				strip(target[destination], [
-					'url',
-					'password',
-					'query_params',
-					'header_params',
-				]);
+			if (!record(policy)) continue;
+			const notifications = [policy.error_notification];
+			if (Array.isArray(policy.states))
+				for (const state of policy.states) {
+					if (!record(state) || !Array.isArray(state.actions)) continue;
+					for (const action of state.actions)
+						if (record(action)) notifications.push(action.notification);
+				}
+			for (const notification of notifications) {
+				if (!record(notification) || !record(notification.destination))
+					continue;
+				for (const destination of ['slack', 'chime', 'custom_webhook'])
+					strip(notification.destination[destination], [
+						'url',
+						'password',
+						'query_params',
+						'header_params',
+					]);
+			}
 		}
 	}
 	if (id === 'snapshot.getRepository')
@@ -179,7 +189,12 @@ export async function send(
 		.parse(JSON.parse(key));
 	const { paths, method, media, riskLevel, text } = routes[id];
 	const change = riskLevel !== 'read';
-	const { path, fields } = endpoint(paths, args);
+	// A lone node name can be interpreted as a metric. Use an unambiguous two-segment path.
+	const selectors =
+		id === 'nodes.info' && (args.metric != null || args.node_id != null)
+			? { node_id: args.node_id ?? '_all', metric: args.metric ?? '_all' }
+			: args;
+	const { path, fields } = endpoint(paths, selectors);
 	const query = new URLSearchParams();
 	if (id.startsWith('cat.') || id.startsWith('list.'))
 		query.set('format', 'json');
@@ -244,7 +259,13 @@ export async function send(
 				: 'Incomplete OpenSearch response.') + (change ? caution : ''),
 		);
 	});
-	if (!bytes.length) return change ? null : undefined;
+	if (!bytes.length)
+		return change &&
+			(response.status === 204 ||
+				response.status === 205 ||
+				response.status === 202)
+			? null
+			: undefined;
 	if (text) return bytes.toString('utf8');
 	// JSON is untrusted until the endpoint applies its output schema.
 	let data: unknown;

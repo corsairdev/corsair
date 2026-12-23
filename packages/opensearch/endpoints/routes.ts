@@ -2446,8 +2446,9 @@ export const routes = {
 		method: 'PUT',
 		paths: ['/_plugins/_search_relevance/judgments'],
 		media: 'application/json',
-		riskLevel: 'write',
-		description: 'Creates a judgment.',
+		riskLevel: 'destructive',
+		description:
+			'Creates a judgment. LLM_JUDGMENT can invoke a paid model for each query and document pair.',
 		text: false,
 	},
 	'searchRelevance.putQuerySets': {
@@ -2533,14 +2534,6 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the authenticated identity, roles and tenant memberships.',
-		text: false,
-	},
-	'security.cache': {
-		method: 'GET',
-		paths: ['/_plugins/_security/api/cache'],
-		media: '',
-		riskLevel: 'destructive',
-		description: 'Not supported for the Cache API.',
 		text: false,
 	},
 	'security.configUpgradeCheck': {

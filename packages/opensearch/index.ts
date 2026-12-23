@@ -10,10 +10,10 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
-import { errorHandlers } from './error-handlers';
+import { endpointMeta, endpointSchemas, endpoints } from './endpoints/index.js';
+import { errorHandlers } from './error-handlers.js';
 import { OpensearchSchema } from './schema';
-import { serverUrl } from './server';
+import { serverUrl } from './server.js';
 export const opensearchAuthConfig = {
 	api_key: { account: ['server_url', 'username', 'scheme'] },
 } as const satisfies PluginAuthConfig;
@@ -30,8 +30,10 @@ export type OpensearchPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof endpoints>;
 };
 
+// Keep the emitted declaration resolvable by NodeNext consumers.
+type DatabaseSchema = typeof import('./schema/index.js').OpensearchSchema;
 export type OpensearchContext = CorsairPluginContext<
-	typeof OpensearchSchema,
+	DatabaseSchema,
 	OpensearchPluginOptions,
 	undefined,
 	typeof opensearchAuthConfig
@@ -39,7 +41,7 @@ export type OpensearchContext = CorsairPluginContext<
 export type OpensearchBoundEndpoints = BindEndpoints<typeof endpoints>;
 export type OpensearchPlugin<T extends OpensearchPluginOptions> = CorsairPlugin<
 	'opensearch',
-	typeof OpensearchSchema,
+	DatabaseSchema,
 	typeof endpoints,
 	{},
 	T,
@@ -51,7 +53,7 @@ export { endpointSchemas as opensearchEndpointSchemas };
 export {
 	opensearchEndpointInputSchemas,
 	opensearchEndpointOutputSchemas,
-} from './endpoints/types';
+} from './endpoints/types.js';
 
 async function storedValue(
 	get: () => Promise<string | null | undefined> | undefined,

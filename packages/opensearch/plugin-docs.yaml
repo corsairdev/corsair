@@ -336,7 +336,7 @@ apiExamples:
   knn.stats:
     args: {"node_id":"node"}
   knn.trainModel:
-    args: {"body":{"dimension":1,"training_field":"sample","training_index":"sample"}}
+    args: {"body":{"dimension":128,"training_field":"embedding","training_index":"training-vectors","method":{"name":"ivf","space_type":"l2","engine":"faiss","parameters":{"nlist":16}}}}
   knn.warmup:
     args: {"index":"movies"}
   list.indices:
@@ -480,7 +480,7 @@ apiExamples:
   query.datasourcesUpdate:
     args: {"body":{"name":"inventory","connector":"prometheus","properties":{"prometheus.uri":"https://metrics.example.org"}}}
   search.rankEval:
-    args: {"body":{"requests":[{"id":{},"ratings":{}}]}}
+    args: {"body":{"requests":[{"id":"movies","request":{"query":{"match":{"title":"Night"}}},"ratings":[{"_index":"movies","_id":"1","rating":1}]}],"metric":{"precision":{"k":10,"relevant_rating_threshold":1}}}}
   documents.reindex:
     args: {"body":{"source":{"index":"movies"},"dest":{"index":"movies-copy"}}}
   documents.reindexRethrottle:
@@ -586,7 +586,7 @@ apiExamples:
   searchRelevance.putExperiments:
     args: {}
   searchRelevance.putJudgments:
-    args: {}
+    args: {"body":{"name":"test_name","type":"IMPORT_JUDGMENT","judgmentRatings":[{"query":"red shoes","ratings":[{"docId":"B077ZJXCTS","rating":"0.000"}]}]}}
   searchRelevance.putQuerySets:
     args: {"body":{"name":"movies-v1"}}
   searchRelevance.putSearchConfigurations:
@@ -606,8 +606,6 @@ apiExamples:
   search.searchTemplate:
     args: {"body":{"id":"1"}}
   security.authinfo:
-    args: {}
-  security.cache:
     args: {}
   security.configUpgradeCheck:
     args: {}
@@ -752,7 +750,7 @@ apiExamples:
   snapshot.create:
     args: {"repository":"archive","snapshot":"nightly"}
   snapshot.createRepository:
-    args: {"repository":"archive","body":{"settings":{},"type":"latency"}}
+    args: {"repository":"archive","body":{"type":"fs","settings":{"location":"/mnt/snapshots/archive"}}}
   snapshot.delete:
     args: {"repository":"archive","snapshot":"nightly"}
   snapshot.deleteRepository:

@@ -562,9 +562,17 @@ Allows to evaluate the quality of ranked search results over a set of typical se
 await corsair.opensearch.api.search.rankEval({
 	body: {
 		requests: [{
-			id: {},
-			ratings: {},
+			id: 'movies',
+			request: {
+				query: {
+					match: { title: 'Night' },
+				},
+			},
+			ratings: [{ _index: 'movies', _id: '1', rating: 1 }],
 		}],
+		metric: {
+			precision: { k: 10, relevant_rating_threshold: 1 },
+		},
 	},
 });
 ```
@@ -625,7 +633,7 @@ await corsair.opensearch.api.search.renderSearchTemplate({});
 {
   id?: string | number,
   params?: Record<string, JsonValue>,
-  source?: string
+  source?: string | Record<string, JsonValue>
 }
 ```
 </Accordion>
@@ -787,7 +795,7 @@ await corsair.opensearch.api.search.searchTemplate({
   id?: string | number,
   params?: Record<string, JsonValue>,
   profile?: boolean,
-  source?: string
+  source?: string | Record<string, JsonValue>
 }
 ```
 </Accordion>

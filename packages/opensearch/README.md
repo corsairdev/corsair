@@ -299,7 +299,7 @@ pnpm add @corsair-dev/opensearch
 | `searchRelevance.postQuerySets` | `opensearch.api.searchRelevance.postQuerySets` | `write` | Creates a new query set by sampling queries from the user behavior data. |
 | `searchRelevance.postScheduledExperiments` | `opensearch.api.searchRelevance.postScheduledExperiments` | `destructive` | Creates a scheduled experiment. |
 | `searchRelevance.putExperiments` | `opensearch.api.searchRelevance.putExperiments` | `destructive` | Creates an experiment. |
-| `searchRelevance.putJudgments` | `opensearch.api.searchRelevance.putJudgments` | `write` | Creates a judgment. |
+| `searchRelevance.putJudgments` | `opensearch.api.searchRelevance.putJudgments` | `destructive` | Creates a judgment. LLM_JUDGMENT can invoke a paid model for each query and document pair. |
 | `searchRelevance.putQuerySets` | `opensearch.api.searchRelevance.putQuerySets` | `write` | Creates a new query set by uploading manually. |
 | `searchRelevance.putSearchConfigurations` | `opensearch.api.searchRelevance.putSearchConfigurations` | `write` | Creates a search configuration. |
 | `searchRelevance.querySetsSearch` | `opensearch.api.searchRelevance.querySetsSearch` | `read` | Searches for queries in the query sets. |
@@ -308,7 +308,6 @@ pnpm add @corsair-dev/opensearch
 | `searchRelevance.updateJudgmentRatings` | `opensearch.api.searchRelevance.updateJudgmentRatings` | `write` | Adjusts one or more ratings on an existing LLM judgment in place. Only the listed (`query`, `docId`) pairs are updated; all other ratings are left unchanged. |
 | `searchRelevance.validateExperiments` | `opensearch.api.searchRelevance.validateExperiments` | `read` | Validates whether an experiment's inputs have drifted from the fingerprint recorded at execution time. |
 | `security.authinfo` | `opensearch.api.security.authinfo` | `read` | Read the authenticated identity, roles and tenant memberships. |
-| `security.cache` | `opensearch.api.security.cache` | `destructive` | Not supported for the Cache API. |
 | `security.configUpgradeCheck` | `opensearch.api.security.configUpgradeCheck` | `read` | Checks whether or not an upgrade can be performed and which security resources can be updated. |
 | `security.createActionGroup` | `opensearch.api.security.createActionGroup` | `destructive` | Creates or replaces the specified action group. |
 | `security.createActionGroups` | `opensearch.api.security.createActionGroups` | `destructive` | Creates or replaces multiple action groups. Action groups omitted from the request are unchanged. All entries are validated before any changes are written. |

@@ -2072,9 +2072,17 @@
     "query": {},
     "args": {
       "body": {
-        "dimension": 1,
-        "training_field": "sample",
-        "training_index": "sample"
+        "dimension": 128,
+        "training_field": "embedding",
+        "training_index": "training-vectors",
+        "method": {
+          "name": "ivf",
+          "space_type": "l2",
+          "engine": "faiss",
+          "parameters": {
+            "nlist": 16
+          }
+        }
       }
     },
     "reply": {
@@ -3017,10 +3025,29 @@
       "body": {
         "requests": [
           {
-            "id": {},
-            "ratings": {}
+            "id": "movies",
+            "request": {
+              "query": {
+                "match": {
+                  "title": "Night"
+                }
+              }
+            },
+            "ratings": [
+              {
+                "_index": "movies",
+                "_id": "1",
+                "rating": 1
+              }
+            ]
           }
-        ]
+        ],
+        "metric": {
+          "precision": {
+            "k": 10,
+            "relevant_rating_threshold": 1
+          }
+        }
       }
     },
     "reply": {
@@ -3757,7 +3784,23 @@
     "method": "PUT",
     "path": "/_plugins/_search_relevance/judgments",
     "query": {},
-    "args": {},
+    "args": {
+      "body": {
+        "name": "test_name",
+        "type": "IMPORT_JUDGMENT",
+        "judgmentRatings": [
+          {
+            "query": "red shoes",
+            "ratings": [
+              {
+                "docId": "B077ZJXCTS",
+                "rating": "0.000"
+              }
+            ]
+          }
+        ]
+      }
+    },
     "reply": {
       "acknowledged": true
     }
@@ -3896,16 +3939,6 @@
     "reply": {
       "user_name": "analyst",
       "roles": ["reader"]
-    }
-  },
-  {
-    "id": "security.cache",
-    "method": "GET",
-    "path": "/_plugins/_security/api/cache",
-    "query": {},
-    "args": {},
-    "reply": {
-      "acknowledged": true
     }
   },
   {
@@ -4870,8 +4903,10 @@
     "args": {
       "repository": "archive",
       "body": {
-        "settings": {},
-        "type": "latency"
+        "type": "fs",
+        "settings": {
+          "location": "/mnt/snapshots/archive"
+        }
       }
     },
     "reply": {

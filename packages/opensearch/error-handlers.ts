@@ -1,6 +1,6 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { routes } from './endpoints/routes';
+import { routes } from './endpoints/routes.js';
 
 export const errorHandlers = {
 	RATE_LIMIT: {

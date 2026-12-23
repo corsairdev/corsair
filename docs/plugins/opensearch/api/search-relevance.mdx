@@ -549,19 +549,40 @@ await corsair.opensearch.api.searchRelevance.putExperiments({});
 
 `searchRelevance.putJudgments`
 
-Creates a judgment.
+Creates a judgment. LLM_JUDGMENT can invoke a paid model for each query and document pair.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.opensearch.api.searchRelevance.putJudgments({});
+await corsair.opensearch.api.searchRelevance.putJudgments({
+	body: {
+		name: 'test_name',
+		type: 'IMPORT_JUDGMENT',
+		judgmentRatings: [{
+			query: 'red shoes',
+			ratings: [{ docId: 'B077ZJXCTS', rating: '0.000' }],
+		}],
+	},
+});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `Record<string, JsonValue>` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: IMPORT_JUDGMENT | UBI_JUDGMENT | LLM_JUDGMENT
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 

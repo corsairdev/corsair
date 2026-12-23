@@ -1020,22 +1020,26 @@ export const opensearchEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'indices.simulateTemplate': z.strictObject({
-		name: selectors.optional(),
-		cause: z.string().min(1).optional(),
-		cluster_manager_timeout: z.string().min(1).optional(),
-		create: z.boolean().optional(),
-		body: z.looseObject({
-			index_patterns: z.json(),
-			composed_of: list.optional(),
-			template: object.optional(),
-			version: z.number().optional(),
-			priority: z.number().optional(),
-			_meta: object.optional(),
-			allow_auto_create: z.boolean().optional(),
-			data_stream: object.optional(),
-		}),
-	}),
+	'indices.simulateTemplate': z
+		.strictObject({
+			name: selectors.optional(),
+			cause: z.string().min(1).optional(),
+			cluster_manager_timeout: z.string().min(1).optional(),
+			create: z.boolean().optional(),
+			body: z
+				.looseObject({
+					index_patterns: z.json(),
+					composed_of: list.optional(),
+					template: object.optional(),
+					version: z.number().optional(),
+					priority: z.number().optional(),
+					_meta: object.optional(),
+					allow_auto_create: z.boolean().optional(),
+					data_stream: object.optional(),
+				})
+				.optional(),
+		})
+		.refine((x) => x.name != null || x.body != null, { path: ['body'] }),
 	'indices.split': z.strictObject({
 		index: indexes,
 		target: part,
@@ -1696,7 +1700,7 @@ export const opensearchEndpointInputSchemas = {
 			.looseObject({
 				id: value.optional(),
 				params: object.optional(),
-				source: z.string().optional(),
+				source: z.union([z.string(), object]).optional(),
 			})
 			.optional(),
 	}),
@@ -1957,7 +1961,12 @@ export const opensearchEndpointInputSchemas = {
 		}),
 	}),
 	'searchRelevance.putExperiments': z.strictObject({ body: object.optional() }),
-	'searchRelevance.putJudgments': z.strictObject({ body: object.optional() }),
+	'searchRelevance.putJudgments': z.strictObject({
+		body: z.looseObject({
+			name: z.string().min(1),
+			type: z.enum(['IMPORT_JUDGMENT', 'UBI_JUDGMENT', 'LLM_JUDGMENT']),
+		}),
+	}),
 	'searchRelevance.putQuerySets': z.strictObject({
 		body: z.looseObject({
 			name: z.string(),
@@ -2035,14 +2044,13 @@ export const opensearchEndpointInputSchemas = {
 			id: value.optional(),
 			params: object.optional(),
 			profile: z.boolean().optional(),
-			source: z.string().optional(),
+			source: z.union([z.string(), object]).optional(),
 		}),
 	}),
 	'security.authinfo': z.strictObject({
 		auth_type: z.string().min(1).optional(),
 		verbose: z.boolean().optional(),
 	}),
-	'security.cache': z.strictObject({}),
 	'security.configUpgradeCheck': z.strictObject({}),
 	'security.createActionGroup': z.strictObject({
 		action_group: part,
@@ -2841,7 +2849,6 @@ export const opensearchEndpointOutputSchemas = {
 			),
 		roles: z.array(z.string()).nullish(),
 	}),
-	'security.cache': receipt,
 	'security.configUpgradeCheck': populated,
 	'security.createActionGroup': receipt,
 	'security.createActionGroups': receipt,
