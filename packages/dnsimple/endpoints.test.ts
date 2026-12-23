@@ -94,15 +94,17 @@ it('does not replay a registration after a service error', async () => {
 	});
 	expect(spy).toHaveBeenCalledTimes(1);
 });
-it('limits callback URLs to origin and leaves ordinary zone content intact', async () => {
+it('masks only callback passwords and leaves ordinary zone content intact', async () => {
 	const spy = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		Response.json({
-			data: [{ id: 1, url: 'https://example.org/hooks/secret?token=hidden' }],
+			data: [{ id: 1, url: 'https://user:pass@example.org/hooks/a?filter=1' }],
 		}),
 	);
 	expect(
 		await endpoints.webhooks.list({ key } as never, { account: 1 }),
-	).toEqual({ data: [{ id: 1, url: 'https://example.org' }] });
+	).toEqual({
+		data: [{ id: 1, url: 'https://user:***@example.org/hooks/a?filter=1' }],
+	});
 	const value = {
 		data: { type: 'TXT', name: '', content: 'token=customer-content' },
 	};

@@ -7,7 +7,12 @@ type Id = keyof typeof routes;
 type Fields = Record<string, unknown>;
 function retryAfter(r: Response) {
 	const h = r.headers.get('retry-after');
-	if (!h) return;
+	if (!h) {
+		const epoch = Number(r.headers.get('x-ratelimit-reset'));
+		return Number.isFinite(epoch) && epoch > 0
+			? Math.max(0, epoch * 1000 - Date.now())
+			: undefined;
+	}
 	const ms = /^\d+$/.test(h) ? Number(h) * 1000 : Date.parse(h) - Date.now();
 	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
@@ -18,7 +23,7 @@ export async function send(
 	// Each operation validates the decoded reply with its own response schema.
 ): Promise<unknown> {
 	if (!key || /[^!-~]/.test(key))
-		throw new AuthMissingError('dnsimple', 'access_token');
+		throw new AuthMissingError('dnsimple', 'api_key');
 	const { path, query, method, riskLevel } = routes[id];
 	const url = new URL(
 		'https://api.dnsimple.com/v2' +
@@ -60,7 +65,25 @@ export async function send(
 			failureBody && typeof failureBody === 'object'
 				? (failureBody as Fields)
 				: {};
-		const code = errorCode(problem, key);
+		const fields =
+			problem.errors &&
+			typeof problem.errors === 'object' &&
+			!Array.isArray(problem.errors)
+				? Object.keys(problem.errors)
+						.map((name) => safeCode(name, key))
+						.filter(Boolean)
+				: [];
+		const code = [
+			errorCode(problem, key),
+			...fields,
+			response.status === 402
+				? 'Subscription required or payment refused'
+				: response.status === 412
+					? 'Feature unavailable on this plan'
+					: '',
+		]
+			.filter(Boolean)
+			.join(' ');
 		const status = response.status;
 		throw new ApiError(
 			{ method, url: id },
@@ -101,7 +124,11 @@ export async function send(
 			for (const row of Array.isArray(value.data) ? value.data : [value.data]) {
 				if (row && typeof row === 'object' && typeof row.url === 'string') {
 					try {
-						row.url = new URL(row.url).origin;
+						const url = new URL(row.url);
+						if (url.password) {
+							url.password = '***';
+							row.url = url.href;
+						}
 					} catch {
 						Reflect.deleteProperty(row, 'url');
 					}
@@ -113,28 +140,6 @@ export async function send(
 		throw new Error(
 			'DNSimple ' + id + ' returned an invalid response.' + warning,
 		);
-	}
-}
-
-// A rejected credential is safe to replace once. Never replay an ambiguous write.
-// Core handles read retries and tracks refreshes across the call.
-export async function sendAuthorized(
-	ctx: { key: string; _refreshAuth?: () => Promise<string> },
-	id: Id,
-	args: Fields,
-) {
-	try {
-		return await send(ctx.key, id, args);
-	} catch (error) {
-		if (
-			!(error instanceof ApiError) ||
-			error.status !== 401 ||
-			!ctx._refreshAuth ||
-			routes[id].riskLevel === 'read'
-		)
-			throw error;
-		const fresh = await ctx._refreshAuth();
-		return send(fresh, id, args);
 	}
 }
 

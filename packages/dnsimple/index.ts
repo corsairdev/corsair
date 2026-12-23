@@ -9,8 +9,7 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
-import { resolveManagedAccessToken } from 'corsair/hub';
+import { AuthMissingError } from 'corsair/core';
 
 import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 import { errorHandlers } from './error-handlers';
@@ -19,15 +18,10 @@ import { DNSimpleSchema } from './schema';
 const secret = {};
 export const dnsimpleAuthConfig = {
 	api_key: secret,
-	oauth_2: secret,
-	managed: secret,
 } as const satisfies PluginAuthConfig;
 
-import { tokenUrl } from './oauth';
-
-export { exchangeDNSimpleCode } from './oauth';
 export type DNSimplePluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	authType?: PickAuth<'api_key'>;
 	key?: string;
 
 	hooks?: DNSimplePlugin<DNSimplePluginOptions>['hooks'];
@@ -67,15 +61,6 @@ export function dnsimple<const T extends DNSimplePluginOptions>(
 	return {
 		id: 'dnsimple',
 		authConfig: dnsimpleAuthConfig,
-		oauthConfig: {
-			providerName: 'DNSimple',
-			authUrl: 'https://app.dnsimple.com/oauth/authorize',
-			tokenUrl,
-			scopes: [],
-			pkce: true,
-			requiresRegisteredRedirect: true,
-			tokenAuthMethod: 'body',
-		},
 		schema: DNSimpleSchema,
 		options,
 		hooks: options.hooks,
@@ -98,7 +83,7 @@ export function dnsimple<const T extends DNSimplePluginOptions>(
 		},
 		keyBuilder: async (
 			ctx: KeyBuilderContext<DNSimplePluginOptions, typeof dnsimpleAuthConfig>,
-			_source,
+			__source,
 		) => {
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
@@ -111,20 +96,11 @@ export function dnsimple<const T extends DNSimplePluginOptions>(
 					if (!(e instanceof Error && /no dek found/i.test(e.message))) throw e;
 				}
 			}
-			if (options.authType === 'managed' || ctx.authType === 'managed') {
-				if (ctx.authType !== 'managed' || !ctx.keys)
-					throw new AuthMissingError('dnsimple', 'managed');
-				return resolveManagedAccessToken(ctx, 'dnsimple');
-			}
-			if (options.authType === 'oauth_2' || ctx.authType === 'oauth_2') {
-				if (ctx.authType !== 'oauth_2' || !ctx.keys)
-					throw new AuthMissingError('dnsimple', 'oauth_2');
-				return getOAuthAccessToken(ctx, {
-					plugin: 'dnsimple',
-					tokenUrl,
-					tokenAuthMethod: 'body',
-				});
-			}
+			if (
+				(ctx.authType != null && ctx.authType !== 'api_key') ||
+				options.authType !== 'api_key'
+			)
+				throw new AuthMissingError('dnsimple', 'api_key');
 			const key =
 				(await stored(() => ctx.keys?.get_api_key?.())) ??
 				(fallback ? options.key : undefined);

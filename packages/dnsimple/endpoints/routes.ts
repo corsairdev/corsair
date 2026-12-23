@@ -32,8 +32,8 @@ export const routes = {
 		path: '/{account}/domains',
 		query: [],
 		description:
-			'Add an existing domain to DNSimple for management. This does not register the name.',
-		riskLevel: 'write',
+			'Add an existing domain without registering it. On Solo, Solo Pro and Teams this enables DNS and starts a recurring charge for the zone on each renewal invoice.',
+		riskLevel: 'destructive',
 	},
 	'domains.get': {
 		method: 'GET',
@@ -47,7 +47,7 @@ export const routes = {
 		path: '/{account}/domains/{domain}',
 		query: [],
 		description:
-			'Remove a managed domain and its DNS zone. This can interrupt service.',
+			'Permanently delete this domain from the account. This cannot be undone.',
 		riskLevel: 'destructive',
 	},
 	'domains.researchStatus': {
@@ -139,7 +139,8 @@ export const routes = {
 		method: 'POST',
 		path: '/{account}/domains/{domain}/pushes',
 		query: [],
-		description: 'Initiate domain push.',
+		description:
+			'Initiate a push that hands control of this domain to another account upon acceptance.',
 		riskLevel: 'destructive',
 	},
 	'pushes.list': {
@@ -255,7 +256,7 @@ export const routes = {
 		path: '/{account}/registrar/domains/{domain}/registrations',
 		query: [],
 		description:
-			'Register domain. This can charge the account. Verify pricing and availability before submitting.',
+			'Register the domain and pay registration and recurring zone charges. Privacy and trustee services can cost extra.',
 		riskLevel: 'destructive',
 	},
 	'registrar.getRegistration': {
@@ -270,7 +271,7 @@ export const routes = {
 		path: '/{account}/registrar/domains/{domain}/transfers',
 		query: [],
 		description:
-			'Transfer domain. This can charge the account. Verify pricing and availability before submitting.',
+			'Transfer the domain to DNSimple. Allow up to seven days. Transfer and recurring zone charges apply. Privacy and trustee services can cost extra.',
 		riskLevel: 'destructive',
 	},
 	'registrar.getTransfer': {
@@ -321,7 +322,8 @@ export const routes = {
 		method: 'POST',
 		path: '/{account}/registrar/domains/{domain}/authorize_transfer_out',
 		query: [],
-		description: 'Authorize domain transfer out.',
+		description:
+			'Unlock the domain and send its transfer authorization code to the administrative contact.',
 		riskLevel: 'destructive',
 	},
 	'delegation.get': {
@@ -448,8 +450,9 @@ export const routes = {
 		method: 'POST',
 		path: '/{account}/secondary_dns/zones',
 		query: [],
-		description: 'Create secondary zone.',
-		riskLevel: 'write',
+		description:
+			'Create a secondary zone. On Solo, Solo Pro and Teams this starts a recurring charge for the zone on each renewal invoice.',
+		riskLevel: 'destructive',
 	},
 	'zones.list': {
 		method: 'GET',
@@ -497,7 +500,8 @@ export const routes = {
 		method: 'POST',
 		path: '/{account}/zones/{zone}/records',
 		query: [],
-		description: 'Create zone record.',
+		description:
+			'Create a live DNS record such as A, HTTPS, SVCB or TLSA. Omitting integrated_zones also writes to every connected provider, including Route 53 and Azure.',
 		riskLevel: 'destructive',
 	},
 	'records.get': {
@@ -526,7 +530,7 @@ export const routes = {
 		path: '/{account}/zones/{zone}/batch',
 		query: [],
 		description:
-			'Batch change zone records. This can change live DNS resolution.',
+			'Apply changes to live DNS records. Types can include HTTPS, SVCB and TLSA. Omitting integrated_zones can propagate changes to connected providers.',
 		riskLevel: 'destructive',
 	},
 	'records.checkDistribution': {
@@ -540,7 +544,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/{account}/zones/{zone}/activation',
 		query: [],
-		description: 'Activate zone service.',
+		description: 'Activate live DNS hosting. Billing applies per zone.',
 		riskLevel: 'destructive',
 	},
 	'zones.deactivate': {

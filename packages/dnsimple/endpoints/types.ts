@@ -338,27 +338,10 @@ export const dnsimpleEndpointInputSchemas = {
 		zone: pathId,
 		body: z.strictObject({
 			name: z.string(),
-			type: z.enum([
-				'A',
-				'AAAA',
-				'ALIAS',
-				'CAA',
-				'CNAME',
-				'DNSKEY',
-				'DS',
-				'HINFO',
-				'MX',
-				'NAPTR',
-				'NS',
-				'POOL',
-				'PTR',
-				'SOA',
-				'SPF',
-				'SRV',
-				'SSHFP',
-				'TXT',
-				'URL',
-			]),
+			type: z
+				.string()
+				.trim()
+				.regex(/^[A-Za-z][A-Za-z0-9-]*$/),
 			content: z.string(),
 			ttl: z.number().int().optional(),
 			priority: z.number().int().optional(),
@@ -432,27 +415,10 @@ export const dnsimpleEndpointInputSchemas = {
 					.array(
 						z.strictObject({
 							name: z.string(),
-							type: z.enum([
-								'A',
-								'AAAA',
-								'ALIAS',
-								'CAA',
-								'CNAME',
-								'DNSKEY',
-								'DS',
-								'HINFO',
-								'MX',
-								'NAPTR',
-								'NS',
-								'POOL',
-								'PTR',
-								'SOA',
-								'SPF',
-								'SRV',
-								'SSHFP',
-								'TXT',
-								'URL',
-							]),
+							type: z
+								.string()
+								.trim()
+								.regex(/^[A-Za-z][A-Za-z0-9-]*$/),
 							content: z.string(),
 							ttl: z.number().int().optional(),
 							priority: z.number().int().optional(),
