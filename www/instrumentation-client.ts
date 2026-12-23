@@ -34,7 +34,8 @@ if (!projectToken || !host) {
 			`${missingVariable} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${missingVariable} is configured`,
 		);
 	}
-} else {
+} else if (!location.pathname.startsWith('/blog/preview/')) {
+	// Not on a draft's preview: its address holds the key that opens it.
 	posthog.init(projectToken, {
 		// Route ingestion through /ingest (see next.config rewrites) so ad
 		// blockers — heavily used by our developer audience — don't drop events

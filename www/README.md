@@ -69,7 +69,7 @@ The first paragraph.
 
 3. Open the address and check the cover, the images, the links and the questions.
 
-The post is live a few seconds later. `status: draft` saves it without showing it. To put a draft live, change that line to `status: published` and run `pnpm blog:update path/to/post.md`.
+The post is live a few seconds later. `status: draft` saves it without showing it: it has no address yet, and the Blog tab has a preview of it. To put a draft live, change that line to `status: published` and run `pnpm blog:update path/to/post.md`.
 
 ### Change a post
 
@@ -92,7 +92,7 @@ The post is live a few seconds later. `status: draft` saves it without showing i
 
 A post can hold H2 and H3 headings, paragraphs, lists, quotes, links, code blocks (```` ```toml title="config.toml" ````), tables and images; anything else is refused with a message that names it.
 
-To undo a change, put the old text back with `blog:update`, or copy it from `blog_post_version` if you have access to the database. Another column, like `share_image` or `faqs`, goes in `SET` the same way:
+To undo a change, open the post's History in the Blog tab. With access to the database, this does the same. Another column, like `share_image` or `faqs`, goes in `SET` the same way:
 
 ```sql
 UPDATE blog_post p SET title = v.title, description = v.description, body = v.body, updated_at = v.updated_at
