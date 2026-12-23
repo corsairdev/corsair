@@ -23,10 +23,10 @@ import {
 	webhooks,
 } from './webhooks';
 
-const secret = { account: ['webhook_secret'] as const };
+// The base OAuth and managed accounts already include optional webhook_signature.
 export const sonosAuthConfig = {
-	oauth_2: secret,
-	managed: secret,
+	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 const tokenUrl = 'https://api.sonos.com/login/v3/oauth/access';
 export type SonosPluginOptions = {
@@ -120,7 +120,7 @@ export function sonos<const T extends SonosPluginOptions>(
 				if (ctx.authType === 'managed' || options.authType === 'managed')
 					return '';
 				return (
-					(await stored(() => ctx.keys?.get_webhook_secret?.())) ??
+					(await stored(() => ctx.keys?.get_webhook_signature?.())) ??
 					(fallback ? options.webhookSecret : undefined) ??
 					''
 				);

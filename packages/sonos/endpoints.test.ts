@@ -22,18 +22,21 @@ it.each(cases)(
 	'$id sends the expected request and decodes the response',
 	async (c) => {
 		const [group, action] = c.id.split('.') as [keyof typeof endpoints, string];
-		const run = (
-			endpoints[group] as Record<
-				string,
-				// Each operation validates the decoded reply with its own response schema.
-				(ctx: never, args: never) => Promise<unknown>
-			>
-		)[action]!;
+		const run =
+			// The fixture selects a handler dynamically, so its input type is known only at runtime.
+			(
+				endpoints[group] as Record<
+					string,
+					// Each operation validates the decoded reply with its own response schema.
+					(ctx: never, args: never) => Promise<unknown>
+				>
+			)[action]!;
 		const spy = jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(
 				c.response === null ? new Response(null) : Response.json(c.response),
 			);
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		const result = await run({ key } as never, c.args as never);
 		expect(result).toEqual(c.response);
 		expect(spy).toHaveBeenCalledTimes(1);
@@ -55,6 +58,7 @@ it.each(cases)(
 // Household and group responses in wire.json come from https://docs.sonos.com/docs/discover.
 // The group example omits the source's comments and trailing commas.
 it('rejects path traversal, bad volume and an unrelated response', async () => {
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	const ctx = { key } as never;
 	await expect(
 		endpoints.groupVolume.setVolume(ctx, {
@@ -83,6 +87,7 @@ it('surfaces rate limits without replaying a command or leaking the response', a
 			),
 		);
 	await expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		endpoints.playback.play({ key } as never, { groupId: 'group' }),
 	).rejects.toMatchObject({
 		status: 429,
@@ -98,6 +103,7 @@ it('reports the published 499 playback error', async () => {
 			Response.json({ errorCode: 'ERROR_NO_CONTENT' }, { status: 499 }),
 		);
 	await expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		endpoints.playback.play({ key } as never, { groupId: 'g' }),
 	).rejects.toThrow('ERROR_NO_CONTENT');
 });
@@ -108,6 +114,7 @@ it.each(['ERROR_COMMAND_FAILED', 'ERROR_INVALID_SYNTAX'])(
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(Response.json({ errorCode }));
 		await expect(
+			// The test supplies only the credential and callbacks this handler reads from the bound context.
 			endpoints.playback.pause({ key: 'test' } as never, { groupId: 'group' }),
 		).rejects.toThrow(
 			errorCode === 'ERROR_COMMAND_FAILED'

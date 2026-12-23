@@ -35,19 +35,20 @@ it.each(['GROUP_STATUS_MOVED', 'GROUP_STATUS_GONE'])(
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(Response.json({ groupStatus }, { status: 404 }));
 		await expect(
+			// The test supplies only the credential and callbacks this handler reads from the bound context.
 			endpoints.playback.play({ key: 'test' } as never, { groupId: 'g' }),
 		).rejects.toThrow(groupStatus + '. Read groups.getGroups');
 	},
 );
 it('normalizes empty lists and isolates queue replacement', async () => {
 	for (const data of [
-		null,
 		{},
 		{ households: null, groups: null, playlists: null },
 	]) {
 		jest
 			.spyOn(globalThis, 'fetch')
 			.mockImplementation(async () => Response.json(data));
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		const ctx = { key: 'sample' } as never;
 		expect((await endpoints.households.list(ctx, {})).households).toEqual([]);
 		expect(
@@ -149,3 +150,27 @@ it('keeps consequential actions and their approval text visible', () => {
 
 	expect(routes['playlists.loadPlaylist'].riskLevel).toBe('write');
 });
+
+it.each(['', 'null'])(
+	'rejects absent discovery envelopes %p',
+	async (payload) => {
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
+		const ctx = { key: 'sample' } as never;
+		const spy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => new Response(payload));
+		try {
+			await expect(endpoints.households.list(ctx, {})).rejects.toThrow(
+				'Invalid or empty',
+			);
+			await expect(
+				endpoints.groups.getGroups(ctx, { householdId: 'a' }),
+			).rejects.toThrow('Invalid or empty');
+			await expect(
+				endpoints.playlists.getPlaylists(ctx, { householdId: 'a' }),
+			).rejects.toThrow('Invalid or empty');
+		} finally {
+			spy.mockRestore();
+		}
+	},
+);

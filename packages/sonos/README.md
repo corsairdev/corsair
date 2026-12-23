@@ -14,7 +14,7 @@ pnpm add corsair @corsair-dev/sonos
 
 Start with households.list and pass a householdId to groups.getGroups. Group IDs can change when rooms regroup. Check player capabilities before playing clips or changing theater settings. Playback sessions need a cooperating music service. Send media credentials only to your own service over HTTPS. Don't record content or listening history.
 
-For [notifications](https://docs.sonos.com/docs/subscribe), set a separate HTTPS callback on the developer integration. For direct verification store the client ID immediately followed by the client secret as webhook_secret. Call subscribe on the namespace and target you need. Renew before three days and unsubscribe when finished. Route events to the account that subscribed to the signed target. Only the sequence, namespace, type and target are signed. Ignore the unsigned body and read current state through the API. Deduplicate by target, namespace and sequence.
+For [notifications](https://docs.sonos.com/docs/subscribe), set a separate HTTPS callback on the developer integration. For direct verification store the client ID immediately followed by the client secret as webhook_signature. Call subscribe on the namespace and target you need. Renew before three days and unsubscribe when finished. Route events to the account that subscribed to the signed target. Only the sequence, namespace, type and target are signed. Ignore the unsigned body and read current state through the API. Deduplicate by target, namespace and sequence.
 
 ## Find connected households
 

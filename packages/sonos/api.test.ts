@@ -9,6 +9,7 @@ if (!key)
 	'checks households.list using the supplied live token',
 	async () => {
 		if (!key) throw new Error('Missing Sonos credential');
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		expect(await endpoints.households.list({ key } as never, {})).toBeDefined();
 	},
 );

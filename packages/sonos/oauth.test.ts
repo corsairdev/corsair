@@ -89,6 +89,7 @@ it.each(['managed', 'oauth_2'] as const)(
 			const app = client.keys.sonos;
 			await app.issue_new_dek();
 			if (authType === 'oauth_2') {
+				// The runtime auth mode determines which credential setters exist on this test client.
 				const credentials = app as typeof app & {
 					set_client_id: (s: string) => Promise<void>;
 					set_client_secret: (s: string) => Promise<void>;
@@ -101,6 +102,16 @@ it.each(['managed', 'oauth_2'] as const)(
 			await account.keys.set_access_token('previous');
 			await account.keys.set_refresh_token('original');
 			await account.keys.set_expires_at(String(Date.now() + 3600000));
+			expect(await client.manage.connectionStatus.get()).toMatchObject({
+				sonos: 'connected',
+			});
+			if (authType === 'oauth_2') {
+				await account.keys.set_webhook_signature('test-only-secret');
+				expect(await account.keys.get_webhook_signature()).toBe(
+					'test-only-secret',
+				);
+			}
+
 			const seen: string[] = [];
 			const tokenUrl =
 				authType === 'managed'
@@ -181,6 +192,7 @@ it.each(['oauth_2', 'managed'] as const)(
 				get_integration_credentials: async () => ({}),
 			},
 		};
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		const key = await plugin.keyBuilder!(ctx as never, 'endpoint');
 		expect(key).toBe('hub-access');
 	},

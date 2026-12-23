@@ -118,13 +118,6 @@ export async function send(
 				(clear ? ' Request refused.' : warning),
 		);
 	}
-	if (
-		value === null &&
-		['groups.getGroups', 'households.list', 'playlists.getPlaylists'].includes(
-			id,
-		)
-	)
-		return {};
 	return value;
 }
 
