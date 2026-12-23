@@ -27,6 +27,14 @@ describe('appOfPostSlug', () => {
 	});
 
 	it('names no app that is deprecated', () => {
-		assert.equal(appOfPostSlug('twitterapi-io-alternatives', apps), null);
+		assert.equal(appOfPostSlug('twitterapi-io-mcp', apps), null);
+	});
+
+	it('never offers the app a reader is leaving', () => {
+		assert.equal(appOfPostSlug('grafana-alternatives', apps), null);
+		assert.equal(
+			appOfPostSlug('twitterapi-io-alternatives', apps)?.id,
+			'corsairx',
+		);
 	});
 });

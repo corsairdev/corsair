@@ -1,13 +1,21 @@
+type App = { id: string; displayName: string };
+
+/** Posts whose button is an app their slug doesn't name. */
+const POST_APPS: Record<string, App> = {
+	'twitterapi-io-alternatives': { id: 'corsairx', displayName: 'Corsair X' },
+};
+
 /**
- * The app a post is about, from its slug: "gmail-mcp" is Gmail,
+ * The app a post's button connects, from its slug: "gmail-mcp" is Gmail,
  * "google-drive-mcp-server-claude-code-setup" is Google Drive. The longest run
- * of leading words that names a catalog app wins; null when none does. A
- * deprecated app is skipped: PLUGIN_PR_RULES.md R10 marks it in its name.
+ * of leading words that names a catalog app wins; null when none does. Someone
+ * reading "<app> alternatives" is leaving that app, and a deprecated app
+ * (PLUGIN_PR_RULES.md R10 marks it in its name) takes no new people, so
+ * neither is offered.
  */
-export function appOfPostSlug<T extends { id: string; displayName: string }>(
-	slug: string,
-	apps: readonly T[],
-): T | null {
+export function appOfPostSlug(slug: string, apps: readonly App[]): App | null {
+	if (POST_APPS[slug]) return POST_APPS[slug];
+	if (slug.endsWith('-alternatives')) return null;
 	const byId = new Map(
 		apps
 			.filter((app) => !app.displayName.endsWith('(deprecated)'))
