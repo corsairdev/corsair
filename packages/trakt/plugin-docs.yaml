@@ -14,12 +14,12 @@ overviewNote: |
   Three ways to connect:
 
   - **`managed`**: people sign in with Trakt through Corsair Hub, for their watchlist, history, ratings, collection and lists. There is no app to register.
-  - **`oauth_2`**: the same sign-in through your own Trakt app. Register it in the [Trakt developer portal](https://developer.trakt.tv/) with the redirect URL `https://auth.corsair.dev/oauth/callback`. Hub sends the app's client ID with the account as `app_id` and keeps the client secret. Trakt gives new apps no client secret. Request one in the portal, because Hub's form for your own app needs it.
+  - **`oauth_2`**: the same sign-in through your own Trakt app. Register it in the [Trakt developer portal](https://developer.trakt.tv/) with the redirect URL `https://auth.corsair.dev/oauth/callback`. Hub needs only the client ID, because Trakt signs people in with PKCE and gives new apps no client secret. It sends the client ID with the account as `app_id`.
   - **`api_key`** (the default): your Trakt app's client ID, with no sign-in. It reads the public catalog. Add an authorized `accessToken` for the same app to reach personal data, and replace it yourself when it expires.
 
   Trakt refresh tokens work once. Corsair stores the replacement after each refresh.
 
-  Look up titles with `search.text` or `search.byId`. Use the returned Trakt ID or slug for summaries. Set `extended` to `full` for details. When pagination headers are available, advance `page` up to `pageCount` and keep the same `limit`. Episode lookups without a next or previous episode return a status marker of 204.
+  Look up titles with `search.text` or `search.byId`. Use the returned Trakt ID or slug for summaries. Set `extended` to `full` for details. When pagination headers are available, advance `page` up to `pageCount` and keep the same `limit`. Episode lookups without a next or previous episode, and `lists.get` for a list that does not exist, return a status marker of 204.
 
   Before changing collection metadata, call `sync.collection` with `extended: "metadata"`. Read `metadata` on each movie or each episode in `seasons`. Include all values you want to retain in `sync.addCollection` because Trakt clears omitted fields.
 
