@@ -106,3 +106,78 @@ for (const [
 		);
 	});
 }
+it('preserves customer attributes on read and replace while withholding media credentials', async () => {
+	const attributes = {
+		secret: 'your verification code is 123456',
+		token: 'https://example.com/reset-password/{{token}}?token=abc',
+		authorization: null,
+		webhook_url: 'custom',
+	};
+	const row = { entity_id: 'camera.entry', state: 'idle', attributes };
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({
+				...row,
+				attributes: {
+					...attributes,
+					access_token: 'sensitive',
+					entity_picture: '/image',
+				},
+			}),
+		)
+		.mockResolvedValueOnce(Response.json(row));
+	const result = await api.states.get({ entity_id: row.entity_id });
+	expect(result).toEqual(row);
+	await api.states.set({ ...row, attributes: result.attributes ?? {} });
+	expect(JSON.parse(String(fetcher.mock.calls[1]![1]?.body))).toEqual({
+		state: 'idle',
+		attributes,
+	});
+});
+it('returns service data when requested', async () => {
+	const response = {
+		changed_states: [],
+		service_response: { 'weather.forecast_home': { forecast: [] } },
+	};
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(response));
+	expect(
+		await api.services.call({
+			domain: 'weather',
+			service: 'get_forecasts',
+			data: { entity_id: 'weather.forecast_home', type: 'daily' },
+			return_response: true,
+		}),
+	).toEqual(response);
+	expect(String(fetcher.mock.calls[0]![0])).toContain('?return_response=');
+});
+it('never replays an ambiguous device action or exposes vendor errors', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValueOnce(new Error('private'))
+		.mockResolvedValueOnce(
+			new Response('private', { status: 429, headers: { 'retry-after': '4' } }),
+		)
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(Response.json([]));
+	await expect(
+		api.services.call({
+			domain: 'lock',
+			service: 'unlock',
+			data: { entity_id: 'lock.front' },
+		}),
+	).rejects.toThrow('Check the outcome before retrying');
+	expect(fetcher).toHaveBeenCalledTimes(1);
+	await expect(api.states.list({})).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 4000,
+		message: expect.not.stringContaining('private'),
+	});
+	await expect(api.states.list({})).rejects.toThrow('Invalid');
+	expect(await api.states.list({})).toEqual([]);
+	await expect(
+		api.services.call({ domain: '..', service: 'start', data: {} }),
+	).rejects.toThrow('domain');
+});
