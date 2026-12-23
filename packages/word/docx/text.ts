@@ -121,3 +121,64 @@ function insideTextBox(node: Node, stop: Node): boolean {
 	}
 	return false;
 }
+
+export type Holding =
+	| 'image'
+	| 'sectionBreak'
+	| 'pageBreak'
+	| 'field'
+	| 'footnote'
+	| 'contentControl';
+
+/**
+ * What a paragraph holds besides text, which an edit of its text would lose
+ * and which documents.read shows so an empty-looking paragraph isn't taken
+ * for an empty one.
+ */
+export function paragraphHolds(p: Element): Holding[] {
+	const found = new Set<Holding>();
+	const pPr = firstW(p, 'pPr');
+	if (pPr && firstW(pPr, 'sectPr')) found.add('sectionBreak');
+	const walk = (node: Node) => {
+		for (let n = node.firstChild; n; n = n.nextSibling) {
+			if (
+				!isElement(n) ||
+				n.localName === 'pPr' ||
+				n.localName === 'txbxContent'
+			)
+				continue;
+			const name = n.namespaceURI === W_NS ? n.localName : null;
+			if (name === 'drawing' || name === 'pict' || name === 'object')
+				found.add('image');
+			else if (name === 'fldChar' || name === 'fldSimple') found.add('field');
+			else if (name === 'footnoteReference' || name === 'endnoteReference')
+				found.add('footnote');
+			else if (name === 'sdt') found.add('contentControl');
+			else if (
+				name === 'br' &&
+				(n.getAttributeNS(W_NS, 'type') ?? n.getAttribute('w:type')) === 'page'
+			) {
+				found.add('pageBreak');
+			}
+			if (name === 'drawing' || name === 'pict' || name === 'object') continue;
+			walk(n);
+		}
+	};
+	walk(p);
+	return [...found];
+}
+
+/** The net field nesting a set of elements opens (begin minus end). */
+export function fieldBalance(nodes: Element[]): number {
+	let balance = 0;
+	for (const node of nodes) {
+		for (const fld of descendantsW(node, 'fldChar')) {
+			const type =
+				fld.getAttributeNS(W_NS, 'fldCharType') ??
+				fld.getAttribute('w:fldCharType');
+			if (type === 'begin') balance += 1;
+			else if (type === 'end') balance -= 1;
+		}
+	}
+	return balance;
+}

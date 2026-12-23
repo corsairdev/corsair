@@ -506,6 +506,55 @@ describe('documents', () => {
 	});
 });
 
+describe('refusals from the review', () => {
+	it('never lets a path or id climb out of the drive', async () => {
+		await expect(
+			client().documents.read({ path: '../../../users' }),
+		).rejects.toThrow(/not a path in the drive/);
+		await expect(
+			client().documents.create({ path: '../items/ABC' }),
+		).rejects.toThrow(/not a path in the drive/);
+		await expect(client().documents.read({ itemId: '..' })).rejects.toThrow(
+			/not an id/,
+		);
+		expect(calls).toHaveLength(0);
+	});
+
+	it('makes no copy when no value matches a placeholder', async () => {
+		add('T.docx', createDocument('Hi {{name}}'));
+		await expect(
+			client().documents.fillTemplate({
+				path: 'T.docx',
+				values: { other: 'x' },
+				saveAs: { path: 'Copy.docx' },
+			}),
+		).rejects.toThrow(/no copy was made. The document has: name/);
+		expect(byPath('Copy.docx')).toBeUndefined();
+	});
+
+	it('refuses to rewrite a paragraph that holds a footnote, and says what to use', async () => {
+		const item = add('F.docx', createDocument('plain'));
+		const body = strFromU8(
+			unzipSync(item.bytes)['word/document.xml'] as Uint8Array,
+		).replace(
+			'<w:t>plain</w:t></w:r>',
+			'<w:t>plain</w:t></w:r><w:r><w:footnoteReference w:id="1"/></w:r>',
+		);
+		const parts = unzipSync(item.bytes);
+		parts['word/document.xml'] = new TextEncoder().encode(body);
+		const { zipSync } = await import('fflate');
+		item.bytes = zipSync(parts);
+		await expect(
+			client().documents.updateParagraph({
+				itemId: item.id,
+				block: 0,
+				text: 'new',
+			}),
+		).rejects.toThrow(/holds footnote.*replaceText/);
+		expect(calls.some((c) => c.method === 'PUT')).toBe(false);
+	});
+});
+
 describe('tables', () => {
 	const md = '| Region | Revenue |\n|---|---|\n| EU | 1 |\n| US | 2 |';
 

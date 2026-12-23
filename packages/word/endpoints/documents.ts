@@ -26,7 +26,7 @@ export const list: WordEndpoints['documentsList'] = async (ctx, input) => {
 	await logEventFromContext(
 		ctx,
 		'word.documents.list',
-		{ query: input.query, folder: input.folder },
+		{ search: input.query !== undefined },
 		'completed',
 	);
 	return result;
@@ -170,48 +170,12 @@ export const replaceText: WordEndpoints['documentsReplaceText'] = async (
 	return result;
 };
 
-/** The placeholder names written as {{ name }} in the document, with each way it is spelled. */
-function placeholderForms(doc: WordDocument): Map<string, Set<string>> {
-	const forms = new Map<string, Set<string>>();
-	for (const name of doc.placeholders()) forms.set(name, new Set());
-	const text = doc
-		.blocks()
-		.map((b) => {
-			const v = doc.view(b);
-			return v.type === 'paragraph' ? v.text : v.rows.flat().join('\n');
-		})
-		.join('\n');
-	const scan = (source: string) => {
-		for (const m of source.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)) {
-			if (m[1]) forms.get(m[1])?.add(m[0]);
-		}
-	};
-	scan(text);
-	for (const part of doc.headerFooterParts())
-		scan(doc.pkg.xml(part).documentElement?.textContent ?? '');
-	for (const [name, set] of forms) if (set.size === 0) set.add(`{{${name}}}`);
-	return forms;
-}
-
 export const fillTemplate: WordEndpoints['documentsFillTemplate'] = async (
 	ctx,
 	input,
 ) => {
 	const fill = (doc: WordDocument) => {
-		const forms = placeholderForms(doc);
-		const filled: Record<string, number> = {};
-		const notFound: string[] = [];
-		for (const [name, value] of Object.entries(input.values)) {
-			const spellings = forms.get(name.trim());
-			if (!spellings) {
-				notFound.push(name);
-				continue;
-			}
-			let n = 0;
-			for (const raw of spellings) n += doc.replaceText(raw, value);
-			filled[name] = n;
-			if (n === 0) notFound.push(name);
-		}
+		const { filled, notFound } = doc.fillPlaceholders(input.values);
 		return { filled, notFound, unfilled: doc.placeholders() };
 	};
 
@@ -220,6 +184,12 @@ export const fillTemplate: WordEndpoints['documentsFillTemplate'] = async (
 			// Fill a copy and keep the template unchanged.
 			const { doc } = await openDocument(ctx.key, targetOf(input), input.eTag);
 			const result = fill(doc);
+			if (Object.keys(result.filled).length === 0) {
+				throw new WordAPIError(
+					`None of the values matched a placeholder, so no copy was made. The document has: ${doc.placeholders().join(', ') || 'no placeholders'}.`,
+					'invalid',
+				);
+			}
 			const document = await createFile(
 				ctx.key,
 				{
@@ -294,7 +264,7 @@ export const updateParagraph: WordEndpoints['documentsUpdateParagraph'] =
 	async (ctx, input) => {
 		const result = await editDocument(ctx.key, input, (doc) => {
 			const p = doc.paragraph(input.block);
-			const runs = new MarkdownWriter(doc, doc.firstRunProperties(p)).inline(
+			const runs = new MarkdownWriter(doc, doc.baseRunProperties(p)).inline(
 				input.text,
 			);
 			doc.replaceParagraphContent(p, runs);

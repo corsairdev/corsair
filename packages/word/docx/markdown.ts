@@ -91,9 +91,11 @@ export class MarkdownWriter {
 			case 'hr':
 				return [this.rule()];
 			case 'html': {
-				const t = token as Tokens.HTML;
-				const text = t.text.replace(/<[^>]*>/g, '').trim();
-				return text ? [this.paragraph([this.run(decode(text), {})])] : [];
+				// Kept as written: "<Client Name>" in a contract is text, not markup.
+				const text = (token as Tokens.HTML).text
+					.replace(/<br\s*\/?>/gi, '\n')
+					.trim();
+				return text ? [this.paragraph([this.run(text, {})])] : [];
 			}
 			case 'space':
 			case 'def':
@@ -161,8 +163,12 @@ export class MarkdownWriter {
 				wEl(this.xml, 'pStyle', { val: styleId }),
 				pPr.firstChild,
 			);
-		} else {
-			pPr.appendChild(wEl(this.xml, 'ind', { left: '720' }));
+		} else if (!firstW(pPr, 'ind') && !firstW(pPr, 'pStyle')) {
+			// A quote inside a quote keeps the one indent: pPr takes ind once.
+			const jc = firstW(pPr, 'jc');
+			const ind = wEl(this.xml, 'ind', { left: '720' });
+			if (jc) pPr.insertBefore(ind, jc);
+			else pPr.appendChild(ind);
 			for (const r of childElements(el, 'r')) addRunProperty(this.xml, r, 'i');
 		}
 		return el;
@@ -190,6 +196,8 @@ export class MarkdownWriter {
 		for (const item of token.items) {
 			let first = true;
 			for (const inner of item.tokens) {
+				// The task box is drawn below as a character.
+				if (inner.type === 'checkbox') continue;
 				if (inner.type === 'list') {
 					const nested = inner as Tokens.List;
 					// A nested list of the same kind continues the parent's numbering one level down.
@@ -366,7 +374,12 @@ export class MarkdownWriter {
 				case 'escape':
 					out.push(this.run((token as Tokens.Escape).text, format));
 					break;
-				case 'html':
+				case 'html': {
+					const raw = (token as Tokens.Tag).text;
+					out.push(this.run(/^<br\s*\/?>$/i.test(raw) ? '\n' : raw, format));
+					break;
+				}
+				case 'checkbox':
 					break;
 				case 'text': {
 					const t = token as Tokens.Text;
@@ -498,13 +511,15 @@ export class MarkdownWriter {
 			],
 		);
 		// The schema puts every abstractNum before the first num.
+		// Schema order: abstractNum, then num, then Word for Mac's numIdMacAtCleanup last.
+		const cleanup = firstW(root, 'numIdMacAtCleanup');
 		const firstNum = firstW(root, 'num');
-		if (firstNum) root.insertBefore(abstract, firstNum);
-		else root.appendChild(abstract);
-		root.appendChild(
+		root.insertBefore(abstract, firstNum ?? cleanup);
+		root.insertBefore(
 			wEl(numbering, 'num', { numId }, [
 				wEl(numbering, 'abstractNumId', { val: abstractId }),
 			]),
+			cleanup,
 		);
 		pkg.touch(part);
 		return numId;
@@ -567,7 +582,8 @@ export function setProperty(
 	const rank = RPR_ORDER.indexOf(name);
 	for (const child of childElements(rPr)) {
 		const childRank = RPR_ORDER.indexOf(child.localName ?? '');
-		if (childRank > rank) {
+		// rPrChange (a tracked formatting change) always stays last.
+		if (childRank > rank || child.localName === 'rPrChange') {
 			rPr.insertBefore(el, child);
 			return;
 		}

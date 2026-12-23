@@ -110,7 +110,7 @@ export function wEl(
 ): Element {
 	const el = doc.createElementNS(W_NS, `w:${name}`);
 	for (const [key, value] of Object.entries(attrs)) {
-		el.setAttributeNS(W_NS, `w:${key}`, value);
+		el.setAttributeNS(W_NS, `w:${key}`, cleanText(value));
 	}
 	for (const child of children) el.appendChild(child);
 	return el;
@@ -123,9 +123,23 @@ export function wText(doc: Document, text: string): Element {
 	return t;
 }
 
+/**
+ * Text as XML 1.0 can hold it. Control characters other than tab, line feed
+ * and carriage return, and lone surrogates, make a file Word refuses to open.
+ * A vertical tab (Word's manual line break) and a carriage return become a line feed.
+ */
+export function cleanText(text: string): string {
+	return text
+		.replace(/\r\n?|\u000b/g, '\n')
+		.replace(
+			/[\u0000-\u0008\u000c\u000e-\u001f\ufffe\uffff]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g,
+			'',
+		);
+}
+
 export function setText(t: Element, text: string): void {
 	while (t.firstChild) t.removeChild(t.firstChild);
-	t.appendChild(ownerDoc(t).createTextNode(text));
+	t.appendChild(ownerDoc(t).createTextNode(cleanText(text)));
 	if (/^\s|\s$|\s\s/.test(text)) {
 		t.setAttributeNS(XML_NS, 'xml:space', 'preserve');
 	}

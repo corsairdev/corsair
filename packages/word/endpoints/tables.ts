@@ -2,7 +2,7 @@ import type { Element } from '@xmldom/xmldom';
 import { logEventFromContext } from 'corsair/core';
 import type { WordEndpoints } from '..';
 import { WordAPIError } from '../client';
-import { cellsOf, childElements, insertAfter } from '../docx';
+import { cellsOf, insertAfter } from '../docx';
 import { editDocument } from './edit';
 
 export const updateCell: WordEndpoints['tablesUpdateCell'] = async (
@@ -45,13 +45,8 @@ export const addRows: WordEndpoints['tablesAddRows'] = async (ctx, input) => {
 		}
 		let ref: Element = template;
 		for (const values of input.rows) {
-			// A copy of the row keeps its borders, shading and cell widths.
-			const row = template.cloneNode(true) as Element;
-			// A copied header row would repeat on every page.
-			for (const trPr of childElements(row, 'trPr')) {
-				for (const header of childElements(trPr, 'tblHeader'))
-					trPr.removeChild(header);
-			}
+			// The row's borders, shading and widths, without its text, comments or ids.
+			const row = doc.blankRow(template);
 			insertAfter(row, ref);
 			cellsOf(row).forEach((tc, c) => doc.setCellText(tc, values[c] ?? ''));
 			ref = row;

@@ -60,6 +60,8 @@ export async function makeWordRequest<T>(
 		CREDENTIALS: 'omit',
 		TOKEN: token,
 		HEADERS: { 'Content-Type': 'application/json' },
+		// Downloads, PDF conversion and uploads of a 10 MB document outlast core's 20 s default.
+		TIMEOUT: 120_000,
 	};
 	const requestOptions: ApiRequestOptions = {
 		method,

@@ -298,8 +298,15 @@ export function word<const T extends WordPluginOptions>(
 				if (!ctx.keys) throw new AuthMissingError('word', 'managed');
 				return resolveManagedAccessToken(ctx, 'word');
 			}
-			// A static Graph token serves a single-tenant setup only, never another tenant's calls.
-			if (ctx.tenantId === 'default' && options.key) return options.key;
+			// A static Graph token serves a single-tenant setup only: never another
+			// tenant's calls, nor a call made for a named account.
+			if (
+				ctx.tenantId === 'default' &&
+				ctx.hasExplicitAccount !== true &&
+				options.key
+			) {
+				return options.key;
+			}
 			if (!ctx.keys) throw new AuthMissingError('word', 'oauth_2');
 			return getOAuthAccessToken(ctx, {
 				plugin: 'word',

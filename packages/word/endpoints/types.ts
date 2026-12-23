@@ -21,7 +21,7 @@ const targetShape = {
 		.url()
 		.optional()
 		.describe(
-			'A OneDrive or SharePoint link to the document: a sharing link, or the address of the document open in the browser.',
+			"A OneDrive link to the document: a sharing link, or the address of the document open in the browser. The plugin reaches the signed-in user's own files.",
 		),
 	driveId: z
 		.string()
@@ -112,6 +112,21 @@ const BlockSchema = z.union([
 				'The paragraph style, e.g. "Heading 1", "Title", "List Paragraph".',
 			),
 		list: z.object({ level: z.number(), ordered: z.boolean() }).optional(),
+		holds: z
+			.array(
+				z.enum([
+					'image',
+					'sectionBreak',
+					'pageBreak',
+					'field',
+					'footnote',
+					'contentControl',
+				]),
+			)
+			.optional()
+			.describe(
+				'What the paragraph holds besides text. A paragraph with no text may still hold an image or end a section, so check this before deleting it. updateParagraph refuses one that holds any of these but sectionBreak; replaceText still works.',
+			),
 	}),
 	z.object({
 		index: z.number(),

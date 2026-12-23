@@ -428,3 +428,199 @@ describe('the package', () => {
 		expect(() => WordDocument.open(bytes).blocks()).toThrow(/not valid XML/);
 	});
 });
+
+describe('review fixes', () => {
+	it('refuses a small file that unpacks past the limit', () => {
+		const zeros = new Uint8Array(8 * 1024 * 1024);
+		const files: Record<string, Uint8Array> = {};
+		for (let i = 0; i < 9; i += 1) files[`word/media/x${i}.bin`] = zeros;
+		const zip = zipSync({
+			'[Content_Types].xml': strToU8('<Types/>'),
+			...files,
+		});
+		expect(zip.byteLength).toBeLessThan(MAX_DOCX_BYTES);
+		expect(() => WordDocument.open(zip)).toThrow(/unpacks to more/);
+	});
+
+	it('refuses an XML part too large to parse safely', () => {
+		const body = '<w:p/>'.repeat(1_100_000);
+		const doc = WordDocument.open(docx(body));
+		expect(() => doc.blocks()).toThrow(/parts up to/);
+	});
+
+	it('finds placeholders in linear time on hostile text', () => {
+		const doc = WordDocument.open(
+			docx(
+				`<w:p><w:r><w:t xml:space="preserve">{{${' '.repeat(20000)}</w:t></w:r></w:p>`,
+			),
+		);
+		const start = Date.now();
+		expect(doc.placeholders()).toEqual([]);
+		expect(Date.now() - start).toBeLessThan(500);
+	});
+
+	it('keeps text in angle brackets and turns <br> into a line break', () => {
+		const doc = WordDocument.open(
+			createDocument(
+				'Agreement with <Client Name> dated <TBD>, if a<b.\n\n<Client Name>\n\n| a |\n|---|\n| one<br>two |',
+			),
+		);
+		expect(texts(doc)).toEqual([
+			'Agreement with <Client Name> dated <TBD>, if a<b.',
+			'<Client Name>',
+			JSON.stringify([['a'], ['one\ntwo']]),
+		]);
+	});
+
+	it('strips characters XML cannot hold, and reads a vertical tab as a line break', () => {
+		const doc = WordDocument.open(
+			docx('<w:p><w:r><w:t>a X b</w:t></w:r></w:p>'),
+		);
+		doc.replaceText('X', 'one\u000btwo\u0001\u0007');
+		const xml = partOf(doc.save(), 'word/document.xml');
+		expect(xml).not.toMatch(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/);
+		expect(texts(WordDocument.open(doc.save()))).toEqual(['a one\ntwo b']);
+	});
+
+	it('refuses to set the text of a cell that holds a table', () => {
+		const doc = WordDocument.open(
+			docx(
+				'<w:tbl><w:tr><w:tc><w:p/><w:tbl><w:tr><w:tc><w:p/></w:tc></w:tr></w:tbl><w:p/></w:tc></w:tr></w:tbl>',
+			),
+		);
+		expect(() => doc.setCellText(doc.cell(doc.table(0), 0, 0), 'x')).toThrow(
+			/holds a table/,
+		);
+	});
+
+	it('copies a row as an empty one: no text, comments, ids or merges', () => {
+		const doc = WordDocument.open(
+			docx(
+				'<w:tbl><w:tr><w:tc><w:tcPr><w:vMerge/></w:tcPr><w:p w14:paraId="1A" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"><w:commentRangeStart w:id="3"/><w:r><w:t>old</w:t></w:r><w:r><w:commentReference w:id="3"/></w:r><w:bookmarkStart w:id="1" w:name="b"/></w:p></w:tc></w:tr></w:tbl>',
+			),
+		);
+		const row = doc.blankRow(doc.rowsOf(doc.table(0))[0] as never);
+		const xml = row.toString();
+		expect(xml).not.toMatch(
+			/old|commentReference|commentRangeStart|bookmarkStart|paraId|vMerge/,
+		);
+		expect(xml).toContain('<w:tc>');
+	});
+
+	it('flags what a paragraph holds besides text, and protects it on edit', () => {
+		const doc = WordDocument.open(
+			docx(
+				'<w:p><w:r><w:drawing/></w:r></w:p>' +
+					'<w:p><w:pPr><w:sectPr/></w:pPr></w:p>' +
+					'<w:p><w:r><w:t>See</w:t></w:r><w:r><w:footnoteReference w:id="1"/></w:r></w:p>',
+			),
+		);
+		expect(doc.blocks().map((b) => doc.view(b))).toEqual([
+			{ index: 0, type: 'paragraph', text: '', holds: ['image'] },
+			{ index: 1, type: 'paragraph', text: '', holds: ['sectionBreak'] },
+			{ index: 2, type: 'paragraph', text: 'See', holds: ['footnote'] },
+		]);
+		expect(() => doc.deleteBlocks(1, 1)).toThrow(/ends a section/);
+		expect(() =>
+			doc.replaceParagraphContent(
+				doc.paragraph(2),
+				new MarkdownWriter(doc).inline('x'),
+			),
+		).toThrow(/holds footnote/);
+	});
+
+	it('refuses a delete that cuts through a field', () => {
+		const doc = WordDocument.open(
+			docx(
+				'<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText>TOC</w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>Intro</w:t></w:r></w:p>' +
+					'<w:p><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p><w:p><w:r><w:t>after</w:t></w:r></w:p>',
+			),
+		);
+		expect(() => doc.deleteBlocks(0, 0)).toThrow(/cuts through a field/);
+		expect(doc.deleteBlocks(0, 1)).toBe(2);
+	});
+
+	it('writes task lists without a stray paragraph', () => {
+		expect(
+			texts(WordDocument.open(createDocument('- [ ] todo\n- [x] done'))),
+		).toEqual(['☐ todo', '☒ done']);
+	});
+
+	it('keeps numIdMacAtCleanup last when adding a list', () => {
+		const doc = WordDocument.open(
+			docx('<w:p/>', {
+				'word/_rels/document.xml.rels':
+					'<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>',
+				'word/numbering.xml': `<?xml version="1.0"?><w:numbering xmlns:w="${W}"><w:numIdMacAtCleanup w:val="0"/></w:numbering>`,
+			}),
+		);
+		doc.insertNodes(new MarkdownWriter(doc).blocks('- a'), { at: 'end' });
+		expect(partOf(doc.save(), 'word/numbering.xml')).toMatch(
+			/<w:num w:numId="1">.*<\/w:num><w:numIdMacAtCleanup/,
+		);
+	});
+
+	it('indents a nested quote once', () => {
+		const doc = WordDocument.open(docx('<w:p/>'));
+		doc.insertNodes(new MarkdownWriter(doc).blocks('> > > deep'), {
+			at: 'end',
+		});
+		expect(
+			partOf(doc.save(), 'word/document.xml').match(/<w:ind /g),
+		).toHaveLength(1);
+	});
+
+	it('inserts at the start outside a cover-page content control, and keeps tables apart', () => {
+		const doc = WordDocument.open(
+			docx(
+				'<w:sdt><w:sdtContent><w:p><w:r><w:t>Cover</w:t></w:r></w:p></w:sdtContent></w:sdt>',
+			),
+		);
+		doc.insertNodes(
+			new MarkdownWriter(doc).blocks(
+				'| a |\n|---|\n| 1 |\n\n| b |\n|---|\n| 2 |',
+			),
+			{ at: 'start' },
+		);
+		const xml = partOf(doc.save(), 'word/document.xml');
+		expect(xml).toMatch(
+			/<w:body><w:tbl>.*<\/w:tbl><w:p\/><w:tbl>.*<\/w:tbl><w:sdt>/,
+		);
+	});
+
+	it('fills placeholders at once, so a value naming another placeholder stays as written', () => {
+		const doc = WordDocument.open(
+			docx('<w:p><w:r><w:t>{{a}} / {{ b }}</w:t></w:r></w:p>'),
+		);
+		expect(
+			doc.fillPlaceholders({ a: 'see {{b}}', b: 'SECRET', c: 'x' }),
+		).toEqual({
+			filled: { a: 1, b: 1 },
+			notFound: ['c'],
+		});
+		expect(texts(doc)).toEqual(['see {{b}} / SECRET']);
+	});
+
+	it('fills placeholders in footnotes too', () => {
+		const doc = WordDocument.open(
+			docx('<w:p/>', {
+				'word/_rels/document.xml.rels':
+					'<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/></Relationships>',
+				'word/footnotes.xml': `<?xml version="1.0"?><w:footnotes xmlns:w="${W}"><w:footnote w:id="1"><w:p><w:r><w:t>Source: {{source}}</w:t></w:r></w:p></w:footnote></w:footnotes>`,
+			}),
+		);
+		expect(doc.fillPlaceholders({ source: 'Q3 report' }).filled).toEqual({
+			source: 1,
+		});
+		expect(partOf(doc.save(), 'word/footnotes.xml')).toContain(
+			'Source: Q3 report',
+		);
+	});
+
+	it('says a password-protected file is one', () => {
+		const cfb = new Uint8Array([
+			0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1,
+		]);
+		expect(() => WordDocument.open(cfb)).toThrow(/password-protected/);
+	});
+});

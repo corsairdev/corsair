@@ -1,8 +1,10 @@
 import type { Document, Element, Node } from '@xmldom/xmldom';
 import { DocxPackage, REL_TYPE } from './package';
-import type { Segment } from './text';
+import type { Holding, Segment } from './text';
 import {
 	cellsOf,
+	fieldBalance,
+	paragraphHolds,
 	paragraphList,
 	paragraphStyleId,
 	paragraphText,
@@ -11,6 +13,7 @@ import {
 } from './text';
 import {
 	childElements,
+	cleanText,
 	DocxFormatError,
 	descendantsW,
 	firstW,
@@ -36,6 +39,7 @@ export type BlockView =
 			text: string;
 			style?: string;
 			list?: { level: number; ordered: boolean };
+			holds?: Holding[];
 	  }
 	| { index: number; type: 'table'; rows: string[][] };
 
@@ -114,6 +118,7 @@ export class WordDocument {
 		}
 		const styleId = paragraphStyleId(block.el);
 		const list = paragraphList(block.el);
+		const holds = paragraphHolds(block.el);
 		return {
 			index: block.index,
 			type: 'paragraph',
@@ -127,6 +132,7 @@ export class WordDocument {
 						},
 					}
 				: {}),
+			...(holds.length > 0 ? { holds } : {}),
 		};
 	}
 
@@ -186,6 +192,18 @@ export class WordDocument {
 		return this.numberingFormats.get(`${numId}:${level}`) ?? false;
 	}
 
+	/**
+	 * Every part whose text a find or fill covers: the body, then (unless left
+	 * out) headers, footers, footnotes and endnotes.
+	 */
+	textParts(includeOthers = true): string[] {
+		if (!includeOthers) return [this.pkg.mainPart];
+		const notes = [REL_TYPE.footnotes, REL_TYPE.endnotes]
+			.map((type) => this.pkg.relatedPart(this.pkg.mainPart, type))
+			.filter((part): part is string => !!part && this.pkg.has(part));
+		return [this.pkg.mainPart, ...this.headerFooterParts(), ...notes];
+	}
+
 	/** Header and footer parts, which hold text (letterheads, placeholders) too. */
 	headerFooterParts(): string[] {
 		return this.pkg
@@ -211,10 +229,7 @@ export class WordDocument {
 	): number {
 		if (find === '') throw new DocxFormatError('The text to find is empty.');
 		const pattern = matcher(find, options);
-		const parts = [
-			this.pkg.mainPart,
-			...(options.headersAndFooters === false ? [] : this.headerFooterParts()),
-		];
+		const parts = this.textParts(options.headersAndFooters !== false);
 		let count = 0;
 		const limit = options.limit ?? Number.POSITIVE_INFINITY;
 		for (const part of parts) {
@@ -239,10 +254,7 @@ export class WordDocument {
 	): number {
 		if (find === '') return 0;
 		const pattern = matcher(find, options);
-		const parts = [
-			this.pkg.mainPart,
-			...(options.headersAndFooters === false ? [] : this.headerFooterParts()),
-		];
+		const parts = this.textParts(options.headersAndFooters !== false);
 		let count = 0;
 		for (const part of parts) {
 			const root = this.pkg.xml(part).documentElement;
@@ -256,20 +268,59 @@ export class WordDocument {
 		return count;
 	}
 
-	/** Every distinct {{placeholder}} name in the document, headers and footers included. */
-	placeholders(): string[] {
-		const found = new Set<string>();
-		const parts = [this.pkg.mainPart, ...this.headerFooterParts()];
-		for (const part of parts) {
+	/** Every distinct {{placeholder}} name, with each way it is written ({{name}}, {{ name }}). */
+	placeholderSpellings(): Map<string, Set<string>> {
+		const found = new Map<string, Set<string>>();
+		for (const part of this.textParts()) {
 			const root = this.pkg.xml(part).documentElement;
 			if (!root) continue;
 			for (const p of descendantsW(root, 'p')) {
-				for (const m of paragraphText(p).matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)) {
-					if (m[1]) found.add(m[1]);
+				// No nested quantifier: text full of "{{" and spaces stays linear.
+				for (const m of paragraphText(p).matchAll(/\{\{([^{}]*)\}\}/g)) {
+					const name = (m[1] ?? '').trim();
+					if (!name) continue;
+					const set = found.get(name) ?? new Set<string>();
+					set.add(m[0]);
+					found.set(name, set);
 				}
 			}
 		}
-		return [...found];
+		return found;
+	}
+
+	/** Every distinct {{placeholder}} name in the document, headers, footers and notes included. */
+	placeholders(): string[] {
+		return [...this.placeholderSpellings().keys()];
+	}
+
+	/**
+	 * Fills placeholders all at once, so a value that itself contains
+	 * "{{other}}" stays as written instead of being filled by a later value.
+	 */
+	fillPlaceholders(values: Record<string, string>): {
+		filled: Record<string, number>;
+		notFound: string[];
+	} {
+		const spellings = this.placeholderSpellings();
+		const filled: Record<string, number> = {};
+		const notFound: string[] = [];
+		const pending: [string, string][] = [];
+		let i = 0;
+		for (const [name, value] of Object.entries(values)) {
+			const forms = spellings.get(name.trim());
+			let n = 0;
+			// Private-use characters never occur in a value or a document's text.
+			const marker = `\ue000${i++}\ue001`;
+			for (const raw of forms ?? []) n += this.replaceText(raw, marker);
+			if (n === 0) {
+				notFound.push(name);
+				continue;
+			}
+			filled[name] = n;
+			pending.push([marker, value]);
+		}
+		for (const [marker, value] of pending) this.replaceText(marker, value);
+		return { filled, notFound };
 	}
 
 	/** Inserts nodes at a position in the body. */
@@ -278,7 +329,11 @@ export class WordDocument {
 		if ('at' in position) {
 			if (position.at === 'start') {
 				const first = this.blocks()[0];
-				const before = first ? first.el : (firstW(body, 'sectPr') ?? null);
+				// Before the body-level element that holds the first block, so new
+				// content never lands inside a cover page or contents control.
+				const before = first
+					? this.topLevel(first.el)
+					: (firstW(body, 'sectPr') ?? null);
 				for (const node of nodes) {
 					if (before) before.parentNode?.insertBefore(node, before);
 					else body.appendChild(node);
@@ -302,7 +357,36 @@ export class WordDocument {
 			const ref = this.block(position.before).el;
 			for (const node of nodes) ref.parentNode?.insertBefore(node, ref);
 		}
+		this.separateTables(nodes);
 		this.touch();
+	}
+
+	/** The child of the body that holds `el`. */
+	private topLevel(el: Element): Element {
+		const body = this.body();
+		let node: Element = el;
+		while (node.parentNode && node.parentNode !== body) {
+			node = node.parentNode as Element;
+		}
+		return node;
+	}
+
+	/** Word merges two tables that touch into one, so a new table always gets a paragraph beside another. */
+	private separateTables(nodes: Node[]): void {
+		const next = (n: Node) => {
+			let s = n.nextSibling;
+			while (s && s.nodeType !== 1) s = s.nextSibling;
+			return s;
+		};
+		for (const node of nodes) {
+			if (!isW(node, 'tbl')) continue;
+			const after = next(node);
+			if (after && isW(after, 'tbl')) insertAfter(wEl(this.xml, 'p'), node);
+			let before = node.previousSibling;
+			while (before && before.nodeType !== 1) before = before.previousSibling;
+			if (before && isW(before, 'tbl'))
+				node.parentNode?.insertBefore(wEl(this.xml, 'p'), node);
+		}
 	}
 
 	/** Deletes blocks `from` to `to` (inclusive). A body is never left without a paragraph. */
@@ -313,7 +397,34 @@ export class WordDocument {
 				`Blocks ${from} to ${to} are out of range: the document has ${all.length} (0 to ${all.length - 1}).`,
 			);
 		}
-		for (const block of all.slice(from, to + 1)) removeNode(block.el);
+		const doomed = all.slice(from, to + 1);
+		const section = doomed.find(
+			(b) =>
+				b.type === 'paragraph' && paragraphHolds(b.el).includes('sectionBreak'),
+		);
+		if (section) {
+			throw new DocxFormatError(
+				`Block ${section.index} ends a section (its page layout, headers and footers), so deleting it would change the pages before it. Leave it out of the range.`,
+			);
+		}
+		if (fieldBalance(doomed.map((b) => b.el)) !== 0) {
+			throw new DocxFormatError(
+				'That range cuts through a field such as a table of contents, which would leave it broken. Widen or narrow the range to cover the whole field or none of it.',
+			);
+		}
+		for (const block of doomed) {
+			const parent = block.el.parentNode;
+			removeNode(block.el);
+			// A content control left with nothing in it goes too.
+			if (
+				parent &&
+				isW(parent, 'sdtContent') &&
+				childElements(parent).length === 0
+			) {
+				const sdt = parent.parentNode;
+				if (sdt && isW(sdt, 'sdt')) removeNode(sdt);
+			}
+		}
 		if (this.blocks().length === 0)
 			this.insertNodes([wEl(this.xml, 'p')], { at: 'end' });
 		this.touch();
@@ -321,24 +432,33 @@ export class WordDocument {
 	}
 
 	/**
-	 * Replaces a paragraph's content with `runs`, keeping its paragraph
-	 * formatting, bookmarks and comment anchors.
+	 * Replaces a paragraph's text with `runs`, keeping its paragraph
+	 * formatting, bookmarks and comment anchors. A paragraph that also holds
+	 * an image, a field, a footnote, a content control or a page break is
+	 * refused: its text can still be changed with replaceText.
 	 */
 	replaceParagraphContent(p: Element, runs: Node[]): void {
+		const holds = paragraphHolds(p).filter((h) => h !== 'sectionBreak');
+		if (holds.length > 0) {
+			throw new DocxFormatError(
+				`That paragraph also holds ${holds.join(', ')}, which rewriting it would remove. Change its words with documents.replaceText instead.`,
+			);
+		}
 		const startMarkers: Node[] = [];
 		const endMarkers: Node[] = [];
+		for (const name of ['bookmarkStart', 'commentRangeStart']) {
+			startMarkers.push(...descendantsW(p, name));
+		}
+		for (const name of ['bookmarkEnd', 'commentRangeEnd']) {
+			endMarkers.push(...descendantsW(p, name));
+		}
+		for (const ref of descendantsW(p, 'commentReference')) {
+			const r = ref.parentNode;
+			if (r && isW(r, 'r')) endMarkers.push(r);
+		}
+		for (const node of [...startMarkers, ...endMarkers]) removeNode(node);
 		for (const child of childElements(p)) {
-			if (isW(child, 'pPr')) continue;
-			if (isW(child, 'bookmarkStart') || isW(child, 'commentRangeStart')) {
-				startMarkers.push(child);
-			} else if (
-				isW(child, 'bookmarkEnd') ||
-				isW(child, 'commentRangeEnd') ||
-				(isW(child, 'r') && firstW(child, 'commentReference'))
-			) {
-				endMarkers.push(child);
-			}
-			removeNode(child);
+			if (!isW(child, 'pPr')) removeNode(child);
 		}
 		for (const node of [...startMarkers, ...runs, ...endMarkers])
 			p.appendChild(node);
@@ -355,12 +475,46 @@ export class WordDocument {
 		return null;
 	}
 
+	/**
+	 * The first run's font, size and colour without its emphasis or link
+	 * style, as the base for text whose own Markdown says what is bold.
+	 */
+	baseRunProperties(p: Element): Element | null {
+		const rPr = this.firstRunProperties(p);
+		if (!rPr) return null;
+		const emphasis = new Set([
+			'rStyle',
+			'b',
+			'bCs',
+			'i',
+			'iCs',
+			'u',
+			'strike',
+			'dstrike',
+			'vertAlign',
+			'highlight',
+			'rPrChange',
+		]);
+		for (const child of childElements(rPr)) {
+			if (emphasis.has(child.localName ?? '')) rPr.removeChild(child);
+		}
+		return rPr.firstChild ? rPr : null;
+	}
+
 	/** Sets a table cell's text, keeping the cell's first paragraph formatting. Lines become paragraphs. */
 	setCellText(tc: Element, text: string): void {
+		const other = childElements(tc).find(
+			(el) => !isW(el, 'tcPr') && !isW(el, 'p'),
+		);
+		if (other) {
+			throw new DocxFormatError(
+				`That cell holds a ${other.localName === 'tbl' ? 'table' : 'content control'} as well as text, which setting its text would remove.`,
+			);
+		}
 		const paragraphs = childElements(tc, 'p');
 		const first =
 			paragraphs[0] ?? (tc.appendChild(wEl(this.xml, 'p')) as Element);
-		const rPr = this.firstRunProperties(first);
+		const rPr = this.baseRunProperties(first);
 		for (const p of paragraphs.slice(1)) removeNode(p);
 		const lines = text.split('\n');
 		this.replaceParagraphContent(first, [run(this.xml, lines[0] ?? '', rPr)]);
@@ -374,6 +528,47 @@ export class WordDocument {
 			ref = p;
 		}
 		this.touch();
+	}
+
+	/**
+	 * A copy of a row with its cells' formatting and nothing else: no text,
+	 * comments, bookmarks, ids or vertical merges, ready for new values.
+	 */
+	blankRow(tr: Element): Element {
+		const row = tr.cloneNode(false) as Element;
+		for (const child of childElements(tr)) {
+			if (isW(child, 'trPr')) {
+				const trPr = child.cloneNode(true) as Element;
+				// A copied header row would repeat on every page.
+				for (const h of childElements(trPr, 'tblHeader')) trPr.removeChild(h);
+				row.appendChild(trPr);
+			} else if (isW(child, 'tblPrEx')) row.appendChild(child.cloneNode(true));
+		}
+		for (const tc of cellsOf(tr)) {
+			const cell = wEl(this.xml, 'tc');
+			const tcPr = firstW(tc, 'tcPr');
+			if (tcPr) {
+				const copy = tcPr.cloneNode(true) as Element;
+				for (const m of childElements(copy, 'vMerge')) copy.removeChild(m);
+				cell.appendChild(copy);
+			}
+			const firstP = childElements(tc, 'p')[0];
+			const p = wEl(this.xml, 'p');
+			const pPr = firstP ? firstW(firstP, 'pPr') : null;
+			if (pPr) {
+				const copy = pPr.cloneNode(true) as Element;
+				for (const name of ['rPr', 'sectPr', 'pPrChange']) {
+					for (const el of childElements(copy, name)) copy.removeChild(el);
+				}
+				p.appendChild(copy);
+			}
+			p.appendChild(
+				run(this.xml, '', firstP ? this.baseRunProperties(firstP) : null),
+			);
+			cell.appendChild(p);
+			row.appendChild(cell);
+		}
+		return row;
 	}
 
 	table(index: number): Element {
@@ -445,7 +640,7 @@ export function run(
 
 /** Appends text to a run, as w:t pieces with w:tab and w:br for tabs and line breaks. */
 export function appendText(doc: Document, r: Element, text: string): void {
-	const pieces = text.split(/(\t|\n)/);
+	const pieces = cleanText(text).split(/(\t|\n)/);
 	for (const piece of pieces) {
 		if (piece === '\t') r.appendChild(wEl(doc, 'tab'));
 		else if (piece === '\n') r.appendChild(wEl(doc, 'br'));

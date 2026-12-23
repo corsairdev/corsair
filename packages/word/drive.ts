@@ -27,15 +27,26 @@ const ITEM_SELECT =
 	'id,name,eTag,size,webUrl,lastModifiedDateTime,lastModifiedBy,parentReference,file,folder';
 
 function encodePath(path: string): string {
-	return path
-		.replace(/^\/+|\/+$/g, '')
-		.split('/')
-		.map((segment) => encodeURIComponent(segment))
-		.join('/');
+	const segments = path.replace(/^\/+|\/+$/g, '').split('/');
+	// "." or ".." would climb out of the drive into other Graph paths.
+	if (segments.some((s) => s === '.' || s === '..' || s === '')) {
+		throw new WordAPIError(
+			`"${path}" is not a path in the drive: drop the empty, "." and ".." parts.`,
+			'invalid',
+		);
+	}
+	return segments.map((segment) => encodeURIComponent(segment)).join('/');
+}
+
+/** An id as one URL segment, never "." or "..". */
+function encodeId(id: string, what: string): string {
+	if (id === '.' || id === '..')
+		throw new WordAPIError(`${what} "${id}" is not an id.`, 'invalid');
+	return encodeURIComponent(id);
 }
 
 function driveBase(driveId?: string): string {
-	return driveId ? `drives/${encodeURIComponent(driveId)}` : 'me/drive';
+	return driveId ? `drives/${encodeId(driveId, 'driveId')}` : 'me/drive';
 }
 
 /** Graph's share id for a link: "u!" and the link in unpadded base64url. */
@@ -44,7 +55,7 @@ export function shareId(url: string): string {
 }
 
 function itemUrl(item: { id: string; driveId?: string }): string {
-	return `${driveBase(item.driveId)}/items/${encodeURIComponent(item.id)}`;
+	return `${driveBase(item.driveId)}/items/${encodeId(item.id, 'itemId')}`;
 }
 
 export function toRef(item: GraphDriveItem): DocumentRef {
@@ -89,7 +100,7 @@ export async function resolveDocument(
 	let endpoint: string;
 	if (target.url) endpoint = `shares/${shareId(target.url)}/driveItem`;
 	else if (target.itemId) {
-		endpoint = `${driveBase(target.driveId)}/items/${encodeURIComponent(target.itemId)}`;
+		endpoint = `${driveBase(target.driveId)}/items/${encodeId(target.itemId, 'itemId')}`;
 	} else if (target.path)
 		endpoint = `${driveBase(target.driveId)}/root:/${encodePath(target.path)}`;
 	else
@@ -159,6 +170,13 @@ export async function saveDocument(
 	ref: DocumentRef,
 	bytes: Uint8Array,
 ): Promise<DocumentRef> {
+	// Without the version it was read at, a save could overwrite someone else's.
+	if (!ref.eTag) {
+		throw new WordAPIError(
+			`OneDrive gave no version (eTag) for ${ref.name}, so it was not saved.`,
+			'stale',
+		);
+	}
 	try {
 		const item = await makeWordRequest<GraphDriveItem>(
 			`${itemUrl(ref)}/content`,
@@ -167,7 +185,7 @@ export async function saveDocument(
 				method: 'PUT',
 				body: new Blob([bytes], { type: DOCX_MIME }),
 				contentType: DOCX_MIME,
-				...(ref.eTag ? { headers: { 'If-Match': ref.eTag } } : {}),
+				headers: { 'If-Match': ref.eTag },
 			},
 		);
 		return toRef(item);

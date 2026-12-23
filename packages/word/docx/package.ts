@@ -13,7 +13,13 @@ import {
 /** The largest .docx the plugin opens. Rebuilding a file holds it unpacked in memory several times over. */
 export const MAX_DOCX_BYTES = 10 * 1024 * 1024;
 /** Unpacked size refused outright: a small zip can expand to gigabytes. */
-const MAX_UNPACKED_BYTES = 120 * 1024 * 1024;
+const MAX_UNPACKED_BYTES = 60 * 1024 * 1024;
+/**
+ * Largest XML part the plugin parses. A parsed part takes far more memory
+ * than its text (about 100 times for one of many short paragraphs), and a
+ * 300-page document's text is well under this.
+ */
+export const MAX_XML_PART_BYTES = 6 * 1024 * 1024;
 const MAX_PARTS = 2000;
 
 export const MAIN_DOCUMENT_TYPE =
@@ -40,6 +46,10 @@ export const REL_TYPE = {
 		'http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer',
 	settings:
 		'http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings',
+	footnotes:
+		'http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes',
+	endnotes:
+		'http://schemas.openxmlformats.org/officeDocument/2006/relationships/endnotes',
 } as const;
 
 // Parts that are already compressed gain nothing from deflate a second time.
@@ -76,6 +86,17 @@ export class DocxPackage {
 				`The document is ${bytes.byteLength} bytes; this plugin edits documents up to ${MAX_DOCX_BYTES} bytes.`,
 			);
 		}
+		// A password-protected .docx, like an old .doc, is a Compound File, not a zip.
+		if (
+			bytes[0] === 0xd0 &&
+			bytes[1] === 0xcf &&
+			bytes[2] === 0x11 &&
+			bytes[3] === 0xe0
+		) {
+			throw new DocxFormatError(
+				'The document is password-protected or in the old .doc format. Remove the password or save it as a Word Document (.docx) in Word first.',
+			);
+		}
 		let unpacked = 0;
 		let count = 0;
 		let files: Record<string, Uint8Array>;
@@ -83,7 +104,9 @@ export class DocxPackage {
 			files = unzipSync(bytes, {
 				filter: (file) => {
 					count += 1;
-					unpacked += file.originalSize;
+					// Both sizes come from the file itself: a stored entry is copied by its
+					// compressed size whatever it declares, so count the larger.
+					unpacked += Math.max(file.size, file.originalSize);
 					if (count > MAX_PARTS || unpacked > MAX_UNPACKED_BYTES) {
 						throw new DocxFormatError(
 							'The document unpacks to more than this plugin handles.',
@@ -96,6 +119,15 @@ export class DocxPackage {
 			if (error instanceof DocxFormatError) throw error;
 			throw new DocxFormatError(
 				'The file is not a Word document (.docx): it is not a valid zip package.',
+			);
+		}
+		const actual = Object.values(files).reduce(
+			(sum, f) => sum + f.byteLength,
+			0,
+		);
+		if (actual > MAX_UNPACKED_BYTES) {
+			throw new DocxFormatError(
+				'The document unpacks to more than this plugin handles.',
 			);
 		}
 		const raw = new Map(Object.entries(files));
@@ -159,6 +191,11 @@ export class DocxPackage {
 		if (cached) return cached;
 		const bytes = this.raw.get(part);
 		if (!bytes) throw new DocxFormatError(`The document has no part ${part}.`);
+		if (bytes.byteLength > MAX_XML_PART_BYTES) {
+			throw new DocxFormatError(
+				`The document's ${part} is ${bytes.byteLength} bytes of XML; this plugin edits parts up to ${MAX_XML_PART_BYTES}. documents.download still gets the file.`,
+			);
+		}
 		const doc = parseXml(strFromU8(bytes), part);
 		this.parsed.set(part, doc);
 		return doc;
