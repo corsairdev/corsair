@@ -6,7 +6,13 @@ description: "Discover movies, series and people. Manage Trakt watchlists, ratin
 
 Use **Trakt** through Corsair: one client, typed API calls.
 
-Register an application in the [Trakt developer portal](https://developer.trakt.tv/). Supply the client ID as the API key for public catalog calls. For personal data and changes select `oauth_2`, store the client ID and client secret on your server and save the registered redirect URL. When Hub handles the exchange, it supplies the client ID on the account as `app_id` and retains the client secret. Trakt uses PKCE, a separate authorization host and single-use refresh tokens. Corsair stores the replacement token after each refresh. A self-hosted client can instead pair the same client ID with an already authorized user token using `accessToken`. Replace that token yourself on expiry.
+Three ways to connect:
+
+- **`managed`**: people sign in with Trakt through Corsair Hub, for their watchlist, history, ratings, collection and lists. There is no app to register.
+- **`oauth_2`**: the same sign-in through your own Trakt app. Register it in the [Trakt developer portal](https://developer.trakt.tv/) with the redirect URL `https://auth.corsair.dev/oauth/callback`. Hub sends the app's client ID with the account as `app_id` and keeps the client secret. Trakt gives new apps no client secret. Request one in the portal, because Hub's form for your own app needs it.
+- **`api_key`** (the default): your Trakt app's client ID, with no sign-in. It reads the public catalog. Add an authorized `accessToken` for the same app to reach personal data, and replace it yourself when it expires.
+
+Trakt refresh tokens work once. Corsair stores the replacement after each refresh.
 
 Look up titles with `search.text` or `search.byId`. Use the returned Trakt ID or slug for summaries. Set `extended` to `full` for details. When pagination headers are available, advance `page` up to `pageCount` and keep the same `limit`. Episode lookups without a next or previous episode return a status marker of 204.
 
@@ -14,7 +20,7 @@ Before changing collection metadata, call `sync.collection` with `extended: "met
 
 Check `sync.activities` before requesting changes. Batch writes report missing entries in `result.not_found`. Inspect that field before considering a change complete. Removing history by title can remove multiple plays. Use individual history IDs to target specific plays. The API has no documented signed webhooks.
 
-Follow the [API use policy](https://developer.trakt.tv/docs/api-use-policy). Use personal data only as authorized. Avoid bulk harvesting, cache displayed images, respect endpoint restrictions and display attribution as required. Some operations can require access beyond the standard tier.
+Follow the [API use policy](https://developer.trakt.tv/docs/api-use-policy). Use personal data only as authorized. Avoid bulk harvesting, cache displayed images, respect endpoint restrictions and display attribution as required. Corsair uses Trakt but is not endorsed or certified by Trakt. Some operations can require access beyond the standard tier.
 
 **What you get:**
 
@@ -55,7 +61,7 @@ import { trakt } from '@corsair-dev/trakt';
 export const corsair = createCorsair({
 	plugins: [
 		trakt({
-			authType: 'oauth_2',
+			authType: 'managed',
 		}),
 	],
 	database: new Database('corsair.db'),
@@ -74,17 +80,17 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="OAuth 2.0 (Recommended)">
+<Tab title="Managed OAuth (Recommended)">
 
-Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Trakt OAuth app.
+No setup required. Corsair hosts the OAuth app for **Trakt** — your tenants connect through Hub when they sign in.
 
 ```ts
 trakt({
-	authType: 'oauth_2',
+	authType: 'managed',
 })
 ```
 
-More: [OAuth 2.0](/concepts/oauth)
+More: [Managed OAuth](/concepts/auth#managed)
 
 </Tab>
 <Tab title="API Key">
@@ -98,6 +104,19 @@ trakt({
 ```
 
 More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Trakt OAuth app.
+
+```ts
+trakt({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
 
 </Tab>
 </Tabs>

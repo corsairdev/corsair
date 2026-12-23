@@ -111,7 +111,7 @@ pnpm add @corsair-dev/trakt
 
 ## Auth
 
-Auth: API key, OAuth 2.0 (default API key). Set `authType` on the plugin factory to pick one.
+Auth: sign-in through Corsair Hub (`managed`), OAuth 2.0 with your own Trakt app (`oauth_2`), or an app's client ID (`api_key`, the default). Set `authType` on the plugin factory to pick one.
 
 ## Webhooks
 
