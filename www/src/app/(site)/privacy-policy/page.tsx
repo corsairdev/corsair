@@ -383,6 +383,35 @@ export default function PrivacyPolicyPage() {
 					</p>
 				</LegalSubsection>
 
+				<LegalSubsection title="Trakt">
+					<p>
+						When you connect your Trakt account, Corsair sends Trakt your access
+						token and what each request needs: the title, list, or user you ask
+						about, and any change you ask for, such as a watchlist entry, a play
+						in your history, a rating, a list, a note, a check-in, or a comment.
+						Trakt sends back the answer, and Corsair passes it to the AI
+						assistant or Customer Application that asked. Corsair stores your
+						Trakt sign-in tokens and username. It does not keep a copy of your
+						Trakt watchlist, history, ratings, or lists. The activity record and
+						workflow runs described below follow their own rules.
+					</p>
+					<p>
+						To disconnect, remove the Trakt connection in Corsair. Corsair then
+						deletes its Trakt tokens. You can also remove Corsair&apos;s access
+						on Trakt&apos;s{' '}
+						<a
+							href="https://app.trakt.tv/settings/apps/connected"
+							target="_blank"
+							rel="noopener noreferrer"
+							className={legalLinkClassName}
+						>
+							connected apps page
+						</a>
+						, or email {CONTACT_EMAIL} to have your data deleted. Corsair uses
+						Trakt but is not endorsed or certified by Trakt.
+					</p>
+				</LegalSubsection>
+
 				<LegalSubsection title="Using Corsair from ChatGPT, Claude, and other assistants">
 					<p>
 						When you connect an AI assistant to Corsair, it sends us your
