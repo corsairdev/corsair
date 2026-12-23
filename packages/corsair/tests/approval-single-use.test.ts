@@ -5,7 +5,7 @@ import {
 	PermissionRequiredError,
 } from '../core/permissions';
 import { CLAIM_ABANDONED_MS } from '../core/permissions/claim';
-import type { EndpointMetaEntry } from '../core/plugins';
+import type { EndpointHooks, EndpointMetaEntry } from '../core/plugins';
 import type { CorsairDatabase } from '../db/kysely/database';
 import { executePermission } from '../permissions';
 import { applyPermissionDecision } from '../tunnel';
@@ -49,11 +49,12 @@ describe('one approval runs one call', () => {
 	});
 
 	function bind(options?: {
-		hooks?: Record<string, unknown>;
+		hooks?: { purge: EndpointHooks };
 		mode?: 'synchronous' | 'asynchronous';
 		keyBuilder?: () => Promise<string>;
 	}): Api {
-		// bindEndpointsRecursively declares `tree` an out-param of this shape.
+		// unknown: bindEndpointsRecursively declares `tree` an out-param of this
+		// shape and writes the endpoints into it, so nothing narrower is assignable.
 		const tree: Record<string, unknown> = {};
 		bindEndpointsRecursively({
 			endpoints: {
@@ -124,7 +125,10 @@ describe('one approval runs one call', () => {
 		expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
 		for (const r of results) {
 			if (r.status === 'rejected')
-				expect(r.reason).toBeInstanceOf(PermissionRequiredError);
+				expect(r.reason).toMatchObject({
+					name: 'PermissionRequiredError',
+					reason: 'used',
+				});
 		}
 		expect((await rows()).map((r) => r.status)).toEqual(['completed']);
 	});
@@ -225,7 +229,7 @@ describe('one approval runs one call', () => {
 		const api = bind({
 			hooks: {
 				purge: {
-					before: async (ctx: unknown, args: unknown) => ({
+					before: async (ctx, args) => ({
 						ctx,
 						args,
 						continue: !stop,

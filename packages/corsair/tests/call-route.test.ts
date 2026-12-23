@@ -277,6 +277,16 @@ describe('resolveCall — error normalization', () => {
 		});
 	});
 
+	it('PermissionRequiredError used → 409 approval_in_use', async () => {
+		await expect(
+			callGh(corsairThrowing(new PermissionRequiredError('wait', 'used'))),
+		).rejects.toMatchObject({
+			status: 409,
+			code: 'approval_in_use',
+			extra: { reason: 'used' },
+		});
+	});
+
 	it('ReadonlyForbiddenError → 403 permission_denied', async () => {
 		await expect(
 			callGh(

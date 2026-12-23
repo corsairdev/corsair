@@ -318,7 +318,8 @@ export function bindEndpointsRecursively({
 						const errReason =
 							permReason === 'denied' ||
 							permReason === 'policy' ||
-							permReason === 'timeout'
+							permReason === 'timeout' ||
+							permReason === 'used'
 								? permReason
 								: 'pending';
 						throw new PermissionRequiredError(msg, errReason);
