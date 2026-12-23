@@ -174,3 +174,16 @@ it('rejects hostile URLs, path traversal, missing list data and ambiguous sends'
 	).rejects.toThrow('Check the outcome');
 	expect(mock).toHaveBeenCalledTimes(2);
 });
+
+it('rejects a missing result for auditLogs.list', () => {
+	expect(
+		chatwootEndpointSchemas['auditLogs.list'].output.safeParse({}).success,
+	).toBe(false);
+});
+
+it('rejects a missing result for reports.listInboxLabelMatrix', () => {
+	expect(
+		chatwootEndpointSchemas['reports.listInboxLabelMatrix'].output.safeParse({})
+			.success,
+	).toBe(false);
+});

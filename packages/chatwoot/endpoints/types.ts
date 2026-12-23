@@ -1181,7 +1181,7 @@ export const chatwootEndpointOutputSchemas = {
 		per_page: numeric.nullish(),
 		total_entries: numeric.nullish(),
 		current_page: numeric.nullish(),
-		audit_logs: z.array(z.json()).nullish(),
+		audit_logs: z.array(z.json()),
 	}),
 	'agentBots.list': z.array(
 		z.looseObject({
@@ -2505,7 +2505,7 @@ export const chatwootEndpointOutputSchemas = {
 	'reports.listInboxLabelMatrix': z.looseObject({
 		inboxes: z.array(z.json()).nullish(),
 		labels: z.array(z.json()).nullish(),
-		matrix: z.array(z.json()).nullish(),
+		matrix: z.array(z.json()),
 	}),
 	'reports.listOutgoingMessagesCount': z.array(
 		z.looseObject({
