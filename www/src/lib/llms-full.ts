@@ -63,10 +63,14 @@ function longestBacktickRun(text: string): number {
  * Escapes what markdown would read as syntax in ordinary text: `<tenantId>` as
  * a tag, `&lt;` as `<`, `*` and edge `_` as emphasis, a backtick as code. Underscores inside a
  * word (`channel_id`) and lone brackets are literal already and stay readable.
+ * A backslash at the end counts too: a line break or a closing mark follows it.
  */
 function escapeText(text: string): string {
 	return text
-		.replace(/\\(?=[!-/:-@[-`{-~])|[*`]|<(?=[A-Za-z/!?])|&(?=#?\w+;)/g, '\\$&')
+		.replace(
+			/\\(?=[!-/:-@[-`{-~\n]|$)|[*`]|<(?=[A-Za-z/!?])|&(?=#?\w+;)/g,
+			'\\$&',
+		)
 		.replace(/(?<![\p{L}\p{N}_])_|_(?![\p{L}\p{N}_])/gu, '\\_')
 		.replace(/\](?=[([:])/g, '\\]');
 }
@@ -219,7 +223,10 @@ export function portableTextToMarkdown(
 		// A backslash at the end of a line keeps the break; a plain one is a space.
 		// "[ ]" at the start of a list item would read as a checkbox.
 		const text = forEditing
-			? line.replace(/\n/g, '\\\n').replace(/^\[(?=[ xX]\](?!\())/, '\\[')
+			? line
+					.split('\n')
+					.join('\\\n')
+					.replace(/^\[(?=[ xX]\](?!\())/, '\\[')
 			: line;
 
 		if (block.listItem) {

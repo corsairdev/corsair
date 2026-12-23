@@ -59,6 +59,19 @@ describe('blocksFromMarkdown', () => {
 		);
 	});
 
+	it('gives back a backslash at the end of a line or a mark', () => {
+		for (const text of ['C:\\dir\\', 'one \\\ntwo', 'two \\\\\nof them'])
+			for (const marks of [[], ['strong']]) {
+				const span = { _key: 'b0s0', _type: 'span', marks, text };
+				const pulled = portableTextToMarkdown(
+					[{ _type: 'block', children: [span] }],
+					{ forEditing: true },
+				);
+				const [block] = blocksFromMarkdown(pulled) as PortableBlock[];
+				assert.deepEqual(block?.children, [span]);
+			}
+	});
+
 	it('joins a line that only wraps in the file', () => {
 		const [block] = blocksFromMarkdown('one\ntwo') as PortableBlock[];
 		assert.equal(block?.children?.[0]?.text, 'one two');
