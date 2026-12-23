@@ -120,7 +120,7 @@ test('page addresses: /integrations, then /integrations/page/<n>', () => {
 	assert.equal(integrationsPagePath(1), '/integrations');
 	assert.equal(integrationsPagePath(3), '/integrations/page/3');
 	assert.equal(parseIntegrationsPage('2'), 2);
-	for (const bad of ['0', '02', '-1', '1.5', 'two', '', '9999999']) {
+	for (const bad of ['0', '02', '-1', '1.5', 'two', '', '1000']) {
 		assert.equal(parseIntegrationsPage(bad), null, bad);
 	}
 	assert.equal(integrationsPageCount(0), 1);

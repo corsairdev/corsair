@@ -13,6 +13,12 @@ const DEFAULT_BUDGET = 1.5 * 1024 * 1024;
 
 const dir = process.argv[2] ?? join('.next', 'server', 'app');
 const budget = Number(process.argv[3] ?? DEFAULT_BUDGET);
+if (!Number.isFinite(budget) || budget <= 0) {
+	console.error(
+		`check-html-size: budget must be a number of bytes, got ${process.argv[3]}`,
+	);
+	process.exit(1);
+}
 
 function* htmlFiles(folder) {
 	for (const entry of readdirSync(folder, { withFileTypes: true })) {

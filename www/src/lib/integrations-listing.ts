@@ -56,9 +56,9 @@ export function integrationsPagePath(page: number): string {
 	return page <= 1 ? '/integrations' : `/integrations/page/${page}`;
 }
 
-/** A page number from the address: digits only, no leading zero. */
+/** A page number from the address: digits only, no leading zero, at most 999. */
 export function parseIntegrationsPage(value: string): number | null {
-	return /^[1-9]\d{0,5}$/.test(value) ? Number(value) : null;
+	return /^[1-9]\d{0,2}$/.test(value) ? Number(value) : null;
 }
 
 /** How many apps each category has, for the category list. */

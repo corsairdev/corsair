@@ -24,6 +24,8 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	const page = parseIntegrationsPage((await params).page);
 	if (!page || page === 1) return {};
+	const { ordered } = await getIntegrationsListing();
+	if (page > integrationsPageCount(ordered.length)) return {};
 	const title = `Integrations · Page ${page}`;
 	const description = `Page ${page} of Corsair's typed integrations for AI agents: OAuth, webhooks, MCP, and local DB sync for every app.`;
 	const path = integrationsPagePath(page);
@@ -38,6 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function IntegrationsPagedPage({ params }: Props) {
 	const page = parseIntegrationsPage((await params).page);
 	if (!page) notFound();
+	// next.config.ts redirects page 1 first, keeping the query; this is the fallback.
 	if (page === 1) permanentRedirect('/integrations');
 	const { ordered } = await getIntegrationsListing();
 	if (page > integrationsPageCount(ordered.length)) notFound();

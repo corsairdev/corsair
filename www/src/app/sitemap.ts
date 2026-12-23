@@ -12,16 +12,15 @@ import {
 } from '@/lib/integrations-listing';
 import { USE_CASES } from '@/lib/use-cases';
 import { getCatalogIntegrationIds } from '@/server/catalog-integration-cache';
-import { getIntegrationsListing } from '@/server/integrations-listing';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-	const [posts, integrationIds, gateway, listing] = await Promise.all([
+	const [posts, integrationIds, gateway] = await Promise.all([
 		getAllPosts(),
 		getCatalogIntegrationIds(),
 		getGatewayContent(),
-		getIntegrationsListing(),
 	]);
-	const listingPages = integrationsPageCount(listing.ordered.length);
+	// The listing shows the same catalog rows as these ids.
+	const listingPages = integrationsPageCount(integrationIds.length);
 
 	return [
 		{

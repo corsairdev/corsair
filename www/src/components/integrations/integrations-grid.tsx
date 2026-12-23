@@ -6,7 +6,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { IntegrationCard } from '@/components/integrations/integration-card';
 import type { IntegrationListItem } from '@/lib/integrations-listing';
-import { integrationsPagePath } from '@/lib/integrations-listing';
+import {
+	countByCategory,
+	integrationsPagePath,
+} from '@/lib/integrations-listing';
 import type { PluginCategory } from '@/lib/plugin-categories';
 import {
 	isPopularIntegration,
@@ -252,11 +255,17 @@ export function IntegrationsGrid({
 
 	const isSearching = query.trim().length > 0;
 	const filtering = isSearching || category !== ALL;
+	// Also retries a failed load when the search or category changes.
 	useEffect(() => {
 		if (filtering && !all) loadAll();
-	}, [filtering, all, loadAll]);
+	}, [filtering, all, loadAll, query, category]);
 
 	const categoryLabel = categories.find((c) => c.id === category)?.label;
+	// Once the full list is here, count from it, so the counts match what the filter shows.
+	const counts = useMemo(
+		() => (all ? countByCategory(all) : categoryCounts),
+		[all, categoryCounts],
+	);
 
 	const sections = useMemo((): Section[] | null => {
 		if (!filtering) {
@@ -316,8 +325,8 @@ export function IntegrationsGrid({
 					<div className="hidden lg:block">
 						<CategoryList
 							categories={categories}
-							counts={categoryCounts}
-							total={total}
+							counts={counts}
+							total={all?.length ?? total}
 							selected={category}
 							onSelect={selectCategory}
 						/>
@@ -347,8 +356,8 @@ export function IntegrationsGrid({
 							<div className="lg:hidden">
 								<CategoryList
 									categories={categories}
-									counts={categoryCounts}
-									total={total}
+									counts={counts}
+									total={all?.length ?? total}
 									selected={category}
 									onSelect={selectCategory}
 								/>
