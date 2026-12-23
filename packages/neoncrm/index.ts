@@ -15,15 +15,16 @@ import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { NeonCRMSchema } from './schema';
 export const neoncrmAuthConfig = {
-	api_key: {account:["org_id","trial"] as const},
+	api_key: { account: ['org_id', 'trial'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type NeonCRMPluginOptions = {
 	authType?: PickAuth<'api_key'>;
-	trial?:boolean;key?:string;
-orgId?:string;
-hooks?: NeonCRMPlugin<NeonCRMPluginOptions>['hooks'];
-	
+	trial?: boolean;
+	key?: string;
+	orgId?: string;
+	hooks?: NeonCRMPlugin<NeonCRMPluginOptions>['hooks'];
+
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof endpoints>;
 };
@@ -75,14 +76,14 @@ export function neoncrm<const T extends NeonCRMPluginOptions>(
 		schema: NeonCRMSchema,
 		options,
 		hooks: options.hooks,
-		
+
 		endpoints,
-		webhooks:{},
+		webhooks: {},
 		endpointMeta: endpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof endpoints
 		>,
 		endpointSchemas,
-		
+
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -93,19 +94,29 @@ export function neoncrm<const T extends NeonCRMPluginOptions>(
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
 		keyBuilder: async (
-			ctx: KeyBuilderContext<
-				NeonCRMPluginOptions,
-				typeof neoncrmAuthConfig
-			>,
+			ctx: KeyBuilderContext<NeonCRMPluginOptions, typeof neoncrmAuthConfig>,
 			source,
 		) => {
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const key=(await storedValue(()=>ctx.keys?.get_api_key?.()))??(fallback?options.key:undefined);
-if(!key||/[^!-~]/.test(key))throw new AuthMissingError('neoncrm','api_key');
-const orgId=(await storedValue(()=>ctx.keys?.get_org_id?.()))??(fallback?options.orgId:undefined);
-if(!orgId||/[^!-~]/.test(orgId))throw new AuthMissingError('neoncrm','org_id');
-if(orgId.includes(':'))throw new AuthMissingError('neoncrm','org_id');
-const trial=(await storedValue(()=>ctx.keys?.get_trial?.()))??(fallback&&options.trial?'true':'false');
-if(!['true','false'].includes(trial))throw new AuthMissingError('neoncrm','trial');return JSON.stringify({key,orgId,trial:trial==='true'});},};}
+			const key =
+				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
+				(fallback ? options.key : undefined);
+			if (!key || /[^!-~]/.test(key))
+				throw new AuthMissingError('neoncrm', 'api_key');
+			const orgId =
+				(await storedValue(() => ctx.keys?.get_org_id?.())) ??
+				(fallback ? options.orgId : undefined);
+			if (!orgId || /[^!-~]/.test(orgId))
+				throw new AuthMissingError('neoncrm', 'org_id');
+			if (orgId.includes(':')) throw new AuthMissingError('neoncrm', 'org_id');
+			const trial =
+				(await storedValue(() => ctx.keys?.get_trial?.())) ??
+				(fallback && options.trial ? 'true' : 'false');
+			if (!['true', 'false'].includes(trial))
+				throw new AuthMissingError('neoncrm', 'trial');
+			return JSON.stringify({ key, orgId, trial: trial === 'true' });
+		},
+	};
+}

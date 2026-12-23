@@ -1,0 +1,380 @@
+---
+title: "Neon CRM API: Payments"
+sidebarTitle: "Payments"
+description: "Neon CRM API reference for Payments: 6 `neoncrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Neon CRM API reference](/plugins/neoncrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## calcDonorCoveredFees
+
+`payments.calcDonorCoveredFees`
+
+Calculate the donor covered fee according to the transaction amount
+
+**Risk:** `read`
+
+```ts
+await corsair.neoncrm.api.payments.calcDonorCoveredFees({ transactionAmount: 12, transactionType: 'DONATION' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionAmount` | `number` | Yes | — |
+| `transactionType` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditCardFee` | `number \| string \| null` | No | — |
+| `creditCardAmExFee` | `number \| string \| null` | No | — |
+| `creditCardMasterCardFee` | `number \| string \| null` | No | — |
+| `achFee` | `number \| string \| null` | No | — |
+| `additionalFees` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="additionalFees full type">
+
+```text
+{
+  p2p_fee?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`payments.create`
+
+Add additional payments to a transaction
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neoncrm.api.payments.create({
+	body: { transactionId: '12', transactionType: 'ORDER' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  transactionId: number | string,
+  transactionType: string,
+  payment?: {
+    id?: number | string | null,
+    amount?: number | null,
+    paymentStatus?: string | null,
+    note?: string | null,
+    tenderType?: number | null,
+    receivedDate?: string | null,
+    creditCardOnline?: {
+      token?: string | null,
+      cardHolderEmail?: string | null,
+      billingAddress?: {
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        city?: string | null,
+        stateProvinceCode?: string | null,
+        territory?: string | null,
+        countryId?: number | string | null,
+        zipCode?: string | null,
+        zipCodeSuffix?: string | null,
+        catalog?: {
+          displaySequence?: JsonValue | null,
+          id?: JsonValue | null,
+          name?: JsonValue | null,
+          status?: JsonValue | null
+        } | null,
+        idNamePairs?: JsonValue[] | null
+      } | null
+    } | null,
+    creditCardOffline?: {
+      cardNumberLastFour?: string | null,
+      expirationMonth?: number | null,
+      expirationYear?: number | null,
+      cardTypeCode?: string | null,
+      cardHolderName?: string | null,
+      cardHolderEmail?: string | null,
+      billingAddress?: {
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        city?: string | null,
+        stateProvinceCode?: string | null,
+        territory?: string | null,
+        countryId?: number | string | null,
+        zipCode?: string | null,
+        zipCodeSuffix?: string | null,
+        catalog?: {
+          displaySequence?: JsonValue | null,
+          id?: JsonValue | null,
+          name?: JsonValue | null,
+          status?: JsonValue | null
+        } | null,
+        idNamePairs?: JsonValue[] | null
+      } | null
+    } | null,
+    ach?: {
+      token?: string | null,
+      plaidAccountId?: number | string | null,
+      institution?: string | null,
+      routingNumber?: string | null,
+      accountNumber?: string | null,
+      accountOwner?: string | null,
+      checkNumber?: string | null,
+      accountType?: string | null,
+      accountHolderEmail?: string | null
+    } | null,
+    check?: {
+      institution?: string | null,
+      routingNumber?: string | null,
+      accountNumber?: string | null,
+      accountOwner?: string | null,
+      checkNumber?: string | null,
+      accountType?: string | null
+    } | null,
+    wire?: {
+      wireNumber?: string | null,
+      institution?: string | null,
+      routingNumber?: string | null,
+      accountNumber?: string | null,
+      accountOwner?: string | null
+    } | null,
+    inKind?: {
+      fairMarketValue?: number | null,
+      nccDescription?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: JsonValue | null,
+  parentId?: JsonValue | null,
+  accountId?: JsonValue | null,
+  membershipLevel?: JsonValue | null,
+  membershipTerm?: JsonValue | null,
+  autoRenewal?: JsonValue | null,
+  source?: JsonValue | null,
+  changeType?: JsonValue | null,
+  termUnit?: JsonValue | null,
+  termDuration?: JsonValue | null,
+  enrollType?: JsonValue | null,
+  transactionDate?: JsonValue | null,
+  termStartDate?: JsonValue | null,
+  termEndDate?: JsonValue | null,
+  fee?: JsonValue | null,
+  couponCode?: JsonValue | null,
+  sendAcknowledgeEmail?: JsonValue | null,
+  status?: JsonValue | null,
+  complimentary?: JsonValue | null,
+  membershipCustomFields?: JsonValue | null,
+  craInfo?: JsonValue | null,
+  taxDeductibleInfo?: JsonValue | null,
+  timestamps?: JsonValue | null,
+  origin?: JsonValue | null,
+  sendAutoRenewalEnabledEmail?: JsonValue | null,
+  isCurrentEmployee?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCreditCardTypes
+
+`payments.listCreditCardTypes`
+
+Gets credit card types
+
+**Risk:** `read`
+
+```ts
+await corsair.neoncrm.api.payments.listCreditCardTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: JsonValue | null,
+  name?: JsonValue | null,
+  status?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTenders
+
+`payments.listTenders`
+
+Gets tender types
+
+**Risk:** `read`
+
+```ts
+await corsair.neoncrm.api.payments.listTenders({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: JsonValue | null,
+  name?: JsonValue | null,
+  status?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## refund
+
+`payments.refund`
+
+Refund an Neon Pay payment or cancel a offline payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neoncrm.api.payments.refund({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: JsonValue | null,
+  parentId?: JsonValue | null,
+  accountId?: JsonValue | null,
+  membershipLevel?: JsonValue | null,
+  membershipTerm?: JsonValue | null,
+  autoRenewal?: JsonValue | null,
+  source?: JsonValue | null,
+  changeType?: JsonValue | null,
+  termUnit?: JsonValue | null,
+  termDuration?: JsonValue | null,
+  enrollType?: JsonValue | null,
+  transactionDate?: JsonValue | null,
+  termStartDate?: JsonValue | null,
+  termEndDate?: JsonValue | null,
+  fee?: JsonValue | null,
+  couponCode?: JsonValue | null,
+  sendAcknowledgeEmail?: JsonValue | null,
+  status?: JsonValue | null,
+  complimentary?: JsonValue | null,
+  membershipCustomFields?: JsonValue | null,
+  craInfo?: JsonValue | null,
+  taxDeductibleInfo?: JsonValue | null,
+  timestamps?: JsonValue | null,
+  origin?: JsonValue | null,
+  sendAutoRenewalEnabledEmail?: JsonValue | null,
+  isCurrentEmployee?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## retrievePaymentProcessSetting
+
+`payments.retrievePaymentProcessSetting`
+
+Gets configuration settings specific to the payment processor in use
+
+**Risk:** `read`
+
+```ts
+await corsair.neoncrm.api.payments.retrievePaymentProcessSetting({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `neonPaySetting` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="neonPaySetting full type">
+
+```text
+{
+  merchantId?: JsonValue | null,
+  publicKey?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
