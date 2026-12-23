@@ -1209,6 +1209,7 @@ export const dnsimpleEndpointOutputSchemas = {
 				updated_at: z.string().nullish(),
 			}),
 		})
+		.or(z.strictObject({ status: z.literal('pending') }))
 		.nullable(),
 	'registrar.getRegistration': z.looseObject({
 		data: z.looseObject({
@@ -1239,6 +1240,7 @@ export const dnsimpleEndpointOutputSchemas = {
 				updated_at: z.string().nullish(),
 			}),
 		})
+		.or(z.strictObject({ status: z.literal('pending') }))
 		.nullable(),
 	'registrar.getTransfer': z.looseObject({
 		data: z.looseObject({
@@ -1281,6 +1283,7 @@ export const dnsimpleEndpointOutputSchemas = {
 				updated_at: z.string().nullish(),
 			}),
 		})
+		.or(z.strictObject({ status: z.literal('pending') }))
 		.nullable(),
 	'registrar.getRenewal': z.looseObject({
 		data: z.looseObject({
@@ -1302,6 +1305,7 @@ export const dnsimpleEndpointOutputSchemas = {
 				updated_at: z.string().nullish(),
 			}),
 		})
+		.or(z.strictObject({ status: z.literal('pending') }))
 		.nullable(),
 	'registrar.getRestore': z.looseObject({
 		data: z.looseObject({

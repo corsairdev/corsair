@@ -146,3 +146,32 @@ it('passes page controls to webhooks.list', async () => {
 		per_page: '10',
 	});
 });
+
+it.each(['register', 'transfer', 'renew', 'restore'] as const)(
+	'reports a pending %s without requiring a receipt',
+	async (action) => {
+		const input = cases.find((item) => item.id === 'registrar.' + action)!.args;
+		const spy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response(null, { status: 202 }));
+		await expect(
+			endpoints.registrar[action]({ key } as never, input as never),
+		).resolves.toEqual({ status: 'pending' });
+		expect(spy).toHaveBeenCalledTimes(1);
+	},
+);
+it('preserves comma-delimited analytics groupings and sort columns', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 403 }));
+	await expect(
+		endpoints.analytics.query({ key } as never, {
+			account: 1385,
+			groupings: 'date,zone_name',
+			sort: 'date:desc,zone_name:asc',
+		}),
+	).rejects.toMatchObject({ status: 403 });
+	expect(new URL(String(spy.mock.calls[0]![0])).search).toBe(
+		'?groupings=date%2Czone_name&sort=date%3Adesc%2Czone_name%3Aasc',
+	);
+});
