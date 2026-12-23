@@ -30,6 +30,8 @@ export async function makeYoutubeRequest<T>(
 		base?: string;
 		/** Resolve with this response header instead of the body. */
 		responseHeader?: string;
+		/** Core's 20 s default is too short for a call that carries a video. */
+		timeoutMs?: number;
 	} = {},
 ): Promise<T> {
 	const {
@@ -41,11 +43,13 @@ export async function makeYoutubeRequest<T>(
 		upload,
 		base,
 		responseHeader,
+		timeoutMs,
 	} = options;
 
 	const config: OpenAPIConfig = {
 		BASE: base ?? (upload ? YOUTUBE_UPLOAD_API_BASE : YOUTUBE_API_BASE),
 		VERSION: '1.0.0',
+		...(timeoutMs ? { TIMEOUT: timeoutMs } : {}),
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
 		TOKEN: undefined,

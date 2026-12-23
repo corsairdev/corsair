@@ -511,7 +511,7 @@ const youtubeEndpointMeta = {
 	'videos.upload': {
 		riskLevel: 'write',
 		description:
-			'Upload a video file (file: a public URL, or base64 for a small one; up to 100 MB) with its title, description and privacy',
+			'Upload a video file (file: a public URL, or {base64} for a small one; up to 100 MB) with its title, description and privacy',
 	},
 	'videos.uploadMultipart': {
 		riskLevel: 'write',

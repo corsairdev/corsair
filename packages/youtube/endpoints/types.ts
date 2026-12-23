@@ -427,9 +427,7 @@ const uploadDetails = {
 	categoryId: z
 		.string()
 		.optional()
-		.describe(
-			'Video category ID. YouTube uses 22 (People & Blogs) without one.',
-		),
+		.describe('Video category ID. Defaults to 22 (People & Blogs).'),
 	tags: z.array(z.string()).optional().describe('Video tags'),
 };
 

@@ -6,6 +6,9 @@ import type { YoutubeEndpointOutputs } from './types';
 /** The most sent in one call: the video is held in memory. YouTube itself takes 256 GB. */
 export const UPLOAD_MAX_BYTES = 100 * 1024 * 1024;
 
+/** People & Blogs, what YouTube's own upload page starts with. */
+const DEFAULT_CATEGORY = '22';
+
 const SESSION_ORIGIN = 'https://www.googleapis.com';
 
 type VideoDetails = {
@@ -42,7 +45,17 @@ export async function uploadVideo(
 		maxBytes: UPLOAD_MAX_BYTES,
 		fallbackName: 'video.mp4',
 	});
-	const stated = (video.contentType.split(';')[0] as string).trim();
+	if (video.bytes.byteLength === 0) {
+		throw new Error('The video is empty. Nothing was uploaded.');
+	}
+	// An expired link often answers with a web page, whatever type the caller gave.
+	const start = new TextDecoder().decode(video.bytes.subarray(0, 512));
+	if (/^\uFEFF?\s*<(!doctype|html|\?xml)/i.test(start)) {
+		throw new Error(
+			'That link returned a web page, not a video. Nothing was uploaded.',
+		);
+	}
+	const stated = (video.contentType.split(';')[0] ?? '').trim();
 	if (/^(text|image)\/|^application\/(json|pdf)$/i.test(stated)) {
 		throw new Error(
 			`That link returned ${stated}, not a video. Nothing was uploaded.`,
@@ -69,7 +82,7 @@ export async function uploadVideo(
 					description: details.description,
 				}),
 				...(details.tags && { tags: details.tags }),
-				...(details.categoryId && { categoryId: details.categoryId }),
+				categoryId: details.categoryId || DEFAULT_CATEGORY,
 			},
 			status: { privacyStatus: details.privacyStatus },
 		},
@@ -92,7 +105,11 @@ export async function uploadVideo(
 			method: 'PUT',
 			base: session.origin,
 			query: Object.fromEntries(session.searchParams),
-			body: new Blob([video.bytes.slice()], { type: contentType }),
+			// The File core already built, so the video isn't copied again.
+			body: video.file,
+			// One minute, plus a second for every 512 KB (100 MB gets over four minutes).
+			timeoutMs:
+				60_000 + Math.ceil(video.bytes.byteLength / (512 * 1024)) * 1000,
 			mediaType: contentType,
 		},
 	);

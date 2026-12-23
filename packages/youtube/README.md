@@ -61,7 +61,7 @@ pnpm add @corsair-dev/youtube
 | `videos.list` | `youtube.api.videos.list` | `read` | List videos for a channel |
 | `videos.listMostPopular` | `youtube.api.videos.listMostPopular` | `read` | List most popular videos on YouTube |
 | `videos.update` | `youtube.api.videos.update` | `write` | Update video metadata |
-| `videos.upload` | `youtube.api.videos.upload` | `write` | Upload a video file (file: a public URL, or base64 for a small one; up to 100 MB) with its title, description and privacy |
+| `videos.upload` | `youtube.api.videos.upload` | `write` | Upload a video file (file: a public URL, or {base64} for a small one; up to 100 MB) with its title, description and privacy |
 | `videos.uploadMultipart` | `youtube.api.videos.uploadMultipart` | `write` | The same upload as videos.upload, answered as { video }. Use videos.upload |
 
 ## Auth

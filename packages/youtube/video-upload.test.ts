@@ -26,15 +26,17 @@ describe('videos.upload', () => {
 		location = SESSION;
 		saved.mockReset();
 		jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-		global.fetch = jest.fn(async (url: unknown, init: RequestInit = {}) => {
-			sent.push({ url: String(url), init });
-			return init.method === 'POST'
-				? new Response('', {
-						status: 200,
-						headers: location ? { Location: location } : {},
-					})
-				: Response.json({ id: 'vid1', snippet: { title: 'My talk' } });
-		}) as never;
+		global.fetch = jest.fn(
+			async (url: string | URL, init: RequestInit = {}) => {
+				sent.push({ url: String(url), init });
+				return init.method === 'POST'
+					? new Response('', {
+							status: 200,
+							headers: location ? { Location: location } : {},
+						})
+					: Response.json({ id: 'vid1', snippet: { title: 'My talk' } });
+			},
+		) as never;
 	});
 	afterAll(() => {
 		global.fetch = realFetch;
@@ -51,7 +53,7 @@ describe('videos.upload', () => {
 		expect(header(0, 'x-upload-content-type')).toBe('video/mp4');
 		expect(header(0, 'x-upload-content-length')).toBe('11');
 		expect(JSON.parse(String(sent[0]!.init.body))).toEqual({
-			snippet: { title: 'My talk', tags: ['a'] },
+			snippet: { title: 'My talk', tags: ['a'], categoryId: '22' },
 			status: { privacyStatus: 'private' },
 		});
 		expect(sent[1]!.init.method).toBe('PUT');
@@ -77,10 +79,17 @@ describe('videos.upload', () => {
 			{ videoFilePath: { s3_key: 'folder/clip.mp4' } },
 			'Give the video as file',
 		],
+		[{ file: 'data:text/html;base64,PGh0bWw+' }, 'returned a web page'],
 		[
-			{ file: 'data:text/html;base64,PGh0bWw+' },
-			'returned text/html, not a video',
+			{
+				file: {
+					base64: Buffer.from('<!DOCTYPE html><p>Sign in').toString('base64'),
+					contentType: 'video/mp4',
+				},
+			},
+			'returned a web page',
 		],
+		[{ file: 'data:image/png;base64,YWJj' }, 'returned image/png, not a video'],
 	])(
 		'refuses %j before asking YouTube for anything',
 		async (input, message) => {
