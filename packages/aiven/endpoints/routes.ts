@@ -1578,7 +1578,7 @@ export const routes = {
 	'openSearch.closeIndex': {
 		path: '/project/{project}/service/{service_name}/opensearch/{index_pattern}/_close',
 		method: 'POST',
-		description: 'Open OpenSearch indices. OAuth needs services:write.',
+		description: 'Close OpenSearch indices. OAuth needs services:write.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1737,7 +1737,7 @@ export const routes = {
 		path: '/project/{project}/integration_endpoint/{integration_endpoint_id}',
 		method: 'PUT',
 		description:
-			'Update service integration endpoint. OAuth needs services:write.',
+			'Update a service integration endpoint. Reads omit connection settings. Supply the complete configuration to keep. OAuth needs services:write.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

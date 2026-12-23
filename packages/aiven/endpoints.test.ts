@@ -84,7 +84,15 @@ it.each(cases)('$id sends the documented request', async (c) => {
 	);
 	expect(
 		init?.body === undefined ? undefined : JSON.parse(String(init.body)),
-	).toEqual(c.args.body);
+	).toEqual(
+		c.args.body === undefined
+			? undefined
+			: JSON.parse(
+					JSON.stringify(c.args.body)
+						.replaceAll('topics\\\\.', 'topics.')
+						.replaceAll('client\\\\-id', 'client-id'),
+				),
+	);
 	const query = c.query.flatMap(([n, v]) =>
 		(Array.isArray(v) ? v : [v]).map((x) => [
 			n,
@@ -180,4 +188,29 @@ it('omits connection details without altering account-defined tags', async () =>
 			{ service_name: 'orders', users: [{ username: 'alice' }], tags },
 		],
 	});
+});
+
+it('rejects include_secrets and removes plaintext integration config on default reads', async () => {
+	const args = { project: 'orders', integration_endpoint_id: 'ep' };
+	await expect(
+		call('integrations.getEndpoint', { ...args, include_secrets: true }),
+	).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+	const record = {
+		endpoint_name: 'alerts',
+		endpoint_config: { secret: key },
+		user_config: { token: key },
+	};
+	mock.mockResolvedValueOnce(
+		Response.json({ service_integration_endpoint: record }),
+	);
+	expect(await call('integrations.getEndpoint', args)).toEqual({
+		service_integration_endpoint: { endpoint_name: 'alerts' },
+	});
+	mock.mockResolvedValueOnce(
+		Response.json({ service_integration_endpoints: [record] }),
+	);
+	expect(
+		await call('integrations.listEndpoint', { project: 'orders' }),
+	).toEqual({ service_integration_endpoints: [{ endpoint_name: 'alerts' }] });
 });

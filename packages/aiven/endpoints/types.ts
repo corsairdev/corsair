@@ -643,6 +643,7 @@ export const aivenEndpointInputSchemas = {
 			project: pathId,
 			service_name: pathId,
 			body: z.strictObject({
+				'client-id': z.string().optional(),
 				'client\\-id': z.string().optional(),
 				consumer_byte_rate: numeric.optional(),
 				producer_byte_rate: numeric.optional(),
@@ -1314,7 +1315,6 @@ export const aivenEndpointInputSchemas = {
 	'services.list': z.lazy(() =>
 		z.strictObject({
 			project: pathId,
-			include_secrets: z.boolean().optional(),
 			view: z.enum(['full', 'basic']).optional(),
 		}),
 	),
@@ -1347,7 +1347,6 @@ export const aivenEndpointInputSchemas = {
 		z.strictObject({
 			project: pathId,
 			service_name: pathId,
-			include_secrets: z.boolean().optional(),
 		}),
 	),
 	'services.update': z.lazy(() =>
@@ -1568,7 +1567,6 @@ export const aivenEndpointInputSchemas = {
 			project: pathId,
 			service_name: pathId,
 			service_username: pathId,
-			include_secrets: z.boolean().optional(),
 		}),
 	),
 	'authenticationMethods.linkDomain': z.lazy(() =>
@@ -2484,7 +2482,6 @@ export const aivenEndpointInputSchemas = {
 		z.strictObject({
 			project: pathId,
 			integration_endpoint_id: pathId,
-			include_secrets: z.boolean().optional(),
 		}),
 	),
 	'integrations.updateEndpoint': z.lazy(() =>
@@ -3817,7 +3814,6 @@ export const aivenEndpointOutputSchemas = {
 					termination_protection: z.boolean().nullish(),
 					topics: z.array(z.json()).nullish(),
 					update_time: z.string().nullish(),
-					user_config: z.record(z.string(), z.json()).nullish(),
 					users: z.array(z.json()).nullish(),
 				})
 				.nullish(),
@@ -3903,7 +3899,6 @@ export const aivenEndpointOutputSchemas = {
 					termination_protection: z.boolean().nullish(),
 					topics: z.array(z.json()).nullish(),
 					update_time: z.string().nullish(),
-					user_config: z.record(z.string(), z.json()).nullish(),
 					users: z.array(z.json()).nullish(),
 				})
 				.nullish(),
@@ -3951,7 +3946,6 @@ export const aivenEndpointOutputSchemas = {
 					termination_protection: z.boolean().nullish(),
 					topics: z.array(z.json()).nullish(),
 					update_time: z.string().nullish(),
-					user_config: z.record(z.string(), z.json()).nullish(),
 					users: z.array(z.json()).nullish(),
 				})
 				.nullish(),
@@ -5292,7 +5286,6 @@ export const aivenEndpointOutputSchemas = {
 					source_project: z.string().nullish(),
 					source_service: z.string().nullish(),
 					source_service_type: z.string().nullish(),
-					user_config: z.record(z.string(), z.json()).nullish(),
 				})
 				.nullish(),
 		}),
@@ -5327,7 +5320,6 @@ export const aivenEndpointOutputSchemas = {
 					source_project: z.string().nullish(),
 					source_service: z.string().nullish(),
 					source_service_type: z.string().nullish(),
-					user_config: z.record(z.string(), z.json()).nullish(),
 				})
 				.nullish(),
 		}),
@@ -5356,7 +5348,6 @@ export const aivenEndpointOutputSchemas = {
 					source_project: z.string().nullish(),
 					source_service: z.string().nullish(),
 					source_service_type: z.string().nullish(),
-					user_config: z.record(z.string(), z.json()).nullish(),
 				})
 				.nullish(),
 		}),
@@ -5367,11 +5358,9 @@ export const aivenEndpointOutputSchemas = {
 			message: z.string().nullish(),
 			service_integration_endpoint: z
 				.looseObject({
-					endpoint_config: z.record(z.string(), z.json()).nullish(),
 					endpoint_id: identifier.nullish(),
 					endpoint_name: z.string().nullish(),
 					endpoint_type: z.string().nullish(),
-					user_config: z.record(z.string(), z.json()).nullish(),
 				})
 				.nullish(),
 		}),
@@ -5395,11 +5384,9 @@ export const aivenEndpointOutputSchemas = {
 			message: z.string().nullish(),
 			service_integration_endpoint: z
 				.looseObject({
-					endpoint_config: z.record(z.string(), z.json()).nullish(),
 					endpoint_id: identifier.nullish(),
 					endpoint_name: z.string().nullish(),
 					endpoint_type: z.string().nullish(),
-					user_config: z.record(z.string(), z.json()).nullish(),
 				})
 				.nullish(),
 		}),
@@ -5410,11 +5397,9 @@ export const aivenEndpointOutputSchemas = {
 			message: z.string().nullish(),
 			service_integration_endpoint: z
 				.looseObject({
-					endpoint_config: z.record(z.string(), z.json()).nullish(),
 					endpoint_id: identifier.nullish(),
 					endpoint_name: z.string().nullish(),
 					endpoint_type: z.string().nullish(),
-					user_config: z.record(z.string(), z.json()).nullish(),
 				})
 				.nullish(),
 		}),

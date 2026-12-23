@@ -57,6 +57,8 @@ async function read(response: Response) {
 
 // Only these response paths contain provider credentials. Array entries follow the
 // same contract. Do not search customer-defined maps, headers or text for secrets.
+// These particular configuration objects are opaque per provider and may contain credentials.
+// https://aiven.io/docs/tools/api/secret-redaction
 const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 	{
 		'services.create': [
@@ -66,12 +68,9 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 			'service.service_uri_params',
 			'service.users.access_key',
 			'service.users.password',
-			'service.user_config.admin_password',
-			'service.user_config.migration.password',
-			'service.user_config.migration.uri',
-			'service.user_config.migration.connection_uri',
-			'service.user_config.pg_service_uri',
-			'service.user_config.opensearch_dashboards.opensearch_password',
+			'service.user_config',
+			'service.service_integrations.user_config',
+			'service.service_integrations.integration_config',
 		],
 		'services.list': [
 			'services.connection_info',
@@ -80,12 +79,9 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 			'services.service_uri_params',
 			'services.users.access_key',
 			'services.users.password',
-			'services.user_config.admin_password',
-			'services.user_config.migration.password',
-			'services.user_config.migration.uri',
-			'services.user_config.migration.connection_uri',
-			'services.user_config.pg_service_uri',
-			'services.user_config.opensearch_dashboards.opensearch_password',
+			'services.user_config',
+			'services.service_integrations.user_config',
+			'services.service_integrations.integration_config',
 		],
 		'services.get': [
 			'service.connection_info',
@@ -94,12 +90,9 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 			'service.service_uri_params',
 			'service.users.access_key',
 			'service.users.password',
-			'service.user_config.admin_password',
-			'service.user_config.migration.password',
-			'service.user_config.migration.uri',
-			'service.user_config.migration.connection_uri',
-			'service.user_config.pg_service_uri',
-			'service.user_config.opensearch_dashboards.opensearch_password',
+			'service.user_config',
+			'service.service_integrations.user_config',
+			'service.service_integrations.integration_config',
 		],
 		'services.update': [
 			'service.connection_info',
@@ -108,24 +101,46 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 			'service.service_uri_params',
 			'service.users.access_key',
 			'service.users.password',
-			'service.user_config.admin_password',
-			'service.user_config.migration.password',
-			'service.user_config.migration.uri',
-			'service.user_config.migration.connection_uri',
-			'service.user_config.pg_service_uri',
-			'service.user_config.opensearch_dashboards.opensearch_password',
+			'service.user_config',
+			'service.service_integrations.user_config',
+			'service.service_integrations.integration_config',
 		],
 		'services.createUser': ['user.access_key', 'user.password'],
 		'services.getUser': ['user.access_key', 'user.password'],
-		'authenticationMethods.listOrganizationAuthDomain': [
-			'domains.challenge_token',
-		],
-		'domains.addOrganizationDomain': ['challenge_token'],
-		'domains.listOrganizationDomains': ['domains.challenge_token'],
-		'domains.updateOrganizationDomain': ['challenge_token'],
-		'domains.verifyOrganizationDomain': ['challenge_token'],
 		'clickHouse.createUser': ['user.password'],
 		'clickHouse.listUser': ['users.password'],
+		'integrations.listEndpoint': [
+			'service_integration_endpoints.endpoint_config',
+			'service_integration_endpoints.user_config',
+		],
+		'integrations.list': [
+			'service_integrations.integration_config',
+			'service_integrations.user_config',
+		],
+		'integrations.getEndpoint': [
+			'service_integration_endpoint.endpoint_config',
+			'service_integration_endpoint.user_config',
+		],
+		'integrations.get': [
+			'service_integration.integration_config',
+			'service_integration.user_config',
+		],
+		'integrations.createEndpoint': [
+			'service_integration_endpoint.endpoint_config',
+			'service_integration_endpoint.user_config',
+		],
+		'integrations.create': [
+			'service_integration.integration_config',
+			'service_integration.user_config',
+		],
+		'integrations.updateEndpoint': [
+			'service_integration_endpoint.endpoint_config',
+			'service_integration_endpoint.user_config',
+		],
+		'integrations.update': [
+			'service_integration.integration_config',
+			'service_integration.user_config',
+		],
 	};
 function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
 	function omit(
@@ -180,6 +195,24 @@ export async function send(
 		throw new AuthMissingError('aiven', 'api_key');
 	headers.set('Authorization', 'Bearer ' + key);
 	const body = fields.body;
+	// Aiven escapes punctuation in a few example keys. Only translate those schema fields.
+	if (body && typeof body === 'object') {
+		const aliases =
+			id === 'kafka.createQuota'
+				? ['client\\-id']
+				: id === 'kafkaMirrorMaker.createReplicationFlow' ||
+						id === 'kafkaMirrorMaker.patchReplicationFlow'
+					? ['topics\\.exclude', 'topics\\.blacklist']
+					: [];
+		for (const name of aliases) {
+			if (!Object.hasOwn(body, name)) continue;
+			const field = name.replace('\\', '');
+			if (Object.hasOwn(body, field))
+				throw new Error('Duplicate field body.' + field);
+			Reflect.set(body, field, Reflect.get(body, name));
+			Reflect.deleteProperty(body, name);
+		}
+	}
 	fields.body = undefined;
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
 	for (const [k, value] of Object.entries(fields)) {
