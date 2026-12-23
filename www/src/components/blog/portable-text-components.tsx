@@ -2,10 +2,11 @@ import type {
 	PortableTextBlockComponent,
 	PortableTextComponents,
 } from '@portabletext/react';
+import { PortableText } from '@portabletext/react';
 import type { PortableTextBlock } from '@portabletext/types';
 import Image from 'next/image';
 import { BlogCodeBlock } from '@/components/blog/blog-code-block';
-import type { CodeBlock, ImageBlock } from '@/lib/blog-blocks';
+import type { CodeBlock, ImageBlock, TableBlock } from '@/lib/blog-blocks';
 import { blockText, headingId } from '@/lib/blog-outline';
 
 // Type, spacing and colour come from .reading-prose (reading.css), so a
@@ -30,6 +31,52 @@ export function makePortableTextComponents(
 	headingIds: ReadonlyMap<string, string> = new Map(),
 ): PortableTextComponents {
 	return { ...baseComponents, block: blockComponents(headingIds) };
+}
+
+function Table({ rows: [header = [], ...rows] }: Pick<TableBlock, 'rows'>) {
+	const text = (cell: PortableTextBlock) => (
+		<PortableText
+			components={{
+				marks: baseComponents.marks,
+				block: ({ children }) => <>{children}</>,
+			}}
+			value={cell}
+		/>
+	);
+
+	return (
+		<div className="reading-table-scroll">
+			<table
+				className="reading-table"
+				// Past a phone's width the table scrolls instead of crushing words.
+				style={{ minWidth: `${header.length * 7}rem` }}
+			>
+				<thead>
+					<tr>
+						{header.map((cell) => (
+							<th key={cell._key} scope="col">
+								{cell.children.length ? (
+									text(cell)
+								) : (
+									<span className="sr-only">Compared on</span>
+								)}
+							</th>
+						))}
+					</tr>
+				</thead>
+				<tbody>
+					{rows.map(([name, ...cells]) => (
+						<tr key={name?._key}>
+							{name && <th scope="row">{text(name)}</th>}
+							{cells.map((cell) => (
+								<td key={cell._key}>{text(cell)}</td>
+							))}
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	);
 }
 
 const baseComponents: PortableTextComponents = {
@@ -71,6 +118,7 @@ const baseComponents: PortableTextComponents = {
 				/>
 			);
 		},
+		table: ({ value }) => <Table rows={(value as TableBlock).rows} />,
 		image: ({ value }) => {
 			const image = value as Partial<ImageBlock> | undefined;
 

@@ -20,4 +20,11 @@ export type ImageBlock = {
 	caption?: string;
 };
 
-export type BlogBlock = PortableTextBlock | CodeBlock | ImageBlock;
+export type TableBlock = {
+	_type: 'table';
+	_key: string;
+	/** Each cell is a paragraph. The first row holds the column headings. */
+	rows: PortableTextBlock[][];
+};
+
+export type BlogBlock = PortableTextBlock | CodeBlock | ImageBlock | TableBlock;

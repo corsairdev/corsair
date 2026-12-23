@@ -59,7 +59,7 @@ export const postInput = z
 		description: text.max(300),
 		author: text.default('Corsair Team'),
 		status: z.enum(['draft', 'published']).default('published'),
-		publishedAt: z.coerce.date().optional(),
+		publishedAt: z.coerce.date().nullish(),
 		metaTitle: text.optional(),
 		metaDescription: text.optional(),
 		keywords: z.array(text).default([]),
@@ -85,7 +85,7 @@ export function parsePostInput(input: unknown) {
 	for (const block of body) {
 		if (block._type === 'image') imagePath.parse((block as ImageBlock).src);
 	}
-	// Readers of a body type every block as text, and check for the other two.
+	// Readers of a body type every block as text, and check for the others.
 	return { ...post, body: body as PortableTextBlock[] };
 }
 
