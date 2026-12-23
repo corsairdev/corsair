@@ -1,0 +1,164 @@
+---
+title: "SigNoz API: Promote"
+sidebarTitle: "Promote"
+description: "SigNoz API reference for Promote: 3 `signoz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SigNoz API reference](/plugins/signoz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## indexMaterializedPaths
+
+`promote.indexMaterializedPaths`
+
+Index materialized paths.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signoz.api.promote.indexMaterializedPaths({
+	body: { signal: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dryRun?: boolean,
+  signal: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  indexed?: JsonValue[] | null,
+  skipped?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPromotedPaths
+
+`promote.listPromotedPaths`
+
+List promoted paths.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.promote.listPromotedPaths({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signal` | `string` | No | — |
+| `context` | `string` | No | — |
+| `promoted` | `boolean` | No | — |
+| `indexes` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## promotePaths
+
+`promote.promotePaths`
+
+Promote paths.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signoz.api.promote.promotePaths({
+	body: [{
+		context: 'body',
+		indexes: [{ fieldDataType: 'string', granularity: 1, type: 'ngrambf_v1(4, 1024, 2, 0)' }],
+		path: 'user.name',
+		promote: true,
+		signal: 'logs',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  context: string,
+  indexes?: {
+    fieldDataType?: string | bool | float64 | int64 | number | "",
+    granularity?: number,
+    type?: string
+  }[],
+  path: string,
+  promote?: boolean,
+  signal: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
