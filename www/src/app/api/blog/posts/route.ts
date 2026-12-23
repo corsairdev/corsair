@@ -1,4 +1,4 @@
-import { eq, inArray } from 'drizzle-orm';
+import { desc, eq, inArray } from 'drizzle-orm';
 import { ZodError, z } from 'zod';
 
 import { db } from '@/db';
@@ -15,13 +15,26 @@ import {
 } from '@/lib/blog-publish';
 import { refreshBlogPost } from '@/lib/blog-refresh';
 
-/** A post as it was published, to edit: `pnpm blog:pull`. */
+/**
+ * With `?slug=`, a post as it was published, to edit: `pnpm blog:pull`.
+ * Without it, every post, the newest first and drafts above them.
+ */
 export async function GET(request: Request) {
 	if (!mayPublish(request)) {
 		return Response.json({ message: 'Not allowed' }, { status: 401 });
 	}
 
-	const slug = new URL(request.url).searchParams.get('slug') ?? '';
+	const slug = new URL(request.url).searchParams.get('slug');
+	if (slug === null) {
+		const { title, status, publishedAt, updatedAt } = blogPost;
+		const posts = await db
+			.select({ slug: blogPost.slug, title, status, publishedAt, updatedAt })
+			.from(blogPost)
+			// A draft has no publish date, and Postgres puts those first.
+			.orderBy(desc(publishedAt), blogPost.slug);
+		return Response.json({ posts });
+	}
+
 	const [post] = await db
 		.select()
 		.from(blogPost)
