@@ -23,7 +23,7 @@ export const ovhcloudEndpointInputSchemas = {
 	'account.getDetails': z.lazy(() => z.strictObject({})),
 	'domain.gets': z.lazy(() =>
 		z.strictObject({
-			iamTags: z.string().optional(),
+			iamTags: z.record(z.string(), z.json()).optional(),
 			whoisOwner: z.string().optional(),
 		}),
 	),
@@ -4701,7 +4701,7 @@ export const ovhcloudEndpointInputSchemas = {
 		z.strictObject({ name: pathId }),
 	),
 	'domain.getZones': z.lazy(() =>
-		z.strictObject({ iamTags: z.string().optional() }),
+		z.strictObject({ iamTags: z.record(z.string(), z.json()).optional() }),
 	),
 	'domain.getZone': z.lazy(() => z.strictObject({ zoneName: pathId })),
 	'domain.getZoneCapabilities': z.lazy(() =>
@@ -5288,7 +5288,9 @@ export const ovhcloudEndpointInputSchemas = {
 	'domain.getUkRegistrars': z.lazy(() =>
 		z.strictObject({ serviceName: pathId }),
 	),
-	'vps.list': z.lazy(() => z.strictObject({ iamTags: z.string().optional() })),
+	'vps.list': z.lazy(() =>
+		z.strictObject({ iamTags: z.record(z.string(), z.json()).optional() }),
+	),
 	'vps.get': z.lazy(() => z.strictObject({ serviceName: pathId })),
 	'vps.edit': z.lazy(() =>
 		z.strictObject({
@@ -5566,7 +5568,7 @@ export const ovhcloudEndpointInputSchemas = {
 	),
 	'vps.terminate': z.lazy(() => z.strictObject({ serviceName: pathId })),
 	'dedicated.listServers': z.lazy(() =>
-		z.strictObject({ iamTags: z.string().optional() }),
+		z.strictObject({ iamTags: z.record(z.string(), z.json()).optional() }),
 	),
 	'dedicated.getServerRegionAvailabilities': z.lazy(() =>
 		z.strictObject({
@@ -5824,12 +5826,12 @@ export const ovhcloudEndpointInputSchemas = {
 								'wordpress',
 							])
 							.optional(),
-						configDriveMetadata: z.string().optional(),
+						configDriveMetadata: z.record(z.string(), z.json()).optional(),
 						configDriveUserData: z.string().optional(),
 						efiBootloaderPath: z.string().optional(),
 						enableLacpBonding: z.boolean().optional(),
 						hostname: z.string().optional(),
-						httpHeaders: z.string().optional(),
+						httpHeaders: z.record(z.string(), z.json()).optional(),
 						imageCheckSum: z.string().optional(),
 						imageCheckSumType: z
 							.enum(['md5', 'sha1', 'sha256', 'sha512'])
@@ -5849,7 +5851,7 @@ export const ovhcloudEndpointInputSchemas = {
 								'pt-pt',
 							])
 							.optional(),
-						nutanixConfiguration: z.string().optional(),
+						nutanixConfiguration: z.record(z.string(), z.json()).optional(),
 						postInstallationScript: z.string().optional(),
 						postInstallationScriptExtension: z.enum(['cmd', 'ps1']).optional(),
 						sshKey: z.string().optional(),
@@ -5857,7 +5859,7 @@ export const ovhcloudEndpointInputSchemas = {
 					})
 					.optional(),
 				operatingSystem: z.string(),
-				properties: z.string().optional(),
+				properties: z.record(z.string(), z.json()).optional(),
 				storage: z
 					.array(
 						z.strictObject({
@@ -6124,7 +6126,7 @@ export const ovhcloudEndpointInputSchemas = {
 		}),
 	),
 	'cloud.getProjects': z.lazy(() =>
-		z.strictObject({ iamTags: z.string().optional() }),
+		z.strictObject({ iamTags: z.record(z.string(), z.json()).optional() }),
 	),
 	'cloud.getProjectV1': z.lazy(() => z.strictObject({ serviceName: pathId })),
 	'cloud.editProject': z.lazy(() =>
@@ -6545,7 +6547,10 @@ export const ovhcloudEndpointInputSchemas = {
 												.nullable()
 												.optional(),
 											prefix: z.string().nullable().optional(),
-											tags: z.string().nullable().optional(),
+											tags: z
+												.record(z.string(), z.json())
+												.nullable()
+												.optional(),
 										})
 										.nullable()
 										.optional(),
@@ -6654,7 +6659,10 @@ export const ovhcloudEndpointInputSchemas = {
 									filter: z
 										.strictObject({
 											prefix: z.string().nullable().optional(),
-											tags: z.string().nullable().optional(),
+											tags: z
+												.record(z.string(), z.json())
+												.nullable()
+												.optional(),
 										})
 										.nullable()
 										.optional(),
@@ -6668,7 +6676,7 @@ export const ovhcloudEndpointInputSchemas = {
 					})
 					.nullable()
 					.optional(),
-				tags: z.string().nullable().optional(),
+				tags: z.record(z.string(), z.json()).nullable().optional(),
 				versioning: z
 					.strictObject({
 						status: z
@@ -7153,7 +7161,7 @@ export const ovhcloudEndpointInputSchemas = {
 		}),
 	),
 	'hosting.getAllWebs': z.lazy(() =>
-		z.strictObject({ iamTags: z.string().optional() }),
+		z.strictObject({ iamTags: z.record(z.string(), z.json()).optional() }),
 	),
 	'hosting.getWebsByAttachedDomain': z.lazy(() =>
 		z.strictObject({ domain: z.string() }),
@@ -8160,7 +8168,7 @@ export const ovhcloudEndpointOutputSchemas = {
 					displayName: z.string().nullish(),
 					id: identifier.nullish(),
 					state: z.string().nullish(),
-					tags: z.string().nullish(),
+					tags: z.record(z.string(), z.json()).nullish(),
 					urn: z.string().nullish(),
 				})
 				.nullish(),
@@ -8378,7 +8386,7 @@ export const ovhcloudEndpointOutputSchemas = {
 					displayName: z.string().nullish(),
 					id: identifier.nullish(),
 					state: z.string().nullish(),
-					tags: z.string().nullish(),
+					tags: z.record(z.string(), z.json()).nullish(),
 					urn: z.string().nullish(),
 				})
 				.nullish(),
@@ -8727,7 +8735,7 @@ export const ovhcloudEndpointOutputSchemas = {
 					displayName: z.string().nullish(),
 					id: identifier.nullish(),
 					state: z.string().nullish(),
-					tags: z.string().nullish(),
+					tags: z.record(z.string(), z.json()).nullish(),
 					urn: z.string().nullish(),
 				})
 				.nullish(),
@@ -8873,10 +8881,7 @@ export const ovhcloudEndpointOutputSchemas = {
 	),
 	'vps.editDisk': z.lazy(() => z.null()),
 	'vps.getDiskMonitoring': z.lazy(() =>
-		z.looseObject({
-			unit: z.string().nullish(),
-			values: z.array(z.looseObject({ value: numeric.nullish() })).nullish(),
-		}),
+		z.looseObject({ unit: z.string().nullish(), value: numeric.nullish() }),
 	),
 	'vps.getDiskUsage': z.lazy(() =>
 		z.looseObject({ unit: z.string().nullish(), value: numeric.nullish() }),
@@ -9092,7 +9097,7 @@ export const ovhcloudEndpointOutputSchemas = {
 					displayName: z.string().nullish(),
 					id: identifier.nullish(),
 					state: z.string().nullish(),
-					tags: z.string().nullish(),
+					tags: z.record(z.string(), z.json()).nullish(),
 					urn: z.string().nullish(),
 				})
 				.nullish(),
@@ -9120,28 +9125,16 @@ export const ovhcloudEndpointOutputSchemas = {
 	'dedicated.getBackupCloudOfferDetails': z.lazy(() =>
 		z.looseObject({
 			maxArchive: z
-				.looseObject({
-					unit: z.string().nullish(),
-					value: z.string().nullish(),
-				})
+				.looseObject({ unit: z.string().nullish(), value: numeric.nullish() })
 				.nullish(),
 			maxBandwidthArchive: z
-				.looseObject({
-					unit: z.string().nullish(),
-					value: z.string().nullish(),
-				})
+				.looseObject({ unit: z.string().nullish(), value: numeric.nullish() })
 				.nullish(),
 			maxBandwidthStorage: z
-				.looseObject({
-					unit: z.string().nullish(),
-					value: z.string().nullish(),
-				})
+				.looseObject({ unit: z.string().nullish(), value: numeric.nullish() })
 				.nullish(),
 			maxStorage: z
-				.looseObject({
-					unit: z.string().nullish(),
-					value: z.string().nullish(),
-				})
+				.looseObject({ unit: z.string().nullish(), value: numeric.nullish() })
 				.nullish(),
 		}),
 	),
@@ -9180,10 +9173,7 @@ export const ovhcloudEndpointOutputSchemas = {
 	'dedicated.getBurst': z.lazy(() =>
 		z.looseObject({
 			capacity: z
-				.looseObject({
-					unit: z.string().nullish(),
-					value: z.string().nullish(),
-				})
+				.looseObject({ unit: z.string().nullish(), value: numeric.nullish() })
 				.nullish(),
 			status: z.string().nullish(),
 		}),
@@ -9248,18 +9238,12 @@ export const ovhcloudEndpointOutputSchemas = {
 		z.looseObject({
 			ftpBackupName: z.string().nullish(),
 			quota: z
-				.looseObject({
-					unit: z.string().nullish(),
-					value: z.string().nullish(),
-				})
+				.looseObject({ unit: z.string().nullish(), value: numeric.nullish() })
 				.nullish(),
 			readOnlyDate: z.string().nullish(),
 			type: z.string().nullish(),
 			usage: z
-				.looseObject({
-					unit: z.string().nullish(),
-					value: z.string().nullish(),
-				})
+				.looseObject({ unit: z.string().nullish(), value: numeric.nullish() })
 				.nullish(),
 		}),
 	),
@@ -9348,7 +9332,7 @@ export const ovhcloudEndpointOutputSchemas = {
 		z.array(
 			z.looseObject({
 				timestamp: numeric.nullish(),
-				value: z.looseObject({ value: z.string().nullish() }).nullish(),
+				value: z.looseObject({ value: numeric.nullish() }).nullish(),
 			}),
 		),
 	),
@@ -9515,10 +9499,7 @@ export const ovhcloudEndpointOutputSchemas = {
 			coresPerProcessor: numeric.nullish(),
 			defaultDiskGroupId: identifier.nullish(),
 			defaultHardwareRaidSize: z
-				.looseObject({
-					unit: z.string().nullish(),
-					value: z.string().nullish(),
-				})
+				.looseObject({ unit: z.string().nullish(), value: numeric.nullish() })
 				.nullish(),
 			defaultHardwareRaidType: z.string().nullish(),
 			description: z.string().nullish(),
@@ -9535,19 +9516,14 @@ export const ovhcloudEndpointOutputSchemas = {
 				.nullish(),
 			formFactor: z.string().nullish(),
 			memorySize: z
-				.looseObject({
-					unit: z.string().nullish(),
-					value: z.string().nullish(),
-				})
+				.looseObject({ unit: z.string().nullish(), value: numeric.nullish() })
 				.nullish(),
 			motherboard: z.string().nullish(),
 			numberOfProcessors: numeric.nullish(),
 			processorArchitecture: z.string().nullish(),
 			processorName: z.string().nullish(),
 			threadsPerProcessor: numeric.nullish(),
-			usbKeys: z
-				.array(z.looseObject({ value: z.string().nullish() }))
-				.nullish(),
+			usbKeys: z.array(z.looseObject({ value: numeric.nullish() })).nullish(),
 		}),
 	),
 	'dedicated.getSpecificationsIp': z.lazy(() =>
@@ -9560,21 +9536,14 @@ export const ovhcloudEndpointOutputSchemas = {
 		z.looseObject({
 			bandwidth: z
 				.looseObject({
-					InternetToOvh: z
-						.looseObject({ value: z.string().nullish() })
-						.nullish(),
-					OvhToInternet: z
-						.looseObject({ value: z.string().nullish() })
-						.nullish(),
-					OvhToOvh: z.looseObject({ value: z.string().nullish() }).nullish(),
+					InternetToOvh: z.looseObject({ value: numeric.nullish() }).nullish(),
+					OvhToInternet: z.looseObject({ value: numeric.nullish() }).nullish(),
+					OvhToOvh: z.looseObject({ value: numeric.nullish() }).nullish(),
 					type: z.string().nullish(),
 				})
 				.nullish(),
 			connection: z
-				.looseObject({
-					unit: z.string().nullish(),
-					value: z.string().nullish(),
-				})
+				.looseObject({ unit: z.string().nullish(), value: numeric.nullish() })
 				.nullish(),
 			ola: z
 				.looseObject({
@@ -9592,18 +9561,14 @@ export const ovhcloudEndpointOutputSchemas = {
 			switching: z.looseObject({ name: z.string().nullish() }).nullish(),
 			traffic: z
 				.looseObject({
-					inputQuotaSize: z
-						.looseObject({ value: z.string().nullish() })
-						.nullish(),
-					inputQuotaUsed: z
-						.looseObject({ value: z.string().nullish() })
-						.nullish(),
+					inputQuotaSize: z.looseObject({ value: numeric.nullish() }).nullish(),
+					inputQuotaUsed: z.looseObject({ value: numeric.nullish() }).nullish(),
 					isThrottled: z.boolean().nullish(),
 					outputQuotaSize: z
-						.looseObject({ value: z.string().nullish() })
+						.looseObject({ value: numeric.nullish() })
 						.nullish(),
 					outputQuotaUsed: z
-						.looseObject({ value: z.string().nullish() })
+						.looseObject({ value: numeric.nullish() })
 						.nullish(),
 					resetQuotaDate: z.string().nullish(),
 				})
@@ -9616,7 +9581,7 @@ export const ovhcloudEndpointOutputSchemas = {
 				.nullish(),
 			vrack: z
 				.looseObject({
-					bandwidth: z.looseObject({ value: z.string().nullish() }).nullish(),
+					bandwidth: z.looseObject({ value: numeric.nullish() }).nullish(),
 					type: z.string().nullish(),
 				})
 				.nullish(),
@@ -9747,7 +9712,7 @@ export const ovhcloudEndpointOutputSchemas = {
 					displayName: z.string().nullish(),
 					id: identifier.nullish(),
 					state: z.string().nullish(),
-					tags: z.string().nullish(),
+					tags: z.record(z.string(), z.json()).nullish(),
 					urn: z.string().nullish(),
 				})
 				.nullish(),
@@ -9931,7 +9896,6 @@ export const ovhcloudEndpointOutputSchemas = {
 				operationIds: z.array(z.string()).nullish(),
 				planCode: z.string().nullish(),
 				region: z.string().nullish(),
-				rescuePassword: z.string().nullish(),
 				sshKey: z
 					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
 					.nullish(),
@@ -10003,7 +9967,6 @@ export const ovhcloudEndpointOutputSchemas = {
 			operationIds: z.array(z.string()).nullish(),
 			planCode: z.string().nullish(),
 			region: z.string().nullish(),
-			rescuePassword: z.string().nullish(),
 			sshKey: z
 				.looseObject({
 					fingerPrint: z.string().nullish(),
@@ -10050,7 +10013,6 @@ export const ovhcloudEndpointOutputSchemas = {
 				operationIds: z.array(z.string()).nullish(),
 				planCode: z.string().nullish(),
 				region: z.string().nullish(),
-				rescuePassword: z.string().nullish(),
 				sshKey: z
 					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
 					.nullish(),
@@ -10153,7 +10115,6 @@ export const ovhcloudEndpointOutputSchemas = {
 			operationIds: z.array(z.string()).nullish(),
 			planCode: z.string().nullish(),
 			region: z.string().nullish(),
-			rescuePassword: z.string().nullish(),
 			sshKey: z
 				.looseObject({
 					fingerPrint: z.string().nullish(),
@@ -10231,7 +10192,6 @@ export const ovhcloudEndpointOutputSchemas = {
 			operationIds: z.array(z.string()).nullish(),
 			planCode: z.string().nullish(),
 			region: z.string().nullish(),
-			rescuePassword: z.string().nullish(),
 			sshKey: z
 				.looseObject({
 					fingerPrint: z.string().nullish(),
@@ -10342,7 +10302,6 @@ export const ovhcloudEndpointOutputSchemas = {
 			operationIds: z.array(z.string()).nullish(),
 			planCode: z.string().nullish(),
 			region: z.string().nullish(),
-			rescuePassword: z.string().nullish(),
 			sshKey: z
 				.looseObject({
 					fingerPrint: z.string().nullish(),
@@ -10419,7 +10378,6 @@ export const ovhcloudEndpointOutputSchemas = {
 			operationIds: z.array(z.string()).nullish(),
 			planCode: z.string().nullish(),
 			region: z.string().nullish(),
-			rescuePassword: z.string().nullish(),
 			sshKey: z
 				.looseObject({
 					fingerPrint: z.string().nullish(),
@@ -11485,7 +11443,7 @@ export const ovhcloudEndpointOutputSchemas = {
 					displayName: z.string().nullish(),
 					id: identifier.nullish(),
 					state: z.string().nullish(),
-					tags: z.string().nullish(),
+					tags: z.record(z.string(), z.json()).nullish(),
 					urn: z.string().nullish(),
 				})
 				.nullish(),
@@ -11500,16 +11458,10 @@ export const ovhcloudEndpointOutputSchemas = {
 			phpVersions: z.array(z.looseObject({})).nullish(),
 			primaryLogin: z.string().nullish(),
 			quotaSize: z
-				.looseObject({
-					unit: z.string().nullish(),
-					value: z.string().nullish(),
-				})
+				.looseObject({ unit: z.string().nullish(), value: numeric.nullish() })
 				.nullish(),
 			quotaUsed: z
-				.looseObject({
-					unit: z.string().nullish(),
-					value: z.string().nullish(),
-				})
+				.looseObject({ unit: z.string().nullish(), value: numeric.nullish() })
 				.nullish(),
 			recommendedOffer: z.string().nullish(),
 			resourceType: z.string().nullish(),
@@ -11523,16 +11475,10 @@ export const ovhcloudEndpointOutputSchemas = {
 			serviceName: z.string().nullish(),
 			state: z.string().nullish(),
 			trafficQuotaSize: z
-				.looseObject({
-					unit: z.string().nullish(),
-					value: z.string().nullish(),
-				})
+				.looseObject({ unit: z.string().nullish(), value: numeric.nullish() })
 				.nullish(),
 			trafficQuotaUsed: z
-				.looseObject({
-					unit: z.string().nullish(),
-					value: z.string().nullish(),
-				})
+				.looseObject({ unit: z.string().nullish(), value: numeric.nullish() })
 				.nullish(),
 			updates: z.array(z.string()).nullish(),
 		}),
@@ -11600,7 +11546,7 @@ export const ovhcloudEndpointOutputSchemas = {
 					recommendedIpV6: z.array(z.string()).nullish(),
 				})
 				.nullish(),
-			records: z.string().nullish(),
+			records: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
 	'hosting.deleteWebAttachedDomainSsl': z.lazy(() =>

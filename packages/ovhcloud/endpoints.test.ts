@@ -193,3 +193,27 @@ it.each(['CA', 'US', 'EU'])(
 		);
 	},
 );
+
+it('omits rescue passwords from every instance result and keeps IAM tag maps', async () => {
+	const tags = {
+		secret: 's',
+		authorization: 'a',
+		token: 't',
+		webhook_url: 'u',
+	};
+	const item = {
+		id: 'instance',
+		name: 'node',
+		rescuePassword: key,
+		iam: { tags },
+	};
+	const result = { id: 'instance', name: 'node', iam: { tags } };
+	for (const c of cases.filter((c) =>
+		JSON.stringify(c.response).includes('rescuePassword'),
+	)) {
+		const list = Array.isArray(c.response);
+		mock.mockResolvedValueOnce(Response.json(list ? [item] : item));
+		expect(await call(c.id, c.args)).toEqual(list ? [result] : result);
+	}
+	expect(mock.mock.calls.length).toBeGreaterThan(5);
+});

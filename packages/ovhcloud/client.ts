@@ -81,6 +81,13 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 			'storage.sftp.password',
 			'storage.swift.password',
 		],
+		'cloud.getAllInstances': ['rescuePassword'],
+		'cloud.createInstance': ['rescuePassword'],
+		'cloud.createInstancesBulk': ['rescuePassword'],
+		'cloud.getInstance': ['rescuePassword'],
+		'cloud.activateInstanceMonthlyBilling': ['rescuePassword'],
+		'cloud.reinstallInstance': ['rescuePassword'],
+		'cloud.resizeInstance': ['rescuePassword'],
 		'hosting.getWeb': ['token'],
 	};
 function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
