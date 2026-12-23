@@ -1,0 +1,1574 @@
+---
+title: "Aiven API: Projects"
+sidebarTitle: "Projects"
+description: "Aiven API reference for Projects: 22 `aiven.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aiven API reference](/plugins/aiven/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createVpc
+
+`projects.createVpc`
+
+Create a VPC in a cloud for the project. OAuth needs projects:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.projects.createVpc({
+	project: 'sample',
+	body: {
+		cloud_name: 'aws-eu-central-1',
+		network_cidr: '192.168.6.0/24',
+		peering_connections: [{
+			peer_azure_app_id: 'adcf7194-d877-4505-a47a-91fefd96e3b8',
+			peer_azure_tenant_id: 'adcf7194-d877-4505-a47a-91fefd96e3b8',
+			peer_cloud_account: '123456789012',
+			peer_region: 'us-east-1',
+			peer_resource_group: 'my-peered-rg',
+			peer_vpc: 'vpc-2f09a348',
+			user_peer_network_cidrs: ['192.168.6.0/24'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cloud_name: string,
+  network_cidr: string,
+  peering_connections: {
+    peer_azure_app_id?: string | number,
+    peer_azure_tenant_id?: string | number,
+    peer_cloud_account: string,
+    peer_region?: string,
+    peer_resource_group?: string,
+    peer_vpc: string,
+    user_peer_network_cidrs?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloud_name` | `string \| null` | No | — |
+| `create_time` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `network_cidr` | `string \| null` | No | — |
+| `peering_connections` | `object[] \| null` | No | — |
+| `pending_build_only_peering_connections` | `string \| null` | No | — |
+| `project_vpc_id` | `string \| number \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `update_time` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="peering_connections full type">
+
+```text
+{
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createVpcPeeringConnection
+
+`projects.createVpcPeeringConnection`
+
+Create a peering connection for a project VPC. OAuth needs projects:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.projects.createVpcPeeringConnection({
+	project: 'sample',
+	project_vpc_id: '123',
+	body: {
+		peer_azure_app_id: 'adcf7194-d877-4505-a47a-91fefd96e3b8',
+		peer_azure_tenant_id: 'adcf7194-d877-4505-a47a-91fefd96e3b8',
+		peer_cloud_account: '123456789012',
+		peer_region: 'us-east-1',
+		peer_resource_group: 'my-peered-rg',
+		peer_vpc: 'vpc-2f09a348',
+		user_peer_network_cidrs: ['192.168.6.0/24'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `project_vpc_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  peer_azure_app_id?: string | number,
+  peer_azure_tenant_id?: string | number,
+  peer_cloud_account: string,
+  peer_region?: string,
+  peer_resource_group?: string,
+  peer_vpc: string,
+  user_peer_network_cidrs?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `create_time` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `peer_azure_app_id` | `string \| number \| null` | No | — |
+| `peer_azure_tenant_id` | `string \| number \| null` | No | — |
+| `peer_cloud_account` | `string \| null` | No | — |
+| `peer_region` | `string \| null` | No | — |
+| `peer_resource_group` | `string \| null` | No | — |
+| `peer_vpc` | `string \| null` | No | — |
+| `peering_connection_id` | `string \| number \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `state_info` | `object \| null` | No | — |
+| `update_time` | `string \| null` | No | — |
+| `user_peer_network_cidrs` | `string[] \| null` | No | — |
+| `vpc_peering_connection_type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state_info full type">
+
+```text
+{
+  message?: string | null,
+  type?: string | null,
+  warnings?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteVpc
+
+`projects.deleteVpc`
+
+Delete a project VPC. OAuth needs projects:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.projects.deleteVpc({ project: 'sample', project_vpc_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `project_vpc_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloud_name` | `string \| null` | No | — |
+| `create_time` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `network_cidr` | `string \| null` | No | — |
+| `peering_connections` | `object[] \| null` | No | — |
+| `pending_build_only_peering_connections` | `string \| null` | No | — |
+| `project_vpc_id` | `string \| number \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `update_time` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="peering_connections full type">
+
+```text
+{
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteVpcPeeringConnection
+
+`projects.deleteVpcPeeringConnection`
+
+Delete a peering connection for a project VPC. OAuth needs projects:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.projects.deleteVpcPeeringConnection({
+	project: 'sample',
+	project_vpc_id: '123',
+	peer_cloud_account: 'sample',
+	peer_vpc: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `project_vpc_id` | `string \| number` | Yes | — |
+| `peer_cloud_account` | `string \| number` | Yes | — |
+| `peer_vpc` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `create_time` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `peer_azure_app_id` | `string \| number \| null` | No | — |
+| `peer_azure_tenant_id` | `string \| number \| null` | No | — |
+| `peer_cloud_account` | `string \| null` | No | — |
+| `peer_region` | `string \| null` | No | — |
+| `peer_resource_group` | `string \| null` | No | — |
+| `peer_vpc` | `string \| null` | No | — |
+| `peering_connection_id` | `string \| number \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `state_info` | `object \| null` | No | — |
+| `update_time` | `string \| null` | No | — |
+| `user_peer_network_cidrs` | `string[] \| null` | No | — |
+| `vpc_peering_connection_type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state_info full type">
+
+```text
+{
+  message?: string | null,
+  type?: string | null,
+  warnings?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteVpcPeeringConnectionWithRegion
+
+`projects.deleteVpcPeeringConnectionWithRegion`
+
+Delete a peering connection for a project VPC. OAuth needs projects:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.projects.deleteVpcPeeringConnectionWithRegion({
+	project: 'sample',
+	project_vpc_id: '123',
+	peer_cloud_account: 'sample',
+	peer_vpc: 'sample',
+	peer_region: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `project_vpc_id` | `string \| number` | Yes | — |
+| `peer_cloud_account` | `string \| number` | Yes | — |
+| `peer_vpc` | `string \| number` | Yes | — |
+| `peer_region` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `create_time` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `peer_azure_app_id` | `string \| number \| null` | No | — |
+| `peer_azure_tenant_id` | `string \| number \| null` | No | — |
+| `peer_cloud_account` | `string \| null` | No | — |
+| `peer_region` | `string \| null` | No | — |
+| `peer_resource_group` | `string \| null` | No | — |
+| `peer_vpc` | `string \| null` | No | — |
+| `peering_connection_id` | `string \| number \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `state_info` | `object \| null` | No | — |
+| `update_time` | `string \| null` | No | — |
+| `user_peer_network_cidrs` | `string[] \| null` | No | — |
+| `vpc_peering_connection_type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state_info full type">
+
+```text
+{
+  message?: string | null,
+  type?: string | null,
+  warnings?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteVpcPeeringConnectionWithResourceGroup
+
+`projects.deleteVpcPeeringConnectionWithResourceGroup`
+
+Delete a peering connection for a project VPC. OAuth needs projects:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.projects.deleteVpcPeeringConnectionWithResourceGroup({
+	project: 'sample',
+	project_vpc_id: '123',
+	peer_cloud_account: 'sample',
+	peer_resource_group: 'sample',
+	peer_vpc: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `project_vpc_id` | `string \| number` | Yes | — |
+| `peer_cloud_account` | `string \| number` | Yes | — |
+| `peer_resource_group` | `string \| number` | Yes | — |
+| `peer_vpc` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `create_time` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `peer_azure_app_id` | `string \| number \| null` | No | — |
+| `peer_azure_tenant_id` | `string \| number \| null` | No | — |
+| `peer_cloud_account` | `string \| null` | No | — |
+| `peer_region` | `string \| null` | No | — |
+| `peer_resource_group` | `string \| null` | No | — |
+| `peer_vpc` | `string \| null` | No | — |
+| `peering_connection_id` | `string \| number \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `state_info` | `object \| null` | No | — |
+| `update_time` | `string \| null` | No | — |
+| `user_peer_network_cidrs` | `string[] \| null` | No | — |
+| `vpc_peering_connection_type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state_info full type">
+
+```text
+{
+  message?: string | null,
+  type?: string | null,
+  warnings?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGenerateSbomDownloadUrl
+
+`projects.getGenerateSbomDownloadUrl`
+
+Generate SBOM for project. OAuth needs projects:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.projects.getGenerateSbomDownloadUrl({ project: 'sample', file_format: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `file_format` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `download_url` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getListProjectVpcPeeringConnectionTypes
+
+`projects.getListProjectVpcPeeringConnectionTypes`
+
+List VPC peering connection types for a project. OAuth needs projects:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.projects.getListProjectVpcPeeringConnectionTypes({ project: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `vpc_peering_connection_types` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="vpc_peering_connection_types full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getServicePlanPrice
+
+`projects.getServicePlanPrice`
+
+Get plan pricing. OAuth needs projects:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.projects.getServicePlanPrice({
+	project: 'sample',
+	service_type: 'sample',
+	service_plan: 'sample',
+	cloud: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_type` | `string \| number` | Yes | — |
+| `service_plan` | `string \| number` | Yes | — |
+| `cloud` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base_price_usd` | `string \| null` | No | — |
+| `cloud_name` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `extra_disk_price_per_gb_usd` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `object_storage_gb_price_usd` | `string \| null` | No | — |
+| `service_plan` | `string \| null` | No | — |
+| `service_type` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getServicePlanSpecs
+
+`projects.getServicePlanSpecs`
+
+Get service plan details. OAuth needs projects:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.projects.getServicePlanSpecs({ project: 'sample', service_type: 'sample', service_plan: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_type` | `string \| number` | Yes | — |
+| `service_plan` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backup_config` | `object \| null` | No | — |
+| `disk_space_cap_mb` | `number \| string \| null` | No | — |
+| `disk_space_mb` | `number \| string \| null` | No | — |
+| `disk_space_step_mb` | `number \| string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `max_memory_percent` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `node_count` | `number \| string \| null` | No | — |
+| `primary_count` | `number \| string \| null` | No | — |
+| `service_plan` | `string \| null` | No | — |
+| `service_type` | `string \| null` | No | — |
+| `shard_count` | `number \| string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="backup_config full type">
+
+```text
+{
+  frequent_interval_minutes?: number | string | null,
+  frequent_oldest_age_minutes?: number | string | null,
+  infrequent_interval_minutes?: number | string | null,
+  infrequent_oldest_age_minutes?: number | string | null,
+  interval?: number | string | null,
+  max_count?: number | string | null,
+  recovery_mode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getServiceTypes
+
+`projects.getServiceTypes`
+
+Get service type details. OAuth needs projects:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.projects.getServiceTypes({ project: 'sample', service_type: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_type` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_version` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `latest_available_version` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `user_config_schema` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVpc
+
+`projects.getVpc`
+
+Get VPC information. OAuth needs projects:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.projects.getVpc({ project: 'sample', project_vpc_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `project_vpc_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloud_name` | `string \| null` | No | — |
+| `create_time` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `network_cidr` | `string \| null` | No | — |
+| `peering_connections` | `object[] \| null` | No | — |
+| `pending_build_only_peering_connections` | `string \| null` | No | — |
+| `project_vpc_id` | `string \| number \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `update_time` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="peering_connections full type">
+
+```text
+{
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAlerts
+
+`projects.listAlerts`
+
+List active alerts for a project. OAuth needs projects:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.projects.listAlerts({ project: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alerts` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alerts full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPrivatelinkAvailability
+
+`projects.listPrivatelinkAvailability`
+
+List Privatelink cloud availability and prices for a project. OAuth needs privatelink:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.projects.listPrivatelinkAvailability({ project: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `privatelink_availability` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="privatelink_availability full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listServicePlan
+
+`projects.listServicePlan`
+
+List service plans. OAuth needs projects:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.projects.listServicePlan({ project: 'sample', service_type: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_type` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `service_plans` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="service_plans full type">
+
+```text
+{
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listServiceTypes
+
+`projects.listServiceTypes`
+
+List service types. OAuth needs projects:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.projects.listServiceTypes({ project: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application` | `object \| null` | No | — |
+| `clickhouse` | `object \| null` | No | — |
+| `dragonfly` | `object \| null` | No | — |
+| `elasticsearch` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `flink` | `object \| null` | No | — |
+| `grafana` | `object \| null` | No | — |
+| `kafka` | `object \| null` | No | — |
+| `kafka_connect` | `object \| null` | No | — |
+| `kafka_mirrormaker` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `mysql` | `object \| null` | No | — |
+| `opensearch` | `object \| null` | No | — |
+| `pg` | `object \| null` | No | — |
+| `redis` | `object \| null` | No | — |
+| `thanos` | `object \| null` | No | — |
+| `valkey` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+  default_version?: string | null,
+  description?: string | null,
+  latest_available_version?: string | null,
+  user_config_schema?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="clickhouse full type">
+
+```text
+{
+  default_version?: string | null,
+  description?: string | null,
+  latest_available_version?: string | null,
+  user_config_schema?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dragonfly full type">
+
+```text
+{
+  default_version?: string | null,
+  description?: string | null,
+  latest_available_version?: string | null,
+  user_config_schema?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="elasticsearch full type">
+
+```text
+{
+  default_version?: string | null,
+  description?: string | null,
+  latest_available_version?: string | null,
+  user_config_schema?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="flink full type">
+
+```text
+{
+  default_version?: string | null,
+  description?: string | null,
+  latest_available_version?: string | null,
+  user_config_schema?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="grafana full type">
+
+```text
+{
+  default_version?: string | null,
+  description?: string | null,
+  latest_available_version?: string | null,
+  user_config_schema?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="kafka full type">
+
+```text
+{
+  default_version?: string | null,
+  description?: string | null,
+  latest_available_version?: string | null,
+  user_config_schema?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="kafka_connect full type">
+
+```text
+{
+  default_version?: string | null,
+  description?: string | null,
+  latest_available_version?: string | null,
+  user_config_schema?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="kafka_mirrormaker full type">
+
+```text
+{
+  default_version?: string | null,
+  description?: string | null,
+  latest_available_version?: string | null,
+  user_config_schema?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mysql full type">
+
+```text
+{
+  default_version?: string | null,
+  description?: string | null,
+  latest_available_version?: string | null,
+  user_config_schema?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="opensearch full type">
+
+```text
+{
+  default_version?: string | null,
+  description?: string | null,
+  latest_available_version?: string | null,
+  user_config_schema?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pg full type">
+
+```text
+{
+  default_version?: string | null,
+  description?: string | null,
+  latest_available_version?: string | null,
+  user_config_schema?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="redis full type">
+
+```text
+{
+  default_version?: string | null,
+  description?: string | null,
+  latest_available_version?: string | null,
+  user_config_schema?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thanos full type">
+
+```text
+{
+  default_version?: string | null,
+  description?: string | null,
+  latest_available_version?: string | null,
+  user_config_schema?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="valkey full type">
+
+```text
+{
+  default_version?: string | null,
+  description?: string | null,
+  latest_available_version?: string | null,
+  user_config_schema?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`projects.listTags`
+
+List all tags attached to this project. OAuth needs projects:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.projects.listTags({ project: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `tags` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVpc
+
+`projects.listVpc`
+
+List VPCs for a project. OAuth needs projects:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.projects.listVpc({ project: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `vpcs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="vpcs full type">
+
+```text
+{
+  state?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refreshVpcPeeringConnections
+
+`projects.refreshVpcPeeringConnections`
+
+Check if the state of peering connections in the cloud has changed. OAuth needs projects:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.projects.refreshVpcPeeringConnections({ project: 'sample', project_vpc_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `project_vpc_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloud_name` | `string \| null` | No | — |
+| `create_time` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `network_cidr` | `string \| null` | No | — |
+| `peering_connections` | `object[] \| null` | No | — |
+| `pending_build_only_peering_connections` | `string \| null` | No | — |
+| `project_vpc_id` | `string \| number \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `update_time` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="peering_connections full type">
+
+```text
+{
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setTags
+
+`projects.setTags`
+
+Set named tags without deleting any existing keys. Use projects.updateTags for removals.
+
+**Risk:** `write`
+
+```ts
+await corsair.aiven.api.projects.setTags({
+	project: 'sample',
+	body: {
+		tags: { owner: 'finance' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTags
+
+`projects.updateTags`
+
+Update one or more tags, creating ones that don't exist, and deleting ones given NULL value. OAuth needs projects:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.projects.updateTags({
+	project: 'sample',
+	body: {
+		tags: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateVpcPeeringConnection
+
+`projects.updateVpcPeeringConnection`
+
+Update user-defined peer network CIDRs for a project VPC. OAuth needs projects:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.projects.updateVpcPeeringConnection({
+	project: 'sample',
+	project_vpc_id: '123',
+	body: {
+		add: [{
+			cidr: '192.168.6.0/24',
+			peer_cloud_account: '123456789012',
+			peer_resource_group: 'my-peered-rg',
+			peer_vpc: 'vpc-2f09a348',
+		}],
+		delete: ['192.168.6.0/24'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `project_vpc_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  add?: {
+    cidr: string,
+    peer_cloud_account: string,
+    peer_resource_group?: string,
+    peer_vpc: string
+  }[],
+  delete?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloud_name` | `string \| null` | No | — |
+| `create_time` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `network_cidr` | `string \| null` | No | — |
+| `peering_connections` | `object[] \| null` | No | — |
+| `pending_build_only_peering_connections` | `string \| null` | No | — |
+| `project_vpc_id` | `string \| number \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `update_time` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="peering_connections full type">
+
+```text
+{
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

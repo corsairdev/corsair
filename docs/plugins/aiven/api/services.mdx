@@ -1,0 +1,2750 @@
+---
+title: "Aiven API: Services"
+sidebarTitle: "Services"
+description: "Aiven API reference for Services: 43 `aiven.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aiven API reference](/plugins/aiven/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approveAzureConnection
+
+`services.approveAzureConnection`
+
+Approve an Azure private endpoint connection pending user approval. OAuth needs privatelink:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.approveAzureConnection({ project: 'sample', service_name: 'sample', privatelink_connection_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `privatelink_connection_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `private_endpoint_id` | `string \| number \| null` | No | — |
+| `privatelink_connection_id` | `string \| number \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `user_ip_address` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`services.create`
+
+Create a service. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.create({
+	project: 'sample',
+	body: {
+		cloud: 'aws-eu-central-1',
+		cmk_id: '12345678-1234-1234-1234-12345678abcd',
+		copy_tags: true,
+		disk_space_mb: 65536,
+		group_name: 'mygroup',
+		maintenance: { dow: 'sunday', time: '12:30:00' },
+		plan: 'hobbyist',
+		project_vpc_id: '1007a317-aa2a-4fb4-9056-93924c5ee46f',
+		service_integrations: [{ integration_type: 'read_replica', source_service: 'myservice' }],
+		service_name: 'db123',
+		service_type: 'pg',
+		static_ips: ['ip350351b76da'],
+		tags: {},
+		tech_emails: [{ email: 'jane@example.com' }],
+		termination_protection: true,
+		user_config: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cloud?: string,
+  cmk_id?: string | number,
+  copy_tags?: boolean,
+  disk_space_mb?: number,
+  group_name?: string,
+  maintenance?: {
+    dow?: monday | tuesday | wednesday | thursday | friday | saturday | sunday,
+    time?: string
+  },
+  plan: string,
+  project_vpc_id?: string | number,
+  service_integrations?: {
+    dest_endpoint_id?: string | number,
+    dest_project?: string,
+    dest_service?: string,
+    integration_type: alert_triage_kafka | alertmanager | application_service_credential | autoscaler | autoscaler_service | caching | clickhouse_credentials | clickhouse_kafka | clickhouse_postgresql | context_catalog_postgresql | dashboard | datadog | datahub_metadata_ingestion | datasource | disaster_recovery | external_aws_cloudwatch_logs | external_aws_cloudwatch_metrics | external_elasticsearch_logs | external_google_cloud_logging | external_opensearch_logs | flink | flink_external_bigquery | flink_external_kafka | flink_external_postgresql | internal_connectivity | jolokia | kafka_connect | kafka_connect_postgresql | kafka_inkless_postgresql | kafka_logs | kafka_mirrormaker | logs | metrics | opensearch_cross_cluster_replication | opensearch_cross_cluster_search | opentelemetry | pg_for_analytics_credentials | postgresql_clickhouse_cdc | prometheus | read_replica | rsyslog | schema_registry_proxy | service_composition | stresstester | thanos_distributed_query | thanos_migrate | thanos_object_storage | thanoscompactor | thanosquery | thanosruler | thanosstore | vector | vmalert,
+    source_endpoint_id?: string | number,
+    source_project?: string,
+    source_service?: string,
+    user_config?: Record<string, JsonValue>
+  }[],
+  service_name: string,
+  service_type: string,
+  static_ips?: string[],
+  tags?: Record<string, JsonValue>,
+  tech_emails?: {
+    email: string
+  }[],
+  termination_protection?: boolean,
+  user_config?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `service` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="service full type">
+
+```text
+{
+  acl?: JsonValue[] | null,
+  backups?: JsonValue[] | null,
+  cloud_description?: string | null,
+  cloud_name?: string | null,
+  cmk_id?: string | number | null,
+  components?: JsonValue[] | null,
+  connection_pools?: JsonValue[] | null,
+  create_time?: string | null,
+  databases?: string[] | null,
+  disk_space_mb?: number | string | null,
+  features?: Record<string, JsonValue> | null,
+  first_use_time?: string | null,
+  group_list?: string[] | null,
+  is_cluster_plan?: boolean | null,
+  kafka_acl?: JsonValue[] | null,
+  maintenance?: {
+  } | null,
+  metadata?: Record<string, JsonValue> | null,
+  node_count?: number | string | null,
+  node_cpu_count?: number | string | null,
+  node_memory_mb?: number | string | null,
+  node_states?: JsonValue[] | null,
+  plan?: string | null,
+  project_vpc_id?: string | number | null,
+  schema_registry_acl?: JsonValue[] | null,
+  server_group?: {
+    type?: string | null
+  } | null,
+  service_integrations?: JsonValue[] | null,
+  service_name?: string | null,
+  service_notifications?: JsonValue[] | null,
+  service_type?: string | null,
+  service_type_description?: string | null,
+  state?: string | null,
+  tags?: Record<string, JsonValue> | null,
+  tech_emails?: JsonValue[] | null,
+  termination_protection?: boolean | null,
+  topics?: JsonValue[] | null,
+  update_time?: string | null,
+  user_config?: Record<string, JsonValue> | null,
+  users?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDatabase
+
+`services.createDatabase`
+
+Create a new logical database for service. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.createDatabase({
+	project: 'sample',
+	service_name: 'sample',
+	body: { database: 'testdb', lc_collate: 'en_US.UTF-8', lc_ctype: 'en_US.UTF-8' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  database: string,
+  lc_collate?: string,
+  lc_ctype?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPrivatelinkAws
+
+`services.createPrivatelinkAws`
+
+Create an AWS Privatelink Endpoint Service. OAuth needs privatelink:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.createPrivatelinkAws({
+	project: 'sample',
+	service_name: 'sample',
+	body: {
+		principals: ['arn:aws:iam::012345678901:root'],
+		supported_regions: ['eu-west-1'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  principals: string[],
+  supported_regions?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aws_service_id` | `string \| number \| null` | No | — |
+| `aws_service_name` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `principals` | `string[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `supported_regions` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPrivatelinkAzure
+
+`services.createPrivatelinkAzure`
+
+Create an Azure Privatelink Service. OAuth needs privatelink:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.createPrivatelinkAzure({
+	project: 'sample',
+	service_name: 'sample',
+	body: {
+		user_subscription_ids: ['adcf7194-d877-4505-a47a-91fefd96e3b8'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  user_subscription_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `azure_service_alias` | `string \| null` | No | — |
+| `azure_service_id` | `string \| number \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `user_subscription_ids` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPrivatelinkGoogle
+
+`services.createPrivatelinkGoogle`
+
+Create a Google Private Service Connect endpoint for a service. OAuth needs privatelink:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.createPrivatelinkGoogle({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `google_service_attachment` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPrivatelinkGoogleConnection
+
+`services.createPrivatelinkGoogleConnection`
+
+Approve a new Google Private Service Connect connection. OAuth needs privatelink:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.createPrivatelinkGoogleConnection({
+	project: 'sample',
+	service_name: 'sample',
+	privatelink_connection_id: '123',
+	body: { user_ip_address: '10.20.30.40' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `privatelink_connection_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  user_ip_address: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `privatelink_connection_id` | `string \| number \| null` | No | — |
+| `psc_connection_id` | `string \| number \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `user_ip_address` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTask
+
+`services.createTask`
+
+Create a new task for service. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.createTask({
+	project: 'sample',
+	service_name: 'sample',
+	body: {
+		create_user_backup: { backup_name: 'influxdb-backup' },
+		dataset_import: { dataset_name: 'pagila' },
+		migration_check: {
+			ignore_dbs: 'db1,db2',
+			ignore_roles: 'role1,role2',
+			method: 'dump',
+			source_project_name: 'myproject',
+			source_service_name: 'db123',
+			source_service_uri: 'mysql://user:pass@host:port/db',
+		},
+		target_version: '18',
+		task_type: 'upgrade_check',
+		upgrade_check: { async: true, target_version: '18' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  create_user_backup?: {
+    backup_name: string
+  },
+  dataset_import?: {
+    dataset_name: pagila
+  },
+  migration_check?: {
+    ignore_dbs?: string,
+    ignore_roles?: string,
+    method?: dump | replication,
+    source_project_name?: string,
+    source_service_name?: string,
+    source_service_uri?: string
+  },
+  target_version?: string,
+  task_type: upgrade_check | migration_check | dataset_import | create_user_backup,
+  upgrade_check?: {
+    async?: boolean,
+    target_version: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  create_time?: string | null,
+  result?: string | null,
+  result_codes?: JsonValue[] | null,
+  success?: boolean | null,
+  task_id?: string | number | null,
+  task_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createUser
+
+`services.createUser`
+
+Create a new (sub) user for service. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.createUser({
+	project: 'sample',
+	service_name: 'sample',
+	body: {
+		access_control: {
+			pg_allow_replication: true,
+			redis_acl_categories: ['+@all'],
+			redis_acl_channels: ['some*chan'],
+			redis_acl_commands: ['-acl'],
+			redis_acl_keys: ['prefix_*'],
+			valkey_acl_categories: ['+@all'],
+			valkey_acl_channels: ['some*chan'],
+			valkey_acl_commands: ['-acl'],
+			valkey_acl_databases: ['0'],
+			valkey_acl_keys: ['prefix_*'],
+		},
+		authentication: 'caching_sha2_password',
+		mysql_grants: ['SELECT', 'DELETE'],
+		username: 'testuser',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  access_control?: {
+    pg_allow_replication?: boolean,
+    redis_acl_categories?: string[],
+    redis_acl_channels?: string[],
+    redis_acl_commands?: string[],
+    redis_acl_keys?: string[],
+    valkey_acl_categories?: string[],
+    valkey_acl_channels?: string[],
+    valkey_acl_commands?: string[],
+    valkey_acl_databases?: string[],
+    valkey_acl_keys?: string[]
+  },
+  authentication?: null | caching_sha2_password | mysql_native_password,
+  mysql_grants?: string[],
+  username: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  access_cert?: string | null,
+  access_cert_not_valid_after_time?: string | null,
+  access_control?: {
+  } | null,
+  authentication?: string | null,
+  expiring_cert_not_valid_after_time?: string | null,
+  password_encryption_type?: string | null,
+  password_updated_time?: string | null,
+  type?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`services.delete`
+
+Terminate a service. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.delete({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteDatabase
+
+`services.deleteDatabase`
+
+Delete a logical database. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.deleteDatabase({ project: 'sample', service_name: 'sample', dbname: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `dbname` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePrivatelinkAws
+
+`services.deletePrivatelinkAws`
+
+Delete an AWS Privatelink Endpoint Service. OAuth needs privatelink:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.deletePrivatelinkAws({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aws_service_id` | `string \| number \| null` | No | — |
+| `aws_service_name` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `principals` | `string[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `supported_regions` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePrivatelinkAzure
+
+`services.deletePrivatelinkAzure`
+
+Delete an Azure Privatelink Service. OAuth needs privatelink:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.deletePrivatelinkAzure({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `azure_service_alias` | `string \| null` | No | — |
+| `azure_service_id` | `string \| number \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `user_subscription_ids` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePrivatelinkGoogle
+
+`services.deletePrivatelinkGoogle`
+
+Delete a Google Private Service Connect endpoint for a service. OAuth needs privatelink:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.deletePrivatelinkGoogle({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `google_service_attachment` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteUser
+
+`services.deleteUser`
+
+Delete a service user. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.deleteUser({ project: 'sample', service_name: 'sample', service_username: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `service_username` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enableWrites
+
+`services.enableWrites`
+
+Temporarily enable writes for a service in read-only mode. Will only work if disk usage is lower than 99.0%. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.enableWrites({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `until` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`services.get`
+
+Get service information. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.services.get({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `include_secrets` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `service` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="service full type">
+
+```text
+{
+  acl?: JsonValue[] | null,
+  backups?: JsonValue[] | null,
+  cloud_description?: string | null,
+  cloud_name?: string | null,
+  cmk_id?: string | number | null,
+  components?: JsonValue[] | null,
+  connection_pools?: JsonValue[] | null,
+  create_time?: string | null,
+  databases?: string[] | null,
+  disk_space_mb?: number | string | null,
+  features?: Record<string, JsonValue> | null,
+  first_use_time?: string | null,
+  group_list?: string[] | null,
+  is_cluster_plan?: boolean | null,
+  kafka_acl?: JsonValue[] | null,
+  maintenance?: {
+  } | null,
+  metadata?: Record<string, JsonValue> | null,
+  node_count?: number | string | null,
+  node_cpu_count?: number | string | null,
+  node_memory_mb?: number | string | null,
+  node_states?: JsonValue[] | null,
+  plan?: string | null,
+  project_vpc_id?: string | number | null,
+  schema_registry_acl?: JsonValue[] | null,
+  server_group?: {
+    type?: string | null
+  } | null,
+  service_integrations?: JsonValue[] | null,
+  service_name?: string | null,
+  service_notifications?: JsonValue[] | null,
+  service_type?: string | null,
+  service_type_description?: string | null,
+  state?: string | null,
+  tags?: Record<string, JsonValue> | null,
+  tech_emails?: JsonValue[] | null,
+  termination_protection?: boolean | null,
+  topics?: JsonValue[] | null,
+  update_time?: string | null,
+  user_config?: Record<string, JsonValue> | null,
+  users?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBackupReport
+
+`services.getBackupReport`
+
+Get service's backup to another region information. OAuth needs services:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.services.getBackupReport({
+	project: 'sample',
+	service_name: 'sample',
+	body: { kafka_topic_name: 'customer_accounts_topic', period: 'hour' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  kafka_topic_name?: string,
+  period?: hour | day | week | month | year
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `metrics` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBackups
+
+`services.getBackups`
+
+Get service backup information. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.services.getBackups({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backup_progress` | `string \| null` | No | — |
+| `backups` | `object[]` | Yes | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `pitr` | `object \| null` | No | — |
+| `previous_backup_locations` | `object[] \| null` | No | — |
+| `scheduled_backup_time` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="backups full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pitr full type">
+
+```text
+{
+  additional_regions?: JsonValue[] | null,
+  primary_region?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_backup_locations full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scheduled_backup_time full type">
+
+```text
+{
+  backup_hour?: number | string | null,
+  backup_interval_hours?: number | string | null,
+  backup_minute?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGetMigrationStatus
+
+`services.getGetMigrationStatus`
+
+Get migration status. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.services.getGetMigrationStatus({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `migration` | `object \| null` | No | — |
+| `migration_detail` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="migration full type">
+
+```text
+{
+  error?: string | null,
+  master_last_io_seconds_ago?: number | string | null,
+  master_link_status?: string | null,
+  method?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="migration_detail full type">
+
+```text
+{
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getListProjectServiceTypes
+
+`services.getListProjectServiceTypes`
+
+List service types for a project. OAuth needs projects:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.services.getListProjectServiceTypes({ project: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `service_types` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="service_types full type">
+
+```text
+{
+  application?: {
+    description?: string | null
+  } | null,
+  clickhouse?: {
+    description?: string | null
+  } | null,
+  dragonfly?: {
+    description?: string | null
+  } | null,
+  elasticsearch?: {
+    description?: string | null
+  } | null,
+  flink?: {
+    description?: string | null
+  } | null,
+  grafana?: {
+    description?: string | null
+  } | null,
+  kafka?: {
+    description?: string | null
+  } | null,
+  kafka_connect?: {
+    description?: string | null
+  } | null,
+  kafka_mirrormaker?: {
+    description?: string | null
+  } | null,
+  mysql?: {
+    description?: string | null
+  } | null,
+  opensearch?: {
+    description?: string | null
+  } | null,
+  pg?: {
+    description?: string | null
+  } | null,
+  redis?: {
+    description?: string | null
+  } | null,
+  thanos?: {
+    description?: string | null
+  } | null,
+  valkey?: {
+    description?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLogs
+
+`services.getLogs`
+
+Get service log entries. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.services.getLogs({
+	project: 'sample',
+	service_name: 'sample',
+	body: {
+		build_id: '01984214-5ea7-7573-9229-f62c10f68b4e',
+		limit: 100,
+		log_type: 'application-run',
+		offset: '23425325',
+		severity: 'warning',
+		sort_order: 'asc',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  build_id?: string | number,
+  limit?: number,
+  log_type?: application-build | application-run,
+  offset?: string,
+  severity?: emerg | alert | crit | err | warning | notice | info | debug,
+  sort_order?: desc | asc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `first_log_offset` | `string \| null` | No | — |
+| `logs` | `object[]` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `offset` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="logs full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPrivatelinkAws
+
+`services.getPrivatelinkAws`
+
+Get AWS Privatelink Endpoint Service information. OAuth needs privatelink:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.services.getPrivatelinkAws({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aws_service_id` | `string \| number \| null` | No | — |
+| `aws_service_name` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `principals` | `string[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `supported_regions` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPrivatelinkAzure
+
+`services.getPrivatelinkAzure`
+
+Get Azure Privatelink Service information. OAuth needs privatelink:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.services.getPrivatelinkAzure({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `azure_service_alias` | `string \| null` | No | — |
+| `azure_service_id` | `string \| number \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `user_subscription_ids` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPrivatelinkGoogle
+
+`services.getPrivatelinkGoogle`
+
+Return status of Google Private Service Connect endpoint. OAuth needs privatelink:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.services.getPrivatelinkGoogle({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `google_service_attachment` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTask
+
+`services.getTask`
+
+Get task result. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.services.getTask({ project: 'sample', service_name: 'sample', task_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  create_time?: string | null,
+  result?: string | null,
+  result_codes?: JsonValue[] | null,
+  success?: boolean | null,
+  task_id?: string | number | null,
+  task_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUser
+
+`services.getUser`
+
+Get details for a single user. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.services.getUser({ project: 'sample', service_name: 'sample', service_username: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `service_username` | `string \| number` | Yes | — |
+| `include_secrets` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  access_cert?: string | null,
+  access_cert_not_valid_after_time?: string | null,
+  access_control?: {
+  } | null,
+  authentication?: string | null,
+  expiring_cert_not_valid_after_time?: string | null,
+  password_encryption_type?: string | null,
+  password_updated_time?: string | null,
+  type?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`services.list`
+
+List services. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.services.list({ project: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `include_secrets` | `boolean` | No | — |
+| `view` | `full \| basic` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `services` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="services full type">
+
+```text
+{
+  state?: string | null,
+  tags?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAlerts
+
+`services.listAlerts`
+
+List active alerts for service. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.services.listAlerts({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alerts` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alerts full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDatabase
+
+`services.listDatabase`
+
+List service databases. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.services.listDatabase({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `maxItems` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `databases` | `object[]` | Yes | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="databases full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPrivatelinkAwsConnection
+
+`services.listPrivatelinkAwsConnection`
+
+List VPC Endpoint connections for an AWS Privatelink Endpoint Service. OAuth needs privatelink:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.services.listPrivatelinkAwsConnection({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connections` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  state?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPrivatelinkAzureConnection
+
+`services.listPrivatelinkAzureConnection`
+
+List private endpoint connections for an Azure Privatelink Service. OAuth needs privatelink:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.services.listPrivatelinkAzureConnection({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connections` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  state?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPrivatelinkGoogleConnection
+
+`services.listPrivatelinkGoogleConnection`
+
+List Google Private Service Connect connections for a service. OAuth needs privatelink:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.services.listPrivatelinkGoogleConnection({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connections` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  state?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectServiceTags
+
+`services.listProjectServiceTags`
+
+List all tags attached to the service. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.services.listProjectServiceTags({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `tags` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refreshPrivatelinkAzure
+
+`services.refreshPrivatelinkAzure`
+
+Refresh the list of Azure private endpoint connections. OAuth needs privatelink:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.refreshPrivatelinkAzure({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refreshPrivatelinkGoogle
+
+`services.refreshPrivatelinkGoogle`
+
+Initiate fetch from cloud & update to aiven DB of connections to this privatelink. OAuth needs privatelink:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.refreshPrivatelinkGoogle({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setProjectServiceTags
+
+`services.setProjectServiceTags`
+
+Set named tags without deleting any existing keys. Use services.updateProjectServiceTags for removals.
+
+**Risk:** `write`
+
+```ts
+await corsair.aiven.api.services.setProjectServiceTags({
+	project: 'sample',
+	service_name: 'sample',
+	body: {
+		tags: { owner: 'finance' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startMaintenance
+
+`services.startMaintenance`
+
+Start maintenance updates. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.startMaintenance({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`services.update`
+
+Update service configuration. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.update({
+	project: 'sample',
+	service_name: 'sample',
+	body: {
+		cloud: 'aws-eu-central-1',
+		cmk_id: '12345678-1234-1234-1234-12345678abcd',
+		disk_space_mb: 65536,
+		group_name: 'mygroup',
+		karapace: true,
+		maintenance: { dow: 'sunday', time: '12:30:00' },
+		plan: 'hobbyist',
+		powered: true,
+		project_vpc_id: '1007a317-aa2a-4fb4-9056-93924c5ee46f',
+		schema_registry_authz: true,
+		tech_emails: [{ email: 'jane@example.com' }],
+		termination_protection: true,
+		user_config: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `allow_unclean_poweroff` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cloud?: string,
+  cmk_id?: string | number,
+  disk_space_mb?: number,
+  group_name?: string,
+  karapace?: boolean,
+  maintenance?: {
+    dow?: monday | tuesday | wednesday | thursday | friday | saturday | sunday,
+    time?: string
+  },
+  plan?: string,
+  powered?: boolean,
+  project_vpc_id?: string | number,
+  schema_registry_authz?: boolean,
+  tech_emails?: {
+    email: string
+  }[],
+  termination_protection?: boolean,
+  user_config?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `service` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="service full type">
+
+```text
+{
+  acl?: JsonValue[] | null,
+  backups?: JsonValue[] | null,
+  cloud_description?: string | null,
+  cloud_name?: string | null,
+  cmk_id?: string | number | null,
+  components?: JsonValue[] | null,
+  connection_pools?: JsonValue[] | null,
+  create_time?: string | null,
+  databases?: string[] | null,
+  disk_space_mb?: number | string | null,
+  features?: Record<string, JsonValue> | null,
+  first_use_time?: string | null,
+  group_list?: string[] | null,
+  is_cluster_plan?: boolean | null,
+  kafka_acl?: JsonValue[] | null,
+  maintenance?: {
+  } | null,
+  metadata?: Record<string, JsonValue> | null,
+  node_count?: number | string | null,
+  node_cpu_count?: number | string | null,
+  node_memory_mb?: number | string | null,
+  node_states?: JsonValue[] | null,
+  plan?: string | null,
+  project_vpc_id?: string | number | null,
+  schema_registry_acl?: JsonValue[] | null,
+  server_group?: {
+    type?: string | null
+  } | null,
+  service_integrations?: JsonValue[] | null,
+  service_name?: string | null,
+  service_notifications?: JsonValue[] | null,
+  service_type?: string | null,
+  service_type_description?: string | null,
+  state?: string | null,
+  tags?: Record<string, JsonValue> | null,
+  tech_emails?: JsonValue[] | null,
+  termination_protection?: boolean | null,
+  topics?: JsonValue[] | null,
+  update_time?: string | null,
+  user_config?: Record<string, JsonValue> | null,
+  users?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePrivatelinkAws
+
+`services.updatePrivatelinkAws`
+
+Update an AWS Privatelink Endpoint Service. OAuth needs privatelink:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.updatePrivatelinkAws({
+	project: 'sample',
+	service_name: 'sample',
+	body: {
+		principals: ['arn:aws:iam::012345678901:root'],
+		supported_regions: ['eu-west-1'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  principals?: string[],
+  supported_regions?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aws_service_id` | `string \| number \| null` | No | — |
+| `aws_service_name` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `principals` | `string[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `supported_regions` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePrivatelinkAzure
+
+`services.updatePrivatelinkAzure`
+
+Update an Azure Privatelink Service. OAuth needs privatelink:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.updatePrivatelinkAzure({
+	project: 'sample',
+	service_name: 'sample',
+	body: {
+		user_subscription_ids: ['adcf7194-d877-4505-a47a-91fefd96e3b8'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  user_subscription_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `azure_service_alias` | `string \| null` | No | — |
+| `azure_service_id` | `string \| number \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `user_subscription_ids` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePrivatelinkAzureConnection
+
+`services.updatePrivatelinkAzureConnection`
+
+Update a private endpoint connection for an Azure Privatelink Service. OAuth needs privatelink:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.updatePrivatelinkAzureConnection({
+	project: 'sample',
+	service_name: 'sample',
+	privatelink_connection_id: '123',
+	body: { user_ip_address: '10.20.30.40' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `privatelink_connection_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  user_ip_address: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `private_endpoint_id` | `string \| number \| null` | No | — |
+| `privatelink_connection_id` | `string \| number \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `user_ip_address` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProjectServiceTags
+
+`services.updateProjectServiceTags`
+
+Update one or more tags, creating ones that don't exist, and deleting ones given NULL value. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.services.updateProjectServiceTags({
+	project: 'sample',
+	service_name: 'sample',
+	body: {
+		tags: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

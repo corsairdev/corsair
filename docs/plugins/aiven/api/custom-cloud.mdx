@@ -1,0 +1,612 @@
+---
+title: "Aiven API: Custom Cloud"
+sidebarTitle: "Custom Cloud"
+description: "Aiven API reference for Custom Cloud: 7 `aiven.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aiven API reference](/plugins/aiven/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createEnvironment
+
+`customCloud.createEnvironment`
+
+Create a custom cloud. OAuth needs accounts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.customCloud.createEnvironment({
+	organization_id: '123',
+	body: {
+		cloud_provider: 'aws',
+		cloud_region: 'eu-west-1',
+		contact_emails: [{ email: 'jane@example.com', real_name: 'Jane Smith', role: 'admin' }],
+		deployment_model: 'standard',
+		display_name: 'byoc-cloud-prod-eu-west-1',
+		reserved_cidr: '192.168.6.0/24',
+		tags: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cloud_provider: aws | azure | google | oracle,
+  cloud_region: string,
+  contact_emails?: {
+    email: string,
+    real_name?: string,
+    role?: string
+  }[],
+  deployment_model: direct_ipsec_ingress | ipsec_ingress | standard | standard_public | pci_dss | hipaa,
+  display_name: string,
+  reserved_cidr: string,
+  tags?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_cloud_environment` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_cloud_environment full type">
+
+```text
+{
+  aiven_aws_account_principal?: string | null,
+  aiven_aws_assume_role_external_id?: string | number | null,
+  aiven_aws_object_storage_credentials_creator_arn?: string | null,
+  aiven_aws_object_storage_user_arn?: string | null,
+  aiven_azure_cce_client_id?: string | number | null,
+  aiven_google_account_principal?: string | null,
+  aiven_management_cidr_blocks?: string[] | null,
+  aiven_object_storage_credentials_creator_user?: string | null,
+  aws_iam_role_arn?: string | null,
+  aws_subnets_bastion?: Record<string, JsonValue> | null,
+  aws_subnets_workload?: Record<string, JsonValue> | null,
+  azure_subscription_id?: string | number | null,
+  azure_tenant_id?: string | number | null,
+  bucket_names?: Record<string, JsonValue> | null,
+  byoc_resource_tags?: Record<string, JsonValue> | null,
+  byoc_unique_name?: string | null,
+  cloud_provider?: string | null,
+  cloud_region?: string | null,
+  contact_emails?: JsonValue[] | null,
+  custom_cloud_environment_id?: string | number | null,
+  custom_cloud_names?: string[] | null,
+  deployment_model?: string | null,
+  display_name?: string | null,
+  errors?: JsonValue[] | null,
+  google_bastion_cidr?: string | null,
+  google_privilege_bearing_service_account_id?: string | number | null,
+  google_workload_cidr?: string | null,
+  oracle_compartment_id?: string | number | null,
+  oracle_subnet_bastion?: string | null,
+  oracle_subnet_workload?: string | null,
+  reserved_cidr?: string | null,
+  state?: string | null,
+  tags?: Record<string, JsonValue> | null,
+  update_time?: string | null,
+  use_customer_owned_storage?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteEnvironment
+
+`customCloud.deleteEnvironment`
+
+Delete a custom cloud. OAuth needs accounts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.customCloud.deleteEnvironment({ organization_id: '123', custom_cloud_environment_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | — |
+| `custom_cloud_environment_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEnvironment
+
+`customCloud.getEnvironment`
+
+Retrieve a custom cloud. OAuth needs accounts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.customCloud.getEnvironment({ organization_id: '123', custom_cloud_environment_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | — |
+| `custom_cloud_environment_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_cloud_environment` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_cloud_environment full type">
+
+```text
+{
+  aiven_aws_account_principal?: string | null,
+  aiven_aws_assume_role_external_id?: string | number | null,
+  aiven_aws_object_storage_credentials_creator_arn?: string | null,
+  aiven_aws_object_storage_user_arn?: string | null,
+  aiven_azure_cce_client_id?: string | number | null,
+  aiven_google_account_principal?: string | null,
+  aiven_management_cidr_blocks?: string[] | null,
+  aiven_object_storage_credentials_creator_user?: string | null,
+  aws_iam_role_arn?: string | null,
+  aws_subnets_bastion?: Record<string, JsonValue> | null,
+  aws_subnets_workload?: Record<string, JsonValue> | null,
+  azure_subscription_id?: string | number | null,
+  azure_tenant_id?: string | number | null,
+  bucket_names?: Record<string, JsonValue> | null,
+  byoc_resource_tags?: Record<string, JsonValue> | null,
+  byoc_unique_name?: string | null,
+  cloud_provider?: string | null,
+  cloud_region?: string | null,
+  contact_emails?: JsonValue[] | null,
+  custom_cloud_environment_id?: string | number | null,
+  custom_cloud_names?: string[] | null,
+  deployment_model?: string | null,
+  display_name?: string | null,
+  errors?: JsonValue[] | null,
+  google_bastion_cidr?: string | null,
+  google_privilege_bearing_service_account_id?: string | number | null,
+  google_workload_cidr?: string | null,
+  oracle_compartment_id?: string | number | null,
+  oracle_subnet_bastion?: string | null,
+  oracle_subnet_workload?: string | null,
+  reserved_cidr?: string | null,
+  state?: string | null,
+  tags?: Record<string, JsonValue> | null,
+  update_time?: string | null,
+  use_customer_owned_storage?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEnvironmentPermissions
+
+`customCloud.getEnvironmentPermissions`
+
+Retrieve custom cloud permissions. OAuth needs accounts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.customCloud.getEnvironmentPermissions({ organization_id: '123', custom_cloud_environment_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | — |
+| `custom_cloud_environment_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `string[]` | Yes | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `projects` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## provisionEnvironment
+
+`customCloud.provisionEnvironment`
+
+Provision custom cloud resources in Aiven. OAuth needs accounts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.customCloud.provisionEnvironment({
+	organization_id: '123',
+	custom_cloud_environment_id: '123',
+	body: {
+		aws_iam_role_arn: 'arn:aws:iam::012345678901:root',
+		azure_subscription_id: '12345678-1234-1234-1234-123456789abc',
+		azure_tenant_id: '12345678-1234-1234-1234-123456789abc',
+		google_privilege_bearing_service_account_id: 'projects/your-project/serviceAccounts/infrastructure@your-project.iam.gserviceaccount.com',
+		oracle_compartment_id: 'ocid1.tenancy.oc1..aaaaaaaaba3pv6wkcr4jqae5f44n2b2m2yt2j6rx32uzr4h25vqstifsfdsq',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | — |
+| `custom_cloud_environment_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  aws_iam_role_arn?: string,
+  azure_subscription_id?: string | number,
+  azure_tenant_id?: string | number,
+  google_privilege_bearing_service_account_id?: string | number,
+  oracle_compartment_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_cloud_environment` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_cloud_environment full type">
+
+```text
+{
+  aiven_aws_account_principal?: string | null,
+  aiven_aws_assume_role_external_id?: string | number | null,
+  aiven_aws_object_storage_credentials_creator_arn?: string | null,
+  aiven_aws_object_storage_user_arn?: string | null,
+  aiven_azure_cce_client_id?: string | number | null,
+  aiven_google_account_principal?: string | null,
+  aiven_management_cidr_blocks?: string[] | null,
+  aiven_object_storage_credentials_creator_user?: string | null,
+  aws_iam_role_arn?: string | null,
+  aws_subnets_bastion?: Record<string, JsonValue> | null,
+  aws_subnets_workload?: Record<string, JsonValue> | null,
+  azure_subscription_id?: string | number | null,
+  azure_tenant_id?: string | number | null,
+  bucket_names?: Record<string, JsonValue> | null,
+  byoc_resource_tags?: Record<string, JsonValue> | null,
+  byoc_unique_name?: string | null,
+  cloud_provider?: string | null,
+  cloud_region?: string | null,
+  contact_emails?: JsonValue[] | null,
+  custom_cloud_environment_id?: string | number | null,
+  custom_cloud_names?: string[] | null,
+  deployment_model?: string | null,
+  display_name?: string | null,
+  errors?: JsonValue[] | null,
+  google_bastion_cidr?: string | null,
+  google_privilege_bearing_service_account_id?: string | number | null,
+  google_workload_cidr?: string | null,
+  oracle_compartment_id?: string | number | null,
+  oracle_subnet_bastion?: string | null,
+  oracle_subnet_workload?: string | null,
+  reserved_cidr?: string | null,
+  state?: string | null,
+  tags?: Record<string, JsonValue> | null,
+  update_time?: string | null,
+  use_customer_owned_storage?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setEnvironmentPermissions
+
+`customCloud.setEnvironmentPermissions`
+
+Update custom cloud permissions. OAuth needs accounts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.customCloud.setEnvironmentPermissions({
+	organization_id: '123',
+	custom_cloud_environment_id: '123',
+	body: {
+		accounts: ['a22ba494e096', 'a441b467e067'],
+		projects: ['project-prod', 'project-dev'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | — |
+| `custom_cloud_environment_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  accounts: string[],
+  projects: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEnvironment
+
+`customCloud.updateEnvironment`
+
+Update a custom cloud. OAuth needs accounts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.customCloud.updateEnvironment({
+	organization_id: '123',
+	custom_cloud_environment_id: '123',
+	body: {
+		aws_iam_role_arn: 'arn:aws:iam::012345678901:root',
+		azure_subscription_id: '12345678-1234-1234-1234-123456789abc',
+		azure_tenant_id: '12345678-1234-1234-1234-123456789abc',
+		cloud_provider: 'aws',
+		cloud_region: 'eu-west-1',
+		contact_emails: [{ email: 'jane@example.com', real_name: 'Jane Smith', role: 'admin' }],
+		deployment_model: 'standard',
+		display_name: 'byoc-cloud-prod-eu-west-1',
+		google_privilege_bearing_service_account_id: 'projects/your-project/serviceAccounts/infrastructure@your-project.iam.gserviceaccount.com',
+		oracle_compartment_id: 'ocid1.tenancy.oc1..aaaaaaaaba3pv6wkcr4jqae5f44n2b2m2yt2j6rx32uzr4h25vqstifsfdsq',
+		reserved_cidr: '192.168.6.0/24',
+		tags: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | — |
+| `custom_cloud_environment_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  aws_iam_role_arn?: string,
+  azure_subscription_id?: string | number,
+  azure_tenant_id?: string | number,
+  cloud_provider?: aws | azure | google | oracle,
+  cloud_region?: string,
+  contact_emails?: {
+    email: string,
+    real_name?: string,
+    role?: string
+  }[],
+  deployment_model?: direct_ipsec_ingress | ipsec_ingress | standard | standard_public | pci_dss | hipaa,
+  display_name?: string,
+  google_privilege_bearing_service_account_id?: string | number,
+  oracle_compartment_id?: string | number,
+  reserved_cidr?: string,
+  tags?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_cloud_environment` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_cloud_environment full type">
+
+```text
+{
+  aiven_aws_account_principal?: string | null,
+  aiven_aws_assume_role_external_id?: string | number | null,
+  aiven_aws_object_storage_credentials_creator_arn?: string | null,
+  aiven_aws_object_storage_user_arn?: string | null,
+  aiven_azure_cce_client_id?: string | number | null,
+  aiven_google_account_principal?: string | null,
+  aiven_management_cidr_blocks?: string[] | null,
+  aiven_object_storage_credentials_creator_user?: string | null,
+  aws_iam_role_arn?: string | null,
+  aws_subnets_bastion?: Record<string, JsonValue> | null,
+  aws_subnets_workload?: Record<string, JsonValue> | null,
+  azure_subscription_id?: string | number | null,
+  azure_tenant_id?: string | number | null,
+  bucket_names?: Record<string, JsonValue> | null,
+  byoc_resource_tags?: Record<string, JsonValue> | null,
+  byoc_unique_name?: string | null,
+  cloud_provider?: string | null,
+  cloud_region?: string | null,
+  contact_emails?: JsonValue[] | null,
+  custom_cloud_environment_id?: string | number | null,
+  custom_cloud_names?: string[] | null,
+  deployment_model?: string | null,
+  display_name?: string | null,
+  errors?: JsonValue[] | null,
+  google_bastion_cidr?: string | null,
+  google_privilege_bearing_service_account_id?: string | number | null,
+  google_workload_cidr?: string | null,
+  oracle_compartment_id?: string | number | null,
+  oracle_subnet_bastion?: string | null,
+  oracle_subnet_workload?: string | null,
+  reserved_cidr?: string | null,
+  state?: string | null,
+  tags?: Record<string, JsonValue> | null,
+  update_time?: string | null,
+  use_customer_owned_storage?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

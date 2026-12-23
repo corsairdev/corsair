@@ -1,0 +1,2033 @@
+---
+title: "Aiven API: Kafka"
+sidebarTitle: "Kafka"
+description: "Aiven API reference for Kafka: 32 `aiven.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aiven API reference](/plugins/aiven/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAcl
+
+`kafka.addAcl`
+
+Add Aiven Kafka ACL entry. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.kafka.addAcl({
+	project: 'sample',
+	service_name: 'sample',
+	body: { permission: 'readwrite', topic: 'top*', username: 'admin*' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  permission: admin | read | readwrite | write,
+  topic: string,
+  username: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acl` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acl full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addNativeAcl
+
+`kafka.addNativeAcl`
+
+Add a Kafka-native ACL entry. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.kafka.addNativeAcl({
+	project: 'sample',
+	service_name: 'sample',
+	body: {
+		host: '*',
+		operation: 'Read',
+		pattern_type: 'LITERAL',
+		permission_type: 'ALLOW',
+		principal: 'User:alice',
+		resource_name: 'events',
+		resource_type: 'Topic',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  host?: string,
+  operation: All | Alter | AlterConfigs | ClusterAction | Create | CreateTokens | Delete | Describe | DescribeConfigs | DescribeTokens | IdempotentWrite | Read | Write,
+  pattern_type: LITERAL | PREFIXED,
+  permission_type: ALLOW | DENY,
+  principal: string,
+  resource_name: string,
+  resource_type: Topic | Group | Cluster | TransactionalId | DelegationToken | User
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acl` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acl full type">
+
+```text
+{
+  host?: string | null,
+  id?: string | number | null,
+  operation?: string | null,
+  pattern_type?: string | null,
+  permission_type?: string | null,
+  principal?: string | null,
+  resource_name?: string | null,
+  resource_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addSchemaRegistryAcl
+
+`kafka.addSchemaRegistryAcl`
+
+Add a Schema Registry ACL entry. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.kafka.addSchemaRegistryAcl({
+	project: 'sample',
+	service_name: 'sample',
+	body: { permission: 'schema_registry_read', resource: 'Config:', username: 'admin*' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  permission: schema_registry_read | schema_registry_write,
+  resource: string,
+  username: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acl` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acl full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkSchemaCompatibility
+
+`kafka.checkSchemaCompatibility`
+
+Check compatibility of schema in Schema Registry. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.kafka.checkSchemaCompatibility({
+	project: 'sample',
+	service_name: 'sample',
+	subject_name: 'sample',
+	version_id: '123',
+	body: { schema: '{"type": "string"}', schemaType: 'AVRO' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `subject_name` | `string \| number` | Yes | — |
+| `version_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  schema: string,
+  schemaType?: AVRO | JSON | PROTOBUF
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `is_compatible` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `messages` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createQuota
+
+`kafka.createQuota`
+
+Create Kafka quota. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.kafka.createQuota({
+	project: 'sample',
+	service_name: 'sample',
+	body: {
+		'client\\-id': 'abc123',
+		consumer_byte_rate: '1048576',
+		producer_byte_rate: '1048576',
+		request_percentage: '25',
+		user: 'alice',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  client\-id?: string,
+  consumer_byte_rate?: number | string,
+  producer_byte_rate?: number | string,
+  request_percentage?: number | string,
+  user?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTopic
+
+`kafka.createTopic`
+
+Create a Kafka topic. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.kafka.createTopic({
+	project: 'sample',
+	service_name: 'sample',
+	body: {
+		cleanup_policy: 'delete',
+		config: {
+			cleanup_policy: 'delete',
+			compression_type: 'zstd',
+			delete_retention_ms: 0,
+			diskless_enable: false,
+			file_delete_delay_ms: 0,
+			flush_messages: 0,
+			flush_ms: 0,
+			index_interval_bytes: 0,
+			local_retention_bytes: -2,
+			local_retention_ms: -2,
+			max_compaction_lag_ms: 0,
+			max_message_bytes: 0,
+			message_downconversion_enable: true,
+			message_format_version: '2.7-IV2',
+			message_timestamp_after_max_ms: 0,
+			message_timestamp_before_max_ms: 0,
+			message_timestamp_difference_max_ms: 0,
+			message_timestamp_type: 'CreateTime',
+			min_cleanable_dirty_ratio: 0.5,
+			min_compaction_lag_ms: 0,
+			min_insync_replicas: 2,
+			preallocate: false,
+			remote_storage_enable: false,
+			retention_bytes: -1,
+			retention_ms: 604800000,
+			segment_bytes: 1073741824,
+			segment_index_bytes: 0,
+			segment_jitter_ms: 0,
+			segment_ms: 1,
+			unclean_leader_election_enable: false,
+		},
+		min_insync_replicas: 2,
+		owner_user_group_id: 'ug22ba494e096',
+		partitions: 1,
+		replication: 2,
+		retention_bytes: -1,
+		retention_hours: 72,
+		tags: [{ key: 'My-tag_key', value: 'My tag value, value.' }],
+		topic_description: 'Platform events',
+		topic_name: 'mytopic',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cleanup_policy?: delete | compact | compact,
+  delete,
+  config?: {
+    cleanup_policy?: delete | compact | compact,
+    delete,
+    compression_type?: snappy | gzip | lz4 | producer | uncompressed | zstd,
+    delete_retention_ms?: number,
+    diskless_enable?: boolean,
+    file_delete_delay_ms?: number,
+    flush_messages?: number,
+    flush_ms?: number,
+    index_interval_bytes?: number,
+    local_retention_bytes?: number,
+    local_retention_ms?: number,
+    max_compaction_lag_ms?: number,
+    max_message_bytes?: number,
+    message_downconversion_enable?: boolean,
+    message_format_version?: 0.8.0 | 0.8.1 | 0.8.2 | 0.9.0 | 0.10.0 | 0.10.0-IV0 | 0.10.0-IV1 | 0.10.1 | 0.10.1-IV0 | 0.10.1-IV1 | 0.10.1-IV2 | 0.10.2 | 0.10.2-IV0 | 0.11.0 | 0.11.0-IV0 | 0.11.0-IV1 | 0.11.0-IV2 | 1.0 | 1.0-IV0 | 1.1 | 1.1-IV0 | 2.0 | 2.0-IV0 | 2.0-IV1 | 2.1 | 2.1-IV0 | 2.1-IV1 | 2.1-IV2 | 2.2 | 2.2-IV0 | 2.2-IV1 | 2.3 | 2.3-IV0 | 2.3-IV1 | 2.4 | 2.4-IV0 | 2.4-IV1 | 2.5 | 2.5-IV0 | 2.6 | 2.6-IV0 | 2.7 | 2.7-IV0 | 2.7-IV1 | 2.7-IV2 | 2.8 | 2.8-IV0 | 2.8-IV1 | 3.0 | 3.0-IV0 | 3.0-IV1 | 3.1 | 3.1-IV0 | 3.2 | 3.2-IV0 | 3.3 | 3.3-IV0 | 3.3-IV1 | 3.3-IV2 | 3.3-IV3 | 3.4 | 3.4-IV0 | 3.5 | 3.5-IV0 | 3.5-IV1 | 3.5-IV2 | 3.6 | 3.6-IV0 | 3.6-IV1 | 3.6-IV2 | 3.7 | 3.7-IV0 | 3.7-IV1 | 3.7-IV2 | 3.7-IV3 | 3.7-IV4 | 3.8 | 3.8-IV0 | 3.9 | 3.9-IV0 | 3.9-IV1 | 4.0 | 4.0-IV0 | 4.1 | 4.1-IV0 | 4.2 | 4.2-IV0 | 4.3 | 4.3-IV0 | 4.4 | 4.4-IV0 | 4.4-IV1 | 4.4-IV2,
+    message_timestamp_after_max_ms?: number,
+    message_timestamp_before_max_ms?: number,
+    message_timestamp_difference_max_ms?: number,
+    message_timestamp_type?: CreateTime | LogAppendTime,
+    min_cleanable_dirty_ratio?: number,
+    min_compaction_lag_ms?: number,
+    min_insync_replicas?: number,
+    preallocate?: boolean,
+    remote_storage_enable?: boolean,
+    retention_bytes?: number,
+    retention_ms?: number,
+    segment_bytes?: number,
+    segment_index_bytes?: number,
+    segment_jitter_ms?: number,
+    segment_ms?: number,
+    unclean_leader_election_enable?: boolean
+  },
+  min_insync_replicas?: number,
+  owner_user_group_id?: string | number,
+  partitions?: number,
+  replication?: number,
+  retention_bytes?: number,
+  retention_hours?: number,
+  tags?: {
+    key: string,
+    value: string
+  }[],
+  topic_description?: string,
+  topic_name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAcl
+
+`kafka.deleteAcl`
+
+Delete a Kafka ACL entry. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.kafka.deleteAcl({ project: 'sample', service_name: 'sample', kafka_acl_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `kafka_acl_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acl` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acl full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteNativeAcl
+
+`kafka.deleteNativeAcl`
+
+Delete a Kafka-native ACL entry. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.kafka.deleteNativeAcl({ project: 'sample', service_name: 'sample', kafka_acl_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `kafka_acl_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteQuota
+
+`kafka.deleteQuota`
+
+Delete Kafka quota. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.kafka.deleteQuota({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `client-id` | `string` | No | — |
+| `user` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSchemaRegistryAcl
+
+`kafka.deleteSchemaRegistryAcl`
+
+Delete a Schema Registry ACL entry. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.kafka.deleteSchemaRegistryAcl({ project: 'sample', service_name: 'sample', schema_registry_acl_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `schema_registry_acl_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acl` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acl full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSchemaRegistrySubject
+
+`kafka.deleteSchemaRegistrySubject`
+
+Delete Schema Registry subject. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.kafka.deleteSchemaRegistrySubject({ project: 'sample', service_name: 'sample', subject_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `subject_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSchemaRegistrySubjectVersion
+
+`kafka.deleteSchemaRegistrySubjectVersion`
+
+Delete Schema Registry subject version. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.kafka.deleteSchemaRegistrySubjectVersion({
+	project: 'sample',
+	service_name: 'sample',
+	subject_name: 'sample',
+	version_id: '123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `subject_name` | `string \| number` | Yes | — |
+| `version_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTopic
+
+`kafka.deleteTopic`
+
+Delete a Kafka topic. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.kafka.deleteTopic({ project: 'sample', service_name: 'sample', topic_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `topic_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNativeAcl
+
+`kafka.getNativeAcl`
+
+Get single Kafka-native ACL entry. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.kafka.getNativeAcl({ project: 'sample', service_name: 'sample', kafka_acl_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `kafka_acl_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acl` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acl full type">
+
+```text
+{
+  host?: string | null,
+  id?: string | number | null,
+  operation?: string | null,
+  pattern_type?: string | null,
+  permission_type?: string | null,
+  principal?: string | null,
+  resource_name?: string | null,
+  resource_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQuotaDescribe
+
+`kafka.getQuotaDescribe`
+
+Describe Specific Kafka quotas. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.kafka.getQuotaDescribe({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `client-id` | `string` | No | — |
+| `user` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `quota` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="quota full type">
+
+```text
+{
+  client\-id?: string | null,
+  consumer_byte_rate?: number | string | null,
+  producer_byte_rate?: number | string | null,
+  request_percentage?: number | string | null,
+  user?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSchemaRegistrySchema
+
+`kafka.getSchemaRegistrySchema`
+
+Get schema in Schema Registry. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.kafka.getSchemaRegistrySchema({ project: 'sample', service_name: 'sample', schema_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `schema_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSchemaRegistrySubjects
+
+`kafka.getSchemaRegistrySubjects`
+
+Lists Schema Registry subjects. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.kafka.getSchemaRegistrySubjects({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subjects` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSchemaRegistrySubjectVersion
+
+`kafka.getSchemaRegistrySubjectVersion`
+
+Get Schema Registry Subject version. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.kafka.getSchemaRegistrySubjectVersion({
+	project: 'sample',
+	service_name: 'sample',
+	subject_name: 'sample',
+	version_id: '123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `subject_name` | `string \| number` | Yes | — |
+| `version_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `version` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  id?: string | number | null,
+  references?: JsonValue[] | null,
+  schema?: string | null,
+  schemaType?: string | null,
+  subject?: string | null,
+  version?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSchemaRegistrySubjectVersions
+
+`kafka.getSchemaRegistrySubjectVersions`
+
+Get Schema Registry subject versions. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.kafka.getSchemaRegistrySubjectVersions({ project: 'sample', service_name: 'sample', subject_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `subject_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `versions` | `(number \| string)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTieredStorageStorageUsageByTopic
+
+`kafka.getTieredStorageStorageUsageByTopic`
+
+Get the Kafka tiered storage object storage usage by topic. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.kafka.getTieredStorageStorageUsageByTopic({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `storage_usage` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTieredStorageStorageUsageTotal
+
+`kafka.getTieredStorageStorageUsageTotal`
+
+Get the Kafka tiered storage total object storage usage. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.kafka.getTieredStorageStorageUsageTotal({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `total_storage_usage` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTieredStorageSummary
+
+`kafka.getTieredStorageSummary`
+
+Get the Kafka tiered storage summary. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.kafka.getTieredStorageSummary({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_cost` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `forecasted_cost` | `string \| null` | No | — |
+| `forecasted_rate` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `storage_usage_history` | `object \| null` | No | — |
+| `total_storage_usage` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="storage_usage_history full type">
+
+```text
+{
+  hourly?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTopic
+
+`kafka.getTopic`
+
+Get Kafka topic info. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.kafka.getTopic({ project: 'sample', service_name: 'sample', topic_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `topic_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `topic` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="topic full type">
+
+```text
+{
+  cleanup_policy?: string | null,
+  config?: {
+  } | null,
+  min_insync_replicas?: number | string | null,
+  owner_user_group_id?: string | number | null,
+  partitions?: JsonValue[] | null,
+  replication?: number | string | null,
+  retention_bytes?: number | string | null,
+  retention_hours?: number | string | null,
+  state?: string | null,
+  tags?: JsonValue[] | null,
+  topic_description?: string | null,
+  topic_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAcl
+
+`kafka.listAcl`
+
+List Aiven ACL entries for Kafka service. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.kafka.listAcl({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acl` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acl full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNativeAcl
+
+`kafka.listNativeAcl`
+
+List Kafka-native ACL entries. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.kafka.listNativeAcl({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acl` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `kafka_acl` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acl full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="kafka_acl full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQuota
+
+`kafka.listQuota`
+
+List Kafka quotas. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.kafka.listQuota({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `quotas` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSchemaRegistryAcl
+
+`kafka.listSchemaRegistryAcl`
+
+List Schema Registry ACL entries. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.kafka.listSchemaRegistryAcl({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acl` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acl full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTopic
+
+`kafka.listTopic`
+
+Get Kafka topic list. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.kafka.listTopic({ project: 'sample', service_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `topics` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="topics full type">
+
+```text
+{
+  state?: string | null,
+  tags?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTopicMessage
+
+`kafka.listTopicMessage`
+
+List kafka topic messages. OAuth needs services:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.kafka.listTopicMessage({
+	project: 'sample',
+	service_name: 'sample',
+	topic_name: 'sample',
+	body: {
+		format: 'json',
+		max_bytes: 67108864,
+		partitions: {},
+		timeout: 3000,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `topic_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  format?: binary | json | avro | protobuf | jsonschema,
+  max_bytes?: number,
+  partitions: Record<string, JsonValue>,
+  timeout?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## produceMessage
+
+`kafka.produceMessage`
+
+Produce message into a kafka topic. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.kafka.produceMessage({
+	project: 'sample',
+	service_name: 'sample',
+	topic_name: 'sample',
+	body: {
+		format: 'binary',
+		key_schema: '{\\"name\\": \\"int\\", \\"type\\": \\"int\\"}',
+		key_schema_id: 123,
+		records: [{
+			key: {},
+			partition: 1,
+			value: {},
+		}],
+		value_schema: '{\\"name\\": \\"int\\", \\"type\\": \\"int\\"}',
+		value_schema_id: 123,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `topic_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  format: binary | json | avro | protobuf | jsonschema,
+  key_schema?: string,
+  key_schema_id?: number | string,
+  records: {
+    key?: Record<string, JsonValue>,
+    partition?: number,
+    value?: Record<string, JsonValue>
+  }[],
+  value_schema?: string,
+  value_schema_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `key_schema_id` | `string \| number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `offsets` | `object[] \| null` | No | — |
+| `value_schema_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="offsets full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registerSchemaVersion
+
+`kafka.registerSchemaVersion`
+
+Register a new Schema in Schema Registry. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.kafka.registerSchemaVersion({
+	project: 'sample',
+	service_name: 'sample',
+	subject_name: 'sample',
+	body: {
+		references: [{ name: 'container1.proto', subject: 'topic1-values', version: 1 }],
+		schema: '{"type": "string"}',
+		schemaType: 'AVRO',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `subject_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  references?: {
+    name: string,
+    subject: string,
+    version: number
+  }[],
+  schema: string,
+  schemaType?: AVRO | JSON | PROTOBUF
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTopic
+
+`kafka.updateTopic`
+
+Update a Kafka topic. OAuth needs services:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.kafka.updateTopic({
+	project: 'sample',
+	service_name: 'sample',
+	topic_name: 'sample',
+	body: {
+		config: {
+			cleanup_policy: 'delete',
+			compression_type: 'zstd',
+			delete_retention_ms: 0,
+			diskless_enable: false,
+			file_delete_delay_ms: 0,
+			flush_messages: 0,
+			flush_ms: 0,
+			index_interval_bytes: 0,
+			local_retention_bytes: -2,
+			local_retention_ms: -2,
+			max_compaction_lag_ms: 0,
+			max_message_bytes: 0,
+			message_downconversion_enable: true,
+			message_format_version: '2.7-IV2',
+			message_timestamp_after_max_ms: 0,
+			message_timestamp_before_max_ms: 0,
+			message_timestamp_difference_max_ms: 0,
+			message_timestamp_type: 'CreateTime',
+			min_cleanable_dirty_ratio: 0.5,
+			min_compaction_lag_ms: 0,
+			min_insync_replicas: 2,
+			preallocate: false,
+			remote_storage_enable: false,
+			retention_bytes: -1,
+			retention_ms: 604800000,
+			segment_bytes: 1073741824,
+			segment_index_bytes: 0,
+			segment_jitter_ms: 0,
+			segment_ms: 1,
+			unclean_leader_election_enable: false,
+		},
+		min_insync_replicas: 2,
+		owner_user_group_id: 'ug22ba494e096',
+		partitions: 1,
+		replication: 2,
+		retention_bytes: -1,
+		retention_hours: 72,
+		tags: [{ key: 'My-tag_key', value: 'My tag value, value.' }],
+		topic_description: 'Platform events',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | — |
+| `service_name` | `string \| number` | Yes | — |
+| `topic_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  config?: {
+    cleanup_policy?: delete | compact | compact,
+    delete,
+    compression_type?: snappy | gzip | lz4 | producer | uncompressed | zstd,
+    delete_retention_ms?: number,
+    diskless_enable?: boolean,
+    file_delete_delay_ms?: number,
+    flush_messages?: number,
+    flush_ms?: number,
+    index_interval_bytes?: number,
+    local_retention_bytes?: number,
+    local_retention_ms?: number,
+    max_compaction_lag_ms?: number,
+    max_message_bytes?: number,
+    message_downconversion_enable?: boolean,
+    message_format_version?: 0.8.0 | 0.8.1 | 0.8.2 | 0.9.0 | 0.10.0 | 0.10.0-IV0 | 0.10.0-IV1 | 0.10.1 | 0.10.1-IV0 | 0.10.1-IV1 | 0.10.1-IV2 | 0.10.2 | 0.10.2-IV0 | 0.11.0 | 0.11.0-IV0 | 0.11.0-IV1 | 0.11.0-IV2 | 1.0 | 1.0-IV0 | 1.1 | 1.1-IV0 | 2.0 | 2.0-IV0 | 2.0-IV1 | 2.1 | 2.1-IV0 | 2.1-IV1 | 2.1-IV2 | 2.2 | 2.2-IV0 | 2.2-IV1 | 2.3 | 2.3-IV0 | 2.3-IV1 | 2.4 | 2.4-IV0 | 2.4-IV1 | 2.5 | 2.5-IV0 | 2.6 | 2.6-IV0 | 2.7 | 2.7-IV0 | 2.7-IV1 | 2.7-IV2 | 2.8 | 2.8-IV0 | 2.8-IV1 | 3.0 | 3.0-IV0 | 3.0-IV1 | 3.1 | 3.1-IV0 | 3.2 | 3.2-IV0 | 3.3 | 3.3-IV0 | 3.3-IV1 | 3.3-IV2 | 3.3-IV3 | 3.4 | 3.4-IV0 | 3.5 | 3.5-IV0 | 3.5-IV1 | 3.5-IV2 | 3.6 | 3.6-IV0 | 3.6-IV1 | 3.6-IV2 | 3.7 | 3.7-IV0 | 3.7-IV1 | 3.7-IV2 | 3.7-IV3 | 3.7-IV4 | 3.8 | 3.8-IV0 | 3.9 | 3.9-IV0 | 3.9-IV1 | 4.0 | 4.0-IV0 | 4.1 | 4.1-IV0 | 4.2 | 4.2-IV0 | 4.3 | 4.3-IV0 | 4.4 | 4.4-IV0 | 4.4-IV1 | 4.4-IV2,
+    message_timestamp_after_max_ms?: number,
+    message_timestamp_before_max_ms?: number,
+    message_timestamp_difference_max_ms?: number,
+    message_timestamp_type?: CreateTime | LogAppendTime,
+    min_cleanable_dirty_ratio?: number,
+    min_compaction_lag_ms?: number,
+    min_insync_replicas?: number,
+    preallocate?: boolean,
+    remote_storage_enable?: boolean,
+    retention_bytes?: number,
+    retention_ms?: number,
+    segment_bytes?: number,
+    segment_index_bytes?: number,
+    segment_jitter_ms?: number,
+    segment_ms?: number,
+    unclean_leader_election_enable?: boolean
+  },
+  min_insync_replicas?: number,
+  owner_user_group_id?: string | number,
+  partitions?: number,
+  replication?: number,
+  retention_bytes?: number,
+  retention_hours?: number,
+  tags?: {
+    key: string,
+    value: string
+  }[],
+  topic_description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

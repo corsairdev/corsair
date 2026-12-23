@@ -2107,8 +2107,8 @@ export const aivenEndpointInputSchemas = {
 			project: pathId,
 			service_name: pathId,
 			body: z.strictObject({
-				'topics\\.blacklist': z.string().optional(),
-				'topics\\.exclude': z.string().optional(),
+				'topics\\.blacklist': z.array(z.string()).optional(),
+				'topics\\.exclude': z.array(z.string()).optional(),
 				config_properties_exclude: z.string().optional(),
 				diskless_az_enabled: z
 					.union([z.boolean(), z.enum(['true', 'false'])])
@@ -2174,8 +2174,8 @@ export const aivenEndpointInputSchemas = {
 			source_cluster: pathId,
 			target_cluster: pathId,
 			body: z.strictObject({
-				'topics\\.blacklist': z.string().optional(),
-				'topics\\.exclude': z.string().optional(),
+				'topics\\.blacklist': z.array(z.string()).optional(),
+				'topics\\.exclude': z.array(z.string()).optional(),
 				config_properties_exclude: z.string().optional(),
 				diskless_az_enabled: z
 					.union([z.boolean(), z.enum(['true', 'false'])])

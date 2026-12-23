@@ -1,0 +1,169 @@
+---
+title: "Aiven API: Billing Group"
+sidebarTitle: "Billing Group"
+description: "Aiven API reference for Billing Group: 3 `aiven.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aiven API reference](/plugins/aiven/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## claimCredits
+
+`billingGroup.claimCredits`
+
+Claim a credit code. OAuth needs billing:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aiven.api.billingGroup.claimCredits({
+	billing_group_id: '123',
+	body: { code: 'AVN2015' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_group_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="credit full type">
+
+```text
+{
+  code?: string | null,
+  expire_time?: string | null,
+  remaining_value?: string | null,
+  start_time?: string | null,
+  type?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFeeBreakdownAggregate
+
+`billingGroup.getFeeBreakdownAggregate`
+
+Show fee breakdown for a billing group, aggregated by type of usage and/or service. OAuth needs accounts:read, billing:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.billingGroup.getFeeBreakdownAggregate({ organization_id: '123', billing_group_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | — |
+| `billing_group_id` | `string \| number` | Yes | — |
+| `since` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_group_id` | `string \| number \| null` | No | — |
+| `non_project_charges` | `object[] \| null` | No | — |
+| `period_begin` | `string \| null` | No | — |
+| `period_end` | `string \| null` | No | — |
+| `project_charges` | `object[] \| null` | No | — |
+| `total_charges_usd` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="non_project_charges full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project_charges full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCredits
+
+`billingGroup.listCredits`
+
+List billing group credits. OAuth needs billing:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aiven.api.billingGroup.listCredits({ billing_group_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_group_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="credits full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
