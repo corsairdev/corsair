@@ -26,17 +26,17 @@ await sdk.vidyard.api.roles.current({})
 |---|---|---|
 | `accessManagers.list` | read | Get a list of player access managers in your account. |
 | `allotments.list` | read | Fetches allotment usage and limits for an account. |
-| `attributes.createDefault` | destructive | Creates a new default attribute. |
-| `attributes.createForPlayer` | destructive | Creates a new player attribute. |
+| `attributes.createDefault` | destructive | Create an attribute. Setting is_public exposes the value to viewers. |
+| `attributes.createForPlayer` | destructive | Create an attribute. Setting is_public exposes the value to viewers. |
 | `attributes.delete` | destructive | Deletes all instances of a custom attribute. |
 | `attributes.deleteDefault` | destructive | Deletes a default custom attribute value. |
 | `attributes.deleteForPlayer` | destructive | Deletes a custom attribute value for specified player. |
 | `attributes.listDefaults` | read | Gets one or more default attributes. |
 | `attributes.listForPlayer` | read | Gets the custom attributes for the specified player. |
 | `attributes.list` | read | Gets one or more custom attributes. |
-| `attributes.updateDefault` | destructive | Updates a default custom attribute value. |
-| `attributes.updateForPlayer` | destructive | Updates a player custom attribute value. |
-| `audioTracks.create` | destructive | Add an audio track (translated audio) to a video. |
+| `attributes.updateDefault` | write | Update custom attribute values without changing viewer access. |
+| `attributes.updateForPlayer` | write | Update custom attribute values without changing viewer access. |
+| `audioTracks.create` | write | Add an audio track to a video. |
 | `audioTracks.get` | read | Get an audio track's status. |
 | `blockedIps.create` | destructive | Create a new blacklisted ip range. |
 | `blockedIps.delete` | destructive | Delete a blacklisted ip range. |
@@ -50,7 +50,7 @@ await sdk.vidyard.api.roles.current({})
 | `organizationEvents.create` | destructive | Add a default event to a organization. |
 | `organizationEvents.delete` | destructive | Delete a default event from an organization. |
 | `organizationEvents.list` | read | Get all events belonging to your organization, with their timing information. |
-| `organizationEvents.update` | destructive | Modify an existing organization's default event. |
+| `organizationEvents.update` | write | Edit timing and styling for the organization event. |
 | `events.addToPlayer` | destructive | Add an event to a player by UUID. |
 | `events.create` | destructive | Create a new event. |
 | `events.delete` | destructive | Delete an event. |
@@ -76,7 +76,7 @@ await sdk.vidyard.api.roles.current({})
 | `players.createAccessCode` | destructive | Create an Access Code for Player. |
 | `players.createEmbedCodes` | read | Create a player embed code (supports email personalization). |
 | `players.delete` | destructive | Delete a player. |
-| `players.downloadLinks` | read | Get a player's download links. |
+| `players.downloadLinks` | read | Read chapter storage locations, which may be s3 URLs. Use videos.getFiles for signed download URLs. |
 | `players.duplicate` | destructive | Duplicate a player. |
 | `players.embedCodes` | read | Get a player's embed codes. |
 | `players.list` | read | Get a list of players. |
@@ -86,7 +86,7 @@ await sdk.vidyard.api.roles.current({})
 | `players.get` | read | Get a player. |
 | `players.getByUuid` | read | Get a player by UUID. |
 | `players.update` | destructive | Update a player. Can change sharing, playback and release dates. |
-| `players.youtubePush` | destructive | Push a player to YouTube. |
+| `players.youtubePush` | destructive | Publish to YouTube. This route is deprecated. Use videos.youtubePush instead. |
 | `roles.current` | read | Get the role associated with the current auth token. |
 | `roles.list` | read | A list of all roles. |
 | `roles.get` | read | Get a role within the current organization by id. |
@@ -94,15 +94,15 @@ await sdk.vidyard.api.roles.current({})
 | `tags.delete` | destructive | Delete tags. |
 | `tags.getPlayerTags` | read | Get all tags for a Player. |
 | `tags.getTagNames` | read | Get all distinct tag names. |
-| `tags.getVideoTags` | read | Get all tags for a Video. |
+| `tags.getVideoTags` | read | Legacy video tags may be inconsistent. Use tags.getPlayerTags instead. |
 | `tags.list` | read | Get one or more tags. |
 | `tags.get` | read | Get a single tag. |
 | `tags.updatePlayerTags` | destructive | Replace all tags, removing omitted tags. |
-| `tags.updateVideoTags` | destructive | Replace all tags, removing omitted tags. |
+| `tags.updateVideoTags` | destructive | Replace all video tags. This legacy route can be inconsistent. Prefer tags.updatePlayerTags. |
 | `teamUsers.list` | read | Gets a list of users in your account. |
 | `teams.list` | read | Gets a list of teams in your account. |
 | `thumbnails.playerSelectedThumbnails` | read | Get a player's thumbnails. |
-| `thumbnails.get` | read | Get a single Thumbnail. |
+| `thumbnails.get` | read | Legacy thumbnail lookup. Prefer thumbnails.videoThumbnails for the video. |
 | `thumbnails.showVideoSelectedThumbnail` | read | Get a video's selected thumbnail. |
 | `thumbnails.select` | write | Sets the player thumbnails. |
 | `thumbnails.videoThumbnails` | read | Get thumbnails for a video. |
@@ -111,8 +111,8 @@ await sdk.vidyard.api.roles.current({})
 | `users.list` | read | Gets a list of all users for a role. |
 | `users.get` | read | Gets a user. |
 | `captions.content` | read | Get caption VTT content. |
-| `captions.getContentStatus` | read | Get status of caption VTT content. |
-| `captions.create` | destructive | Add an SRT or VTT file to an existing video resource. |
+| `captions.getContentStatus` | read | Check VTT processing. A complete status means captions.content is ready. |
+| `captions.create` | write | Add a caption track from an SRT or VTT URL and optionally make it the default. |
 | `captions.delete` | destructive | Delete a caption. |
 | `captions.saveDraft` | destructive | Unpublish a completed or published caption by setting it to draft. |
 | `captions.list` | read | Gets all captions for a video that satisfies the provided filtering and sorting parameters (if any). |
@@ -122,14 +122,14 @@ await sdk.vidyard.api.roles.current({})
 | `videos.getFiles` | read | Get the signed file urls for a video. |
 | `videos.chapters` | read | All chapters containing the video. |
 | `videos.create` | destructive | Create a new video. Imports media from a URL and creates a player. Check videos.status before retrying. |
-| `videos.delete` | destructive | Delete a video. |
+| `videos.delete` | destructive | Delete the video. Vidyard deprecates this route. Use players.delete for its associated player. |
 | `videos.encodingStatus` | read | Get the encoding status for a video. |
 | `videos.facebookPush` | destructive | Push a video to Facebook. |
 | `videos.list` | read | Get a list of videos. |
 | `videos.getStatuses` | read | Create a set of video statuses from a list of video_ids. |
 | `videos.get` | read | Get a video. |
 | `videos.status` | read | Get the length of a video. |
-| `videos.update` | destructive | Edit video details and optionally sync to YouTube or notify an approver. |
+| `videos.update` | destructive | Legacy endpoint. Updates can sync to YouTube or notify an approver. A later player edit can overwrite these fields. Prefer players.update. |
 | `videos.youtubePush` | destructive | Push a video to YouTube. |
 | `videos.youtubePushStatus` | read | Get a videos Youtube push status. |
 | `videos.youtubeRepush` | destructive | Repush a video to YouTube that has failed. |
@@ -137,5 +137,9 @@ await sdk.vidyard.api.roles.current({})
 | `webhooks.createPlayer` | destructive | Registers a webhook that listens to changes on players. |
 | `webhooks.deleteAnalytics` | destructive | Deletes an analytics webhook. |
 | `webhooks.deletePlayer` | destructive | Delete a webhook that listens to changes on players. |
-| `videos.editDetails` | write | Edit descriptive text only. Disable YouTube sync for this change. |
+| `videos.editDetails` | destructive | Edit video text and turn off YouTube sync for future changes. A later player edit may overwrite the video details. Prefer players.editDetails. |
 | `players.editDetails` | write | Edit descriptive text only. |
+
+| `attributes.setVisibilityDefault` | destructive | Change viewer access to custom attribute values. |
+
+| `attributes.setVisibilityForPlayer` | destructive | Change viewer access to custom attribute values. |

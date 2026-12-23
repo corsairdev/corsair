@@ -97,12 +97,12 @@ it('preserves rate limits without exposing the response', async () => {
 		async () =>
 			new Response('private content', {
 				status: 429,
-				headers: { 'retry-after': '9' },
+				headers: { 'retry-after': '61' },
 			}),
 	);
 	const err = await invoke(check, cases[check]!.args).catch((e: Error) => e);
 	expect(err).toBeInstanceOf(ApiError);
-	expect(err).toMatchObject({ status: 429, retryAfter: 9000 });
+	expect(err).toMatchObject({ status: 429, retryAfter: 61000 });
 	expect(JSON.stringify(err)).not.toContain('private content');
 	expect(spy).toHaveBeenCalledTimes(1);
 });
@@ -121,4 +121,111 @@ it('rejects malformed replies', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockImplementation(async () => Response.json({}));
 	await expect(invoke(check, cases[check]!.args)).rejects.toThrow();
+});
+
+it('retries a short throttle on a read and never on a change', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '1' } }),
+		)
+		.mockResolvedValueOnce(Response.json(cases[check]!.reply));
+	await invoke(check, cases[check]!.args);
+	expect(spy).toHaveBeenCalledTimes(2);
+	const [name, item] = Object.entries(cases).find(
+		([, v]) => v.risk === 'destructive',
+	)!;
+	spy.mockResolvedValueOnce(new Response(null, { status: 429 }));
+	await expect(invoke(name, item.args)).rejects.toMatchObject({ status: 429 });
+	expect(spy).toHaveBeenCalledTimes(3);
+});
+
+it('sends a raw list of selected thumbnails and handles a ready caption without following the redirect', async () => {
+	const thumbnails = [
+		{ url: 'http://www.pictureplace.com/thumbnail.jpg' },
+		{ uuid: 'uuid' },
+	];
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json([]))
+		.mockResolvedValueOnce(
+			new Response(null, {
+				status: 302,
+				headers: {
+					location: 'https://some-url.com/api/v1/captions/12/content',
+				},
+			}),
+		);
+	await invoke('thumbnails.select', { player_uuid: 'example', thumbnails });
+	expect(JSON.parse(String(spy.mock.calls[0]?.[1]?.body))).toEqual(thumbnails);
+	await expect(api.captions.getContentStatus({ id: 12 })).resolves.toEqual({
+		status: 'complete',
+	});
+	expect(spy).toHaveBeenCalledTimes(2);
+	expect(spy.mock.calls[1]?.[1]?.redirect).toBe('manual');
+});
+it('keeps the documented status redirect local', async () => {
+	const spy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		new Response(null, {
+			status: 302,
+			headers: { location: 'https://some-url.com/content' },
+		}),
+	);
+	await expect(api.captions.getContentStatus({ id: 1 })).resolves.toEqual({
+		status: 'complete',
+	});
+	await expect(api.videos.get({ id: 1 })).rejects.toMatchObject({
+		status: 302,
+	});
+	expect(spy).toHaveBeenCalledTimes(2);
+});
+it('requires complete selectors and accepts clearable settings', () => {
+	const s = vidyardEndpointSchemas;
+	for (const invalid of [{}, { name: 'news' }])
+		expect(s['tags.delete'].input.safeParse(invalid).success).toBe(false);
+	expect(
+		s['tags.delete'].input.safeParse({
+			name: 'news',
+			taggable_type: 'Player',
+			taggable_id: 42,
+		}).success,
+	).toBe(true);
+	expect(s['videos.facebookPush'].input.safeParse({ id: 1 }).success).toBe(
+		false,
+	);
+	expect(
+		s['players.update'].input.safeParse({
+			id: 1,
+			expiry_date: null,
+			release_date: null,
+			on_complete: null,
+			organization_id: null,
+		}),
+	).toMatchObject({ success: true });
+	expect(
+		s['captions.create'].input.safeParse({ video_id: 1, creator_type: null })
+			.success,
+	).toBe(true);
+	expect(plugin.endpointMeta?.['videos.editDetails']?.description).toContain(
+		'future',
+	);
+	expect(plugin.endpointMeta?.['audioTracks.create']?.riskLevel).toBe('write');
+	expect(
+		s['attributes.updateDefault'].input.safeParse({
+			attributes: [{ name: 'Color', value: 'red', is_public: true }],
+		}).success,
+	).toBe(false);
+});
+it('retains a safe error code without copying the description', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(
+			Response.json(
+				{ error: '404: No caption exists with that id' },
+				{ status: 404 },
+			),
+		);
+	await expect(api.captions.getContentStatus({ id: 1 })).rejects.toThrow(
+		/404 404/,
+	);
 });

@@ -1,7 +1,7 @@
 ---
 title: "Vidyard API: Attributes"
 sidebarTitle: "Attributes"
-description: "Vidyard API reference for Attributes: 10 `vidyard.api.*` operations with input and output types."
+description: "Vidyard API reference for Attributes: 12 `vidyard.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Vidyard API reference](/plugins/vidyard/api), which lists every ope
 
 `attributes.createDefault`
 
-Creates a new default attribute.
+Create an attribute. Setting is_public exposes the value to viewers.
 
 **Risk:** `destructive`
 
@@ -55,7 +55,7 @@ await corsair.vidyard.api.attributes.createDefault({ name: 'Demo', value: 'Blue'
 
 `attributes.createForPlayer`
 
-Creates a new player attribute.
+Create an attribute. Setting is_public exposes the value to viewers.
 
 **Risk:** `destructive`
 
@@ -325,13 +325,121 @@ await corsair.vidyard.api.attributes.listForPlayer({ player_id: 123 });
 
 ---
 
+## setVisibilityDefault
+
+`attributes.setVisibilityDefault`
+
+Change viewer access to custom attribute values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vidyard.api.attributes.setVisibilityDefault({
+	attributes: [{ name: 'awesome', value: 'Testing', is_public: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  value: string | number,
+  is_public: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setVisibilityForPlayer
+
+`attributes.setVisibilityForPlayer`
+
+Change viewer access to custom attribute values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vidyard.api.attributes.setVisibilityForPlayer({
+	player_id: 123,
+	attributes: [{ name: 'awesome', value: 'Testing', is_public: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `player_id` | `string \| number` | Yes | — |
+| `attributes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  value: string | number,
+  is_public: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ## updateDefault
 
 `attributes.updateDefault`
 
-Updates a default custom attribute value.
+Update custom attribute values without changing viewer access.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.vidyard.api.attributes.updateDefault({
@@ -351,8 +459,7 @@ await corsair.vidyard.api.attributes.updateDefault({
 ```text
 {
   name: string,
-  value: string | number,
-  is_public?: boolean
+  value: string | number
 }[]
 ```
 </Accordion>
@@ -382,9 +489,9 @@ await corsair.vidyard.api.attributes.updateDefault({
 
 `attributes.updateForPlayer`
 
-Updates a player custom attribute value.
+Update custom attribute values without changing viewer access.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.vidyard.api.attributes.updateForPlayer({
@@ -406,8 +513,7 @@ await corsair.vidyard.api.attributes.updateForPlayer({
 ```text
 {
   name: string,
-  value: string | number,
-  is_public?: boolean
+  value: string | number
 }[]
 ```
 </Accordion>

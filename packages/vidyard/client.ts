@@ -68,11 +68,21 @@ export async function request(key: string, c: Call) {
 		}
 	} else if (Object.keys(args).length) {
 		headers.set('Content-Type', 'application/json');
-		body = JSON.stringify(c.mode === 'array' ? args.players : args);
+		body = JSON.stringify(
+			c.mode === 'array'
+				? args.players
+				: c.id === 'thumbnails.select'
+					? args.thumbnails
+					: args,
+		);
 	}
 
 	const r = await send(c, url, headers, body);
 
+	if (r.status === 302) {
+		await r.body?.cancel().catch(() => {});
+		return { status: 'complete' };
+	}
 	const text = await read(c, r);
 	if (typeof text !== 'string') throw failure(c, r);
 	if (!text && c.method !== 'GET') return null;

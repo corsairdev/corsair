@@ -70,7 +70,7 @@ export const operations = {
 			is_public: flag.optional(),
 		}),
 		z.union([record, z.null()]),
-		'Creates a new default attribute.',
+		'Create an attribute. Setting is_public exposes the value to viewers.',
 		'',
 	),
 	'attributes.createForPlayer': operation(
@@ -89,7 +89,7 @@ export const operations = {
 			is_public: flag.optional(),
 		}),
 		z.union([record, z.null()]),
-		'Creates a new player attribute.',
+		'Create an attribute. Setting is_public exposes the value to viewers.',
 		'',
 	),
 	'attributes.delete': operation(
@@ -152,8 +152,8 @@ export const operations = {
 		'Gets one or more custom attributes.',
 		'',
 	),
-	'attributes.updateDefault': operation(
-		'attributes.updateDefault',
+	'attributes.setVisibilityDefault': operation(
+		'attributes.setVisibilityDefault',
 		'destructive',
 		'PUT',
 		'/attributes/default',
@@ -162,16 +162,34 @@ export const operations = {
 				z.strictObject({
 					name: text,
 					value: z.union([text, z.number()]),
-					is_public: flag.optional(),
+					is_public: flag,
 				}),
 			),
 		}),
 		z.union([record, z.null()]),
-		'Updates a default custom attribute value.',
+		'Change viewer access to custom attribute values.',
 		'',
 	),
-	'attributes.updateForPlayer': operation(
-		'attributes.updateForPlayer',
+
+	'attributes.updateDefault': operation(
+		'attributes.updateDefault',
+		'write',
+		'PUT',
+		'/attributes/default',
+		z.strictObject({
+			attributes: z.array(
+				z.strictObject({
+					name: text,
+					value: z.union([text, z.number()]),
+				}),
+			),
+		}),
+		z.union([record, z.null()]),
+		'Update custom attribute values without changing viewer access.',
+		'',
+	),
+	'attributes.setVisibilityForPlayer': operation(
+		'attributes.setVisibilityForPlayer',
 		'destructive',
 		'PUT',
 		'/players/:player_id/attributes',
@@ -181,17 +199,36 @@ export const operations = {
 				z.strictObject({
 					name: text,
 					value: z.union([text, z.number()]),
-					is_public: flag.optional(),
+					is_public: flag,
 				}),
 			),
 		}),
 		z.union([record, z.null()]),
-		'Updates a player custom attribute value.',
+		'Change viewer access to custom attribute values.',
+		'',
+	),
+
+	'attributes.updateForPlayer': operation(
+		'attributes.updateForPlayer',
+		'write',
+		'PUT',
+		'/players/:player_id/attributes',
+		z.strictObject({
+			player_id: id,
+			attributes: z.array(
+				z.strictObject({
+					name: text,
+					value: z.union([text, z.number()]),
+				}),
+			),
+		}),
+		z.union([record, z.null()]),
+		'Update custom attribute values without changing viewer access.',
 		'',
 	),
 	'audioTracks.create': operation(
 		'audioTracks.create',
-		'destructive',
+		'write',
 		'POST',
 		'/videos/:video_id/audio_tracks',
 		z.strictObject({
@@ -201,7 +238,7 @@ export const operations = {
 			duration: num.optional(),
 		}),
 		z.union([record, z.null()]),
-		'Add an audio track (translated audio) to a video.',
+		'Add an audio track to a video.',
 		'',
 	),
 	'audioTracks.get': operation(
@@ -353,7 +390,7 @@ export const operations = {
 	),
 	'organizationEvents.update': operation(
 		'organizationEvents.update',
-		'destructive',
+		'write',
 		'PATCH',
 		'/organizations/:id/events/:event_id',
 		z.strictObject({
@@ -364,7 +401,7 @@ export const operations = {
 			annotation_css: z.record(z.string(), z.json()).optional(),
 		}),
 		z.union([record, z.null()]),
-		"Modify an existing organization's default event.",
+		'Edit timing and styling for the organization event.',
 		'',
 	),
 	'events.addToPlayer': operation(
@@ -416,7 +453,7 @@ export const operations = {
 		'/events/:id/duplicate',
 		z.strictObject({
 			id: id,
-			organization_id: id.optional(),
+			organization_id: id.nullish(),
 			name: z.string().optional(),
 		}),
 		z.union([record, z.null()]),
@@ -685,13 +722,13 @@ export const operations = {
 			mute_onload: flag.optional(),
 			disable_playlist: flag.optional(),
 			playlist_always_open: flag.optional(),
-			on_complete: z.string().optional(),
+			on_complete: z.string().nullish(),
 			redirect_url: z.string().optional(),
 			redirect_whole_page: flag.optional(),
 			sharing_page: flag.optional(),
 			sharing_page_comments: flag.optional(),
-			release_date: z.string().optional(),
-			expiry_date: z.string().optional(),
+			release_date: z.string().nullish(),
+			expiry_date: z.string().nullish(),
 			whitelisted_embed_domain: z.string().optional(),
 			authorized_by: z.string().optional(),
 			hidden_controls: flag.optional(),
@@ -713,7 +750,7 @@ export const operations = {
 			id: id,
 			max_uses: num.optional(),
 			value: z.union([text, z.number()]).optional(),
-			expiry_date: z.string().optional(),
+			expiry_date: z.string().nullish(),
 		}),
 		z.union([record, z.null()]),
 		'Create an Access Code for Player.',
@@ -768,7 +805,7 @@ export const operations = {
 		'/players/:id/download_links',
 		z.strictObject({ id: id }),
 		record.array(),
-		"Get a player's download links.",
+		'Read chapter storage locations, which may be s3 URLs. Use videos.getFiles for signed download URLs.',
 		'',
 	),
 	'players.duplicate': operation(
@@ -778,7 +815,7 @@ export const operations = {
 		'/players/uuid=:uuid/duplicate',
 		z.strictObject({
 			uuid: id,
-			organization_id: id.optional(),
+			organization_id: id.nullish(),
 			player_name: z.string().optional(),
 		}),
 		z.union([record, z.null()]),
@@ -922,20 +959,20 @@ export const operations = {
 			mute_onload: flag.optional(),
 			disable_playlist: flag.optional(),
 			playlist_always_open: flag.optional(),
-			on_complete: z.string().optional(),
+			on_complete: z.string().nullish(),
 			redirect_url: z.string().optional(),
 			redirect_whole_page: flag.optional(),
 			sharing_page: flag.optional(),
 			sharing_page_comments: flag.optional(),
-			release_date: z.string().optional(),
-			expiry_date: z.string().optional(),
+			release_date: z.string().nullish(),
+			expiry_date: z.string().nullish(),
 			whitelisted_embed_domain: z.string().optional(),
 			authorized_by: z.string().optional(),
 			hidden_controls: flag.optional(),
 			up_next: flag.optional(),
 			disable_legacy: flag.optional(),
 			audio_player_visuals: z.string().optional(),
-			organization_id: id.optional(),
+			organization_id: id.nullish(),
 		}),
 		z.union([record, z.null()]),
 		'Update a player. Can change sharing, playback and release dates.',
@@ -954,7 +991,7 @@ export const operations = {
 			scheduled_timestamp: z.string().optional(),
 		}),
 		z.union([record, z.null()]),
-		'Push a player to YouTube.',
+		'Publish to YouTube. This route is deprecated. Use videos.youtubePush instead.',
 		'',
 	),
 	'roles.current': operation(
@@ -1006,12 +1043,19 @@ export const operations = {
 		'destructive',
 		'DELETE',
 		'/tags',
-		z.strictObject({
-			id: id.optional(),
-			name: z.string().optional(),
-			taggable_type: z.string().optional(),
-			taggable_id: id.optional(),
-		}),
+		z
+			.strictObject({
+				id: id.optional(),
+				name: text.optional(),
+				taggable_type: text.optional(),
+				taggable_id: id.optional(),
+			})
+			.refine(
+				(x) =>
+					x.id !== undefined ||
+					!!(x.name && x.taggable_type && x.taggable_id !== undefined),
+				{ path: ['id'] },
+			),
 		z.union([record, z.null()]),
 		'Delete tags.',
 		'',
@@ -1048,7 +1092,7 @@ export const operations = {
 		'/videos/:video_id/tags',
 		z.strictObject({ video_id: id }),
 		record.array(),
-		'Get all tags for a Video.',
+		'Legacy video tags may be inconsistent. Use tags.getPlayerTags instead.',
 		'',
 	),
 	'tags.list': operation(
@@ -1093,7 +1137,7 @@ export const operations = {
 		'/videos/:video_id/tags',
 		z.strictObject({ tags: tag.array(), video_id: id }),
 		z.union([record, z.null()]),
-		'Replace all tags, removing omitted tags.',
+		'Replace all video tags. This legacy route can be inconsistent. Prefer tags.updatePlayerTags.',
 		'',
 	),
 	'teamUsers.list': operation(
@@ -1143,7 +1187,7 @@ export const operations = {
 		'/thumbnails/:id',
 		z.strictObject({ id: id }),
 		record,
-		'Get a single Thumbnail.',
+		'Legacy thumbnail lookup. Prefer thumbnails.videoThumbnails for the video.',
 		'',
 	),
 	'thumbnails.showVideoSelectedThumbnail': operation(
@@ -1163,8 +1207,14 @@ export const operations = {
 		'.1/players/uuid=:player_uuid/selected_thumbnails',
 		z.strictObject({
 			player_uuid: id,
-			uuid: z.string().optional(),
-			url: z.string().optional(),
+			thumbnails: z
+				.array(
+					z.union([
+						z.strictObject({ uuid: text }),
+						z.strictObject({ url: z.url() }),
+					]),
+				)
+				.min(1),
 		}),
 		z.union([record.array(), z.null()]),
 		'Sets the player thumbnails.',
@@ -1251,12 +1301,12 @@ export const operations = {
 		'/captions/:id/content/status',
 		z.strictObject({ id: id }),
 		record,
-		'Get status of caption VTT content.',
+		'Check VTT processing. A complete status means captions.content is ready.',
 		'',
 	),
 	'captions.create': operation(
 		'captions.create',
-		'destructive',
+		'write',
 		'POST',
 		'/videos/:video_id/captions',
 		z.strictObject({
@@ -1266,12 +1316,12 @@ export const operations = {
 			language: z.string().optional(),
 			source_language: z.string().optional(),
 			is_default: flag.optional(),
-			creator_type: z.string().optional(),
+			creator_type: z.string().nullish(),
 			detected_language: z.string().optional(),
 			detected_language_confidence: num.optional(),
 		}),
 		z.union([record, z.null()]),
-		'Add an SRT or VTT file to an existing video resource.',
+		'Add a caption track from an SRT or VTT URL and optionally make it the default.',
 		'',
 	),
 	'captions.delete': operation(
@@ -1341,7 +1391,7 @@ export const operations = {
 			content: z.string().optional(),
 			error_message: z.string().optional(),
 			is_default: flag.optional(),
-			creator_type: z.string().optional(),
+			creator_type: z.string().nullish(),
 			detected_language: z.string().optional(),
 			detected_language_confidence: num.optional(),
 		}),
@@ -1396,7 +1446,7 @@ export const operations = {
 		'/videos/:id',
 		z.strictObject({ id: id }),
 		z.union([record, z.null()]),
-		'Delete a video.',
+		'Delete the video. Vidyard deprecates this route. Use players.delete for its associated player.',
 		'',
 	),
 	'videos.encodingStatus': operation(
@@ -1416,9 +1466,9 @@ export const operations = {
 		'/videos/:id/facebook_push',
 		z.strictObject({
 			id: id,
-			facebook_user_id: id.optional(),
-			node_type: z.string().optional(),
-			page_id: id.optional(),
+			facebook_user_id: id,
+			node_type: text,
+			page_id: id,
 			scheduled_publish_time: z.string().optional(),
 			embeddable: flag.optional(),
 			no_story: flag.optional(),
@@ -1494,7 +1544,7 @@ export const operations = {
 			approver: z.string().optional(),
 		}),
 		z.union([record, z.null()]),
-		'Edit video details and optionally sync to YouTube or notify an approver.',
+		'Legacy endpoint. Updates can sync to YouTube or notify an approver. A later player edit can overwrite these fields. Prefer players.update.',
 		'',
 	),
 	'videos.youtubePush': operation(
@@ -1587,7 +1637,7 @@ export const operations = {
 	),
 	'videos.editDetails': operation(
 		'videos.editDetails',
-		'write',
+		'destructive',
 		'PATCH',
 		'/videos/:id',
 		z.strictObject({
@@ -1597,7 +1647,7 @@ export const operations = {
 			notes: z.string().optional(),
 		}),
 		z.union([record, z.null()]),
-		'Edit descriptive text only. Disable YouTube sync for this change.',
+		'Edit video text and turn off YouTube sync for future changes. A later player edit may overwrite the video details. Prefer players.editDetails.',
 		'',
 	),
 	'players.editDetails': operation(
@@ -1619,6 +1669,10 @@ export const vidyardEndpoints = {
 	accessManagers: { list: operations['accessManagers.list'].endpoint },
 	allotments: { list: operations['allotments.list'].endpoint },
 	attributes: {
+		setVisibilityForPlayer:
+			operations['attributes.setVisibilityForPlayer'].endpoint,
+		setVisibilityDefault:
+			operations['attributes.setVisibilityDefault'].endpoint,
 		createDefault: operations['attributes.createDefault'].endpoint,
 		createForPlayer: operations['attributes.createForPlayer'].endpoint,
 		delete: operations['attributes.delete'].endpoint,
