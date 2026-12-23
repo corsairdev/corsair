@@ -24,7 +24,7 @@ pnpm add @corsair-dev/tiktok
 
 ## Auth
 
-A TikTok user access token by default (2 hours). Use `tiktok({ authType: 'managed' })` to let people sign in with TikTok through Corsair Hub, or `tiktok({ authType: 'oauth_2' })` for your own TikTok app. A `managed` sign-in reads the profile and videos and sends drafts to the user's inbox. It can't post straight to a profile.
+A TikTok user access token by default (2 hours). Use `tiktok({ authType: 'managed' })` to let people sign in with TikTok through Corsair Hub, or `tiktok({ authType: 'oauth_2' })` for your own TikTok app. A `managed` sign-in reads the profile and videos and sends drafts to the user's inbox. It can't post straight to a profile. It is not open to everyone yet, because TikTok is still reviewing the app.
 
 ## Webhooks
 
