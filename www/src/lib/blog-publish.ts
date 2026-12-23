@@ -5,7 +5,10 @@ import { z } from 'zod';
 
 import type { blogPost } from '@/db/blog-schema';
 import type { BlogBlock, ImageBlock } from '@/lib/blog-blocks';
-import { blocksFromMarkdown } from '@/lib/blog-from-markdown';
+import {
+	BlogMarkdownError,
+	blocksFromMarkdown,
+} from '@/lib/blog-from-markdown';
 import type { PortableBlock } from '@/lib/llms-full';
 import { portableTextToMarkdown } from '@/lib/llms-full';
 
@@ -65,7 +68,7 @@ export const postInput = z
 		coverAlt: text.optional(),
 		shareImage: imagePath.optional(),
 		// Not trimmed: a first line may be indented code.
-		markdown: z.string().regex(/\S/, 'is empty'),
+		markdown: z.string(),
 	})
 	// A misspelled field in a post's front matter is an error, not ignored.
 	.strict();
@@ -78,6 +81,7 @@ export const postInput = z
 export function parsePostInput(input: unknown) {
 	const { markdown, ...post } = postInput.parse(input);
 	const body = blocksFromMarkdown(markdown);
+	if (body.length === 0) throw new BlogMarkdownError('The post has no text.');
 	for (const block of body) {
 		if (block._type === 'image') imagePath.parse((block as ImageBlock).src);
 	}

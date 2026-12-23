@@ -62,7 +62,12 @@ describe('parsePostInput', () => {
 	it('keeps the indent of a first line of code', () => {
 		const { body } = parsePostInput({ ...post, markdown: '\n    a = 1\n' });
 		assert.equal(body[0]?._type, 'codeBlock');
-		assert.throws(() => parsePostInput({ ...post, markdown: ' \n' }), /empty/);
+	});
+
+	it('refuses a post that would show nothing', () => {
+		for (const markdown of ['', ' \n', '[docs]: https://docs.corsair.dev']) {
+			assert.throws(() => parsePostInput({ ...post, markdown }), /no text/);
+		}
 	});
 
 	it('refuses a bad slug, a misspelled field and an image that was not uploaded', () => {
