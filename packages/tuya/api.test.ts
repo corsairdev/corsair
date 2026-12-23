@@ -93,6 +93,8 @@ const virtual = enabled && process.env.TUYA_TEST_VIRTUAL_PLUG === '1';
 
 // Read-only. The account can be empty, so each deeper read waits for something to read.
 const personalKey = process.env.TUYA_PERSONAL_KEY;
+if (!personalKey)
+	console.warn('Skipping the live personal-key read. Set TUYA_PERSONAL_KEY.');
 (personalKey ? it : it.skip)(
 	'reads homes, devices and weather with a personal key',
 	async () => {

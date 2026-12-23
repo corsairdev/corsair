@@ -39,6 +39,8 @@ function stub(...responses: Response[]) {
 	return fetcher;
 }
 afterEach(() => jest.restoreAllMocks());
+// A promise can reject with any value, so callers check what they got.
+const caught = (error: unknown) => error;
 
 // Replies are the examples in Tuya's reference (tuya.ai/developer/docs and tuya/tuya-openclaw-skills).
 const lamp = {
@@ -92,6 +94,7 @@ type Case = {
 	body?: object;
 	args?: object;
 	result: JSONType;
+	// `unknown`: each operation returns its own type, and toEqual compares by value.
 	expected?: unknown;
 };
 const appLamp = {
@@ -385,9 +388,7 @@ it.each([
 it('refuses a broken personal key without a request or repeating the key', async () => {
 	const f = stub();
 	for (const key of ['sk-', 'sk-ZZ12', 'sk-EU', 'sk-EU12 34', 'sk-EU1/../']) {
-		const error = await connect(key)
-			.api.devices.list({})
-			.catch((e: unknown) => e);
+		const error = await connect(key).api.devices.list({}).catch(caught);
 		expect(error).toBeInstanceOf(AuthMissingError);
 		expect(String(error)).toMatch(/\[auth-missing:tuya/);
 		if (key.length > 5) expect(String(error)).not.toContain(key);
@@ -494,7 +495,7 @@ it.each([
 	['notifications.email', 10011, 409, /phone number or email/],
 ] as const)('%s explains Tuya code %s once', async (op, code, status, says) => {
 	const f = stub(refuse(code));
-	const error = await call(connect().api, op).catch((e: unknown) => e);
+	const error = await call(connect().api, op).catch(caught);
 	expect(error).toMatchObject({ status });
 	expect(String(error)).toMatch(says);
 	// The error must not carry the key or Tuya's own text, and nothing is sent twice.
@@ -521,7 +522,7 @@ it('never repeats a command that failed', async () => {
 	]) {
 		const f = stub(response);
 		const error = await call(connect().api, 'devices.setProperties').catch(
-			(e: unknown) => e,
+			caught,
 		);
 		expect(String(error)).toMatch(/Check device status/);
 		expect(String(error)).not.toMatch(/sk-|private/);
@@ -533,8 +534,7 @@ it('never repeats a command that failed', async () => {
 it('advises on a message only when it may have been sent', async () => {
 	stub(refuse(20002), new Response('', { status: 503 }));
 	const { api } = connect();
-	const say = () =>
-		call(api, 'notifications.sms').catch((e: unknown) => String(e));
+	const say = () => call(api, 'notifications.sms').then(String, String);
 	expect(await say()).not.toMatch(/arrived|device status/);
 	expect(await say()).toMatch(/Check whether it arrived/);
 });
@@ -570,6 +570,7 @@ it('leaves a recording encrypted unless the person agreed to see it', async () =
 	const f = stub(
 		reply({ status: 'NOT_READY', error_code: 'OBJECT_NOT_READY' }),
 	);
+	// The docs file is YAML, so its values have no types.
 	const { privacy_consent, ...args } = apiExamples['cameras.result']
 		.args as Record<string, unknown>;
 	expect(privacy_consent).toBe(true);

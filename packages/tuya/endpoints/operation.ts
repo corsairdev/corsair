@@ -60,6 +60,7 @@ export function visibleFields(result: unknown): unknown {
 /** The same action through a personal key, where Tuya has one. */
 type Personal<I extends z.ZodType> = {
 	request: (args: z.output<I>) => Request;
+	// `unknown`: Tuya's reply, and what is left after reshaping, until the operation's schema checks it.
 	unwrap?: (result: unknown, args: z.output<I>) => unknown;
 };
 /** For writes: Tuya reports success on the envelope, which the client has already checked. */

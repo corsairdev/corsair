@@ -18,6 +18,7 @@ function op<I extends z.ZodType, O extends z.ZodType>(
 	input: I,
 	output: O,
 	request: (args: z.output<I>) => Request,
+	// `unknown`: Tuya's reply, and what is left after reshaping, until `output` checks it.
 	unwrap?: (result: unknown) => unknown,
 ) {
 	return operation(riskLevel, description, input, output, null, undefined, {
@@ -94,9 +95,10 @@ const notify =
 		body,
 		unsure: ' Check whether it arrived before sending it again.',
 	});
+// Someone's phone rings or buzzes and it can't be taken back, so a send needs approval.
 export const notifications = {
 	sms: op(
-		'write',
+		'destructive',
 		'Text the key owner’s own phone. Tuya allows 15 a day.',
 		text,
 		sent,
@@ -104,7 +106,7 @@ export const notifications = {
 		confirmed,
 	),
 	voice: op(
-		'write',
+		'destructive',
 		'Call the key owner’s own phone and read out a message. Tuya allows 15 a day.',
 		text,
 		sent,
@@ -112,7 +114,7 @@ export const notifications = {
 		confirmed,
 	),
 	email: op(
-		'write',
+		'destructive',
 		'Email the key owner’s own address. Tuya allows 30 a day.',
 		letter,
 		sent,
@@ -120,7 +122,7 @@ export const notifications = {
 		confirmed,
 	),
 	push: op(
-		'write',
+		'destructive',
 		'Send a push notification to the key owner’s Tuya or Smart Life app.',
 		letter,
 		sent,

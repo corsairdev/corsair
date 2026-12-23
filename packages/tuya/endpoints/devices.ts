@@ -73,6 +73,7 @@ function filters(a: z.output<typeof list>) {
 		product_ids: a.product_ids?.join(','),
 	};
 }
+// `result` is Tuya's unchecked reply, which entries() validates.
 // A personal key gets every device in one reply. Filter and cut it here so the
 // same arguments and paging work with either kind of key.
 function ownPage(result: unknown, a: z.output<typeof list>) {
@@ -130,6 +131,7 @@ const model = z.object({
 		}),
 	),
 });
+// `result` is Tuya's unchecked reply. The model is JSON inside a JSON string.
 function parseModel(result: unknown) {
 	const data = z.object({ model: z.string() }).safeParse(result);
 	if (!data.success) return undefined;

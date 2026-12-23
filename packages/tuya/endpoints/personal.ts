@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
 // Replies of Tuya's personal-key API (https://tuya.ai/developer/docs), reshaped to
-// match what the same action returns for a developer project.
+// match what the same action returns for a developer project. Each helper takes
+// `unknown` because a reply can hold any JSON until its schema here has checked it.
 export const own = '/v1.0/end-user';
 export const ownDevice = (a: { device_id: string }) =>
 	own + '/devices/' + a.device_id;
