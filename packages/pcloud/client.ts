@@ -44,6 +44,7 @@ function cloudFailure(c: Call, r: Response, code: number) {
 		String(code),
 	);
 }
+// This boundary also sees missing or malformed lists, before the operation's schema runs.
 function cleanLinks(records: unknown) {
 	if (!Array.isArray(records)) return;
 	for (const record of records) {
@@ -136,6 +137,7 @@ export async function request(key: string, c: Call) {
 		// Preserve 64-bit hashes rather than rounding them in JavaScript.
 		value = JSON.parse(
 			String(text),
+			// A JSON reviver visits every primitive, object and array, not just numeric hashes.
 			(_key: string, item: unknown, source?: { source: string }) =>
 				typeof item === 'number' &&
 				Number.isInteger(item) &&

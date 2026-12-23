@@ -71,7 +71,23 @@ export async function send(
 		throw new Error('PCloud connection failed' + (c.write ? caution : ''));
 	}
 }
-export async function read(c: Call, r: Response, file?: string) {
+// Only generated archives and thumbnails have a fixed format. An ordinary file can contain HTML.
+function verifyGeneratedFile(c: Call, data: Buffer, type: string | null) {
+	const zip = c.path === '/getzip' || c.path === '/getpubzip';
+	const thumb = c.path === '/getthumb' || c.path === '/getpubthumb';
+	if (!zip && !thumb) return;
+	const header = data.subarray(0, 8).toString('hex');
+	const valid = zip
+		? header.startsWith('504b0304') ||
+			header.startsWith('504b0506') ||
+			header.startsWith('504b0708')
+		: header.startsWith('ffd8ff') || header === '89504e470d0a1a0a';
+	if (!valid || /^(?:text\/html|application\/xhtml\+xml)\b/i.test(type ?? ''))
+		throw new Error(
+			'Invalid pCloud ' + (zip ? 'ZIP archive' : 'thumbnail') + ' response.',
+		);
+}
+async function readBytes(c: Call, r: Response, file?: string) {
 	try {
 		const max = file ? limit : 32 * 1024 * 1024;
 		const chunks: Uint8Array[] = [];
@@ -87,14 +103,7 @@ export async function read(c: Call, r: Response, file?: string) {
 			}
 			chunks.push(value);
 		}
-		const data = Buffer.concat(chunks);
-		if (file)
-			return toFileOutput(data, r.headers.get('content-type'), {
-				filename: file,
-				includeContent: true,
-				maxBytes: limit,
-			});
-		return data.toString();
+		return Buffer.concat(chunks);
 	} catch (e) {
 		throw new Error(
 			(e instanceof RangeError
@@ -102,4 +111,17 @@ export async function read(c: Call, r: Response, file?: string) {
 				: 'Cannot read PCloud response') + (c.write ? caution : ''),
 		);
 	}
+}
+
+export async function read(c: Call, r: Response, file?: string) {
+	const data = await readBytes(c, r, file);
+
+	if (file) verifyGeneratedFile(c, data, r.headers.get('content-type'));
+	if (file)
+		return toFileOutput(data, r.headers.get('content-type'), {
+			filename: file,
+			includeContent: true,
+			maxBytes: limit,
+		});
+	return data.toString();
 }

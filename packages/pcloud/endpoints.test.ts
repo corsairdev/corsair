@@ -10,10 +10,14 @@ type Example = {
 	risk: string;
 	headers: Record<string, string>;
 	query: Record<string, string>;
+	// Captured bodies can be JSON, multipart entries, raw bytes or an empty request.
 	body: unknown;
 	raw: boolean;
+	binary?: boolean;
+	// The mock also serves file bytes and responses with no body.
 	reply: unknown;
 	code: number;
+	// Each operation validates its own result before comparison with this fixture.
 	expected?: unknown;
 };
 const cases = require('./wire.json') as Record<string, Example>;
@@ -22,12 +26,13 @@ const plugin = pcloud(options);
 const api = createCorsair({ plugins: [plugin] }).pcloud.api;
 const invoke = (name: string, args: object) => {
 	const [g, m] = name.split('.');
-	return (
-		api as unknown as Record<
-			string,
-			Record<string, (x: object) => Promise<unknown>>
-		>
-	)[g!]![m!]!(args);
+	// Fixture names are resolved at runtime. The endpoint's schema checks the arguments.
+	const group = Reflect.get(api, g!);
+	const action = Reflect.get(group, m!);
+	if (typeof action !== 'function')
+		throw new Error('Missing fixture operation');
+	// The operation is chosen from the fixture, so its result type varies by row.
+	return action(args) as Promise<unknown>;
 };
 afterEach(() => jest.restoreAllMocks());
 it('covers every registered operation', () =>
@@ -40,9 +45,11 @@ it.each(Object.entries(cases))('%s', async (name, c) => {
 			new Response(
 				c.reply === null
 					? null
-					: c.raw
-						? String(c.reply)
-						: JSON.stringify(c.reply),
+					: c.binary
+						? Buffer.from(String(c.reply), 'base64')
+						: c.raw
+							? String(c.reply)
+							: JSON.stringify(c.reply),
 				{
 					status: c.code,
 					headers: {
@@ -80,9 +87,13 @@ it.each(Object.entries(cases))('%s', async (name, c) => {
 	expect(init?.redirect).toBe('manual');
 	const headers = new Headers(init?.headers);
 	expect(Object.fromEntries(headers)).toEqual(c.headers);
+	// Normalization below replaces the fetch body with its decoded representation.
 	let body: unknown = init?.body ?? null;
 	if (body instanceof FormData) {
-		const parts: Record<string, unknown> = {};
+		const parts: Record<
+			string,
+			string | { filename: string; content: string }
+		> = {};
 		for (const [k, v] of body)
 			parts[k] =
 				typeof v === 'string'
@@ -248,4 +259,43 @@ it('uses non-root folders in destructive and rename examples', () => {
 	const docs = require('./plugin-docs.yaml');
 	for (const key of ['folders.delete', 'folders.rename', 'shares.invite'])
 		expect(docs.apiExamples[key].args.folderid).not.toBe(0);
+});
+
+it.each([
+	'archives.download',
+	'publicLinks.downloadZip',
+	'thumbnails.download',
+	'publicLinks.downloadThumbnail',
+])('rejects HTML masquerading as %s', async (name) => {
+	const spy = jest.spyOn(globalThis, 'fetch');
+	for (const type of ['text/html; charset=utf-8', 'application/octet-stream']) {
+		spy.mockResolvedValueOnce(
+			new Response(
+				'<!DOCTYPE html><html><title>Storage unavailable</title></html>',
+				{ headers: { 'Content-Type': type } },
+			),
+		);
+		await expect(invoke(name, cases[name]!.args)).rejects.toThrow(
+			/invalid pcloud/i,
+		);
+	}
+});
+it('keeps ordinary HTML files intact when a real filename happens to be archive.zip', async () => {
+	const html = '<html><body>My page</body></html>';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({
+				result: 0,
+				hosts: ['c63.pcloud.com'],
+				path: '/hash/archive.zip',
+			}),
+		)
+		.mockResolvedValueOnce(
+			new Response(html, { headers: { 'Content-Type': 'text/html' } }),
+		);
+	await expect(api.files.download({ fileid: 1 })).resolves.toMatchObject({
+		text: html,
+		contentType: 'text/html',
+	});
 });

@@ -1,4 +1,3 @@
-// The HTTPS mock only implements the request methods used during code exchange.
 import { EventEmitter } from 'node:events';
 import { createCorsair, exchangeCodeForTokens } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
@@ -10,6 +9,7 @@ const tokenUrl = 'https://eapi.pcloud.com/oauth2_token';
 it('exchanges an authorization code on the configured server', async () => {
 	const write = jest.fn();
 	const https = require('node:https') as typeof import('node:https');
+	// Only the overload and stream events used by the SDK are implemented by this HTTPS double.
 	const request = jest.spyOn(https, 'request').mockImplementation(((
 		opts: object,
 		cb: (r: EventEmitter) => void,
