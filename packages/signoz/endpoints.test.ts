@@ -325,3 +325,22 @@ it('retries short throttles for reads only', async () => {
 		await check(cases.find((c) => c.risk === 'destructive')!, 100),
 	).toMatchObject({ maxRetries: 0 });
 });
+it('describes the billing portal and dashboard lock as actions', () => {
+	expect(endpointMeta['subscriptions.update'].description).toContain(
+		'redirectURL',
+	);
+	expect(endpointMeta['dashboards.lock'].description).not.toMatch(/replace/i);
+});
+it.each(['rules.create', 'rules.update', 'rules.patch', 'rules.test'] as const)(
+	'accepts stored threshold forms for %s',
+	(id) => {
+		const value = structuredClone(cases.find((c) => c.id === id)!.args);
+		const body = value.body as {
+			condition: { thresholds: { spec: Record<string, string>[] } };
+		};
+		for (const matchType of ['1', 'avg', 'sum']) {
+			Object.assign(body.condition.thresholds.spec[0]!, { matchType, op: '1' });
+			expect(endpointSchemas[id].input.safeParse(value).success).toBe(true);
+		}
+	},
+);

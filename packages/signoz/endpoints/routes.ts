@@ -133,8 +133,7 @@ export const routes = {
 	'preferences.updateOrg': {
 		path: '/api/v1/org/preferences/{name}',
 		method: 'PUT',
-		description:
-			'Update org preference. Replaces the current configuration. Include all settings to keep.',
+		description: 'Change one organization preference by name.',
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -383,7 +382,7 @@ export const routes = {
 		path: '/api/v1/subscriptions',
 		method: 'PUT',
 		description:
-			'Update the subscription. Replaces the current configuration. Include all settings to keep.',
+			'Request a billing portal link. Open data.redirectURL to manage the subscription.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -831,8 +830,7 @@ export const routes = {
 	'orgs.updateMyOrganization': {
 		path: '/api/v2/orgs/me',
 		method: 'PUT',
-		description:
-			'Update my organization. Replaces the current configuration. Include all settings to keep.',
+		description: 'Change the organization display name.',
 		riskLevel: 'write',
 		empty: true,
 	},
