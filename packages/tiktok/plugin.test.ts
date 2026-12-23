@@ -1,7 +1,7 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { tiktokEndpointMeta } from './endpoints/catalog';
-import { tiktokOperations } from './endpoints/manifest';
+import { tiktokDefinitions, tiktokOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import type { TikTokPluginOptions } from './index';
 import { tiktok } from './index';
@@ -44,6 +44,56 @@ describe('tiktok plugin', () => {
 			oauth_2: {},
 			managed: {},
 		});
+	});
+
+	it('says how to follow a post or a draft to its end', () => {
+		const jobs = Object.entries(tiktokEndpointMeta).flatMap(([id, meta]) =>
+			'job' in meta ? [{ id, job: meta.job }] : [],
+		);
+		// Reads and the cancel start nothing to wait for.
+		expect(jobs.map((j) => j.id)).toEqual([
+			'photos.post',
+			'videos.post',
+			'videos.upload',
+		]);
+		const operation = (id: string) => {
+			const found = tiktokOperations.find((o) => o.id === id);
+			if (!found) throw new Error(`no operation ${id}`);
+			return found;
+		};
+		// The field a dot path names in an operation's documented result.
+		type Field = {
+			type?: string;
+			enum?: string[];
+			properties?: Record<string, Field>;
+		};
+		// `unknown` because the manifest's definitions are untyped JSON Schema.
+		const definitions = tiktokDefinitions as unknown as Record<string, Field>;
+		const fieldAt = (id: string, path: string) =>
+			path
+				.split('.')
+				.reduce<Field | undefined>(
+					(field, key) => field?.properties?.[key],
+					definitions[String(operation(id).output?.$ref)],
+				);
+		for (const { id, job } of jobs) {
+			expect(fieldAt(id, job.idPath)?.type).toBe('string');
+			expect(operation(job.status.op).input.required).toEqual([
+				job.status.idArg,
+			]);
+			expect(job.status.done).toEqual([
+				'SEND_TO_USER_INBOX',
+				'PUBLISH_COMPLETE',
+			]);
+			expect(job.status.failed).toEqual(['FAILED']);
+			// Every other status TikTok documents is still processing.
+			expect(fieldAt(job.status.op, job.status.statusPath)?.enum).toEqual([
+				'PROCESSING_UPLOAD',
+				'PROCESSING_DOWNLOAD',
+				...job.status.done,
+				...job.status.failed,
+			]);
+		}
 	});
 
 	it('prefers the key from options', async () => {
