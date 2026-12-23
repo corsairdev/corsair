@@ -105,7 +105,7 @@ export const optimizelyEndpointInputSchemas = {
 		archived: z.boolean().optional(),
 	}),
 	'campaigns.create': z.strictObject({
-		action: z.string().optional(),
+		action: z.enum(['publish', 'start', 'pause']).optional(),
 		body: z
 			.strictObject({
 				archived: z.boolean().optional(),
@@ -126,27 +126,37 @@ export const optimizelyEndpointInputSchemas = {
 			.refine((v) => Object.values(v).some((x) => x !== undefined)),
 	}),
 	'campaigns.archive': z.strictObject({ campaign_id: identifier }),
-	'campaigns.update': z.strictObject({
-		campaign_id: identifier,
-		action: z.string().optional(),
-		body: z
-			.strictObject({
-				changes: z.array(json).optional(),
-				concluded: z.boolean().optional(),
-				concluded_conclusions: z.string().optional(),
-				concluded_results_outcome: z.string().optional(),
-				description: z.string().optional(),
-				experiment_priorities: z.array(json).optional(),
-				for_journey: z.boolean().optional(),
-				holdback: z.number().int().optional(),
-				journey_id: z.string().optional(),
-				metrics: z.array(json).optional(),
-				name: z.string().optional(),
-				page_ids: z.array(json).optional(),
-				url_targeting: z.record(z.string(), json).optional(),
-			})
-			.refine((v) => Object.values(v).some((x) => x !== undefined)),
-	}),
+	'campaigns.update': z
+		.strictObject({
+			campaign_id: identifier,
+			action: z
+				.enum(['publish', 'start', 'pause', 'resume', 'unarchive'])
+				.optional(),
+			body: z
+				.strictObject({
+					changes: z.array(json).optional(),
+					concluded: z.boolean().optional(),
+					concluded_conclusions: z.string().optional(),
+					concluded_results_outcome: z.string().optional(),
+					description: z.string().optional(),
+					experiment_priorities: z.array(json).optional(),
+					for_journey: z.boolean().optional(),
+					holdback: z.number().int().optional(),
+					journey_id: z.string().optional(),
+					metrics: z.array(json).optional(),
+					name: z.string().optional(),
+					page_ids: z.array(json).optional(),
+					url_targeting: z.record(z.string(), json).optional(),
+				})
+				.default({}),
+		})
+		.refine(
+			(v) =>
+				v.action === 'unarchive'
+					? Object.keys(v.body).length === 0
+					: !!v.action || Object.values(v.body).some((x) => x !== undefined),
+			{ path: ['body'] },
+		),
 	'campaigns.get': z.strictObject({ campaign_id: identifier }),
 	'campaigns.results': z.strictObject({
 		campaign_id: identifier,
@@ -192,7 +202,7 @@ export const optimizelyEndpointInputSchemas = {
 		})
 		.refine((v) => v.project_id !== undefined || v.campaign_id !== undefined),
 	'experiments.create': z.strictObject({
-		action: z.string().optional(),
+		action: z.enum(['publish', 'start', 'pause']).optional(),
 		body: z
 			.strictObject({
 				audience_conditions: z.string().optional(),
@@ -221,30 +231,40 @@ export const optimizelyEndpointInputSchemas = {
 			})
 			.refine((v) => Object.values(v).some((x) => x !== undefined)),
 	}),
-	'experiments.update': z.strictObject({
-		experiment_id: identifier,
-		action: z.string().optional(),
-		body: z
-			.strictObject({
-				audience_conditions: z.string().optional(),
-				changes: z.array(json).optional(),
-				custom_field_values: z.record(z.string(), json).optional(),
-				description: z.string().optional(),
-				environments: z.record(z.string(), json).optional(),
-				feature_id: identifier.optional(),
-				holdback: z.number().int().optional(),
-				key: z.string().optional(),
-				metrics: z.array(json).optional(),
-				name: z.string().optional(),
-				page_ids: z.array(json).optional(),
-				schedule: z.record(z.string(), json).optional(),
-				traffic_allocation: z.number().int().optional(),
-				url_targeting: z.record(z.string(), json).optional(),
-				variations: z.array(json).optional(),
-				whitelist: z.array(json).optional(),
-			})
-			.refine((v) => Object.values(v).some((x) => x !== undefined)),
-	}),
+	'experiments.update': z
+		.strictObject({
+			experiment_id: identifier,
+			action: z
+				.enum(['publish', 'start', 'pause', 'resume', 'unarchive'])
+				.optional(),
+			body: z
+				.strictObject({
+					audience_conditions: z.string().optional(),
+					changes: z.array(json).optional(),
+					custom_field_values: z.record(z.string(), json).optional(),
+					description: z.string().optional(),
+					environments: z.record(z.string(), json).optional(),
+					feature_id: identifier.optional(),
+					holdback: z.number().int().optional(),
+					key: z.string().optional(),
+					metrics: z.array(json).optional(),
+					name: z.string().optional(),
+					page_ids: z.array(json).optional(),
+					schedule: z.record(z.string(), json).optional(),
+					traffic_allocation: z.number().int().optional(),
+					url_targeting: z.record(z.string(), json).optional(),
+					variations: z.array(json).optional(),
+					whitelist: z.array(json).optional(),
+				})
+				.default({}),
+		})
+		.refine(
+			(v) =>
+				v.action === 'unarchive'
+					? Object.keys(v.body).length === 0
+					: !!v.action || Object.values(v.body).some((x) => x !== undefined),
+			{ path: ['body'] },
+		),
 	'experiments.archive': z.strictObject({ experiment_id: identifier }),
 	'experiments.get': z.strictObject({ experiment_id: identifier }),
 	'experiments.results': z.strictObject({
@@ -394,34 +414,6 @@ export const optimizelyEndpointInputSchemas = {
 				description: z.string().optional(),
 				entities: z.array(json).optional(),
 				name: z.string().optional(),
-			})
-			.refine((v) => Object.values(v).some((x) => x !== undefined)),
-	}),
-	'privacy.listBySource': z.strictObject({
-		per_page: z.number().int().positive().max(100).optional(),
-		page: z.number().int().positive().optional(),
-		data_source: z.string(),
-		status: z.string(),
-	}),
-	'privacy.update': z.strictObject({
-		request_id: identifier,
-		body: z
-			.strictObject({
-				completed_at_time: z.string().optional(),
-				export_location: z.string().optional(),
-				processing_started_time: z.string().optional(),
-				status: z.string(),
-			})
-			.refine((v) => Object.values(v).some((x) => x !== undefined)),
-	}),
-	'privacy.postUpdate': z.strictObject({
-		request_id: identifier,
-		body: z
-			.strictObject({
-				completed_at_time: z.string().optional(),
-				export_location: z.string().optional(),
-				processing_started_time: z.string().optional(),
-				status: z.string(),
 			})
 			.refine((v) => Object.values(v).some((x) => x !== undefined)),
 	}),
@@ -713,6 +705,8 @@ export const optimizelyEndpointInputSchemas = {
 		project_id: identifier,
 		body: z
 			.strictObject({
+				active: z.boolean().optional(),
+				url: z.url({ protocol: /^https$/ }),
 				description: z.string().optional(),
 				events: z
 					.array(
@@ -772,6 +766,8 @@ export const optimizelyEndpointInputSchemas = {
 		webhook_id: identifier,
 		body: z
 			.strictObject({
+				active: z.boolean().optional(),
+				url: z.url({ protocol: /^https$/ }).optional(),
 				description: z.string().optional(),
 				events: z
 					.array(
@@ -831,10 +827,6 @@ export const optimizelyEndpointInputSchemas = {
 	}),
 	'audiences.updateDescription': z.strictObject({
 		audience_id: identifier,
-		description: z.string(),
-	}),
-	'listAttributes.updateDescription': z.strictObject({
-		list_attribute_id: identifier,
 		description: z.string(),
 	}),
 	'projects.updateDescription': z.strictObject({
@@ -1569,64 +1561,6 @@ export const optimizelyEndpointOutputSchemas = {
 		})
 		.refine((v) => Object.keys(v).length > 0)
 		.nullable(),
-	'privacy.listBySource': z.array(
-		z
-			.looseObject({
-				account_id: identifier.or(z.literal('')).nullish(),
-				completed_at_time: z.string().nullish(),
-				data_source: z.string().nullish(),
-				data_type: z.string().nullish(),
-				expired_at_time: z.string().nullish(),
-				id: identifier.nullish(),
-				identifier: z.string().nullish(),
-				identifier_type: z.string().nullish(),
-				parent_request_id: identifier.nullish(),
-				processing_started_time: z.string().nullish(),
-				request_type: z.string().nullish(),
-				requested_at_time: z.string().nullish(),
-				sla_deadline_time: z.string().nullish(),
-				status: z.string().nullish(),
-			})
-			.refine((v) => Object.keys(v).length > 0),
-	),
-	'privacy.update': z
-		.looseObject({
-			account_id: identifier.or(z.literal('')).nullish(),
-			completed_at_time: z.string().nullish(),
-			data_source: z.string().nullish(),
-			data_type: z.string().nullish(),
-			expired_at_time: z.string().nullish(),
-			id: identifier.nullish(),
-			identifier: z.string().nullish(),
-			identifier_type: z.string().nullish(),
-			parent_request_id: identifier.nullish(),
-			processing_started_time: z.string().nullish(),
-			request_type: z.string().nullish(),
-			requested_at_time: z.string().nullish(),
-			sla_deadline_time: z.string().nullish(),
-			status: z.string().nullish(),
-		})
-		.refine((v) => Object.keys(v).length > 0)
-		.nullable(),
-	'privacy.postUpdate': z
-		.looseObject({
-			account_id: identifier.or(z.literal('')).nullish(),
-			completed_at_time: z.string().nullish(),
-			data_source: z.string().nullish(),
-			data_type: z.string().nullish(),
-			expired_at_time: z.string().nullish(),
-			id: identifier.nullish(),
-			identifier: z.string().nullish(),
-			identifier_type: z.string().nullish(),
-			parent_request_id: identifier.nullish(),
-			processing_started_time: z.string().nullish(),
-			request_type: z.string().nullish(),
-			requested_at_time: z.string().nullish(),
-			sla_deadline_time: z.string().nullish(),
-			status: z.string().nullish(),
-		})
-		.refine((v) => Object.keys(v).length > 0)
-		.nullable(),
 	'listAttributes.create': z
 		.looseObject({
 			account_id: identifier.or(z.literal('')).nullish(),
@@ -2158,23 +2092,6 @@ export const optimizelyEndpointOutputSchemas = {
 			name: z.string().nullish(),
 			project_id: identifier.nullish(),
 			segmentation: z.boolean().nullish(),
-		})
-		.refine((v) => Object.keys(v).length > 0)
-		.nullable(),
-	'listAttributes.updateDescription': z
-		.looseObject({
-			account_id: identifier.or(z.literal('')).nullish(),
-			archived: z.boolean().nullish(),
-			created: z.string().nullish(),
-			description: z.string().nullish(),
-			id: identifier.or(z.literal('')).nullish(),
-			key_field: z.string().nullish(),
-			last_modified: z.string().nullish(),
-			list_content: z.string().nullish(),
-			list_type: z.string().nullish(),
-			name: z.string().nullish(),
-			project_id: identifier.or(z.literal('')).nullish(),
-			s3_path: z.string().nullish(),
 		})
 		.refine((v) => Object.keys(v).length > 0)
 		.nullable(),

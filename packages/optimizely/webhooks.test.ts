@@ -27,7 +27,14 @@ it('authenticates the exact body before user code and routes the datafile event'
 	);
 	expect(contract.verify(request, 'other')).toBe(false);
 	expect(contract.eventName(request)).toBe('projects.changed');
-	const before = jest.fn((ctx, args) => ({ ctx, args, continue: true }));
+	const before = jest.fn((ctx, args) => ({
+		ctx,
+		args: {
+			...args,
+			payload: { ...args.payload, data: { ...args.payload.data, revision: 2 } },
+		},
+		continue: true,
+	}));
 	const after = jest.fn();
 	const client = createCorsair({
 		plugins: [
@@ -42,7 +49,7 @@ it('authenticates the exact body before user code and routes the datafile event'
 	).toBe(true);
 	expect(after.mock.calls[0][1].data).toMatchObject({
 		project_id: 1234,
-		revision: 1,
+		revision: 2,
 	});
 	await processWebhook(client, headers, rawBody + ' ');
 	expect(before).toHaveBeenCalledTimes(1);
@@ -133,4 +140,40 @@ it('distinguishes an orphan from a retained registration before rotating credent
 		'GET',
 		'DELETE',
 	]);
+});
+
+it('verifies the published Optimizely test vector', () => {
+	expect(
+		contract.verify(
+			{
+				...request,
+				headers: {
+					'X-Hub-Signature': 'sha1=b2493723c6ea6973fbda41573222c8ecb1c82666',
+				},
+				rawBody:
+					'{"timestamp": 1558138293, "project_id": 11387641093, "data": {"cdn_url": "https://cdn.optimizely.com/datafiles/QMVJcUKEJZFg8pQ2jhAybK.json", "environment": "Production", "origin_url": "https://optimizely.s3.amazonaws.com/datafiles/QMVJcUKEJZFg8pQ2jhAybK.json", "revision": 13}, "event": "project.datafile_updated"}',
+			},
+			'yIRFMTpsBcAKKRjJPCIykNo6EkNxJn_nq01-_r3S8i4',
+		),
+	).toBe(true);
+});
+it('rejects noncanonical project IDs before registering and keeps a new secret when cleanup fails', async () => {
+	const spy = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		contract.subscribe(ctx, { ...input, resource: '01234' }),
+	).rejects.toMatchObject({ code: 'not_supported' });
+	expect(spy).not.toHaveBeenCalled();
+	spy
+		.mockResolvedValueOnce(Response.json([]))
+		.mockResolvedValueOnce(Response.json({ id: 4, secret: 'old' }));
+	await contract.subscribe(ctx, input);
+	const orphan = { id: 4, ...JSON.parse(String(spy.mock.calls[1]![1]?.body)) };
+	spy
+		.mockResolvedValueOnce(Response.json([orphan]))
+		.mockResolvedValueOnce(Response.json({ id: 5, secret: 'new' }))
+		.mockResolvedValueOnce(new Response(null, { status: 500 }));
+	await expect(contract.subscribe(ctx, input)).resolves.toEqual({
+		vendorId: '5',
+		secret: 'new',
+	});
 });

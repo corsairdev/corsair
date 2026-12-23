@@ -134,7 +134,7 @@ export const routes = {
 		path: '/campaigns',
 		query: ['action'],
 		description:
-			'Create a new Campaign in your account. May change live targeting, tracking or delivery.',
+			'Create the campaign. The start and publish actions change the live website for targeted visitors. Pause stops delivery.',
 		riskLevel: 'destructive',
 		csv: false,
 		accept: 'application/json',
@@ -154,7 +154,7 @@ export const routes = {
 		path: '/campaigns/{campaign_id}',
 		query: ['action'],
 		description:
-			"Update a campaign's metadata. May change live targeting, tracking or delivery.",
+			'Update the campaign. The start and publish actions change the live website for targeted visitors. Pause stops delivery. Resume restores delivery. Unarchive requires an empty body.',
 		riskLevel: 'destructive',
 		csv: false,
 		accept: 'application/json',
@@ -252,7 +252,7 @@ export const routes = {
 		path: '/experiments',
 		query: ['action'],
 		description:
-			'Create an Experiment in a Project. May change live targeting, tracking or delivery.',
+			'Create the experiment. The start and publish actions change the live website for targeted visitors. Pause stops delivery.',
 		riskLevel: 'destructive',
 		csv: false,
 		accept: 'application/json',
@@ -262,7 +262,7 @@ export const routes = {
 		path: '/experiments/{experiment_id}',
 		query: ['action'],
 		description:
-			'Update an experiment by ID. May change live targeting, tracking or delivery.',
+			'Update the experiment. The start and publish actions change the live website for targeted visitors. Pause stops delivery. Resume restores delivery. Unarchive requires an empty body.',
 		riskLevel: 'destructive',
 		csv: false,
 		accept: 'application/json',
@@ -519,36 +519,6 @@ export const routes = {
 		csv: false,
 		accept: 'application/json',
 	},
-	'privacy.listBySource': {
-		method: 'GET',
-		path: '/internal-subject-access-requests',
-		query: ['per_page', 'page', 'data_source', 'status'],
-		description:
-			'Get a list of Subject Access Requests by data source and status. Requires account privacy permissions. Do not expose subject data.',
-		riskLevel: 'read',
-		csv: false,
-		accept: 'application/json',
-	},
-	'privacy.update': {
-		method: 'PATCH',
-		path: '/internal-subject-access-requests/{request_id}',
-		query: [],
-		description:
-			'Update a Subject Access Request by ID. Requires account privacy permissions. Do not expose subject data.',
-		riskLevel: 'destructive',
-		csv: false,
-		accept: 'application/json',
-	},
-	'privacy.postUpdate': {
-		method: 'POST',
-		path: '/internal-subject-access-requests/{request_id}',
-		query: [],
-		description:
-			'Update a Subject Access Request by ID. Requires account privacy permissions. Do not expose subject data.',
-		riskLevel: 'destructive',
-		csv: false,
-		accept: 'application/json',
-	},
 	'listAttributes.create': {
 		method: 'POST',
 		path: '/list_attributes',
@@ -574,7 +544,7 @@ export const routes = {
 		path: '/list_attributes/{list_attribute_id}',
 		query: [],
 		description:
-			'Overwrite the List Attribute with the provided id. Required arguments are identical to creating a new List Attribute. May change live targeting, tracking or delivery.',
+			'Overwrite the list attribute identified by list_attribute_id. Provide a nonempty body. Sending list_content replaces the previous list and may change live targeting.',
 		riskLevel: 'destructive',
 		csv: false,
 		accept: 'application/json',
@@ -690,9 +660,8 @@ export const routes = {
 		method: 'POST',
 		path: '/projects',
 		query: [],
-		description:
-			'Create a new Project in your account. May change live targeting, tracking or delivery.',
-		riskLevel: 'destructive',
+		description: 'Create an empty project in this account.',
+		riskLevel: 'write',
 		csv: false,
 		accept: 'application/json',
 	},
@@ -984,16 +953,6 @@ export const routes = {
 	'audiences.updateDescription': {
 		method: 'PATCH',
 		path: '/audiences/{audience_id}',
-		query: [],
-		description:
-			'Edit only the description without changing delivery, visibility, permissions or traffic.',
-		riskLevel: 'write',
-		csv: false,
-		accept: 'application/json',
-	},
-	'listAttributes.updateDescription': {
-		method: 'PATCH',
-		path: '/list_attributes/{list_attribute_id}',
 		query: [],
 		description:
 			'Edit only the description without changing delivery, visibility, permissions or traffic.',

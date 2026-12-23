@@ -97,7 +97,9 @@ export async function send(
 			failureBody && typeof failureBody === 'object'
 				? (failureBody as Fields)
 				: {};
-		const code = errorCode(problem, key);
+		const code = [errorCode(problem, key), safeCode(problem.uuid, key)]
+			.filter(Boolean)
+			.join(' ');
 		const status =
 			response.status === 403 &&
 			typeof problem.message === 'string' &&
@@ -123,8 +125,10 @@ export async function send(
 	if (response.status === 204 || response.status === 202) return null;
 	if (routes[id].csv) {
 		const max = 128 * 1024 * 1024;
-		if (Number(response.headers.get('content-length')) > max)
+		if (Number(response.headers.get('content-length')) > max) {
+			await response.body?.cancel().catch(() => undefined);
 			throw new Error('Optimizely response too large (128 MiB)');
+		}
 		const chunks: Uint8Array[] = [];
 		const reader = response.body?.getReader();
 		if (!reader) throw new Error('Missing Optimizely CSV');
@@ -166,6 +170,7 @@ export async function send(
 				id +
 				' failed' +
 				(code ? ' (' + code + ')' : '') +
+				(safeCode(data.uuid, key) ? ' ' + safeCode(data.uuid, key) : '') +
 				'.' +
 				(/^4(?!08)\d{2}$/.test(code) ? ' Request refused.' : warning),
 		);
@@ -180,7 +185,11 @@ export async function send(
 					Reflect.deleteProperty(row, field);
 			if (typeof row.url === 'string') {
 				try {
-					row.url = new URL(row.url).origin;
+					const url = new URL(row.url);
+					if (url.password) {
+						url.password = '***';
+						row.url = url.href;
+					}
 				} catch {
 					Reflect.deleteProperty(row, 'url');
 				}

@@ -94,7 +94,7 @@ const changed: CorsairWebhook<
 > = {
 	match: (request) => !!parse(request.body),
 	handler: async (ctx, request) => {
-		const value = checked(ctx.key, request);
+		const value = checked(ctx.key, request) && parse(request.payload);
 		if (!value)
 			return {
 				success: false,
@@ -151,7 +151,7 @@ export function protect(hooks: Hooks): Hooks {
 // Webhook CRUD is beta in https://api.optimizely.com/v2/swagger.json.
 // Only subscribe to the event whose delivery and revision are documented.
 type Context = { key: string };
-const project = z.string().regex(/^\d+$/);
+const project = z.string().regex(/^[1-9]\d*$/);
 const hook = z.object({
 	id,
 	project_id: id,
@@ -292,6 +292,12 @@ async function subscribe(
 			'This project requires dashboard setup to retrieve its one-time webhook signing secret',
 		);
 	}
-	await removeStale();
+	// This response is the only opportunity to persist the signing key.
+	// Leave failed cleanup for the next reconciliation with the retained ID.
+	try {
+		await removeStale();
+	} catch {
+		/* already registered and usable */
+	}
 	return { vendorId, secret };
 }

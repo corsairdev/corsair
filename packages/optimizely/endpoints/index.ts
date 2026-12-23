@@ -126,9 +126,6 @@ export const endpoints = {
 		update: operation('groups.update'),
 	},
 	privacy: {
-		listBySource: operation('privacy.listBySource'),
-		update: operation('privacy.update'),
-		postUpdate: operation('privacy.postUpdate'),
 		create: operation('privacy.create'),
 		list: operation('privacy.list'),
 		get: operation('privacy.get'),
@@ -139,7 +136,6 @@ export const endpoints = {
 		update: operation('listAttributes.update'),
 		get: operation('listAttributes.get'),
 		archive: operation('listAttributes.archive'),
-		updateDescription: operation('listAttributes.updateDescription'),
 	},
 	pages: {
 		list: operation('pages.list'),
