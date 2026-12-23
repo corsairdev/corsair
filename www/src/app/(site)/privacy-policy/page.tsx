@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = 'team@corsair.dev';
-const LAST_UPDATED = 'December 19, 2026';
+const LAST_UPDATED = 'December 23, 2026';
 const LOG_RETENTION_PERIOD = '90 days';
 
 export default function PrivacyPolicyPage() {
@@ -519,10 +519,11 @@ export default function PrivacyPolicyPage() {
 					account (Gmail, Google Calendar, Google Drive, Google Docs, Google
 					Sheets, Google Slides, Google Forms, YouTube, Google Photos, Google
 					Tasks, Google Contacts, Google Meet, Google Chat, Google Analytics,
-					Google Search Console, Google Ads, Google Apps Script, or Google
-					Health, which includes Fitbit) to a Customer Application through
-					Corsair. For that data, it takes precedence over any other part of
-					this policy.
+					Google Search Console, Google Ads, Google Apps Script, Google Play
+					Console, Google AdSense, Google Tag Manager, Google Merchant Center,
+					or Google Health, which includes Fitbit) to a Customer Application
+					through Corsair. For that data, it takes precedence over any other
+					part of this policy.
 				</p>
 
 				<LegalSubsection title="What we access">
@@ -546,11 +547,16 @@ export default function PrivacyPolicyPage() {
 						managing Google Chat spaces and their members, sending messages,
 						adding or removing reactions, and, when a Customer uses its own
 						Google app, reading, editing, and deleting messages; viewing Google
-						Ads reports and managing Google Ads accounts and campaigns; and
-						viewing, creating, editing, and deploying Google Apps Script
-						projects, and viewing their runs and usage. The Google Health and
-						YouTube parts at the end of this section describe access to that
-						data.
+						Ads reports and managing Google Ads accounts and campaigns; viewing,
+						creating, editing, and deploying Google Apps Script projects, and
+						viewing their runs and usage; managing Google Play app releases,
+						store listings, products, subscriptions, and orders, and reading and
+						replying to reviews; viewing Google AdSense accounts, sites, ad
+						units, and earnings reports; viewing, editing, and publishing Google
+						Tag Manager containers, and managing their accounts and users; and
+						viewing and managing Google Merchant Center accounts, products,
+						inventory, promotions, and reports. The Google Health and YouTube
+						parts at the end of this section describe access to that data.
 					</p>
 				</LegalSubsection>
 
