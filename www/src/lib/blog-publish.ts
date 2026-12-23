@@ -44,13 +44,17 @@ export function previewPath(
 	return `/blog/preview/${slug}?until=${until}&key=${previewKey(slug, until, token)}`;
 }
 
-/** True for a link from previewPath that is under an hour old. */
+/**
+ * True for a link from previewPath that is under an hour old. `until` and `key`
+ * come from the address, where a field written twice is an array.
+ */
 export function mayPreview(
 	slug: string,
-	{ until, key }: { until?: string; key?: string },
+	{ until, key }: Record<string, string | string[] | undefined>,
 	token = process.env.BLOG_PUBLISH_TOKEN,
 ): boolean {
-	if (!token || !key || !(Number(until) > Date.now())) return false;
+	if (!token || typeof key !== 'string') return false;
+	if (!(Number(until) > Date.now())) return false;
 	return isSame(key, previewKey(slug, Number(until), token));
 }
 

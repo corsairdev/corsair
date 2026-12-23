@@ -88,6 +88,11 @@ describe('mayPreview', () => {
 
 	it('refuses a visit without a link', () => {
 		assert.equal(mayPreview('oura-mcp', {}, 'right'), false);
+		const { until, key } = ask(previewPath('oura-mcp', 'right'));
+		assert.equal(
+			mayPreview('oura-mcp', { until, key: [key, key] }, 'right'),
+			false,
+		);
 	});
 });
 

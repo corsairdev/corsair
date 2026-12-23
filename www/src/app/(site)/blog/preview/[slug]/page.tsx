@@ -17,7 +17,7 @@ export default async function BlogPreviewPage({
 	searchParams,
 }: {
 	params: Promise<{ slug: string }>;
-	searchParams: Promise<{ until?: string; key?: string }>;
+	searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
 	const { slug } = await params;
 	if (!mayPreview(slug, await searchParams)) notFound();

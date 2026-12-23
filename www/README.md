@@ -16,7 +16,7 @@ pnpm dev
 
 Posts are rows in `blog_post`, their images rows in `blog_image` (`src/db/blog-schema.ts`). A trigger keeps the old row in `blog_post_version` on every change, and refuses to delete a published post or change its slug.
 
-The Corsair team writes, changes and publishes posts in the browser, in the Blog tab of the team's GTM app. It needs no token and no copy of this repo, and shows every earlier text of a post with a button to put it back. The steps below do the same from a terminal, for an agent or a script.
+The Corsair team writes, changes and publishes posts in the browser, in the Blog tab of the team's GTM app. It needs no token and no copy of this repo, and shows the last 50 earlier texts of a post with a button to put one back. The steps below do the same from a terminal, for an agent or a script.
 
 ### Set up once
 
