@@ -1,4 +1,4 @@
-import { downloadPublicFile } from 'corsair/http';
+import { downloadPublicFile, UnsafeUrlError } from 'corsair/http';
 
 jest.mock('corsair/http', () => ({
 	...jest.requireActual('corsair/http'),
@@ -6,7 +6,7 @@ jest.mock('corsair/http', () => ({
 }));
 
 // Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
-// A promise may reject with any value. Check the failure before inspecting its fields.
+// A promise may reject with arbitrary values. Check the failure before inspecting its fields.
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -17,15 +17,20 @@ import { routes } from './endpoints/routes';
 import { bitrise } from './index';
 
 type Id = keyof typeof endpointMeta;
+// One fixture table covers heterogeneous operations and deliberately malformed responses.
+// The selected endpoint validates the input and reply at runtime.
+type FixtureValue = unknown;
 type Case = {
+	// Present only when the public result intentionally differs from the wire response.
+	expected?: FixtureValue;
 	id: Id;
-	args: Record<string, unknown>;
-	response: unknown;
+	args: Record<string, FixtureValue>;
+	response: FixtureValue;
 	path: string;
 	method: string;
 	status: number;
 	risk: string;
-	query: [string, unknown][];
+	query: [string, FixtureValue][];
 	headers: Record<string, string>;
 	paginated?: boolean;
 };
@@ -43,18 +48,18 @@ const plugin = bitrise({
 const api = createCorsair({ plugins: [plugin] }).bitrise.api;
 // Fixtures include deliberately malformed inputs. Resolve the public operation
 // at runtime and let its own schema validate the values and response.
-function call(id: Id, args: object): Promise<unknown> {
+function call(id: Id, args: object): Promise<FixtureValue> {
 	const [group, action] = id.split('.');
 	if (!group || !action || !Object.hasOwn(api, group))
 		throw new Error('Missing fixture group');
-	const resource: unknown = Reflect.get(api, group);
+	const resource: FixtureValue = Reflect.get(api, group);
 	if (
 		!resource ||
 		typeof resource !== 'object' ||
 		!Object.hasOwn(resource, action)
 	)
 		throw new Error('Missing fixture operation');
-	const method: unknown = Reflect.get(resource, action);
+	const method: FixtureValue = Reflect.get(resource, action);
 	if (typeof method !== 'function') throw new Error('Expected an endpoint');
 	return method(args);
 }
@@ -63,7 +68,7 @@ const mock = jest
 	.mockRejectedValue(new Error('Offline'));
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => mock.mockRestore());
-function reply(data: unknown, status: number) {
+function reply(data: FixtureValue, status: number) {
 	return new Response(status === 204 ? null : JSON.stringify(data), { status });
 }
 
@@ -86,6 +91,8 @@ it.each(cases)('$id sends the documented request', async (c) => {
 		isYaml ? new Response(String(c.response)) : reply(c.response, c.status),
 	);
 	const result = await call(c.id, c.args);
+	const expected = Object.hasOwn(c, 'expected') ? c.expected : c.response;
+	expect(result).toEqual(expected);
 	if (isYaml) expect(result).toBe(c.response);
 	if (downloading) {
 		expect(downloadPublicFile).toHaveBeenLastCalledWith(
@@ -126,9 +133,8 @@ it.each(cases)('$id sends the documented request', async (c) => {
 	expect([...url.searchParams.entries()].sort()).toEqual(query.sort());
 	expect(routes[c.id].riskLevel).toBe(c.risk);
 });
-const examples: { id: Id; input?: object; output?: unknown }[] = JSON.parse(
-	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
-);
+const examples: { id: Id; input?: object; output?: FixtureValue }[] =
+	JSON.parse(readFileSync(join(__dirname, 'examples.json'), 'utf8'));
 it.each(examples)('$id accepts the reference model', (c) => {
 	const r = c.input
 		? endpointSchemas[c.id].input.safeParse(c.input)
@@ -377,4 +383,29 @@ it('retries short throttles for reads only', async () => {
 	expect(
 		await check(cases.find((c) => c.risk === 'destructive')!, 100),
 	).toMatchObject({ maxRetries: 0 });
+});
+
+it.each(['artifacts.download', 'builds.downloadLog'] as const)(
+	'reports the transfer limit for %s',
+	async (id) => {
+		const c = cases.find((item) => item.id === id)!;
+		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		jest
+			.mocked(downloadPublicFile)
+			.mockRejectedValueOnce(
+				new UnsafeUrlError('The file is larger than the 128 MB limit.'),
+			);
+		await expect(call(id, c.args)).rejects.toThrow(
+			'Response too large (128 MiB limit)',
+		);
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);
+it('accepts a discovered app slug directly in apps.get', async () => {
+	const c = cases.find((c) => c.id === 'apps.list')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	const app = (await api.apps.list({})).data[0]!;
+	const args: Parameters<typeof api.apps.get>[0] = { 'app-slug': app.slug };
+	expect(endpointSchemas['apps.get'].input.parse(args)).toEqual(args);
+	expect(typeof app.title).toBe('string');
 });

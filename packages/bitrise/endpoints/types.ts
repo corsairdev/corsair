@@ -855,10 +855,40 @@ export const bitriseEndpointInputSchemas = {
 		}),
 	),
 };
+const listedApp = z.looseObject({
+	slug: z.string(),
+	title: z.string().nullish(),
+	project_id: identifier.nullish(),
+	project_type: z.string().nullish(),
+	status: numeric.nullish(),
+	is_public: z.boolean().nullish(),
+	repo_url: z.string().nullish(),
+	repo_slug: z.string().nullish(),
+	repo_owner: z.string().nullish(),
+	provider: z.string().nullish(),
+	owner: z
+		.looseObject({
+			name: z.string().nullish(),
+			slug: z.string().nullish(),
+			account_type: z.string().nullish(),
+		})
+		.nullish(),
+});
+const listedBuild = z.looseObject({
+	slug: z.string(),
+	status: numeric.nullish(),
+	build_number: numeric.nullish(),
+	branch: z.string().nullish(),
+	commit_hash: z.string().nullish(),
+	triggered_at: z.string().nullish(),
+	finished_at: z.string().nullish(),
+	triggered_workflow: z.string().nullish(),
+	commit_message: z.string().nullish(),
+});
 export const bitriseEndpointOutputSchemas = {
 	'apps.list': z.lazy(() =>
 		z.looseObject({
-			data: z.array(z.looseObject({ status: numeric.nullish() })),
+			data: z.array(listedApp),
 			paging: z
 				.looseObject({
 					next: z.string().nullish(),
@@ -899,6 +929,7 @@ export const bitriseEndpointOutputSchemas = {
 		z.looseObject({
 			data: z.array(
 				z.looseObject({
+					title: z.string().nullish(),
 					description: z.string().nullish(),
 					id: identifier.nullish(),
 				}),
@@ -907,7 +938,13 @@ export const bitriseEndpointOutputSchemas = {
 	),
 	'keystores.list': z.lazy(() =>
 		z.looseObject({
-			data: z.array(z.looseObject({})),
+			data: z.array(
+				z.looseObject({
+					slug: z.string(),
+					upload_file_name: z.string().nullish(),
+					user_env_key: z.string().nullish(),
+				}),
+			),
 			paging: z
 				.looseObject({
 					next: z.string().nullish(),
@@ -935,7 +972,7 @@ export const bitriseEndpointOutputSchemas = {
 	),
 	'builds.listArchivedBuilds': z.lazy(() =>
 		z.looseObject({
-			data: z.array(z.looseObject({ status: numeric.nullish() })),
+			data: z.array(listedBuild),
 			paging: z
 				.looseObject({
 					next: z.string().nullish(),
@@ -953,7 +990,13 @@ export const bitriseEndpointOutputSchemas = {
 	'apps.listBranch': z.lazy(() => z.looseObject({ data: z.array(z.string()) })),
 	'certificates.list': z.lazy(() =>
 		z.looseObject({
-			data: z.array(z.looseObject({})),
+			data: z.array(
+				z.looseObject({
+					slug: z.string(),
+					upload_file_name: z.string().nullish(),
+					user_env_key: z.string().nullish(),
+				}),
+			),
 			paging: z
 				.looseObject({
 					next: z.string().nullish(),
@@ -997,7 +1040,12 @@ export const bitriseEndpointOutputSchemas = {
 	),
 	'buildRequests.list': z.lazy(() =>
 		z.looseObject({
-			data: z.array(z.looseObject({ created_at: z.string().nullish() })),
+			data: z.array(
+				z.looseObject({
+					slug: z.string().nullish(),
+					created_at: z.string().nullish(),
+				}),
+			),
 		}),
 	),
 	'buildRequests.update': z.lazy(() =>
@@ -1017,7 +1065,7 @@ export const bitriseEndpointOutputSchemas = {
 	),
 	'builds.list': z.lazy(() =>
 		z.looseObject({
-			data: z.array(z.looseObject({ status: numeric.nullish() })),
+			data: z.array(listedBuild),
 			paging: z
 				.looseObject({
 					next: z.string().nullish(),
@@ -1093,7 +1141,14 @@ export const bitriseEndpointOutputSchemas = {
 	'builds.abort': z.lazy(() => z.looseObject({ status: z.string().nullish() })),
 	'artifacts.list': z.lazy(() =>
 		z.looseObject({
-			data: z.array(z.looseObject({})),
+			data: z.array(
+				z.looseObject({
+					slug: z.string(),
+					artifact_type: z.string().nullish(),
+					title: z.string().nullish(),
+					file_size_bytes: numeric.nullish(),
+				}),
+			),
 			paging: z
 				.looseObject({
 					next: z.string().nullish(),
@@ -1234,6 +1289,7 @@ export const bitriseEndpointOutputSchemas = {
 		z.looseObject({
 			data: z.array(
 				z.looseObject({
+					cache_key: z.string().nullish(),
 					created_at: z.string().nullish(),
 					id: identifier.nullish(),
 				}),
@@ -1258,7 +1314,13 @@ export const bitriseEndpointOutputSchemas = {
 	),
 	'files.list': z.lazy(() =>
 		z.looseObject({
-			data: z.array(z.looseObject({})),
+			data: z.array(
+				z.looseObject({
+					slug: z.string(),
+					upload_file_name: z.string().nullish(),
+					user_env_key: z.string().nullish(),
+				}),
+			),
 			paging: z
 				.looseObject({
 					next: z.string().nullish(),
@@ -1304,6 +1366,8 @@ export const bitriseEndpointOutputSchemas = {
 		z.looseObject({
 			data: z.array(
 				z.looseObject({
+					slug: z.string().nullish(),
+					destinationHost: z.string().optional(),
 					created_at: z.string().nullish(),
 					updated_at: z.string().nullish(),
 					url: z.string().nullish(),
@@ -1365,7 +1429,7 @@ export const bitriseEndpointOutputSchemas = {
 	),
 	'pipelines.list': z.lazy(() =>
 		z.looseObject({
-			data: z.array(z.looseObject({ status: numeric.nullish() })),
+			data: z.array(listedBuild),
 			paging: z
 				.looseObject({
 					next: z.string().nullish(),
@@ -1443,7 +1507,14 @@ export const bitriseEndpointOutputSchemas = {
 	'pipelines.rebuild': z.lazy(() => z.null()),
 	'profiles.list': z.lazy(() =>
 		z.looseObject({
-			data: z.array(z.looseObject({ uuid: z.string().nullish() })),
+			data: z.array(
+				z.looseObject({
+					slug: z.string(),
+					upload_file_name: z.string().nullish(),
+					user_env_key: z.string().nullish(),
+					uuid: z.string().nullish(),
+				}),
+			),
 			paging: z
 				.looseObject({
 					next: z.string().nullish(),
@@ -1633,7 +1704,7 @@ export const bitriseEndpointOutputSchemas = {
 	),
 	'builds.listAll': z.lazy(() =>
 		z.looseObject({
-			data: z.array(z.looseObject({ status: numeric.nullish() })),
+			data: z.array(listedBuild),
 			paging: z
 				.looseObject({
 					next: z.string().nullish(),
@@ -1675,6 +1746,8 @@ export const bitriseEndpointOutputSchemas = {
 		z.looseObject({
 			data: z.array(
 				z.looseObject({
+					slug: z.string().nullish(),
+					title: z.string().nullish(),
 					created_at: z.string().nullish(),
 					description: z.string().nullish(),
 				}),
@@ -1690,7 +1763,9 @@ export const bitriseEndpointOutputSchemas = {
 	),
 	'organizations.list': z.lazy(() =>
 		z.looseObject({
-			data: z.array(z.looseObject({ name: z.string().nullish() })),
+			data: z.array(
+				z.looseObject({ slug: z.string(), name: z.string().nullish() }),
+			),
 		}),
 	),
 	'organizations.get': z.lazy(() =>
@@ -1710,6 +1785,7 @@ export const bitriseEndpointOutputSchemas = {
 		z.looseObject({
 			data: z.array(
 				z.looseObject({
+					slug: z.string().nullish(),
 					created_at: z.string().nullish(),
 					name: z.string().nullish(),
 					updated_at: z.string().nullish(),
@@ -1734,7 +1810,7 @@ export const bitriseEndpointOutputSchemas = {
 	'appleApiCredentials.deleteAppleApiCredentials': z.lazy(() => z.null()),
 	'apps.listByOrganization': z.lazy(() =>
 		z.looseObject({
-			data: z.array(z.looseObject({ status: numeric.nullish() })),
+			data: z.array(listedApp),
 			paging: z
 				.looseObject({
 					next: z.string().nullish(),
@@ -1758,6 +1834,7 @@ export const bitriseEndpointOutputSchemas = {
 		z.looseObject({
 			data: z.array(
 				z.looseObject({
+					slug: z.string().nullish(),
 					created_at: z.string().nullish(),
 					name: z.string().nullish(),
 					updated_at: z.string().nullish(),
@@ -1833,12 +1910,17 @@ export const bitriseEndpointOutputSchemas = {
 	),
 	'addons.listAddonByOrganization': z.lazy(() =>
 		z.looseObject({
-			data: z.array(z.looseObject({ id: identifier.nullish() })),
+			data: z.array(
+				z.looseObject({
+					title: z.string().nullish(),
+					id: identifier.nullish(),
+				}),
+			),
 		}),
 	),
 	'pipelines.listAll': z.lazy(() =>
 		z.looseObject({
-			data: z.array(z.looseObject({ status: numeric.nullish() })),
+			data: z.array(listedBuild),
 			paging: z
 				.looseObject({
 					next: z.string().nullish(),
@@ -1906,12 +1988,17 @@ export const bitriseEndpointOutputSchemas = {
 	),
 	'addons.listAddonByUser': z.lazy(() =>
 		z.looseObject({
-			data: z.array(z.looseObject({ id: identifier.nullish() })),
+			data: z.array(
+				z.looseObject({
+					title: z.string().nullish(),
+					id: identifier.nullish(),
+				}),
+			),
 		}),
 	),
 	'apps.listByUser': z.lazy(() =>
 		z.looseObject({
-			data: z.array(z.looseObject({ status: numeric.nullish() })),
+			data: z.array(listedApp),
 			paging: z
 				.looseObject({
 					next: z.string().nullish(),
@@ -1948,6 +2035,7 @@ export const bitriseEndpointOutputSchemas = {
 		z.looseObject({
 			data: z.array(
 				z.looseObject({
+					slug: z.string().nullish(),
 					created_at: z.string().nullish(),
 					name: z.string().nullish(),
 					updated_at: z.string().nullish(),

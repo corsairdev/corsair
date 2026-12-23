@@ -59,7 +59,8 @@ export const routes = {
 	'builds.listArchivedBuilds': {
 		path: '/apps/{app-slug}/archived-builds',
 		method: 'GET',
-		description: 'List 1000 archived builds of an app.',
+		description:
+			'List up to 1,000 archived builds. Narrow the after and before Unix timestamps to retrieve additional time windows.',
 		riskLevel: 'read',
 		empty: false,
 	},

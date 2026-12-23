@@ -19,7 +19,10 @@ async function getFile(
 		httpsOnly: true,
 		timeoutMs: 120000,
 	}).catch((error: Error) => {
-		if (error instanceof RangeError || /exceed|too large/i.test(error.message))
+		if (
+			error instanceof RangeError ||
+			/exceed|too large|larger than/i.test(error.message)
+		)
 			throw new RangeError('Response too large (128 MiB limit)');
 		throw new Error('Bitrise download failed. Request a fresh file.');
 	});
@@ -37,16 +40,15 @@ import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
 // Surface only the provider's short machine code. Error messages can echo credentials.
+// Error bodies are untrusted. Only a checked string or numeric code can reach the caller.
+// The route selects the JSON shape. Its schema validates this value before use.
+type ErrorField = unknown;
 function errorCode(text: string, credential: string) {
 	try {
 		const data: {
-			error_code?: unknown;
-			code?: unknown;
-			id?: unknown;
-			status?: unknown;
-			type?: unknown;
-			name?: unknown;
-			error?: { code?: unknown };
+			error_code?: ErrorField;
+			code?: ErrorField;
+			error?: { code?: ErrorField };
 		} = JSON.parse(text);
 		const code = data.error_code ?? data.error?.code ?? data.code;
 		if (typeof code !== 'string' && typeof code !== 'number') return '';
@@ -503,8 +505,10 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 			'data.response_headers',
 		],
 	};
+// Credential removal runs on unvalidated replies before the operation schema is known.
 function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
 	function omit(
+		// A credential path may traverse arrays, objects or a scalar leaf.
 		node: unknown,
 		parts: string[],
 		index: number,
@@ -533,7 +537,9 @@ export async function send(
 	credential: string,
 	id: keyof typeof routes,
 	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
+	// The serializer handles the distinct input object of each operation.
 	args: Record<string, unknown>,
+	// The caller selects the response schema after the transport returns.
 ): Promise<unknown> {
 	const key = credential;
 	const route = routes[id];
@@ -622,6 +628,7 @@ export async function send(
 		const text = await read(response);
 		if (yaml) return text;
 		if (!text && route.empty) return null;
+		// The server can send any JSON shape, including an invalid response.
 		const decoded: unknown = JSON.parse(text);
 		if (id === 'artifacts.download' || id === 'builds.downloadLog')
 			return getFile(id, JSON.parse(text));
