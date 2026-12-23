@@ -102,8 +102,8 @@ const related = z.looseObject({
 const acknowledgement = z.union([
 	z.null(),
 	related,
-	z.looseObject({ meta: object }),
-	z.looseObject({ links: object }),
+	z.looseObject({ meta: object, data: z.never().optional() }),
+	z.looseObject({ links: object, data: z.never().optional() }),
 ]);
 export const drupalEndpointInputSchemas = {
 	'site.discover': z.strictObject({}),

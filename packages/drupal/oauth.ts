@@ -45,7 +45,7 @@ async function rotate(
 		(await keys.get_access_token()) !== accessToken
 	)
 		throw new Error('Drupal credentials changed during renewal.');
-	let refused = false;
+	let settled = false;
 	try {
 		const result = await fetch(site + '/oauth/token', {
 			method: 'POST',
@@ -65,8 +65,10 @@ async function rotate(
 			throw new Error('Drupal token renewal could not connect.');
 		});
 		if (!result.ok) {
-			refused =
+			const refused =
 				result.status === 400 || result.status === 401 || result.status === 403;
+			// A throttle explicitly declined the exchange. A later request may safely retry it.
+			settled = refused || result.status === 429;
 			if (!refused)
 				throw new Error(
 					'Drupal token renewal returned HTTP ' + result.status + '.',
@@ -90,7 +92,7 @@ async function rotate(
 	} catch (error) {
 		if (expected.lease)
 			await keys
-				.failOAuthRefresh?.(expected, refused ? 'failed' : 'unknown')
+				.failOAuthRefresh?.(expected, settled ? 'failed' : 'unknown')
 				.catch(() => {});
 		throw error;
 	}

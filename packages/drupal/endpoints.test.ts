@@ -295,7 +295,7 @@ it('keeps the cooldown, strips Drupal error details and never repeats a lost wri
 	);
 	expect(mock).toHaveBeenCalledTimes(2);
 });
-it.each(['read', 'write', 'redirect', 'saved', 'expired', 'busy'])(
+it.each(['read', 'write', 'redirect', 'saved', 'expired', 'busy', 'throttle'])(
 	'uses the site grant and protects rotation for %s',
 	async (mode) => {
 		const { db, cleanup } = createTestDatabase();
@@ -336,6 +336,30 @@ it.each(['read', 'write', 'redirect', 'saved', 'expired', 'busy'])(
 				return;
 			}
 			await account.keys.set_refresh_token('previous');
+			if (mode === 'throttle') {
+				await account.keys.set_expires_at('1');
+				mock
+					.mockResolvedValueOnce(
+						Response.json(
+							{ error: 'temporarily_unavailable' },
+							{ status: 429 },
+						),
+					)
+					.mockResolvedValueOnce(
+						Response.json({
+							access_token: 'second',
+							refresh_token: 'rotated',
+							expires_in: 3600,
+						}),
+					)
+					.mockResolvedValueOnce(Response.json(entry));
+				await expect(account.api.site.discover({})).rejects.toThrow(/429/);
+				expect(mock).toHaveBeenCalledTimes(1);
+				await account.api.site.discover({});
+				expect(await account.keys.get_refresh_token()).toBe('rotated');
+				expect(mock).toHaveBeenCalledTimes(3);
+				return;
+			}
 			if (mode === 'expired' || mode === 'busy') {
 				await account.keys.set_expires_at('1');
 				if (mode === 'busy') {
@@ -496,9 +520,9 @@ it('shows the Drupal error code and omits details', async () => {
 			{ status: 422 },
 		),
 	);
-	await expect(api.resources.create({ type, attributes })).rejects.toThrow(
-		/FIELD_REQUIRED/,
-	);
+	const call = api.resources.create({ type, attributes });
+	await expect(call).rejects.toThrow(/FIELD_REQUIRED/);
+	await expect(call).rejects.not.toThrow(key);
 });
 
 it('keeps credentials and host on the same account', async () => {
@@ -515,3 +539,18 @@ it('keeps credentials and host on the same account', async () => {
 	await expect(plugin.keyBuilder!(ctx as never, 'endpoint')).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
 });
+
+it.each([{ meta: {} }, { links: {} }])(
+	'rejects malformed data alongside a receipt %j',
+	async (envelope) => {
+		mock
+			.mockResolvedValueOnce(Response.json({ ...envelope, data: { type: 1 } }))
+			.mockResolvedValueOnce(Response.json(envelope));
+		await expect(
+			api.resources.update({ type, id, attributes }),
+		).rejects.toThrow(/before retrying/);
+		await expect(
+			api.resources.update({ type, id, attributes }),
+		).resolves.toEqual(envelope);
+	},
+);
