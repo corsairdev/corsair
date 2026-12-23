@@ -1,5 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import { report, request } from '../client';
+import { report, request, resolveManagedToken, thumbnail } from '../client';
 import type { OpenverseContext } from '../index';
 import type {
 	OpenverseEndpointInputs as Inputs,
@@ -16,6 +16,14 @@ type Endpoint<K extends OpenverseOperation> = CorsairEndpoint<
 	Inputs[K],
 	Outputs[K]
 >;
+// These act as, or read, the application behind the key. On Corsair's shared
+// one that is Corsair, not the person asking.
+const OWN_KEY_ONLY: ReadonlySet<OpenverseOperation> = new Set([
+	'images.report',
+	'audio.report',
+	'account.rateLimit',
+]);
+
 function operation<K extends OpenverseOperation>(
 	id: K,
 	// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
@@ -24,7 +32,13 @@ function operation<K extends OpenverseOperation>(
 	return async (ctx, args) => {
 		const parsed = inputs[id].safeParse(args);
 		if (!parsed.success) throw new Error('Invalid Openverse input for ' + id);
-		const response = await run(parsed.data as Inputs[K], ctx.key);
+		const managed = ctx.options.authType === 'managed_pricing';
+		if (managed && OWN_KEY_ONLY.has(id))
+			throw new Error(
+				`openverse: ${id} needs your own Openverse application (authType 'api_key'). Corsair's shared one can't be used for it.`,
+			);
+		const key = managed ? await resolveManagedToken(ctx.key) : ctx.key;
+		const response = await run(parsed.data as Inputs[K], key);
 		const result = outputs[id].safeParse(response);
 		if (!result.success)
 			throw new Error('Unexpected Openverse response for ' + id);
@@ -51,6 +65,9 @@ export const openverseEndpoints = {
 				url: 'https://openverse.org/image/' + a.id,
 			}),
 		),
+		thumbnail: operation('images.thumbnail', (a, key) =>
+			thumbnail(key, 'images', a),
+		),
 	},
 	audio: {
 		report: operation('audio.report', (a, key) => report(key, 'audio', a)),
@@ -66,6 +83,9 @@ export const openverseEndpoints = {
 		),
 		waveform: operation('audio.waveform', (a, key) =>
 			request(key, 'audio/' + a.id + '/waveform/'),
+		),
+		thumbnail: operation('audio.thumbnail', (a, key) =>
+			thumbnail(key, 'audio', a),
 		),
 	},
 	account: {

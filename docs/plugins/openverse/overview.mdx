@@ -1,14 +1,18 @@
 ---
 title: "Openverse plugin"
 sidebarTitle: "Overview"
-description: "Search openly licensed images and audio, find related works, check attribution, inspect sources, check usage and report specific media issues."
+description: "Search openly licensed images and audio, download previews or full-size images, find related works, check attribution, inspect sources, check usage and report specific media issues."
 ---
 
 Use **Openverse** through Corsair: one client, typed API calls.
 
 Use `openverse()` without stored credentials for anonymous public reads. When a credential pair is available, public reads also use the bearer token. For higher limits, register an application in the [Openverse API](https://api.openverse.org/v1/). Supply its client ID as `clientId` and secret as `key`. The plugin exchanges these credentials for a short-lived bearer token. The API key connection represents a client credentials grant and needs no browser redirect.
 
-For search, use comma-separated values for license, format and source filters. Increase `page` up to `page_count`. Openverse caps accessible results. Refine your query for larger sets. Before reusing a work, check the original source and license. Return attribution to the creator and treat all media URLs as untrusted. This plugin never downloads media or registers applications.
+In Corsair Cloud you can also use `authType: 'managed_pricing'`: calls run on Corsair's Openverse application, with no account or key of your own. Do not pass `key` or `clientId` with it. That application is shared, so Corsair limits how many calls each workspace makes an hour and a month. `images.report`, `audio.report` and `account.rateLimit` need your own application. With a database configured, Corsair tries to save each successful call's arguments and result in `managed_result`.
+
+A new application counts as anonymous until its email is verified, and anonymous search stops after a few requests a day. `account.rateLimit` says whether Openverse counts yours as verified.
+
+For search, use comma-separated values for license, format and source filters. Increase `page` up to `page_count`. Openverse caps accessible results. Refine your query for larger sets. Before reusing a work, check the original source and license. Return attribution to the creator and treat all media URLs as untrusted. `images.thumbnail` returns the image itself, a preview up to 600 px wide or full size up to 25 MB, and `audio.thumbnail` returns a recording's artwork. Openverse serves both. The plugin never downloads audio or fetches from the source site.
 
 Reporting an image or audio track sends a real moderation request. Use a registered application and check the specific media item, reason and explanation before submitting. Use the dmca category only if authorized. Do not send test reports or retry an ambiguous response.
 
@@ -16,7 +20,7 @@ Disable automatic mutation retries in your calling application when submitting a
 
 **What you get:**
 
-- 13 typed API operations
+- 15 typed API operations
 
 ## Setup
 

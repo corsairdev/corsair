@@ -43,6 +43,21 @@ if (!live)
 		});
 		expect(data).toBeDefined();
 	}, 30000);
+	it('images.thumbnail', async () => {
+		await new Promise((resolve) => setTimeout(resolve, 450));
+		const id = 'c9506407-6291-47b6-9faf-30906bd41a87';
+		const preview = await api.images.thumbnail({ id });
+		const full = await api.images.thumbnail({ id, full_size: true });
+		expect(preview.contentType).toMatch(/^image\//);
+		expect(full.byteLength).toBeGreaterThan(preview.byteLength);
+	}, 30000);
+	it('audio.thumbnail', async () => {
+		await new Promise((resolve) => setTimeout(resolve, 450));
+		const art = await api.audio.thumbnail({
+			id: '51e849a7-5c7c-4296-ba16-f77dcfafd6eb',
+		});
+		expect(art.contentType).toMatch(/^image\//);
+	}, 30000);
 	it('audio.search', async () => {
 		await new Promise((resolve) => setTimeout(resolve, 450));
 		const data = await api.audio.search({ q: 'piano', page_size: 1 });
