@@ -8,6 +8,8 @@ Search and manage documents, indexes, snapshots and other OpenSearch cluster res
 pnpm add @corsair-dev/opensearch
 ```
 
+AWS managed domains support Basic when fine-grained access control uses the internal user database and the access policy permits unsigned requests. IAM master users, policies requiring SigV4 and OpenSearch Serverless are unsupported.
+
 ## Endpoints
 
 | Operation | Operation ID | Risk | Description |
@@ -72,7 +74,7 @@ pnpm add @corsair-dev/opensearch
 | `documents.create` | `opensearch.api.documents.create` | `write` | Create a document with an explicit ID. Existing IDs cause a conflict. |
 | `documents.delete` | `opensearch.api.documents.delete` | `destructive` | Delete a document by index and ID. |
 | `documents.deleteByQuery` | `opensearch.api.documents.deleteByQuery` | `destructive` | Delete every matching document. An interrupted job can still delete some documents. |
-| `documents.deleteByQueryRethrottle` | `opensearch.api.documents.deleteByQueryRethrottle` | `destructive` | Changes the number of requests per second for a particular Delete By Query operation. |
+| `documents.deleteByQueryRethrottle` | `opensearch.api.documents.deleteByQueryRethrottle` | `write` | Changes the number of requests per second for a particular Delete By Query operation. |
 | `documents.exists` | `opensearch.api.documents.exists` | `read` | Returns information about whether a document exists in an index. |
 | `documents.get` | `opensearch.api.documents.get` | `read` | Returns a document. |
 | `documents.getMany` | `opensearch.api.documents.getMany` | `read` | Allows to get multiple documents in one request. |
@@ -80,12 +82,12 @@ pnpm add @corsair-dev/opensearch
 | `documents.index` | `opensearch.api.documents.index` | `destructive` | Index a document by ID, replacing any previous document. |
 | `documents.multiTermVectors` | `opensearch.api.documents.multiTermVectors` | `read` | Returns multiple term vectors in one request. |
 | `documents.reindex` | `opensearch.api.documents.reindex` | `destructive` | Copy documents into a destination index. Matching IDs may be overwritten. |
-| `documents.reindexRethrottle` | `opensearch.api.documents.reindexRethrottle` | `destructive` | Changes the number of requests per second for a particular reindex operation. |
+| `documents.reindexRethrottle` | `opensearch.api.documents.reindexRethrottle` | `write` | Changes the number of requests per second for a particular reindex operation. |
 | `documents.sourceExists` | `opensearch.api.documents.sourceExists` | `read` | Returns information about whether a document source exists in an index. |
 | `documents.termVectors` | `opensearch.api.documents.termVectors` | `read` | Returns information and statistics about terms in the fields of a particular document. |
 | `documents.update` | `opensearch.api.documents.update` | `destructive` | Updates a document with a script or partial document. |
 | `documents.updateByQuery` | `opensearch.api.documents.updateByQuery` | `destructive` | Update every matching document. Partial changes can survive cancellation. |
-| `documents.updateByQueryRethrottle` | `opensearch.api.documents.updateByQueryRethrottle` | `destructive` | Changes the number of requests per second for a particular Update By Query operation. |
+| `documents.updateByQueryRethrottle` | `opensearch.api.documents.updateByQueryRethrottle` | `write` | Changes the number of requests per second for a particular Update By Query operation. |
 | `fileCache.prune` | `opensearch.api.fileCache.prune` | `destructive` | Prunes the remote file cache on warm nodes. |
 | `geospatial.deleteIp2geoDatasource` | `opensearch.api.geospatial.deleteIp2geoDatasource` | `destructive` | Delete a specific IP2Geo data source. |
 | `geospatial.getIp2geoDatasource` | `opensearch.api.geospatial.getIp2geoDatasource` | `read` | List IP2Geo data sources or inspect the selected names. |
@@ -95,7 +97,7 @@ pnpm add @corsair-dev/opensearch
 | `indices.clearCache` | `opensearch.api.indices.clearCache` | `destructive` | Clears all or specific caches for one or more indexes. |
 | `indices.clone` | `opensearch.api.indices.clone` | `destructive` | Clones an index. |
 | `indices.close` | `opensearch.api.indices.close` | `destructive` | Close indexes and make their data unavailable until reopened. |
-| `indices.create` | `opensearch.api.indices.create` | `destructive` | Creates an index with optional settings and mappings. Creates live shards and may attach write aliases. |
+| `indices.create` | `opensearch.api.indices.create` | `write` | Creates an index with optional settings and mappings. Creates live shards and may attach write aliases. |
 | `indices.createDataStream` | `opensearch.api.indices.createDataStream` | `destructive` | Creates or updates a data stream. |
 | `indices.dataStreamsStats` | `opensearch.api.indices.dataStreamsStats` | `read` | Provides statistics on operations happening in a data stream. |
 | `indices.delete` | `opensearch.api.indices.delete` | `destructive` | Delete the selected indexes and all their documents. This cannot be undone. |
@@ -105,7 +107,7 @@ pnpm add @corsair-dev/opensearch
 | `indices.exists` | `opensearch.api.indices.exists` | `read` | Returns information about whether a particular index exists. |
 | `indices.existsAlias` | `opensearch.api.indices.existsAlias` | `read` | Returns information about whether a particular alias exists. |
 | `indices.existsIndexTemplate` | `opensearch.api.indices.existsIndexTemplate` | `read` | Returns information about whether a particular index template exists. |
-| `indices.flush` | `opensearch.api.indices.flush` | `destructive` | Performs the flush operation on one or more indexes. |
+| `indices.flush` | `opensearch.api.indices.flush` | `write` | Performs the flush operation on one or more indexes. |
 | `indices.forcemerge` | `opensearch.api.indices.forcemerge` | `destructive` | Performs the force merge operation on one or more indexes. |
 | `indices.get` | `opensearch.api.indices.get` | `read` | Get settings, mappings and aliases for the selected indexes. |
 | `indices.getAlias` | `opensearch.api.indices.getAlias` | `read` | Returns an alias. |
@@ -123,15 +125,15 @@ pnpm add @corsair-dev/opensearch
 | `indices.putMapping` | `opensearch.api.indices.putMapping` | `destructive` | Updates the index mappings. |
 | `indices.putSettings` | `opensearch.api.indices.putSettings` | `destructive` | Updates the index settings. Specify the target index or _all explicitly. |
 | `indices.recovery` | `opensearch.api.indices.recovery` | `read` | Returns information about ongoing index shard recoveries. |
-| `indices.refresh` | `opensearch.api.indices.refresh` | `destructive` | Performs the refresh operation in one or more indexes. |
+| `indices.refresh` | `opensearch.api.indices.refresh` | `write` | Performs the refresh operation in one or more indexes. |
 | `indices.resolveIndex` | `opensearch.api.indices.resolveIndex` | `read` | Returns information about any matching indexes, aliases, and data streams. |
-| `indices.rollover` | `opensearch.api.indices.rollover` | `destructive` | Updates an alias to point to a new index when the existing index |
+| `indices.rollover` | `opensearch.api.indices.rollover` | `destructive` | Create a new write index for an alias or data stream when the rollover conditions are met. |
 | `indices.scale` | `opensearch.api.indices.scale` | `destructive` | Scales an index to or from search-only mode. |
 | `indices.segments` | `opensearch.api.indices.segments` | `read` | Provides low-level information about segments in a Lucene index. |
 | `indices.shardStores` | `opensearch.api.indices.shardStores` | `read` | Provides store information for shard copies of indexes. |
 | `indices.shrink` | `opensearch.api.indices.shrink` | `destructive` | Allow to shrink an existing index into a new index with fewer primary shards. |
 | `indices.simulateIndexTemplate` | `opensearch.api.indices.simulateIndexTemplate` | `read` | Simulate matching the given index name against the index templates in the system. |
-| `indices.simulateTemplate` | `opensearch.api.indices.simulateTemplate` | `read` | Simulate resolving the given template name or body. |
+| `indices.simulateTemplate` | `opensearch.api.indices.simulateTemplate` | `read` | Simulate a template. Provide either the existing template name or a body with index_patterns. |
 | `indices.split` | `opensearch.api.indices.split` | `destructive` | Allows you to split an existing index into a new index with more primary shards. |
 | `indices.stats` | `opensearch.api.indices.stats` | `read` | Provides statistics on operations happening in an index. |
 | `indices.tierCancel` | `opensearch.api.indices.tierCancel` | `destructive` | Cancels an in-progress tiering operation on an index. |
@@ -155,9 +157,8 @@ pnpm add @corsair-dev/opensearch
 | `ism.explainPolicy` | `opensearch.api.ism.explainPolicy` | `read` | Retrieves the currently applied policy on the specified indexes. |
 | `ism.getPolicies` | `opensearch.api.ism.getPolicies` | `read` | Retrieves the policies. |
 | `ism.getPolicy` | `opensearch.api.ism.getPolicy` | `read` | Retrieves a specific policy. |
-| `ism.putPolicies` | `opensearch.api.ism.putPolicies` | `destructive` | Creates or updates policies. |
-| `ism.putPolicy` | `opensearch.api.ism.putPolicy` | `destructive` | Creates or updates a policy. |
-| `ism.refreshSearchAnalyzers` | `opensearch.api.ism.refreshSearchAnalyzers` | `destructive` | Refreshes search analyzers in real time. |
+| `ism.putPolicy` | `opensearch.api.ism.putPolicy` | `destructive` | Save a policy. Supply the original error_notification and notification action destinations again because reads remove credentials and webhook URLs. |
+| `ism.refreshSearchAnalyzers` | `opensearch.api.ism.refreshSearchAnalyzers` | `write` | Refreshes search analyzers in real time. |
 | `ism.removePolicy` | `opensearch.api.ism.removePolicy` | `destructive` | Removes a policy from an index. |
 | `ism.retryIndex` | `opensearch.api.ism.retryIndex` | `destructive` | Retries the failed action for an index. |
 | `knn.deleteModel` | `opensearch.api.knn.deleteModel` | `destructive` | Used to delete a particular model in the cluster. |
@@ -165,12 +166,12 @@ pnpm add @corsair-dev/opensearch
 | `knn.searchModels` | `opensearch.api.knn.searchModels` | `read` | Use an OpenSearch query to search for models in the index. |
 | `knn.stats` | `opensearch.api.knn.stats` | `read` | Provides information about the current status of the k-NN plugin. |
 | `knn.trainModel` | `opensearch.api.knn.trainModel` | `destructive` | Create and train a model that can be used for initializing k-NN native library indexes during indexing. |
-| `knn.warmup` | `opensearch.api.knn.warmup` | `destructive` | Preloads native library files into memory, reducing initial search latency for specified indexes. |
+| `knn.warmup` | `opensearch.api.knn.warmup` | `write` | Preloads native library files into memory, reducing initial search latency for specified indexes. |
 | `list.indices` | `opensearch.api.list.indices` | `read` | Returns paginated information about indexes including number of primaries and replicas, document counts, disk size. |
 | `list.shards` | `opensearch.api.list.shards` | `read` | Returns paginated details of shard allocation on nodes. |
 | `list.wlmStats` | `opensearch.api.list.wlmStats` | `read` | Returns paginated workload management statistics in tabular form. |
-| `ltr.addFeaturesToSet` | `opensearch.api.ltr.addFeaturesToSet` | `write` | Add features to an existing feature set in the default feature store. |
-| `ltr.addFeaturesToSetByQuery` | `opensearch.api.ltr.addFeaturesToSetByQuery` | `write` | Add features to an existing feature set in the default feature store. |
+| `ltr.addFeaturesToSet` | `opensearch.api.ltr.addFeaturesToSet` | `destructive` | Add features to the set. Enabling merge overwrites same-named features. |
+| `ltr.addFeaturesToSetByQuery` | `opensearch.api.ltr.addFeaturesToSetByQuery` | `destructive` | Add matching features. Enabling merge overwrites same-named features. |
 | `ltr.cacheStats` | `opensearch.api.ltr.cacheStats` | `read` | Retrieves cache statistics for all feature stores. |
 | `ltr.clearCache` | `opensearch.api.ltr.clearCache` | `destructive` | Clears the store caches. |
 | `ltr.createDefaultStore` | `opensearch.api.ltr.createDefaultStore` | `write` | Creates the default feature store. |
@@ -221,7 +222,7 @@ pnpm add @corsair-dev/opensearch
 | `observability.getLocalstats` | `opensearch.api.observability.getLocalstats` | `read` | Retrieves local stats of all observability objects. |
 | `observability.getObject` | `opensearch.api.observability.getObject` | `read` | Retrieves specific observability object specified by ID. |
 | `observability.listObjects` | `opensearch.api.observability.listObjects` | `read` | Retrieves list of all observability objects. |
-| `observability.updateObject` | `opensearch.api.observability.updateObject` | `write` | Updates an existing observability object. |
+| `observability.updateObject` | `opensearch.api.observability.updateObject` | `destructive` | Replace the entire observability object. Omitted properties are removed. |
 | `ppl.explain` | `opensearch.api.ppl.explain` | `read` | Returns the execution plan for a PPL query. |
 | `ppl.getStats` | `opensearch.api.ppl.getStats` | `read` | Retrieves performance metrics for the PPL plugin. |
 | `ppl.query` | `opensearch.api.ppl.query` | `read` | Executes a PPL query against OpenSearch indexes. |
@@ -262,11 +263,11 @@ pnpm add @corsair-dev/opensearch
 | `scripts.languages` | `opensearch.api.scripts.languages` | `read` | Returns available script types, languages and contexts. |
 | `scripts.painlessContext` | `opensearch.api.scripts.painlessContext` | `read` | Returns Painless allowlist information for all script contexts or for a specified context. |
 | `scripts.put` | `opensearch.api.scripts.put` | `destructive` | Creates or updates a script. |
-| `search.clearScroll` | `opensearch.api.search.clearScroll` | `write` | Explicitly clears the search context for a scroll. |
+| `search.clearScroll` | `opensearch.api.search.clearScroll` | `destructive` | Clear scroll contexts. Passing _all ends every active scroll on the cluster. |
 | `search.count` | `opensearch.api.search.count` | `read` | Returns number of documents matching a query. |
 | `search.createPit` | `opensearch.api.search.createPit` | `write` | Creates point in time context. |
 | `search.deleteAllPits` | `opensearch.api.search.deleteAllPits` | `destructive` | Deletes all active point in time searches. |
-| `search.deletePit` | `opensearch.api.search.deletePit` | `write` | Deletes one or more point in time searches based on the IDs passed. |
+| `search.deletePit` | `opensearch.api.search.deletePit` | `destructive` | Delete point-in-time contexts. Passing _all deletes every point in time. |
 | `search.explain` | `opensearch.api.search.explain` | `read` | Returns information about why a specific document matches (or doesn't match) a query. |
 | `search.fieldCaps` | `opensearch.api.search.fieldCaps` | `read` | Returns the information about the capabilities of fields among multiple indexes. |
 | `search.getAllPits` | `opensearch.api.search.getAllPits` | `read` | Lists all active point in time searches. |
@@ -295,7 +296,7 @@ pnpm add @corsair-dev/opensearch
 | `searchRelevance.getSearchConfigurations` | `opensearch.api.searchRelevance.getSearchConfigurations` | `read` | Gets the search configurations. |
 | `searchRelevance.getStats` | `opensearch.api.searchRelevance.getStats` | `read` | Gets stats. |
 | `searchRelevance.judgmentsSearch` | `opensearch.api.searchRelevance.judgmentsSearch` | `read` | Searches for judgments. |
-| `searchRelevance.patchExperiment` | `opensearch.api.searchRelevance.patchExperiment` | `destructive` | Partially updates an experiment's name or description. |
+| `searchRelevance.patchExperiment` | `opensearch.api.searchRelevance.patchExperiment` | `write` | Partially updates an experiment's name or description. |
 | `searchRelevance.postQuerySets` | `opensearch.api.searchRelevance.postQuerySets` | `write` | Creates a new query set by sampling queries from the user behavior data. |
 | `searchRelevance.postScheduledExperiments` | `opensearch.api.searchRelevance.postScheduledExperiments` | `destructive` | Creates a scheduled experiment. |
 | `searchRelevance.putExperiments` | `opensearch.api.searchRelevance.putExperiments` | `destructive` | Creates an experiment. |
@@ -359,7 +360,6 @@ pnpm add @corsair-dev/opensearch
 | `security.patchTenants` | `opensearch.api.security.patchTenants` | `destructive` | Adds, deletes, or modifies multiple tenants in a single request. |
 | `security.patchUser` | `opensearch.api.security.patchUser` | `destructive` | Updates individual attributes for an internal user. Can change credentials and access. |
 | `security.patchUsers` | `opensearch.api.security.patchUsers` | `destructive` | Creates, updates, or deletes multiple internal users in a single request. |
-| `security.postDashboardsInfo` | `opensearch.api.security.postDashboardsInfo` | `destructive` | Retrieves the current values for dynamic security settings for OpenSearch Dashboards. |
 | `security.tenantInfo` | `opensearch.api.security.tenantInfo` | `read` | Retrieves the names of current tenants. Requires super admin or `kibanaserver` permissions. |
 | `security.updateDistinguishedName` | `opensearch.api.security.updateDistinguishedName` | `destructive` | Adds or updates the specified distinguished names in the cluster or node allowlist. Requires super admin or REST API permissions. |
 | `security.whoAmI` | `opensearch.api.security.whoAmI` | `read` | Gets the identity information for the user currently logged in. |
@@ -377,7 +377,7 @@ pnpm add @corsair-dev/opensearch
 | `sm.updatePolicy` | `opensearch.api.sm.updatePolicy` | `destructive` | Updates an existing snapshot management policy. Requires `if_seq_no` and `if_primary_term`. |
 | `snapshot.cleanupRepository` | `opensearch.api.snapshot.cleanupRepository` | `destructive` | Removes any stale data from a snapshot repository. |
 | `snapshot.clone` | `opensearch.api.snapshot.clone` | `destructive` | Creates a clone of all or part of a snapshot in the same repository as the original snapshot. |
-| `snapshot.create` | `opensearch.api.snapshot.create` | `destructive` | Creates a snapshot within an existing repository. |
+| `snapshot.create` | `opensearch.api.snapshot.create` | `write` | Creates a snapshot within an existing repository. |
 | `snapshot.createRepository` | `opensearch.api.snapshot.createRepository` | `destructive` | Creates a snapshot repository. |
 | `snapshot.delete` | `opensearch.api.snapshot.delete` | `destructive` | Deletes a snapshot. |
 | `snapshot.deleteRepository` | `opensearch.api.snapshot.deleteRepository` | `destructive` | Deletes a snapshot repository. |
@@ -385,11 +385,11 @@ pnpm add @corsair-dev/opensearch
 | `snapshot.getRepository` | `opensearch.api.snapshot.getRepository` | `read` | Returns information about a snapshot repository. |
 | `snapshot.restore` | `opensearch.api.snapshot.restore` | `destructive` | Restore a snapshot. This can replace closed indexes and cluster state. |
 | `snapshot.status` | `opensearch.api.snapshot.status` | `read` | Returns information about the status of a snapshot. |
-| `snapshot.verifyRepository` | `opensearch.api.snapshot.verifyRepository` | `destructive` | Verifies a repository. |
+| `snapshot.verifyRepository` | `opensearch.api.snapshot.verifyRepository` | `write` | Verifies a repository. |
 | `sql.close` | `opensearch.api.sql.close` | `write` | Release the supplied SQL cursor. |
 | `sql.explain` | `opensearch.api.sql.explain` | `read` | Returns the execution plan for a SQL or PPL query. |
 | `sql.getStats` | `opensearch.api.sql.getStats` | `read` | Retrieves performance metrics for the SQL plugin. |
-| `sql.query` | `opensearch.api.sql.query` | `read` | Run a SQL query or continue it using the previous cursor. |
+| `sql.query` | `opensearch.api.sql.query` | `read` | Run SELECT, SHOW or DESCRIBE, or continue a query by cursor. Use documents.deleteByQuery for deletions. |
 | `sql.settings` | `opensearch.api.sql.settings` | `destructive` | Updates SQL plugin settings in the OpenSearch cluster configuration. |
 | `tasks.cancel` | `opensearch.api.tasks.cancel` | `destructive` | Cancels a task, if it can be cancelled through an API. |
 | `tasks.delete` | `opensearch.api.tasks.delete` | `destructive` | Deletes a stored completed task result. |
@@ -403,7 +403,7 @@ pnpm add @corsair-dev/opensearch
 | `transforms.search` | `opensearch.api.transforms.search` | `read` | Returns the details of all transform jobs. |
 | `transforms.start` | `opensearch.api.transforms.start` | `destructive` | Start transform. |
 | `transforms.stop` | `opensearch.api.transforms.stop` | `destructive` | Stop transform. |
-| `ubi.initialize` | `opensearch.api.ubi.initialize` | `destructive` | Initializes the UBI indexes. |
+| `ubi.initialize` | `opensearch.api.ubi.initialize` | `write` | Initializes the UBI indexes. |
 | `wlm.createWorkloadGroup` | `opensearch.api.wlm.createWorkloadGroup` | `destructive` | Creates a new workload group and sets the resource limits for the new workload group. |
 | `wlm.deleteWorkloadGroup` | `opensearch.api.wlm.deleteWorkloadGroup` | `destructive` | Deletes the specified workload group. |
 | `wlm.getWorkloadGroup` | `opensearch.api.wlm.getWorkloadGroup` | `read` | Retrieves the specified workload group. If no workload group is specified, all workload groups in the cluster are retrieved. |

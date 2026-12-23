@@ -75,7 +75,7 @@ function safeResult(id: Id, data: unknown) {
 	if (id.startsWith('query.datasource')) {
 		for (const row of Array.isArray(data) ? data : [data]) {
 			if (record(row)) strip(row.configuration, ['credentials']);
-			strip(row, ['credentials', 'properties']);
+			strip(row, ['credentials']);
 		}
 	}
 	if (!record(data)) return;
@@ -194,6 +194,17 @@ export async function send(
 		id === 'nodes.info' && (args.metric != null || args.node_id != null)
 			? { node_id: args.node_id ?? '_all', metric: args.metric ?? '_all' }
 			: args;
+	if (
+		id === 'sql.query' &&
+		record(args.body) &&
+		typeof args.body.query === 'string'
+	) {
+		const sql = args.body.query.trim().replace(/;$/, '');
+		if (!/^(?:SELECT|SHOW|DESCRIBE|DESC)\b/i.test(sql) || sql.includes(';'))
+			throw new Error(
+				'Only single read statements are allowed. Use documents.deleteByQuery to delete documents.',
+			);
+	}
 	const { path, fields } = endpoint(paths, selectors);
 	const query = new URLSearchParams();
 	if (id.startsWith('cat.') || id.startsWith('list.'))
@@ -225,7 +236,10 @@ export async function send(
 		redirect: 'manual',
 		credentials: 'omit',
 	}).catch(() => {
-		throw new Error('OpenSearch connection failed.' + (change ? caution : ''));
+		throw new Error(
+			'OpenSearch connection failed. Check connectivity and certificate trust, including self-signed certificates.' +
+				(change ? caution : ''),
+		);
 	});
 	if (
 		method === 'HEAD' &&
@@ -236,9 +250,40 @@ export async function send(
 		const raw = await read(response)
 			.then((b) => JSON.parse(b.toString('utf8')))
 			.catch(() => null);
+		if (record(raw) && !raw.error) {
+			if (
+				[400, 408, 409].includes(response.status) &&
+				[
+					'documents.deleteByQuery',
+					'documents.updateByQuery',
+					'documents.reindex',
+				].includes(id) &&
+				(Array.isArray(raw.failures) || typeof raw.timed_out === 'boolean') &&
+				['deleted', 'updated', 'created', 'total'].some(
+					(k) => typeof raw[k] === 'number',
+				)
+			)
+				return raw;
+			if (response.status === 404) {
+				if (
+					id === 'search.clearScroll' &&
+					raw.succeeded === true &&
+					raw.num_freed === 0
+				)
+					return raw;
+				if (
+					(id === 'ingest.getPipeline' || id === 'searchPipeline.get') &&
+					args.id == null &&
+					!Object.keys(raw).length
+				)
+					return raw;
+			}
+		}
 		const code = z
 			.string()
-			.regex(/^[a-z][a-z_]{0,72}_exception$/)
+			.regex(
+				/^(?:[a-z][a-z_]{0,72}_exception|[A-Z][a-zA-Z0-9]{0,72}Exception)$/,
+			)
 			.safeParse(raw?.error?.type);
 		throw failure(
 			method,
@@ -246,9 +291,11 @@ export async function send(
 			response,
 			code.success
 				? code.data
-				: response.status === 409
-					? 'Version conflict. Read the latest document before editing.'
-					: undefined,
+				: raw?.reason === 'Invalid configuration'
+					? 'invalid_configuration'
+					: response.status === 409
+						? 'Version conflict. Read the latest document before editing.'
+						: undefined,
 			change,
 		);
 	}

@@ -237,8 +237,9 @@ export const routes = {
 		method: 'DELETE',
 		paths: ['/_search/scroll'],
 		media: 'application/json',
-		riskLevel: 'write',
-		description: 'Explicitly clears the search context for a scroll.',
+		riskLevel: 'destructive',
+		description:
+			'Clear scroll contexts. Passing _all ends every active scroll on the cluster.',
 		text: false,
 	},
 	'cluster.allocationExplain': {
@@ -538,7 +539,7 @@ export const routes = {
 		method: 'POST',
 		paths: ['/_delete_by_query/{task_id}/_rethrottle'],
 		media: '',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Changes the number of requests per second for a particular Delete By Query operation.',
 		text: false,
@@ -547,9 +548,9 @@ export const routes = {
 		method: 'DELETE',
 		paths: ['/_search/point_in_time'],
 		media: 'application/json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Deletes one or more point in time searches based on the IDs passed.',
+			'Delete point-in-time contexts. Passing _all deletes every point in time.',
 		text: false,
 	},
 	'scripts.delete': {
@@ -733,7 +734,7 @@ export const routes = {
 		method: 'PUT',
 		paths: ['/{index}'],
 		media: 'application/json',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Creates an index with optional settings and mappings. Creates live shards and may attach write aliases.',
 		text: false,
@@ -817,7 +818,7 @@ export const routes = {
 		method: 'GET',
 		paths: ['/_flush', '/{index}/_flush'],
 		media: '',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Performs the flush operation on one or more indexes.',
 		text: false,
 	},
@@ -974,7 +975,7 @@ export const routes = {
 		method: 'GET',
 		paths: ['/_refresh', '/{index}/_refresh'],
 		media: '',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Performs the refresh operation in one or more indexes.',
 		text: false,
 	},
@@ -993,7 +994,7 @@ export const routes = {
 		media: 'application/json',
 		riskLevel: 'destructive',
 		description:
-			'Updates an alias to point to a new index when the existing index',
+			'Create a new write index for an alias or data stream when the rollover conditions are met.',
 		text: false,
 	},
 	'indices.scale': {
@@ -1044,7 +1045,8 @@ export const routes = {
 		paths: ['/_index_template/_simulate', '/_index_template/_simulate/{name}'],
 		media: 'application/json',
 		riskLevel: 'read',
-		description: 'Simulate resolving the given template name or body.',
+		description:
+			'Simulate a template. Provide either the existing template name or a body with index_patterns.',
 		text: false,
 	},
 	'indices.split': {
@@ -1253,27 +1255,21 @@ export const routes = {
 		description: 'Retrieves a specific policy.',
 		text: false,
 	},
-	'ism.putPolicies': {
-		method: 'PUT',
-		paths: ['/_plugins/_ism/policies'],
-		media: 'application/json',
-		riskLevel: 'destructive',
-		description: 'Creates or updates policies.',
-		text: false,
-	},
+
 	'ism.putPolicy': {
 		method: 'PUT',
 		paths: ['/_plugins/_ism/policies/{policy_id}'],
 		media: 'application/json',
 		riskLevel: 'destructive',
-		description: 'Creates or updates a policy.',
+		description:
+			'Save a policy. Supply the original error_notification and notification action destinations again because reads remove credentials and webhook URLs.',
 		text: false,
 	},
 	'ism.refreshSearchAnalyzers': {
 		method: 'POST',
 		paths: ['/_plugins/_refresh_search_analyzers/{index}'],
 		media: '',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Refreshes search analyzers in real time.',
 		text: false,
 	},
@@ -1348,7 +1344,7 @@ export const routes = {
 		method: 'GET',
 		paths: ['/_plugins/_knn/warmup/{index}'],
 		media: '',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Preloads native library files into memory, reducing initial search latency for specified indexes.',
 		text: false,
@@ -1391,9 +1387,9 @@ export const routes = {
 			'/_ltr/{store}/_featureset/{name}/_addfeatures',
 		],
 		media: 'application/json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Add features to an existing feature set in the default feature store.',
+			'Add features to the set. Enabling merge overwrites same-named features.',
 		text: false,
 	},
 	'ltr.addFeaturesToSetByQuery': {
@@ -1403,9 +1399,9 @@ export const routes = {
 			'/_ltr/{store}/_featureset/{name}/_addfeatures/{query}',
 		],
 		media: '',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Add features to an existing feature set in the default feature store.',
+			'Add matching features. Enabling merge overwrites same-named features.',
 		text: false,
 	},
 	'ltr.cacheStats': {
@@ -1880,8 +1876,9 @@ export const routes = {
 		method: 'PUT',
 		paths: ['/_plugins/_observability/object/{object_id}'],
 		media: 'application/json',
-		riskLevel: 'write',
-		description: 'Updates an existing observability object.',
+		riskLevel: 'destructive',
+		description:
+			'Replace the entire observability object. Omitted properties are removed.',
 		text: false,
 	},
 	'cluster.ping': {
@@ -1986,7 +1983,7 @@ export const routes = {
 		method: 'POST',
 		paths: ['/_reindex/{task_id}/_rethrottle'],
 		media: '',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Changes the number of requests per second for a particular reindex operation.',
 		text: false,
@@ -2413,7 +2410,7 @@ export const routes = {
 		method: 'PATCH',
 		paths: ['/_plugins/_search_relevance/experiments/{experiment_id}'],
 		media: 'application/json',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: "Partially updates an experiment's name or description.",
 		text: false,
 	},
@@ -2969,15 +2966,7 @@ export const routes = {
 			'Creates, updates, or deletes multiple internal users in a single request.',
 		text: false,
 	},
-	'security.postDashboardsInfo': {
-		method: 'POST',
-		paths: ['/_plugins/_security/dashboardsinfo'],
-		media: '',
-		riskLevel: 'destructive',
-		description:
-			'Retrieves the current values for dynamic security settings for OpenSearch Dashboards.',
-		text: false,
-	},
+
 	'security.tenantInfo': {
 		method: 'GET',
 		paths: ['/_plugins/_security/tenantinfo'],
@@ -3128,7 +3117,7 @@ export const routes = {
 		method: 'PUT',
 		paths: ['/_snapshot/{repository}/{snapshot}'],
 		media: 'application/json',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Creates a snapshot within an existing repository.',
 		text: false,
 	},
@@ -3198,7 +3187,7 @@ export const routes = {
 		method: 'POST',
 		paths: ['/_snapshot/{repository}/_verify'],
 		media: '',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Verifies a repository.',
 		text: false,
 	},
@@ -3231,7 +3220,8 @@ export const routes = {
 		paths: ['/_plugins/_sql'],
 		media: 'application/json',
 		riskLevel: 'read',
-		description: 'Run a SQL query or continue it using the previous cursor.',
+		description:
+			'Run SELECT, SHOW or DESCRIBE, or continue a query by cursor. Use documents.deleteByQuery for deletions.',
 		text: false,
 	},
 	'sql.settings': {
@@ -3354,7 +3344,7 @@ export const routes = {
 		method: 'POST',
 		paths: ['/_plugins/ubi/initialize'],
 		media: '',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Initializes the UBI indexes.',
 		text: true,
 	},
@@ -3379,7 +3369,7 @@ export const routes = {
 		method: 'POST',
 		paths: ['/_update_by_query/{task_id}/_rethrottle'],
 		media: '',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Changes the number of requests per second for a particular Update By Query operation.',
 		text: false,

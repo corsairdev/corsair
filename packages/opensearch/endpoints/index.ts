@@ -248,7 +248,6 @@ export const endpoints = {
 		explainPolicy: operation('ism.explainPolicy'),
 		getPolicies: operation('ism.getPolicies'),
 		getPolicy: operation('ism.getPolicy'),
-		putPolicies: operation('ism.putPolicies'),
 		putPolicy: operation('ism.putPolicy'),
 		refreshSearchAnalyzers: operation('ism.refreshSearchAnalyzers'),
 		removePolicy: operation('ism.removePolicy'),
@@ -476,7 +475,6 @@ export const endpoints = {
 		patchTenants: operation('security.patchTenants'),
 		patchUser: operation('security.patchUser'),
 		patchUsers: operation('security.patchUsers'),
-		postDashboardsInfo: operation('security.postDashboardsInfo'),
 		tenantInfo: operation('security.tenantInfo'),
 		updateDistinguishedName: operation('security.updateDistinguishedName'),
 

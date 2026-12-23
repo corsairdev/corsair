@@ -4,9 +4,17 @@ const value = z.union([z.string().min(1), z.number()]);
 const part = value.refine(
 	(v) => !/^(?:\.|\.\.)$|[\\/\x00-\x1f\x7f]/.test(String(v)),
 );
-const indexName = part.refine(
-	(v) => !String(v).startsWith('_') || v === '_all',
+const documentId = value.refine(
+	(v) => !/^(?:\.|\.\.)$|[\x00-\x1f\x7f]/.test(String(v)),
 );
+const dateMath = z
+	.string()
+	.regex(
+		/^<[^<>\\\x00-\x1f\x7f]*\{now\/[yMwdhHms][^<>\\\x00-\x1f\x7f]*\}[^<>\\\x00-\x1f\x7f]*>$/,
+	);
+const indexName = z
+	.union([part, dateMath])
+	.refine((v) => !String(v).startsWith('_') || v === '_all');
 const indexes = z.union([indexName, z.array(indexName).min(1)]);
 const selectors = z.union([part, z.array(part).min(1)]);
 const scalar = z.union([value, z.boolean()]);
@@ -241,6 +249,7 @@ export const opensearchEndpointInputSchemas = {
 		v: z.boolean().optional(),
 	}),
 	'cat.segmentReplication': z.strictObject({
+		completed_only: z.boolean().optional(),
 		index: indexes.optional(),
 		active_only: z.boolean().optional(),
 		bytes: parameter.optional(),
@@ -477,7 +486,7 @@ export const opensearchEndpointInputSchemas = {
 		body: z.looseObject({ query: object.optional() }).optional(),
 	}),
 	'documents.create': z.strictObject({
-		id: part,
+		id: documentId,
 		index: indexes,
 		pipeline: z.string().min(1).optional(),
 		refresh: parameter.optional(),
@@ -513,7 +522,7 @@ export const opensearchEndpointInputSchemas = {
 	}),
 	'danglingIndices.listDanglingIndices': z.strictObject({}),
 	'documents.delete': z.strictObject({
-		id: part,
+		id: documentId,
 		index: indexes,
 		if_primary_term: value.optional(),
 		if_seq_no: value.optional(),
@@ -575,7 +584,7 @@ export const opensearchEndpointInputSchemas = {
 		timeout: z.string().min(1).optional(),
 	}),
 	'documents.exists': z.strictObject({
-		id: part,
+		id: documentId,
 		index: indexes,
 		_source: parameter.optional(),
 		_source_excludes: parameter.optional(),
@@ -589,7 +598,7 @@ export const opensearchEndpointInputSchemas = {
 		version_type: parameter.optional(),
 	}),
 	'documents.sourceExists': z.strictObject({
-		id: part,
+		id: documentId,
 		index: indexes,
 		_source: parameter.optional(),
 		_source_excludes: parameter.optional(),
@@ -600,7 +609,7 @@ export const opensearchEndpointInputSchemas = {
 		routing: parameter.optional(),
 	}),
 	'search.explain': z.strictObject({
-		id: part,
+		id: documentId,
 		index: indexes,
 		_source: parameter.optional(),
 		_source_excludes: parameter.optional(),
@@ -636,7 +645,7 @@ export const opensearchEndpointInputSchemas = {
 	}),
 	'geospatial.getUploadStats': z.strictObject({}),
 	'documents.get': z.strictObject({
-		id: part,
+		id: documentId,
 		index: indexes,
 		_source: parameter.optional(),
 		_source_excludes: parameter.optional(),
@@ -657,7 +666,7 @@ export const opensearchEndpointInputSchemas = {
 	'scripts.context': z.strictObject({}),
 	'scripts.languages': z.strictObject({}),
 	'documents.getSource': z.strictObject({
-		id: part,
+		id: documentId,
 		index: indexes,
 		_source: parameter.optional(),
 		_source_excludes: parameter.optional(),
@@ -668,7 +677,7 @@ export const opensearchEndpointInputSchemas = {
 		routing: parameter.optional(),
 	}),
 	'documents.index': z.strictObject({
-		id: part,
+		id: documentId,
 		index: indexes,
 		if_primary_term: value.optional(),
 		if_seq_no: value.optional(),
@@ -737,7 +746,6 @@ export const opensearchEndpointInputSchemas = {
 			.strictObject({
 				settings: object.optional(),
 				mappings: object.optional(),
-				aliases: object.optional(),
 			})
 			.optional(),
 	}),
@@ -1189,13 +1197,7 @@ export const opensearchEndpointInputSchemas = {
 		sortOrder: z.string().min(1).optional(),
 	}),
 	'ism.getPolicy': z.strictObject({ policy_id: part }),
-	'ism.putPolicies': z.strictObject({
-		if_primary_term: value.optional(),
-		if_seq_no: value.optional(),
-		policyID: z.string().min(1),
-		refresh: parameter.optional(),
-		body: z.looseObject({ policy: populated }),
-	}),
+
 	'ism.putPolicy': z.strictObject({
 		policy_id: part,
 		if_primary_term: value.optional(),
@@ -1939,7 +1941,7 @@ export const opensearchEndpointInputSchemas = {
 	'searchRelevance.patchExperiment': z.strictObject({
 		experiment_id: part,
 		body: z
-			.looseObject({
+			.strictObject({
 				name: z.string().optional(),
 				description: z.string().optional(),
 			})
@@ -2165,7 +2167,7 @@ export const opensearchEndpointInputSchemas = {
 	'security.patchTenants': z.strictObject({ body: patch }),
 	'security.patchUser': z.strictObject({ username: part, body: patch }),
 	'security.patchUsers': z.strictObject({ body: patch }),
-	'security.postDashboardsInfo': z.strictObject({}),
+
 	'security.tenantInfo': z.strictObject({}),
 	'security.updateDistinguishedName': z.strictObject({
 		cluster_name: part,
@@ -2360,7 +2362,7 @@ export const opensearchEndpointInputSchemas = {
 	'sql.query': z.strictObject({
 		sanitize: z.boolean().optional(),
 		body: z
-			.looseObject({
+			.strictObject({
 				query: z.string().min(1).optional(),
 				cursor: z.string().min(1).optional(),
 			})
@@ -2434,7 +2436,7 @@ export const opensearchEndpointInputSchemas = {
 	'transforms.stop': z.strictObject({ id: part }),
 	'ubi.initialize': z.strictObject({}),
 	'documents.update': z.strictObject({
-		id: part,
+		id: documentId,
 		index: indexes,
 		_source: parameter.optional(),
 		_source_excludes: parameter.optional(),
@@ -2696,7 +2698,7 @@ export const opensearchEndpointOutputSchemas = {
 	'ism.explainPolicy': object,
 	'ism.getPolicies': populated,
 	'ism.getPolicy': populated,
-	'ism.putPolicies': receipt,
+
 	'ism.putPolicy': receipt,
 	'ism.refreshSearchAnalyzers': receipt,
 	'ism.removePolicy': receipt,
@@ -2907,7 +2909,7 @@ export const opensearchEndpointOutputSchemas = {
 	'security.patchTenants': receipt,
 	'security.patchUser': receipt,
 	'security.patchUsers': receipt,
-	'security.postDashboardsInfo': receipt,
+
 	'security.tenantInfo': object,
 	'security.updateDistinguishedName': receipt,
 	'rollups.list': z.looseObject({

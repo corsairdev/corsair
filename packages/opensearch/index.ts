@@ -23,7 +23,7 @@ export type OpensearchPluginOptions = {
 	key?: string;
 	serverUrl?: string;
 	username?: string;
-	scheme?: 'Basic' | 'Bearer' | 'ApiKey';
+	scheme?: string;
 	hooks?: OpensearchPlugin<OpensearchPluginOptions>['hooks'];
 
 	errorHandlers?: CorsairErrorHandler;
@@ -115,10 +115,17 @@ export function opensearch<const T extends OpensearchPluginOptions>(
 			const username =
 				(await storedValue(() => ctx.keys?.get_username?.())) ??
 				(local ? options.username : undefined);
-			const scheme =
+			const supplied =
 				(await storedValue(() => ctx.keys?.get_scheme?.())) ??
 				(local ? options.scheme : undefined) ??
 				(username ? 'Basic' : 'ApiKey');
+			const scheme =
+				new Map([
+					['basic', 'Basic'],
+					['bearer', 'Bearer'],
+					['jwt', 'Bearer'],
+					['apikey', 'ApiKey'],
+				]).get(supplied.toLowerCase()) ?? '';
 			if (!key?.trim() || /[\x00-\x1f\x7f]/.test(key))
 				throw new AuthMissingError('opensearch', 'api_key');
 			if (scheme === 'Basic') {

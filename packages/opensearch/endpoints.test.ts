@@ -410,3 +410,123 @@ it('distinguishes missing JSON acknowledgements from a no-content status', async
 		/Check the outcome/,
 	);
 });
+it.each([
+	['deleteByQuery', 409, 'deleted'],
+	['reindex', 400, 'created'],
+	['updateByQuery', 408, 'updated'],
+] as const)(
+	'preserves the partial %s outcome on %i',
+	async (name, status, count) => {
+		const sample = cases.find((c) => c.id === 'documents.' + name)!;
+		const result = {
+			total: 10,
+			[count]: 7,
+			timed_out: status === 408,
+			failures: [{ id: 'doc', status }],
+		};
+		mock.mockResolvedValueOnce(Response.json(result, { status }));
+		expect(
+			await Reflect.get(api.documents, name)(sample.args as never),
+		).toEqual(result);
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);
+it.each([
+	'DELETE FROM accounts',
+	' /* comment */ delete from logs',
+	'SELECT 1; DELETE FROM logs',
+	'UPDATE logs SET id=2',
+])('blocks non-read SQL %s', async (query) => {
+	await expect(api.sql.query({ body: { query } })).rejects.toThrow(
+		/deleteByQuery/,
+	);
+	expect(mock).not.toHaveBeenCalled();
+});
+it.each(['ingest', 'searchPipeline'])(
+	'recognizes an empty %s pipeline list only without a selector',
+	async (group) => {
+		const get =
+			group === 'ingest' ? api.ingest.getPipeline : api.searchPipeline.get;
+		mock
+			.mockResolvedValueOnce(Response.json({}, { status: 404 }))
+			.mockResolvedValueOnce(Response.json({}, { status: 404 }));
+		await expect(get({})).resolves.toEqual({});
+		await expect(get({ id: 'missing' })).rejects.toThrow(/404/);
+	},
+);
+it('encodes date math and URL document IDs in their own segments', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			_index: 'logs',
+			_id: 'https://example.org/a',
+			found: true,
+			_source: {},
+		}),
+	);
+	await api.documents.get({
+		index: '<logs-{now/d}>',
+		id: 'https://example.org/a',
+	});
+	expect(String(mock.mock.calls[0]?.[0])).toContain(
+		'/%3Clogs-%7Bnow%2Fd%7D%3E/_doc/https%3A%2F%2Fexample.org%2Fa',
+	);
+});
+it('keeps a successful expired scroll result', async () => {
+	const reply = { succeeded: true, num_freed: 0 };
+	mock.mockResolvedValueOnce(Response.json(reply, { status: 404 }));
+	expect(
+		await api.search.clearScroll({ body: { scroll_id: 'expired' } }),
+	).toEqual(reply);
+});
+it('accepts mixed-case JWT and retains SQL error codes', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ error: { type: 'SyntaxCheckException' } }, { status: 400 }),
+	);
+	await expect(
+		connect({ scheme: 'jWt' as never }).sql.query({
+			body: { query: 'SELECT bad' },
+		}),
+	).rejects.toThrow(/SyntaxCheckException/);
+	expect(
+		new Headers(mock.mock.calls[0]?.[1]?.headers).get('authorization'),
+	).toBe('Bearer ' + key);
+});
+it('retains datasource properties for editing', async () => {
+	const reply = { name: 'movies', properties: { format: 'json' } };
+	mock.mockResolvedValueOnce(Response.json(reply));
+	expect(
+		await api.query.datasourceRetrieve({ datasource_name: 'movies' }),
+	).toEqual(reply);
+});
+it.each([
+	'search.clearScroll',
+	'search.deletePit',
+	'ltr.addFeaturesToSet',
+	'ltr.addFeaturesToSetByQuery',
+	'observability.updateObject',
+] as const)('guards broad changes in %s', (id) =>
+	expect(endpointMeta[id].riskLevel).toBe('destructive'),
+);
+it.each([
+	'indices.refresh',
+	'indices.flush',
+	'knn.warmup',
+	'snapshot.verifyRepository',
+	'ism.refreshSearchAnalyzers',
+	'searchRelevance.patchExperiment',
+	'documents.deleteByQueryRethrottle',
+	'documents.updateByQueryRethrottle',
+	'documents.reindexRethrottle',
+	'ubi.initialize',
+	'snapshot.create',
+	'indices.create',
+] as const)('permits scoped edits in %s', (id) =>
+	expect(endpointMeta[id].riskLevel).toBe('write'),
+);
+it('rejects aliases during index creation', () =>
+	expect(
+		endpointSchemas['indices.create'].input.safeParse({
+			index: 'logs',
+			body: { aliases: { live: {} } },
+		}).success,
+	).toBe(false));
