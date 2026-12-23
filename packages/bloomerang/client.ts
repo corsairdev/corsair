@@ -1,5 +1,6 @@
-import {ApiError} from 'corsair/http';
-import {routes} from './endpoints/routes';
+import { ApiError } from 'corsair/http';
+import { routes } from './endpoints/routes';
+
 function retryAfter(response: Response) {
 	const header = response.headers.get('Retry-After');
 	if (!header) return undefined;
@@ -31,46 +32,113 @@ async function read(response: Response) {
 	}
 }
 
-
-
 // Transport input has already passed the operation-specific schema.
-export async function send(resolved:string,id:keyof typeof routes,args:Record<string,unknown>):Promise<unknown>{
-const {key,oauth}=JSON.parse(resolved);
+export async function send(
+	resolved: string,
+	id: keyof typeof routes,
+	args: Record<string, unknown>,
+): Promise<unknown> {
+	const { key, oauth } = JSON.parse(resolved);
 
-if(!oauth&&financial.has(id))throw new Error('Connect Bloomerang with StandardEditFinancialData to edit financial records.');const route=routes[id];const {method,path,accept,contentType,wrap}=route;
-const fields={...args};const body=fields.body;Reflect.deleteProperty(fields,'body');
-const target=path.replace(/\{([^}]+)\}/g,(_,field:string)=>{
- const v=fields[field];Reflect.deleteProperty(fields,field);if(typeof v!=='number'&&typeof v!=='string'||/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(v)))throw new Error('Invalid path field '+field);
- return encodeURIComponent(String(v))
-});
-const url=new URL("https://api.bloomerang.co/v2"+target);
-for(const [k,v] of Object.entries(fields)){
- if(v==null)continue;
- const list=Array.isArray(v)?v:[v];
- for(const item of (route.csv as readonly string[]).includes(k)?[list.join(',')]:list)if(item!=null)url.searchParams.append(k,String(item));
+	if (!oauth && financial.has(id))
+		throw new Error(
+			'Connect Bloomerang with StandardEditFinancialData to edit financial records.',
+		);
+	const route = routes[id];
+	const { method, path, accept, contentType, wrap } = route;
+	const fields = { ...args };
+	const body = fields.body;
+	Reflect.deleteProperty(fields, 'body');
+	const target = path.replace(/\{([^}]+)\}/g, (_, field: string) => {
+		const v = fields[field];
+		Reflect.deleteProperty(fields, field);
+		if (
+			(typeof v !== 'number' && typeof v !== 'string') ||
+			/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(v))
+		)
+			throw new Error('Invalid path field ' + field);
+		return encodeURIComponent(String(v));
+	});
+	const url = new URL('https://api.bloomerang.co/v2' + target);
+	for (const [k, v] of Object.entries(fields)) {
+		if (v == null) continue;
+		const list = Array.isArray(v) ? v : [v];
+		for (const item of (route.csv as readonly string[]).includes(k)
+			? [list.join(',')]
+			: list)
+			if (item != null) url.searchParams.append(k, String(item));
+	}
+	const headers: Record<string, string> = {
+		Accept: accept,
+		...(oauth ? { Authorization: 'Bearer ' + key } : { 'X-API-KEY': key }),
+	};
+	let payload: RequestInit['body'] | undefined;
+	if (body !== undefined) {
+		headers['Content-Type'] = contentType;
+		payload = JSON.stringify(wrap ? { [wrap]: body } : body);
+	}
+
+	const warning =
+		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+	try {
+		const res = await fetch(url, {
+			method,
+			headers,
+			body: payload,
+			redirect: 'error',
+			signal: AbortSignal.timeout(60000),
+		});
+		if (!res.ok) {
+			const code = await read(res)
+				.then((s) => JSON.parse(s)?.code)
+				.catch(() => undefined);
+			const suffix =
+				typeof code === 'string' &&
+				/^[A-Za-z0-9_.:-]{1,96}$/.test(code) &&
+				code !== key
+					? ' ' + code
+					: '';
+			throw new ApiError(
+				{ method, url: id },
+				{
+					status: res.status,
+					ok: false,
+					statusText: 'Request failed',
+					url: id,
+					body: undefined,
+				},
+				'Bloomerang ' +
+					id +
+					' failed (' +
+					res.status +
+					')' +
+					suffix +
+					(res.status >= 500 ? warning : ''),
+				{ retryAfter: retryAfter(res) },
+			);
+		}
+		const text = await read(res);
+		if (!text && route.empty) return null;
+
+		return JSON.parse(text);
+	} catch (error) {
+		if (error instanceof ApiError) throw error;
+		const reason =
+			error instanceof Error && error.message === 'Response too large'
+				? 'Response too large'
+				: 'Request failed or response unreadable';
+		throw new Error('Bloomerang ' + id + ': ' + reason + '.' + warning);
+	}
 }
-const headers:Record<string,string>={Accept:accept,...(oauth?{Authorization:'Bearer '+key}:{'X-API-KEY':key})};
-let payload:RequestInit["body"]|undefined;
-if(body!==undefined){headers['Content-Type']=contentType;payload=JSON.stringify(wrap?{[wrap]:body}:body)}
 
-const warning=route.riskLevel==='read'?'':' Check the outcome before retrying.';
-try{
- const res=await fetch(url,{method,headers,body:payload,redirect:'error',signal:AbortSignal.timeout(60000)});
- if(!res.ok){
- const code=await read(res).then(s=>JSON.parse(s)?.code).catch(()=>undefined);
- const suffix=typeof code==='string'&&/^[A-Za-z0-9_.:-]{1,96}$/.test(code)&&code!==key?' '+code:'';
- throw new ApiError({method,url:id},{status:res.status,ok:false,statusText:'Request failed',url:id,body:undefined},'Bloomerang '+id+' failed ('+res.status+')'+suffix+(res.status>=500?warning:''),{retryAfter:retryAfter(res)});
- }
- const text=await read(res);
- if(!text&&route.empty)return null;
- 
- return JSON.parse(text);
-}catch(error){
- if(error instanceof ApiError)throw error;
- const reason=error instanceof Error&&error.message==='Response too large'?'Response too large':'Request failed or response unreadable';
- throw new Error('Bloomerang '+id+': '+reason+'.'+warning)
-}
-}
-
-
-const financial=new Set<string>(["transactions.create","transactions.update","transactions.remove","softCredits.create","softCredits.update","softCredits.remove","refunds.create","refunds.update","refunds.remove"]);
+const financial = new Set<string>([
+	'transactions.create',
+	'transactions.update',
+	'transactions.remove',
+	'softCredits.create',
+	'softCredits.update',
+	'softCredits.remove',
+	'refunds.create',
+	'refunds.update',
+	'refunds.remove',
+]);

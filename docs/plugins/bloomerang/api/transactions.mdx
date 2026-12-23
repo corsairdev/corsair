@@ -1,0 +1,653 @@
+---
+title: "Bloomerang API: Transactions"
+sidebarTitle: "Transactions"
+description: "Bloomerang API reference for Transactions: 7 `bloomerang.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bloomerang API reference](/plugins/bloomerang/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`transactions.create`
+
+Creates a transaction Requires OAuth with StandardEditFinancialData. A payment method can charge a donor. Check the transaction before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bloomerang.api.transactions.create({
+	body: {
+		AccountId: 12,
+		Date: '2026-12-15',
+		Amount: 50,
+		Method: 'Cash',
+		Designations: [{ Amount: 50, FundId: 14, Type: 'Donation' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  AccountId?: number | string | null,
+  Date?: string | null,
+  Amount?: number | null,
+  FeeAmount?: number | null,
+  Method?: string | null,
+  IntegrationUrl?: string | null,
+  Designations?: {
+    Amount?: number | null,
+    Note?: string | null,
+    FundId?: number | string | null,
+    CampaignId?: number | string | null,
+    AppealId?: number | string | null,
+    TributeId?: number | string | null,
+    AcknowledgementStatus?: string | null,
+    AcknowledgementInteractionIds?: (number | string)[] | null,
+    Attachments?: {
+      Guid?: JsonValue | null,
+      Name?: JsonValue | null,
+      Extension?: JsonValue | null,
+      Url?: JsonValue | null,
+      Id?: JsonValue | null
+    }[] | null,
+    CustomValues?: {
+      FieldId?: JsonValue | null,
+      Value?: JsonValue | null,
+      ValueId?: JsonValue | null,
+      ValueIds?: JsonValue | null
+    }[] | null,
+    Type?: string | null,
+    NonDeductibleAmount?: number | null,
+    QuickbooksAccountId?: number | string | null,
+    SoftCredits?: {
+      Amount: JsonValue,
+      AccountId: JsonValue
+    }[] | null,
+    PledgeFrequency?: string | null,
+    PledgeInstallments?: {
+      Date?: JsonValue | null,
+      Amount?: JsonValue | null
+    }[] | null,
+    PledgeId?: number | string | null,
+    RecurringDonationEndDate?: string | null,
+    RecurringDonationFrequency?: string | null,
+    RecurringDonationDay1?: number | null,
+    RecurringDonationDay2?: number | null,
+    RecurringDonationStartDate?: string | null,
+    RecurringDonationId?: number | string | null,
+    IsExtraPayment?: boolean | null
+  }[] | null,
+  Attachments?: {
+    Guid?: string | null,
+    Name?: string | null,
+    Extension?: string | null,
+    Url?: string | null
+  }[] | null,
+  CheckNumber?: string | null,
+  CheckDate?: string | null,
+  InKindDescription?: string | null,
+  InKindType?: string | null,
+  InKindMarketValue?: number | null,
+  WalletItemId?: number | string | null,
+  CreditCardType?: string | null,
+  CreditCardLastFourDigits?: string | null,
+  CreditCardExpMonth?: number | null,
+  CreditCardExpYear?: number | null,
+  EftAccountType?: string | null,
+  EftLastFourDigits?: string | null,
+  EftRoutingNumber?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `TransactionNumber` | `number \| string \| null` | No | — |
+| `AccountId` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `Amount` | `number \| string \| null` | No | — |
+| `NonDeductibleAmount` | `number \| string \| null` | No | — |
+| `FeeAmount` | `number \| string \| null` | No | — |
+| `Method` | `number \| string \| boolean \| null` | No | — |
+| `CheckNumber` | `number \| string \| boolean \| null` | No | — |
+| `CheckDate` | `number \| string \| boolean \| null` | No | — |
+| `CreditCardType` | `number \| string \| boolean \| null` | No | — |
+| `CreditCardLastFourDigits` | `number \| string \| boolean \| null` | No | — |
+| `CreditCardExpMonth` | `number \| string \| null` | No | — |
+| `CreditCardExpYear` | `number \| string \| null` | No | — |
+| `EftAccountType` | `number \| string \| boolean \| null` | No | — |
+| `EftLastFourDigits` | `number \| string \| boolean \| null` | No | — |
+| `EftRoutingNumber` | `number \| string \| boolean \| null` | No | — |
+| `InKindDescription` | `number \| string \| boolean \| null` | No | — |
+| `InKindType` | `number \| string \| boolean \| null` | No | — |
+| `InKindMarketValue` | `number \| string \| null` | No | — |
+| `IntegrationUrl` | `number \| string \| boolean \| null` | No | — |
+| `Designations` | `JsonValue[] \| null` | No | — |
+| `AttachmentIds` | `JsonValue[] \| null` | No | — |
+| `IsRefunded` | `number \| string \| boolean \| null` | No | — |
+| `RefundIds` | `JsonValue[] \| null` | No | — |
+| `AuditTrail` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="AuditTrail full type">
+
+```text
+{
+  CreatedDate?: JsonValue | null,
+  CreatedName?: JsonValue | null,
+  LastModifiedDate?: JsonValue | null,
+  LastModifiedName?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`transactions.get`
+
+Gets a transaction by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.bloomerang.api.transactions.get({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `TransactionNumber` | `number \| string \| null` | No | — |
+| `AccountId` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `Amount` | `number \| string \| null` | No | — |
+| `NonDeductibleAmount` | `number \| string \| null` | No | — |
+| `FeeAmount` | `number \| string \| null` | No | — |
+| `Method` | `number \| string \| boolean \| null` | No | — |
+| `CheckNumber` | `number \| string \| boolean \| null` | No | — |
+| `CheckDate` | `number \| string \| boolean \| null` | No | — |
+| `CreditCardType` | `number \| string \| boolean \| null` | No | — |
+| `CreditCardLastFourDigits` | `number \| string \| boolean \| null` | No | — |
+| `CreditCardExpMonth` | `number \| string \| null` | No | — |
+| `CreditCardExpYear` | `number \| string \| null` | No | — |
+| `EftAccountType` | `number \| string \| boolean \| null` | No | — |
+| `EftLastFourDigits` | `number \| string \| boolean \| null` | No | — |
+| `EftRoutingNumber` | `number \| string \| boolean \| null` | No | — |
+| `InKindDescription` | `number \| string \| boolean \| null` | No | — |
+| `InKindType` | `number \| string \| boolean \| null` | No | — |
+| `InKindMarketValue` | `number \| string \| null` | No | — |
+| `IntegrationUrl` | `number \| string \| boolean \| null` | No | — |
+| `Designations` | `JsonValue[] \| null` | No | — |
+| `AttachmentIds` | `JsonValue[] \| null` | No | — |
+| `IsRefunded` | `number \| string \| boolean \| null` | No | — |
+| `RefundIds` | `JsonValue[] \| null` | No | — |
+| `AuditTrail` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="AuditTrail full type">
+
+```text
+{
+  CreatedDate?: JsonValue | null,
+  CreatedName?: JsonValue | null,
+  LastModifiedDate?: JsonValue | null,
+  LastModifiedName?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDesignation
+
+`transactions.getDesignation`
+
+Gets a designation by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.bloomerang.api.transactions.getDesignation({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `DesignationNumber` | `number \| string \| null` | No | — |
+| `TransactionId` | `number \| string \| null` | No | — |
+| `Amount` | `number \| string \| null` | No | — |
+| `NonDeductibleAmount` | `number \| string \| null` | No | — |
+| `Note` | `number \| string \| boolean \| null` | No | — |
+| `AcknowledgementStatus` | `number \| string \| boolean \| null` | No | — |
+| `AcknowledgementInteractionIds` | `JsonValue[] \| null` | No | — |
+| `Fund` | `object \| null` | No | — |
+| `QuickbooksAccount` | `object \| null` | No | — |
+| `Campaign` | `object \| null` | No | — |
+| `Appeal` | `object \| null` | No | — |
+| `Tribute` | `object \| null` | No | — |
+| `TributeType` | `number \| string \| boolean \| null` | No | — |
+| `SoftCreditIds` | `JsonValue[] \| null` | No | — |
+| `Raised` | `number \| string \| null` | No | — |
+| `Revenue` | `number \| string \| null` | No | — |
+| `IsPledgePaymentViaSoftCredit` | `boolean \| number \| string \| null` | No | — |
+| `RaisedCalculationMode` | `number \| string \| boolean \| null` | No | — |
+| `AttachmentIds` | `JsonValue[] \| null` | No | — |
+| `CustomValues` | `JsonValue[] \| null` | No | — |
+| `QuickBooksOnlineStatus` | `number \| string \| boolean \| null` | No | — |
+| `AuditTrail` | `object \| null` | No | — |
+| `Fundraiser` | `object \| null` | No | — |
+| `Type` | `number \| string \| boolean \| null` | No | — |
+| `PledgePaymentIds` | `JsonValue[] \| null` | No | — |
+| `PledgeInstallments` | `JsonValue[] \| null` | No | — |
+| `PledgeBalance` | `number \| string \| null` | No | — |
+| `LastPaymentStatus` | `number \| string \| boolean \| null` | No | — |
+| `PledgeStatus` | `number \| string \| boolean \| null` | No | — |
+| `PledgeWriteOffs` | `JsonValue[] \| null` | No | — |
+| `PledgeAmountInArrears` | `number \| string \| null` | No | — |
+| `PledgeNextInstallmentDate` | `number \| string \| boolean \| null` | No | — |
+| `PledgeFrequencyIsEditable` | `boolean \| number \| string \| null` | No | — |
+| `PledgeId` | `number \| string \| null` | No | — |
+| `RecurringDonationEndDate` | `number \| string \| boolean \| null` | No | — |
+| `RecurringDonationFrequency` | `number \| string \| boolean \| null` | No | — |
+| `RecurringDonationDay1` | `number \| string \| null` | No | — |
+| `RecurringDonationDay2` | `number \| string \| null` | No | — |
+| `RecurringDonationStartDate` | `number \| string \| boolean \| null` | No | — |
+| `RecurringDonationPaymentIds` | `JsonValue[] \| null` | No | — |
+| `RecurringDonationNextInstallmentDate` | `number \| string \| boolean \| null` | No | — |
+| `RecurringDonationLastPaymentStatus` | `number \| string \| boolean \| null` | No | — |
+| `RecurringDonationStatus` | `number \| string \| boolean \| null` | No | — |
+| `RecurringDonationId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Fund full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  Name?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="QuickbooksAccount full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  Name?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Campaign full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  Name?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Appeal full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  Name?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Tribute full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  Name?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AuditTrail full type">
+
+```text
+{
+  CreatedDate?: JsonValue | null,
+  CreatedName?: JsonValue | null,
+  LastModifiedDate?: JsonValue | null,
+  LastModifiedName?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Fundraiser full type">
+
+```text
+{
+  FundraiserName?: JsonValue | null,
+  AccountId?: JsonValue | null,
+  UserId?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+Gets a list of Transactions
+
+**Risk:** `read`
+
+```ts
+await corsair.bloomerang.api.transactions.list({ skip: 0, take: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | — |
+| `take` | `number` | No | — |
+| `lastModified` | `string` | No | — |
+| `transactionNumber` | `number[]` | No | — |
+| `accountId` | `(number \| string)[]` | No | — |
+| `id` | `(number \| string)[]` | No | — |
+| `type` | `string[]` | No | — |
+| `minAmount` | `number` | No | — |
+| `maxAmount` | `number` | No | — |
+| `orderBy` | `string` | No | — |
+| `orderDirection` | `string` | No | — |
+| `customFieldId` | `number \| string` | No | — |
+| `customFieldValue` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Results` | `JsonValue[]` | Yes | — |
+| `Total` | `number \| string \| null` | No | — |
+| `TotalFiltered` | `number \| string \| null` | No | — |
+| `Start` | `number \| string \| null` | No | — |
+| `ResultCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## listDesignations
+
+`transactions.listDesignations`
+
+Gets a list of designations
+
+**Risk:** `read`
+
+```ts
+await corsair.bloomerang.api.transactions.listDesignations({ skip: 0, take: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | — |
+| `take` | `number` | No | — |
+| `designationNumbers` | `number[]` | No | — |
+| `transactionIds` | `(number \| string)[]` | No | — |
+| `id` | `(number \| string)[]` | No | — |
+| `orderBy` | `string` | No | — |
+| `orderDirection` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Results` | `JsonValue[]` | Yes | — |
+| `Total` | `number \| string \| null` | No | — |
+| `TotalFiltered` | `number \| string \| null` | No | — |
+| `Start` | `number \| string \| null` | No | — |
+| `ResultCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## remove
+
+`transactions.remove`
+
+Deletes a transaction Requires OAuth with StandardEditFinancialData.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bloomerang.api.transactions.remove({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Type` | `number \| string \| boolean \| null` | No | — |
+| `Deleted` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`transactions.update`
+
+Updates a transaction Requires OAuth with StandardEditFinancialData. Send the complete record to avoid losing omitted values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bloomerang.api.transactions.update({
+	id: 12,
+	body: { AccountId: 12, Date: '2026-12-15' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  AccountId?: number | string | null,
+  Date?: string | null,
+  Amount?: number | null,
+  FeeAmount?: number | null,
+  Method?: string | null,
+  IntegrationUrl?: string | null,
+  Designations?: {
+    Amount?: number | null,
+    Note?: string | null,
+    FundId?: number | string | null,
+    CampaignId?: number | string | null,
+    AppealId?: number | string | null,
+    TributeId?: number | string | null,
+    AcknowledgementStatus?: string | null,
+    AcknowledgementInteractionIds?: (number | string)[] | null,
+    Attachments?: {
+      Guid?: JsonValue | null,
+      Name?: JsonValue | null,
+      Extension?: JsonValue | null,
+      Url?: JsonValue | null,
+      Id?: JsonValue | null
+    }[] | null,
+    CustomValues?: {
+      FieldId?: JsonValue | null,
+      Value?: JsonValue | null,
+      ValueId?: JsonValue | null,
+      ValueIds?: JsonValue | null
+    }[] | null,
+    Type?: string | null,
+    NonDeductibleAmount?: number | null,
+    QuickbooksAccountId?: number | string | null,
+    SoftCredits?: {
+      Amount: JsonValue,
+      AccountId: JsonValue
+    }[] | null,
+    PledgeFrequency?: string | null,
+    PledgeInstallments?: {
+      Date?: JsonValue | null,
+      Amount?: JsonValue | null
+    }[] | null,
+    PledgeId?: number | string | null,
+    RecurringDonationEndDate?: string | null,
+    RecurringDonationFrequency?: string | null,
+    RecurringDonationDay1?: number | null,
+    RecurringDonationDay2?: number | null,
+    RecurringDonationStartDate?: string | null,
+    RecurringDonationId?: number | string | null,
+    IsExtraPayment?: boolean | null
+  }[] | null,
+  Attachments?: {
+    Guid?: string | null,
+    Name?: string | null,
+    Extension?: string | null,
+    Url?: string | null
+  }[] | null,
+  CheckNumber?: string | null,
+  CheckDate?: string | null,
+  InKindDescription?: string | null,
+  InKindType?: string | null,
+  InKindMarketValue?: number | null,
+  WalletItemId?: number | string | null,
+  CreditCardType?: string | null,
+  CreditCardLastFourDigits?: string | null,
+  CreditCardExpMonth?: number | null,
+  CreditCardExpYear?: number | null,
+  EftAccountType?: string | null,
+  EftLastFourDigits?: string | null,
+  EftRoutingNumber?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `TransactionNumber` | `number \| string \| null` | No | — |
+| `AccountId` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `Amount` | `number \| string \| null` | No | — |
+| `NonDeductibleAmount` | `number \| string \| null` | No | — |
+| `FeeAmount` | `number \| string \| null` | No | — |
+| `Method` | `number \| string \| boolean \| null` | No | — |
+| `CheckNumber` | `number \| string \| boolean \| null` | No | — |
+| `CheckDate` | `number \| string \| boolean \| null` | No | — |
+| `CreditCardType` | `number \| string \| boolean \| null` | No | — |
+| `CreditCardLastFourDigits` | `number \| string \| boolean \| null` | No | — |
+| `CreditCardExpMonth` | `number \| string \| null` | No | — |
+| `CreditCardExpYear` | `number \| string \| null` | No | — |
+| `EftAccountType` | `number \| string \| boolean \| null` | No | — |
+| `EftLastFourDigits` | `number \| string \| boolean \| null` | No | — |
+| `EftRoutingNumber` | `number \| string \| boolean \| null` | No | — |
+| `InKindDescription` | `number \| string \| boolean \| null` | No | — |
+| `InKindType` | `number \| string \| boolean \| null` | No | — |
+| `InKindMarketValue` | `number \| string \| null` | No | — |
+| `IntegrationUrl` | `number \| string \| boolean \| null` | No | — |
+| `Designations` | `JsonValue[] \| null` | No | — |
+| `AttachmentIds` | `JsonValue[] \| null` | No | — |
+| `IsRefunded` | `number \| string \| boolean \| null` | No | — |
+| `RefundIds` | `JsonValue[] \| null` | No | — |
+| `AuditTrail` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="AuditTrail full type">
+
+```text
+{
+  CreatedDate?: JsonValue | null,
+  CreatedName?: JsonValue | null,
+  LastModifiedDate?: JsonValue | null,
+  LastModifiedName?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
