@@ -24,6 +24,7 @@ export type BlogPost = BlogPostMeta & {
 	keywords: string[];
 	/** A site path, /blog-images/<name>. The cover when there is no share image. */
 	shareImage?: string;
+	coverImage?: string;
 	faqs: BlogFaq[];
 };
 
@@ -161,6 +162,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
 				metaDescription: row.metaDescription ?? undefined,
 				keywords: row.keywords,
 				shareImage: row.shareImage ?? row.coverImage ?? undefined,
+				coverImage: row.coverImage ?? undefined,
 				faqs: row.faqs.map((faq, index) => ({ id: `faq-${index}`, ...faq })),
 			};
 		},

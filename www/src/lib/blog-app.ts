@@ -1,9 +1,9 @@
 type App = { id: string; displayName: string };
 
 /** Posts whose button is an app their slug doesn't name. */
-const POST_APPS: Record<string, App> = {
-	'twitterapi-io-alternatives': { id: 'corsairx', displayName: 'Corsair X' },
-};
+const POST_APPS = new Map<string, App>([
+	['twitterapi-io-alternatives', { id: 'corsairx', displayName: 'Corsair X' }],
+]);
 
 /**
  * The app a post's button connects, from its slug: "gmail-mcp" is Gmail,
@@ -14,7 +14,8 @@ const POST_APPS: Record<string, App> = {
  * neither is offered.
  */
 export function appOfPostSlug(slug: string, apps: readonly App[]): App | null {
-	if (POST_APPS[slug]) return POST_APPS[slug];
+	const named = POST_APPS.get(slug);
+	if (named) return named;
 	if (slug.endsWith('-alternatives')) return null;
 	const byId = new Map(
 		apps

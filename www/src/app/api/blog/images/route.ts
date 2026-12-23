@@ -2,7 +2,7 @@ import { db } from '@/db';
 import { blogImage } from '@/db/blog-schema';
 import { imageName, mayPublish } from '@/lib/blog-publish';
 
-/** Stores one image for a post and returns its path. The same image twice is kept once. */
+/** Stores one image for a post and returns its path. The same image under the same file name is kept once. */
 export async function POST(request: Request) {
 	if (!mayPublish(request)) {
 		return Response.json({ message: 'Not allowed' }, { status: 401 });

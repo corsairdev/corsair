@@ -24,6 +24,7 @@ describe('appOfPostSlug', () => {
 	it('names no app for a general post', () => {
 		assert.equal(appOfPostSlug('best-mcp-servers', apps), null);
 		assert.equal(appOfPostSlug('mcp-vs-api', apps), null);
+		assert.equal(appOfPostSlug('constructor', apps), null);
 	});
 
 	it('names no app that is deprecated', () => {
