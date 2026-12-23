@@ -26,13 +26,30 @@ export async function makeYoutubeRequest<T>(
 		headers?: Record<string, string>;
 		mediaType?: string;
 		upload?: boolean;
+		/** Another host for this call, such as an upload session's. */
+		base?: string;
+		/** Resolve with this response header instead of the body. */
+		responseHeader?: string;
+		/** Core's 20 s default is too short for a call that carries a video. */
+		timeoutMs?: number;
 	} = {},
 ): Promise<T> {
-	const { method = 'GET', body, query, headers, mediaType, upload } = options;
+	const {
+		method = 'GET',
+		body,
+		query,
+		headers,
+		mediaType,
+		upload,
+		base,
+		responseHeader,
+		timeoutMs,
+	} = options;
 
 	const config: OpenAPIConfig = {
-		BASE: upload ? YOUTUBE_UPLOAD_API_BASE : YOUTUBE_API_BASE,
+		BASE: base ?? (upload ? YOUTUBE_UPLOAD_API_BASE : YOUTUBE_API_BASE),
 		VERSION: '1.0.0',
+		...(timeoutMs ? { TIMEOUT: timeoutMs } : {}),
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
 		TOKEN: undefined,
@@ -51,6 +68,7 @@ export async function makeYoutubeRequest<T>(
 				: undefined,
 		mediaType: mediaType ?? 'application/json; charset=utf-8',
 		query,
+		...(responseHeader ? { responseHeader } : {}),
 	};
 
 	try {

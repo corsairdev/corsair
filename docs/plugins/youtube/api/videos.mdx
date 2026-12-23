@@ -646,7 +646,7 @@ await corsair.youtube.api.videos.update({});
 
 `videos.upload`
 
-Upload a new video
+Upload a video file (file: a public URL, or &#123;base64&#125; for a small one; up to 100 MB) with its title, description and privacy
 
 **Risk:** `write`
 
@@ -658,14 +658,30 @@ await corsair.youtube.api.videos.upload({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `title` | `string` | Yes | Video title |
-| `categoryId` | `string` | Yes | Video category ID |
-| `description` | `string` | Yes | Video description |
-| `privacyStatus` | `public \| private \| unlisted` | Yes | Privacy status |
-| `tags` | `string[]` | Yes | Video tags |
-| `videoFilePath` | `object` | Yes | Video file reference |
+| `title` | `string` | Yes | Video title, up to 100 characters |
+| `description` | `string` | No | Video description |
+| `privacyStatus` | `public \| private \| unlisted` | Yes | Who can watch it |
+| `categoryId` | `string` | No | Video category ID. Defaults to 22 (People & Blogs). |
+| `tags` | `string[]` | No | Video tags |
+| `file` | `string \| object` | No | The video, up to 100 MB: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. On Corsair, a fileId (fil_…) works too. |
+| `videoFilePath` | `object` | No | Older form of file: its s3_url is the link to the video. Use file. |
 
 <AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+
 <Accordion title="videoFilePath full type">
 
 ```text
@@ -687,7 +703,99 @@ await corsair.youtube.api.videos.upload({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `response_data` | `any` | No | — |
+| `id` | `string` | No | — |
+| `etag` | `string` | No | — |
+| `kind` | `string` | No | — |
+| `snippet` | `object` | No | — |
+| `status` | `object` | No | — |
+| `statistics` | `object` | No | — |
+| `contentDetails` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="snippet full type">
+
+```text
+{
+  title?: string,
+  description?: string,
+  channelId?: string,
+  channelTitle?: string,
+  publishedAt?: string,
+  thumbnails?: {
+    default?: {
+      url?: string,
+      width?: number,
+      height?: number
+    },
+    medium?: {
+      url?: string,
+      width?: number,
+      height?: number
+    },
+    high?: {
+      url?: string,
+      width?: number,
+      height?: number
+    },
+    standard?: {
+      url?: string,
+      width?: number,
+      height?: number
+    },
+    maxres?: {
+      url?: string,
+      width?: number,
+      height?: number
+    }
+  },
+  tags?: string[],
+  categoryId?: string,
+  defaultLanguage?: string,
+  liveBroadcastContent?: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  privacyStatus?: string,
+  uploadStatus?: string,
+  publishAt?: string,
+  license?: string,
+  embeddable?: boolean,
+  publicStatsViewable?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  viewCount?: string,
+  likeCount?: string,
+  dislikeCount?: string,
+  favoriteCount?: string,
+  commentCount?: string
+}
+```
+</Accordion>
+
+<Accordion title="contentDetails full type">
+
+```text
+{
+  duration?: string,
+  dimension?: string,
+  definition?: string,
+  caption?: string,
+  licensedContent?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -697,7 +805,7 @@ await corsair.youtube.api.videos.upload({});
 
 `videos.uploadMultipart`
 
-Upload a new video using multipart upload
+The same upload as videos.upload, answered as &#123; video &#125;. Use videos.upload
 
 **Risk:** `write`
 
@@ -709,14 +817,30 @@ await corsair.youtube.api.videos.uploadMultipart({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `title` | `string` | Yes | Video title |
-| `videoFile` | `object` | Yes | Video file reference |
-| `categoryId` | `string` | Yes | Video category ID |
-| `description` | `string` | Yes | Video description |
-| `privacyStatus` | `public \| private \| unlisted` | Yes | Privacy status |
+| `title` | `string` | Yes | Video title, up to 100 characters |
+| `description` | `string` | No | Video description |
+| `privacyStatus` | `public \| private \| unlisted` | Yes | Who can watch it |
+| `categoryId` | `string` | No | Video category ID. Defaults to 22 (People & Blogs). |
 | `tags` | `string[]` | No | Video tags |
+| `file` | `string \| object` | No | The video, up to 100 MB: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. On Corsair, a fileId (fil_…) works too. |
+| `videoFile` | `object` | No | Older form of file: its s3_url is the link to the video. Use file. |
 
 <AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+
 <Accordion title="videoFile full type">
 
 ```text
