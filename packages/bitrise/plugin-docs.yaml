@@ -1,0 +1,235 @@
+displayName: "Bitrise"
+domain: bitrise.io
+description: "Manage Bitrise apps and pipelines, trigger builds, inspect logs and artifacts, and maintain workspace permissions and secret names."
+category: cloud
+readmeAuthLine: "Create a personal access token under Account settings or use a workspace API token with app listing permission. Supply the token alone without a Bearer prefix."
+recommendedAuth: api_key
+connect:
+  fields: {"api_key":{"required":true,"label":"Personal or workspace API token","placeholder":"Create a personal access token under Account settings or use a workspace API token with app listing permission. Supply the token alone without a Bearer prefix."}}
+  check: {"op":"apps.list","args":{}}
+overviewNote: |
+  Create a personal access token under Account settings or use a workspace API token with app listing permission. Supply the token alone without a Bearer prefix. Use apps.list to find an app slug. For paginated responses pass paging.next as next. A build or rebuild can consume credits. Use builds.get and builds.getLog to inspect a run before trying again. Secret operations expose names and flags only. Credentials, private signing files and signed download URLs stay outside replies.
+
+  See the [Bitrise API reference](https://api-docs.bitrise.io/docs/swagger.json).
+examples:
+  read:
+    path: apps.list
+    title: "Get list of the apps."
+    args: {}
+apiExamples:
+  apps.list:
+    args: {"limit":1}
+  setup.create:
+    args: {"body":{"is_public":false,"repo_url":"sample"}}
+  apps.get:
+    args: {"app-slug":"sample"}
+  apps.delete:
+    args: {"app-slug":"sample"}
+  apps.update:
+    args: {"app-slug":"sample","body":{"apple_api_credential_slug":"sample","apple_credential_user_id":1}}
+  addons.listAddonByApp:
+    args: {"app-slug":"sample"}
+  keystores.list:
+    args: {"app-slug":"sample","limit":1}
+  keystores.delete:
+    args: {"app-slug":"sample","android-keystore-file-slug":"sample"}
+  builds.listArchivedBuilds:
+    args: {"app-slug":"sample","after":1,"before":1,"limit":1}
+  setup.createConfig:
+    args: {"app-slug":"sample","body":{"app_config_datastore_yaml":{}}}
+  setup.getBitriseYmlConfig:
+    args: {"app-slug":"sample"}
+  setup.updateBitriseYmlConfig:
+    args: {"app-slug":"sample","body":{"location":"repository"}}
+  apps.listBranch:
+    args: {"app-slug":"sample"}
+  certificates.list:
+    args: {"app-slug":"sample","limit":1}
+  certificates.delete:
+    args: {"app-slug":"sample","build-certificate-slug":"sample"}
+  certificates.update:
+    args: {"app-slug":"sample","build-certificate-slug":"sample","body":{"certificate_password":"sample","is_expose":false}}
+  buildRequests.list:
+    args: {"app-slug":"sample"}
+  buildRequests.update:
+    args: {"app-slug":"sample","build-request-slug":"sample","body":{"is_approved":false}}
+  builds.listWorkflows:
+    args: {"app-slug":"sample"}
+  builds.list:
+    args: {"app-slug":"sample","limit":1}
+  builds.trigger:
+    args: {"app-slug":"sample","body":{"hook_info":{"type":"bitrise"},"build_params":{"branch":"main","workflow_id":"primary"}}}
+  builds.get:
+    args: {"app-slug":"sample","build-slug":"sample"}
+  builds.abort:
+    args: {"app-slug":"sample","build-slug":"sample","body":{"abort_reason":"sample","abort_with_success":false,"skip_git_status_report":false,"skip_notifications":false}}
+  artifacts.list:
+    args: {"app-slug":"sample","build-slug":"sample","limit":1}
+  artifacts.get:
+    args: {"app-slug":"sample","build-slug":"sample","artifact-slug":"sample"}
+  artifacts.delete:
+    args: {"app-slug":"sample","build-slug":"sample","artifact-slug":"sample"}
+  artifacts.update:
+    args: {"app-slug":"sample","build-slug":"sample","artifact-slug":"sample","body":{"is_public_page_enabled":false}}
+  builds.getLog:
+    args: {"app-slug":"sample","build-slug":"sample"}
+  builds.getLogSummary:
+    args: {"app-slug":"sample","build-slug":"sample","status":["not_started"]}
+  builds.rebuild:
+    args: {"app-slug":"sample","build-slug":"sample","body":{"is_remote":false}}
+  builds.getTestCases:
+    args: {"app-slug":"sample","build-slug":"sample","status":["passed"],"limit":1}
+  builds.getTestResults:
+    args: {"app-slug":"sample","build-slug":"sample","status":["passed"],"limit":1}
+  cache.list:
+    args: {"app-slug":"sample","limit":1}
+  cache.deleteItemAll:
+    args: {"app-slug":"sample"}
+  cache.deleteItem:
+    args: {"app-slug":"sample","cache-item-id":"123"}
+  apps.setChangeConnectionType:
+    args: {"app-slug":"sample","body":{"connection_type":"sample"}}
+  setup.finish:
+    args: {"app-slug":"sample","body":{"project_type":"sample","stack_id":"123"}}
+  files.list:
+    args: {"app-slug":"sample","limit":1}
+  files.delete:
+    args: {"app-slug":"sample","generic-project-file-slug":"sample"}
+  files.update:
+    args: {"app-slug":"sample","generic-project-file-slug":"sample","body":{"exposed_meta_datastore":{},"is_expose":false}}
+  apps.updateChangeGithubAppConnectionConfiguration:
+    args: {"app-slug":"sample","body":{"use_full_permission_set":false}}
+  apps.setChangeLinkedRepositories:
+    args: {"app-slug":"sample","body":{"repositories":["sample"],"unlimited_repo_access":false}}
+  webhooks.list:
+    args: {"app-slug":"sample","limit":1}
+  webhooks.create:
+    args: {"app-slug":"sample","body":{"events":["sample"],"secret":"sample","url":"sample"}}
+  webhooks.update:
+    args: {"app-slug":"sample","app-webhook-slug":"sample","body":{"events":["sample"],"url":"sample"}}
+  webhooks.delete:
+    args: {"app-slug":"sample","app-webhook-slug":"sample"}
+  webhooks.redeliver:
+    args: {"app-slug":"sample","app-webhook-slug":"sample","webhook-delivery-item-slug":"sample"}
+  pipelines.list:
+    args: {"app-slug":"sample","limit":1}
+  pipelines.get:
+    args: {"app-slug":"sample","pipeline-id":"123"}
+  pipelines.abort:
+    args: {"app-slug":"sample","pipeline-id":"123","body":{"abort_reason":"sample","abort_with_success":false,"skip_notifications":false}}
+  pipelines.rebuild:
+    args: {"app-slug":"sample","pipeline-id":"123","body":{"partial":false,"triggered_by":"sample"}}
+  profiles.list:
+    args: {"app-slug":"sample","limit":1}
+  profiles.delete:
+    args: {"app-slug":"sample","provisioning-profile-slug":"sample"}
+  profiles.update:
+    args: {"app-slug":"sample","provisioning-profile-slug":"sample","body":{"is_expose":false,"is_protected":false}}
+  quarantine.list:
+    args: {"app-slug":"sample"}
+  quarantine.create:
+    args: {"app-slug":"sample","body":{"test_case_name":"sample","test_suite_name":["sample"]}}
+  quarantine.get:
+    args: {"app-slug":"sample","quarantined-test-id":"123"}
+  quarantine.delete:
+    args: {"app-slug":"sample","quarantined-test-id":"123"}
+  quarantine.update:
+    args: {"app-slug":"sample","quarantined-test-id":"123","body":{"comment":"sample","filters":{"branches":["sample"],"targets":["sample"]}}}
+  setup.createSshKey:
+    args: {"app-slug":"sample","body":{"auth_ssh_private_key":"sample","auth_ssh_public_key":"sample"}}
+  setup.createWebhook:
+    args: {"app-slug":"sample"}
+  apps.removeRepositoryAuthorization:
+    args: {"app-slug":"sample"}
+  apps.queryRoles:
+    args: {"app-slug":"sample","role-name":"admin"}
+  apps.updateRoles:
+    args: {"app-slug":"sample","role-name":"admin","body":{"groups":["sample"]}}
+  secrets.list:
+    args: {"app-slug":"sample"}
+  secrets.create:
+    args: {"app-slug":"sample","body":{"name":"sample","value":"sample"}}
+  secrets.get:
+    args: {"app-slug":"sample","secret-name":"sample"}
+  secrets.delete:
+    args: {"app-slug":"sample","secret-name":"sample"}
+  secrets.update:
+    args: {"app-slug":"sample","secret-name":"sample","body":{"expand_in_step_inputs":false,"is_exposed_for_pull_requests":false}}
+  apps.removeServiceCredentialUser:
+    args: {"app-slug":"sample"}
+  testDevices.listTestDevice:
+    args: {"app-slug":"sample"}
+  apps.updateNotifications:
+    args: {"app-slug":"sample","body":{"on_failure":"sample","on_success":"sample"}}
+  configuration.listAvailableStacks:
+    args: {}
+  builds.listAll:
+    args: {"limit":1}
+  builds.getAiSummary:
+    args: {"build-slug":"sample"}
+  groups.addGroupMember:
+    args: {"group-slug":"sample","body":{"user_id":"123"}}
+  users.getProfile:
+    args: {}
+  activity.listActivity:
+    args: {"limit":1}
+  organizations.list:
+    args: {}
+  organizations.get:
+    args: {"org-slug":"sample"}
+  appleApiCredentials.listAppleApiCredentials:
+    args: {"org-slug":"sample"}
+  appleApiCredentials.createAppleApiCredentials:
+    args: {"org-slug":"sample","body":{"is_enterprise_account":false,"issuer_id":"123"}}
+  appleApiCredentials.deleteAppleApiCredentials:
+    args: {"org-slug":"sample"}
+  apps.listByOrganization:
+    args: {"org-slug":"sample","limit":1}
+  organizations.updateOrganizationMachineType:
+    args: {"org-slug":"sample","body":{"from_machine":"sample","to_machine":"sample"}}
+  configuration.listOrganizationAvailableStacks:
+    args: {"org-slug":"sample"}
+  googleServiceCredentials.listGoogleServiceCredentials:
+    args: {"org-slug":"sample"}
+  googleServiceCredentials.createGoogleServiceCredentials:
+    args: {"org-slug":"sample","body":{"credentials":"sample","name":"sample"}}
+  googleServiceCredentials.deleteGoogleServiceCredentials:
+    args: {"org-slug":"sample"}
+  organizations.listOrganizationGroup:
+    args: {"org-slug":"sample"}
+  organizations.addGroup:
+    args: {"org-slug":"sample","body":{"name":"sample"}}
+  organizations.listMember:
+    args: {"org-slug":"sample"}
+  organizations.addMember:
+    args: {"org-slug":"sample","body":{"email":"admin@example.org"}}
+  secrets.listOrganizationSecrets:
+    args: {"org-slug":"sample"}
+  secrets.createOrganizationSecret:
+    args: {"org-slug":"sample","body":{"name":"sample","value":"sample"}}
+  secrets.getOrganizationSecrets:
+    args: {"org-slug":"sample","secret-name":"sample"}
+  secrets.deleteOrganizationSecret:
+    args: {"org-slug":"sample","secret-name":"sample"}
+  secrets.updateOrganizationSecret:
+    args: {"org-slug":"sample","secret-name":"sample","body":{"expand_in_step_inputs":false,"is_exposed_for_pull_requests":false}}
+  addons.listAddonByOrganization:
+    args: {"organization-slug":"sample"}
+  pipelines.listAll:
+    args: {"limit":1}
+  configuration.searchSteps:
+    args: {"query":"sample","categories":["build"],"maintainers":["bitrise"]}
+  configuration.getStepInputs:
+    args: {"step_ref":"sample"}
+  users.updateUserMachineType:
+    args: {"user-slug":"sample","body":{"from_machine":"sample","to_machine":"sample"}}
+  users.getUser:
+    args: {"user-slug":"sample"}
+  addons.listAddonByUser:
+    args: {"user-slug":"sample"}
+  appleApiCredentials.listAppleApiCredential:
+    args: {"user-slug":"sample"}
+  apps.listByUser:
+    args: {"user-slug":"sample","limit":1}
+  configuration.validate:
+    args: {"body":{"bitrise_yml":"sample"}}
