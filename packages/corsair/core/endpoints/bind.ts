@@ -30,7 +30,7 @@ import type { EndpointManualConfig } from '../config/manual-connect';
 import { recordConnectRequestBestEffort } from '../connect-request/store';
 import type { CorsairErrorHandler } from '../errors';
 import { handleCorsairError } from '../errors/handler';
-import type { AccountNames } from '../permissions';
+import type { AccountNames, ApprovalClaim } from '../permissions';
 import {
 	accountMode,
 	activeMode,
@@ -194,7 +194,10 @@ export function bindEndpointsRecursively({
 
 			const operationPath = [...currentPath, key].join('.');
 
-			const runCall = async (args: unknown = {}) => {
+			const runCall = async (
+				args: unknown,
+				approval: { claim?: ApprovalClaim },
+			) => {
 				const endpointMetaEntry = endpointMeta?.[operationPath];
 
 				// Who the call is for, looked up only when some mode is set per account.
@@ -224,7 +227,6 @@ export function bindEndpointsRecursively({
 				}
 
 				// ── Permission guard ────────────────────────────────────────────────────────────────
-				let onPermissionComplete: (() => Promise<void>) | undefined;
 				// A mode only tightens, so a caller naming one cannot relax what the
 				// server configured.
 				const callerMode = activeMode(pluginId, names);
@@ -257,7 +259,7 @@ export function bindEndpointsRecursively({
 					const {
 						result: permResult,
 						reason: permReason,
-						onComplete,
+						claim,
 						token: permToken,
 						id: permId,
 						expiresAt: permExpiresAt,
@@ -287,6 +289,8 @@ export function bindEndpointsRecursively({
 								: `Action '${operationPath}' is blocked by the permission policy. Update the corsair config to allow it.`;
 						} else if (permReason === 'timeout') {
 							msg = `Action '${operationPath}' timed out waiting for approval.`;
+						} else if (permReason === 'used') {
+							msg = `Action '${operationPath}' was approved once, and an identical call is already using that approval. Check that call's result before asking to run it again.`;
 						} else if (permToken && permId) {
 							msg = await resolveAsyncApprovalMessage({
 								permissionsOptions,
@@ -319,7 +323,7 @@ export function bindEndpointsRecursively({
 								: 'pending';
 						throw new PermissionRequiredError(msg, errReason);
 					}
-					onPermissionComplete = onComplete;
+					approval.claim = claim;
 				}
 
 				const call = async (
@@ -733,9 +737,10 @@ export function bindEndpointsRecursively({
 					// caller gets an error, so the call is refunded like any other.
 					try {
 						res = await callWithAuthRetry({ ...endpointCtx, key }, args);
+						approval.claim?.spend();
 						readAnswer(res);
 						await reportJob(args, res);
-						await onPermissionComplete?.();
+						await approval.claim?.complete();
 					} catch (error) {
 						await reportIfCharged(error);
 						// The endpoint found the stored credentials missing or revoked after
@@ -803,6 +808,7 @@ export function bindEndpointsRecursively({
 					}
 					sentArgs = beforeResult.args;
 					res = await callWithAuthRetry(beforeResult.ctx, beforeResult.args);
+					approval.claim?.spend();
 					readAnswer(res);
 					await reportJob(beforeResult.args, res);
 					await endpointHooks.after?.(
@@ -810,7 +816,7 @@ export function bindEndpointsRecursively({
 						res,
 						beforeResult.passToAfter,
 					);
-					await onPermissionComplete?.();
+					await approval.claim?.complete();
 				} catch (error) {
 					await reportIfCharged(error);
 					// The endpoint found the stored credentials missing or revoked after
@@ -847,7 +853,17 @@ export function bindEndpointsRecursively({
 			const useDefault =
 				(endpointMeta?.[operationPath]?.riskLevel ?? 'write') !== 'read';
 			const boundFn = (args: unknown = {}) =>
-				withCallAccounts(() => runCall(args), { useDefault });
+				withCallAccounts(
+					async () => {
+						const approval: { claim?: ApprovalClaim } = {};
+						try {
+							return await runCall(args, approval);
+						} finally {
+							await approval.claim?.settle();
+						}
+					},
+					{ useDefault },
+				);
 
 			tree[key] = boundFn;
 		} else if (value && typeof value === 'object') {

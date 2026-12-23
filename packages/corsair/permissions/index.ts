@@ -1,4 +1,5 @@
 import type { CorsairPermissionsNamespace } from '../core/permissions';
+import { runHeldCall } from '../core/permissions';
 import type { CorsairDatabase } from '../db/kysely/database';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -87,8 +88,8 @@ function getInternalDb(corsair: CorsairInstance): CorsairDatabase | undefined {
  * 1. Fetches the permission record via corsair.permissions.find_by_permission_id
  * 2. Validates the record is approved (human has signed off) and not expired
  * 3. Resolves the tenant-scoped corsair instance (via withTenant if multi-tenant)
- * 4. Sets status to 'executing' via corsair.permissions.set_executing
- * 5. Navigates corsair[plugin].api[...endpoint path] to find the bound function
+ * 4. Navigates corsair[plugin].api[...endpoint path] to find the bound function
+ * 5. Takes the approval via corsair.permissions.set_executing; stops if another call has it
  * 6. Calls the function with the stored args (JSON-parsed)
  * 7. Sets status to 'completed' via corsair.permissions.set_completed
  * 8. Returns the result, or an error object if the endpoint gracefully exits
@@ -132,6 +133,7 @@ export async function executePermission(
 				.updateTable('corsair_permissions')
 				.set({ status: 'expired', updated_at: new Date() })
 				.where('id', '=', permission.id)
+				.where('status', '=', 'approved')
 				.execute();
 		}
 		console.error(
@@ -186,16 +188,31 @@ export async function executePermission(
 		};
 	}
 
-	// Mark as executing — the bound endpoint's enforcePermission recognises this status
-	// and allows the call through. Completion is set explicitly below after the endpoint returns.
-	await corsair.permissions.set_executing(permission.id);
+	// Take the approval before running anything: the agent's retry or a second
+	// executePermission may have read the same approved record.
+	if (!(await corsair.permissions.set_executing(permission.id))) {
+		return {
+			plugin: permission.plugin,
+			endpoint: permission.endpoint,
+			result: null,
+			error: `executePermission: permission '${permission.id}' was already used by another call.`,
+		};
+	}
 
 	try {
 		const parsedArgs =
 			typeof permission.args === 'string'
 				? JSON.parse(permission.args)
 				: permission.args;
-		const result = await endpointFn(parsedArgs);
+		const result = await runHeldCall(
+			{
+				pluginId: permission.plugin,
+				endpointPath: permission.endpoint,
+				tenantId,
+				argsJson: JSON.stringify(parsedArgs),
+			},
+			() => endpointFn(parsedArgs),
+		);
 		await corsair.permissions.set_completed(permission.id);
 		return { plugin: permission.plugin, endpoint: permission.endpoint, result };
 	} catch (error) {

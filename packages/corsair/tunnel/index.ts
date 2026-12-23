@@ -688,6 +688,7 @@ async function handlePermissionDecisionTunnel(
 			.updateTable('corsair_permissions')
 			.set({ status: 'expired', updated_at: new Date() })
 			.where('id', '=', record.id)
+			.where('status', '=', 'pending')
 			.execute();
 		return {
 			status: 'failed',
@@ -696,10 +697,13 @@ async function handlePermissionDecisionTunnel(
 		};
 	}
 
+	// Only while still pending: a second delivery that read the record earlier
+	// must not reopen an approval that has been used, or undo a denial.
 	await internal.database.db
 		.updateTable('corsair_permissions')
 		.set({ status: decision, updated_at: new Date() })
 		.where('id', '=', record.id)
+		.where('status', '=', 'pending')
 		.execute();
 
 	return { status: 'ok' };

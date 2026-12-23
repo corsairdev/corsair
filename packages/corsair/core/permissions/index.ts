@@ -9,6 +9,13 @@ import type {
 	PermissionMode,
 	PermissionPolicy,
 } from '../plugins';
+import type { ApprovalClaim } from './claim';
+import {
+	CLAIM_ABANDONED_MS,
+	claimApproval,
+	isHeldCall,
+	takeApproval,
+} from './claim';
 import { PermissionRequiredError } from './errors/permission-required';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -338,10 +345,11 @@ export type CorsairPermissionsNamespace = {
 	 */
 	find_by_token(token: string): Promise<CorsairPermission | undefined>;
 	/**
-	 * Marks the permission as 'executing'. Call this when executePermission picks up
-	 * an approved record and is about to run the endpoint.
+	 * Takes an approved record for the call about to run, marking it 'executing'.
+	 * Returns false when the record is not 'approved', which includes another
+	 * call having taken it first: don't run the endpoint then.
 	 */
-	set_executing(id: string): Promise<void>;
+	set_executing(id: string): Promise<boolean>;
 	/**
 	 * Marks the permission as 'completed'. Call this after the endpoint has finished
 	 * executing successfully.
@@ -374,12 +382,8 @@ export function buildPermissionsNamespace(
 				.executeTakeFirst();
 		},
 		async set_executing(id: string) {
-			if (!db) return;
-			await db.db
-				.updateTable('corsair_permissions')
-				.set({ status: 'executing', updated_at: new Date() })
-				.where('id', '=', id)
-				.execute();
+			if (!db) return false;
+			return takeApproval(db, id);
 		},
 		async set_completed(id: string) {
 			if (!db) return;
@@ -425,8 +429,11 @@ export type EnforcePermissionOptions = {
 
 export type EnforcePermissionResult = {
 	result: 'allow' | 'blocked';
-	/** Why the call was blocked. Only present when result === 'blocked'. */
-	reason?: 'denied' | 'policy' | 'timeout' | 'pending';
+	/**
+	 * Why the call was blocked. Only present when result === 'blocked'.
+	 * `'used'`: the approval exists, and another identical call has it.
+	 */
+	reason?: 'denied' | 'policy' | 'timeout' | 'pending' | 'used';
 	/** Permission record ID. Present when a pending approval record exists. */
 	id?: string;
 	/** Permission token (the value embedded in review URLs). Present when a pending approval record exists. */
@@ -434,12 +441,23 @@ export type EnforcePermissionResult = {
 	/** ISO8601 expiry for pending approval records. Present when token is present. */
 	expiresAt?: string;
 	/**
-	 * Called by the endpoint binding layer after the endpoint executes successfully.
-	 * Marks the permission record as 'completed' (single-use approval consumed).
-	 * Only present when an 'approved' record was found and the call is allowed through.
+	 * The approval this call runs on, already taken so no other call can use it.
+	 * The endpoint binding layer completes or settles it. Only present when an
+	 * 'approved' record was found and the call is allowed through.
 	 */
-	onComplete?: () => Promise<void>;
+	claim?: ApprovalClaim;
 };
+
+/** Lets the call through on this approval, unless another call has taken it. */
+async function allowOnApproval(
+	db: CorsairDatabase,
+	permissionId: string,
+): Promise<EnforcePermissionResult> {
+	const claim = await claimApproval(db, permissionId);
+	return claim
+		? { result: 'allow', claim }
+		: { result: 'blocked', reason: 'used' };
+}
 
 /**
  * Polls a corsair_permissions row every 500 ms until it reaches a terminal state or the
@@ -462,16 +480,12 @@ async function pollUntilResolved(
 		if (!record) return { result: 'blocked', reason: 'pending' };
 
 		if (record.status === 'approved') {
-			return {
-				result: 'allow',
-				onComplete: async () => {
-					await db.db
-						.updateTable('corsair_permissions')
-						.set({ status: 'completed', updated_at: new Date() })
-						.where('id', '=', permissionId)
-						.execute();
-				},
-			};
+			return allowOnApproval(db, permissionId);
+		}
+
+		// An identical call, or executePermission, got to the approval first.
+		if (record.status === 'executing' || record.status === 'completed') {
+			return { result: 'blocked', reason: 'used' };
 		}
 
 		if (record.status === 'denied') {
@@ -495,8 +509,9 @@ async function pollUntilResolved(
  * - `'deny'`             → blocked by policy mode; no DB record created
  * - `'require_approval'` → checks for an existing matching permission record first:
  *     - `pending`  (not expired) → already waiting for approval, returns 'blocked'
- *     - `approved` (not expired) → approved and ready; returns 'allow' + onComplete callback
- *                                  that marks the record 'completed' after the endpoint runs
+ *     - `approved` (not expired) → takes the record (now 'executing') and returns 'allow' with
+ *                                  its claim; a caller that finds it already taken is 'blocked'
+ *     - `executing`              → another call is running on it, returns 'blocked'
  *     - otherwise               → creates a new 'pending' record, returns 'blocked'
  *
  * Falls back to deny if no database is configured.
@@ -527,6 +542,18 @@ export async function enforcePermission(
 	const now = new Date().toISOString();
 	const tenantId = opts.tenantId ?? 'default';
 
+	// executePermission took the approval for exactly this call.
+	if (
+		isHeldCall({
+			pluginId: opts.pluginId,
+			endpointPath: opts.endpointPath,
+			tenantId,
+			argsJson,
+		})
+	) {
+		return { result: 'allow' };
+	}
+
 	// Check for an existing, non-expired permission record for this plugin + endpoint + args + tenant
 	const existing = await opts.db.db
 		.selectFrom('corsair_permissions')
@@ -541,27 +568,19 @@ export async function enforcePermission(
 		.limit(1)
 		.executeTakeFirst();
 
-	if (existing) {
+	// A call that died holding its approval would block identical ones until the
+	// record expires. After a while they ask for a new approval instead.
+	const abandoned =
+		existing?.status === 'executing' &&
+		Date.now() - new Date(existing.updated_at).getTime() >= CLAIM_ABANDONED_MS;
+
+	if (existing && !abandoned) {
 		if (existing.status === 'approved') {
-			// Single-use: let the call through; onComplete will mark it 'completed'
-			const db = opts.db;
-			const permissionId = existing.id;
-			return {
-				result: 'allow',
-				onComplete: async () => {
-					await db.db
-						.updateTable('corsair_permissions')
-						.set({ status: 'completed', updated_at: new Date() })
-						.where('id', '=', permissionId)
-						.execute();
-				},
-			};
+			return allowOnApproval(opts.db, existing.id);
 		}
 
 		if (existing.status === 'executing') {
-			// executePermission is actively running this — let the endpoint body proceed.
-			// Completion is handled by executePermission itself, not via onComplete here.
-			return { result: 'allow' };
+			return { result: 'blocked', reason: 'used' };
 		}
 
 		// status === 'pending': already waiting for approval, don't create a duplicate
@@ -662,4 +681,6 @@ export {
 	resolveAsyncApprovalMessage,
 	usesManualApprovalConfig,
 } from './approval-message';
+export type { ApprovalClaim } from './claim';
+export { runHeldCall } from './claim';
 export { PermissionRequiredError } from './errors/permission-required';
