@@ -1,0 +1,124 @@
+import { createHash } from 'node:crypto';
+import type { AccountKeyManagerFor } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
+import { z } from 'zod';
+
+type Keys = AccountKeyManagerFor<'oauth_2'>;
+type Context = {
+	keys: Keys;
+	tenantId: string;
+	_refreshAuth?: () => Promise<string>;
+};
+const pending = new Map<string, Promise<string>>();
+const token = z.string().regex(/^[!-~]+$/);
+const grant = z.object({
+	access_token: token,
+	refresh_token: token.optional(),
+	expires_in: z.coerce.number().positive(),
+});
+
+// Simple OAuth is hosted on the customer's site. A 307 must never replay a
+// confidential client's form body to another host, including during refresh.
+async function rotate(
+	keys: Keys,
+	site: string,
+	accessToken: string | null,
+	refreshToken: string,
+	accountId?: string,
+) {
+	const { client_id, client_secret } = await keys.get_integration_credentials();
+	if (!client_id || !client_secret)
+		throw new AuthMissingError('drupal', 'oauth_2');
+	const expected = {
+		accessToken,
+		refreshToken,
+		accountId,
+		lease: undefined as string | undefined,
+	};
+	if (keys.claimOAuthRefresh && keys.saveManagedTokens) {
+		const claim = await keys.claimOAuthRefresh(expected);
+		if ('successor' in claim) return claim.successor.accessToken;
+		expected.lease = claim.lease;
+		expected.accountId = claim.accountId;
+	} else if (
+		(await keys.get_refresh_token()) !== refreshToken ||
+		(await keys.get_access_token()) !== accessToken
+	)
+		throw new Error('Drupal credentials changed during renewal.');
+	let refused = false;
+	try {
+		const result = await fetch(site + '/oauth/token', {
+			method: 'POST',
+			redirect: 'manual',
+			headers: {
+				Accept: 'application/json',
+				'Content-Type': 'application/x-www-form-urlencoded',
+			},
+			body: new URLSearchParams({
+				client_id,
+				client_secret,
+				grant_type: 'refresh_token',
+				refresh_token: refreshToken,
+			}),
+			signal: AbortSignal.timeout(30000),
+		}).catch(() => {
+			throw new Error('Drupal token renewal could not connect.');
+		});
+		if (!result.ok) {
+			refused = true;
+			throw new AuthMissingError('drupal', 'oauth_2');
+		}
+		const parsed = grant.safeParse(await result.json().catch(() => null));
+		if (!parsed.success) throw new Error('Invalid Drupal token response.');
+		const next = parsed.data;
+		const expiry = String(Math.floor(Date.now() / 1000) + next.expires_in);
+		if (keys.saveManagedTokens)
+			await keys.saveManagedTokens(next, expiry, expected);
+		else {
+			if ((await keys.get_refresh_token()) !== refreshToken)
+				throw new Error('Drupal credentials changed during renewal.');
+			if (next.refresh_token) await keys.set_refresh_token(next.refresh_token);
+			await keys.set_access_token(next.access_token);
+			await keys.set_expires_at(expiry);
+		}
+		return next.access_token;
+	} catch (error) {
+		if (expected.lease)
+			await keys
+				.failOAuthRefresh?.(expected, refused ? 'failed' : 'unknown')
+				.catch(() => {});
+		throw error;
+	}
+}
+export async function oauth(ctx: Context, server: string) {
+	const { keys } = ctx;
+	const pack = (value: string) => {
+		if (!token.safeParse(value).success)
+			throw new AuthMissingError('drupal', 'access_token');
+		return JSON.stringify({ server, authorization: 'Bearer ' + value });
+	};
+	const [access, refresh, expires, account] = await Promise.all([
+		keys.get_access_token(),
+		keys.get_refresh_token(),
+		keys.get_expires_at(),
+		keys.getManagedAccountId?.(),
+	]);
+	const renew = async () => {
+		if (!refresh) throw new AuthMissingError('drupal', 'refresh_token');
+		const hash = createHash('sha256')
+			.update(JSON.stringify([ctx.tenantId, server, account, access, refresh]))
+			.digest('hex');
+		const flight =
+			pending.get(hash) ??
+			rotate(keys, server, access, refresh, account).finally(() =>
+				pending.delete(hash),
+			);
+		pending.set(hash, flight);
+		return pack(await flight);
+	};
+	if (access && (!expires || Number(expires) > Date.now() / 1000 + 10)) {
+		if (refresh) ctx._refreshAuth = renew;
+		return pack(access);
+	}
+	return renew();
+}
