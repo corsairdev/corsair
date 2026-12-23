@@ -1,13 +1,60 @@
 ---
 title: "OpenProject API: Projects"
 sidebarTitle: "Projects"
-description: "OpenProject API reference for Projects: 10 `openproject.api.*` operations with input and output types."
+description: "OpenProject API reference for Projects: 12 `openproject.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [OpenProject API reference](/plugins/openproject/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## copy
+
+`projects.copy`
+
+Queue a project copy. It can send notifications. Use projects.getCopyStatus with jobId to check progress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openproject.api.projects.copy({
+	id: 12,
+	body: { name: 'My copied project', identifier: 'support-copy' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  identifier: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accepted` | `true` | Yes | — |
+| `jobId` | `string` | No | — |
+
+
+
+---
 
 ## create
 
@@ -105,6 +152,36 @@ await corsair.openproject.api.projects.get({ id: 12 });
 | `id` | `number \| string \| null` | No | — |
 | `_links` | `Record<string, JsonValue> \| null` | No | — |
 | `_embedded` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## getCopyStatus
+
+`projects.getCopyStatus`
+
+Check a queued project copy by the returned job ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.projects.getCopyStatus({ jobId: 'abc-3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
 
 
 

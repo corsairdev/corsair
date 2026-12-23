@@ -33,6 +33,14 @@ const workPackage = z.looseObject({
 });
 
 export const openprojectEndpointInputSchemas = {
+	'projects.copy': z.strictObject({
+		id: segment,
+		body: z.looseObject({
+			name: z.string().min(1),
+			identifier: z.string().min(1),
+		}),
+	}),
+	'projects.getCopyStatus': z.strictObject({ jobId: segment }),
 	'root.get': z.strictObject({}),
 	'actionsCapabilities.listActions': z.strictObject({
 		filters: z.string().optional(),
@@ -539,6 +547,7 @@ export const openprojectEndpointInputSchemas = {
 	'workPackages.listAvailableAssigneesFor': z.strictObject({ id: segment }),
 	'workPackages.listAvailableProjectsFor': z.strictObject({ id: segment }),
 	'workPackages.listAvailableRelationCandidates': z.strictObject({
+		offset: z.number().int().positive().optional(),
 		pageSize: z.number().optional(),
 		filters: z.string().optional(),
 		query: z.string().optional(),
@@ -654,6 +663,11 @@ export const openprojectEndpointInputSchemas = {
 	'workspaces.getSchema': z.strictObject({}),
 };
 export const openprojectEndpointOutputSchemas = {
+	'projects.copy': z.strictObject({
+		accepted: z.literal(true),
+		jobId: z.string().optional(),
+	}),
+	'projects.getCopyStatus': z.looseObject({ status: z.string() }),
 	'root.get': hal,
 	'actionsCapabilities.listActions': collection,
 	'actionsCapabilities.getAction': hal,

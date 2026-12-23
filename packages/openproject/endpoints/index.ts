@@ -269,6 +269,8 @@ export const endpoints = {
 		createFolder: operation('storages.createFolder'),
 	},
 	projects: {
+		copy: operation('projects.copy'),
+		getCopyStatus: operation('projects.getCopyStatus'),
 		list: operation('projects.list'),
 		create: operation('projects.create'),
 		validateCreateForm: operation('projects.validateCreateForm'),

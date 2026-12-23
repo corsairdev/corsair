@@ -10,7 +10,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
-import { resolveManagedAccessToken } from 'corsair/hub';
+
 import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { OpenProjectSchema } from './schema';
@@ -26,12 +26,11 @@ import {
 
 export const openprojectAuthConfig = {
 	oauth_2: { account: ['base_url'] as const },
-	managed: { account: ['base_url'] as const },
 	api_key: { account: ['base_url'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type OpenProjectPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	authType?: PickAuth<'api_key' | 'oauth_2'>;
 	key?: string;
 	baseUrl?: string;
 	webhookSecret?: string;
@@ -142,13 +141,9 @@ export function openproject<const T extends OpenProjectPluginOptions>(
 				return secret;
 			}
 			if (source !== 'endpoint') return '';
-			if (
-				ctx.authType === 'managed' ||
-				ctx.authType === 'oauth_2' ||
-				options.authType !== 'api_key'
-			) {
+			if (ctx.authType === 'oauth_2' || options.authType !== 'api_key') {
 				if (
-					(ctx.authType !== 'managed' && ctx.authType !== 'oauth_2') ||
+					ctx.authType !== 'oauth_2' ||
 					!ctx.keys ||
 					ctx.authType !== options.authType
 				)
@@ -158,21 +153,18 @@ export function openproject<const T extends OpenProjectPluginOptions>(
 					(ctx.authType === 'oauth_2' && fallback
 						? options.baseUrl
 						: undefined);
-				if (!options.baseUrl || !baseUrl || server(baseUrl) !== oauthOrigin)
+				if (!baseUrl || (options.baseUrl && server(baseUrl) !== oauthOrigin))
 					throw new AuthMissingError('openproject', 'base_url');
 				const pack = (token: string) => {
 					if (!token || /[^!-~]/.test(token))
 						throw new AuthMissingError('openproject', 'access_token');
 					return JSON.stringify({ key: token, oauth: true, baseUrl });
 				};
-				const token =
-					ctx.authType === 'managed'
-						? await resolveManagedAccessToken(ctx, 'openproject')
-						: await getOAuthAccessToken(ctx, {
-								plugin: 'openproject',
-								tokenUrl: oauthOrigin + '/oauth/token',
-								tokenAuthMethod: 'body',
-							});
+				const token = await getOAuthAccessToken(ctx, {
+					plugin: 'openproject',
+					tokenUrl: server(baseUrl) + '/oauth/token',
+					tokenAuthMethod: 'body',
+				});
 				const target = ctx as { _refreshAuth?: () => Promise<string> };
 				const renew = target._refreshAuth;
 				if (renew) target._refreshAuth = async () => pack(await renew());

@@ -106,9 +106,18 @@ export async function send(
 			method,
 			headers,
 			body: payload,
-			redirect: 'error',
+			redirect: id === 'projects.copy' ? 'manual' : 'error',
 			signal: AbortSignal.timeout(60000),
 		});
+		// The server acknowledges a queued project copy with a redirect. Only keep the job ID.
+		if (id === 'projects.copy' && res.status === 302) {
+			const location = res.headers.get('location') ?? '';
+			const jobId = /\/api\/v3\/job_statuses\/([a-zA-Z0-9_-]+)\/?$/.exec(
+				location,
+			)?.[1];
+			await res.body?.cancel().catch(() => undefined);
+			return { accepted: true, jobId };
+		}
 		if (!res.ok) {
 			const code = await read(res)
 				.then((s) => JSON.parse(s)?.code)

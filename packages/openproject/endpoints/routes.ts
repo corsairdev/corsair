@@ -1,5 +1,28 @@
 // https://www.openproject.org/docs/api/
 export const routes = {
+	'projects.copy': {
+		method: 'POST',
+		path: '/api/v3/projects/{id}/copy',
+		description:
+			'Queue a project copy. It can send notifications. Use projects.getCopyStatus with jobId to check progress.',
+		riskLevel: 'destructive',
+		accept: 'application/hal+json',
+		contentType: 'application/json',
+		wrap: '',
+		csv: [],
+		empty: false,
+	},
+	'projects.getCopyStatus': {
+		method: 'GET',
+		path: '/api/v3/job_statuses/{jobId}',
+		description: 'Check a queued project copy by the returned job ID.',
+		riskLevel: 'read',
+		accept: 'application/hal+json',
+		contentType: '',
+		wrap: '',
+		csv: [],
+		empty: false,
+	},
 	'root.get': {
 		method: 'GET',
 		path: '/api/v3',

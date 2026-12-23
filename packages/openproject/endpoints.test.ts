@@ -65,7 +65,7 @@ it.each(wire)('$id $method $path', async (c) => {
 		'https://projects.example.org/openproject' + c.path,
 	);
 	expect([...url.searchParams].sort()).toEqual([...c.query].sort());
-	expect(init?.redirect).toBe('error');
+	expect(init?.redirect).toBe(c.id === 'projects.copy' ? 'manual' : 'error');
 	expect(init?.method).toBe(c.method);
 	const h = new Headers(init?.headers);
 	for (const [k, v] of Object.entries({ Authorization: 'Bearer fixture' }))
@@ -162,4 +162,27 @@ it('preserves customer keys when editing a work package and refuses insecure ser
 			}).openproject.api.users.get({ id: 'me' }),
 		).rejects.toThrow();
 	expect(mock).toHaveBeenCalledTimes(2);
+});
+
+// https://github.com/opf/openproject/blob/dev/spec/requests/api/v3/projects/copy/copy_resource_spec.rb
+it('takes the job ID from a successful copy redirect and never follows its origin', async () => {
+	mock.mockResolvedValueOnce(
+		new Response(null, {
+			status: 302,
+			headers: {
+				Location: 'https://elsewhere.example.org/api/v3/job_statuses/abc-3',
+			},
+		}),
+	);
+	const receipt = await app.openproject.api.projects.copy({
+		id: 12,
+		body: { name: 'My copied project', identifier: 'support-copy' },
+	});
+	expect(receipt).toEqual({ accepted: true, jobId: 'abc-3' });
+	expect(mock).toHaveBeenCalledTimes(1);
+	mock.mockResolvedValueOnce(Response.json({ status: 'in_queue' }));
+	await app.openproject.api.projects.getCopyStatus({ jobId: receipt.jobId! });
+	expect(String(mock.mock.calls[1]![0])).toBe(
+		'https://projects.example.org/openproject/api/v3/job_statuses/abc-3',
+	);
 });

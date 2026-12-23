@@ -41,34 +41,6 @@ it('exchanges an authorization code at the configured endpoint', async () => {
 	).toMatchObject({ access_token: 'issued' });
 	expect(write.mock.calls[0]![0]).toContain('grant_type=authorization_code');
 });
-it('keeps managed connections separate from options', async () => {
-	const plugin = openproject({
-		...options,
-		authType: 'managed',
-		key: 'ignored',
-	});
-	const ctx = {
-		authType: 'managed',
-		tenantId: 'default',
-		hasExplicitAccount: false,
-		hub: {
-			apiUrl: 'https://hub.test',
-			projectApiKey: 'fixture',
-			signingSecret: 'fixture',
-		},
-		keys: {
-			get_access_token: async () => 'managed',
-			get_refresh_token: async () => null,
-			get_expires_at: async () => null,
-			get_base_url: async () => 'https://projects.example.org',
-		},
-	};
-	const value = await plugin.keyBuilder!(ctx as never, 'endpoint');
-	expect(JSON.parse(value)).toMatchObject({ key: 'managed', oauth: true });
-	await expect(
-		plugin.keyBuilder!({ ...ctx, keys: undefined } as never, 'endpoint'),
-	).rejects.toThrow();
-});
 it('retries one refused request, saving the rotated refresh token', async () => {
 	const db = createTestDatabase();
 	try {
@@ -108,4 +80,37 @@ it('retries one refused request, saving the rotated refresh token', async () => 
 	} finally {
 		db.cleanup();
 	}
+});
+
+it('uses a Hub-backed customer grant without local client credentials', async () => {
+	const plugin = openproject({
+		...options,
+		authType: 'oauth_2',
+		key: 'ignored',
+	});
+	const ctx = {
+		authType: 'oauth_2',
+		tenantId: 'default',
+		hasExplicitAccount: true,
+		hub: {
+			apiUrl: 'https://hub.test',
+			projectApiKey: 'fixture',
+			signingSecret: 'fixture',
+		},
+		keys: {
+			get_integration_credentials: async () => ({
+				client_id: null,
+				client_secret: null,
+			}),
+			get_access_token: async () => 'account-token',
+			get_refresh_token: async () => null,
+			get_expires_at: async () => null,
+			get_base_url: async () => 'https://projects.example.org',
+		},
+	};
+	const value = await plugin.keyBuilder!(ctx as never, 'endpoint');
+	expect(JSON.parse(value)).toMatchObject({
+		key: 'account-token',
+		oauth: true,
+	});
 });
