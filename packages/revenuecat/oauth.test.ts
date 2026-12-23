@@ -69,6 +69,9 @@ it.each(['managed', 'oauth_2'] as const)(
 	'renews %s once after 401 and saves the replacement',
 	async (authType) => {
 		const db = createTestDatabase();
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => Response.json({}));
 		try {
 			await createIntegrationAndAccount(db.db, 'revenuecat', 'default');
 			const client = createCorsair({
@@ -84,10 +87,8 @@ it.each(['managed', 'oauth_2'] as const)(
 								signingSecret: 'mock-secret',
 							},
 			});
-			const account = client.revenuecat;
 			const app = client.keys.revenuecat;
 			await app.issue_new_dek();
-			await account.keys.issue_new_dek();
 			if (authType === 'oauth_2') {
 				const credentials = app as typeof app & {
 					set_client_id: (s: string) => Promise<void>;
@@ -96,6 +97,8 @@ it.each(['managed', 'oauth_2'] as const)(
 				await credentials.set_client_id('client');
 				await credentials.set_client_secret('secret');
 			}
+			const account = client.revenuecat;
+			await account.keys.issue_new_dek();
 			await account.keys.set_access_token('previous');
 			await account.keys.set_refresh_token('original');
 			await account.keys.set_expires_at(String(Date.now() + 3600000));

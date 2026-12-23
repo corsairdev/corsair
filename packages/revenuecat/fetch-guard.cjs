@@ -9,7 +9,9 @@ beforeEach(() => {
 		process.env.REVENUECAT_API_KEY
 	)
 		return;
-	globalThis.fetch = async () => {
+	globalThis.fetch = async (target) => {
+		if (String(target) === 'https://hub.test/connections/report')
+			return Response.json({});
 		unexpectedFetch = new Error(
 			'Unexpected fetch. Queue a mock response for this request.',
 		);

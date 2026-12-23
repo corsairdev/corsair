@@ -1,0 +1,783 @@
+---
+title: "RevenueCat API: Audiences"
+sidebarTitle: "Audiences"
+description: "RevenueCat API reference for Audiences: 7 `revenuecat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RevenueCat API reference](/plugins/revenuecat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`audiences.create`
+
+Create an Audience. Requires audiences:audiences:read_write.
+
+**Risk:** `write`
+
+```ts
+await corsair.revenuecat.api.audiences.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  rules: {
+    groups: {
+      conditions: {
+        field: country | customerId | status | customerListExportStatus | originalAppUserId | platform | storefront | locale | appVersion | sdkVersion | sdkFlavor | platformVersion | lastSeenAt | firstSeenAt | firstPurchaseAt | mostRecentPurchaseAt | mostRecentRenewalAt | latestExpirationAt | trialStartAt | trialEndAt | subscriptionOptOutAt | trialOptOutAt | totalRenewals | totalSpent | totalAdImpressions | totalAdRevenue | totalRewardedAdCompletions | lastAdImpressionAt | lastRewardedAdCompletionAt | latestProduct | latestSubscriptionGroup | latestOffer | latestOfferType | email | displayName | phoneNumber | mediaSource | campaign | adGroup | ad | keyword | creative | idfa | idfv | gpsAdId | priceExperimentId | priceExperimentVariant | hasActiveEntitlement | activeEntitlements | hasMadeSandboxPurchase | hasMadeNonSubscriptionPurchase | isRcPromo | latestStore | anyActiveStore | latestStoreCountry | latestOwnershipType | latestPurchasedOffering | latestAutoRenewIntent | isCurrentlyTrialing | latestEntitlements | allPurchasedProductIds | projectId | projectName | appConfigId | lastSeenAppConfigId | appConfigName | appConfigStore | string,
+        operator: is | isNot | isAnyOf | isNotAnyOf | greaterThan | greaterThanOrEqual | lessThan | lessThanOrEqual | equal | notEqual | contains | doesNotContain | containsAnyOf | before | beforeOrOn | on | after | afterOrOn | within | notWithin | between | notBetween | isEmpty | isNotEmpty,
+        value?: string,
+        currency?: USD | EUR | GBP | AUD | CAD | JPY | BRL | KRW | CNY | MXN | SEK | PLN | NZD | CHF | DKK | HKD | IDR | INR | KES | MYR | NOK | PKR | SGD | TRY | TWD | ZAR
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `customer_list_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `rules` | `object \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `updated_at` | `number \| string \| null \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `customer_sample` | `object[] \| null` | No | — |
+| `used_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  groups?: {
+    conditions?: {
+      field?: string | string | null,
+      operator?: string | null,
+      value?: string | null,
+      currency?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```text
+{
+  total_customers?: number | string | null,
+  active_subscriptions?: number | string | null,
+  active_trials?: number | string | null,
+  total_revenue?: number | string | null,
+  currency?: string | null,
+  is_approximate?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_sample full type">
+
+```text
+{
+  object?: string | null,
+  app_user_id?: string | number | null,
+  app_uuid?: string | null,
+  email?: string | null | null,
+  first_seen_at?: number | string | null | null,
+  last_seen_at?: number | string | null | null,
+  status?: string | null,
+  total_spent?: number | string | null | null,
+  currency?: string | null,
+  latest_product_name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="used_by full type">
+
+```text
+{
+  object?: string | null,
+  targeting_rules?: {
+    object?: string | null,
+    id?: string | number | null,
+    display_name?: string | null,
+    state?: string | null
+  }[] | null,
+  experiments?: {
+    object?: string | null,
+    id?: string | number | null,
+    display_name?: string | null,
+    status?: string | null
+  }[] | null,
+  messages?: {
+    object?: string | null,
+    id?: string | number | null,
+    display_name?: string | null,
+    state?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`audiences.get`
+
+Get an Audience. Requires audiences:audiences:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.revenuecat.api.audiences.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `audience_id` | `string \| number` | Yes | — |
+| `expand` | `(stats \| customer_sample \| used_by)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `customer_list_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `rules` | `object \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `updated_at` | `number \| string \| null \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `customer_sample` | `object[] \| null` | No | — |
+| `used_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  groups?: {
+    conditions?: {
+      field?: string | string | null,
+      operator?: string | null,
+      value?: string | null,
+      currency?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```text
+{
+  total_customers?: number | string | null,
+  active_subscriptions?: number | string | null,
+  active_trials?: number | string | null,
+  total_revenue?: number | string | null,
+  currency?: string | null,
+  is_approximate?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_sample full type">
+
+```text
+{
+  object?: string | null,
+  app_user_id?: string | number | null,
+  app_uuid?: string | null,
+  email?: string | null | null,
+  first_seen_at?: number | string | null | null,
+  last_seen_at?: number | string | null | null,
+  status?: string | null,
+  total_spent?: number | string | null | null,
+  currency?: string | null,
+  latest_product_name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="used_by full type">
+
+```text
+{
+  object?: string | null,
+  targeting_rules?: {
+    object?: string | null,
+    id?: string | number | null,
+    display_name?: string | null,
+    state?: string | null
+  }[] | null,
+  experiments?: {
+    object?: string | null,
+    id?: string | number | null,
+    display_name?: string | null,
+    status?: string | null
+  }[] | null,
+  messages?: {
+    object?: string | null,
+    id?: string | number | null,
+    display_name?: string | null,
+    state?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFilterOptions
+
+`audiences.getFilterOptions`
+
+Get Audience filter options. Requires audiences:audiences:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.revenuecat.api.audiences.getFilterOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `fields` | `(mediaSource \| campaign \| adGroup \| ad \| keyword \| creative \| priceExperimentId \| latestProduct \| latestSubscriptionGroup \| customAttribute \| string)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `next_page` | `string \| null \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  object?: string | null,
+  field?: string | string | null,
+  options?: {
+    object?: string | null,
+    id?: string | number | null,
+    display_name?: string | null
+  }[] | null,
+  cardinality_exceeded?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`audiences.list`
+
+Get a list of Audiences. Requires audiences:audiences:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.revenuecat.api.audiences.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `next_page` | `string \| null \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | number | null,
+  project_id?: string | number | null,
+  customer_list_id?: string | number | null,
+  name?: string | null,
+  rules?: {
+    groups?: {
+      conditions?: {
+        field?: string | string | null,
+        operator?: string | null,
+        value?: string | null,
+        currency?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null | null,
+  stats?: {
+    total_customers?: number | string | null,
+    active_subscriptions?: number | string | null,
+    active_trials?: number | string | null,
+    total_revenue?: number | string | null,
+    currency?: string | null,
+    is_approximate?: boolean | null
+  } | null,
+  customer_sample?: {
+    object?: string | null,
+    app_user_id?: string | number | null,
+    app_uuid?: string | null,
+    email?: string | null | null,
+    first_seen_at?: number | string | null | null,
+    last_seen_at?: number | string | null | null,
+    status?: string | null,
+    total_spent?: number | string | null | null,
+    currency?: string | null,
+    latest_product_name?: string | null | null
+  }[] | null,
+  used_by?: {
+    object?: string | null,
+    targeting_rules?: {
+      object?: string | null,
+      id?: string | number | null,
+      display_name?: string | null,
+      state?: string | null
+    }[] | null,
+    experiments?: {
+      object?: string | null,
+      id?: string | number | null,
+      display_name?: string | null,
+      status?: string | null
+    }[] | null,
+    messages?: {
+      object?: string | null,
+      id?: string | number | null,
+      display_name?: string | null,
+      state?: string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preview
+
+`audiences.preview`
+
+Preview Audience members. Requires audiences:audiences:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.revenuecat.api.audiences.preview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `sort_by` | `status \| latest_auto_renew_intent \| first_seen_at \| last_seen_at \| total_spent` | No | — |
+| `sort_direction` | `asc \| desc` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  audience_uuid: string
+} | {
+  rules: {
+    groups: {
+      conditions: {
+        field: country | customerId | status | customerListExportStatus | originalAppUserId | platform | storefront | locale | appVersion | sdkVersion | sdkFlavor | platformVersion | lastSeenAt | firstSeenAt | firstPurchaseAt | mostRecentPurchaseAt | mostRecentRenewalAt | latestExpirationAt | trialStartAt | trialEndAt | subscriptionOptOutAt | trialOptOutAt | totalRenewals | totalSpent | totalAdImpressions | totalAdRevenue | totalRewardedAdCompletions | lastAdImpressionAt | lastRewardedAdCompletionAt | latestProduct | latestSubscriptionGroup | latestOffer | latestOfferType | email | displayName | phoneNumber | mediaSource | campaign | adGroup | ad | keyword | creative | idfa | idfv | gpsAdId | priceExperimentId | priceExperimentVariant | hasActiveEntitlement | activeEntitlements | hasMadeSandboxPurchase | hasMadeNonSubscriptionPurchase | isRcPromo | latestStore | anyActiveStore | latestStoreCountry | latestOwnershipType | latestPurchasedOffering | latestAutoRenewIntent | isCurrentlyTrialing | latestEntitlements | allPurchasedProductIds | projectId | projectName | appConfigId | lastSeenAppConfigId | appConfigName | appConfigStore | string,
+        operator: is | isNot | isAnyOf | isNotAnyOf | greaterThan | greaterThanOrEqual | lessThan | lessThanOrEqual | equal | notEqual | contains | doesNotContain | containsAnyOf | before | beforeOrOn | on | after | afterOrOn | within | notWithin | between | notBetween | isEmpty | isNotEmpty,
+        value?: string,
+        currency?: USD | EUR | GBP | AUD | CAD | JPY | BRL | KRW | CNY | MXN | SEK | PLN | NZD | CHF | DKK | HKD | IDR | INR | KES | MYR | NOK | PKR | SGD | TRY | TWD | ZAR
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `customer_sample` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  total_customers?: number | string | null,
+  active_subscriptions?: number | string | null,
+  active_trials?: number | string | null,
+  total_revenue?: number | string | null,
+  currency?: string | null,
+  is_approximate?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_sample full type">
+
+```text
+{
+  object?: string | null,
+  app_user_id?: string | number | null,
+  app_uuid?: string | null,
+  email?: string | null | null,
+  first_seen_at?: number | string | null | null,
+  last_seen_at?: number | string | null | null,
+  status?: string | null,
+  total_spent?: number | string | null | null,
+  currency?: string | null,
+  latest_product_name?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`audiences.rename`
+
+Edit only name on this audience. Requires audiences:audiences:read_write.
+
+**Risk:** `write`
+
+```ts
+await corsair.revenuecat.api.audiences.rename({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `audience_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `customer_list_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `rules` | `object \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `updated_at` | `number \| string \| null \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `customer_sample` | `object[] \| null` | No | — |
+| `used_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  groups?: {
+    conditions?: {
+      field?: string | string | null,
+      operator?: string | null,
+      value?: string | null,
+      currency?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```text
+{
+  total_customers?: number | string | null,
+  active_subscriptions?: number | string | null,
+  active_trials?: number | string | null,
+  total_revenue?: number | string | null,
+  currency?: string | null,
+  is_approximate?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_sample full type">
+
+```text
+{
+  object?: string | null,
+  app_user_id?: string | number | null,
+  app_uuid?: string | null,
+  email?: string | null | null,
+  first_seen_at?: number | string | null | null,
+  last_seen_at?: number | string | null | null,
+  status?: string | null,
+  total_spent?: number | string | null | null,
+  currency?: string | null,
+  latest_product_name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="used_by full type">
+
+```text
+{
+  object?: string | null,
+  targeting_rules?: {
+    object?: string | null,
+    id?: string | number | null,
+    display_name?: string | null,
+    state?: string | null
+  }[] | null,
+  experiments?: {
+    object?: string | null,
+    id?: string | number | null,
+    display_name?: string | null,
+    status?: string | null
+  }[] | null,
+  messages?: {
+    object?: string | null,
+    id?: string | number | null,
+    display_name?: string | null,
+    state?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`audiences.update`
+
+Change an audience and replace membership rules. Requires audiences:audiences:read_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revenuecat.api.audiences.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `audience_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  rules?: {
+    groups: {
+      conditions: {
+        field: country | customerId | status | customerListExportStatus | originalAppUserId | platform | storefront | locale | appVersion | sdkVersion | sdkFlavor | platformVersion | lastSeenAt | firstSeenAt | firstPurchaseAt | mostRecentPurchaseAt | mostRecentRenewalAt | latestExpirationAt | trialStartAt | trialEndAt | subscriptionOptOutAt | trialOptOutAt | totalRenewals | totalSpent | totalAdImpressions | totalAdRevenue | totalRewardedAdCompletions | lastAdImpressionAt | lastRewardedAdCompletionAt | latestProduct | latestSubscriptionGroup | latestOffer | latestOfferType | email | displayName | phoneNumber | mediaSource | campaign | adGroup | ad | keyword | creative | idfa | idfv | gpsAdId | priceExperimentId | priceExperimentVariant | hasActiveEntitlement | activeEntitlements | hasMadeSandboxPurchase | hasMadeNonSubscriptionPurchase | isRcPromo | latestStore | anyActiveStore | latestStoreCountry | latestOwnershipType | latestPurchasedOffering | latestAutoRenewIntent | isCurrentlyTrialing | latestEntitlements | allPurchasedProductIds | projectId | projectName | appConfigId | lastSeenAppConfigId | appConfigName | appConfigStore | string,
+        operator: is | isNot | isAnyOf | isNotAnyOf | greaterThan | greaterThanOrEqual | lessThan | lessThanOrEqual | equal | notEqual | contains | doesNotContain | containsAnyOf | before | beforeOrOn | on | after | afterOrOn | within | notWithin | between | notBetween | isEmpty | isNotEmpty,
+        value?: string,
+        currency?: USD | EUR | GBP | AUD | CAD | JPY | BRL | KRW | CNY | MXN | SEK | PLN | NZD | CHF | DKK | HKD | IDR | INR | KES | MYR | NOK | PKR | SGD | TRY | TWD | ZAR
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `customer_list_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `rules` | `object \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `updated_at` | `number \| string \| null \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `customer_sample` | `object[] \| null` | No | — |
+| `used_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  groups?: {
+    conditions?: {
+      field?: string | string | null,
+      operator?: string | null,
+      value?: string | null,
+      currency?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```text
+{
+  total_customers?: number | string | null,
+  active_subscriptions?: number | string | null,
+  active_trials?: number | string | null,
+  total_revenue?: number | string | null,
+  currency?: string | null,
+  is_approximate?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_sample full type">
+
+```text
+{
+  object?: string | null,
+  app_user_id?: string | number | null,
+  app_uuid?: string | null,
+  email?: string | null | null,
+  first_seen_at?: number | string | null | null,
+  last_seen_at?: number | string | null | null,
+  status?: string | null,
+  total_spent?: number | string | null | null,
+  currency?: string | null,
+  latest_product_name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="used_by full type">
+
+```text
+{
+  object?: string | null,
+  targeting_rules?: {
+    object?: string | null,
+    id?: string | number | null,
+    display_name?: string | null,
+    state?: string | null
+  }[] | null,
+  experiments?: {
+    object?: string | null,
+    id?: string | number | null,
+    display_name?: string | null,
+    status?: string | null
+  }[] | null,
+  messages?: {
+    object?: string | null,
+    id?: string | number | null,
+    display_name?: string | null,
+    state?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
