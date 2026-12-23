@@ -386,7 +386,7 @@ test('invalid plugin YAML preserves existing pages and navigation in both modes'
 	const entry = join(pkg, 'index.mjs');
 	writeFileSync(
 		entry,
-		"export function demo(){return {id:'demo',options:{},schema:{version:'1.0.0',entities:{}},endpoints:{},webhooks:{}}}",
+		"export function demo(){return {id:'demo',options:{authType:'oauth_2'},schema:{version:'1.0.0',entities:{}},endpoints:{},webhooks:{}}}",
 	);
 	const yaml = join(pkg, 'plugin-docs.yaml');
 	const files = [
@@ -416,6 +416,11 @@ test('invalid plugin YAML preserves existing pages and navigation in both modes'
 		'- invalid',
 		'not a mapping',
 		'displayName: First\ndisplayName: Second',
+		'authInstructions: false',
+		'authInstructions: [private-fixture]',
+		'authInstructions: { api_key: false }',
+		'authInstructions: { oauth_2: [private-fixture] }',
+		'factory: { note: [private-fixture] }',
 	]) {
 		writeFileSync(yaml, invalid);
 		for (const skipMain of [false, true]) {
@@ -440,7 +445,12 @@ test('invalid plugin YAML preserves existing pages and navigation in both modes'
 	for (const path of files)
 		assert.equal(readFileSync(path, 'utf8'), 'original');
 	rmSync(yaml, { recursive: true });
-	for (const source of [undefined, '', '# No overrides']) {
+	for (const source of [
+		undefined,
+		'',
+		'# No overrides',
+		'authInstructions:\nfactory:\n  note:',
+	]) {
 		if (source !== undefined) writeFileSync(yaml, source);
 		const result = await generatePluginDocsForEntry(root, entry, {
 			skipMain: false,
@@ -468,6 +478,10 @@ test('OAuth setup overrides are independent, escaped and leave API keys alone', 
 	assert.match(publicClient, /Use `client_id` with &#123;PKCE&#125;\./);
 	assert.match(publicClient, /Corsair hosts the OAuth app/);
 	assert.doesNotMatch(publicClient, /client secret/);
+	assert.match(
+		render({ oauth_2: '> Use your own <client>.\n> A > B.' }),
+		/^> Use your own &lt;client&gt;\.\n> A &gt; B\.$/m,
+	);
 	const both = render({ managed: 'Pending review.', oauth_2: 'Use PKCE.' });
 	assert.doesNotMatch(both, /Corsair hosts the OAuth app|client secret/);
 	assert.match(both, /Supply `api_key`/);

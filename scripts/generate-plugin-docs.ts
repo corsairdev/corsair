@@ -793,6 +793,34 @@ function validatePluginDocsConfig(
 	const zodInputFor = (shortPath: string) =>
 		endpointSchemas?.[shortPath]?.input;
 
+	// YAML can hold any type here. Refuse it now, before any page is deleted.
+	const instructions: unknown = docsConfig.authInstructions ?? undefined;
+	if (instructions !== undefined) {
+		if (
+			!instructions ||
+			typeof instructions !== 'object' ||
+			Array.isArray(instructions)
+		) {
+			errors.push(
+				`${prefix}: authInstructions must map managed or oauth_2 to markdown text`,
+			);
+		} else {
+			for (const [authType, text] of Object.entries(instructions)) {
+				if (authType !== 'managed' && authType !== 'oauth_2')
+					errors.push(
+						`${prefix}: authInstructions."${authType}" is not managed or oauth_2`,
+					);
+				else if (typeof text !== 'string')
+					errors.push(
+						`${prefix}: authInstructions.${authType} must be markdown text`,
+					);
+			}
+		}
+	}
+	const factoryNote: unknown = docsConfig.factory?.note ?? undefined;
+	if (factoryNote !== undefined && typeof factoryNote !== 'string')
+		errors.push(`${prefix}: factory.note must be markdown text`);
+
 	const recommended = docsConfig.recommendedAuth?.trim();
 	if (recommended && authTypes.length > 0 && !authTypes.includes(recommended)) {
 		errors.push(
@@ -1263,8 +1291,11 @@ ${authOrdered
 			t === 'managed' || t === 'oauth_2'
 				? docsConfig.authInstructions?.[t]?.trim()
 				: undefined;
+		// A leading > is a Markdown quote, which MDX keeps; anywhere else it stays escaped.
 		const note = custom
-			? escapeMdxText(custom)
+			? escapeMdxText(custom).replace(/^(?:&gt; ?)+/gm, (quote) =>
+					quote.replaceAll('&gt;', '>'),
+				)
 			: authTypeCredentialInstructions(t, title, base, docsConfig.connect);
 		const callSnippet = pluginFactorySnippet(
 			exportKey,
