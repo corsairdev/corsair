@@ -232,6 +232,17 @@ async function owned(key: string, account_id: string) {
 		.parse(result)
 		.payload.webhooks.filter((h) => h.name === marker(h.url) && !h.inbox);
 }
+async function remove(
+	key: string,
+	account_id: string,
+	webhook_id: string | number,
+) {
+	try {
+		await send(key, 'webhooks.remove', { account_id, webhook_id });
+	} catch (e) {
+		if (!(e instanceof ApiError && e.status === 404)) throw e;
+	}
+}
 async function admin<T>(run: () => Promise<T>) {
 	try {
 		return await run();
@@ -262,18 +273,37 @@ export const webhookContract: PluginWebhookContract = {
 				throw new WebhookSubscribeError('not_supported');
 			const account_id = String(profile.accounts[0]!.id);
 			const records = await owned(ctx.key, account_id);
-			const same = records.find((h) => h.url === target);
-			const old = records.find(
-				(h) =>
-					account_id + ':' + h.id === current?.vendorId && h.url !== target,
-			);
+			// Chatwoot enforces a unique URL within an account. A replacement can
+			// point at the same receiver with a distinct, nonsecret query parameter.
+			const matching = records.filter((h) => {
+				if (h.url === target) return true;
+				const u = new URL(h.url);
+				const expected = new URL(target);
+				if (!u.searchParams.has('corsair_receiver')) return false;
+				u.searchParams.delete('corsair_receiver');
+				expected.searchParams.delete('corsair_receiver');
+				return u.href === expected.href;
+			});
+			const same =
+				matching.find(
+					(h) => h.secret && account_id + ':' + h.id === current?.vendorId,
+				) ?? matching.find((h) => h.secret);
+			const destination = new URL(target);
+			if (!same && matching.some((h) => h.url === target)) {
+				let suffix = 1;
+				do {
+					destination.searchParams.set('corsair_receiver', String(suffix++));
+				} while (matching.some((h) => h.url === destination.href));
+			}
+			const destinationUrl =
+				same?.url ?? (matching.length ? destination.href : target);
 			const legacy = subscriptions.filter(
 				(event) => !event.startsWith('article_'),
 			);
 			const reconcile = async (wanted: string[]) => {
 				const body = {
-					name: marker(target),
-					url: target,
+					name: marker(destinationUrl),
+					url: destinationUrl,
 					subscriptions: wanted,
 				};
 				if (same?.secret) {
@@ -295,21 +325,20 @@ export const webhookContract: PluginWebhookContract = {
 					}),
 				).payload.webhook;
 			};
-			if (same && !same.secret)
-				await send(ctx.key, 'webhooks.remove', {
-					account_id,
-					webhook_id: same.id,
-				});
 			const made = await reconcile(subscriptions).catch((e) => {
 				if (e instanceof ApiError && e.status === 422) return reconcile(legacy);
 				throw e;
 			});
 			if (!made.secret) throw new Error('Missing Chatwoot signing secret');
-			if (old)
-				await send(ctx.key, 'webhooks.remove', {
-					account_id,
-					webhook_id: old.id,
-				});
+			for (const old of records) {
+				if (String(old.id) === String(made.id)) continue;
+				if (
+					!matching.includes(old) &&
+					account_id + ':' + old.id !== current?.vendorId
+				)
+					continue;
+				await remove(ctx.key, account_id, old.id);
+			}
 			return { vendorId: account_id + ':' + made.id, secret: made.secret };
 		});
 	},

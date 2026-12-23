@@ -236,3 +236,27 @@ it('uses Rails arrays and keeps private notes off customer sends', async () => {
 		provider_config: {},
 	});
 });
+
+it.each(['messages.send', 'messages.addPrivateNote'])(
+	'uploads real file bytes with %s',
+	async (id) => {
+		mock.mockResolvedValueOnce(Response.json({ id: 3, content: 'Report' }));
+		await call(id, {
+			account_id: 1,
+			conversation_id: 2,
+			body: { content: 'Report' },
+			attachments: [
+				{ base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+			],
+		});
+		const init = mock.mock.calls[0]![1]!;
+		expect(new Headers(init.headers).has('content-type')).toBe(false);
+		const form = init.body as FormData;
+		expect(form.get('content')).toBe('Report');
+		expect(form.get('private')).toBe(id === 'messages.send' ? null : 'true');
+		const file = form.get('attachments[]') as File;
+		expect(file.name).toBe('note.txt');
+		expect(file.type).toBe('text/plain');
+		expect(await file.text()).toBe('Hello');
+	},
+);

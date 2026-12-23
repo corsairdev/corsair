@@ -175,3 +175,67 @@ it('retries a legacy subscription without article events before deleting the old
 		mock.mockRestore();
 	}
 });
+
+it('keeps a receiver without a secret until its replacement succeeds', async () => {
+	const target = 'https://example.org/receive?team=42';
+	const key = JSON.stringify({
+		baseUrl: 'https://app.chatwoot.com',
+		key: secret,
+	});
+	const name =
+		'Corsair ' +
+		(await import('node:crypto'))
+			.createHash('sha256')
+			.update(target)
+			.digest('hex')
+			.slice(0, 24);
+	const stale = { url: target, name, id: 2, subscriptions: [] };
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('offline'));
+	const initial = () =>
+		mock
+			.mockResolvedValueOnce(Response.json({ accounts: [{ id: 1 }] }))
+			.mockResolvedValueOnce(Response.json({ payload: { webhooks: [stale] } }));
+	const req = { target, secret, resource: '', current: { vendorId: '1:2' } };
+	try {
+		initial().mockResolvedValueOnce(new Response(null, { status: 500 }));
+		await expect(contract.subscribe!({ key }, req)).rejects.toThrow();
+		expect(mock.mock.calls.map((c) => c[1]?.method)).toEqual([
+			'GET',
+			'GET',
+			'POST',
+		]);
+		initial()
+			.mockImplementationOnce(async (_, init) =>
+				Response.json({
+					payload: {
+						webhook: {
+							...JSON.parse(String(init?.body)).webhook,
+							id: 3,
+							secret,
+						},
+					},
+				}),
+			)
+			.mockResolvedValueOnce(new Response(null, { status: 404 }));
+		const made = await contract.subscribe!({ key }, req);
+		expect(made.vendorId).toBe('1:3');
+		const created = JSON.parse(String(mock.mock.calls[5]![1]?.body)).webhook;
+		expect(created.url).toBe(target + '&corsair_receiver=1');
+		expect(mock.mock.calls[6]![1]?.method).toBe('DELETE');
+		mock
+			.mockResolvedValueOnce(Response.json({ accounts: [{ id: 1 }] }))
+			.mockResolvedValueOnce(
+				Response.json({
+					payload: { webhooks: [{ ...created, id: 3, secret }] },
+				}),
+			);
+		expect(
+			await contract.subscribe!({ key }, { ...req, current: made }),
+		).toEqual(made);
+		expect(mock).toHaveBeenCalledTimes(9);
+	} finally {
+		mock.mockRestore();
+	}
+});
