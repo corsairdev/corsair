@@ -153,7 +153,11 @@ export function plane<const T extends PlanePluginOptions>(
 					(ctx.authType === 'oauth_2' && fallback
 						? options.baseUrl
 						: undefined);
-				if (!baseUrl || server(baseUrl) !== oauthOrigin)
+				if (
+					!baseUrl ||
+					server(baseUrl) !== oauthOrigin ||
+					(ctx.authType === 'managed' && oauthOrigin !== 'https://api.plane.so')
+				)
 					throw new AuthMissingError('plane', 'base_url');
 				const pack = (token: string) => {
 					if (!token || /[^!-~]/.test(token))

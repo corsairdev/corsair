@@ -5256,7 +5256,7 @@ export const planeEndpointOutputSchemas = {
 		finish_before: z.json().nullish(),
 	}),
 	'workItemDependencies.list': z.looseObject({
-		blocking: z.json().nullish(),
+		blocking: z.array(z.json()),
 		blocked_by: z.json().nullish(),
 		start_after: z.json().nullish(),
 		start_before: z.json().nullish(),

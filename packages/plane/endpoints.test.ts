@@ -147,3 +147,10 @@ it('accepts the hosted browser URL and preserves the pagination cursor', async (
 		new URL(String(mock.mock.calls[1]![0])).searchParams.get('cursor'),
 	).toBe('a+b');
 });
+
+it('rejects a missing result for workItemDependencies.list', () => {
+	expect(
+		planeEndpointSchemas['workItemDependencies.list'].output.safeParse({})
+			.success,
+	).toBe(false);
+});
