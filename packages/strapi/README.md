@@ -6,6 +6,8 @@ On Strapi 5, open Settings > API Tokens. Create a Content API token with permiss
 
 Use contentTypes.list to find the plural or singular API ID and field names. Paged file lists require 5.49 or later. Folder reads require 5.63 or later. For uploads into a selected folder use 5.68 or later. Earlier versions may ignore the folder.
 
+Uploads and replacements accept up to 25 MiB per file. Draft writes check Draft & Publish before saving. If an administrator changes that setting during the request, inspect publicationWarning and the returned document before retrying.
+
 Install with `pnpm add corsair @corsair-dev/strapi zod`.
 
 ```ts

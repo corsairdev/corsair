@@ -161,7 +161,7 @@ export const routes = {
 		path: '/{contentType}',
 		method: 'POST',
 		description:
-			'Save a draft after confirming Draft & Publish is enabled. Refuses types without it because they publish immediately.',
+			'Save a draft after confirming Draft & Publish is enabled. Check publicationWarning if the setting changes during the write.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -169,7 +169,7 @@ export const routes = {
 		path: '/{contentType}/{documentId}',
 		method: 'PUT',
 		description:
-			'Save a draft after confirming Draft & Publish is enabled. Refuses types without it because they publish immediately.',
+			'Save a draft after confirming Draft & Publish is enabled. Check publicationWarning if the setting changes during the write.',
 		riskLevel: 'write',
 		empty: false,
 	},

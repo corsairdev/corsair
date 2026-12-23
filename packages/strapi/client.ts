@@ -19,13 +19,16 @@ function server(value: string) {
 		)
 	)
 		throw invalid;
-	return (
-		u.origin +
-		u.pathname.replace(/\/(?:admin|api)(?:\/.*)?$/, '').replace(/\/+$/, '') +
-		'/api'
-	);
+	// Keep installation prefixes even when they contain an api or admin segment.
+	const path = u.pathname.replace(/\/+$/, '');
+	const suffix = path.match(/^(.*)\/admin(?:\/.*)?$/);
+	const root = path.endsWith('/api')
+		? path.slice(0, -4)
+		: (suffix?.[1] ?? path);
+	return u.origin + root + '/api';
 }
 // Strapi uses qs syntax. Field names are defined by the customer's content types.
+// Nested filters can be objects, lists or scalar parameters.
 function append(url: URL, name: string, value: unknown, depth = 0): void {
 	if (value === undefined) return;
 	if (value === null || depth > 12)
@@ -47,18 +50,17 @@ import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
 // Surface only the provider's short machine code. Error messages can echo credentials.
+// Error bodies are untrusted. Only a checked string or numeric code can reach the caller.
+// The route selects the JSON shape. Its schema validates this value before use.
+type ErrorField = unknown;
 function errorCode(text: string, credential: string) {
 	try {
 		const data: {
-			code?: unknown;
-			id?: unknown;
-			status?: unknown;
-			type?: unknown;
-			name?: unknown;
+			code?: ErrorField;
 			error?: {
-				code?: unknown;
-				name?: unknown;
-				details?: { errors?: { path?: unknown }[] };
+				code?: ErrorField;
+				name?: ErrorField;
+				details?: { errors?: { path?: ErrorField }[] };
 			};
 		} = JSON.parse(text);
 		const code = data.error?.name ?? data.error?.code ?? data.code;
@@ -113,41 +115,14 @@ async function read(response: Response) {
 	}
 }
 
-// Only these response paths contain provider credentials. Array entries follow the
-// same contract. Do not search customer-defined maps, headers or text for secrets.
-const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
-	{};
-function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
-	function omit(
-		node: unknown,
-		parts: string[],
-		index: number,
-		depth: number,
-	): void {
-		if (depth > 48) throw new Error('Response too deep');
-		if (Array.isArray(node)) {
-			for (const item of node) omit(item, parts, index, depth + 1);
-			return;
-		}
-		const key = parts[index];
-		if (!node || typeof node !== 'object' || !key || !Object.hasOwn(node, key))
-			return;
-		if (index === parts.length - 1) {
-			Reflect.deleteProperty(node, key);
-			return;
-		}
-		omit(Reflect.get(node, key), parts, index + 1, depth + 1);
-	}
-	for (const path of credentialPaths[id] ?? [])
-		omit(value, path.split('.'), 0, 0);
-	return value;
-}
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
 	credential: string,
 	id: keyof typeof routes,
 	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
+	// The serializer handles the distinct input object of each operation.
 	args: Record<string, unknown>,
+	// The caller selects the response schema after the transport returns.
 ): Promise<unknown> {
 	const { key, baseUrl } = JSON.parse(credential) as {
 		key: string;
@@ -197,11 +172,14 @@ export async function send(
 	let payload: string | FormData | undefined;
 	if (id === 'media.upload' || id === 'media.replace') {
 		const data = body as {
+			// Upload inputs can be links or inline data, checked by FileInputSchema below.
 			file: unknown;
 			folder?: number | null;
 			fileInfo?: object;
 		};
-		const file = await resolveFileInput(FileInputSchema.parse(data.file));
+		const file = await resolveFileInput(FileInputSchema.parse(data.file), {
+			maxBytes: 25 * 1024 * 1024,
+		});
 		const form = new FormData();
 		form.append('files', file.file, file.filename);
 		// New uploads take the folder separately. The literal "null" selects the library root.
@@ -257,8 +235,29 @@ export async function send(
 	try {
 		const text = await read(response);
 		if (!text && route.empty) return null;
+		// The server can send any JSON shape, including an invalid response.
 		const decoded: unknown = JSON.parse(text);
-		return omitCredentials(id, decoded);
+		if (
+			(id === 'collections.createDraft' || id === 'collections.saveDraft') &&
+			decoded &&
+			typeof decoded === 'object'
+		) {
+			const document = 'data' in decoded ? decoded.data : null;
+			if (
+				!document ||
+				typeof document !== 'object' ||
+				!('publishedAt' in document) ||
+				document.publishedAt !== null
+			) {
+				// The write already landed. Keep its receipt and flag possible publication.
+				return {
+					...decoded,
+					publicationWarning:
+						'This document may already be published. Check its status before retrying.',
+				};
+			}
+		}
+		return decoded;
 	} catch (error) {
 		if (error instanceof RangeError) {
 			if (route.riskLevel === 'read') throw error;

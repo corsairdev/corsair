@@ -767,6 +767,7 @@ export const strapiEndpointOutputSchemas = {
 				})
 				.nullable(),
 			meta: z.looseObject({}).optional(),
+			publicationWarning: z.string().optional(),
 		}),
 	),
 	'collections.saveDraft': z.lazy(() =>
@@ -782,6 +783,7 @@ export const strapiEndpointOutputSchemas = {
 				})
 				.nullable(),
 			meta: z.looseObject({}).optional(),
+			publicationWarning: z.string().optional(),
 		}),
 	),
 };
