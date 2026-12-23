@@ -121,7 +121,7 @@ it('rejects malformed requests before sending', async () => {
 	expect(wire).not.toHaveBeenCalled();
 });
 
-it('keeps pagination totals and the no-episode response', async () => {
+it('keeps pagination totals and the no-episode and no-list responses', async () => {
 	jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(
@@ -134,6 +134,7 @@ it('keeps pagination totals and the no-episode response', async () => {
 				},
 			}),
 		)
+		.mockResolvedValueOnce(new Response(null, { status: 204 }))
 		.mockResolvedValueOnce(new Response(null, { status: 204 }));
 	expect(await api.movies.trending({ page: 2, limit: 10 })).toEqual({
 		page: 2,
@@ -143,6 +144,9 @@ it('keeps pagination totals and the no-episode response', async () => {
 		result: [],
 	});
 	expect(await api.shows.nextEpisode({ id: 1 })).toEqual({
+		result: { status: 204 },
+	});
+	expect(await api.lists.get({ list_id: 'gone' })).toEqual({
 		result: { status: 204 },
 	});
 });
