@@ -5,16 +5,16 @@ category: cloud
 readmeAuthLine: "In the Aiven console, open your profile, select Authentication, and create an expiring token with the required project permissions."
 recommendedAuth: api_key
 connect:
-  fields: {"api_key":{"required":true,"label":"Aiven authentication token","placeholder":"In the Aiven console, open your profile, select Authentication, and create an expiring token with the required project permissions."}}
+  fields: {"api_key":{"required":true,"label":"Aiven authentication token"}}
   check: {"op":"organizations.list","args":{}}
 overviewNote: |
-  In the Aiven console, open your profile, select Authentication, and create an expiring token with the required project permissions. Start with organizations.list, then call organizations.listProjects and pass project_name as project to services.list. Service creation and scaling can start billing. Use services.get to check state before retrying. Reads omit connection strings, user_config and integration configuration because they can contain secrets. Use the tag PATCH operations for partial edits. For your own registered OAuth client, check the scopes in each operation. The public MCP registration profile does not advertise the full REST scope set.
+  In the Aiven console, open your profile, select Authentication, and create an expiring token with the required project permissions. Start with organizations.list, then call organizations.listProjects and pass project_name as project to services.list. Service creation and scaling can start billing. Use services.get to check state before retrying. Reads keep nonsecret tuning settings. They omit connection strings, credentials and endpoint_config. Save the password returned when creating a service user. Later reads omit it. Use the tag PATCH operations for partial edits.
 
   See the [Aiven API reference](https://api.aiven.io/doc/openapi.json).
 examples:
   read:
     path: organizations.list
-    title: "List organizations the user belongs to. OAuth needs accounts:read."
+    title: "List organizations the user belongs to."
     args: {}
 apiExamples:
   accounts.createAuthenticationMethod:
@@ -50,7 +50,7 @@ apiExamples:
   organizations.update:
     args: {"organization_id":"123","body":{"name":"Aiven Ltd","tier":"business"}}
   organizations.getEventLogs:
-    args: {"organization_id":"123","body":{"asset_filters":{"\\*":"acme","actor":"alice@example.com","actor_user_id":"u1a2b3c4d5e","billing_group_id":"53e00702-8204-4e6f-802f-7a9a9b3ede37","project_id":"my-project","service_id":"my-service","unit_id":"a3fd7a594e01"},"cursor":"PHJCgEwphXc5ppuKobUhX6D2bPvLGXKZxvECzqJalM0UBaeDIpPuZ50tAuPyhnYKTPsTfBFb0GBrJRxyPcqpUToxhQX06p8vooNxVtXizYXZVVKnYgvYcNujLpfIw2aIOVQT60mAlDtypJsIS8y84eIgFQhmFywt5qdDZvphS6N3cp66FErAElmtia5Wg16y20NRe4TYnWmkb7Jl3oKeYuhh6A4s6yyiBb2NBHugWvbBebiCBg==","event_types":["organization_create","unit_create"],"from_time":"2026-06-15T10:00:00Z","limit":100,"order_by":"create_time:desc","to_time":"2026-07-15T10:00:00Z"}}
+    args: {"organization_id":"123","body":{"asset_filters":{"*":"acme","actor":"alice@example.com","actor_user_id":"u1a2b3c4d5e","billing_group_id":"53e00702-8204-4e6f-802f-7a9a9b3ede37","project_id":"my-project","service_id":"my-service","unit_id":"a3fd7a594e01"},"cursor":"PHJCgEwphXc5ppuKobUhX6D2bPvLGXKZxvECzqJalM0UBaeDIpPuZ50tAuPyhnYKTPsTfBFb0GBrJRxyPcqpUToxhQX06p8vooNxVtXizYXZVVKnYgvYcNujLpfIw2aIOVQT60mAlDtypJsIS8y84eIgFQhmFywt5qdDZvphS6N3cp66FErAElmtia5Wg16y20NRe4TYnWmkb7Jl3oKeYuhh6A4s6yyiBb2NBHugWvbBebiCBg==","event_types":["organization_create","unit_create"],"from_time":"2026-06-15T10:00:00Z","limit":100,"order_by":"create_time:desc","to_time":"2026-07-15T10:00:00Z"}}
   organizations.createGovernanceAccess:
     args: {"organization_id":"123","body":{"access_data":{"acls":[{"host":"*","operation":"Write","permission_type":"ALLOW","resource_name":"events","resource_type":"Topic"}],"project_name":"project-1","service_name":"service-1","username":"api3"},"access_name":"My Access","access_type":"KAFKA","owner_user_group_id":"ug22ba494e096"}}
   organizations.listGovernanceAccess:
@@ -86,7 +86,7 @@ apiExamples:
   organizations.inviteUser:
     args: {"organization_id":"123","body":{"user_email":"jane@example.com"}}
   organizations.getProjectEventLogs:
-    args: {"organization_id":"123","project_id":"123","body":{"asset_filters":{"\\*":"acme","actor":"alice@example.com","actor_user_id":"u1a2b3c4d5e","service_id":"my-service"},"cursor":"PHJCgEwphXc5ppuKobUhX6D2bPvLGXKZxvECzqJalM0UBaeDIpPuZ50tAuPyhnYKTPsTfBFb0GBrJRxyPcqpUToxhQX06p8vooNxVtXizYXZVVKnYgvYcNujLpfIw2aIOVQT60mAlDtypJsIS8y84eIgFQhmFywt5qdDZvphS6N3cp66FErAElmtia5Wg16y20NRe4TYnWmkb7Jl3oKeYuhh6A4s6yyiBb2NBHugWvbBebiCBg==","event_types":["organization_create","unit_create"],"from_time":"2026-06-15T10:00:00Z","limit":100,"order_by":"create_time:desc","to_time":"2026-07-15T10:00:00Z"}}
+    args: {"organization_id":"123","project_id":"123","body":{"asset_filters":{"*":"acme","actor":"alice@example.com","actor_user_id":"u1a2b3c4d5e","service_id":"my-service"},"cursor":"PHJCgEwphXc5ppuKobUhX6D2bPvLGXKZxvECzqJalM0UBaeDIpPuZ50tAuPyhnYKTPsTfBFb0GBrJRxyPcqpUToxhQX06p8vooNxVtXizYXZVVKnYgvYcNujLpfIw2aIOVQT60mAlDtypJsIS8y84eIgFQhmFywt5qdDZvphS6N3cp66FErAElmtia5Wg16y20NRe4TYnWmkb7Jl3oKeYuhh6A4s6yyiBb2NBHugWvbBebiCBg==","event_types":["organization_create","unit_create"],"from_time":"2026-06-15T10:00:00Z","limit":100,"order_by":"create_time:desc","to_time":"2026-07-15T10:00:00Z"}}
   organizations.createUserOrganization:
     args: {"body":{"organization_name":"Aiven Ltd","primary_billing_group_id":"adcf7194-d877-4505-a47a-91fefd96e3b8","tier":"business"}}
   organizations.list:
@@ -505,3 +505,7 @@ apiExamples:
     args: {"project":"sample","body":{"tags":{"owner":"finance"}}}
   services.setProjectServiceTags:
     args: {"project":"sample","service_name":"sample","body":{"tags":{"owner":"finance"}}}
+  accounts.rename:
+    args: {"account_id":"123","body":{"account_name":"Development"}}
+  organizations.rename:
+    args: {"organization_id":"123","body":{"name":"Development"}}

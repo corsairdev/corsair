@@ -65,6 +65,7 @@ export const endpoints = {
 		update: operation('accounts.update'),
 		move: operation('accounts.move'),
 		listUserProjects: operation('accounts.listUserProjects'),
+		rename: operation('accounts.rename'),
 	},
 	organizations: {
 		listDiscoveredOrganization: operation(
@@ -109,6 +110,7 @@ export const endpoints = {
 		listVcsIntegrationRepository: operation(
 			'organizations.listVcsIntegrationRepository',
 		),
+		rename: operation('organizations.rename'),
 	},
 	projects: {
 		getListProjectVpcPeeringConnectionTypes: operation(

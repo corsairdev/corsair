@@ -1,7 +1,7 @@
 ---
 title: "Aiven API: Accounts"
 sidebarTitle: "Accounts"
-description: "Aiven API reference for Accounts: 9 `aiven.api.*` operations with input and output types."
+description: "Aiven API reference for Accounts: 10 `aiven.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Aiven API reference](/plugins/aiven/api), which lists every operati
 
 `accounts.create`
 
-Create a new account. OAuth needs accounts:write.
+Create a new account.
 
 **Risk:** `destructive`
 
@@ -93,7 +93,7 @@ await corsair.aiven.api.accounts.create({
 
 `accounts.createAuthenticationMethod`
 
-Create a new authentication method. OAuth needs accounts:write, authentication:write.
+Create a new authentication method.
 
 **Risk:** `destructive`
 
@@ -243,7 +243,7 @@ await corsair.aiven.api.accounts.createAuthenticationMethod({
 
 `accounts.delete`
 
-Delete empty account. OAuth needs accounts:write.
+Delete empty account.
 
 **Risk:** `destructive`
 
@@ -285,7 +285,7 @@ await corsair.aiven.api.accounts.delete({ account_id: '123' });
 
 `accounts.get`
 
-Get account details. OAuth needs accounts:read.
+Get account details.
 
 **Risk:** `read`
 
@@ -350,7 +350,7 @@ await corsair.aiven.api.accounts.get({ account_id: '123' });
 
 `accounts.list`
 
-List accounts you have access to. OAuth needs accounts:read.
+List accounts you have access to.
 
 **Risk:** `read`
 
@@ -396,7 +396,7 @@ await corsair.aiven.api.accounts.list({});
 
 `accounts.listAuthenticationMethods`
 
-List authentication methods. OAuth needs accounts:read, authentication:read.
+List authentication methods.
 
 **Risk:** `read`
 
@@ -437,7 +437,7 @@ await corsair.aiven.api.accounts.listAuthenticationMethods({ account_id: '123' }
 
 `accounts.listUserProjects`
 
-List projects associated with this account that user has access to. OAuth needs accounts:read, projects:read.
+List projects associated with this account that user has access to.
 
 **Risk:** `read`
 
@@ -489,7 +489,7 @@ await corsair.aiven.api.accounts.listUserProjects({ account_id: '123', user_id: 
 
 `accounts.move`
 
-Move an existing organization unit. OAuth needs accounts:write.
+Move an existing organization unit.
 
 **Risk:** `destructive`
 
@@ -565,11 +565,91 @@ await corsair.aiven.api.accounts.move({
 
 ---
 
+## rename
+
+`accounts.rename`
+
+Rename the account without changing billing or tier.
+
+**Risk:** `write`
+
+```ts
+await corsair.aiven.api.accounts.rename({
+	account_id: '123',
+	body: { account_name: 'Development' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  account_name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  access_source?: string | null,
+  account_id?: string | number | null,
+  account_name?: string | null,
+  account_owner_team_id?: string | number | null,
+  create_time?: string | null,
+  features?: Record<string, JsonValue> | null,
+  is_account_member?: boolean | null,
+  is_account_owner?: boolean | null,
+  organization_id?: string | number | null,
+  parent_account_id?: string | number | null,
+  primary_billing_group_id?: string | number | null,
+  root_account_id?: string | number | null,
+  tenant_id?: string | number | null,
+  update_time?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## update
 
 `accounts.update`
 
-Update existing account. OAuth needs accounts:write.
+Update existing account.
 
 **Risk:** `destructive`
 

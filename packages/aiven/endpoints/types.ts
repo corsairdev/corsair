@@ -155,8 +155,7 @@ export const aivenEndpointInputSchemas = {
 			body: z.strictObject({
 				asset_filters: z
 					.strictObject({
-						'\\*': z.string().optional(),
-						'\\': z.string().optional(),
+						'*': z.string().optional(),
 						actor: z.string().optional(),
 						actor_user_id: stringId.optional(),
 						billing_group_id: stringId.optional(),
@@ -377,8 +376,7 @@ export const aivenEndpointInputSchemas = {
 			body: z.strictObject({
 				asset_filters: z
 					.strictObject({
-						'\\*': z.string().optional(),
-						'\\': z.string().optional(),
+						'*': z.string().optional(),
 						actor: z.string().optional(),
 						actor_user_id: stringId.optional(),
 						service_id: stringId.optional(),
@@ -644,7 +642,6 @@ export const aivenEndpointInputSchemas = {
 			service_name: pathId,
 			body: z.strictObject({
 				'client-id': z.string().optional(),
-				'client\\-id': z.string().optional(),
 				consumer_byte_rate: numeric.optional(),
 				producer_byte_rate: numeric.optional(),
 				request_percentage: numeric.optional(),
@@ -2105,8 +2102,6 @@ export const aivenEndpointInputSchemas = {
 			project: pathId,
 			service_name: pathId,
 			body: z.strictObject({
-				'topics\\.blacklist': z.array(z.string()).optional(),
-				'topics\\.exclude': z.array(z.string()).optional(),
 				config_properties_exclude: z.string().optional(),
 				diskless_az_enabled: z
 					.union([z.boolean(), z.enum(['true', 'false'])])
@@ -2172,8 +2167,6 @@ export const aivenEndpointInputSchemas = {
 			source_cluster: pathId,
 			target_cluster: pathId,
 			body: z.strictObject({
-				'topics\\.blacklist': z.array(z.string()).optional(),
-				'topics\\.exclude': z.array(z.string()).optional(),
 				config_properties_exclude: z.string().optional(),
 				diskless_az_enabled: z
 					.union([z.boolean(), z.enum(['true', 'false'])])
@@ -2542,6 +2535,18 @@ export const aivenEndpointInputSchemas = {
 			project: pathId,
 			service_name: pathId,
 			body: z.strictObject({ tags: z.record(z.string(), z.string()) }),
+		}),
+	),
+	'accounts.rename': z.lazy(() =>
+		z.strictObject({
+			account_id: pathId,
+			body: z.strictObject({ account_name: z.string().min(1) }),
+		}),
+	),
+	'organizations.rename': z.lazy(() =>
+		z.strictObject({
+			organization_id: pathId,
+			body: z.strictObject({ name: z.string().min(1) }),
 		}),
 	),
 };
@@ -4197,6 +4202,7 @@ export const aivenEndpointOutputSchemas = {
 			message: z.string().nullish(),
 			user: z
 				.looseObject({
+					password: z.string().nullish(),
 					access_cert: z.string().nullish(),
 					access_cert_not_valid_after_time: z.string().nullish(),
 					access_control: z.looseObject({}).nullish(),
@@ -5017,6 +5023,7 @@ export const aivenEndpointOutputSchemas = {
 			message: z.string().nullish(),
 			user: z
 				.looseObject({
+					password: z.string().nullish(),
 					name: z.string().nullish(),
 					privileges: z.array(z.json()).nullish(),
 					required: z.boolean().nullish(),
@@ -5513,6 +5520,41 @@ export const aivenEndpointOutputSchemas = {
 		z.looseObject({
 			errors: z.array(z.looseObject({ status: numeric.nullish() })).nullish(),
 			message: z.string().nullish(),
+		}),
+	),
+	'accounts.rename': z.lazy(() =>
+		z.looseObject({
+			account: z
+				.looseObject({
+					access_source: z.string().nullish(),
+					account_id: identifier.nullish(),
+					account_name: z.string().nullish(),
+					account_owner_team_id: identifier.nullish(),
+					create_time: z.string().nullish(),
+					features: z.record(z.string(), z.json()).nullish(),
+					is_account_member: z.boolean().nullish(),
+					is_account_owner: z.boolean().nullish(),
+					organization_id: identifier.nullish(),
+					parent_account_id: identifier.nullish(),
+					primary_billing_group_id: identifier.nullish(),
+					root_account_id: identifier.nullish(),
+					tenant_id: identifier.nullish(),
+					update_time: z.string().nullish(),
+				})
+				.nullish(),
+			errors: z.array(z.looseObject({ status: numeric.nullish() })).nullish(),
+			message: z.string().nullish(),
+		}),
+	),
+	'organizations.rename': z.lazy(() =>
+		z.looseObject({
+			account_id: identifier.nullish(),
+			create_time: z.string().nullish(),
+			default_governance_user_group_id: identifier.nullish(),
+			organization_id: identifier.nullish(),
+			organization_name: z.string().nullish(),
+			tier: z.string().nullish(),
+			update_time: z.string().nullish(),
 		}),
 	),
 };

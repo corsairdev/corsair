@@ -6,13 +6,13 @@ description: "Manage Aiven projects, services, Kafka topics, private networks, i
 
 Use **Aiven** through Corsair: one client, typed API calls.
 
-In the Aiven console, open your profile, select Authentication, and create an expiring token with the required project permissions. Start with organizations.list, then call organizations.listProjects and pass project_name as project to services.list. Service creation and scaling can start billing. Use services.get to check state before retrying. Reads omit connection strings, user_config and integration configuration because they can contain secrets. Use the tag PATCH operations for partial edits. For your own registered OAuth client, check the scopes in each operation. The public MCP registration profile does not advertise the full REST scope set.
+In the Aiven console, open your profile, select Authentication, and create an expiring token with the required project permissions. Start with organizations.list, then call organizations.listProjects and pass project_name as project to services.list. Service creation and scaling can start billing. Use services.get to check state before retrying. Reads keep nonsecret tuning settings. They omit connection strings, credentials and endpoint_config. Save the password returned when creating a service user. Later reads omit it. Use the tag PATCH operations for partial edits.
 
 See the [Aiven API reference](https://api.aiven.io/doc/openapi.json).
 
 **What you get:**
 
-- 244 typed API operations
+- 246 typed API operations
 
 ## Setup
 
@@ -81,32 +81,6 @@ aiven({
 More: [API Key](/concepts/api-key)
 
 </Tab>
-<Tab title="Managed OAuth">
-
-No setup required. Corsair hosts the OAuth app for **Aiven** — your tenants connect through Hub when they sign in.
-
-```ts
-aiven({
-	authType: 'managed',
-})
-```
-
-More: [Managed OAuth](/concepts/auth#managed)
-
-</Tab>
-<Tab title="OAuth 2.0">
-
-Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Aiven OAuth app.
-
-```ts
-aiven({
-	authType: 'oauth_2',
-})
-```
-
-More: [OAuth 2.0](/concepts/oauth)
-
-</Tab>
 </Tabs>
 
 </Step>
@@ -128,7 +102,7 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**List organizations the user belongs to. OAuth needs accounts:read.**
+**List organizations the user belongs to.**
 
 ```ts
 const tenant = corsair.withTenant('acme');
