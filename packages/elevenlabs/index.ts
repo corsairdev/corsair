@@ -637,7 +637,7 @@ const elevenLabsEndpointMeta = {
 	'speechToText.convert': {
 		riskLevel: 'write',
 		description:
-			'Transcribe audio or video from a URL or a base64 file; spends credits by audio length. With webhook true it returns at once and delivers the transcript by webhook.',
+			'Transcribe audio or video from a file (file: a public URL, or {base64} for a small one) or a page such as YouTube (sourceUrl); spends credits by audio length. With webhook true it returns at once and delivers the transcript by webhook.',
 	},
 	'speechToText.getTranscript': {
 		riskLevel: 'read',
@@ -682,7 +682,7 @@ const elevenLabsEndpointMeta = {
 	'voiceChanger.convert': {
 		riskLevel: 'write',
 		description:
-			'Say the same thing in a different voice, from a base64 audio file; spends credits by audio length.',
+			'Say the same thing in a different voice, from an audio file (file: a public URL, or {base64} for a small one); spends credits by audio length.',
 	},
 	'voices.list': {
 		riskLevel: 'read',

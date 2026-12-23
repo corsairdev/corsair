@@ -1,3 +1,6 @@
+import { resolveFileInput } from 'corsair/http';
+import type { AttachmentsUploadInput } from './endpoints/types';
+
 export class CapsuleCrmAPIError extends Error {
 	constructor(
 		message: string,
@@ -160,22 +163,56 @@ export async function makeCapsuleCrmRequest<T>(
 	}
 }
 
+const UPLOAD_MAX_BYTES = 25 * 1024 * 1024;
+
+/** The bytes to attach, with their name and type. */
+async function attachmentOf(input: AttachmentsUploadInput) {
+	if ((input.file === undefined) === (input.contentBase64 === undefined)) {
+		throw new CapsuleCrmAPIError(
+			'Pass exactly one of file (a link or fileId) or contentBase64.',
+		);
+	}
+	if (input.file !== undefined) {
+		const got = await resolveFileInput(input.file, {
+			maxBytes: UPLOAD_MAX_BYTES,
+		});
+		if (got.bytes.byteLength === 0) {
+			throw new CapsuleCrmAPIError('The file is empty. Nothing was uploaded.');
+		}
+		return {
+			bytes: got.bytes,
+			filename: input.filename ?? got.filename,
+			contentType: input.contentType ?? got.contentType,
+		};
+	}
+	if (!input.filename || !input.contentType) {
+		throw new CapsuleCrmAPIError(
+			'contentBase64 needs filename and contentType.',
+		);
+	}
+	return {
+		bytes: Buffer.from(input.contentBase64 ?? '', 'base64'),
+		filename: input.filename,
+		contentType: input.contentType,
+	};
+}
+
 /** Official: POST /api/v2/attachments/upload */
 export async function uploadCapsuleCrmAttachment(
 	apiKey: string,
-	input: { filename: string; contentType: string; contentBase64: string },
+	input: AttachmentsUploadInput,
 ): Promise<{ upload: { token: string } }> {
-	const bytes = Buffer.from(input.contentBase64, 'base64');
+	const { bytes, filename, contentType } = await attachmentOf(input);
 	try {
 		const res = await fetch(`${CAPSULE_CRM_API_BASE}/attachments/upload`, {
 			method: 'POST',
 			headers: {
 				Authorization: `Bearer ${apiKey}`,
-				'Content-Type': input.contentType,
-				'Content-Length': String(bytes.length),
-				'X-Attachment-Filename': encodeURIComponent(input.filename),
+				'Content-Type': contentType,
+				'Content-Length': String(bytes.byteLength),
+				'X-Attachment-Filename': encodeURIComponent(filename),
 			},
-			body: bytes,
+			body: new Uint8Array(bytes),
 		});
 		const parsed = (await readJson(res)) as
 			| { upload?: { token?: string } }

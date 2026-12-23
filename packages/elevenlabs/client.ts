@@ -1,6 +1,6 @@
 import { logEventFromContext } from 'corsair/core';
-import type { ApiRequestOptions, FileOutput } from 'corsair/http';
-import { ApiError, toFileOutput } from 'corsair/http';
+import type { ApiRequestOptions, FileInput, FileOutput } from 'corsair/http';
+import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
 
 export const ELEVENLABS_API_BASE = 'https://api.elevenlabs.io';
 
@@ -620,17 +620,48 @@ export function decodeBase64(content: string): Buffer {
 	return Buffer.from(unpadded, 'base64');
 }
 
-export type FileInput = {
-	fileBase64: string;
+export type UploadInput = {
+	file?: FileInput;
+	fileBase64?: string;
 	fileName?: string;
 	contentType?: string;
 };
 
-export function appendFile(form: FormData, field: string, file: FileInput) {
-	const blob = new Blob([new Uint8Array(decodeBase64(file.fileBase64))], {
-		type: file.contentType ?? 'application/octet-stream',
-	});
-	form.append(field, blob, file.fileName ?? 'audio');
+/** Puts the file in the form, read from its link or decoded from base64. */
+export async function appendFile(
+	form: FormData,
+	field: string,
+	input: UploadInput,
+): Promise<void> {
+	if ((input.file === undefined) === (input.fileBase64 === undefined)) {
+		throw new ElevenLabsRequestError('Pass exactly one of file or fileBase64.');
+	}
+	if (input.file !== undefined) {
+		const got = await resolveFileInput(input.file, {
+			maxBytes: MAX_UPLOAD_BYTES,
+			fallbackName: 'audio',
+			// Core's 30 s is short for 100 MB.
+			timeoutMs: 120_000,
+		});
+		if (got.bytes.byteLength === 0) {
+			throw new ElevenLabsRequestError('The file is empty.');
+		}
+		form.append(
+			field,
+			input.contentType
+				? new Blob([got.file], { type: input.contentType })
+				: got.file,
+			input.fileName ?? got.filename,
+		);
+		return;
+	}
+	const blob = new Blob(
+		[new Uint8Array(decodeBase64(input.fileBase64 ?? ''))],
+		{
+			type: input.contentType ?? 'application/octet-stream',
+		},
+	);
+	form.append(field, blob, input.fileName ?? 'audio');
 }
 
 /** Sets multipart fields, skipping undefined and JSON-encoding objects. */
