@@ -1,0 +1,108 @@
+---
+title: "YouTrack API: Commands"
+sidebarTitle: "Commands"
+description: "YouTrack API reference for Commands: 2 `youtrack.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [YouTrack API reference](/plugins/youtrack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apply
+
+`commands.apply`
+
+Apply a YouTrack command to the selected issues. The command can change access and send notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.youtrack.api.commands.apply({
+	fields: 'id',
+	body: {
+		query: 'State In Progress',
+		issues: [{ id: '2-1' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `muteUpdateNotifications` | `boolean` | No | — |
+| `fields` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query: string,
+  issues: {
+    id?: number | string,
+    idReadable?: string
+  }[],
+  comment?: string,
+  silent?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `$type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+
+
+
+---
+
+## suggest
+
+`commands.suggest`
+
+Suggest in commands.
+
+**Risk:** `read`
+
+```ts
+await corsair.youtrack.api.commands.suggest({
+	fields: 'id',
+	body: { query: 'project: Support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `$type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+
+
+
+---
+
