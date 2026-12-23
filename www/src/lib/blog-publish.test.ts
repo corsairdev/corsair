@@ -6,6 +6,7 @@ import {
 	imageNamesOf,
 	mayPublish,
 	parsePostInput,
+	refusal,
 	toPostInput,
 } from './blog-publish';
 
@@ -72,6 +73,33 @@ describe('parsePostInput', () => {
 			() => parsePostInput({ ...post, markdown: '![Setup](./setup.png)' }),
 			/uploaded/,
 		);
+	});
+});
+
+describe('refusal', () => {
+	const live = { status: 'published', title: 'Oura MCP' } as const;
+	const draft = { status: 'draft', title: 'Oura MCP' } as const;
+
+	it('never puts a new post over a live one', () => {
+		assert.match(
+			refusal('publish', post.slug, live, 'published') ?? '',
+			/live/,
+		);
+		assert.equal(refusal('publish', post.slug, draft, 'published'), null);
+		assert.equal(refusal('publish', post.slug, undefined, 'published'), null);
+	});
+
+	it('updates only a post that exists, so an edit cannot make a second page', () => {
+		assert.match(
+			refusal('update', 'new', undefined, 'published') ?? '',
+			/no post/,
+		);
+		assert.equal(refusal('update', post.slug, live, 'published'), null);
+	});
+
+	it('never takes a live post down', () => {
+		assert.match(refusal('update', post.slug, live, 'draft') ?? '', /down/);
+		assert.equal(refusal('update', post.slug, draft, 'draft'), null);
 	});
 });
 

@@ -1,9 +1,10 @@
 // Writes the blog from Markdown files:
 //
-//   pnpm blog:publish path/to/post.md   puts the post live, or replaces it
+//   pnpm blog:publish path/to/post.md   puts a new post live
 //   pnpm blog:pull <slug>               saves a post as <slug>.md, to edit
+//   pnpm blog:update path/to/post.md    puts the edited post live
 //
-// Both need BLOG_PUBLISH_TOKEN. The file starts with the post's fields (slug,
+// All need BLOG_PUBLISH_TOKEN. The file starts with the post's fields (slug,
 // title, description, ...; the list is `postInput` in src/lib/blog-publish.ts).
 // Images are paths next to the file; publishing uploads them first.
 
@@ -33,10 +34,14 @@ const TYPES: Record<string, string> = {
 
 async function call(
 	route: string,
-	send?: { type: string; body: string | Uint8Array<ArrayBuffer> },
+	send?: {
+		method?: string;
+		type: string;
+		body: string | Uint8Array<ArrayBuffer>;
+	},
 ) {
 	const response = await fetch(new URL(route, SITE), {
-		method: send ? 'POST' : 'GET',
+		method: send ? (send.method ?? 'POST') : 'GET',
 		headers: {
 			Authorization: `Bearer ${secret}`,
 			...(send && { 'Content-Type': send.type }),
@@ -72,7 +77,7 @@ const engines = {
 	},
 };
 
-async function publish(target: string) {
+async function save(target: string, method: 'POST' | 'PUT') {
 	const file = path.resolve(here, target);
 	const { data, content } = matter(fs.readFileSync(file, 'utf8'), { engines });
 	const folder = path.dirname(file);
@@ -96,6 +101,7 @@ async function publish(target: string) {
 	}
 
 	const saved = await call('/api/blog/posts', {
+		method,
 		type: 'application/json',
 		body: JSON.stringify({ ...data, markdown }),
 	});
@@ -119,10 +125,14 @@ async function pull(slug: string) {
 }
 
 async function main() {
-	const run = { publish, pull }[command];
+	const run = {
+		publish: (file: string) => save(file, 'POST'),
+		update: (file: string) => save(file, 'PUT'),
+		pull,
+	}[command];
 	if (!run || !target || !secret) {
 		throw new Error(
-			'Usage: BLOG_PUBLISH_TOKEN=... pnpm blog:publish <post.md> | blog:pull <slug>',
+			'Usage: BLOG_PUBLISH_TOKEN=... pnpm blog:publish <post.md> | blog:pull <slug> | blog:update <post.md>',
 		);
 	}
 	const { protocol, hostname } = new URL(SITE);

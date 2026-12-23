@@ -8,11 +8,12 @@ import {
 	imageNamesOf,
 	mayPublish,
 	parsePostInput,
+	refusal,
 	toPostInput,
 } from '@/lib/blog-publish';
 import { refreshBlogPost } from '@/lib/blog-refresh';
 
-/** A post as it was published, to edit and publish again: `pnpm blog:pull`. */
+/** A post as it was published, to edit: `pnpm blog:pull`. */
 export async function GET(request: Request) {
 	if (!mayPublish(request)) {
 		return Response.json({ message: 'Not allowed' }, { status: 401 });
@@ -28,11 +29,17 @@ export async function GET(request: Request) {
 		: Response.json({ message: `No post "${slug}"` }, { status: 404 });
 }
 
-/**
- * Creates a post, or replaces the one at the same slug (the old one is kept in
- * blog_post_version). `pnpm blog:publish` calls this.
- */
-export async function POST(request: Request) {
+/** A new post. `pnpm blog:publish` calls this. */
+export function POST(request: Request) {
+	return save(request, 'publish');
+}
+
+/** A change to a post; the old one is kept in blog_post_version. `pnpm blog:update`. */
+export function PUT(request: Request) {
+	return save(request, 'update');
+}
+
+async function save(request: Request, action: 'publish' | 'update') {
 	if (!mayPublish(request)) {
 		return Response.json({ message: 'Not allowed' }, { status: 401 });
 	}
@@ -51,6 +58,15 @@ export async function POST(request: Request) {
 			return Response.json({ message: error.message }, { status: 400 });
 		}
 		throw error;
+	}
+
+	const [current] = await db
+		.select({ status: blogPost.status, title: blogPost.title })
+		.from(blogPost)
+		.where(eq(blogPost.slug, post.slug));
+	const refused = refusal(action, post.slug, current, post.status);
+	if (refused) {
+		return Response.json({ message: refused }, { status: current ? 409 : 404 });
 	}
 
 	const names = imageNamesOf(post);
@@ -92,16 +108,17 @@ export async function POST(request: Request) {
 					publishedAt ??
 					sql`coalesce(${blogPost.publishedAt}, ${firstPublished})`,
 			},
-			// A draft over a live post would take its page down.
-			setWhere: sql`${blogPost.status} = 'draft' or excluded.status = 'published'`,
+			// `current` again, in case another save came in between.
+			setWhere:
+				action === 'publish'
+					? sql`${blogPost.status} = 'draft'`
+					: sql`${blogPost.status} = 'draft' or excluded.status = 'published'`,
 		})
 		.returning({ slug: blogPost.slug, status: blogPost.status });
 
 	if (!saved) {
 		return Response.json(
-			{
-				message: `"${slug}" is live. Saving it as a draft would take it down.`,
-			},
+			{ message: `"${slug}" was just published by someone else.` },
 			{ status: 409 },
 		);
 	}

@@ -82,6 +82,30 @@ export function parsePostInput(input: unknown) {
 	return { ...post, body: body as PortableTextBlock[] };
 }
 
+type Status = (typeof blogPost.$inferSelect)['status'];
+
+/**
+ * Why a post can't be saved over the one stored at its slug, or null when it
+ * can. A live post is only changed on purpose, keeps its page and its address.
+ */
+export function refusal(
+	action: 'publish' | 'update',
+	slug: string,
+	stored: { status: Status; title: string } | undefined,
+	status: Status,
+): string | null {
+	if (action === 'update' && !stored) {
+		return `There is no post "${slug}" to update. A post can't change its slug.`;
+	}
+	if (stored?.status !== 'published') return null;
+	if (action === 'publish') {
+		return `"${slug}" is live: "${stored.title}". Use another slug, or update that post.`;
+	}
+	return status === 'draft'
+		? `"${slug}" is live. Saving it as a draft would take it down.`
+		: null;
+}
+
 /** The names of every stored image a post points to. */
 export function imageNamesOf(post: ReturnType<typeof parsePostInput>) {
 	const inBody = (post.body as BlogBlock[]).map((block) =>

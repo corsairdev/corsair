@@ -46,7 +46,18 @@ export BLOG_PUBLISH_TOKEN=...
 pnpm blog:publish path/to/post.md
 ```
 
-The post is live a few seconds later. To change one, `pnpm blog:pull <slug>` saves it as `<slug>.md`; edit that and publish it again. `status: draft` saves a new post without showing it. A post can hold H2 and H3 headings, paragraphs, lists, quotes, links, code blocks (```` ```toml title="config.toml" ````) and images; anything else is refused with a message that names it.
+The post is live a few seconds later. `status: draft` saves it without showing it.
+
+To change a post:
+
+```bash
+pnpm blog:pull oura-mcp       # saves oura-mcp.md
+pnpm blog:update oura-mcp.md
+```
+
+`blog:publish` never replaces a live post, and `blog:update` never makes a new one, so a copied file or a changed slug can't overwrite a page or double it.
+
+A post can hold H2 and H3 headings, paragraphs, lists, quotes, links, code blocks (```` ```toml title="config.toml" ````) and images; anything else is refused with a message that names it.
 
 To undo a change, copy the old text back from `blog_post_version`. Another column, like `share_image` or `faqs`, goes in `SET` the same way:
 
@@ -61,7 +72,7 @@ WHERE p.slug = v.slug;
 
 The first version of each of the 105 posts that came from Sanity is its original Sanity record, kept for reference. This statement doesn't match it.
 
-An edit made in the database shows on the site within a day. Publish any post to show it now.
+An edit made in the database shows on the site within a day. Update any post to show it now.
 
 `BLOG_PUBLISH_TOKEN` is set on the site too. `BLOG_SITE_URL` publishes to another address, such as a preview.
 
