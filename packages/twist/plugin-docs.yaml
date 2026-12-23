@@ -1,0 +1,36 @@
+displayName: Twist
+domain: twist.com
+description: Find discussions, manage workspace members, post threads and direct messages, and update notification preferences in Twist.
+category: chat
+docsUrl: https://developer.twist.com/v3/
+recommendedAuth: oauth_2
+connect:
+  fields:
+    api_key: { required: true, label: Test token, placeholder: Copy the test token from the OAuth integration page }
+  check:
+    op: users.current
+    args: {}
+overviewNote: |
+  For public use, [create a general integration](https://twist.com/app_console/create_app) with a registered OAuth redirect. For development only, choose api_key with the integration's test token. Twist documents no refresh grant. Reconnect after revocation.
+
+  The full integration requests user:write for profile and presence, workspaces:write for teams and members, notifications:write for preferences, attachments:write for files and search:read for search. The channels:remove, threads:remove, comments:remove, messages:remove, groups:remove and reactions:remove permissions include reading, editing and deletion in their respective areas.
+
+  Start with workspaces.list and pass the chosen workspace_id to channels.list. Workspace membership uses the replacement v4 endpoints in the [v3 reference](https://developer.twist.com/v3/#workspace-users). Pass recipients explicitly before posting. Use comments.add with thread_action set to close or reopen. Reuse a temp_id where supported when retrying an interrupted request.
+
+  Upload an attachment with a fresh UUID as attachment_id and pass the result in attachments when posting. Avatars support up to 10 MiB and attachments up to 100 MiB. Use hooks.subscribe only with your own HTTPS receiver. Twist does not document signed delivery. Treat invitation links and loop-in addresses as credentials.
+examples:
+  read:
+    path: workspaces.list
+    title: Find teams
+    args: {}
+  write:
+    path: channels.rename
+    title: Rename a channel
+    args: { id: 6984, name: Planning }
+apiExamples:
+  threads.list:
+    args: { channel_id: 6984, limit: 20 }
+  comments.add:
+    args: { thread_id: 32038, content: The updated schedule is ready. }
+  search.all:
+    args: { workspace_id: 5517, query: planning }

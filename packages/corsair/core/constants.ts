@@ -1580,6 +1580,7 @@ export const BaseProviders = [
 	'twentyfirst',
 	'twentyonerisk',
 	'twilio',
+	'twist',
 	'twitch',
 	'twitter',
 	'twitterapiio',
@@ -3308,6 +3309,7 @@ export const ProviderDisplayNames = {
 	twentyfirst: '21st',
 	twentyonerisk: 'TwentyOneRisk',
 	twilio: 'Twilio',
+	twist: 'Twist',
 	twitch: 'Twitch',
 	twitter: 'Twitter',
 	twitterapiio: 'Twitter API IO',
@@ -5043,6 +5045,7 @@ export type AllProviders =
 	| 'twentyfirst'
 	| 'twentyonerisk'
 	| 'twilio'
+	| 'twist'
 	| 'twitch'
 	| 'twitter'
 	| 'twitterapiio'

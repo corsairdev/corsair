@@ -1,0 +1,113 @@
+import { AuthMissingError } from 'corsair/core';
+import type { FileInput } from 'corsair/http';
+import { ApiError, resolveFileInput } from 'corsair/http';
+import { routes } from './endpoints/routes';
+
+type Id = keyof typeof routes;
+// Endpoint-specific fields include typed bodies, path and query parameters.
+type Fields = Record<string, unknown>;
+function retryAfter(r: Response) {
+	const h = r.headers.get('retry-after');
+	if (!h) return;
+	const ms = /^\d+$/.test(h) ? Number(h) * 1000 : Date.parse(h) - Date.now();
+	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
+}
+export async function send(
+	key: string,
+	id: Id,
+	args: Fields,
+): Promise<unknown> {
+	if (!key || /[^!-~]/.test(key))
+		throw new AuthMissingError('twist', 'access_token');
+	const { path, query, method, riskLevel } = routes[id];
+	const url = new URL(
+		'https://api.twist.com' +
+			path.replace(/\{(\w+)\}/g, (_, n: string) =>
+				encodeURIComponent(String(args[n])),
+			),
+	);
+
+	// Form and query fields use JSON strings for arrays, booleans and nested objects.
+	const encode = (value: unknown) =>
+		typeof value === 'string' ? value : JSON.stringify(value);
+	for (const n of query) {
+		const value = args[n];
+		if (value !== undefined) url.searchParams.set(n, encode(value));
+	}
+	const headers = new Headers({
+		Authorization: 'Bearer ' + key,
+		Accept: 'application/json',
+		'User-Agent': 'Corsair-Twist/0.1',
+	});
+	let body: URLSearchParams | FormData | undefined;
+	if (routes[id].multipart) {
+		const field = id === 'attachments.upload' ? 'file_name' : 'image';
+		const file = await resolveFileInput(args[field] as FileInput, {
+			maxBytes: (field === 'image' ? 10 : 100) * 1024 * 1024,
+		});
+		body = new FormData();
+		if (args.attachment_id)
+			body.append('attachment_id', String(args.attachment_id));
+		body.append(field, file.file, file.filename);
+	} else if (method === 'POST') {
+		body = new URLSearchParams();
+		for (const [name, value] of Object.entries(args))
+			if (value !== undefined) body.append(name, encode(value));
+		if (Buffer.byteLength(body.toString()) > 5 * 1024 * 1024)
+			throw new Error('Twist request exceeds 5 MiB');
+		headers.set('Content-Type', 'application/x-www-form-urlencoded');
+	}
+
+	const warning =
+		riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+	let response: Response;
+	try {
+		response = await fetch(url, {
+			method,
+			headers,
+			body,
+			redirect: 'manual',
+			signal: AbortSignal.timeout(60000),
+		});
+	} catch {
+		throw new Error('Twist ' + id + ' connection failed.' + warning);
+	}
+
+	if (!response.ok) {
+		const status = response.status;
+		throw new ApiError(
+			{ method, url: id },
+			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
+			'Twist ' +
+				id +
+				' failed (' +
+				status +
+				')' +
+				(status >= 500 ? warning : ''),
+			{ retryAfter: retryAfter(response) },
+		);
+	}
+
+	let value: unknown;
+	try {
+		const text = await response.text();
+		value = text.trim() ? JSON.parse(text) : null;
+	} catch {
+		throw new Error('Twist ' + id + ' returned invalid JSON.' + warning);
+	}
+	if (value && typeof value === 'object') {
+		// Session user records can include the user's access token.
+		if (
+			id === 'users.current' ||
+			id === 'users.updateProfile' ||
+			id === 'users.updateAvatar'
+		)
+			Reflect.deleteProperty(value, 'token');
+		if (id === 'urlJoin.get' && 'url' in value) return { enabled: !!value.url };
+		if ('error_code' in value && typeof value.error_code === 'number')
+			throw new Error(
+				'Twist ' + id + ' failed with code ' + value.error_code + warning,
+			);
+	}
+	return value;
+}

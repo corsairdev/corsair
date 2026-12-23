@@ -1,0 +1,126 @@
+// https://developer.twist.com/v3/ examples, normalized for JSON punctuation and omitted fields.
+import { readFileSync } from 'node:fs';
+import { createCorsair } from 'corsair/core';
+import { endpointSchemas, endpoints } from './endpoints';
+import { twist } from './index';
+
+type Case = {
+	id: string;
+	method: string;
+	url: string;
+	args: Record<string, unknown>;
+	response: unknown;
+};
+const cases: Case[] = JSON.parse(
+	readFileSync(__dirname + '/wire.json', 'utf8'),
+);
+const key = 'mock-access';
+it('covers all operations', () =>
+	expect(cases.map((x) => x.id).sort()).toEqual(
+		Object.keys(endpointSchemas).sort(),
+	));
+it.each(cases)(
+	'$id sends the expected request and decodes the response',
+	async (c) => {
+		const [group, action] = c.id.split('.') as [keyof typeof endpoints, string];
+		const run = (
+			endpoints[group] as Record<
+				string,
+				(ctx: never, args: never) => Promise<unknown>
+			>
+		)[action]!;
+		const spy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				c.response === null
+					? new Response(null)
+					: Response.json(
+							c.id === 'urlJoin.get'
+								? { url: 'https://twist.com/j/example' }
+								: c.response,
+						),
+			);
+		const result = await run({ key } as never, c.args as never);
+		expect(result).toEqual(c.response);
+		expect(spy).toHaveBeenCalledTimes(1);
+		const [url, init] = spy.mock.calls[0]!;
+		expect(String(url)).toBe(c.url);
+		expect(init?.method).toBe(c.method);
+		expect(init?.redirect).toBe('manual');
+		const headers = new Headers(init?.headers);
+		expect(headers.get('Authorization')).toBe('Bearer ' + key);
+		expect(headers.get('Accept')).toBe('application/json');
+
+		if (c.method === 'GET') {
+			expect(init?.body).toBeUndefined();
+			expect(headers.has('Content-Type')).toBe(false);
+		} else if (c.id.endsWith('Avatar') || c.id === 'attachments.upload') {
+			expect(headers.has('Content-Type')).toBe(false);
+			expect(init?.body).toBeInstanceOf(FormData);
+			const form = init?.body as FormData;
+			expect(
+				form.get(c.id === 'attachments.upload' ? 'file_name' : 'image'),
+			).toBeInstanceOf(Blob);
+			if (c.args.attachment_id)
+				expect(form.get('attachment_id')).toBe(c.args.attachment_id);
+		} else {
+			expect(headers.get('Content-Type')).toBe(
+				'application/x-www-form-urlencoded',
+			);
+			expect(
+				Object.fromEntries(new URLSearchParams(String(init?.body))),
+			).toEqual(
+				Object.fromEntries(
+					Object.entries(c.args).map(([name, v]) => [
+						name,
+						typeof v === 'string' ? v : JSON.stringify(v),
+					]),
+				),
+			);
+		}
+	},
+);
+it('removes only the top-level session credential', async () => {
+	const data = {
+		id: 1,
+		token: 'token',
+		contact_info: 'secret',
+		profile: { token: 'owned' },
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json(data));
+	expect(await endpoints.users.current({ key } as never, {})).toEqual({
+		id: 1,
+		contact_info: 'secret',
+		profile: { token: 'owned' },
+	});
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+it('refuses membership and visibility changes on a rename', async () => {
+	await expect(
+		endpoints.channels.rename(
+			{ key } as never,
+			{ name: 'New', id: 1, public: true } as never,
+		),
+	).rejects.toThrow('input');
+});
+it('treats conversation removal via GET as a mutation and avoids a retry', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ error_string: 'private' },
+				{ status: 429, headers: { 'Retry-After': '25' } },
+			),
+		);
+	const api = createCorsair({ plugins: [twist({ key })] }).twist.api;
+	await expect(
+		api.conversations.removeUser({ id: 1, user_id: 2 }),
+	).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 25000,
+		message: expect.not.stringContaining('private'),
+	});
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
