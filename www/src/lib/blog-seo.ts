@@ -17,7 +17,8 @@ export type BlogJsonLdInput = {
 	updatedAt?: string;
 	keywords: string[];
 	faqs: BlogFaq[];
-	imageUrl?: string;
+	/** Site paths, the share picture first. */
+	images: string[];
 };
 
 // The jsonLd field is free-form JSON typed by editors, so its values have no
@@ -159,8 +160,8 @@ export function buildBlogPostJsonLd(post: BlogJsonLdInput) {
 				url: SITE_URL,
 				logo: { '@type': 'ImageObject', url: `${SITE_URL}/corsair-logo.png` },
 			},
-			...(post.imageUrl
-				? { image: new URL(post.imageUrl, SITE_URL).href }
+			...(post.images.length > 0
+				? { image: post.images.map((src) => new URL(src, SITE_URL).href) }
 				: {}),
 			...(post.keywords.length > 0
 				? { keywords: post.keywords.join(', ') }

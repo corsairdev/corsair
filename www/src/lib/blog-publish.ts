@@ -4,7 +4,8 @@ import type { PortableTextBlock } from '@portabletext/types';
 import { z } from 'zod';
 
 import type { blogPost } from '@/db/blog-schema';
-import type { BlogBlock, ImageBlock } from '@/lib/blog-blocks';
+import type { ImageBlock } from '@/lib/blog-blocks';
+import { postImages } from '@/lib/blog-blocks';
 import {
 	BlogMarkdownError,
 	blocksFromMarkdown,
@@ -33,12 +34,27 @@ const IMAGE_TYPES: Record<string, string> = {
 	'image/gif': 'gif',
 };
 
-/** The name to store an image under, or null for a type the blog doesn't take. */
-export function imageName(bytes: Buffer, contentType: string): string | null {
+/**
+ * The name to store an image under, or null for a type the blog doesn't take.
+ * It starts with the words of `fileName`, which image search reads.
+ */
+export function imageName(
+	bytes: Buffer,
+	contentType: string,
+	fileName = '',
+): string | null {
 	const extension = IMAGE_TYPES[contentType];
 	if (!extension) return null;
-	const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 40);
-	return `${hash}.${extension}`;
+	const hash = createHash('sha256').update(bytes).digest('hex');
+	const words = fileName
+		.toLowerCase()
+		.split(/[^a-z0-9]+/)
+		.filter(Boolean)
+		.join('-')
+		.slice(0, 80);
+	return words
+		? `${words}-${hash.slice(0, 12)}.${extension}`
+		: `${hash.slice(0, 40)}.${extension}`;
 }
 
 const imagePath = z
@@ -142,15 +158,7 @@ export function isSaved(
 
 /** The names of every stored image a post points to. */
 export function imageNamesOf(post: ReturnType<typeof parsePostInput>) {
-	const inBody = (post.body as BlogBlock[]).map((block) =>
-		block._type === 'image' ? (block as ImageBlock).src : undefined,
-	);
-	const paths = [post.coverImage, post.shareImage, ...inBody];
-	return [
-		...new Set(
-			paths.flatMap((path) => path?.slice('/blog-images/'.length) ?? []),
-		),
-	];
+	return postImages(post).map((path) => path.slice('/blog-images/'.length));
 }
 
 /** A stored post in the form it is published from, empty fields left out. */

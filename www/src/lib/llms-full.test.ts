@@ -81,7 +81,7 @@ describe('portableTextToMarkdown', () => {
 		assert.equal(md, '```\nHTTP/1.1 200 OK\n\n{ "id": 1 }\n```');
 	});
 
-	it('writes code blocks and image text, skips empty blocks', () => {
+	it('writes code blocks and images with their address, skips empty blocks', () => {
 		const md = portableTextToMarkdown([
 			{
 				_type: 'codeBlock',
@@ -90,13 +90,13 @@ describe('portableTextToMarkdown', () => {
 				code: 'pnpm add corsair',
 			},
 			{ _type: 'codeBlock', language: 'bash' },
-			{ _type: 'image', alt: 'Diagram of the gateway' },
+			{ _type: 'image', alt: 'Prices [2026]', src: '/blog-images/prices.png' },
 			{ _type: 'image' },
 			block('   '),
 		]);
 		assert.equal(
 			md,
-			'setup.sh:\n\n```bash\npnpm add corsair\n```\n\n[Image: Diagram of the gateway]',
+			'setup.sh:\n\n```bash\npnpm add corsair\n```\n\n![Prices \\[2026\\]](https://corsair.dev/blog-images/prices.png)',
 		);
 	});
 });
