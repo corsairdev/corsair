@@ -323,3 +323,12 @@ it('keeps credentials and host on the same account', async () => {
 	await expect(plugin.keyBuilder!(ctx as never, 'endpoint')).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
 });
+
+it.each(['superset/dashboard/sales/', 'dashboard/sales/', 'api/v1/chart/'])(
+	'retains a dashboard mount segment before %s',
+	(path) => {
+		expect(
+			serverUrl('https://analytics.example.com/dashboard/team/bi/' + path),
+		).toBe('https://analytics.example.com/dashboard/team/bi');
+	},
+);

@@ -24,8 +24,15 @@ export function serverUrl(input: string) {
 			!['127.0.0.1', '[::1]', 'localhost'].includes(url.hostname))
 	)
 		throw invalid();
-	const prefix = url.pathname.split(
-		/\/(?:api\/v1|superset\/(?:dashboard|welcome|explore|sqllab|profile)|dashboard\/[^/]+|chart\/list|tablemodelview\/list|login|sqllab)(?:\/|$)/i,
-	)[0]!;
+	// Prefer explicit Superset and API routes over a dashboard segment in a proxy mount.
+	const route =
+		/\/(?:api\/v1|superset\/(?:dashboard|welcome|explore|sqllab|profile)|chart\/list|tablemodelview\/list|login|sqllab)(?:\/|$)/i.exec(
+			url.pathname,
+		);
+	const dashboard = /\/dashboard\/[^/]+\/?$/i.exec(url.pathname);
+	const prefix = url.pathname.slice(
+		0,
+		route?.index ?? dashboard?.index ?? url.pathname.length,
+	);
 	return url.origin + prefix.replace(/\/+$/, '');
 }
