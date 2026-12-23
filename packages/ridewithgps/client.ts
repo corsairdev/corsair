@@ -132,6 +132,13 @@ export async function send(
 	}
 
 	if (!response.ok) {
+		// Error bodies may be plain text, empty, or JSON depending on the gateway.
+		const failureBody: unknown = await response.json().catch(() => undefined);
+		const problem =
+			failureBody && typeof failureBody === 'object'
+				? (failureBody as Fields)
+				: {};
+		const code = errorCode(problem, key);
 		const status = response.status;
 		throw new ApiError(
 			{ method, url: id },
@@ -140,8 +147,9 @@ export async function send(
 				id +
 				' failed (' +
 				status +
+				(code ? ' ' + code : '') +
 				')' +
-				(status >= 500 ? warning : ''),
+				(status >= 500 || status === 408 ? warning : ''),
 			{ retryAfter: retryAfter(response) },
 		);
 	}
@@ -190,4 +198,42 @@ export async function send(
 	)
 		throw new Error('Ride with GPS rejected ' + id);
 	return scrub(id, data);
+}
+
+// A rejected credential is safe to replace once. Never replay an ambiguous write.
+// Core handles read retries and tracks refreshes across the call.
+export async function sendAuthorized(
+	ctx: { key: string; _refreshAuth?: () => Promise<string> },
+	id: Id,
+	args: Fields,
+) {
+	try {
+		return await send(ctx.key, id, args);
+	} catch (error) {
+		if (
+			!(error instanceof ApiError) ||
+			error.status !== 401 ||
+			!ctx._refreshAuth ||
+			routes[id].riskLevel === 'read'
+		)
+			throw error;
+		const fresh = await ctx._refreshAuth();
+		return send(fresh, id, args);
+	}
+}
+
+// Only fixed machine codes can leave the transport. Messages may contain customer data.
+// Vendor failures may contain strings or numbers, or omit the code.
+function safeCode(value: unknown, credential: string) {
+	const code =
+		typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+	return /^[A-Za-z0-9_.:-]{1,96}$/.test(code) && !code.includes(credential)
+		? code
+		: '';
+}
+function errorCode(problem: Fields, credential: string) {
+	return safeCode(
+		problem.code ?? problem.type ?? problem.errorcode,
+		credential,
+	);
 }
