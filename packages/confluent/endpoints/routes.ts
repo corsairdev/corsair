@@ -17,8 +17,9 @@ export const routes = {
 	'apiKeys.update': {
 		path: '/iam/v2/api-keys/{id}',
 		method: 'PATCH',
-		description: 'Update an API Key.',
-		riskLevel: 'destructive',
+		description:
+			'Edit display name, description without changing the underlying resource.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'apiKeys.delete': {
@@ -49,14 +50,6 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'environments.create': {
-		path: '/org/v2/environments',
-		method: 'POST',
-		description:
-			'Create an Environment. The governance package can incur charges.',
-		riskLevel: 'destructive',
-		empty: false,
-	},
 	'environments.get': {
 		path: '/org/v2/environments/{id}',
 		method: 'GET',
@@ -75,7 +68,8 @@ export const routes = {
 	'environments.delete': {
 		path: '/org/v2/environments/{id}',
 		method: 'DELETE',
-		description: 'Delete an Environment.',
+		description:
+			'Delete the environment and all associated resources, including every Kafka cluster and connector. This cannot be undone.',
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -117,14 +111,15 @@ export const routes = {
 	'users.update': {
 		path: '/iam/v2/users/{id}',
 		method: 'PATCH',
-		description: 'Update a User.',
-		riskLevel: 'destructive',
+		description: 'Edit full name without changing the underlying resource.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'users.delete': {
 		path: '/iam/v2/users/{id}',
 		method: 'DELETE',
-		description: 'Delete a User.',
+		description:
+			'Delete the user and revoke its API keys. This cannot be undone.',
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -166,7 +161,8 @@ export const routes = {
 	'serviceAccounts.delete': {
 		path: '/iam/v2/service-accounts/{id}',
 		method: 'DELETE',
-		description: 'Delete a Service Account.',
+		description:
+			'Delete the service account and revoke its API keys. This cannot be undone.',
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -463,7 +459,8 @@ export const routes = {
 	'clusters.delete': {
 		path: '/cmk/v2/clusters/{id}',
 		method: 'DELETE',
-		description: 'Delete a Cluster.',
+		description:
+			'Permanently delete the Kafka cluster and its data. This cannot be undone.',
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -500,13 +497,6 @@ export const routes = {
 		method: 'GET',
 		description: 'List of Connect Artifacts.',
 		riskLevel: 'read',
-		empty: false,
-	},
-	'connectArtifacts.create': {
-		path: '/cam/v1/connect-artifacts',
-		method: 'POST',
-		description: 'Create a new Connect Artifact.',
-		riskLevel: 'destructive',
 		empty: false,
 	},
 	'connectArtifacts.get': {
@@ -603,8 +593,8 @@ export const routes = {
 	'networks.update': {
 		path: '/networking/v1/networks/{id}',
 		method: 'PATCH',
-		description: 'Update a Network.',
-		riskLevel: 'destructive',
+		description: 'Edit display name without changing the underlying resource.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'networks.delete': {
@@ -638,8 +628,8 @@ export const routes = {
 	'peerings.update': {
 		path: '/networking/v1/peerings/{id}',
 		method: 'PATCH',
-		description: 'Update a Peering.',
-		riskLevel: 'destructive',
+		description: 'Edit display name without changing the underlying resource.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'peerings.delete': {
@@ -673,8 +663,8 @@ export const routes = {
 	'transitGatewayAttachments.update': {
 		path: '/networking/v1/transit-gateway-attachments/{id}',
 		method: 'PATCH',
-		description: 'Update a Transit Gateway Attachment.',
-		riskLevel: 'destructive',
+		description: 'Edit display name without changing the underlying resource.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'transitGatewayAttachments.delete': {
@@ -708,8 +698,8 @@ export const routes = {
 	'privateLinkAccesses.update': {
 		path: '/networking/v1/private-link-accesses/{id}',
 		method: 'PATCH',
-		description: 'Update a Private Link Access.',
-		riskLevel: 'destructive',
+		description: 'Edit display name without changing the underlying resource.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'privateLinkAccesses.delete': {
@@ -778,8 +768,9 @@ export const routes = {
 	'networkLinkEndpoints.update': {
 		path: '/networking/v1/network-link-endpoints/{id}',
 		method: 'PATCH',
-		description: 'Update a Network Link Endpoint.',
-		riskLevel: 'destructive',
+		description:
+			'Edit display name, description without changing the underlying resource.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'networkLinkEndpoints.delete': {
@@ -834,8 +825,8 @@ export const routes = {
 	'privateLinkAttachments.update': {
 		path: '/networking/v1/private-link-attachments/{id}',
 		method: 'PATCH',
-		description: 'Update a Private Link Attachment.',
-		riskLevel: 'destructive',
+		description: 'Edit display name without changing the underlying resource.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'privateLinkAttachments.delete': {
@@ -869,8 +860,8 @@ export const routes = {
 	'privateLinkAttachmentConnections.update': {
 		path: '/networking/v1/private-link-attachment-connections/{id}',
 		method: 'PATCH',
-		description: 'Update a Private Link Attachment Connection.',
-		riskLevel: 'destructive',
+		description: 'Edit display name without changing the underlying resource.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'privateLinkAttachmentConnections.delete': {
@@ -1016,8 +1007,8 @@ export const routes = {
 	'keys.update': {
 		path: '/byok/v1/keys/{id}',
 		method: 'PATCH',
-		description: 'Update a Key.',
-		riskLevel: 'destructive',
+		description: 'Edit display name without changing the underlying resource.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'keys.delete': {
@@ -1102,7 +1093,7 @@ export const routes = {
 	'computePools.delete': {
 		path: '/fcpm/v2/compute-pools/{id}',
 		method: 'DELETE',
-		description: 'Delete a Compute Pool.',
+		description: 'Permanently delete the compute pool. This cannot be undone.',
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -1311,13 +1302,6 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'flinkArtifacts.create': {
-		path: '/artifact/v1/flink-artifacts',
-		method: 'POST',
-		description: 'Create a new Flink Artifact.',
-		riskLevel: 'destructive',
-		empty: false,
-	},
 	'flinkArtifacts.get': {
 		path: '/artifact/v1/flink-artifacts/{id}',
 		method: 'GET',
@@ -1328,8 +1312,9 @@ export const routes = {
 	'flinkArtifacts.update': {
 		path: '/artifact/v1/flink-artifacts/{id}',
 		method: 'PATCH',
-		description: 'Update a Flink Artifact.',
-		riskLevel: 'destructive',
+		description:
+			'Edit display name, description, documentation link without changing the underlying resource.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'flinkArtifacts.delete': {
@@ -1363,8 +1348,8 @@ export const routes = {
 	'gateways.update': {
 		path: '/networking/v1/gateways/{id}',
 		method: 'PATCH',
-		description: 'Update a Gateway.',
-		riskLevel: 'destructive',
+		description: 'Edit display name without changing the underlying resource.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'gateways.delete': {
@@ -1385,7 +1370,7 @@ export const routes = {
 		path: '/ccpm/v1/plugins',
 		method: 'POST',
 		description: 'Create a Custom Connect Plugin.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'customConnectPlugins.get': {
@@ -1398,8 +1383,9 @@ export const routes = {
 	'customConnectPlugins.update': {
 		path: '/ccpm/v1/plugins/{id}',
 		method: 'PATCH',
-		description: 'Update a Custom Connect Plugin.',
-		riskLevel: 'destructive',
+		description:
+			'Edit display name, description without changing the underlying resource.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'customConnectPlugins.delete': {
@@ -1414,13 +1400,6 @@ export const routes = {
 		method: 'GET',
 		description: 'List of Custom Connect Plugin Versions.',
 		riskLevel: 'read',
-		empty: false,
-	},
-	'customConnectPluginVersions.create': {
-		path: '/ccpm/v1/plugins/{plugin_id}/versions',
-		method: 'POST',
-		description: 'Create a Custom Connect Plugin Version.',
-		riskLevel: 'destructive',
 		empty: false,
 	},
 	'customConnectPluginVersions.get': {
@@ -1518,7 +1497,8 @@ export const routes = {
 	'scimUsers.delete': {
 		path: '/scim/v2/sso/{connection_name}/Users/{id}',
 		method: 'DELETE',
-		description: 'Delete a User.',
+		description:
+			'Delete the user and revoke its API keys. This cannot be undone.',
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -1528,6 +1508,211 @@ export const routes = {
 		description:
 			'Rename an environment without changing its governance package.',
 		riskLevel: 'write',
+		empty: false,
+	},
+	'environments.createWithGovernance': {
+		path: '/org/v2/environments',
+		method: 'POST',
+		description:
+			'Create an Environment. The governance package can incur charges.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'environments.create': {
+		path: '/org/v2/environments',
+		method: 'POST',
+		description:
+			'Create an environment without selecting a paid governance package.',
+		riskLevel: 'write',
+		empty: false,
+	},
+	'subscriptions.setState': {
+		path: '/notifications/v1/subscriptions/{id}',
+		method: 'PATCH',
+		description:
+			'Enable or disable notifications without changing their recipients.',
+		riskLevel: 'write',
+		empty: false,
+	},
+	'resourcePreferences.setState': {
+		path: '/notifications/v1/resource-preferences/{id}',
+		method: 'PATCH',
+		description:
+			'Enable or disable notifications without changing their recipients.',
+		riskLevel: 'write',
+		empty: false,
+	},
+	'resourceSubscriptions.setState': {
+		path: '/notifications/v1/resource-subscriptions/{id}',
+		method: 'PATCH',
+		description:
+			'Enable or disable notifications without changing their recipients.',
+		riskLevel: 'write',
+		empty: false,
+	},
+	'connectors.list': {
+		method: 'GET',
+		path: '/connect/v1/environments/{environment_id}/clusters/{kafka_cluster_id}/connectors',
+		description: 'List connector names.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'connectors.create': {
+		method: 'POST',
+		path: '/connect/v1/environments/{environment_id}/clusters/{kafka_cluster_id}/connectors',
+		description:
+			'Start a new managed connector. It can bill for tasks and move data immediately.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'connectors.listExpanded': {
+		method: 'GET',
+		path: '/connect/v1/environments/{environment_id}/clusters/{kafka_cluster_id}/connectors',
+		description: 'List connector IDs, settings and status by name.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'connectors.getConfig': {
+		method: 'GET',
+		path: '/connect/v1/environments/{environment_id}/clusters/{kafka_cluster_id}/connectors/{connector_name}/config',
+		description:
+			'Read configuration. Supply fresh credentials when replacing the settings.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'connectors.replaceConfig': {
+		method: 'PUT',
+		path: '/connect/v1/environments/{environment_id}/clusters/{kafka_cluster_id}/connectors/{connector_name}/config',
+		description:
+			'Create a connector or replace all its settings. Supply the full configuration with fresh credentials. This can start billing or interrupt delivery.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'connectors.get': {
+		method: 'GET',
+		path: '/connect/v1/environments/{environment_id}/clusters/{kafka_cluster_id}/connectors/{connector_name}',
+		description: 'Read the connector, tasks and nonsecret settings.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'connectors.delete': {
+		method: 'DELETE',
+		path: '/connect/v1/environments/{environment_id}/clusters/{kafka_cluster_id}/connectors/{connector_name}',
+		description: 'Delete the connector and stop its tasks.',
+		riskLevel: 'destructive',
+		empty: true,
+	},
+	'connectors.pause': {
+		method: 'PUT',
+		path: '/connect/v1/environments/{environment_id}/clusters/{kafka_cluster_id}/connectors/{connector_name}/pause',
+		description:
+			'Request a pause in data transfer. Check connectors.status for completion.',
+		riskLevel: 'destructive',
+		empty: true,
+	},
+	'connectors.resume': {
+		method: 'PUT',
+		path: '/connect/v1/environments/{environment_id}/clusters/{kafka_cluster_id}/connectors/{connector_name}/resume',
+		description:
+			'Resume connector tasks and billing. Check connectors.status for completion.',
+		riskLevel: 'destructive',
+		empty: true,
+	},
+	'connectors.restart': {
+		method: 'POST',
+		path: '/connect/v1/environments/{environment_id}/clusters/{kafka_cluster_id}/connectors/{connector_name}/restart',
+		description:
+			'Restart the connector. Delivery may pause until the restart completes.',
+		riskLevel: 'destructive',
+		empty: true,
+	},
+	'connectors.status': {
+		method: 'GET',
+		path: '/connect/v1/environments/{environment_id}/clusters/{kafka_cluster_id}/connectors/{connector_name}/status',
+		description: 'Check the state of a connector and its tasks.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'connectors.tasks': {
+		method: 'GET',
+		path: '/connect/v1/environments/{environment_id}/clusters/{kafka_cluster_id}/connectors/{connector_name}/tasks',
+		description: 'List connector tasks and their settings.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'connectors.plugins': {
+		method: 'GET',
+		path: '/connect/v1/environments/{environment_id}/clusters/{kafka_cluster_id}/connector-plugins',
+		description: 'List managed connector plugins.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'connectors.validate': {
+		method: 'PUT',
+		path: '/connect/v1/environments/{environment_id}/clusters/{kafka_cluster_id}/connector-plugins/{plugin_name}/config/validate',
+		description: 'Validate connector settings without starting a connector.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'connectors.translate': {
+		method: 'PUT',
+		path: '/connect/v1/environments/{environment_id}/clusters/{kafka_cluster_id}/connector-plugins/{plugin_name}/config/translate',
+		description:
+			'Translate settings into managed connector format. Sensitive settings stay masked.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'connectors.offsets': {
+		method: 'GET',
+		path: '/connect/v1/environments/{environment_id}/clusters/{kafka_cluster_id}/connectors/{connector_name}/offsets',
+		description: 'Read the current source or sink offsets.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'connectors.changeOffsets': {
+		method: 'POST',
+		path: '/connect/v1/environments/{environment_id}/clusters/{kafka_cluster_id}/connectors/{connector_name}/offsets/request',
+		description:
+			'Temporarily stop the connector while resetting offsets. Records may be skipped or replayed. Check connectors.offsetStatus before another request.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'connectors.offsetStatus': {
+		method: 'GET',
+		path: '/connect/v1/environments/{environment_id}/clusters/{kafka_cluster_id}/connectors/{connector_name}/offsets/request/status',
+		description: 'Read the current offset change request and its status.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'integrations.list': {
+		method: 'GET',
+		path: '/notifications/v1/integrations',
+		description:
+			'List integration IDs and names for notification subscriptions.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'scimUsers.find': {
+		method: 'GET',
+		path: '/scim/v2/sso/{connection_name}/Users',
+		description:
+			'Find a user by SCIM filter. Get the connection name from SSO settings.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'integrations.get': {
+		method: 'GET',
+		path: '/notifications/v1/integrations/{id}',
+		description:
+			'Get notification integration metadata without the target credentials.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'scimUsers.get': {
+		method: 'GET',
+		path: '/scim/v2/sso/{connection_name}/Users/{id}',
+		description: 'Get one user by SCIM connection and user ID.',
+		riskLevel: 'read',
 		empty: false,
 	},
 } as const;

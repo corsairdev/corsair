@@ -65,11 +65,12 @@ export const endpoints = {
 	},
 	environments: {
 		list: operation('environments.list'),
-		create: operation('environments.create'),
 		get: operation('environments.get'),
 		update: operation('environments.update'),
 		delete: operation('environments.delete'),
 		rename: operation('environments.rename'),
+		createWithGovernance: operation('environments.createWithGovernance'),
+		create: operation('environments.create'),
 	},
 	organizations: {
 		list: operation('organizations.list'),
@@ -123,8 +124,13 @@ export const endpoints = {
 		get: operation('subscriptions.get'),
 		update: operation('subscriptions.update'),
 		delete: operation('subscriptions.delete'),
+		setState: operation('subscriptions.setState'),
 	},
-	integrations: { delete: operation('integrations.delete') },
+	integrations: {
+		delete: operation('integrations.delete'),
+		list: operation('integrations.list'),
+		get: operation('integrations.get'),
+	},
 	notificationTypes: {
 		get: operation('notificationTypes.get'),
 		list: operation('notificationTypes.list'),
@@ -134,6 +140,7 @@ export const endpoints = {
 		get: operation('resourcePreferences.get'),
 		update: operation('resourcePreferences.update'),
 		delete: operation('resourcePreferences.delete'),
+		setState: operation('resourcePreferences.setState'),
 	},
 	notificationsResourcePreferences: {
 		get: operation('notificationsResourcePreferences.get'),
@@ -144,6 +151,7 @@ export const endpoints = {
 		update: operation('resourceSubscriptions.update'),
 		delete: operation('resourceSubscriptions.delete'),
 		list: operation('resourceSubscriptions.list'),
+		setState: operation('resourceSubscriptions.setState'),
 	},
 	clusters: {
 		list: operation('clusters.list'),
@@ -160,7 +168,6 @@ export const endpoints = {
 	},
 	connectArtifacts: {
 		list: operation('connectArtifacts.list'),
-		create: operation('connectArtifacts.create'),
 		get: operation('connectArtifacts.get'),
 		delete: operation('connectArtifacts.delete'),
 	},
@@ -321,7 +328,6 @@ export const endpoints = {
 	},
 	flinkArtifacts: {
 		list: operation('flinkArtifacts.list'),
-		create: operation('flinkArtifacts.create'),
 		get: operation('flinkArtifacts.get'),
 		update: operation('flinkArtifacts.update'),
 		delete: operation('flinkArtifacts.delete'),
@@ -342,7 +348,6 @@ export const endpoints = {
 	},
 	customConnectPluginVersions: {
 		list: operation('customConnectPluginVersions.list'),
-		create: operation('customConnectPluginVersions.create'),
 		get: operation('customConnectPluginVersions.get'),
 		delete: operation('customConnectPluginVersions.delete'),
 	},
@@ -363,5 +368,29 @@ export const endpoints = {
 		update: operation('connectClusters.update'),
 	},
 	endpoints: { list: operation('endpoints.list') },
-	scimUsers: { delete: operation('scimUsers.delete') },
+	scimUsers: {
+		delete: operation('scimUsers.delete'),
+		find: operation('scimUsers.find'),
+		get: operation('scimUsers.get'),
+	},
+	connectors: {
+		list: operation('connectors.list'),
+		create: operation('connectors.create'),
+		listExpanded: operation('connectors.listExpanded'),
+		getConfig: operation('connectors.getConfig'),
+		replaceConfig: operation('connectors.replaceConfig'),
+		get: operation('connectors.get'),
+		delete: operation('connectors.delete'),
+		pause: operation('connectors.pause'),
+		resume: operation('connectors.resume'),
+		restart: operation('connectors.restart'),
+		status: operation('connectors.status'),
+		tasks: operation('connectors.tasks'),
+		plugins: operation('connectors.plugins'),
+		validate: operation('connectors.validate'),
+		translate: operation('connectors.translate'),
+		offsets: operation('connectors.offsets'),
+		changeOffsets: operation('connectors.changeOffsets'),
+		offsetStatus: operation('connectors.offsetStatus'),
+	},
 };

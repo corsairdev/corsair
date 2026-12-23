@@ -5,10 +5,10 @@ category: cloud
 readmeAuthLine: "In Confluent Cloud, open API keys and create a Cloud management key for a service account with access to list environments. Save the key ID and secret separately."
 recommendedAuth: api_key
 connect:
-  fields: {"api_key":{"required":true,"label":"Cloud API key ID","placeholder":"In Confluent Cloud, open API keys and create a Cloud management key for a service account with access to list environments. Save the key ID and secret separately."},"api_secret":{"required":true,"label":"Cloud API secret","placeholder":"Copy the secret shown once when creating the Cloud API key."}}
+  fields: {"api_key":{"required":true,"label":"Cloud API key ID"},"api_secret":{"required":true,"label":"Cloud API secret"}}
   check: {"op":"environments.list","args":{}}
 overviewNote: |
-  In Confluent Cloud, open API keys and create a Cloud management key for a service account with access to list environments. Save the key ID and secret separately. Begin with environments.list. Use page_token from the metadata.next URL for another page. Cloud management credentials do not grant access to Kafka data, Schema Registry subjects or SQL sessions. Creating or scaling clusters, networks and compute pools can incur charges. Check the resource status before retrying a change.
+  In Confluent Cloud, open API keys and create a Cloud management key for a service account with access to list environments. Save the key ID and secret separately. Begin with environments.list. Use page_token from the metadata.next URL for another page. Cloud management credentials do not grant access to Kafka data, Schema Registry subjects or SQL sessions. Creating or scaling clusters, networks and compute pools can incur charges. Use connectors.list with the environment and Kafka cluster IDs. Before replacing a configuration, provide new credentials for every masked value. Check the resource status before retrying a change.
 
   See the [Confluent Cloud API reference](https://docs.confluent.io/cloud/current/openapi.yaml).
 examples:
@@ -22,7 +22,7 @@ apiExamples:
   apiKeys.get:
     args: {"id":"123"}
   apiKeys.update:
-    args: {"id":"123","body":{"spec":{"display_name":"CI kafka access key","description":"This API key provides kafka access to cluster x"}}}
+    args: {"id":"123","body":{"spec":{"display_name":"Operations"}}}
   apiKeys.delete:
     args: {"id":"123"}
   apiKeyOrgSettings.get:
@@ -31,8 +31,6 @@ apiExamples:
     args: {"body":{"spec":{"max_expiration_days":365,"retention_days":90}}}
   environments.list:
     args: {"page_size":1,"page_token":"sample"}
-  environments.create:
-    args: {"body":{"display_name":"prod-finance01"}}
   environments.get:
     args: {"id":"123"}
   environments.update:
@@ -50,7 +48,7 @@ apiExamples:
   users.get:
     args: {"id":"123"}
   users.update:
-    args: {"id":"123","body":{"email":"marty.mcfly@example.com","full_name":"Marty McFly"}}
+    args: {"id":"123","body":{"full_name":"Operations"}}
   users.delete:
     args: {"id":"123"}
   iamUsers.update:
@@ -159,8 +157,6 @@ apiExamples:
     args: {"id":"123","environment":"sample"}
   connectArtifacts.list:
     args: {"spec.cloud":"sample","environment":"sample","page_size":1,"page_token":"sample"}
-  connectArtifacts.create:
-    args: {"spec.cloud":"sample","environment":"sample","body":{"spec":{"cloud":"AWS","environment":"env-00000","display_name":"sample"}}}
   connectArtifacts.get:
     args: {"id":"123","spec.cloud":"sample","environment":"sample"}
   connectArtifacts.delete:
@@ -188,7 +184,7 @@ apiExamples:
   networks.get:
     args: {"id":"123","environment":"sample"}
   networks.update:
-    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+    args: {"id":"123","body":{"spec":{"display_name":"Operations","environment":{"id":"env-00000"}}}}
   networks.delete:
     args: {"id":"123","environment":"sample"}
   peerings.list:
@@ -198,7 +194,7 @@ apiExamples:
   peerings.get:
     args: {"id":"123","environment":"sample"}
   peerings.update:
-    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+    args: {"id":"123","body":{"spec":{"display_name":"Operations","environment":{"id":"env-00000"}}}}
   peerings.delete:
     args: {"id":"123","environment":"sample"}
   transitGatewayAttachments.list:
@@ -208,7 +204,7 @@ apiExamples:
   transitGatewayAttachments.get:
     args: {"id":"123","environment":"sample"}
   transitGatewayAttachments.update:
-    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+    args: {"id":"123","body":{"spec":{"display_name":"Operations","environment":{"id":"env-00000"}}}}
   transitGatewayAttachments.delete:
     args: {"id":"123","environment":"sample"}
   privateLinkAccesses.list:
@@ -218,7 +214,7 @@ apiExamples:
   privateLinkAccesses.get:
     args: {"id":"123","environment":"sample"}
   privateLinkAccesses.update:
-    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+    args: {"id":"123","body":{"spec":{"display_name":"Operations","environment":{"id":"env-00000"}}}}
   privateLinkAccesses.delete:
     args: {"id":"123","environment":"sample"}
   networkLinkServices.list:
@@ -238,7 +234,7 @@ apiExamples:
   networkLinkEndpoints.get:
     args: {"id":"123","environment":"sample"}
   networkLinkEndpoints.update:
-    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+    args: {"id":"123","body":{"spec":{"display_name":"Operations","environment":{"id":"env-00000"}}}}
   networkLinkEndpoints.delete:
     args: {"id":"123","environment":"sample"}
   networkLinkServiceAssociations.list:
@@ -254,7 +250,7 @@ apiExamples:
   privateLinkAttachments.get:
     args: {"id":"123","environment":"sample"}
   privateLinkAttachments.update:
-    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+    args: {"id":"123","body":{"spec":{"display_name":"Operations","environment":{"id":"env-00000"}}}}
   privateLinkAttachments.delete:
     args: {"id":"123","environment":"sample"}
   privateLinkAttachmentConnections.list:
@@ -264,7 +260,7 @@ apiExamples:
   privateLinkAttachmentConnections.get:
     args: {"id":"123","environment":"sample"}
   privateLinkAttachmentConnections.update:
-    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+    args: {"id":"123","body":{"spec":{"display_name":"Operations","environment":{"id":"env-00000"}}}}
   privateLinkAttachmentConnections.delete:
     args: {"id":"123","environment":"sample"}
   identityProviders.list:
@@ -306,7 +302,7 @@ apiExamples:
   keys.get:
     args: {"id":"123"}
   keys.update:
-    args: {"id":"123","body":{"key":{"key_arn":"arn:aws:kms:us-west-2:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab","kind":"AwsKey"},"display_name":"Key for billing cluster"}}
+    args: {"id":"123","body":{"display_name":"Operations"}}
   keys.delete:
     args: {"id":"123"}
   costs.list:
@@ -389,12 +385,10 @@ apiExamples:
     args: {"certificate_authority_id":"123","id":"123"}
   flinkArtifacts.list:
     args: {"cloud":"sample","region":"sample","environment":"sample","page_size":1,"page_token":"sample"}
-  flinkArtifacts.create:
-    args: {"cloud":"sample","region":"sample","body":{"cloud":"AWS","region":"us-east-1","environment":"env-00000","display_name":"sample","upload_source":{"location":"PRESIGNED_URL_LOCATION","upload_id":"e53bb2e8-8de3-49fa-9fb1-4e3fd9a16b66"}}}
   flinkArtifacts.get:
     args: {"id":"123","cloud":"sample","region":"sample","environment":"sample"}
   flinkArtifacts.update:
-    args: {"id":"123","cloud":"sample","region":"sample","environment":"sample","body":{"cloud":"AWS","region":"us-east-1"}}
+    args: {"id":"123","cloud":"sample","region":"sample","environment":"sample","body":{"display_name":"Operations"}}
   flinkArtifacts.delete:
     args: {"id":"123","cloud":"sample","region":"sample","environment":"sample"}
   gateways.list:
@@ -404,7 +398,7 @@ apiExamples:
   gateways.get:
     args: {"id":"123","environment":"sample"}
   gateways.update:
-    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+    args: {"id":"123","body":{"spec":{"display_name":"Operations","environment":{"id":"env-00000"}}}}
   gateways.delete:
     args: {"id":"123","environment":"sample"}
   customConnectPlugins.list:
@@ -414,13 +408,11 @@ apiExamples:
   customConnectPlugins.get:
     args: {"id":"123","environment":"sample"}
   customConnectPlugins.update:
-    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+    args: {"id":"123","body":{"spec":{"display_name":"Operations","environment":{"id":"env-00000"}}}}
   customConnectPlugins.delete:
     args: {"id":"123","environment":"sample"}
   customConnectPluginVersions.list:
     args: {"plugin_id":"123","environment":"sample"}
-  customConnectPluginVersions.create:
-    args: {"plugin_id":"123","body":{"spec":{"version":"sample","connector_classes":[{"class_name":"io.confluent.kafka.connect.datagen.DatagenConnector","type":"SOURCE"}],"upload_source":{"location":"PRESIGNED_URL_LOCATION","upload_id":"e53bb2e8-8de3-49fa-9fb1-4e3fd9a16b66"},"environment":{"id":"env-00000"}}}}
   customConnectPluginVersions.get:
     args: {"plugin_id":"123","id":"123","environment":"sample"}
   customConnectPluginVersions.delete:
@@ -451,3 +443,57 @@ apiExamples:
     args: {"connection_name":"sample","id":"123"}
   environments.rename:
     args: {"id":"123","body":{"display_name":"production"}}
+  environments.createWithGovernance:
+    args: {"body":{"display_name":"prod-finance01"}}
+  environments.create:
+    args: {"body":{"display_name":"staging"}}
+  subscriptions.setState:
+    args: {"id":"123","body":{"current_state":"ENABLED"}}
+  resourcePreferences.setState:
+    args: {"id":"123","body":{"current_state":"ENABLED"}}
+  resourceSubscriptions.setState:
+    args: {"id":"123","body":{"current_state":"ENABLED"}}
+  connectors.list:
+    args: {"environment_id":"env-abc","kafka_cluster_id":"lkc-abc"}
+  connectors.create:
+    args: {"environment_id":"env-abc","kafka_cluster_id":"lkc-abc","body":{"name":"orders","config":{"connector.class":"DatagenSource","kafka.auth.mode":"SERVICE_ACCOUNT","kafka.service.account.id":"sa-example","kafka.topic":"orders","quickstart":"ORDERS","tasks.max":"1"}}}
+  connectors.listExpanded:
+    args: {"environment_id":"env-abc","kafka_cluster_id":"lkc-abc"}
+  connectors.getConfig:
+    args: {"environment_id":"env-abc","kafka_cluster_id":"lkc-abc","connector_name":"orders"}
+  connectors.replaceConfig:
+    args: {"environment_id":"env-abc","kafka_cluster_id":"lkc-abc","connector_name":"orders","body":{"name":"orders","connector.class":"DatagenSource","kafka.auth.mode":"SERVICE_ACCOUNT","kafka.service.account.id":"sa-example","kafka.topic":"orders","quickstart":"ORDERS","tasks.max":"1"}}
+  connectors.get:
+    args: {"environment_id":"env-abc","kafka_cluster_id":"lkc-abc","connector_name":"orders"}
+  connectors.delete:
+    args: {"environment_id":"env-abc","kafka_cluster_id":"lkc-abc","connector_name":"orders"}
+  connectors.pause:
+    args: {"environment_id":"env-abc","kafka_cluster_id":"lkc-abc","connector_name":"orders"}
+  connectors.resume:
+    args: {"environment_id":"env-abc","kafka_cluster_id":"lkc-abc","connector_name":"orders"}
+  connectors.restart:
+    args: {"environment_id":"env-abc","kafka_cluster_id":"lkc-abc","connector_name":"orders"}
+  connectors.status:
+    args: {"environment_id":"env-abc","kafka_cluster_id":"lkc-abc","connector_name":"orders"}
+  connectors.tasks:
+    args: {"environment_id":"env-abc","kafka_cluster_id":"lkc-abc","connector_name":"orders"}
+  connectors.plugins:
+    args: {"environment_id":"env-abc","kafka_cluster_id":"lkc-abc"}
+  connectors.validate:
+    args: {"environment_id":"env-abc","kafka_cluster_id":"lkc-abc","plugin_name":"GcsSink","body":{"connector.class":"GcsSink","topics":"orders"}}
+  connectors.translate:
+    args: {"environment_id":"env-abc","kafka_cluster_id":"lkc-abc","plugin_name":"GcsSink","body":{"connector.class":"GcsSink","topics":"orders"}}
+  connectors.offsets:
+    args: {"environment_id":"env-abc","kafka_cluster_id":"lkc-abc","connector_name":"orders"}
+  connectors.changeOffsets:
+    args: {"environment_id":"env-abc","kafka_cluster_id":"lkc-abc","connector_name":"orders","body":{"type":"PATCH","offsets":[{"partition":{"kafka_partition":0,"kafka_topic":"topic_A"},"offset":{"kafka_offset":1000}}]}}
+  connectors.offsetStatus:
+    args: {"environment_id":"env-abc","kafka_cluster_id":"lkc-abc","connector_name":"orders"}
+  integrations.list:
+    args: {"page_size":10}
+  scimUsers.find:
+    args: {"connection_name":"sso","filter":"userName eq \"name@example.org\""}
+  integrations.get:
+    args: {"id":"dlz-f3a90de"}
+  scimUsers.get:
+    args: {"connection_name":"sso","id":"u-123"}

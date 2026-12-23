@@ -6,6 +6,7 @@ import { routes } from './endpoints/routes';
 function errorCode(text: string, credential: string) {
 	try {
 		const data: {
+			errors?: { code?: unknown }[];
 			code?: unknown;
 			id?: unknown;
 			status?: unknown;
@@ -13,7 +14,7 @@ function errorCode(text: string, credential: string) {
 			name?: unknown;
 			error?: { code?: unknown };
 		} = JSON.parse(text);
-		const code = data.error?.code ?? data.code;
+		const code = data.errors?.[0]?.code ?? data.error?.code ?? data.code;
 		if (typeof code !== 'string' && typeof code !== 'number') return '';
 		const value = String(code);
 		return /^[A-Za-z0-9_.:-]{1,96}$/.test(value) && value !== credential
@@ -114,7 +115,16 @@ export async function send(
 		return encodeURIComponent(String(value));
 	});
 	const url = new URL('https://api.confluent.cloud' + target);
-	const headers = new Headers({ Accept: 'application/json' });
+	const headers = new Headers({
+		Accept: id.startsWith('scimUsers.')
+			? 'application/scim+json'
+			: 'application/json',
+	});
+	if (id === 'connectors.listExpanded')
+		url.searchParams.set('expand', 'info,status,id');
+	if (id === 'connectors.translate')
+		url.searchParams.set('mask_sensitive', 'true');
+
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new AuthMissingError('confluent', 'api_key');
 	if (!apiSecret || /[^\x21-\x7e]/.test(apiSecret) || key.includes(':'))
@@ -179,6 +189,7 @@ export async function send(
 		const text = await read(response);
 		if (!text && route.empty) return null;
 		const decoded: unknown = JSON.parse(text);
+		if (id.startsWith('connectors.')) cleanConnectReply(id, decoded);
 		return omitCredentials(id, decoded);
 	} catch (error) {
 		if (error instanceof RangeError) {
@@ -188,5 +199,41 @@ export async function send(
 			);
 		}
 		return undefined;
+	}
+}
+
+// Connector configurations are flat maps. Scrub only configuration records, not customer metadata or offsets.
+function cleanConnectReply(id: string, raw: unknown) {
+	const isRecord = (v: unknown): v is Record<string, unknown> =>
+		!!v && typeof v === 'object' && !Array.isArray(v);
+	function scrub(config: unknown) {
+		if (!isRecord(config)) return;
+		for (const [name, value] of Object.entries(config)) {
+			if (
+				/(^|[._-])(password|passwd|secret|token|private[._-]?key|access[._-]?key|connection[._-]?(?:url|uri|string)|credentials)([._-]|$)/i.test(
+					name,
+				) ||
+				(typeof value === 'string' && /^\*{4,}$/.test(value))
+			)
+				Reflect.deleteProperty(config, name);
+		}
+	}
+	if (id === 'connectors.getConfig') return scrub(raw);
+	if (id === 'connectors.listExpanded' && isRecord(raw)) {
+		for (const item of Object.values(raw))
+			if (isRecord(item) && isRecord(item.info)) scrub(item.info.config);
+		return;
+	}
+	if (id === 'connectors.tasks' && Array.isArray(raw)) {
+		for (const task of raw) if (isRecord(task)) scrub(task.config);
+		return;
+	}
+	if (!isRecord(raw)) return;
+	scrub(raw.config);
+	if (id === 'connectors.validate' && Array.isArray(raw.configs)) {
+		for (const item of raw.configs) {
+			if (isRecord(item) && isRecord(item.value))
+				Reflect.deleteProperty(item.value, 'value');
+		}
 	}
 }

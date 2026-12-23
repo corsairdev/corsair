@@ -1,7 +1,7 @@
 ---
 title: "Confluent Cloud API: Environments"
 sidebarTitle: "Environments"
-description: "Confluent Cloud API reference for Environments: 6 `confluent.api.*` operations with input and output types."
+description: "Confluent Cloud API reference for Environments: 7 `confluent.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,12 +13,84 @@ Part of the [Confluent Cloud API reference](/plugins/confluent/api), which lists
 
 `environments.create`
 
+Create an environment without selecting a paid governance package.
+
+**Risk:** `write`
+
+```ts
+await corsair.confluent.api.environments.create({
+	body: { display_name: 'staging' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  display_name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `stream_governance_config` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  self?: string | null,
+  resource_name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stream_governance_config full type">
+
+```text
+{
+  package?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithGovernance
+
+`environments.createWithGovernance`
+
 Create an Environment. The governance package can incur charges.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.confluent.api.environments.create({
+await corsair.confluent.api.environments.createWithGovernance({
 	body: { display_name: 'prod-finance01' },
 });
 ```
@@ -88,7 +160,7 @@ await corsair.confluent.api.environments.create({
 
 `environments.delete`
 
-Delete an Environment.
+Delete the environment and all associated resources, including every Kafka cluster and connector. This cannot be undone.
 
 **Risk:** `destructive`
 

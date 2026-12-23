@@ -82,7 +82,11 @@ it.each(cases)('$id sends the documented request', async (c) => {
 	);
 	for (const [name, value] of Object.entries(c.headers))
 		expect(headers.get(name)).toBe(String(value));
-	expect(headers.get('accept')).toBe('application/json');
+	expect(headers.get('accept')).toBe(
+		c.id.startsWith('scimUsers.')
+			? 'application/scim+json'
+			: 'application/json',
+	);
 	expect(headers.get('content-type')).toBe(
 		c.args.body === undefined ? null : 'application/json',
 	);
@@ -197,4 +201,117 @@ it('returns key IDs without key secrets', async () => {
 	expect(await api.apiKeys.list({})).toEqual({
 		data: [{ id: 'key-id', spec: {} }],
 	});
+});
+it.each([
+	'apiKeys.update',
+	'users.update',
+	'networks.update',
+	'peerings.update',
+	'transitGatewayAttachments.update',
+	'privateLinkAccesses.update',
+	'privateLinkAttachments.update',
+	'privateLinkAttachmentConnections.update',
+	'networkLinkEndpoints.update',
+	'gateways.update',
+	'keys.update',
+	'customConnectPlugins.update',
+	'flinkArtifacts.update',
+	'customConnectPlugins.create',
+	'environments.create',
+] as const)('classifies %s as write', (id) =>
+	expect(endpointMeta[id].riskLevel).toBe('write'),
+);
+it('preserves the vendor code without the message', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ message: key, ...{ errors: [{ code: 'quota_exceeded' }] } },
+			{ status: 400 },
+		),
+	);
+	const e = await call(probe.id, probe.args).catch((e: Error) => e);
+	expect(e).toBeInstanceOf(ApiError);
+	expect(String(e)).toContain('quota_exceeded');
+	expect(String(e)).not.toContain(key);
+});
+it('removes secrets and masks from connector config and refuses to save placeholders', async () => {
+	const c = cases.find((c) => c.id === 'connectors.getConfig')!;
+	const config = {
+		name: 'orders',
+		'connector.class': 'DatagenSource',
+		'kafka.api.secret': key,
+		'connection.url': key,
+		'unknown.mask': '********',
+		'tasks.max': '2',
+	};
+	mock.mockResolvedValueOnce(Response.json(config));
+	expect(await call(c.id, c.args)).toEqual({
+		name: 'orders',
+		'connector.class': 'DatagenSource',
+		'tasks.max': '2',
+	});
+	await expect(
+		call('connectors.replaceConfig', { ...c.args, body: config }),
+	).rejects.toThrow();
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+it('removes target credentials from notification integrations', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ data: [{ id: 'one', target: { webhook_url: key } }] }),
+	);
+	expect(await api.integrations.list({})).toEqual({ data: [{ id: 'one' }] });
+});
+it('prevents access and price changes through metadata operations', () => {
+	expect(
+		endpointSchemas['apiKeys.update'].input.safeParse({
+			id: 'id',
+			body: { spec: { display_name: 'name', owner: { id: 'other' } } },
+		}).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['environments.create'].input.safeParse({
+			body: {
+				display_name: 'test',
+				stream_governance_config: { package: 'ADVANCED' },
+			},
+		}).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['subscriptions.setState'].input.safeParse({
+			id: 'id',
+			body: { current_state: 'ENABLED', integrations: [{ id: 'other' }] },
+		}).success,
+	).toBe(false);
+});
+it('warns about the full environment deletion', () =>
+	expect(endpointMeta['environments.delete'].description).toMatch(
+		/Kafka cluster/,
+	));
+
+it('retries short throttles for reads only', async () => {
+	const check = async (c: Case, wait: number) => {
+		const err = new ApiError(
+			{ method: c.method as 'GET', url: c.id },
+			{
+				status: 429,
+				ok: false,
+				statusText: 'limited',
+				url: c.id,
+				body: undefined,
+			},
+			'limited',
+			{ retryAfter: wait },
+		);
+		const { errorHandlers } = await import('./error-handlers');
+		return errorHandlers.RATE_LIMIT.handler(err);
+	};
+	expect(
+		await check(
+			cases.find((c) => c.risk === 'read' && c.method === 'POST') ?? probe,
+			2000,
+		),
+	).toMatchObject({ maxRetries: 3, headersRetryAfterMs: 2000 });
+	expect(await check(probe, 61000)).toMatchObject({ maxRetries: 0 });
+	expect(
+		await check(cases.find((c) => c.risk === 'destructive')!, 100),
+	).toMatchObject({ maxRetries: 0 });
 });

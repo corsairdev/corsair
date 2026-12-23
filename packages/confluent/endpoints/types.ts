@@ -15,6 +15,23 @@ const numeric = z.union([
 ]);
 const identifier = z.union([z.string(), z.number()]);
 const stringId = identifier.transform(String);
+
+// Connector plugins supply their own flat configuration keys. Never resubmit Confluent's masked values.
+const connectorSettings = z
+	.record(z.string(), z.json())
+	.refine(
+		(v) =>
+			!Object.values(v).some(
+				(x) => typeof x === 'string' && /^\*{4,}$/.test(x),
+			),
+		'Replace masked credentials before saving.',
+	);
+const offsetRows = z.array(
+	z.looseObject({
+		partition: z.record(z.string(), z.json()),
+		offset: z.record(z.string(), z.json()).nullable().optional(),
+	}),
+);
 export const confluentEndpointInputSchemas = {
 	'apiKeys.list': z.lazy(() =>
 		z.strictObject({
@@ -32,19 +49,12 @@ export const confluentEndpointInputSchemas = {
 			body: z.strictObject({
 				spec: z
 					.strictObject({
-						display_name: z.string().optional(),
+						display_name: z.string().min(1).optional(),
 						description: z.string().optional(),
-						expires_at: z.string().optional(),
-						owner: z.strictObject({ id: stringId }).optional(),
-						resource: z
-							.strictObject({
-								id: stringId,
-								environment: z.string().optional(),
-							})
-							.nullable()
-							.optional(),
 					})
-					.optional(),
+					.refine((value) =>
+						Object.keys(value).some((k) => k !== 'environment'),
+					),
 			}),
 		}),
 	),
@@ -66,16 +76,6 @@ export const confluentEndpointInputSchemas = {
 		z.strictObject({
 			page_size: z.number().int().optional(),
 			page_token: z.string().optional(),
-		}),
-	),
-	'environments.create': z.lazy(() =>
-		z.strictObject({
-			body: z.strictObject({
-				display_name: z.string(),
-				stream_governance_config: z
-					.strictObject({ package: z.string() })
-					.optional(),
-			}),
 		}),
 	),
 	'environments.get': z.lazy(() => z.strictObject({ id: pathId })),
@@ -118,10 +118,9 @@ export const confluentEndpointInputSchemas = {
 	'users.update': z.lazy(() =>
 		z.strictObject({
 			id: pathId,
-			body: z.strictObject({
-				email: z.string().optional(),
-				full_name: z.string().optional(),
-			}),
+			body: z
+				.strictObject({ full_name: z.string().min(1).optional() })
+				.refine((value) => Object.keys(value).some((k) => k !== 'environment')),
 		}),
 	),
 	'users.delete': z.lazy(() => z.strictObject({ id: pathId })),
@@ -502,23 +501,6 @@ export const confluentEndpointInputSchemas = {
 			page_token: z.string().optional(),
 		}),
 	),
-	'connectArtifacts.create': z.lazy(() =>
-		z.strictObject({
-			'spec.cloud': z.string(),
-			environment: z.string(),
-			body: z.strictObject({
-				spec: z.strictObject({
-					cloud: z.string(),
-					environment: z.string(),
-					display_name: z.string(),
-					description: z.string().optional(),
-					upload_source: z
-						.looseObject({ location: z.string(), upload_id: stringId })
-						.optional(),
-				}),
-			}),
-		}),
-	),
 	'connectArtifacts.get': z.lazy(() =>
 		z.strictObject({
 			id: pathId,
@@ -623,28 +605,14 @@ export const confluentEndpointInputSchemas = {
 		z.strictObject({
 			id: pathId,
 			body: z.strictObject({
-				spec: z.strictObject({
-					display_name: z.string().optional(),
-					cloud: z.string().optional(),
-					region: z.string().optional(),
-					connection_types: z.array(z.string()).optional(),
-					cidr: z.string().optional(),
-					zones: z.array(z.string()).optional(),
-					zones_info: z
-						.array(
-							z.strictObject({
-								zone_id: stringId.optional(),
-								cidr: z.string().optional(),
-							}),
-						)
-						.optional(),
-					dns_config: z.strictObject({ resolution: z.string() }).optional(),
-					reserved_cidr: z.string().optional(),
-					environment: z.strictObject({
-						id: stringId,
-						environment: z.string().optional(),
-					}),
-				}),
+				spec: z
+					.strictObject({
+						display_name: z.string().min(1).optional(),
+						environment: z.strictObject({ id: stringId }),
+					})
+					.refine((value) =>
+						Object.keys(value).some((k) => k !== 'environment'),
+					),
 			}),
 		}),
 	),
@@ -706,39 +674,14 @@ export const confluentEndpointInputSchemas = {
 		z.strictObject({
 			id: pathId,
 			body: z.strictObject({
-				spec: z.strictObject({
-					display_name: z.string().optional(),
-					cloud: z
-						.union([
-							z.looseObject({
-								kind: z.enum(['AwsPeering']),
-								account: z.string(),
-								vpc: z.string(),
-								routes: z.array(z.string()),
-								customer_region: z.string(),
-							}),
-							z.looseObject({
-								kind: z.enum(['GcpPeering']),
-								project: z.string(),
-								vpc_network: z.string(),
-								import_custom_routes: z.boolean().optional(),
-							}),
-							z.looseObject({
-								kind: z.enum(['AzurePeering']),
-								tenant: z.string(),
-								vnet: z.string(),
-								customer_region: z.string(),
-							}),
-						])
-						.optional(),
-					environment: z.strictObject({
-						id: stringId,
-						environment: z.string().optional(),
-					}),
-					network: z
-						.strictObject({ id: stringId, environment: z.string().optional() })
-						.optional(),
-				}),
+				spec: z
+					.strictObject({
+						display_name: z.string().min(1).optional(),
+						environment: z.strictObject({ id: stringId }),
+					})
+					.refine((value) =>
+						Object.keys(value).some((k) => k !== 'environment'),
+					),
 			}),
 		}),
 	),
@@ -785,24 +728,14 @@ export const confluentEndpointInputSchemas = {
 		z.strictObject({
 			id: pathId,
 			body: z.strictObject({
-				spec: z.strictObject({
-					display_name: z.string().optional(),
-					cloud: z
-						.looseObject({
-							kind: z.enum(['AwsTransitGatewayAttachment']),
-							ram_share_arn: z.string(),
-							transit_gateway_id: stringId,
-							routes: z.array(z.string()),
-						})
-						.optional(),
-					environment: z.strictObject({
-						id: stringId,
-						environment: z.string().optional(),
-					}),
-					network: z
-						.strictObject({ id: stringId, environment: z.string().optional() })
-						.optional(),
-				}),
+				spec: z
+					.strictObject({
+						display_name: z.string().min(1).optional(),
+						environment: z.strictObject({ id: stringId }),
+					})
+					.refine((value) =>
+						Object.keys(value).some((k) => k !== 'environment'),
+					),
 			}),
 		}),
 	),
@@ -857,32 +790,14 @@ export const confluentEndpointInputSchemas = {
 		z.strictObject({
 			id: pathId,
 			body: z.strictObject({
-				spec: z.strictObject({
-					display_name: z.string().optional(),
-					cloud: z
-						.union([
-							z.looseObject({
-								kind: z.enum(['AwsPrivateLinkAccess']),
-								account: z.string(),
-							}),
-							z.looseObject({
-								kind: z.enum(['AzurePrivateLinkAccess']),
-								subscription: z.string(),
-							}),
-							z.looseObject({
-								kind: z.enum(['GcpPrivateServiceConnectAccess']),
-								project: z.string(),
-							}),
-						])
-						.optional(),
-					environment: z.strictObject({
-						id: stringId,
-						environment: z.string().optional(),
-					}),
-					network: z
-						.strictObject({ id: stringId, environment: z.string().optional() })
-						.optional(),
-				}),
+				spec: z
+					.strictObject({
+						display_name: z.string().min(1).optional(),
+						environment: z.strictObject({ id: stringId }),
+					})
+					.refine((value) =>
+						Object.keys(value).some((k) => k !== 'environment'),
+					),
 			}),
 		}),
 	),
@@ -984,17 +899,15 @@ export const confluentEndpointInputSchemas = {
 		z.strictObject({
 			id: pathId,
 			body: z.strictObject({
-				spec: z.strictObject({
-					display_name: z.string().optional(),
-					description: z.string().optional(),
-					environment: z.strictObject({ id: stringId }),
-					network: z
-						.strictObject({ id: stringId, environment: z.string().optional() })
-						.optional(),
-					network_link_service: z
-						.strictObject({ id: stringId, environment: z.string().optional() })
-						.optional(),
-				}),
+				spec: z
+					.strictObject({
+						display_name: z.string().min(1).optional(),
+						description: z.string().optional(),
+						environment: z.strictObject({ id: stringId }),
+					})
+					.refine((value) =>
+						Object.keys(value).some((k) => k !== 'environment'),
+					),
 			}),
 		}),
 	),
@@ -1060,15 +973,14 @@ export const confluentEndpointInputSchemas = {
 		z.strictObject({
 			id: pathId,
 			body: z.strictObject({
-				spec: z.strictObject({
-					display_name: z.string().optional(),
-					cloud: z.string().optional(),
-					region: z.string().optional(),
-					environment: z.strictObject({
-						id: stringId,
-						environment: z.string().optional(),
-					}),
-				}),
+				spec: z
+					.strictObject({
+						display_name: z.string().min(1).optional(),
+						environment: z.strictObject({ id: stringId }),
+					})
+					.refine((value) =>
+						Object.keys(value).some((k) => k !== 'environment'),
+					),
 			}),
 		}),
 	),
@@ -1121,32 +1033,14 @@ export const confluentEndpointInputSchemas = {
 		z.strictObject({
 			id: pathId,
 			body: z.strictObject({
-				spec: z.strictObject({
-					display_name: z.string().optional(),
-					cloud: z
-						.union([
-							z.looseObject({
-								kind: z.enum(['AwsPrivateLinkAttachmentConnection']),
-								vpc_endpoint_id: stringId,
-							}),
-							z.looseObject({
-								kind: z.enum(['AzurePrivateLinkAttachmentConnection']),
-								private_endpoint_resource_id: stringId,
-							}),
-							z.looseObject({
-								kind: z.enum(['GcpPrivateLinkAttachmentConnection']),
-								private_service_connect_connection_id: stringId,
-							}),
-						])
-						.optional(),
-					environment: z.strictObject({
-						id: stringId,
-						environment: z.string().optional(),
-					}),
-					private_link_attachment: z
-						.strictObject({ id: stringId, environment: z.string().optional() })
-						.optional(),
-				}),
+				spec: z
+					.strictObject({
+						display_name: z.string().min(1).optional(),
+						environment: z.strictObject({ id: stringId }),
+					})
+					.refine((value) =>
+						Object.keys(value).some((k) => k !== 'environment'),
+					),
 			}),
 		}),
 	),
@@ -1295,21 +1189,9 @@ export const confluentEndpointInputSchemas = {
 	'keys.update': z.lazy(() =>
 		z.strictObject({
 			id: pathId,
-			body: z.strictObject({
-				key: z
-					.union([
-						z.looseObject({ key_arn: z.string(), kind: z.enum(['AwsKey']) }),
-						z.looseObject({
-							key_id: stringId,
-							key_vault_id: stringId,
-							kind: z.enum(['AzureKey']),
-							tenant_id: stringId,
-						}),
-						z.looseObject({ key_id: stringId, kind: z.enum(['GcpKey']) }),
-					])
-					.optional(),
-				display_name: z.string().optional(),
-			}),
+			body: z
+				.strictObject({ display_name: z.string().min(1).optional() })
+				.refine((value) => Object.keys(value).some((k) => k !== 'environment')),
 		}),
 	),
 	'keys.delete': z.lazy(() => z.strictObject({ id: pathId })),
@@ -1752,27 +1634,6 @@ export const confluentEndpointInputSchemas = {
 			page_token: z.string().optional(),
 		}),
 	),
-	'flinkArtifacts.create': z.lazy(() =>
-		z.strictObject({
-			cloud: z.string(),
-			region: z.string(),
-			body: z.strictObject({
-				cloud: z.string(),
-				region: z.string(),
-				environment: z.string(),
-				display_name: z.string(),
-				class: z.string().optional(),
-				content_format: z.string().optional(),
-				description: z.string().optional(),
-				documentation_link: z.string().optional(),
-				runtime_language: z.string().optional(),
-				upload_source: z.looseObject({
-					location: z.string().optional(),
-					upload_id: stringId.optional(),
-				}),
-			}),
-		}),
-	),
 	'flinkArtifacts.get': z.lazy(() =>
 		z.strictObject({
 			id: pathId,
@@ -1787,49 +1648,13 @@ export const confluentEndpointInputSchemas = {
 			cloud: z.string(),
 			region: z.string(),
 			environment: z.string(),
-			body: z.strictObject({
-				cloud: z.string().optional(),
-				region: z.string().optional(),
-				environment: z.string().optional(),
-				display_name: z.string().optional(),
-				class: z.string().optional(),
-				content_format: z.string().optional(),
-				description: z.string().optional(),
-				documentation_link: z.string().optional(),
-				runtime_language: z.string().optional(),
-				versions: z
-					.array(
-						z.strictObject({
-							version: z.string(),
-							release_notes: z.string().optional(),
-							is_beta: z.boolean().optional(),
-							artifact_id: z.strictObject({
-								cloud: z.string().optional(),
-								region: z.string().optional(),
-								environment: z.string().optional(),
-								display_name: z.string().optional(),
-								class: z.string().optional(),
-								content_format: z.string().optional(),
-								description: z.string().optional(),
-								documentation_link: z.string().optional(),
-								runtime_language: z.string().optional(),
-								versions: z
-									.array(
-										z.strictObject({
-											version: z.string(),
-											release_notes: z.string().optional(),
-											is_beta: z.boolean().optional(),
-											artifact_id: z.json(),
-											upload_source: z.json(),
-										}),
-									)
-									.optional(),
-							}),
-							upload_source: z.record(z.string(), z.json()),
-						}),
-					)
-					.optional(),
-			}),
+			body: z
+				.strictObject({
+					display_name: z.string().min(1).optional(),
+					description: z.string().optional(),
+					documentation_link: z.string().optional(),
+				})
+				.refine((value) => Object.keys(value).some((k) => k !== 'environment')),
 		}),
 	),
 	'flinkArtifacts.delete': z.lazy(() =>
@@ -1915,58 +1740,14 @@ export const confluentEndpointInputSchemas = {
 		z.strictObject({
 			id: pathId,
 			body: z.strictObject({
-				spec: z.strictObject({
-					display_name: z.string().optional(),
-					config: z
-						.union([
-							z.looseObject({
-								kind: z.enum(['AwsEgressPrivateLinkGatewaySpec']),
-								region: z.string(),
-							}),
-							z.looseObject({
-								kind: z.enum(['AwsPrivateNetworkInterfaceGatewaySpec']),
-								region: z.string(),
-								zones: z.array(z.string()),
-							}),
-							z.looseObject({
-								kind: z.enum(['AwsIngressPrivateLinkGatewaySpec']),
-								region: z.string(),
-							}),
-							z.looseObject({
-								kind: z.enum(['AwsPeeringGatewaySpec']),
-								region: z.string(),
-							}),
-							z.looseObject({
-								kind: z.enum(['AzurePeeringGatewaySpec']),
-								region: z.string(),
-							}),
-							z.looseObject({
-								kind: z.enum(['AzureEgressPrivateLinkGatewaySpec']),
-								region: z.string(),
-							}),
-							z.looseObject({
-								kind: z.enum(['AzureIngressPrivateLinkGatewaySpec']),
-								region: z.string(),
-							}),
-							z.looseObject({
-								kind: z.enum(['GcpPeeringGatewaySpec']),
-								region: z.string(),
-							}),
-							z.looseObject({
-								kind: z.enum(['GcpEgressPrivateServiceConnectGatewaySpec']),
-								region: z.string(),
-							}),
-							z.looseObject({
-								kind: z.enum(['GcpIngressPrivateServiceConnectGatewaySpec']),
-								region: z.string(),
-							}),
-						])
-						.optional(),
-					environment: z.strictObject({
-						id: stringId,
-						environment: z.string().optional(),
-					}),
-				}),
+				spec: z
+					.strictObject({
+						display_name: z.string().min(1).optional(),
+						environment: z.strictObject({ id: stringId }),
+					})
+					.refine((value) =>
+						Object.keys(value).some((k) => k !== 'environment'),
+					),
 			}),
 		}),
 	),
@@ -2003,15 +1784,15 @@ export const confluentEndpointInputSchemas = {
 		z.strictObject({
 			id: pathId,
 			body: z.strictObject({
-				spec: z.strictObject({
-					cloud: z.string().optional(),
-					display_name: z.string().optional(),
-					description: z.string().optional(),
-					environment: z.strictObject({
-						id: stringId,
-						environment: z.string().optional(),
-					}),
-				}),
+				spec: z
+					.strictObject({
+						display_name: z.string().min(1).optional(),
+						description: z.string().optional(),
+						environment: z.strictObject({ id: stringId }),
+					})
+					.refine((value) =>
+						Object.keys(value).some((k) => k !== 'environment'),
+					),
 			}),
 		}),
 	),
@@ -2020,29 +1801,6 @@ export const confluentEndpointInputSchemas = {
 	),
 	'customConnectPluginVersions.list': z.lazy(() =>
 		z.strictObject({ plugin_id: pathId, environment: z.string() }),
-	),
-	'customConnectPluginVersions.create': z.lazy(() =>
-		z.strictObject({
-			plugin_id: pathId,
-			body: z.strictObject({
-				spec: z.strictObject({
-					version: z.string(),
-					sensitive_config_properties: z.array(z.string()).optional(),
-					documentation_link: z.string().optional(),
-					connector_classes: z.array(
-						z.strictObject({ class_name: z.string(), type: z.string() }),
-					),
-					upload_source: z.looseObject({
-						location: z.string(),
-						upload_id: stringId,
-					}),
-					environment: z.strictObject({
-						id: stringId,
-						environment: z.string().optional(),
-					}),
-				}),
-			}),
-		}),
 	),
 	'customConnectPluginVersions.get': z.lazy(() =>
 		z.strictObject({ plugin_id: pathId, id: pathId, environment: z.string() }),
@@ -2134,6 +1892,185 @@ export const confluentEndpointInputSchemas = {
 			id: pathId,
 			body: z.strictObject({ display_name: z.string().min(1) }),
 		}),
+	),
+	'environments.createWithGovernance': z.lazy(() =>
+		z.strictObject({
+			body: z.strictObject({
+				display_name: z.string(),
+				stream_governance_config: z
+					.strictObject({ package: z.string() })
+					.optional(),
+			}),
+		}),
+	),
+	'environments.create': z.lazy(() =>
+		z.strictObject({
+			body: z.strictObject({ display_name: z.string().min(1) }),
+		}),
+	),
+	'subscriptions.setState': z.lazy(() =>
+		z.strictObject({
+			id: pathId,
+			body: z.strictObject({ current_state: z.enum(['ENABLED', 'DISABLED']) }),
+		}),
+	),
+	'resourcePreferences.setState': z.lazy(() =>
+		z.strictObject({
+			id: pathId,
+			body: z.strictObject({ current_state: z.enum(['ENABLED', 'DISABLED']) }),
+		}),
+	),
+	'resourceSubscriptions.setState': z.lazy(() =>
+		z.strictObject({
+			id: pathId,
+			body: z.strictObject({ current_state: z.enum(['ENABLED', 'DISABLED']) }),
+		}),
+	),
+	'connectors.list': z.lazy(() =>
+		z.strictObject({ environment_id: pathId, kafka_cluster_id: pathId }),
+	),
+	'connectors.create': z.lazy(() =>
+		z.strictObject({
+			environment_id: pathId,
+			kafka_cluster_id: pathId,
+			body: z.strictObject({
+				name: z.string().min(1),
+				config: connectorSettings,
+				offsets: offsetRows.optional(),
+			}),
+		}),
+	),
+	'connectors.listExpanded': z.lazy(() =>
+		z.strictObject({ environment_id: pathId, kafka_cluster_id: pathId }),
+	),
+	'connectors.getConfig': z.lazy(() =>
+		z.strictObject({
+			environment_id: pathId,
+			kafka_cluster_id: pathId,
+			connector_name: pathId,
+		}),
+	),
+	'connectors.replaceConfig': z.lazy(() =>
+		z.strictObject({
+			environment_id: pathId,
+			kafka_cluster_id: pathId,
+			connector_name: pathId,
+			body: connectorSettings,
+		}),
+	),
+	'connectors.get': z.lazy(() =>
+		z.strictObject({
+			environment_id: pathId,
+			kafka_cluster_id: pathId,
+			connector_name: pathId,
+		}),
+	),
+	'connectors.delete': z.lazy(() =>
+		z.strictObject({
+			environment_id: pathId,
+			kafka_cluster_id: pathId,
+			connector_name: pathId,
+		}),
+	),
+	'connectors.pause': z.lazy(() =>
+		z.strictObject({
+			environment_id: pathId,
+			kafka_cluster_id: pathId,
+			connector_name: pathId,
+		}),
+	),
+	'connectors.resume': z.lazy(() =>
+		z.strictObject({
+			environment_id: pathId,
+			kafka_cluster_id: pathId,
+			connector_name: pathId,
+		}),
+	),
+	'connectors.restart': z.lazy(() =>
+		z.strictObject({
+			environment_id: pathId,
+			kafka_cluster_id: pathId,
+			connector_name: pathId,
+		}),
+	),
+	'connectors.status': z.lazy(() =>
+		z.strictObject({
+			environment_id: pathId,
+			kafka_cluster_id: pathId,
+			connector_name: pathId,
+		}),
+	),
+	'connectors.tasks': z.lazy(() =>
+		z.strictObject({
+			environment_id: pathId,
+			kafka_cluster_id: pathId,
+			connector_name: pathId,
+		}),
+	),
+	'connectors.plugins': z.lazy(() =>
+		z.strictObject({ environment_id: pathId, kafka_cluster_id: pathId }),
+	),
+	'connectors.validate': z.lazy(() =>
+		z.strictObject({
+			environment_id: pathId,
+			kafka_cluster_id: pathId,
+			plugin_name: pathId,
+			body: connectorSettings,
+		}),
+	),
+	'connectors.translate': z.lazy(() =>
+		z.strictObject({
+			environment_id: pathId,
+			kafka_cluster_id: pathId,
+			plugin_name: pathId,
+			body: connectorSettings,
+		}),
+	),
+	'connectors.offsets': z.lazy(() =>
+		z.strictObject({
+			environment_id: pathId,
+			kafka_cluster_id: pathId,
+			connector_name: pathId,
+		}),
+	),
+	'connectors.changeOffsets': z.lazy(() =>
+		z.strictObject({
+			environment_id: pathId,
+			kafka_cluster_id: pathId,
+			connector_name: pathId,
+			body: z.discriminatedUnion('type', [
+				z.strictObject({
+					type: z.literal('PATCH'),
+					offsets: offsetRows.min(1),
+				}),
+				z.strictObject({
+					type: z.literal('DELETE'),
+					offsets: offsetRows.optional(),
+				}),
+			]),
+		}),
+	),
+	'connectors.offsetStatus': z.lazy(() =>
+		z.strictObject({
+			environment_id: pathId,
+			kafka_cluster_id: pathId,
+			connector_name: pathId,
+		}),
+	),
+	'integrations.list': z.lazy(() =>
+		z.strictObject({
+			resource: z.string().optional(),
+			resource_type: z.string().optional(),
+			page_size: z.number().int().positive().optional(),
+			page_token: z.string().optional(),
+		}),
+	),
+	'scimUsers.find': z.lazy(() =>
+		z.strictObject({ connection_name: pathId, filter: z.string().min(1) }),
+	),
+	'integrations.get': z.lazy(() => z.strictObject({ id: pathId })),
+	'scimUsers.get': z.lazy(() =>
+		z.strictObject({ connection_name: pathId, id: pathId }),
 	),
 };
 export const confluentEndpointOutputSchemas = {
@@ -2248,26 +2185,6 @@ export const confluentEndpointOutputSchemas = {
 				})
 				.nullish(),
 			data: z.array(z.looseObject({ id: identifier.nullish() })),
-		}),
-	),
-	'environments.create': z.lazy(() =>
-		z.looseObject({
-			api_version: z.string().nullish(),
-			kind: z.string().nullish(),
-			id: identifier.nullish(),
-			metadata: z
-				.looseObject({
-					self: z.string().nullish(),
-					resource_name: z.string().nullish(),
-					created_at: z.string().nullish(),
-					updated_at: z.string().nullish(),
-					deleted_at: z.string().nullish(),
-				})
-				.nullish(),
-			display_name: z.string().nullish(),
-			stream_governance_config: z
-				.looseObject({ package: z.string().nullish() })
-				.nullish(),
 		}),
 	),
 	'environments.get': z.lazy(() =>
@@ -3384,35 +3301,6 @@ export const confluentEndpointOutputSchemas = {
 			data: z.array(
 				z.looseObject({ id: identifier.nullish(), status: z.json().nullish() }),
 			),
-		}),
-	),
-	'connectArtifacts.create': z.lazy(() =>
-		z.looseObject({
-			api_version: z.string().nullish(),
-			kind: z.string().nullish(),
-			id: identifier.nullish(),
-			metadata: z
-				.looseObject({
-					self: z.string().nullish(),
-					resource_name: z.string().nullish(),
-					created_at: z.string().nullish(),
-					updated_at: z.string().nullish(),
-					deleted_at: z.string().nullish(),
-				})
-				.nullish(),
-			spec: z
-				.looseObject({
-					cloud: z.string().nullish(),
-					environment: z.string().nullish(),
-					display_name: z.string().nullish(),
-					description: z.string().nullish(),
-					content_format: z.string().nullish(),
-					upload_source: z.record(z.string(), z.json()).nullish(),
-					plugins: z.array(z.json()).nullish(),
-					usages: z.array(z.json()).nullish(),
-				})
-				.nullish(),
-			status: z.looseObject({ phase: z.string().nullish() }).nullish(),
 		}),
 	),
 	'connectArtifacts.get': z.lazy(() =>
@@ -5912,32 +5800,6 @@ export const confluentEndpointOutputSchemas = {
 			),
 		}),
 	),
-	'flinkArtifacts.create': z.lazy(() =>
-		z.looseObject({
-			api_version: z.string().nullish(),
-			kind: z.string().nullish(),
-			id: identifier.nullish(),
-			metadata: z
-				.looseObject({
-					self: z.string().nullish(),
-					resource_name: z.string().nullish(),
-					created_at: z.string().nullish(),
-					updated_at: z.string().nullish(),
-					deleted_at: z.string().nullish(),
-				})
-				.nullish(),
-			cloud: z.string().nullish(),
-			region: z.string().nullish(),
-			environment: z.string().nullish(),
-			display_name: z.string().nullish(),
-			class: z.string().nullish(),
-			content_format: z.string().nullish(),
-			description: z.string().nullish(),
-			documentation_link: z.string().nullish(),
-			runtime_language: z.string().nullish(),
-			versions: z.array(z.looseObject({})).nullish(),
-		}),
-	),
 	'flinkArtifacts.get': z.lazy(() =>
 		z.looseObject({
 			api_version: z.string().nullish(),
@@ -6209,39 +6071,6 @@ export const confluentEndpointOutputSchemas = {
 			data: z.array(z.looseObject({})),
 		}),
 	),
-	'customConnectPluginVersions.create': z.lazy(() =>
-		z.looseObject({
-			api_version: z.string().nullish(),
-			kind: z.string().nullish(),
-			id: identifier.nullish(),
-			metadata: z
-				.looseObject({
-					self: z.string().nullish(),
-					resource_name: z.string().nullish(),
-					created_at: z.string().nullish(),
-					updated_at: z.string().nullish(),
-					deleted_at: z.string().nullish(),
-				})
-				.nullish(),
-			spec: z
-				.looseObject({
-					version: z.string().nullish(),
-					sensitive_config_properties: z.array(z.string()).nullish(),
-					documentation_link: z.string().nullish(),
-					content_format: z.string().nullish(),
-					connector_classes: z.array(z.json()).nullish(),
-					upload_source: z.record(z.string(), z.json()).nullish(),
-					environment: z.looseObject({ id: identifier.nullish() }).nullish(),
-				})
-				.nullish(),
-			status: z
-				.looseObject({
-					phase: z.string().nullish(),
-					error_message: z.string().nullish(),
-				})
-				.nullish(),
-		}),
-	),
 	'customConnectPluginVersions.get': z.lazy(() =>
 		z.looseObject({
 			api_version: z.string().nullish(),
@@ -6431,6 +6260,243 @@ export const confluentEndpointOutputSchemas = {
 			stream_governance_config: z
 				.looseObject({ package: z.string().nullish() })
 				.nullish(),
+		}),
+	),
+	'environments.createWithGovernance': z.lazy(() =>
+		z.looseObject({
+			api_version: z.string().nullish(),
+			kind: z.string().nullish(),
+			id: identifier.nullish(),
+			metadata: z
+				.looseObject({
+					self: z.string().nullish(),
+					resource_name: z.string().nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					deleted_at: z.string().nullish(),
+				})
+				.nullish(),
+			display_name: z.string().nullish(),
+			stream_governance_config: z
+				.looseObject({ package: z.string().nullish() })
+				.nullish(),
+		}),
+	),
+	'environments.create': z.lazy(() =>
+		z.looseObject({
+			api_version: z.string().nullish(),
+			kind: z.string().nullish(),
+			id: identifier.nullish(),
+			metadata: z
+				.looseObject({
+					self: z.string().nullish(),
+					resource_name: z.string().nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					deleted_at: z.string().nullish(),
+				})
+				.nullish(),
+			display_name: z.string().nullish(),
+			stream_governance_config: z
+				.looseObject({ package: z.string().nullish() })
+				.nullish(),
+		}),
+	),
+	'subscriptions.setState': z.lazy(() =>
+		z.looseObject({
+			api_version: z.string().nullish(),
+			kind: z.string().nullish(),
+			id: identifier.nullish(),
+			metadata: z
+				.looseObject({
+					self: z.string().nullish(),
+					resource_name: z.string().nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					deleted_at: z.string().nullish(),
+				})
+				.nullish(),
+			current_state: z.string().nullish(),
+			notification_type: z
+				.looseObject({
+					id: identifier.nullish(),
+					related: z.string().nullish(),
+					resource_name: z.string().nullish(),
+				})
+				.nullish(),
+			integrations: z
+				.array(z.looseObject({ id: identifier.nullish() }))
+				.nullish(),
+		}),
+	),
+	'resourcePreferences.setState': z.lazy(() =>
+		z.looseObject({
+			api_version: z.string().nullish(),
+			kind: z.string().nullish(),
+			id: identifier.nullish(),
+			metadata: z
+				.looseObject({
+					self: z.string().nullish(),
+					resource_name: z.string().nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					deleted_at: z.string().nullish(),
+				})
+				.nullish(),
+			resource: z.string().nullish(),
+			resource_type: z.string().nullish(),
+			current_state: z.string().nullish(),
+		}),
+	),
+	'resourceSubscriptions.setState': z.lazy(() =>
+		z.looseObject({
+			api_version: z.string().nullish(),
+			kind: z.string().nullish(),
+			id: identifier.nullish(),
+			metadata: z
+				.looseObject({
+					self: z.string().nullish(),
+					resource_name: z.string().nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					deleted_at: z.string().nullish(),
+				})
+				.nullish(),
+			resource: z.string().nullish(),
+			resource_type: z.string().nullish(),
+			current_state: z.string().nullish(),
+			notification_type: z
+				.looseObject({
+					id: identifier.nullish(),
+					related: z.string().nullish(),
+					resource_name: z.string().nullish(),
+				})
+				.nullish(),
+			integrations: z
+				.array(z.looseObject({ id: identifier.nullish() }))
+				.nullish(),
+		}),
+	),
+	'connectors.list': z.lazy(() => z.array(z.string())),
+	'connectors.create': z.lazy(() =>
+		z.looseObject({
+			name: z.string(),
+			config: z.record(z.string(), z.json()).optional(),
+			type: z.string().optional(),
+		}),
+	),
+	'connectors.listExpanded': z.lazy(() =>
+		z.record(
+			z.string(),
+			z.looseObject({
+				info: z
+					.looseObject({
+						name: z.string(),
+						config: z.record(z.string(), z.json()).optional(),
+						type: z.string().optional(),
+					})
+					.optional(),
+				status: z.json().optional(),
+				id: z.json().optional(),
+			}),
+		),
+	),
+	'connectors.getConfig': z.lazy(() => z.record(z.string(), z.json())),
+	'connectors.replaceConfig': z.lazy(() =>
+		z.looseObject({
+			name: z.string(),
+			config: z.record(z.string(), z.json()).optional(),
+			type: z.string().optional(),
+		}),
+	),
+	'connectors.get': z.lazy(() =>
+		z.looseObject({
+			name: z.string(),
+			config: z.record(z.string(), z.json()).optional(),
+			type: z.string().optional(),
+		}),
+	),
+	'connectors.delete': z.lazy(() =>
+		z.looseObject({ error: z.json().nullish() }).nullable(),
+	),
+	'connectors.pause': z.lazy(() => z.null()),
+	'connectors.resume': z.lazy(() => z.null()),
+	'connectors.restart': z.lazy(() => z.null()),
+	'connectors.status': z.lazy(() =>
+		z.looseObject({
+			name: z.string(),
+			connector: z.looseObject({ state: z.string() }),
+			tasks: z.array(z.json()).optional(),
+		}),
+	),
+	'connectors.tasks': z.lazy(() =>
+		z.array(z.looseObject({ id: z.json(), config: z.json().optional() })),
+	),
+	'connectors.plugins': z.lazy(() =>
+		z.array(z.looseObject({ class: z.string(), type: z.string() })),
+	),
+	'connectors.validate': z.lazy(() =>
+		z.looseObject({
+			error_count: numeric,
+			configs: z.array(z.json()).optional(),
+		}),
+	),
+	'connectors.translate': z.lazy(() =>
+		z.looseObject({
+			config: z.json().optional(),
+			errors: z.json().optional(),
+			warnings: z.json().optional(),
+		}),
+	),
+	'connectors.offsets': z.lazy(() =>
+		z.looseObject({ name: z.string().optional(), id: z.string().optional() }),
+	),
+	'connectors.changeOffsets': z.lazy(() =>
+		z.looseObject({ name: z.string().optional(), id: z.string().optional() }),
+	),
+	'connectors.offsetStatus': z.lazy(() =>
+		z.looseObject({ request: z.json(), status: z.json() }),
+	),
+	'integrations.list': z.lazy(() =>
+		z.looseObject({
+			data: z.array(
+				z.object({
+					id: z.string(),
+					display_name: z.string().optional(),
+					description: z.string().nullish(),
+					kind: z.string().optional(),
+					metadata: z.json().optional(),
+				}),
+			),
+			metadata: z.json().optional(),
+		}),
+	),
+	'scimUsers.find': z.lazy(() =>
+		z.looseObject({
+			Resources: z.array(
+				z.looseObject({
+					id: z.string(),
+					userName: z.string().optional(),
+					active: z.boolean().optional(),
+				}),
+			),
+			totalResults: numeric.optional(),
+		}),
+	),
+	'integrations.get': z.lazy(() =>
+		z.object({
+			id: z.string(),
+			display_name: z.string().optional(),
+			description: z.string().nullish(),
+			kind: z.string().optional(),
+			metadata: z.json().optional(),
+		}),
+	),
+	'scimUsers.get': z.lazy(() =>
+		z.looseObject({
+			id: z.string(),
+			userName: z.string().optional(),
+			active: z.boolean().optional(),
 		}),
 	),
 };

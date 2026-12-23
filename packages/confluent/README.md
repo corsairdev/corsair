@@ -2,7 +2,7 @@
 
 Manage Confluent Cloud environments, Kafka clusters, compute pools, service accounts, role bindings and private networks.
 
-In Confluent Cloud, open API keys and create a Cloud management key for a service account with access to list environments. Save the key ID and secret separately. Begin with environments.list. Use page_token from the metadata.next URL for another page. Cloud management credentials do not grant access to Kafka data, Schema Registry subjects or SQL sessions. Creating or scaling clusters, networks and compute pools can incur charges. Check the resource status before retrying a change.
+In Confluent Cloud, open API keys and create a Cloud management key for a service account with access to list environments. Save the key ID and secret separately. Begin with environments.list. Use page_token from the metadata.next URL for another page. Cloud management credentials do not grant access to Kafka data, Schema Registry subjects or SQL sessions. Creating or scaling clusters, networks and compute pools can incur charges. Use connectors.list with the environment and Kafka cluster IDs. Before replacing a configuration, provide new credentials for every masked value. Check the resource status before retrying a change.
 
 Install with `pnpm add corsair @corsair-dev/confluent zod`.
 

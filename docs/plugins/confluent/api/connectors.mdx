@@ -1,0 +1,699 @@
+---
+title: "Confluent Cloud API: Connectors"
+sidebarTitle: "Connectors"
+description: "Confluent Cloud API reference for Connectors: 18 `confluent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Confluent Cloud API reference](/plugins/confluent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changeOffsets
+
+`connectors.changeOffsets`
+
+Temporarily stop the connector while resetting offsets. Records may be skipped or replayed. Check connectors.offsetStatus before another request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.confluent.api.connectors.changeOffsets({
+	environment_id: 'env-abc',
+	kafka_cluster_id: 'lkc-abc',
+	connector_name: 'orders',
+	body: {
+		type: 'PATCH',
+		offsets: [{
+			partition: { kafka_partition: 0, kafka_topic: 'topic_A' },
+			offset: { kafka_offset: 1000 },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment_id` | `string \| number` | Yes | — |
+| `kafka_cluster_id` | `string \| number` | Yes | — |
+| `connector_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: PATCH,
+  offsets: {
+    partition: Record<string, JsonValue>,
+    offset?: Record<string, JsonValue> | null
+  }[]
+} | {
+  type: DELETE,
+  offsets?: {
+    partition: Record<string, JsonValue>,
+    offset?: Record<string, JsonValue> | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `id` | `string` | No | — |
+
+
+
+---
+
+## create
+
+`connectors.create`
+
+Start a new managed connector. It can bill for tasks and move data immediately.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.confluent.api.connectors.create({
+	environment_id: 'env-abc',
+	kafka_cluster_id: 'lkc-abc',
+	body: {
+		name: 'orders',
+		config: {
+			'connector.class': 'DatagenSource',
+			'kafka.auth.mode': 'SERVICE_ACCOUNT',
+			'kafka.service.account.id': 'sa-example',
+			'kafka.topic': 'orders',
+			quickstart: 'ORDERS',
+			'tasks.max': '1',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment_id` | `string \| number` | Yes | — |
+| `kafka_cluster_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  config: Record<string, JsonValue>,
+  offsets?: {
+    partition: Record<string, JsonValue>,
+    offset?: Record<string, JsonValue> | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `config` | `Record<string, JsonValue>` | No | — |
+| `type` | `string` | No | — |
+
+
+
+---
+
+## delete
+
+`connectors.delete`
+
+Delete the connector and stop its tasks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.confluent.api.connectors.delete({ environment_id: 'env-abc', kafka_cluster_id: 'lkc-abc', connector_name: 'orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment_id` | `string \| number` | Yes | — |
+| `kafka_cluster_id` | `string \| number` | Yes | — |
+| `connector_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## get
+
+`connectors.get`
+
+Read the connector, tasks and nonsecret settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.confluent.api.connectors.get({ environment_id: 'env-abc', kafka_cluster_id: 'lkc-abc', connector_name: 'orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment_id` | `string \| number` | Yes | — |
+| `kafka_cluster_id` | `string \| number` | Yes | — |
+| `connector_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `config` | `Record<string, JsonValue>` | No | — |
+| `type` | `string` | No | — |
+
+
+
+---
+
+## getConfig
+
+`connectors.getConfig`
+
+Read configuration. Supply fresh credentials when replacing the settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.confluent.api.connectors.getConfig({ environment_id: 'env-abc', kafka_cluster_id: 'lkc-abc', connector_name: 'orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment_id` | `string \| number` | Yes | — |
+| `kafka_cluster_id` | `string \| number` | Yes | — |
+| `connector_name` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## list
+
+`connectors.list`
+
+List connector names.
+
+**Risk:** `read`
+
+```ts
+await corsair.confluent.api.connectors.list({ environment_id: 'env-abc', kafka_cluster_id: 'lkc-abc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment_id` | `string \| number` | Yes | — |
+| `kafka_cluster_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## listExpanded
+
+`connectors.listExpanded`
+
+List connector IDs, settings and status by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.confluent.api.connectors.listExpanded({ environment_id: 'env-abc', kafka_cluster_id: 'lkc-abc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment_id` | `string \| number` | Yes | — |
+| `kafka_cluster_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  info?: {
+    name: string,
+    config?: Record<string, JsonValue>,
+    type?: string
+  },
+  status?: JsonValue,
+  id?: JsonValue
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## offsets
+
+`connectors.offsets`
+
+Read the current source or sink offsets.
+
+**Risk:** `read`
+
+```ts
+await corsair.confluent.api.connectors.offsets({ environment_id: 'env-abc', kafka_cluster_id: 'lkc-abc', connector_name: 'orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment_id` | `string \| number` | Yes | — |
+| `kafka_cluster_id` | `string \| number` | Yes | — |
+| `connector_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `id` | `string` | No | — |
+
+
+
+---
+
+## offsetStatus
+
+`connectors.offsetStatus`
+
+Read the current offset change request and its status.
+
+**Risk:** `read`
+
+```ts
+await corsair.confluent.api.connectors.offsetStatus({ environment_id: 'env-abc', kafka_cluster_id: 'lkc-abc', connector_name: 'orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment_id` | `string \| number` | Yes | — |
+| `kafka_cluster_id` | `string \| number` | Yes | — |
+| `connector_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `JsonValue` | Yes | — |
+| `status` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## pause
+
+`connectors.pause`
+
+Request a pause in data transfer. Check connectors.status for completion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.confluent.api.connectors.pause({ environment_id: 'env-abc', kafka_cluster_id: 'lkc-abc', connector_name: 'orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment_id` | `string \| number` | Yes | — |
+| `kafka_cluster_id` | `string \| number` | Yes | — |
+| `connector_name` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## plugins
+
+`connectors.plugins`
+
+List managed connector plugins.
+
+**Risk:** `read`
+
+```ts
+await corsair.confluent.api.connectors.plugins({ environment_id: 'env-abc', kafka_cluster_id: 'lkc-abc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment_id` | `string \| number` | Yes | — |
+| `kafka_cluster_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  class: string,
+  type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceConfig
+
+`connectors.replaceConfig`
+
+Create a connector or replace all its settings. Supply the full configuration with fresh credentials. This can start billing or interrupt delivery.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.confluent.api.connectors.replaceConfig({
+	environment_id: 'env-abc',
+	kafka_cluster_id: 'lkc-abc',
+	connector_name: 'orders',
+	body: {
+		name: 'orders',
+		'connector.class': 'DatagenSource',
+		'kafka.auth.mode': 'SERVICE_ACCOUNT',
+		'kafka.service.account.id': 'sa-example',
+		'kafka.topic': 'orders',
+		quickstart: 'ORDERS',
+		'tasks.max': '1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment_id` | `string \| number` | Yes | — |
+| `kafka_cluster_id` | `string \| number` | Yes | — |
+| `connector_name` | `string \| number` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `config` | `Record<string, JsonValue>` | No | — |
+| `type` | `string` | No | — |
+
+
+
+---
+
+## restart
+
+`connectors.restart`
+
+Restart the connector. Delivery may pause until the restart completes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.confluent.api.connectors.restart({ environment_id: 'env-abc', kafka_cluster_id: 'lkc-abc', connector_name: 'orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment_id` | `string \| number` | Yes | — |
+| `kafka_cluster_id` | `string \| number` | Yes | — |
+| `connector_name` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## resume
+
+`connectors.resume`
+
+Resume connector tasks and billing. Check connectors.status for completion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.confluent.api.connectors.resume({ environment_id: 'env-abc', kafka_cluster_id: 'lkc-abc', connector_name: 'orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment_id` | `string \| number` | Yes | — |
+| `kafka_cluster_id` | `string \| number` | Yes | — |
+| `connector_name` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## status
+
+`connectors.status`
+
+Check the state of a connector and its tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.confluent.api.connectors.status({ environment_id: 'env-abc', kafka_cluster_id: 'lkc-abc', connector_name: 'orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment_id` | `string \| number` | Yes | — |
+| `kafka_cluster_id` | `string \| number` | Yes | — |
+| `connector_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `connector` | `object` | Yes | — |
+| `tasks` | `JsonValue[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="connector full type">
+
+```text
+{
+  state: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasks
+
+`connectors.tasks`
+
+List connector tasks and their settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.confluent.api.connectors.tasks({ environment_id: 'env-abc', kafka_cluster_id: 'lkc-abc', connector_name: 'orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment_id` | `string \| number` | Yes | — |
+| `kafka_cluster_id` | `string \| number` | Yes | — |
+| `connector_name` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: JsonValue,
+  config?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## translate
+
+`connectors.translate`
+
+Translate settings into managed connector format. Sensitive settings stay masked.
+
+**Risk:** `read`
+
+```ts
+await corsair.confluent.api.connectors.translate({
+	environment_id: 'env-abc',
+	kafka_cluster_id: 'lkc-abc',
+	plugin_name: 'GcsSink',
+	body: { 'connector.class': 'GcsSink', topics: 'orders' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment_id` | `string \| number` | Yes | — |
+| `kafka_cluster_id` | `string \| number` | Yes | — |
+| `plugin_name` | `string \| number` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `JsonValue` | No | — |
+| `errors` | `JsonValue` | No | — |
+| `warnings` | `JsonValue` | No | — |
+
+
+
+---
+
+## validate
+
+`connectors.validate`
+
+Validate connector settings without starting a connector.
+
+**Risk:** `read`
+
+```ts
+await corsair.confluent.api.connectors.validate({
+	environment_id: 'env-abc',
+	kafka_cluster_id: 'lkc-abc',
+	plugin_name: 'GcsSink',
+	body: { 'connector.class': 'GcsSink', topics: 'orders' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment_id` | `string \| number` | Yes | — |
+| `kafka_cluster_id` | `string \| number` | Yes | — |
+| `plugin_name` | `string \| number` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error_count` | `number \| string` | Yes | — |
+| `configs` | `JsonValue[]` | No | — |
+
+
+
+---
+
