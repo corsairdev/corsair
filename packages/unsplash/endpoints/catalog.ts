@@ -669,6 +669,9 @@ export const endpointSchemas = {
 		output: operations['users.get'].output,
 	},
 } satisfies RequiredPluginEndpointSchemas<typeof endpoints>;
+// https://help.unsplash.com/en/articles/2511245-unsplash-api-guidelines
+const photoRules =
+	'Where you show a photo, load it from its urls and credit the photographer and Unsplash with the names and links in its credit field. Once the user picks a photo to use, pass its links.download_location to photos.trackDownload.';
 export const meta = {
 	'photos.trackDownload': {
 		riskLevel: 'write',
@@ -691,7 +694,7 @@ export const meta = {
 	},
 	'collections.listPhotos': {
 		riskLevel: 'read',
-		description: 'Page through the photos in a collection.',
+		description: `Page through the photos in a collection. ${photoRules}`,
 	},
 	'collections.removePhoto': {
 		riskLevel: 'destructive',
@@ -729,17 +732,15 @@ export const meta = {
 	},
 	'photos.list': {
 		riskLevel: 'read',
-		description: 'Page through photos in the Editorial feed.',
+		description: `Page through photos in the Editorial feed. ${photoRules}`,
 	},
 	'photos.getRandom': {
 		riskLevel: 'read',
-		description:
-			'Get one random photo or an array of up to 30 photos by setting count. Filter by query, collections, topics, user, or orientation.',
+		description: `Get one random photo or an array of up to 30 photos by setting count. Filter by query, collections, topics, user, or orientation. ${photoRules}`,
 	},
 	'photos.get': {
 		riskLevel: 'read',
-		description:
-			'Get one photo, including its hotlinking and download-tracking URLs.',
+		description: `Get one photo, including its hotlinking and download-tracking URLs. ${photoRules}`,
 	},
 	'photos.update': {
 		riskLevel: 'destructive',
@@ -758,8 +759,7 @@ export const meta = {
 	},
 	'photos.search': {
 		riskLevel: 'read',
-		description:
-			'Search photos by keyword, orientation, color, and collection. Language filtering needs Unsplash beta access.',
+		description: `Search photos by keyword, orientation, color, and collection. Language filtering needs Unsplash beta access. ${photoRules}`,
 	},
 	'users.search': {
 		riskLevel: 'read',
@@ -779,7 +779,7 @@ export const meta = {
 	},
 	'topics.listPhotos': {
 		riskLevel: 'read',
-		description: 'Page through the photos assigned to a topic.',
+		description: `Page through the photos assigned to a topic. ${photoRules}`,
 	},
 	'topics.list': {
 		riskLevel: 'read',
@@ -792,8 +792,7 @@ export const meta = {
 	},
 	'users.listPhotos': {
 		riskLevel: 'read',
-		description:
-			'Page through photos uploaded by the user. Stats and sorting options are optional.',
+		description: `Page through photos uploaded by the user. Stats and sorting options are optional. ${photoRules}`,
 	},
 	'users.getStatistics': {
 		riskLevel: 'read',

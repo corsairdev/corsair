@@ -156,6 +156,168 @@ it('does not retry an exhausted hourly quota', async () => {
 	expect(wire).toHaveBeenCalledTimes(1);
 });
 
+// The fields that matter here from the photo in https://unsplash.com/documentation#get-a-photo
+const image = 'https://images.unsplash.com/photo-1417325384643-aac51acc9e5d';
+const photo = {
+	id: 'Dwu85P9SOIk',
+	width: 2448,
+	height: 3264,
+	description: 'A man drinking a coffee.',
+	urls: {
+		raw: `${image}?ixid=M3wxMTc4ODl8MHwxfHNlYXJjaHwxfHxjb2ZmZWV8ZW58MHx8fHwx&ixlib=rb-4.0.3`,
+		regular: `${image}?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc4ODl8MHwxfHNlYXJjaHwxfHxjb2ZmZWV8ZW58MHx8fHwx&ixlib=rb-4.0.3&q=80&w=1080&s=a8d9%2Bb`,
+		small_s3:
+			'https://s3.us-west-2.amazonaws.com/images.unsplash.com/small/photo-1417325384643-aac51acc9e5d',
+	},
+	links: {
+		self: `${host}/photos/Dwu85P9SOIk`,
+		html: 'https://unsplash.com/photos/Dwu85P9SOIk',
+		download: 'https://unsplash.com/photos/Dwu85P9SOIk/download',
+		download_location: `${host}/photos/Dwu85P9SOIk/download?ixid=M3wxMTc4ODl8MHwxfHNlYXJjaHwxfHxjb2ZmZWV8ZW58MHx8fHwx`,
+	},
+	user: {
+		id: 'QPxL2MGqfrw',
+		username: 'exampleuser',
+		name: 'Joe Example',
+		links: {
+			self: `${host}/users/exampleuser`,
+			html: 'https://unsplash.com/@exampleuser',
+		},
+	},
+};
+const creditFrom = (app: string) => ({
+	photographer: 'Joe Example',
+	photographer_url: `https://unsplash.com/@exampleuser?utm_source=${app}&utm_medium=referral`,
+	photo_url: `https://unsplash.com/photos/Dwu85P9SOIk?utm_source=${app}&utm_medium=referral`,
+	unsplash_url: `https://unsplash.com/?utm_source=${app}&utm_medium=referral`,
+});
+
+describe('photo credits', () => {
+	const own = (appName?: string) =>
+		createCorsair({ plugins: [unsplash({ key: testKey, appName })] }).unsplash
+			.api;
+	const credited = own('acme-slides');
+
+	it('adds the credit and leaves every field Unsplash sent byte for byte', async () => {
+		queue({ total: 1, total_pages: 1, results: [photo] });
+		const out = await credited.photos.search({ query: 'coffee' });
+		const [found] = ('data' in out && out.data.results) || [];
+		const { credit, ...sent } = found ?? {};
+		expect(credit).toEqual(creditFrom('acme-slides'));
+		expect(sent).toEqual(photo);
+		expect(JSON.stringify(sent.urls)).toBe(JSON.stringify(photo.urls));
+		expect(sent.links?.download_location).toBe(photo.links.download_location);
+	});
+
+	it('sends the download_location of a returned photo back unchanged', async () => {
+		queue(photo);
+		const out = await credited.photos.get({ assetSlug: photo.id });
+		const downloadLocation =
+			('data' in out && out.data.links?.download_location) || '';
+		queue({ url: photo.urls.raw });
+		await credited.photos.trackDownload({ downloadLocation });
+		expect(String(wire.mock.lastCall?.[0])).toBe(photo.links.download_location);
+	});
+
+	it('encodes the app name in the links', async () => {
+		queue(photo);
+		await expect(
+			own('Acme & Sons').photos.get({ assetSlug: photo.id }),
+		).resolves.toHaveProperty('data.credit', creditFrom('Acme+%26+Sons'));
+	});
+
+	it('leaves the links untagged for an own app with no appName', async () => {
+		queue(photo);
+		await expect(
+			own().photos.get({ assetSlug: photo.id }),
+		).resolves.toHaveProperty('data.credit', {
+			photographer: 'Joe Example',
+			photographer_url: 'https://unsplash.com/@exampleuser',
+			photo_url: 'https://unsplash.com/photos/Dwu85P9SOIk',
+			unsplash_url: 'https://unsplash.com/',
+		});
+	});
+
+	it.each([
+		['no links', undefined],
+		['no links.html', { self: `${host}/users/jos` }],
+		['a links.html that is not a URL', { html: '/@jos' }],
+	])('builds the profile link from the username with %s', async (_, links) => {
+		queue({ ...photo, user: { username: 'josé/ñ?', name: null, links } });
+		await expect(
+			credited.photos.get({ assetSlug: photo.id }),
+		).resolves.toMatchObject({
+			data: {
+				credit: {
+					photographer: 'josé/ñ?',
+					photographer_url:
+						'https://unsplash.com/@jos%C3%A9%2F%C3%B1%3F?utm_source=acme-slides&utm_medium=referral',
+				},
+			},
+		});
+	});
+
+	it('credits each photo in a random array to its own photographer', async () => {
+		const second = {
+			...photo,
+			user: {
+				username: 'anniespratt',
+				name: 'Annie Spratt',
+				links: { html: 'https://unsplash.com/@anniespratt' },
+			},
+		};
+		queue([photo, second]);
+		await expect(
+			credited.photos.getRandom({ count: 2 }),
+		).resolves.toMatchObject({
+			data: [
+				{ credit: creditFrom('acme-slides') },
+				{
+					credit: {
+						photographer: 'Annie Spratt',
+						photographer_url:
+							'https://unsplash.com/@anniespratt?utm_source=acme-slides&utm_medium=referral',
+					},
+				},
+			],
+		});
+	});
+
+	it('credits a collection cover to its photographer, never to the curator', async () => {
+		const curator = { username: 'curator', name: 'The Curator' };
+		const preview = { id: 'preview', urls: photo.urls };
+		const sent = {
+			id: 206,
+			title: 'Makers',
+			user: curator,
+			preview_photos: [preview],
+		};
+		queue({ total: 1, results: [{ ...sent, cover_photo: photo }] });
+		await expect(
+			credited.collections.search({ query: 'makers' }),
+		).resolves.toHaveProperty('data.results', [
+			{
+				...sent,
+				cover_photo: { ...photo, credit: creditFrom('acme-slides') },
+			},
+		]);
+	});
+
+	it.each([
+		'photos.search',
+		'photos.list',
+		'photos.getRandom',
+		'photos.get',
+		'collections.listPhotos',
+		'topics.listPhotos',
+		'users.listPhotos',
+	] as const)('tells the agent the photo rules in %s', (operation) => {
+		const text = unsplash().endpointMeta?.[operation]?.description;
+		expect(text).toContain('credit the photographer and Unsplash');
+		expect(text).toContain('links.download_location to photos.trackDownload');
+	});
+});
+
 it('creates, updates and deletes collections with tenant OAuth credentials', async () => {
 	const db = createTestDatabase();
 	try {
@@ -338,6 +500,18 @@ describe('managed Unsplash connections', () => {
 		await tenant('reader').api.collections.list({});
 		assertWire('GET', '/collections', 'Bearer mock-reader');
 		expect(wire).toHaveBeenCalledTimes(2);
+	});
+
+	it('credits photos to Corsair’s Unsplash app, even with an appName', async () => {
+		const instance = createCorsair({
+			...config,
+			plugins: [unsplash({ authType: 'managed', appName: 'acme-slides' })],
+		});
+		queue([photo]);
+		await expect(
+			instance.withTenant('creator').unsplash.api.photos.list({}),
+		).resolves.toHaveProperty('data.0.credit', creditFrom('corsair'));
+		assertWire('GET', '/photos', 'Bearer mock-creator');
 	});
 
 	it('keeps a non-expiring pair until a 401, then retries the read with the rotated pair', async () => {

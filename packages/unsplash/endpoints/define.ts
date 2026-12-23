@@ -3,6 +3,7 @@ import { AuthMissingError } from 'corsair/core';
 import { z } from 'zod';
 import type { Method } from '../client';
 import { requestUnsplash } from '../client';
+import { addCredits } from '../credit';
 import type { UnsplashContext } from '../index';
 
 const page = z.object({
@@ -105,7 +106,12 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 		);
 		if (response.data === undefined)
 			return { ok: true, status: response.status };
-		const out = output.safeParse(response.data);
+		// Managed sign-in runs on Corsair's Unsplash app, whatever appName says.
+		const data = addCredits(
+			response.data,
+			ctx.options.authType === 'managed' ? 'corsair' : ctx.options.appName,
+		);
+		const out = output.safeParse(data);
 		if (out.success)
 			return {
 				data: out.data,
@@ -113,7 +119,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 				...(options.pagination ? { pagination: response.pagination } : {}),
 			};
 		if (method !== 'GET' || options.tracked)
-			return { ok: true, status: response.status, body: response.data };
+			return { ok: true, status: response.status, body: data };
 		throw new Error(
 			'Unsplash returned a response that does not match its documented shape.',
 		);

@@ -20,7 +20,14 @@ overviewNote: |
   2. Create a Corsair instance with the new Unsplash `authType` (`managed` or `oauth_2`). Use that instance to create a fresh Connect link for the target tenant.
   3. Confirm the app and permissions on the consent screen. After sign-in, verify the account with `profile.get({})` if you requested `read_user`. Start the workers with the same configuration and tenant.
 
-  Unsplash API applications should use the hotlinked URLs in photo.urls and credit the photographer and Unsplash. When a user chooses a photo for a download-like use, pass the photo’s links.download_location to photos.trackDownload, including its original query. Display the image from photo.urls.
+  **Showing photos.** [Unsplash's API guidelines](https://help.unsplash.com/en/articles/2511245-unsplash-api-guidelines) ask for three things:
+
+  - Load the image from `photo.urls`. Don't copy it to another host.
+  - Credit the photographer and Unsplash. Each photo that comes with its photographer has a `credit` field with the name and the links: `photographer`, `photographer_url`, `photo_url` and `unsplash_url`.
+  - When a user picks a photo to use, for example in a post or a slide, pass its `links.download_location` to `photos.trackDownload` with the query it came with.
+
+  Unsplash wants every link back to it to carry `utm_source=<your app name>&utm_medium=referral`. With managed sign-in, the `credit` links name Corsair. With your own Unsplash app, set its name: `unsplash({ appName: 'your-app-name' })`. Without `appName` the `credit` links have no utm parameters. Other links, such as `links.html` on a user or collection, stay as Unsplash sends them, so add the parameters yourself if you show one.
+
   List calls return pagination.nextPage when the vendor sends it. The rateLimit fields come from Unsplash’s response headers. Demo applications are limited to 50 API calls per hour.
 examples:
   read:
