@@ -12,20 +12,23 @@ import { request } from 'corsair/http';
 const CIRCLECI_V2_BASE = 'https://circleci.com/api/v2';
 
 /**
- * CircleCI's REST v3 API - orb registry (packages, versions, categories),
- * namespaces, jobs, artifacts, test results and self-hosted runners.
+ * CircleCI's API v3 - contexts, organizations, the orb registry (packages,
+ * versions, categories), namespaces and self-hosted runners.
  *
- * Not published as a spec alongside v2. Found by reading CircleCI's own
- * open-source CLI (`github.com/CircleCI-Public/circleci-cli`,
- * `internal/apiclient/*.go`) as ground truth and confirming every route live -
- * the same method used for Habitica's server source. Every route answered
- * with the same personal API token used for v2.
+ * Published since October 2026: the reference is at
+ * https://circleci.com/docs/api/v3/ and the OpenAPI document at
+ * https://circleci.com/fullopenapi.json. It answers the same personal API
+ * token as v2, and is available on CircleCI cloud only.
  *
- * JSON:API-shaped: a single entity is `{"data": {"id","attributes","references"}}`,
- * a list is `{"data": [...], "page": {"next","prev"}}`, pagination is
- * `page[cursor]=`/`page[limit]=`, and filters are `filter[key]=value` - all
- * confirmed live, none of it matches v2's plain `page-token=`/bare query
- * convention.
+ * A single entity is `{"data": {"id","attributes","references"}}`, a list is
+ * `{"data": [...], "page": {"next","prev"}}`, pagination is
+ * `page[cursor]=`/`page[limit]=`, and filters are `filter[key]=value`. None of
+ * it matches v2's plain `page-token=`/bare query convention.
+ *
+ * CircleCI shuts its older GraphQL API (`graphql-unstable`) down on
+ * 2027-01-01. The operations this plugin ran there now run here, except the
+ * one that removed a namespace alias, which v3 has no route for:
+ * https://circleci.com/changelog/deprecation-of-graphql-unstable-api-january-1st-2027/
  */
 const CIRCLECI_V3_BASE = 'https://circleci.com/api/v3';
 
@@ -37,6 +40,11 @@ const CIRCLECI_V3_BASE = 'https://circleci.com/api/v3';
  * `GET /project/{vcs}/{org}/{project}/{build_num}` and its `/artifacts` and
  * `/tests` siblings. Confirmed live 2026-08-16.
  *
+ * Only those three GET routes are used. The v1 and v1.1 routes CircleCI
+ * retires on 2027-02-01 are the POST trigger and rerun ones, which this plugin
+ * never called:
+ * https://circleci.com/changelog/deprecation-of-v1-and-v1-1-trigger-and-rerun-apis-february-1-2027/
+ *
  * **The job-detail response embeds the triggering commit's author email**
  * under `all_commit_details[].author_email` - confirmed live, on this
  * project's own history. Never mirrored, never logged; the account holder's
@@ -44,30 +52,6 @@ const CIRCLECI_V3_BASE = 'https://circleci.com/api/v3';
  * Habitica's `auth.local.email` was.
  */
 const CIRCLECI_V1_BASE = 'https://circleci.com/api/v1.1';
-
-/**
- * CircleCI's legacy GraphQL API.
- *
- * CircleCI's own current CLI has moved off it - `orb.go` and `namespace.go`
- * call `/api/v3` instead, and `graphql-unstable` appears nowhere in the CLI's
- * real code, only in a test fixture. But the server still answers real
- * queries with real data on the same personal API token, and several catalog
- * operations commit explicitly to this transport in their own description
- * ("using the GraphQL API", "via the `orbConfig` GraphQL query") - so those
- * are implemented against it rather than silently redirected to a REST
- * equivalent, honouring what the catalog specifies rather than only the
- * effect it produces.
- *
- * Introspection is disabled (`Cannot query field '__schema' on type
- * 'QueryRoot'`), so the schema used here was mapped by reading
- * `circleci-cli`'s historical usage plus live field-not-found and
- * missing-argument errors, which - unusually - name the real field, the
- * defined arguments, or an input type's full required-key set directly.
- */
-const CIRCLECI_GRAPHQL_URL = 'https://circleci.com/graphql-unstable';
-
-/** Same ceiling as the shared transport's default; stated for the raw-fetch GraphQL path, which does not inherit it automatically. */
-const CIRCLECI_GRAPHQL_TIMEOUT_MS = 20_000;
 
 /**
  * 300 requests per window, confirmed from live response headers
@@ -103,30 +87,13 @@ export class CircleCIAPIError extends Error {
 		/**
 		 * Milliseconds, matching `ApiError.retryAfter`'s own unit
 		 * (`packages/corsair/async-core/ApiError.ts`) - carried through so
-		 * `error-handlers.ts` can honour the server's real backoff window
-		 * instead of retrying blind. See `wrapError` and the GraphQL
-		 * transport below for where this gets populated.
+		 * a caller can honour the server's real backoff window instead of
+		 * retrying blind. `wrapError` below populates it.
 		 */
 		public readonly retryAfter?: number,
 	) {
 		super(message);
 		this.name = 'CircleCIAPIError';
-	}
-}
-
-/**
- * Raised by the GraphQL transport, which reports failure as a 200 carrying an
- * `errors[]` array rather than a non-2xx status - a v2 `ApiError` cannot
- * represent this shape, so it needs its own type and its own branch in
- * `error-handlers.ts`.
- */
-export class CircleCIGraphQLError extends Error {
-	constructor(
-		message: string,
-		public readonly errors: readonly { message: string }[],
-	) {
-		super(message);
-		this.name = 'CircleCIGraphQLError';
 	}
 }
 
@@ -196,8 +163,8 @@ export async function makeCircleCIRequest<T>(
 }
 
 /**
- * Issues a request against the undocumented REST v3 API and unwraps its
- * JSON:API envelope (`{"data": ...}`) to the caller's shape.
+ * Issues a request against API v3 and unwraps its `{"data": ...}` envelope to
+ * the caller's shape.
  *
  * A response that does not carry a top-level `data` key is returned as-is,
  * so a route this integration has not yet met does not silently come back
@@ -245,9 +212,9 @@ export async function makeCircleCIV3Request<T>(
  * pagination cursor `makeCircleCIV3Request` above discards.
  *
  * The real envelope is `{"data": [...], "page": {"next": ..., "prev": ...}}`
- * - confirmed from `circleci-cli`'s own `v3List[T]` struct, since v3 has no
- * published spec. Reshaped to `{"items": [...], "page": {...}}` rather than
- * unwrapped to a bare array, so a caller can see whether more pages exist and
+ * (see "A collection" in https://circleci.com/docs/api/v3/conventions.md); the
+ * last page leaves `page` out altogether. Reshaped to
+ * `{"items": [...], "page": {...}}` rather than unwrapped to a bare array, so a caller can see whether more pages exist and
  * what cursor to ask for next. `makeCircleCIV3Request` stays as it is for the
  * single-entity v3 routes (`namespaces.ts`'s name lookups), which have no
  * `page` object to lose in the first place.
@@ -264,7 +231,8 @@ export async function makeCircleCIV3Request<T>(
  * zero items instead of surfacing a failure. A caller reading "0 results" as
  * "the account has none" has no way to tell that apart from "the response
  * could not be understood," which is a strictly worse outcome than a thrown
- * error naming what was actually received.
+ * error. The error names the kind of value received, never its content, which
+ * can be a customer's.
  */
 export async function makeCircleCIV3ListRequest<T>(
 	endpoint: string,
@@ -310,7 +278,7 @@ export async function makeCircleCIV3ListRequest<T>(
 		}
 
 		throw new CircleCIAPIError(
-			`CircleCI v3 list response did not match either the {"data": [...]} envelope or a bare array: received ${JSON.stringify(response)?.slice(0, 200)}`,
+			`CircleCI v3 list response did not match either the {"data": [...]} envelope or a bare array: received ${response === null ? 'null' : typeof response}`,
 		);
 	} catch (error) {
 		throw wrapError(error);
@@ -378,96 +346,7 @@ function wrapError(error: unknown): CircleCIAPIError {
 	return new CircleCIAPIError('Unknown error');
 }
 
-/**
- * Issues a GraphQL request against `graphql-unstable`.
- *
- * Goes through raw `fetch` rather than the shared `request` helper: the shared
- * helper treats a non-2xx status as the failure signal, but GraphQL reports
- * failure as **200 with an `errors[]` array** in the body - a request can
- * even come back with both `data` (partial) and `errors` populated. Routing
- * this through `request()` would report every GraphQL-level failure as a
- * success.
- *
- * A network-level failure (the fetch itself rejecting, a non-200 the server
- * should never send here) still throws `CircleCIAPIError`, so callers only
- * need to handle one error type union across GraphQL and REST -
- * `CircleCIGraphQLError` for a GraphQL-level failure, `CircleCIAPIError` for
- * everything else.
- */
-export async function makeCircleCIGraphQLRequest<T>(
-	query: string,
-	variables: Record<string, unknown> | undefined,
-	apiToken: string,
-): Promise<T> {
-	let response: Response;
-	try {
-		response = await fetch(CIRCLECI_GRAPHQL_URL, {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-				Authorization: `Bearer ${apiToken}`,
-			},
-			body: JSON.stringify({ query, variables }),
-			signal: AbortSignal.timeout(CIRCLECI_GRAPHQL_TIMEOUT_MS),
-		});
-	} catch (error) {
-		const reason = error instanceof Error ? error.message : String(error);
-		throw new CircleCIAPIError(`CircleCI GraphQL request failed: ${reason}`);
-	}
-
-	if (!response.ok) {
-		// This raw-fetch path does not go through the shared `request` helper,
-		// so it does not inherit that helper's own `Retry-After` parsing -
-		// re-supplied here explicitly, the same reasoning as the timeout above.
-		// Seconds per RFC 9110, converted to milliseconds to match
-		// `ApiError.retryAfter`'s unit and `CircleCIAPIError`'s own.
-		const retryAfterHeader = response.headers.get('retry-after');
-		const retryAfterSeconds = retryAfterHeader
-			? Number.parseInt(retryAfterHeader, 10)
-			: undefined;
-		const retryAfter =
-			retryAfterSeconds !== undefined && Number.isFinite(retryAfterSeconds)
-				? retryAfterSeconds * 1000
-				: undefined;
-		throw new CircleCIAPIError(
-			`CircleCI GraphQL returned HTTP ${response.status} ${response.statusText}`,
-			response.status,
-			undefined,
-			retryAfter,
-		);
-	}
-
-	let body: { data?: T; errors?: { message: string }[] };
-	try {
-		body = (await response.json()) as {
-			data?: T;
-			errors?: { message: string }[];
-		};
-	} catch (error) {
-		// A malformed body on an ostensibly-200 response - a proxy or CDN
-		// returning an HTML error page under a 200 status is the realistic
-		// cause. Without this, `response.json()`'s raw `SyntaxError` would
-		// leak past the `CircleCIAPIError`/`CircleCIGraphQLError` contract
-		// every caller and `error-handlers.ts` classify against.
-		const reason = error instanceof Error ? error.message : String(error);
-		throw new CircleCIAPIError(
-			`CircleCI GraphQL returned an unparseable response body: ${reason}`,
-			response.status,
-		);
-	}
-
-	if (body.errors && body.errors.length > 0) {
-		throw new CircleCIGraphQLError(
-			body.errors[0]?.message ?? 'GraphQL error',
-			body.errors,
-		);
-	}
-
-	return body.data as T;
-}
-
 export {
-	CIRCLECI_GRAPHQL_URL,
 	CIRCLECI_RATE_LIMIT_CONFIG,
 	CIRCLECI_V1_BASE,
 	CIRCLECI_V2_BASE,

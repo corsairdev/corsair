@@ -11,17 +11,15 @@ import {
 /**
  * Input and output schemas for every CircleCI operation.
  *
- * This plugin spans four transports (see `client.ts`), and the shape of an
+ * This plugin spans three transports (see `client.ts`), and the shape of an
  * output schema follows from which one an operation uses:
  *
  * - **v2** outputs reuse the entity definitions in `schema/database.ts`
  *   directly, so the mirrored shape and the returned shape cannot drift.
- * - **v3** outputs are the already-unwrapped `data` payload - the transport's
- *   `makeCircleCIV3Request` strips the `{"data": ...}` JSON:API envelope, so
- *   schemas here describe the entity itself, not the envelope.
- * - **GraphQL** outputs describe the selection set this plugin actually
- *   requests, not the full type the server exposes - CircleCI's GraphQL
- *   schema is broader than what any one operation asks for.
+ * - **v3** outputs are either the unwrapped `data` payload, or - for the
+ *   operations that ran on CircleCI's GraphQL API before its 2027-01-01
+ *   shutdown - the flat camelCase shape those callers already read. See
+ *   `v3-entities.ts` for the mapping.
  * - **v1.1** outputs are declared narrowly: the legacy response is a large,
  *   loosely-typed object, and only the fields this plugin actually surfaces
  *   are named. `all_commit_details` is deliberately **not** exposed as a
@@ -53,9 +51,8 @@ const PagedListV2 = <T extends z.ZodTypeAny>(item: T) =>
 
 /**
  * A REST v3 list response. The real envelope is `{"data": [...], "page":
- * {"next": ..., "prev": ...}}` - confirmed from `circleci-cli`'s own
- * `v3List[T]` struct, since v3 has no published spec. `next` feeds back into
- * the next call's `pageCursor` input.
+ * {"next": ..., "prev": ...}}`. `next` feeds back into the next call's
+ * `pageCursor` input.
  */
 const PagedListV3 = <T extends z.ZodTypeAny>(item: T) =>
 	z.object({
@@ -64,13 +61,10 @@ const PagedListV3 = <T extends z.ZodTypeAny>(item: T) =>
 	});
 
 /**
- * A GraphQL cursor-paginated list, `edges { node }` plus `pageInfo` - the
- * same shape `orbs.queryCategoryId` already reads internally to keep paging.
- * Declares only `hasNextPage`/`endCursor`, the two fields confirmed live
- * (introspection is disabled); `hasPreviousPage`/`startCursor` are not
- * declared because they were never confirmed to exist on this schema.
+ * The list shape `orbs.listOrbs` and `orbs.listCategories` return. `endCursor`
+ * feeds back into the next call's `after` input.
  */
-const GraphQLPagedList = <T extends z.ZodTypeAny>(item: T) =>
+const CursorPagedList = <T extends z.ZodTypeAny>(item: T) =>
 	z.object({
 		items: z.array(item),
 		pageInfo: z
@@ -161,7 +155,7 @@ const ContextRestrictionSchema = z
 	.loose();
 
 /* -------------------------------------------------------------------------- */
-/*                         Contexts - GraphQL form                            */
+/*                Contexts - v3 form (contextsGraphQL ids)                    */
 /* -------------------------------------------------------------------------- */
 
 const ContextsCreateGraphQLInputSchema = z.object({
@@ -190,17 +184,6 @@ export type ContextsStoreEnvVarInput = z.infer<
 	typeof ContextsStoreEnvVarInputSchema
 >;
 
-/**
- * `contextId` may not actually be required server-side: a probe sending only
- * `{variable: "X"}` passed input validation and reached a permission check
- * rather than a missing-key error, where `storeEnvironmentVariable`'s
- * equivalent probe reported `contextId` as missing immediately. Not
- * confirmed either way - the server may resolve an implicit scope, or GraphQL
- * input validation may simply report only the first missing key. `contextId`
- * is required here regardless: supplying it is always safe, and omitting it
- * on an unconfirmed hunch is not worth the risk of removing the wrong
- * context's variable.
- */
 const ContextsRemoveEnvVarInputSchema = z.object({
 	contextId: z.string(),
 	variable: z.string(),
@@ -209,8 +192,8 @@ export type ContextsRemoveEnvVarInput = z.infer<
 	typeof ContextsRemoveEnvVarInputSchema
 >;
 
-/** What `query context(id)` returns - the selection set this plugin requests. */
-const GraphQLContextSchema = z
+/** The fields the `contextsGraphQL` operations return. */
+const ContextSummarySchema = z
 	.object({
 		id: S,
 		name: S,
@@ -677,22 +660,16 @@ const CircleCICollaborationSchema = z
 	.loose();
 
 /* -------------------------------------------------------------------------- */
-/*                          Organization - GraphQL                            */
+/*                             Organization - v3                              */
 /* -------------------------------------------------------------------------- */
 
 const OrganizationGetInputSchema = z.object({
-	/**
-	 * The org's id resolves reliably; a name+vcsType lookup does not.
-	 * Confirmed live: `organization(name:,vcsType:)` failed with a
-	 * not-found/no-permission error against this account's own personal
-	 * GitHub org, while `organization(id:)` succeeded for both orgs on the
-	 * account. Resolve the id from `GET /me/collaborations` first.
-	 */
+	/** The org's UUID. Resolve it from `GET /me/collaborations` first. */
 	id: z.string(),
 });
 export type OrganizationGetInput = z.infer<typeof OrganizationGetInputSchema>;
 
-const GraphQLOrganizationSchema = z
+const OrganizationSchema = z
 	.object({
 		id: S,
 		name: S,
@@ -720,7 +697,7 @@ export type NamespaceRenameInput = z.infer<typeof NamespaceRenameInputSchema>;
 const NamespaceSchema = z.object({ id: S, name: S }).loose();
 
 /* -------------------------------------------------------------------------- */
-/*                               Orbs - GraphQL                               */
+/*                                 Orbs - v3                                  */
 /* -------------------------------------------------------------------------- */
 
 const OrbGetDetailsInputSchema = z.object({
@@ -763,39 +740,30 @@ export type OrbListCategoriesInput = z.infer<
 	typeof OrbListCategoriesInputSchema
 >;
 
-/**
- * The catalog describes this as "fetch the category ID by name," but
- * `orbCategories` only accepts `first`/`after` - confirmed live from the
- * server's own `"defined-arguments":["first","after"]` error. There is no
- * server-side name filter, so a name lookup means paginating the full list
- * and filtering client-side.
- */
 const OrbQueryCategoryIdInputSchema = z.object({ name: z.string() });
 export type OrbQueryCategoryIdInput = z.infer<
 	typeof OrbQueryCategoryIdInputSchema
 >;
 
-const GraphQLOrbVersionSchema = z.object({ id: S, version: S }).loose();
+const OrbVersionSchema = z.object({ id: S, version: S }).loose();
 
-const GraphQLOrbSchema = z
+const OrbSchema = z
 	.object({
 		id: S,
 		name: S,
 		isPrivate: B,
-		versions: z.array(GraphQLOrbVersionSchema).nullable().optional(),
+		versions: z.array(OrbVersionSchema).nullable().optional(),
 	})
 	.loose();
 
-const GraphQLOrbVersionDetailSchema = z
+const OrbVersionDetailSchema = z
 	.object({ id: S, version: S, source: S })
 	.loose();
 
-const GraphQLOrbCategorySchema = z.object({ id: S, name: S }).loose();
+const OrbCategorySchema = z.object({ id: S, name: S }).loose();
 
-const OrbListOrbsOutputSchema = GraphQLPagedList(GraphQLOrbSchema);
-const OrbListCategoriesOutputSchema = GraphQLPagedList(
-	GraphQLOrbCategorySchema,
-);
+const OrbListOrbsOutputSchema = CursorPagedList(OrbSchema);
+const OrbListCategoriesOutputSchema = CursorPagedList(OrbCategorySchema);
 
 /* -------------------------------------------------------------------------- */
 /*                            Orbs - REST v3 form                             */
@@ -883,21 +851,6 @@ const OrbConfigValidationSchema = z
 	.loose();
 
 /* -------------------------------------------------------------------------- */
-/*                             Namespace alias                                */
-/* -------------------------------------------------------------------------- */
-
-/**
- * `deleteNamespaceAlias` exists nowhere in the current, actively maintained
- * `circleci-cli` - confirmed by searching the whole repository - but the
- * server field is real and live, answering genuine business errors rather
- * than a schema error. Orphaned from official tooling, not from the API.
- */
-const NamespaceDeleteAliasInputSchema = z.object({ name: z.string() });
-export type NamespaceDeleteAliasInput = z.infer<
-	typeof NamespaceDeleteAliasInputSchema
->;
-
-/* -------------------------------------------------------------------------- */
 /*                                  Registry                                  */
 /* -------------------------------------------------------------------------- */
 
@@ -969,7 +922,6 @@ export type CircleCIEndpointInputs = {
 	namespaceQueryExists: NamespaceQueryExistsInput;
 	namespaceDelete: NamespaceDeleteInput;
 	namespaceRename: NamespaceRenameInput;
-	namespaceDeleteAlias: NamespaceDeleteAliasInput;
 
 	orbGetDetails: OrbGetDetailsInput;
 	orbGetVersion: OrbGetVersionInput;
@@ -994,9 +946,9 @@ export type CircleCIEndpointOutputs = {
 	contextsCreateRestriction: z.infer<typeof ContextRestrictionSchema>;
 	contextsDeleteRestriction: z.infer<typeof EmptyResult>;
 
-	contextsCreateGraphQL: z.infer<typeof GraphQLContextSchema>;
+	contextsCreateGraphQL: z.infer<typeof ContextSummarySchema>;
 	contextsDeleteGraphQL: z.infer<typeof EmptyResult>;
-	contextsQuery: z.infer<typeof GraphQLContextSchema>;
+	contextsQuery: z.infer<typeof ContextSummarySchema>;
 	contextsStoreEnvVar: z.infer<typeof EmptyResult>;
 	contextsRemoveEnvVar: z.infer<typeof EmptyResult>;
 
@@ -1051,22 +1003,21 @@ export type CircleCIEndpointOutputs = {
 	userGetInfo: z.infer<typeof CircleCIUserSchema>;
 	userListCollaborations: z.infer<typeof CircleCICollaborationSchema>[];
 
-	organizationGet: z.infer<typeof GraphQLOrganizationSchema>;
+	organizationGet: z.infer<typeof OrganizationSchema>;
 
 	namespaceQueryExists: { exists: boolean };
 	namespaceDelete: z.infer<typeof EmptyResult>;
 	namespaceRename: z.infer<typeof NamespaceSchema>;
-	namespaceDeleteAlias: z.infer<typeof EmptyResult>;
 
-	orbGetDetails: z.infer<typeof GraphQLOrbSchema>;
-	orbGetVersion: z.infer<typeof GraphQLOrbVersionDetailSchema>;
-	orbQueryId: z.infer<typeof GraphQLOrbSchema>;
+	orbGetDetails: z.infer<typeof OrbSchema>;
+	orbGetVersion: z.infer<typeof OrbVersionDetailSchema>;
+	orbQueryId: z.infer<typeof OrbSchema>;
 	orbQueryExists: { exists: boolean; isPrivate?: boolean | null };
-	orbQueryLatestVersion: z.infer<typeof GraphQLOrbVersionSchema>;
-	orbQuerySource: z.infer<typeof GraphQLOrbVersionDetailSchema>;
+	orbQueryLatestVersion: z.infer<typeof OrbVersionSchema>;
+	orbQuerySource: z.infer<typeof OrbVersionDetailSchema>;
 	orbListOrbs: z.infer<typeof OrbListOrbsOutputSchema>;
 	orbListCategories: z.infer<typeof OrbListCategoriesOutputSchema>;
-	orbQueryCategoryId: z.infer<typeof GraphQLOrbCategorySchema>;
+	orbQueryCategoryId: z.infer<typeof OrbCategorySchema>;
 	orbListNamespaceOrbs: z.infer<typeof OrbListNamespaceOrbsOutputSchema>;
 	orbValidateConfig: z.infer<typeof OrbConfigValidationSchema>;
 
@@ -1141,7 +1092,6 @@ export const CircleCIEndpointInputSchemas = {
 	namespaceQueryExists: NamespaceQueryExistsInputSchema,
 	namespaceDelete: NamespaceDeleteInputSchema,
 	namespaceRename: NamespaceRenameInputSchema,
-	namespaceDeleteAlias: NamespaceDeleteAliasInputSchema,
 
 	orbGetDetails: OrbGetDetailsInputSchema,
 	orbGetVersion: OrbGetVersionInputSchema,
@@ -1172,9 +1122,9 @@ export const CircleCIEndpointOutputSchemas = {
 	contextsCreateRestriction: ContextRestrictionSchema,
 	contextsDeleteRestriction: EmptyResult,
 
-	contextsCreateGraphQL: GraphQLContextSchema,
+	contextsCreateGraphQL: ContextSummarySchema,
 	contextsDeleteGraphQL: EmptyResult,
-	contextsQuery: GraphQLContextSchema,
+	contextsQuery: ContextSummarySchema,
 	contextsStoreEnvVar: EmptyResult,
 	contextsRemoveEnvVar: EmptyResult,
 
@@ -1227,22 +1177,21 @@ export const CircleCIEndpointOutputSchemas = {
 	userGetInfo: CircleCIUserSchema,
 	userListCollaborations: z.array(CircleCICollaborationSchema),
 
-	organizationGet: GraphQLOrganizationSchema,
+	organizationGet: OrganizationSchema,
 
 	namespaceQueryExists: NamespaceExistsOutputSchema,
 	namespaceDelete: EmptyResult,
 	namespaceRename: NamespaceSchema,
-	namespaceDeleteAlias: EmptyResult,
 
-	orbGetDetails: GraphQLOrbSchema,
-	orbGetVersion: GraphQLOrbVersionDetailSchema,
-	orbQueryId: GraphQLOrbSchema,
+	orbGetDetails: OrbSchema,
+	orbGetVersion: OrbVersionDetailSchema,
+	orbQueryId: OrbSchema,
 	orbQueryExists: OrbExistsOutputSchema,
-	orbQueryLatestVersion: GraphQLOrbVersionSchema,
-	orbQuerySource: GraphQLOrbVersionDetailSchema,
+	orbQueryLatestVersion: OrbVersionSchema,
+	orbQuerySource: OrbVersionDetailSchema,
 	orbListOrbs: OrbListOrbsOutputSchema,
 	orbListCategories: OrbListCategoriesOutputSchema,
-	orbQueryCategoryId: GraphQLOrbCategorySchema,
+	orbQueryCategoryId: OrbCategorySchema,
 	orbListNamespaceOrbs: OrbListNamespaceOrbsOutputSchema,
 	orbValidateConfig: OrbConfigValidationSchema,
 

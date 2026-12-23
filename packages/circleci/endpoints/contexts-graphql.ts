@@ -3,83 +3,78 @@ import type { CircleCIEndpoints } from '../index';
 import { CircleCIContextEntity } from '../schema/database';
 import { auditPayload } from './logging';
 import { cacheEntity, evictEntity } from './persist';
-import { circleCIGraphQLCall } from './shared';
+import { circleCIV3Call } from './shared';
 import type { CircleCIEndpointOutputs } from './types';
+import { ContextEntity, parseV3 } from './v3-entities';
 
 /**
- * The GraphQL-transport twins of the REST v2 context operations in
- * `contexts.ts`.
+ * The second set of context operations, on API v3. `contexts.ts` holds the v2
+ * ones.
  *
- * These exist as separate catalog ids from their REST counterparts (`Create
- * Context` vs `Create Context (GraphQL)`, and so on), and several catalog
- * descriptions commit explicitly to "using the GraphQL API" - so they are
- * implemented against `graphql-unstable` rather than silently redirected to
- * the REST route that produces the same effect. See `client.ts` and
- * `CIRCLECI-PLAN.md` for why both are kept genuinely distinct rather than
- * collapsed to one transport.
- *
- * Every mutation here was confirmed live against a real, owned context - not
- * just shape-guessed from error messages - created via the REST v2 route,
- * exercised, and cleaned up in the same recon pass.
+ * The `contextsGraphQL` ids date from when these ran on CircleCI's GraphQL
+ * API, which shuts down on 2027-01-01. The ids, inputs and output shapes stay
+ * so existing callers keep working.
  */
 
 const LABEL = 'context';
 
+const contextPath = (contextId: string) =>
+	`contexts/${encodeURIComponent(contextId)}`;
+
+function toContext(
+	payload: unknown,
+): CircleCIEndpointOutputs['contextsCreateGraphQL'] {
+	const { id, attributes } = parseV3(ContextEntity, payload, 'a context');
+	return { id, name: attributes?.name, createdAt: attributes?.created_at };
+}
+
 /**
- * Maps the GraphQL context shape (`{id, name, createdAt}`, camelCase, per
- * the selection set this plugin requests) onto `CircleCIContextEntity`'s
- * field names (`created_at`, snake_case, matching what the REST v2 route
- * returns and what the mirror is keyed against). Caching the raw GraphQL
- * object as-is would still succeed - every field but `id` is optional on a
- * `.loose()` entity - but would silently leave `created_at` unset on every
- * GraphQL-sourced row, which is the kind of quiet data loss this normalises
- * away rather than accepting.
+ * Maps the returned shape (`createdAt`) onto `CircleCIContextEntity`'s field
+ * names (`created_at`, what the v2 route returns and what the mirror is keyed
+ * against). Caching it as-is would still succeed - every field but `id` is
+ * optional on a `.loose()` entity - but would leave `created_at` unset.
  */
 function toMirroredContext(
-	graphqlContext: CircleCIEndpointOutputs['contextsCreateGraphQL'],
+	context: CircleCIEndpointOutputs['contextsCreateGraphQL'],
 ): Record<string, unknown> {
 	return {
-		id: graphqlContext.id,
-		name: graphqlContext.name,
-		created_at: graphqlContext.createdAt,
+		id: context.id,
+		name: context.name,
+		created_at: context.createdAt,
 	};
 }
 
 /**
- * Creates a context via GraphQL.
+ * Creates a context.
  *
- * `createContext(input: {contextName, ownerId, ownerType})` - the field names
- * differ from the REST v2 body (`name`/`owner.id`/`owner.type`), confirmed via
- * the server's own required-keys error rather than assumed to match.
+ * v3 creates contexts for organizations only. An `account` owner exists on
+ * CircleCI Server, which this plugin (circleci.com) cannot reach, so it is
+ * refused here rather than sent as if the id were an organization's.
  *
- * Cached on the same mirror `Contexts.create`/`Contexts.get` (the REST v2
- * twins) use - an earlier version of this function left the GraphQL create
- * uncached while its own `remove` below evicts from that mirror, so a
- * context created here and never read back over REST would be invisible to
- * any operation that trusts the local store.
+ * Cached on the same mirror `Contexts.create`/`Contexts.get` use, because
+ * `remove` below evicts from it.
  */
 export const create: CircleCIEndpoints['contextsCreateGraphQL'] = async (
 	ctx,
 	input,
 ) => {
-	const result = await circleCIGraphQLCall<{
-		createContext: {
-			context: CircleCIEndpointOutputs['contextsCreateGraphQL'];
-		};
-	}>(
-		ctx,
-		`mutation($input: CreateContextInput!) {
-			createContext(input: $input) { context { id name createdAt } }
-		}`,
-		{
-			input: {
-				contextName: input.contextName,
-				ownerId: input.ownerId,
-				ownerType: input.ownerType,
+	if (input.ownerType === 'account') {
+		throw new Error(
+			"CircleCI cloud contexts belong to an organization. Pass ownerType 'organization' and the organization's id as ownerId.",
+		);
+	}
+
+	const context = toContext(
+		await circleCIV3Call<unknown>(ctx, 'contexts', {
+			method: 'POST',
+			body: {
+				data: {
+					attributes: { name: input.contextName },
+					references: { org: { id: input.ownerId } },
+				},
 			},
-		},
+		}),
 	);
-	const context = result.createContext.context;
 
 	await cacheEntity(
 		ctx.db.contexts,
@@ -98,12 +93,10 @@ export const create: CircleCIEndpoints['contextsCreateGraphQL'] = async (
 };
 
 /**
- * Deletes a context via GraphQL. Required eviction: CircleCI hard-deletes
- * contexts, confirmed live by a subsequent REST read returning 403 rather
- * than 200.
+ * Deletes a context. Required eviction: CircleCI hard-deletes contexts.
  *
  * **Logged before the eviction, not after.** The event asserts "the remote
- * context is gone", which is already true once the mutation above returns -
+ * context is gone", which is already true once the call above returns -
  * placing the log after a *required* eviction that can throw would lose the
  * audit record of a real, confirmed destructive action whenever the local
  * mirror write fails, leaving no trace that a customer's context (and its
@@ -116,11 +109,9 @@ export const remove: CircleCIEndpoints['contextsDeleteGraphQL'] = async (
 	ctx,
 	input,
 ) => {
-	const result = await circleCIGraphQLCall<Record<string, unknown>>(
-		ctx,
-		`mutation($input: DeleteContextInput!) { deleteContext(input: $input) { __typename } }`,
-		{ input: { contextId: input.contextId } },
-	);
+	await circleCIV3Call<unknown>(ctx, contextPath(input.contextId), {
+		method: 'DELETE',
+	});
 
 	await logEventFromContext(
 		ctx,
@@ -132,30 +123,24 @@ export const remove: CircleCIEndpoints['contextsDeleteGraphQL'] = async (
 	await evictEntity(ctx.db.contexts, input.contextId, LABEL, {
 		required: true,
 	});
-	return result;
+	return {};
 };
 
 /**
- * Reads a context by id via GraphQL.
- *
- * A garbage id answers "Permission denied" here rather than a not-found
- * error - confirmed live - so a `PERMISSION_ERROR` from this call does not
- * necessarily mean the caller lacks access; it may mean the id does not
- * exist. CircleCI does not distinguish the two on this route.
+ * Reads a context by id. A 404 covers both an id that does not exist and a
+ * context the caller may not see - v3 does not tell the two apart.
  *
  * Cached on the same mirror as `create` above - see its doc comment.
  */
 export const query: CircleCIEndpoints['contextsQuery'] = async (ctx, input) => {
-	const result = await circleCIGraphQLCall<{
-		context: CircleCIEndpointOutputs['contextsQuery'];
-	}>(ctx, `query($id: ID!) { context(id: $id) { id name createdAt } }`, {
-		id: input.contextId,
-	});
+	const context = toContext(
+		await circleCIV3Call<unknown>(ctx, contextPath(input.contextId)),
+	);
 
 	await cacheEntity(
 		ctx.db.contexts,
 		CircleCIContextEntity,
-		toMirroredContext(result.context),
+		toMirroredContext(context),
 		{ label: LABEL },
 	);
 
@@ -165,24 +150,18 @@ export const query: CircleCIEndpoints['contextsQuery'] = async (ctx, input) => {
 		auditPayload(input, ['contextId']),
 		'completed',
 	);
-	return result.context;
+	return context;
 };
 
-/** Stores (creates or updates) a context env var via GraphQL. The value is never logged. */
+/** Stores (creates or updates) a context env var. The value is never logged. */
 export const storeEnvVar: CircleCIEndpoints['contextsStoreEnvVar'] = async (
 	ctx,
 	input,
 ) => {
-	const result = await circleCIGraphQLCall<Record<string, unknown>>(
+	await circleCIV3Call<unknown>(
 		ctx,
-		`mutation($input: StoreEnvironmentVariableInput!) { storeEnvironmentVariable(input: $input) { __typename } }`,
-		{
-			input: {
-				contextId: input.contextId,
-				variable: input.variable,
-				value: input.value,
-			},
-		},
+		`${contextPath(input.contextId)}/env-vars/set`,
+		{ method: 'POST', body: { name: input.variable, value: input.value } },
 	);
 
 	await logEventFromContext(
@@ -191,18 +170,28 @@ export const storeEnvVar: CircleCIEndpoints['contextsStoreEnvVar'] = async (
 		auditPayload(input, ['contextId', 'variable']),
 		'completed',
 	);
-	return result;
+	return {};
 };
 
-/** Removes a context env var via GraphQL. */
+/**
+ * Removes a context env var.
+ *
+ * The variable is a filter on the context's whole `env-vars` collection, not a
+ * path segment. Some v3 routes treat a blank filter as no filter at all
+ * (`orb/packages` does), so a blank name never reaches this DELETE.
+ */
 export const removeEnvVar: CircleCIEndpoints['contextsRemoveEnvVar'] = async (
 	ctx,
 	input,
 ) => {
-	const result = await circleCIGraphQLCall<Record<string, unknown>>(
+	if (!input.variable.trim()) {
+		throw new Error('Pass the name of the environment variable to remove.');
+	}
+
+	await circleCIV3Call<unknown>(
 		ctx,
-		`mutation($input: RemoveEnvironmentVariableInput!) { removeEnvironmentVariable(input: $input) { __typename } }`,
-		{ input: { contextId: input.contextId, variable: input.variable } },
+		`${contextPath(input.contextId)}/env-vars`,
+		{ method: 'DELETE', query: { 'filter[name]': input.variable } },
 	);
 
 	await logEventFromContext(
@@ -211,5 +200,5 @@ export const removeEnvVar: CircleCIEndpoints['contextsRemoveEnvVar'] = async (
 		auditPayload(input, ['contextId', 'variable']),
 		'completed',
 	);
-	return result;
+	return {};
 };
