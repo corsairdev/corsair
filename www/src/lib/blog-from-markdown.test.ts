@@ -154,9 +154,34 @@ describe('blocksFromMarkdown', () => {
 		assert.equal(new Set(keys).size, keys.length);
 	});
 
+	it('keeps a table, with links, code, bold and a "|" in its cells', () => {
+		const table = [
+			'| | Default | **One** tool |',
+			'| --- | --- | --- |',
+			'| [Slack](/integrations/slack) | `a \\| b` | 1 \\| 2 |',
+			'| R&D, C:\\\\\\| | | \\*all\\* |',
+		].join('\n');
+		const post = `Before\n\n${table}\n\nAfter`;
+		const blocks = blocksFromMarkdown(post) as PortableBlock[];
+		const pulled = portableTextToMarkdown(blocks, { forEditing: true });
+		assert.deepEqual(blocksFromMarkdown(pulled), blocks);
+		assert.equal(pulled, roundTrip(post));
+		assert.deepEqual(
+			blocks[1]?.rows?.map((row) =>
+				row.map((cell) => cell.children?.map((span) => span.text).join('')),
+			),
+			[
+				['', 'Default', 'One tool'],
+				['Slack', 'a | b', '1 | 2'],
+				['R&D, C:\\|', '', '*all*'],
+			],
+		);
+	});
+
 	it('refuses what a post page would drop or break', () => {
 		for (const markdown of [
-			'| a |\n|---|\n| 1 |',
+			'| a |\n|---|\n| <br> |',
+			'| a |\n|---|\n| [x](javascript:alert) |',
 			'# A second title',
 			'Use <tenantId> here.',
 			'Text with ![an image](/a.png) inside.',

@@ -2,7 +2,7 @@ import type { PortableTextBlock } from '@portabletext/types';
 import type { Token, Tokens } from 'marked';
 import { marked } from 'marked';
 
-import type { BlogBlock, ImageBlock } from '@/lib/blog-blocks';
+import type { BlogBlock, ImageBlock, TableBlock } from '@/lib/blog-blocks';
 
 type Span = { _type: 'span'; _key: string; text: string; marks: string[] };
 type Link = { _type: 'link'; _key: string; href: string };
@@ -121,14 +121,32 @@ export function imageBlock(image: Tokens.Image, _key: string): ImageBlock {
 	};
 }
 
+function tableBlock(table: Tokens.Table, _key: string): TableBlock {
+	return {
+		_type: 'table',
+		_key,
+		rows: [table.header, ...table.rows].map((row, r) =>
+			row.map(({ tokens }, c) => {
+				const key = `${_key}r${r}c${c}`;
+				return {
+					_type: 'block',
+					_key: key,
+					style: 'normal',
+					...inline(tokens, key),
+				};
+			}),
+		),
+	};
+}
+
 /** Blank lines, and link definitions, which the links already carry. */
 const showsNothing = (token: Token) =>
 	token.type === 'space' || token.type === 'def';
 
 /**
  * A post written in Markdown, as blocks. Takes what a post page can show: H2,
- * H3, paragraphs, lists, quotes, code, images and links. Anything else (a
- * table, raw HTML) throws, so it can't be dropped without a word.
+ * H3, paragraphs, lists, quotes, code, tables, images and links. Anything else
+ * (raw HTML, a checklist) throws, so it can't be dropped without a word.
  */
 export function blocksFromMarkdown(markdown: string): BlogBlock[] {
 	const blocks: BlogBlock[] = [];
@@ -212,6 +230,8 @@ export function blocksFromMarkdown(markdown: string): BlogBlock[] {
 				code: token.text,
 				...codeInfo(token.lang),
 			});
+		} else if (token.type === 'table') {
+			blocks.push(tableBlock(token as Tokens.Table, nextKey()));
 		} else if (token.type === 'blockquote') {
 			for (const inner of token.tokens ?? []) {
 				if (showsNothing(inner)) continue;

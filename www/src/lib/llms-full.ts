@@ -11,7 +11,7 @@ export const MAX_BYTES = 1_500_000;
 type Span = { _type?: string; text?: string; marks?: string[] };
 type MarkDef = { _key?: string; _type?: string; href?: string };
 
-/** The Portable Text shapes the post schema allows (www/sanity/schemaTypes/post.ts). */
+/** The Portable Text shapes a post's body holds (blog-blocks.ts). */
 export type PortableBlock = {
 	_type?: string;
 	style?: string;
@@ -27,6 +27,8 @@ export type PortableBlock = {
 	src?: string;
 	alt?: string;
 	caption?: string;
+	// table
+	rows?: PortableBlock[][];
 };
 
 export type LlmsFullPost = {
@@ -142,6 +144,20 @@ function spansToMarkdown(
 		.join('');
 }
 
+function tableToMarkdown([header = [], ...rows]: PortableBlock[][]): string {
+	const line = (cells: string[]) => `| ${cells.join(' | ')} |`;
+	const text = (cell: PortableBlock) =>
+		spansToMarkdown(cell.children ?? [], cell.markDefs ?? []).replace(
+			/\|/g,
+			'\\|',
+		);
+	return [
+		line(header.map(text)),
+		line(header.map(() => '---')),
+		...rows.map((row) => line(row.map(text))),
+	].join('\n');
+}
+
 const HEADINGS: Record<string, string> = {
 	h1: '#',
 	h2: '##',
@@ -150,7 +166,7 @@ const HEADINGS: Record<string, string> = {
 };
 
 /**
- * Portable Text to markdown, for the block types the post schema allows.
+ * Portable Text to markdown, for the block types a post holds.
  * `forEditing` keeps what a reader doesn't need and an editor does: image
  * addresses, a code block's file name and line breaks. blocksFromMarkdown reads
  * that back.
@@ -195,6 +211,10 @@ export function portableTextToMarkdown(
 			}
 			const text = block.caption || block.alt;
 			if (text) out.push(`[Image: ${text}]`);
+			continue;
+		}
+		if (block._type === 'table') {
+			if (block.rows?.length) out.push(tableToMarkdown(block.rows));
 			continue;
 		}
 		if (block._type !== 'block') continue;

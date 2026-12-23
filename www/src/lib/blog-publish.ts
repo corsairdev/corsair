@@ -85,7 +85,7 @@ export function parsePostInput(input: unknown) {
 	for (const block of body) {
 		if (block._type === 'image') imagePath.parse((block as ImageBlock).src);
 	}
-	// Readers of a body type every block as text, and check for the other two.
+	// Readers of a body type every block as text, and check for the others.
 	return { ...post, body: body as PortableTextBlock[] };
 }
 
