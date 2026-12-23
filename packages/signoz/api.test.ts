@@ -28,7 +28,7 @@ if (!key || !process.env.SIGNOZ_BASE_URL)
 
 				await account.keys.set_api_key(key);
 				await account.keys.set_base_url(process.env.SIGNOZ_BASE_URL ?? '');
-				await expect(account.api.dashboards.list({})).resolves.toBeDefined();
+				await expect(account.api.serviceAccounts.me({})).resolves.toBeDefined();
 			} finally {
 				cleanup();
 			}

@@ -19,11 +19,12 @@ function server(value: string) {
 		)
 	)
 		throw invalid;
+	if (u.hostname.endsWith('.signoz.cloud')) return u.origin;
 	return (
 		u.origin +
 		u.pathname
 			.replace(
-				/\/(?:dashboards|settings|traces-explorer|logs|metrics-explorer|services|alerts|api\/v\d+)(?:\/.*)?$/,
+				/\/(?:home|dashboard|dashboards|infrastructure-monitoring|logs-explorer|traces|metrics|exceptions|messaging-queues|settings|traces-explorer|logs|metrics-explorer|services|alerts|api\/v\d+)(?:\/.*)?$/,
 				'',
 			)
 			.replace(/\/+$/, '')

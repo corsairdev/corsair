@@ -2,13 +2,15 @@ displayName: "SigNoz"
 domain: signoz.io
 description: "Query logs, metrics and traces, manage dashboards, and inspect alerts and infrastructure in SigNoz."
 category: cloud
-readmeAuthLine: "Open Settings > Service Accounts in SigNoz. Create a dedicated account, assign a role and use Add Key on its Keys tab. Viewer access is sufficient to list dashboards."
+readmeAuthLine: "Open Settings > Service Accounts. Create an account, assign the required role, then choose Add Key on the Keys tab. Paste the URL of your SigNoz site and the new key."
 recommendedAuth: api_key
 connect:
-  fields: {"api_key":{"required":true,"label":"Service account key","placeholder":"Open Settings > Service Accounts in SigNoz. Create a dedicated account, assign a role and use Add Key on its Keys tab. Viewer access is sufficient to list dashboards."},"base_url":{"required":true,"label":"SigNoz site URL","placeholder":"For example https://team.us.signoz.cloud/dashboards"}}
-  check: {"op":"dashboards.list","args":{}}
+  fields: {"api_key":{"required":true,"label":"Service account key"},"base_url":{"required":true,"label":"SigNoz site URL","placeholder":"https://team.us.signoz.cloud/home"}}
+  check: {"op":"serviceAccounts.me","args":{}}
 overviewNote: |
-  Open Settings > Service Accounts in SigNoz. Create a dedicated account, assign a role and use Add Key on its Keys tab. Viewer access is sufficient to list dashboards. Use the root URL of your SigNoz Cloud workspace or your self-hosted API server (target release v0.157.2). Keep any installation prefix. Start with dashboards.list. Use limit and offset for dashboards and the v5 query cursor for raw logs and traces. Rule and pipeline changes can affect alert delivery or discard telemetry. Save existing settings before replacing them.
+  Open Settings > Service Accounts. Create an account, assign the required role, then choose Add Key on the Keys tab. Paste the URL of your SigNoz site and the new key. Use the root URL of your SigNoz Cloud workspace or your self-hosted API server. Keep any installation prefix. Start with dashboards.list. Use limit and offset for dashboards and the v5 query cursor for raw logs and traces. Rule and pipeline changes can affect alert delivery or discard telemetry. Save existing settings before replacing them.
+
+  Use 0.157 or later for log pipelines. Earlier releases lack some operations. Get channel names with channels.list before configuring an alert.
 
   See the [SigNoz API reference](https://raw.githubusercontent.com/SigNoz/signoz/main/docs/api/openapi.yml).
 examples:
@@ -29,8 +31,6 @@ apiExamples:
     args: {"limit":1}
   alerts.get:
     args: {}
-  downtime.listDowntimeSchedules:
-    args: {}
   downtime.createDowntimeSchedule:
     args: {"body":{"name":"sample","schedule":{"startTime":"2026-01-01T00:00:00Z","timezone":"sample"}}}
   downtime.deleteDowntimeSchedule:
@@ -41,12 +41,8 @@ apiExamples:
     args: {"id":"123","body":{"name":"sample","schedule":{"startTime":"2026-01-01T00:00:00Z","timezone":"sample"}}}
   logs.exportRaw:
     args: {"body":{"compositeQuery":{"queries":[{"spec":{"filter":{"expression":"service.name = 'ai-agent' AND trace.tool_call_count > 10"},"limit":100,"name":"A","order":[{"direction":"desc","key":{"fieldContext":"span","name":"timestamp"}}],"signal":"traces"},"type":"builder_ai_query"}]},"end":1640998800000,"requestType":"raw","schemaVersion":"v1","start":1640995200000}}
-  fields.getFieldsKeys:
-    args: {"limit":1}
   fields.getFieldsValues:
     args: {"limit":1}
-  pricing.listLlmPricingRules:
-    args: {"offset":1,"limit":1}
   pricing.createOrUpdateLlmPricingRules:
     args: {"body":{"rules":[{"enabled":false,"modelName":"sample","modelPattern":["sample"],"pricing":{"input":1,"output":1},"provider":"sample","unit":"per_million_tokens"}]}}
   pricing.deleteLlmPricingRule:
@@ -137,8 +133,6 @@ apiExamples:
     args: {"traceID":"123","views":["error_origins"],"limit":1}
   traces.listTraceSpans:
     args: {"traceID":"123","selectFields":["sample"],"offset":1,"limit":1}
-  traces.getTraceSpan:
-    args: {"traceID":"123","spanID":"123"}
   traces.listTraceSpanAncestors:
     args: {"traceID":"123","spanID":"123","selectFields":["sample"],"offset":1,"limit":1}
   traces.listTraceSpanChildren:
@@ -247,8 +241,6 @@ apiExamples:
     args: {"metricName":"sample"}
   metrics.inspect:
     args: {"body":{"end":1,"metricName":"sample","start":1}}
-  metrics.getMetricMetadata:
-    args: {"metricName":"sample"}
   metrics.updateMetricMetadata:
     args: {"body":{"description":"sample","isMonotonic":false,"metricName":"sample","temporality":"delta","type":"gauge","unit":"sample"}}
   metrics.getMetricsOnboardingStatus:
@@ -319,8 +311,6 @@ apiExamples:
     args: {"id":"123"}
   users.getUserRole:
     args: {"id":"123"}
-  users.list:
-    args: {}
   users.create:
     args: {"body":{"email":"admin@example.org"}}
   users.delete:
@@ -345,11 +335,29 @@ apiExamples:
     args: {"states":["sample"],"limit":1,"offset":1}
   traces.getFlamegraph:
     args: {"traceID":"123","body":{"selectFields":[{"name":"sample"}],"selectedSpanId":"123"}}
-  users.listUsersV3:
-    args: {"limit":1,"offset":1}
   traces.getWaterfall:
     args: {"traceID":"123","body":{"selectedSpanId":"123","uncollapsedSpans":["sample"]}}
-  prometheus.prometheusQuery:
+  serviceAccounts.me:
+    args: {}
+  channels.list:
+    args: {"limit":20}
+  channels.delete:
+    args: {"id":"ops"}
+  dashboards.edit:
+    args: {"id":"123","body":[{"op":"replace","path":"/spec/display/name","value":"Errors"}]}
+  users.list:
+    args: {"limit":1,"offset":1}
+  prometheus.queryRange:
+    args: {"query":"up","start":"1735689600","end":"1735693200","step":"60"}
+  prometheus.query:
     args: {"query":"sample"}
-  prometheus.prometheusQueryRange:
-    args: {"query":"sample","start":"sample","end":"sample","step":"sample"}
+  downtime.list:
+    args: {}
+  pricing.list:
+    args: {"offset":1,"limit":1}
+  traces.getSpan:
+    args: {"traceID":"123","spanID":"123"}
+  metrics.getMetadata:
+    args: {"metricName":"sample"}
+  fields.listKeys:
+    args: {"limit":1}

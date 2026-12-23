@@ -1,7 +1,7 @@
 ---
 title: "SigNoz API: Dashboards"
 sidebarTitle: "Dashboards"
-description: "SigNoz API reference for Dashboards: 17 `signoz.api.*` operations with input and output types."
+description: "SigNoz API reference for Dashboards: 18 `signoz.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -364,6 +364,79 @@ await corsair.signoz.api.dashboards.deleteDashboardView({ id: '123' });
 
 ---
 
+## edit
+
+`dashboards.edit`
+
+Edit a dashboard without remove or move operations.
+
+**Risk:** `write`
+
+```ts
+await corsair.signoz.api.dashboards.edit({
+	id: '123',
+	body: [{ op: 'replace', path: '/spec/display/name', value: 'Errors' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from?: string,
+  op: add | replace | copy | test,
+  path: string,
+  value?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | null,
+  createdBy?: string | null,
+  id?: string | number | null,
+  image?: string | null,
+  locked?: boolean | null,
+  name?: string | null,
+  orgId?: string | number | null,
+  schemaVersion?: string | null,
+  source?: string | null,
+  spec?: {
+  } | null,
+  tags?: JsonValue[] | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## get
 
 `dashboards.get`
@@ -612,9 +685,9 @@ await corsair.signoz.api.dashboards.listDashboardViews({});
 
 `dashboards.lock`
 
-Lock dashboard (v2). Replaces the current configuration. Include all settings to keep.
+Lock this dashboard. Only the creator or an organization admin can unlock it.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.signoz.api.dashboards.lock({ id: '123' });

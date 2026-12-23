@@ -69,25 +69,25 @@ export const endpoints = {
 	},
 	alerts: { get: operation('alerts.get') },
 	downtime: {
-		listDowntimeSchedules: operation('downtime.listDowntimeSchedules'),
 		createDowntimeSchedule: operation('downtime.createDowntimeSchedule'),
 		deleteDowntimeSchedule: operation('downtime.deleteDowntimeSchedule'),
 		getDowntimeSchedule: operation('downtime.getDowntimeSchedule'),
 		updateDowntimeSchedule: operation('downtime.updateDowntimeSchedule'),
+		list: operation('downtime.list'),
 	},
 	logs: { exportRaw: operation('logs.exportRaw') },
 	fields: {
-		getFieldsKeys: operation('fields.getFieldsKeys'),
 		getFieldsValues: operation('fields.getFieldsValues'),
+		listKeys: operation('fields.listKeys'),
 	},
 	pricing: {
-		listLlmPricingRules: operation('pricing.listLlmPricingRules'),
 		createOrUpdateLlmPricingRules: operation(
 			'pricing.createOrUpdateLlmPricingRules',
 		),
 		deleteLlmPricingRule: operation('pricing.deleteLlmPricingRule'),
 		getLlmPricingRule: operation('pricing.getLlmPricingRule'),
 		listUnmappedLlmModels: operation('pricing.listUnmappedLlmModels'),
+		list: operation('pricing.list'),
 	},
 	preferences: {
 		listOrg: operation('preferences.listOrg'),
@@ -130,6 +130,7 @@ export const endpoints = {
 		get: operation('serviceAccounts.get'),
 		update: operation('serviceAccounts.update'),
 		getServiceAccountRoles: operation('serviceAccounts.getServiceAccountRoles'),
+		me: operation('serviceAccounts.me'),
 	},
 	spanMappers: {
 		listSpanMapperGroups: operation('spanMappers.listSpanMapperGroups'),
@@ -152,7 +153,6 @@ export const endpoints = {
 		getTraceAggregations: operation('traces.getTraceAggregations'),
 		getTraceHighlights: operation('traces.getTraceHighlights'),
 		listTraceSpans: operation('traces.listTraceSpans'),
-		getTraceSpan: operation('traces.getTraceSpan'),
 		listTraceSpanAncestors: operation('traces.listTraceSpanAncestors'),
 		listTraceSpanChildren: operation('traces.listTraceSpanChildren'),
 		listTraceSpanDescendants: operation('traces.listTraceSpanDescendants'),
@@ -160,6 +160,7 @@ export const endpoints = {
 		getTraceThread: operation('traces.getTraceThread'),
 		getFlamegraph: operation('traces.getFlamegraph'),
 		getWaterfall: operation('traces.getWaterfall'),
+		getSpan: operation('traces.getSpan'),
 	},
 	dashboards: {
 		listDashboardViews: operation('dashboards.listDashboardViews'),
@@ -179,6 +180,7 @@ export const endpoints = {
 		listDashboardsForUser: operation('dashboards.listDashboardsForUser'),
 		unpin: operation('dashboards.unpin'),
 		pin: operation('dashboards.pin'),
+		edit: operation('dashboards.edit'),
 	},
 	features: { get: operation('features.get') },
 	infrastructure: {
@@ -221,12 +223,12 @@ export const endpoints = {
 		getMetricAttributes: operation('metrics.getMetricAttributes'),
 		getMetricHighlights: operation('metrics.getMetricHighlights'),
 		inspect: operation('metrics.inspect'),
-		getMetricMetadata: operation('metrics.getMetricMetadata'),
 		updateMetricMetadata: operation('metrics.updateMetricMetadata'),
 		getMetricsOnboardingStatus: operation('metrics.getMetricsOnboardingStatus'),
 		getMetricsStats: operation('metrics.getMetricsStats'),
 		getMetricsTreemap: operation('metrics.getMetricsTreemap'),
 		getMetricDashboards: operation('metrics.getMetricDashboards'),
+		getMetadata: operation('metrics.getMetadata'),
 	},
 	orgs: {
 		getMyOrganization: operation('orgs.getMyOrganization'),
@@ -242,13 +244,12 @@ export const endpoints = {
 		createUserRole: operation('users.createUserRole'),
 		deleteUserRole: operation('users.deleteUserRole'),
 		getUserRole: operation('users.getUserRole'),
-		list: operation('users.list'),
 		create: operation('users.create'),
 		delete: operation('users.delete'),
 		get: operation('users.get'),
 		update: operation('users.update'),
 		getRolesByUserId: operation('users.getRolesByUserId'),
-		listUsersV3: operation('users.listUsersV3'),
+		list: operation('users.list'),
 	},
 	rules: {
 		listRuleViews: operation('rules.listRuleViews'),
@@ -279,8 +280,12 @@ export const endpoints = {
 		get: operation('savedViews.get'),
 		update: operation('savedViews.update'),
 	},
+	channels: {
+		list: operation('channels.list'),
+		delete: operation('channels.delete'),
+	},
 	prometheus: {
-		prometheusQuery: operation('prometheus.prometheusQuery'),
-		prometheusQueryRange: operation('prometheus.prometheusQueryRange'),
+		queryRange: operation('prometheus.queryRange'),
+		query: operation('prometheus.query'),
 	},
 };

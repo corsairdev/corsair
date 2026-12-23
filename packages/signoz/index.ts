@@ -99,14 +99,15 @@ export function signoz<const T extends SignozPluginOptions>(
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
 
-			const key =
-				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
+			// The account manager coalesces concurrent reads into one account snapshot.
+			const [storedKey, storedUrl] = await Promise.all([
+				storedValue(() => ctx.keys?.get_api_key?.()),
+				storedValue(() => ctx.keys?.get_base_url?.()),
+			]);
+			const key = storedKey ?? (fallback ? options.key : undefined);
+			const baseUrl = storedUrl ?? (fallback ? options.baseUrl : undefined);
 			if (!key || /[^\x21-\x7e]/.test(key))
 				throw new AuthMissingError('signoz', 'api_key');
-			const baseUrl =
-				(await storedValue(() => ctx.keys?.get_base_url?.())) ??
-				(fallback ? options.baseUrl : undefined);
 			if (!baseUrl) throw new AuthMissingError('signoz', 'base_url');
 			return JSON.stringify({ key, baseUrl });
 		},

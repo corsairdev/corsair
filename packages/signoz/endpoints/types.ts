@@ -190,12 +190,6 @@ export const signozEndpointInputSchemas = {
 		}),
 	),
 	'alerts.get': z.lazy(() => z.strictObject({})),
-	'downtime.listDowntimeSchedules': z.lazy(() =>
-		z.strictObject({
-			active: z.boolean().optional(),
-			recurring: z.boolean().optional(),
-		}),
-	),
 	'downtime.createDowntimeSchedule': z.lazy(() =>
 		z.strictObject({
 			body: z.strictObject({
@@ -315,34 +309,6 @@ export const signozEndpointInputSchemas = {
 			}),
 		}),
 	),
-	'fields.getFieldsKeys': z.lazy(() =>
-		z.strictObject({
-			signal: z.enum(['traces', 'logs', 'metrics', '']).optional(),
-			source: z.enum(['audit', 'meter', '']).optional(),
-			limit: z.number().int().optional(),
-			startUnixMilli: z.number().int().optional(),
-			endUnixMilli: z.number().int().optional(),
-			fieldContext: z
-				.enum([
-					'metric',
-					'log',
-					'span',
-					'trace',
-					'resource',
-					'scope',
-					'attribute',
-					'body',
-					'',
-				])
-				.optional(),
-			fieldDataType: z
-				.enum(['string', 'bool', 'float64', 'int64', 'number', ''])
-				.optional(),
-			metricName: z.string().optional(),
-			metricNamespace: z.string().optional(),
-			searchText: z.string().optional(),
-		}),
-	),
 	'fields.getFieldsValues': z.lazy(() =>
 		z.strictObject({
 			signal: z.enum(['traces', 'logs', 'metrics', '']).optional(),
@@ -371,14 +337,6 @@ export const signozEndpointInputSchemas = {
 			searchText: z.string().optional(),
 			name: z.string().optional(),
 			existingQuery: z.string().optional(),
-		}),
-	),
-	'pricing.listLlmPricingRules': z.lazy(() =>
-		z.strictObject({
-			offset: z.number().int().optional(),
-			limit: z.number().int().optional(),
-			q: z.string().optional(),
-			isOverride: z.boolean().optional(),
 		}),
 	),
 	'pricing.createOrUpdateLlmPricingRules': z.lazy(() =>
@@ -943,9 +901,6 @@ export const signozEndpointInputSchemas = {
 			offset: z.number().int().optional(),
 			limit: z.number().int().optional(),
 		}),
-	),
-	'traces.getTraceSpan': z.lazy(() =>
-		z.strictObject({ traceID: pathId, spanID: pathId }),
 	),
 	'traces.listTraceSpanAncestors': z.lazy(() =>
 		z.strictObject({
@@ -2326,9 +2281,6 @@ export const signozEndpointInputSchemas = {
 			}),
 		}),
 	),
-	'metrics.getMetricMetadata': z.lazy(() =>
-		z.strictObject({ metricName: z.string() }),
-	),
 	'metrics.updateMetricMetadata': z.lazy(() =>
 		z.strictObject({
 			body: z.strictObject({
@@ -2520,6 +2472,13 @@ export const signozEndpointInputSchemas = {
 								z.strictObject({
 									channels: z.json().nullable().optional(),
 									matchType: z.enum([
+										'avg',
+										'sum',
+										'1',
+										'2',
+										'3',
+										'4',
+										'5',
 										'at_least_once',
 										'all_the_times',
 										'on_average',
@@ -2528,6 +2487,11 @@ export const signozEndpointInputSchemas = {
 									]),
 									name: z.string(),
 									op: z.enum([
+										'1',
+										'2',
+										'3',
+										'4',
+										'5',
 										'above',
 										'below',
 										'equal',
@@ -2604,113 +2568,128 @@ export const signozEndpointInputSchemas = {
 	'rules.patch': z.lazy(() =>
 		z.strictObject({
 			id: pathId,
-			body: z.strictObject({
-				alert: z.string(),
-				alertType: z.enum([
-					'METRIC_BASED_ALERT',
-					'TRACES_BASED_ALERT',
-					'LOGS_BASED_ALERT',
-					'EXCEPTIONS_BASED_ALERT',
-					'AI_TRACES_BASED_ALERT',
-				]),
-				annotations: z.record(z.string(), z.json()).optional(),
-				condition: z.strictObject({
-					absentFor: z.number().int().optional(),
-					alertOnAbsent: z.boolean().optional(),
-					compositeQuery: z.strictObject({
-						panelType: z.enum(['value', 'table', 'graph']),
-						queries: z.array(z.record(z.string(), z.json())).nullable(),
-						queryType: z.enum(['builder', 'clickhouse_sql', 'promql']),
-						unit: z.string().optional(),
-					}),
-					requireMinPoints: z.boolean().optional(),
-					requiredNumPoints: z.number().int().optional(),
-					seasonality: z.enum(['hourly', 'daily', 'weekly']).optional(),
-					selectedQueryName: z.string(),
-					thresholds: z.looseObject({
-						kind: z.enum(['basic']),
-						spec: z
-							.array(
-								z.strictObject({
-									channels: z.json().nullable().optional(),
-									matchType: z.enum([
-										'at_least_once',
-										'all_the_times',
-										'on_average',
-										'in_total',
-										'last',
-									]),
-									name: z.string(),
-									op: z.enum([
-										'above',
-										'below',
-										'equal',
-										'not_equal',
-										'above_or_equal',
-										'below_or_equal',
-										'outside_bounds',
-									]),
-									recoveryTarget: z.number().nullable().optional(),
-									target: z.number().nullable(),
-									targetUnit: z.string().optional(),
-								}),
-							)
-							.nullable(),
-					}),
-				}),
-				description: z.string().optional(),
-				disabled: z.boolean().optional(),
-				evaluation: z.union([
-					z.looseObject({
-						kind: z.enum(['rolling', 'cumulative']),
-						spec: z.strictObject({
-							evalWindow: z.string(),
-							frequency: z.string(),
+			body: z
+				.strictObject({
+					alert: z.string(),
+					alertType: z.enum([
+						'METRIC_BASED_ALERT',
+						'TRACES_BASED_ALERT',
+						'LOGS_BASED_ALERT',
+						'EXCEPTIONS_BASED_ALERT',
+						'AI_TRACES_BASED_ALERT',
+					]),
+					annotations: z.record(z.string(), z.json()).optional(),
+					condition: z.strictObject({
+						absentFor: z.number().int().optional(),
+						alertOnAbsent: z.boolean().optional(),
+						compositeQuery: z.strictObject({
+							panelType: z.enum(['value', 'table', 'graph']),
+							queries: z.array(z.record(z.string(), z.json())).nullable(),
+							queryType: z.enum(['builder', 'clickhouse_sql', 'promql']),
+							unit: z.string().optional(),
 						}),
-					}),
-					z.looseObject({
-						kind: z.enum(['rolling', 'cumulative']),
-						spec: z.strictObject({
-							frequency: z.string(),
-							schedule: z.strictObject({
-								day: z.number().int().nullable().optional(),
-								hour: z.number().int().nullable().optional(),
-								minute: z.number().int().nullable().optional(),
-								type: z.enum(['hourly', 'daily', 'weekly', 'monthly']),
-								weekday: z.number().int().nullable().optional(),
-							}),
-							timezone: z.string(),
-						}),
-					}),
-				]),
-				labels: z.record(z.string(), z.json()).optional(),
-				notificationSettings: z.strictObject({
-					groupBy: z.array(z.string()).nullable().optional(),
-					newGroupEvalDelay: z.string().optional(),
-					renotify: z
-						.strictObject({
-							alertStates: z
+						requireMinPoints: z.boolean().optional(),
+						requiredNumPoints: z.number().int().optional(),
+						seasonality: z.enum(['hourly', 'daily', 'weekly']).optional(),
+						selectedQueryName: z.string(),
+						thresholds: z.looseObject({
+							kind: z.enum(['basic']),
+							spec: z
 								.array(
-									z.enum([
-										'inactive',
-										'pending',
-										'recovering',
-										'firing',
-										'nodata',
-										'disabled',
-									]),
+									z.strictObject({
+										channels: z.json().nullable().optional(),
+										matchType: z.enum([
+											'avg',
+											'sum',
+											'1',
+											'2',
+											'3',
+											'4',
+											'5',
+											'at_least_once',
+											'all_the_times',
+											'on_average',
+											'in_total',
+											'last',
+										]),
+										name: z.string(),
+										op: z.enum([
+											'1',
+											'2',
+											'3',
+											'4',
+											'5',
+											'above',
+											'below',
+											'equal',
+											'not_equal',
+											'above_or_equal',
+											'below_or_equal',
+											'outside_bounds',
+										]),
+										recoveryTarget: z.number().nullable().optional(),
+										target: z.number().nullable(),
+										targetUnit: z.string().optional(),
+									}),
 								)
-								.nullable()
-								.optional(),
-							enabled: z.boolean().optional(),
-							interval: z.string().optional(),
-						})
-						.optional(),
-					usePolicy: z.boolean().optional(),
-				}),
-				ruleType: z.enum(['threshold_rule', 'promql_rule', 'anomaly_rule']),
-				schemaVersion: z.enum(['v2alpha1']),
-			}),
+								.nullable(),
+						}),
+					}),
+					description: z.string().optional(),
+					disabled: z.boolean().optional(),
+					evaluation: z.union([
+						z.looseObject({
+							kind: z.enum(['rolling', 'cumulative']),
+							spec: z.strictObject({
+								evalWindow: z.string(),
+								frequency: z.string(),
+							}),
+						}),
+						z.looseObject({
+							kind: z.enum(['rolling', 'cumulative']),
+							spec: z.strictObject({
+								frequency: z.string(),
+								schedule: z.strictObject({
+									day: z.number().int().nullable().optional(),
+									hour: z.number().int().nullable().optional(),
+									minute: z.number().int().nullable().optional(),
+									type: z.enum(['hourly', 'daily', 'weekly', 'monthly']),
+									weekday: z.number().int().nullable().optional(),
+								}),
+								timezone: z.string(),
+							}),
+						}),
+					]),
+					labels: z.record(z.string(), z.json()).optional(),
+					notificationSettings: z.strictObject({
+						groupBy: z.array(z.string()).nullable().optional(),
+						newGroupEvalDelay: z.string().optional(),
+						renotify: z
+							.strictObject({
+								alertStates: z
+									.array(
+										z.enum([
+											'inactive',
+											'pending',
+											'recovering',
+											'firing',
+											'nodata',
+											'disabled',
+										]),
+									)
+									.nullable()
+									.optional(),
+								enabled: z.boolean().optional(),
+								interval: z.string().optional(),
+							})
+							.optional(),
+						usePolicy: z.boolean().optional(),
+					}),
+					ruleType: z.enum(['threshold_rule', 'promql_rule', 'anomaly_rule']),
+					schemaVersion: z.enum(['v2alpha1']),
+				})
+				.partial()
+				.refine((v) => Object.values(v).some((value) => value !== undefined)),
 		}),
 	),
 	'rules.update': z.lazy(() =>
@@ -2746,6 +2725,13 @@ export const signozEndpointInputSchemas = {
 								z.strictObject({
 									channels: z.json().nullable().optional(),
 									matchType: z.enum([
+										'avg',
+										'sum',
+										'1',
+										'2',
+										'3',
+										'4',
+										'5',
 										'at_least_once',
 										'all_the_times',
 										'on_average',
@@ -2754,6 +2740,11 @@ export const signozEndpointInputSchemas = {
 									]),
 									name: z.string(),
 									op: z.enum([
+										'1',
+										'2',
+										'3',
+										'4',
+										'5',
 										'above',
 										'below',
 										'equal',
@@ -2960,6 +2951,13 @@ export const signozEndpointInputSchemas = {
 								z.strictObject({
 									channels: z.json().nullable().optional(),
 									matchType: z.enum([
+										'avg',
+										'sum',
+										'1',
+										'2',
+										'3',
+										'4',
+										'5',
 										'at_least_once',
 										'all_the_times',
 										'on_average',
@@ -2968,6 +2966,11 @@ export const signozEndpointInputSchemas = {
 									]),
 									name: z.string(),
 									op: z.enum([
+										'1',
+										'2',
+										'3',
+										'4',
+										'5',
 										'above',
 										'below',
 										'equal',
@@ -3192,7 +3195,6 @@ export const signozEndpointInputSchemas = {
 	),
 	'users.deleteUserRole': z.lazy(() => z.strictObject({ id: pathId })),
 	'users.getUserRole': z.lazy(() => z.strictObject({ id: pathId })),
-	'users.list': z.lazy(() => z.strictObject({})),
 	'users.create': z.lazy(() =>
 		z.strictObject({
 			body: z.strictObject({
@@ -3280,15 +3282,6 @@ export const signozEndpointInputSchemas = {
 			}),
 		}),
 	),
-	'users.listUsersV3': z.lazy(() =>
-		z.strictObject({
-			query: z.string().optional(),
-			sort: z.enum(['created_at', 'email', 'name', 'updated_at']).optional(),
-			order: z.enum(['asc', 'desc']).optional(),
-			limit: z.number().int().optional(),
-			offset: z.number().int().optional(),
-		}),
-	),
 	'traces.getWaterfall': z.lazy(() =>
 		z.strictObject({
 			traceID: pathId,
@@ -3298,15 +3291,41 @@ export const signozEndpointInputSchemas = {
 			}),
 		}),
 	),
-	'prometheus.prometheusQuery': z.lazy(() =>
+	'serviceAccounts.me': z.lazy(() => z.strictObject({})),
+	'channels.list': z.lazy(() =>
 		z.strictObject({
-			query: z.string(),
-			time: z.string().optional(),
-			timeout: z.string().optional(),
-			stats: z.string().optional(),
+			query: z.string().optional(),
+			kind: z.string().optional(),
+			sort: z.enum(['created_at', 'updated_at', 'name']).optional(),
+			order: z.enum(['asc', 'desc']).optional(),
+			limit: z.number().int().min(1).max(200).optional(),
+			offset: z.number().int().nonnegative().optional(),
 		}),
 	),
-	'prometheus.prometheusQueryRange': z.lazy(() =>
+	'channels.delete': z.lazy(() => z.strictObject({ id: pathId })),
+	'dashboards.edit': z.lazy(() =>
+		z.strictObject({
+			id: pathId,
+			body: z.array(
+				z.strictObject({
+					from: z.string().optional(),
+					op: z.enum(['add', 'replace', 'copy', 'test']),
+					path: z.string(),
+					value: z.json().optional(),
+				}),
+			),
+		}),
+	),
+	'users.list': z.lazy(() =>
+		z.strictObject({
+			query: z.string().optional(),
+			sort: z.enum(['created_at', 'email', 'name', 'updated_at']).optional(),
+			order: z.enum(['asc', 'desc']).optional(),
+			limit: z.number().int().optional(),
+			offset: z.number().int().optional(),
+		}),
+	),
+	'prometheus.queryRange': z.lazy(() =>
 		z.strictObject({
 			query: z.string(),
 			start: z.string(),
@@ -3314,6 +3333,62 @@ export const signozEndpointInputSchemas = {
 			step: z.string(),
 			timeout: z.string().optional(),
 			stats: z.string().optional(),
+		}),
+	),
+	'prometheus.query': z.lazy(() =>
+		z.strictObject({
+			query: z.string(),
+			time: z.string().optional(),
+			timeout: z.string().optional(),
+			stats: z.string().optional(),
+		}),
+	),
+	'downtime.list': z.lazy(() =>
+		z.strictObject({
+			active: z.boolean().optional(),
+			recurring: z.boolean().optional(),
+		}),
+	),
+	'pricing.list': z.lazy(() =>
+		z.strictObject({
+			offset: z.number().int().optional(),
+			limit: z.number().int().optional(),
+			q: z.string().optional(),
+			isOverride: z.boolean().optional(),
+		}),
+	),
+	'traces.getSpan': z.lazy(() =>
+		z.strictObject({ traceID: pathId, spanID: pathId }),
+	),
+	'metrics.getMetadata': z.lazy(() =>
+		z.strictObject({ metricName: z.string() }),
+	),
+	'fields.listKeys': z.lazy(() =>
+		z.strictObject({
+			signal: z.enum(['traces', 'logs', 'metrics', '']).optional(),
+			source: z.enum(['audit', 'meter', '']).optional(),
+			limit: z.number().int().optional(),
+			startUnixMilli: z.number().int().optional(),
+			endUnixMilli: z.number().int().optional(),
+			fieldContext: z
+				.enum([
+					'metric',
+					'log',
+					'span',
+					'trace',
+					'resource',
+					'scope',
+					'attribute',
+					'body',
+					'',
+				])
+				.optional(),
+			fieldDataType: z
+				.enum(['string', 'bool', 'float64', 'int64', 'number', ''])
+				.optional(),
+			metricName: z.string().optional(),
+			metricNamespace: z.string().optional(),
+			searchText: z.string().optional(),
 		}),
 	),
 };
@@ -3391,19 +3466,6 @@ export const signozEndpointOutputSchemas = {
 			status: z.string().nullish(),
 		}),
 	),
-	'downtime.listDowntimeSchedules': z.lazy(() =>
-		z.looseObject({
-			data: z.array(
-				z.looseObject({
-					description: z.string().nullish(),
-					id: identifier.nullish(),
-					name: z.string().nullish(),
-					status: z.string().nullish(),
-				}),
-			),
-			status: z.string().nullish(),
-		}),
-	),
 	'downtime.createDowntimeSchedule': z.lazy(() =>
 		z.looseObject({
 			data: z
@@ -3449,36 +3511,12 @@ export const signozEndpointOutputSchemas = {
 	),
 	'downtime.updateDowntimeSchedule': z.lazy(() => z.null()),
 	'logs.exportRaw': z.lazy(() => FileOutputSchema),
-	'fields.getFieldsKeys': z.lazy(() =>
-		z.looseObject({
-			data: z
-				.looseObject({
-					complete: z.boolean().nullish(),
-					keys: z.record(z.string(), z.json()).nullish(),
-				})
-				.nullish(),
-			status: z.string().nullish(),
-		}),
-	),
 	'fields.getFieldsValues': z.lazy(() =>
 		z.looseObject({
 			data: z
 				.looseObject({
 					complete: z.boolean().nullish(),
 					values: z.looseObject({}).nullish(),
-				})
-				.nullish(),
-			status: z.string().nullish(),
-		}),
-	),
-	'pricing.listLlmPricingRules': z.lazy(() =>
-		z.looseObject({
-			data: z
-				.looseObject({
-					items: z.array(z.json()).nullish(),
-					limit: numeric.nullish(),
-					offset: numeric.nullish(),
-					total: numeric.nullish(),
 				})
 				.nullish(),
 			status: z.string().nullish(),
@@ -3534,10 +3572,10 @@ export const signozEndpointOutputSchemas = {
 				.looseObject({
 					allowedScopes: z.array(z.string()).nullish(),
 					allowedValues: z.array(z.string()).nullish(),
-					defaultValue: z.record(z.string(), z.json()).nullish(),
+					defaultValue: z.json().nullish(),
 					description: z.string().nullish(),
 					name: z.string().nullish(),
-					value: z.record(z.string(), z.json()).nullish(),
+					value: z.json().nullish(),
 					valueType: z.string().nullish(),
 				})
 				.nullish(),
@@ -3547,7 +3585,10 @@ export const signozEndpointOutputSchemas = {
 	'preferences.updateOrg': z.lazy(() => z.null()),
 	'promote.listPromotedPaths': z.lazy(() =>
 		z.looseObject({
-			data: z.array(z.looseObject({})),
+			data: z
+				.array(z.looseObject({}))
+				.nullable()
+				.transform((v) => v ?? []),
 			status: z.string().nullish(),
 		}),
 	),
@@ -3741,14 +3782,17 @@ export const signozEndpointOutputSchemas = {
 	'serviceAccounts.update': z.lazy(() => z.null()),
 	'serviceAccounts.getServiceAccountRoles': z.lazy(() =>
 		z.looseObject({
-			data: z.array(
-				z.looseObject({
-					description: z.string().nullish(),
-					id: identifier.nullish(),
-					name: z.string().nullish(),
-					type: z.string().nullish(),
-				}),
-			),
+			data: z
+				.array(
+					z.looseObject({
+						description: z.string().nullish(),
+						id: identifier.nullish(),
+						name: z.string().nullish(),
+						type: z.string().nullish(),
+					}),
+				)
+				.nullable()
+				.transform((v) => v ?? []),
 			status: z.string().nullish(),
 		}),
 	),
@@ -3886,39 +3930,6 @@ export const signozEndpointOutputSchemas = {
 			status: z.string().nullish(),
 		}),
 	),
-	'traces.getTraceSpan': z.lazy(() =>
-		z.looseObject({
-			data: z
-				.looseObject({
-					attributes: z.record(z.string(), z.json()).nullish(),
-					db_name: z.string().nullish(),
-					db_operation: z.string().nullish(),
-					duration_nano: numeric.nullish(),
-					events: z.array(z.json()).nullish(),
-					external_http_method: z.string().nullish(),
-					external_http_url: z.string().nullish(),
-					has_error: z.boolean().nullish(),
-					http_host: z.string().nullish(),
-					http_method: z.string().nullish(),
-					http_url: z.string().nullish(),
-					kind_string: z.string().nullish(),
-					name: z.string().nullish(),
-					parent_span_id: identifier.nullish(),
-					references: z.array(z.json()).nullish(),
-					resource: z.record(z.string(), z.json()).nullish(),
-					response_status_code: z.string().nullish(),
-					scope: z.looseObject({ name: z.string().nullish() }).nullish(),
-					span_id: identifier.nullish(),
-					status_code_string: z.string().nullish(),
-					status_message: z.string().nullish(),
-					time_unix: numeric.nullish(),
-					trace_id: identifier.nullish(),
-					trace_state: z.string().nullish(),
-				})
-				.nullish(),
-			status: z.string().nullish(),
-		}),
-	),
 	'traces.listTraceSpanAncestors': z.lazy(() =>
 		z.looseObject({
 			data: z
@@ -4003,10 +4014,10 @@ export const signozEndpointOutputSchemas = {
 				.looseObject({
 					allowedScopes: z.array(z.string()).nullish(),
 					allowedValues: z.array(z.string()).nullish(),
-					defaultValue: z.record(z.string(), z.json()).nullish(),
+					defaultValue: z.json().nullish(),
 					description: z.string().nullish(),
 					name: z.string().nullish(),
-					value: z.record(z.string(), z.json()).nullish(),
+					value: z.json().nullish(),
 					valueType: z.string().nullish(),
 				})
 				.nullish(),
@@ -4599,21 +4610,9 @@ export const signozEndpointOutputSchemas = {
 			status: z.string().nullish(),
 		}),
 	),
-	'metrics.getMetricMetadata': z.lazy(() =>
-		z.looseObject({
-			data: z
-				.looseObject({
-					description: z.string().nullish(),
-					isMonotonic: z.boolean().nullish(),
-					temporality: z.string().nullish(),
-					type: z.string().nullish(),
-					unit: z.string().nullish(),
-				})
-				.nullish(),
-			status: z.string().nullish(),
-		}),
+	'metrics.updateMetricMetadata': z.lazy(() =>
+		z.union([z.null(), z.looseObject({ status: z.literal('success') })]),
 	),
-	'metrics.updateMetricMetadata': z.lazy(() => z.null()),
 	'metrics.getMetricsOnboardingStatus': z.lazy(() =>
 		z.looseObject({
 			data: z.looseObject({ hasMetrics: z.boolean().nullish() }).nullish(),
@@ -4859,7 +4858,10 @@ export const signozEndpointOutputSchemas = {
 	),
 	'rules.getRuleHistoryOverallStatus': z.lazy(() =>
 		z.looseObject({
-			data: z.array(z.looseObject({ state: z.string().nullish() })),
+			data: z
+				.array(z.looseObject({ state: z.string().nullish() }))
+				.nullable()
+				.transform((v) => v ?? []),
 			status: z.string().nullish(),
 		}),
 	),
@@ -4902,7 +4904,10 @@ export const signozEndpointOutputSchemas = {
 	),
 	'rules.getRuleHistoryTopContributors': z.lazy(() =>
 		z.looseObject({
-			data: z.array(z.looseObject({ labels: z.json().nullish() })),
+			data: z
+				.array(z.looseObject({ labels: z.json().nullish() }))
+				.nullable()
+				.transform((v) => v ?? []),
 			status: z.string().nullish(),
 		}),
 	),
@@ -4919,9 +4924,15 @@ export const signozEndpointOutputSchemas = {
 	),
 	'savedViews.list': z.lazy(() =>
 		z.looseObject({
-			data: z.array(
-				z.looseObject({ id: identifier.nullish(), name: z.string().nullish() }),
-			),
+			data: z
+				.array(
+					z.looseObject({
+						id: identifier.nullish(),
+						name: z.string().nullish(),
+					}),
+				)
+				.nullable()
+				.transform((v) => v ?? []),
 			status: z.string().nullish(),
 		}),
 	),
@@ -4977,17 +4988,6 @@ export const signozEndpointOutputSchemas = {
 					userId: identifier.nullish(),
 				})
 				.nullish(),
-			status: z.string().nullish(),
-		}),
-	),
-	'users.list': z.lazy(() =>
-		z.looseObject({
-			data: z.array(
-				z.looseObject({
-					id: identifier.nullish(),
-					status: z.string().nullish(),
-				}),
-			),
 			status: z.string().nullish(),
 		}),
 	),
@@ -5085,18 +5085,6 @@ export const signozEndpointOutputSchemas = {
 			status: z.string().nullish(),
 		}),
 	),
-	'users.listUsersV3': z.lazy(() =>
-		z.looseObject({
-			data: z
-				.looseObject({
-					reservedKeywords: z.array(z.string()).nullish(),
-					total: numeric.nullish(),
-					users: z.array(z.json()).nullish(),
-				})
-				.nullish(),
-			status: z.string().nullish(),
-		}),
-	),
 	'traces.getWaterfall': z.lazy(() =>
 		z.looseObject({
 			data: z
@@ -5116,7 +5104,68 @@ export const signozEndpointOutputSchemas = {
 			status: z.string().nullish(),
 		}),
 	),
-	'prometheus.prometheusQuery': z.lazy(() =>
+	'serviceAccounts.me': z.lazy(() =>
+		z.looseObject({
+			status: z.string(),
+			data: z.looseObject({
+				id: identifier.nullish(),
+				name: z.string().nullish(),
+			}),
+		}),
+	),
+	'channels.list': z.lazy(() =>
+		z.looseObject({
+			status: z.string(),
+			data: z.object({
+				channels: z.array(
+					z.object({
+						id: identifier,
+						name: z.string(),
+						kind: z.string(),
+						createdAt: z.string().nullish(),
+						updatedAt: z.string().nullish(),
+					}),
+				),
+				total: numeric,
+			}),
+		}),
+	),
+	'channels.delete': z.lazy(() => z.null()),
+	'dashboards.edit': z.lazy(() =>
+		z.looseObject({
+			data: z
+				.looseObject({
+					createdAt: z.string().nullish(),
+					createdBy: z.string().nullish(),
+					id: identifier.nullish(),
+					image: z.string().nullish(),
+					locked: z.boolean().nullish(),
+					name: z.string().nullish(),
+					orgId: identifier.nullish(),
+					schemaVersion: z.string().nullish(),
+					source: z.string().nullish(),
+					spec: z.looseObject({}).nullish(),
+					tags: z.array(z.json()).nullish(),
+					updatedAt: z.string().nullish(),
+					updatedBy: z.string().nullish(),
+				})
+				.nullish(),
+			status: z.string().nullish(),
+		}),
+	),
+	'users.list': z.lazy(() =>
+		z.looseObject({
+			data: z
+				.looseObject({
+					reservedKeywords: z.array(z.string()).nullish(),
+					total: numeric.nullish(),
+					users: z.array(z.json()).nullish(),
+				})
+				.nullish(),
+			status: z.string().nullish(),
+		}),
+	),
+	'prometheus.queryRange': z.lazy(() =>
 		z.looseObject({
 			data: z.record(z.string(), z.json()).nullish(),
 			infos: z.array(z.string()).nullish(),
@@ -5124,12 +5173,96 @@ export const signozEndpointOutputSchemas = {
 			warnings: z.array(z.string()).nullish(),
 		}),
 	),
-	'prometheus.prometheusQueryRange': z.lazy(() =>
+	'prometheus.query': z.lazy(() =>
 		z.looseObject({
 			data: z.record(z.string(), z.json()).nullish(),
 			infos: z.array(z.string()).nullish(),
 			status: z.string().nullish(),
 			warnings: z.array(z.string()).nullish(),
+		}),
+	),
+	'downtime.list': z.lazy(() =>
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					description: z.string().nullish(),
+					id: identifier.nullish(),
+					name: z.string().nullish(),
+					status: z.string().nullish(),
+				}),
+			),
+			status: z.string().nullish(),
+		}),
+	),
+	'pricing.list': z.lazy(() =>
+		z.looseObject({
+			data: z
+				.looseObject({
+					items: z.array(z.json()).nullish(),
+					limit: numeric.nullish(),
+					offset: numeric.nullish(),
+					total: numeric.nullish(),
+				})
+				.nullish(),
+			status: z.string().nullish(),
+		}),
+	),
+	'traces.getSpan': z.lazy(() =>
+		z.looseObject({
+			data: z
+				.looseObject({
+					attributes: z.record(z.string(), z.json()).nullish(),
+					db_name: z.string().nullish(),
+					db_operation: z.string().nullish(),
+					duration_nano: numeric.nullish(),
+					events: z.array(z.json()).nullish(),
+					external_http_method: z.string().nullish(),
+					external_http_url: z.string().nullish(),
+					has_error: z.boolean().nullish(),
+					http_host: z.string().nullish(),
+					http_method: z.string().nullish(),
+					http_url: z.string().nullish(),
+					kind_string: z.string().nullish(),
+					name: z.string().nullish(),
+					parent_span_id: identifier.nullish(),
+					references: z.array(z.json()).nullish(),
+					resource: z.record(z.string(), z.json()).nullish(),
+					response_status_code: z.string().nullish(),
+					scope: z.looseObject({ name: z.string().nullish() }).nullish(),
+					span_id: identifier.nullish(),
+					status_code_string: z.string().nullish(),
+					status_message: z.string().nullish(),
+					time_unix: numeric.nullish(),
+					trace_id: identifier.nullish(),
+					trace_state: z.string().nullish(),
+				})
+				.nullish(),
+			status: z.string().nullish(),
+		}),
+	),
+	'metrics.getMetadata': z.lazy(() =>
+		z.looseObject({
+			data: z
+				.looseObject({
+					description: z.string().nullish(),
+					isMonotonic: z.boolean().nullish(),
+					temporality: z.string().nullish(),
+					type: z.string().nullish(),
+					unit: z.string().nullish(),
+				})
+				.nullish(),
+			status: z.string().nullish(),
+		}),
+	),
+	'fields.listKeys': z.lazy(() =>
+		z.looseObject({
+			data: z
+				.looseObject({
+					complete: z.boolean().nullish(),
+					keys: z.record(z.string(), z.json()).nullish(),
+				})
+				.nullish(),
+			status: z.string().nullish(),
 		}),
 	),
 };

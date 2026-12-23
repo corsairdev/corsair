@@ -79,7 +79,7 @@ it.each(cases)('$id sends the documented request', async (c) => {
 	const [target, init] = mock.mock.calls[0]!;
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe(
-		'https://team.us.signoz.cloud/observability' + c.path,
+		'https://team.us.signoz.cloud' + c.path,
 	);
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('manual');
@@ -210,4 +210,118 @@ it('preserves customer-defined keys and panel text', async () => {
 	expect(await api.dashboards.list({})).toMatchObject({
 		data: { dashboards: [{ metadata, name }] },
 	});
+});
+it.each([
+	'downtime.createDowntimeSchedule',
+	'orgs.updateMyOrganization',
+	'dashboards.lock',
+] as const)('classifies %s as write', (id) =>
+	expect(endpointMeta[id].riskLevel).toBe('write'),
+);
+
+it.each([
+	['https://team.us.signoz.cloud/home', 'https://team.us.signoz.cloud'],
+	['https://example.org/signoz/home', 'https://example.org/signoz'],
+	['https://example.org/dashboard/123', 'https://example.org'],
+	[
+		'https://example.org/infrastructure-monitoring/hosts',
+		'https://example.org',
+	],
+])('checks credentials from %s', async (baseUrl, origin) => {
+	mock.mockResolvedValueOnce(
+		Response.json({ status: 'success', data: { id: 'me' } }),
+	);
+	await createCorsair({
+		plugins: [signoz({ baseUrl, key })],
+	}).signoz.api.serviceAccounts.me({});
+	expect(String(mock.mock.calls[0]![0])).toBe(
+		origin + '/api/v1/service_accounts/me',
+	);
+});
+it('resolves both stored fields concurrently', async () => {
+	let started = false;
+	const keys = {
+		get_api_key: async () => {
+			await Promise.resolve();
+			expect(started).toBe(true);
+			return key;
+		},
+		get_base_url: async () => {
+			started = true;
+			return settings.baseUrl;
+		},
+	};
+	await plugin.keyBuilder!({ keys, tenantId: 'other' } as never, 'endpoint');
+});
+it('patches just disabled and rejects an empty change', async () => {
+	const c = cases.find((c) => c.id === 'rules.patch')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { id: '99', body: { disabled: true } });
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual({
+		disabled: true,
+	});
+	expect(
+		endpointSchemas[c.id].input.safeParse({ id: '99', body: {} }).success,
+	).toBe(false);
+});
+it.each([
+	'promote.listPromotedPaths',
+	'serviceAccounts.getServiceAccountRoles',
+	'rules.getRuleHistoryOverallStatus',
+	'rules.getRuleHistoryTopContributors',
+	'savedViews.list',
+] as const)('handles documented null on %s', (id) => {
+	expect(
+		endpointSchemas[id].output.parse({ status: 'success', data: null }),
+	).toMatchObject({ data: [] });
+});
+it('accepts metric success and JSON preference values', () => {
+	expect(
+		endpointSchemas['metrics.updateMetricMetadata'].output.safeParse({
+			status: 'success',
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['preferences.getOrg'].output.safeParse({
+			status: 'success',
+			data: { value: false, defaultValue: [] },
+		}).success,
+	).toBe(true);
+});
+it('refuses remove in an ordinary dashboard edit', () => {
+	expect(
+		endpointSchemas['dashboards.edit'].input.safeParse({
+			id: '1',
+			body: [{ op: 'remove', path: '/spec' }],
+		}).success,
+	).toBe(false);
+});
+
+it('retries short throttles for reads only', async () => {
+	const check = async (c: Case, wait: number) => {
+		const err = new ApiError(
+			{ method: c.method as 'GET', url: c.id },
+			{
+				status: 429,
+				ok: false,
+				statusText: 'limited',
+				url: c.id,
+				body: undefined,
+			},
+			'limited',
+			{ retryAfter: wait },
+		);
+		const { errorHandlers } = await import('./error-handlers');
+		return errorHandlers.RATE_LIMIT.handler(err);
+	};
+	expect(
+		await check(
+			cases.find((c) => c.risk === 'read' && c.method === 'POST') ?? probe,
+			2000,
+		),
+	).toMatchObject({ maxRetries: 3, headersRetryAfterMs: 2000 });
+	expect(await check(probe, 61000)).toMatchObject({ maxRetries: 0 });
+	expect(
+		await check(cases.find((c) => c.risk === 'destructive')!, 100),
+	).toMatchObject({ maxRetries: 0 });
 });

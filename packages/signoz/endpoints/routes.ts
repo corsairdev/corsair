@@ -43,18 +43,11 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'downtime.listDowntimeSchedules': {
-		path: '/api/v1/downtime_schedules',
-		method: 'GET',
-		description: 'List downtime schedules.',
-		riskLevel: 'read',
-		empty: false,
-	},
 	'downtime.createDowntimeSchedule': {
 		path: '/api/v1/downtime_schedules',
 		method: 'POST',
 		description: 'Create downtime schedule.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'downtime.deleteDowntimeSchedule': {
@@ -87,24 +80,10 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'fields.getFieldsKeys': {
-		path: '/api/v1/fields/keys',
-		method: 'GET',
-		description: 'Get field keys.',
-		riskLevel: 'read',
-		empty: false,
-	},
 	'fields.getFieldsValues': {
 		path: '/api/v1/fields/values',
 		method: 'GET',
 		description: 'Get field values.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'pricing.listLlmPricingRules': {
-		path: '/api/v1/llm_pricing_rules',
-		method: 'GET',
-		description: 'List pricing rules.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -429,13 +408,6 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'traces.getTraceSpan': {
-		path: '/api/v1/traces/{traceID}/spans/{spanID}',
-		method: 'GET',
-		description: 'Get span of a trace.',
-		riskLevel: 'read',
-		empty: false,
-	},
 	'traces.listTraceSpanAncestors': {
 		path: '/api/v1/traces/{traceID}/spans/{spanID}/ancestors',
 		method: 'GET',
@@ -582,8 +554,8 @@ export const routes = {
 		path: '/api/v2/dashboards/{id}/lock',
 		method: 'PUT',
 		description:
-			'Lock dashboard (v2). Replaces the current configuration. Include all settings to keep.',
-		riskLevel: 'destructive',
+			'Lock this dashboard. Only the creator or an organization admin can unlock it.',
+		riskLevel: 'write',
 		empty: true,
 	},
 	'dashboards.getSystem': {
@@ -820,17 +792,11 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'metrics.getMetricMetadata': {
-		path: '/api/v2/metrics/metadata',
-		method: 'GET',
-		description: 'Get metric metadata.',
-		riskLevel: 'read',
-		empty: false,
-	},
 	'metrics.updateMetricMetadata': {
 		path: '/api/v2/metrics/metadata',
 		method: 'POST',
-		description: 'Update metric metadata.',
+		description:
+			'Edit the metric description, unit, type, temporality or monotonicity.',
 		riskLevel: 'write',
 		empty: true,
 	},
@@ -867,7 +833,7 @@ export const routes = {
 		method: 'PUT',
 		description:
 			'Update my organization. Replaces the current configuration. Include all settings to keep.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: true,
 	},
 	'quickFilter.listQuickFilters': {
@@ -952,7 +918,8 @@ export const routes = {
 	'rules.patch': {
 		path: '/api/v2/rules/{id}',
 		method: 'PATCH',
-		description: 'Patch alert rule.',
+		description:
+			'Apply a partial change to a rule. Disabling it stops notifications.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1078,13 +1045,6 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'users.list': {
-		path: '/api/v2/users',
-		method: 'GET',
-		description: 'List users v2.',
-		riskLevel: 'read',
-		empty: false,
-	},
 	'users.create': {
 		path: '/api/v2/users',
 		method: 'POST',
@@ -1109,7 +1069,7 @@ export const routes = {
 	'users.update': {
 		path: '/api/v2/users/{id}',
 		method: 'PUT',
-		description: 'Update user v2.',
+		description: 'Change the display name of an existing user.',
 		riskLevel: 'write',
 		empty: true,
 	},
@@ -1169,13 +1129,6 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'users.listUsersV3': {
-		path: '/api/v3/users',
-		method: 'GET',
-		description: 'List users (v3).',
-		riskLevel: 'read',
-		empty: false,
-	},
 	'traces.getWaterfall': {
 		path: '/api/v4/traces/{traceID}/waterfall',
 		method: 'POST',
@@ -1183,17 +1136,90 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'prometheus.prometheusQuery': {
+	'serviceAccounts.me': {
+		method: 'GET',
+		path: '/api/v1/service_accounts/me',
+		description:
+			'Verify a service account key and get the current account and its roles.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'channels.list': {
+		method: 'GET',
+		path: '/api/v2/notification_channels',
+		description:
+			'List notification channel IDs, names and kinds without delivery credentials.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'channels.delete': {
+		method: 'DELETE',
+		path: '/api/v2/notification_channels/{id}',
+		description:
+			'Delete a notification channel. Check alert rules and routing policies that depend on it first.',
+		riskLevel: 'destructive',
+		empty: true,
+	},
+	'dashboards.edit': {
+		path: '/api/v2/dashboards/{id}',
+		method: 'PATCH',
+		description: 'Edit a dashboard without remove or move operations.',
+		riskLevel: 'write',
+		empty: false,
+	},
+	'users.list': {
+		path: '/api/v3/users',
+		method: 'GET',
+		description: 'List users (v3).',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'prometheus.queryRange': {
+		path: '/prometheus/api/v1/query_range',
+		method: 'GET',
+		description: 'Prometheus range query.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'prometheus.query': {
 		path: '/prometheus/api/v1/query',
 		method: 'GET',
 		description: 'Prometheus instant query.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'prometheus.prometheusQueryRange': {
-		path: '/prometheus/api/v1/query_range',
+	'downtime.list': {
+		path: '/api/v1/downtime_schedules',
 		method: 'GET',
-		description: 'Prometheus range query.',
+		description: 'List downtime schedules.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'pricing.list': {
+		path: '/api/v1/llm_pricing_rules',
+		method: 'GET',
+		description: 'List pricing rules.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'traces.getSpan': {
+		path: '/api/v1/traces/{traceID}/spans/{spanID}',
+		method: 'GET',
+		description: 'Get span of a trace.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'metrics.getMetadata': {
+		path: '/api/v2/metrics/metadata',
+		method: 'GET',
+		description: 'Get metric metadata.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'fields.listKeys': {
+		path: '/api/v1/fields/keys',
+		method: 'GET',
+		description: 'Get field keys.',
 		riskLevel: 'read',
 		empty: false,
 	},
