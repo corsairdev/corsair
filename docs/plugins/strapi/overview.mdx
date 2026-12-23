@@ -1,0 +1,142 @@
+---
+title: "Strapi plugin"
+sidebarTitle: "Overview"
+description: "Read, publish and update Strapi documents and manage files and folders in the Media Library."
+---
+
+Use **Strapi** through Corsair: one client, typed API calls.
+
+On Strapi 5.68 or later, open Settings &gt; API Tokens and create a Content API token. Grant the upload plugin permission to list files for the connection check, plus the actions you want on each content type. Use the default /api prefix. Paste your site or admin URL, including any installation subpath. Use the plural API ID for collections and the singular ID for single types. Collection operations take documentId, not the numeric database id. Writes publish by default. Use status draft only with Draft & Publish enabled. Populate relations explicitly. Replacing a component array or a relation set drops omitted items. Use media.listPage for large libraries.
+
+See the [Strapi API reference](https://docs.strapi.io/cms/api/rest).
+
+**What you get:**
+
+- 17 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/strapi better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/strapi better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/strapi better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/strapi better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { strapi } from '@corsair-dev/strapi';
+
+export const corsair = createCorsair({
+	plugins: [
+		strapi({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Strapi credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+strapi({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'strapi',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List a page of files.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.strapi.api.media.listPage({
+	pagination: { page: 1, pageSize: 1 },
+});
+```
+
+
+**`collections.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.strapi.api.collections.create({
+	contentType: 'restaurants',
+	body: {
+		data: { name: 'Bistro' },
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/strapi/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/strapi/api">
+    Every `strapi.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
