@@ -115,6 +115,71 @@ it('bounds read retries', async () => {
 	await expect(invoke(first)).rejects.toMatchObject({ status: 429 });
 	expect(fetcher).toHaveBeenCalledTimes(4);
 });
+// Shapes recorded from a live Gelato account on 2026-12-23.
+function reply(id: Fixture['id'], body: object) {
+	const fixture = cases.find((c) => c.id === id);
+	if (!fixture) throw new Error('Unknown fixture');
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(body));
+	return invoke(fixture);
+}
+it('reads the catalog list Gelato wraps in data', async () => {
+	await expect(
+		reply('catalogs.list', {
+			data: [
+				{
+					catalogUid: 'acrylic',
+					title: 'Acrylic Print',
+					productAttributes: [],
+				},
+				{ catalogUid: 'apparel', title: 'Apparel', productAttributes: [] },
+			],
+			pagination: { total: 2, offset: 3 },
+		}),
+	).resolves.toEqual({
+		data: [
+			{ catalogUid: 'acrylic', title: 'Acrylic Print' },
+			{ catalogUid: 'apparel', title: 'Apparel' },
+		],
+		pagination: { total: 2, offset: 3 },
+	});
+});
+it('returns attribute values as a list when Gelato keys them by UID', async () => {
+	const keyed = {
+		productAttributeValueUid: 'apparel_product',
+		title: 'apparel_product',
+	};
+	const untitled = { productAttributeValueUid: 'custom', title: '' };
+	await expect(
+		reply('catalogs.get', {
+			catalogUid: 'baby-clothing',
+			title: 'Baby clothing',
+			productAttributes: [
+				{
+					productAttributeUid: 'ProductModel',
+					title: 'ProductModel',
+					values: { apparel_product: keyed },
+				},
+				{
+					productAttributeUid: 'PagesCount',
+					title: 'PagesCount',
+					values: [untitled],
+				},
+			],
+		}),
+	).resolves.toMatchObject({
+		productAttributes: [{ values: [keyed] }, { values: [untitled] }],
+	});
+});
+it('keeps products whose weight Gelato leaves empty', async () => {
+	const product = {
+		productUid: 'wallpaper_product',
+		attributes: { ProductStatus: 'activated' },
+		weight: { value: null, measureUnit: null },
+	};
+	await expect(
+		reply('products.search', { products: [product], hits: {} }),
+	).resolves.toEqual({ products: [product] });
+});
 it('rejects malformed success', async () => {
 	jest
 		.spyOn(globalThis, 'fetch')
