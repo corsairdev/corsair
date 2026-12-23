@@ -2,7 +2,7 @@
 
 Manage DNS zones and records, domains, VPS and dedicated servers, and Public Cloud projects in OVHcloud.
 
-Open https://api.eu.ovhcloud.com/createToken/?GET=/me and choose a validity period. Allow GET /me for the check and GET /* for all reads. Add POST, PUT or DELETE only on paths you need. Save the application key, application secret and consumer key together. Use the same region for all three values. Keep your system clock synchronized. Start with domain.getZones or cloud.getProjects. List calls often return IDs. Fetch each record before editing it and refresh the zone to publish DNS edits. Server actions can interrupt service or start billing. Check task IDs before retrying.
+Open https://api.eu.ovhcloud.com/createToken/?GET=/me and choose a validity period. Allow GET /me for the check and GET /* for all GET operations. The read-only domain rule check needs POST /domain/configurationRule/check. Grant other POST, PUT or DELETE permissions only on paths you need. Save the application key, application secret and consumer key together. Use the same region for all three values. Keep your system clock synchronized. Start with domain.getZones or cloud.getProjects. List calls often return IDs. Fetch each record before editing it and refresh the zone to publish DNS edits. Server actions can interrupt service or start billing. Check task IDs before retrying.
 
 Use https://api.ca.ovhcloud.com/createToken/?GET=/me for Canada or https://api.us.ovhcloud.com/createToken/?GET=/me for the US. The US API lacks web hosting and domain registration operations. Most DNS zone operations are available. The API reference marks regional exceptions.
 
