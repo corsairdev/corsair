@@ -36,7 +36,13 @@ export function operation<K extends Id>(
 			ctx.key,
 			id,
 			input.data as Record<string, unknown>,
-			refresh,
+			refresh
+				? async () => {
+						const renewed = await refresh();
+						ctx.key = renewed;
+						return renewed;
+					}
+				: undefined,
 		);
 		const output = outputs[id].safeParse(raw);
 		if (!output.success)

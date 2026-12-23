@@ -62,7 +62,12 @@ it.each(cases)(
 					}),
 		);
 		const result = await call(c.id, c.args);
-		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
+		if (c.response === 'file')
+			expect(result).toMatchObject({
+				contentBase64: Buffer.from('file').toString('base64'),
+				byteLength: 4,
+			});
+		else expect(result).toEqual(c.status === 204 ? null : c.response);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 		const [target, init] = mock.mock.calls.at(-1)!;
 		const url = new URL(String(target));
@@ -91,7 +96,6 @@ it.each(cases)(
 				c.args.body,
 			);
 		}
-		if (c.response === 'file') expect(result).toMatchObject({ byteLength: 4 });
 	},
 );
 it('shares an exchange, renews once on 401 and refuses a second denial', async () => {
@@ -432,4 +436,40 @@ it('normalizes nested order items and keeps paging fields', () => {
 });
 it('requests explicit account selection for intermediary login', () => {
 	expect(plugin.oauthConfig?.authParams).toEqual({ prompt: 'login' });
+});
+it('uses the renewed token for a read retried after a throttle', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'bolcom');
+		const app = createCorsair({
+			plugins: [bolcom({ authType: 'oauth_2' })],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		await app.keys.bolcom.issue_new_dek();
+		await app.keys.bolcom.set_client_id('local');
+		await app.keys.bolcom.set_client_secret('test');
+		await app.bolcom.keys.issue_new_dek();
+		await app.bolcom.keys.set_access_token('first');
+		await app.bolcom.keys.set_refresh_token('old');
+		mock
+			.mockResolvedValueOnce(new Response(null, { status: 401 }))
+			.mockResolvedValueOnce(
+				Response.json({
+					access_token: 'next',
+					refresh_token: 'rotated',
+					expires_in: 3600,
+				}),
+			)
+			.mockResolvedValueOnce(
+				new Response(null, { status: 429, headers: { 'Retry-After': '0' } }),
+			)
+			.mockResolvedValueOnce(Response.json({ offers: [] }));
+		await app.bolcom.api.offers.list({});
+		expect(
+			new Headers(mock.mock.calls[3]?.[1]?.headers).get('authorization'),
+		).toBe('Bearer next');
+	} finally {
+		cleanup();
+	}
 });
