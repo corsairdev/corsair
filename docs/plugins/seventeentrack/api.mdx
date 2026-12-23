@@ -1,0 +1,1868 @@
+---
+title: "17TRACK API reference"
+sidebarTitle: "API"
+description: "API reference for the 17TRACK plugin in Corsair: every `seventeentrack.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getQuota
+
+`account.getQuota`
+
+Check remaining credits, daily usage and free email allowance.
+
+**Risk:** `read`
+
+```ts
+await corsair.seventeentrack.api.account.getQuota({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  quota_remain: string | number,
+  quota_total?: string | number | null,
+  quota_used?: string | number | null,
+  today_used?: string | number | null,
+  max_track_daily?: string | number | null,
+  free_email_quota?: string | number | null,
+  free_email_quotaused?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Air Cargo
+
+### delete
+
+`airCargo.delete`
+
+Delete registered air waybills and their tracking history.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seventeentrack.api.airCargo.delete({
+	items: [{ number: '172-56846414' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accepted: {
+    number: string | number,
+    carrier?: string | number | null,
+    icao?: string | null,
+    tag?: string | null,
+    lang?: string | null,
+    tracking_status?: string | null,
+    package_status?: string | null,
+    track_info?: {
+      latest_status?: {
+        status?: string | null,
+        sub_status?: string | null
+      } | null,
+      latest_event?: {
+        description?: string | null,
+        time_iso?: string | null
+      } | null,
+      tracking?: {
+        providers?: {
+          events?: {
+            description?: string | null,
+            time_iso?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      active?: {
+      } | null,
+      shipment?: {
+      } | null
+    } | null
+  }[],
+  rejected?: {
+    number?: string | number | null,
+    carrier?: string | number | null,
+    error: {
+      code: string | number
+    }
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`airCargo.get`
+
+Get saved flight, shipment and terminal history by air waybill number.
+
+**Risk:** `read`
+
+```ts
+await corsair.seventeentrack.api.airCargo.get({
+	items: [{ number: '172-56846414' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accepted: {
+    number: string | number,
+    carrier?: string | number | null,
+    icao?: string | null,
+    tag?: string | null,
+    lang?: string | null,
+    tracking_status?: string | null,
+    package_status?: string | null,
+    track_info?: {
+      latest_status?: {
+        status?: string | null,
+        sub_status?: string | null
+      } | null,
+      latest_event?: {
+        description?: string | null,
+        time_iso?: string | null
+      } | null,
+      tracking?: {
+        providers?: {
+          events?: {
+            description?: string | null,
+            time_iso?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      active?: {
+      } | null,
+      shipment?: {
+      } | null
+    } | null
+  }[],
+  rejected?: {
+    number?: string | number | null,
+    carrier?: string | number | null,
+    error: {
+      code: string | number
+    }
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`airCargo.list`
+
+List tracked air waybills in pages of 40 by airline, status and UTC dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.seventeentrack.api.airCargo.list({
+	icao: 'QTR',
+	package_status: 'InTransit',
+	tracking_status: 'Tracking',
+	order_by: 'PushTimeAsc',
+	page_no: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | No | — |
+| `register_time_from` | `string` | No | — |
+| `register_time_to` | `string` | No | — |
+| `track_time_from` | `string` | No | — |
+| `track_time_to` | `string` | No | — |
+| `push_time_from` | `string` | No | — |
+| `push_time_to` | `string` | No | — |
+| `stop_track_time_from` | `string` | No | — |
+| `stop_track_time_to` | `string` | No | — |
+| `tracking_status` | `Tracking \| Stopped` | No | — |
+| `push_status` | `NotPushed \| Success \| Failure` | No | — |
+| `package_status` | `string` | No | — |
+| `order_by` | `RegisterTimeAsc \| RegisterTimeDesc \| PushTimeAsc \| PushTimeDesc \| TrackTimeAsc \| TrackTimeDesc` | No | — |
+| `page_no` | `number` | No | — |
+| `icao` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accepted: {
+    number: string | number,
+    carrier?: string | number | null,
+    icao?: string | null,
+    tag?: string | null,
+    lang?: string | null,
+    tracking_status?: string | null,
+    package_status?: string | null,
+    track_info?: {
+      latest_status?: {
+        status?: string | null,
+        sub_status?: string | null
+      } | null,
+      latest_event?: {
+        description?: string | null,
+        time_iso?: string | null
+      } | null,
+      tracking?: {
+        providers?: {
+          events?: {
+            description?: string | null,
+            time_iso?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      active?: {
+      } | null,
+      shipment?: {
+      } | null
+    } | null
+  }[],
+  rejected?: {
+    number?: string | number | null,
+    carrier?: string | number | null,
+    error: {
+      code: string | number
+    }
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  page_no: number,
+  page_total: number,
+  data_total?: string | number | null,
+  page_size?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### push
+
+`airCargo.push`
+
+Send selected air waybill updates to the dashboard webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seventeentrack.api.airCargo.push({
+	items: [{ number: '172-56846414' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accepted: {
+    number: string | number,
+    carrier?: string | number | null,
+    icao?: string | null,
+    tag?: string | null,
+    lang?: string | null,
+    tracking_status?: string | null,
+    package_status?: string | null,
+    track_info?: {
+      latest_status?: {
+        status?: string | null,
+        sub_status?: string | null
+      } | null,
+      latest_event?: {
+        description?: string | null,
+        time_iso?: string | null
+      } | null,
+      tracking?: {
+        providers?: {
+          events?: {
+            description?: string | null,
+            time_iso?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      active?: {
+      } | null,
+      shipment?: {
+      } | null
+    } | null
+  }[],
+  rejected?: {
+    number?: string | number | null,
+    carrier?: string | number | null,
+    error: {
+      code: string | number
+    }
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### register
+
+`airCargo.register`
+
+Start automatic tracking for up to 40 air waybills using your air cargo allowance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seventeentrack.api.airCargo.register({
+	items: [{ number: '172-56846414', tag: 'MyOrderId' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number: string,
+  tag?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accepted: {
+    number: string | number,
+    carrier?: string | number | null,
+    icao?: string | null,
+    tag?: string | null,
+    lang?: string | null,
+    tracking_status?: string | null,
+    package_status?: string | null,
+    track_info?: {
+      latest_status?: {
+        status?: string | null,
+        sub_status?: string | null
+      } | null,
+      latest_event?: {
+        description?: string | null,
+        time_iso?: string | null
+      } | null,
+      tracking?: {
+        providers?: {
+          events?: {
+            description?: string | null,
+            time_iso?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      active?: {
+      } | null,
+      shipment?: {
+      } | null
+    } | null
+  }[],
+  rejected?: {
+    number?: string | number | null,
+    carrier?: string | number | null,
+    error: {
+      code: string | number
+    }
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### restart
+
+`airCargo.restart`
+
+Restart automatic tracking for stopped air waybills once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seventeentrack.api.airCargo.restart({
+	items: [{ number: '172-56846414' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accepted: {
+    number: string | number,
+    carrier?: string | number | null,
+    icao?: string | null,
+    tag?: string | null,
+    lang?: string | null,
+    tracking_status?: string | null,
+    package_status?: string | null,
+    track_info?: {
+      latest_status?: {
+        status?: string | null,
+        sub_status?: string | null
+      } | null,
+      latest_event?: {
+        description?: string | null,
+        time_iso?: string | null
+      } | null,
+      tracking?: {
+        providers?: {
+          events?: {
+            description?: string | null,
+            time_iso?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      active?: {
+      } | null,
+      shipment?: {
+      } | null
+    } | null
+  }[],
+  rejected?: {
+    number?: string | number | null,
+    carrier?: string | number | null,
+    error: {
+      code: string | number
+    }
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### stop
+
+`airCargo.stop`
+
+Stop automatic air waybill tracking. Only one restart is available.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seventeentrack.api.airCargo.stop({
+	items: [{ number: '172-56846414' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accepted: {
+    number: string | number,
+    carrier?: string | number | null,
+    icao?: string | null,
+    tag?: string | null,
+    lang?: string | null,
+    tracking_status?: string | null,
+    package_status?: string | null,
+    track_info?: {
+      latest_status?: {
+        status?: string | null,
+        sub_status?: string | null
+      } | null,
+      latest_event?: {
+        description?: string | null,
+        time_iso?: string | null
+      } | null,
+      tracking?: {
+        providers?: {
+          events?: {
+            description?: string | null,
+            time_iso?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      active?: {
+      } | null,
+      shipment?: {
+      } | null
+    } | null
+  }[],
+  rejected?: {
+    number?: string | number | null,
+    carrier?: string | number | null,
+    error: {
+      code: string | number
+    }
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tracking
+
+### changeCarrier
+
+`tracking.changeCarrier`
+
+Reassign a carrier. Each successful change costs one credit. A number permits five changes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seventeentrack.api.tracking.changeCarrier({
+	items: [{ number: 'RR123456789CN', carrier_old: 3013, carrier_new: 3011 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number: string | number,
+  carrier_old?: number | string,
+  carrier_new: number | string,
+  final_carrier_old?: number | string,
+  final_carrier_new?: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accepted: {
+    number: string | number,
+    carrier?: string | number | null,
+    icao?: string | null,
+    tag?: string | null,
+    lang?: string | null,
+    tracking_status?: string | null,
+    package_status?: string | null,
+    track_info?: {
+      latest_status?: {
+        status?: string | null,
+        sub_status?: string | null
+      } | null,
+      latest_event?: {
+        description?: string | null,
+        time_iso?: string | null
+      } | null,
+      tracking?: {
+        providers?: {
+          events?: {
+            description?: string | null,
+            time_iso?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      active?: {
+      } | null,
+      shipment?: {
+      } | null
+    } | null
+  }[],
+  rejected?: {
+    number?: string | number | null,
+    carrier?: string | number | null,
+    error: {
+      code: string | number
+    }
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`tracking.delete`
+
+Delete parcel records. Registering again costs another credit. Without a carrier, the change applies to every matching registration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seventeentrack.api.tracking.delete({
+	items: [{ number: 'RR123456789CN', carrier: 3011 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number: string | number,
+  carrier?: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accepted: {
+    number: string | number,
+    carrier?: string | number | null,
+    icao?: string | null,
+    tag?: string | null,
+    lang?: string | null,
+    tracking_status?: string | null,
+    package_status?: string | null,
+    track_info?: {
+      latest_status?: {
+        status?: string | null,
+        sub_status?: string | null
+      } | null,
+      latest_event?: {
+        description?: string | null,
+        time_iso?: string | null
+      } | null,
+      tracking?: {
+        providers?: {
+          events?: {
+            description?: string | null,
+            time_iso?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      active?: {
+      } | null,
+      shipment?: {
+      } | null
+    } | null
+  }[],
+  rejected?: {
+    number?: string | number | null,
+    carrier?: string | number | null,
+    error: {
+      code: string | number
+    }
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### edit
+
+`tracking.edit`
+
+Edit supplementary fields, tags and remarks without changing translation settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.seventeentrack.api.tracking.edit({
+	items: [{
+		number: 'RR123456789CN',
+		carrier: 3011,
+		items: { tag: 'This is my order id.' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number: string | number,
+  carrier?: number | string,
+  items: {
+    origin_country?: string | null,
+    ship_date?: string | null,
+    destination_postal_code?: string | null,
+    destination_country?: string | null,
+    destination_city?: string | null,
+    shipper?: string | null,
+    consignee?: string | null,
+    phone_number_last_4?: string | null,
+    phone_number?: string | null,
+    cpf_or_cnpj?: string | null,
+    special_tracking_info?: {
+      number_type?: string | null,
+      parameter?: string | null
+    } | null,
+    tag?: string | null,
+    remark?: string | null,
+    order_no?: string | null,
+    order_time?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accepted: {
+    number: string | number,
+    carrier?: string | number | null,
+    icao?: string | null,
+    tag?: string | null,
+    lang?: string | null,
+    tracking_status?: string | null,
+    package_status?: string | null,
+    track_info?: {
+      latest_status?: {
+        status?: string | null,
+        sub_status?: string | null
+      } | null,
+      latest_event?: {
+        description?: string | null,
+        time_iso?: string | null
+      } | null,
+      tracking?: {
+        providers?: {
+          events?: {
+            description?: string | null,
+            time_iso?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      active?: {
+      } | null,
+      shipment?: {
+      } | null
+    } | null
+  }[],
+  rejected?: {
+    number?: string | number | null,
+    carrier?: string | number | null,
+    error: {
+      code: string | number
+    }
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`tracking.get`
+
+Get stored carrier history and status for up to 40 registered parcels.
+
+**Risk:** `read`
+
+```ts
+await corsair.seventeentrack.api.tracking.get({
+	items: [{ number: 'RR123456789CN', carrier: 3011 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number: string | number,
+  carrier?: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accepted: {
+    number: string | number,
+    carrier?: string | number | null,
+    icao?: string | null,
+    tag?: string | null,
+    lang?: string | null,
+    tracking_status?: string | null,
+    package_status?: string | null,
+    track_info?: {
+      latest_status?: {
+        status?: string | null,
+        sub_status?: string | null
+      } | null,
+      latest_event?: {
+        description?: string | null,
+        time_iso?: string | null
+      } | null,
+      tracking?: {
+        providers?: {
+          events?: {
+            description?: string | null,
+            time_iso?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      active?: {
+      } | null,
+      shipment?: {
+      } | null
+    } | null
+  }[],
+  rejected?: {
+    number?: string | number | null,
+    carrier?: string | number | null,
+    error: {
+      code: string | number
+    }
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getRealTime
+
+`tracking.getRealTime`
+
+Query one parcel. Standard costs one credit, instant costs ten and starts a carrier fetch. Changes can trigger webhooks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seventeentrack.api.tracking.getRealTime({
+	items: [{ number: 'RR123456789CN', carrier: 3011, cacheLevel: 0 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number: string | number,
+  carrier?: number | string,
+  origin_country?: string | null,
+  ship_date?: string | null,
+  destination_postal_code?: string | null,
+  destination_country?: string | null,
+  destination_city?: string | null,
+  shipper?: string | null,
+  consignee?: string | null,
+  phone_number_last_4?: string | null,
+  phone_number?: string | null,
+  cpf_or_cnpj?: string | null,
+  special_tracking_info?: {
+    number_type?: string | null,
+    parameter?: string | null
+  } | null,
+  final_carrier?: number | string,
+  cacheLevel?: 0 | 1
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accepted: {
+    number: string | number,
+    carrier?: string | number | null,
+    icao?: string | null,
+    tag?: string | null,
+    lang?: string | null,
+    tracking_status?: string | null,
+    package_status?: string | null,
+    track_info?: {
+      latest_status?: {
+        status?: string | null,
+        sub_status?: string | null
+      } | null,
+      latest_event?: {
+        description?: string | null,
+        time_iso?: string | null
+      } | null,
+      tracking?: {
+        providers?: {
+          events?: {
+            description?: string | null,
+            time_iso?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      active?: {
+      } | null,
+      shipment?: {
+      } | null
+    } | null
+  }[],
+  rejected?: {
+    number?: string | number | null,
+    carrier?: string | number | null,
+    error: {
+      code: string | number
+    }
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`tracking.list`
+
+List registered parcels in pages of 40. Filter by up to 200 comma-separated numbers, status or UTC dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.seventeentrack.api.tracking.list({
+	package_status: 'InTransit',
+	tracking_status: 'Tracking',
+	sync_status: true,
+	page_no: 1,
+	order_by: 'PushTimeAsc',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | No | — |
+| `register_time_from` | `string` | No | — |
+| `register_time_to` | `string` | No | — |
+| `track_time_from` | `string` | No | — |
+| `track_time_to` | `string` | No | — |
+| `push_time_from` | `string` | No | — |
+| `push_time_to` | `string` | No | — |
+| `stop_track_time_from` | `string` | No | — |
+| `stop_track_time_to` | `string` | No | — |
+| `tracking_status` | `Tracking \| Stopped` | No | — |
+| `push_status` | `NotPushed \| Success \| Failure` | No | — |
+| `package_status` | `string` | No | — |
+| `order_by` | `RegisterTimeAsc \| RegisterTimeDesc \| PushTimeAsc \| PushTimeDesc \| TrackTimeAsc \| TrackTimeDesc` | No | — |
+| `page_no` | `number` | No | — |
+| `carrier` | `number \| string` | No | — |
+| `data_origin` | `Api \| Manual \| Import` | No | — |
+| `sync_status` | `boolean` | No | — |
+| `push_status_code` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accepted: {
+    number: string | number,
+    carrier?: string | number | null,
+    icao?: string | null,
+    tag?: string | null,
+    lang?: string | null,
+    tracking_status?: string | null,
+    package_status?: string | null,
+    track_info?: {
+      latest_status?: {
+        status?: string | null,
+        sub_status?: string | null
+      } | null,
+      latest_event?: {
+        description?: string | null,
+        time_iso?: string | null
+      } | null,
+      tracking?: {
+        providers?: {
+          events?: {
+            description?: string | null,
+            time_iso?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      active?: {
+      } | null,
+      shipment?: {
+      } | null
+    } | null
+  }[],
+  rejected?: {
+    number?: string | number | null,
+    carrier?: string | number | null,
+    error: {
+      code: string | number
+    }
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  page_no: number,
+  page_total: number,
+  data_total?: string | number | null,
+  page_size?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### push
+
+`tracking.push`
+
+Send tracking updates to the configured webhook. Without a carrier, the change applies to every matching registration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seventeentrack.api.tracking.push({
+	items: [{ number: 'RR123456789CN', carrier: 3011 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number: string | number,
+  carrier?: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accepted: {
+    number: string | number,
+    carrier?: string | number | null,
+    icao?: string | null,
+    tag?: string | null,
+    lang?: string | null,
+    tracking_status?: string | null,
+    package_status?: string | null,
+    track_info?: {
+      latest_status?: {
+        status?: string | null,
+        sub_status?: string | null
+      } | null,
+      latest_event?: {
+        description?: string | null,
+        time_iso?: string | null
+      } | null,
+      tracking?: {
+        providers?: {
+          events?: {
+            description?: string | null,
+            time_iso?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      active?: {
+      } | null,
+      shipment?: {
+      } | null
+    } | null
+  }[],
+  rejected?: {
+    number?: string | number | null,
+    carrier?: string | number | null,
+    error: {
+      code: string | number
+    }
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### register
+
+`tracking.register`
+
+Start tracking up to 40 parcels. Each registration costs one credit, optional translation can cost one more and email can notify the recipient.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seventeentrack.api.tracking.register({
+	items: [{
+		number: 'RR123456789CN',
+		carrier: 3011,
+		tag: 'ORDER-2026-001',
+		order_no: 'SHP10029384',
+		lang: 'en',
+		translation_mode: 'UseDefaultLang',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number: string | number,
+  carrier?: number | string,
+  origin_country?: string | null,
+  ship_date?: string | null,
+  destination_postal_code?: string | null,
+  destination_country?: string | null,
+  destination_city?: string | null,
+  shipper?: string | null,
+  consignee?: string | null,
+  phone_number_last_4?: string | null,
+  phone_number?: string | null,
+  cpf_or_cnpj?: string | null,
+  special_tracking_info?: {
+    number_type?: string | null,
+    parameter?: string | null
+  } | null,
+  tag?: string | null,
+  remark?: string | null,
+  order_no?: string | null,
+  order_time?: string | null,
+  lang?: string | null,
+  translation_mode?: Denied | UseDefaultLang | UseThirdPartyServices,
+  email?: string | null,
+  final_carrier?: number | string,
+  auto_detection?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accepted: {
+    number: string | number,
+    carrier?: string | number | null,
+    icao?: string | null,
+    tag?: string | null,
+    lang?: string | null,
+    tracking_status?: string | null,
+    package_status?: string | null,
+    track_info?: {
+      latest_status?: {
+        status?: string | null,
+        sub_status?: string | null
+      } | null,
+      latest_event?: {
+        description?: string | null,
+        time_iso?: string | null
+      } | null,
+      tracking?: {
+        providers?: {
+          events?: {
+            description?: string | null,
+            time_iso?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      active?: {
+      } | null,
+      shipment?: {
+      } | null
+    } | null
+  }[],
+  rejected?: {
+    number?: string | number | null,
+    carrier?: string | number | null,
+    error: {
+      code: string | number
+    }
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### restart
+
+`tracking.restart`
+
+Restart stopped tracking using the single permitted restart. Without a carrier, the change applies to every matching registration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seventeentrack.api.tracking.restart({
+	items: [{ number: 'RR123456789CN', carrier: 3011 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number: string | number,
+  carrier?: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accepted: {
+    number: string | number,
+    carrier?: string | number | null,
+    icao?: string | null,
+    tag?: string | null,
+    lang?: string | null,
+    tracking_status?: string | null,
+    package_status?: string | null,
+    track_info?: {
+      latest_status?: {
+        status?: string | null,
+        sub_status?: string | null
+      } | null,
+      latest_event?: {
+        description?: string | null,
+        time_iso?: string | null
+      } | null,
+      tracking?: {
+        providers?: {
+          events?: {
+            description?: string | null,
+            time_iso?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      active?: {
+      } | null,
+      shipment?: {
+      } | null
+    } | null
+  }[],
+  rejected?: {
+    number?: string | number | null,
+    carrier?: string | number | null,
+    error: {
+      code: string | number
+    }
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### stop
+
+`tracking.stop`
+
+Stop automated tracking. Restart is limited to once per number. Without a carrier, the change applies to every matching registration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seventeentrack.api.tracking.stop({
+	items: [{ number: 'RR123456789CN', carrier: 3011 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number: string | number,
+  carrier?: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accepted: {
+    number: string | number,
+    carrier?: string | number | null,
+    icao?: string | null,
+    tag?: string | null,
+    lang?: string | null,
+    tracking_status?: string | null,
+    package_status?: string | null,
+    track_info?: {
+      latest_status?: {
+        status?: string | null,
+        sub_status?: string | null
+      } | null,
+      latest_event?: {
+        description?: string | null,
+        time_iso?: string | null
+      } | null,
+      tracking?: {
+        providers?: {
+          events?: {
+            description?: string | null,
+            time_iso?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      active?: {
+      } | null,
+      shipment?: {
+      } | null
+    } | null
+  }[],
+  rejected?: {
+    number?: string | number | null,
+    carrier?: string | number | null,
+    error: {
+      code: string | number
+    }
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateTranslation
+
+`tracking.updateTranslation`
+
+Change language or translation settings. Third-party translation can consume an extra credit per number and language.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seventeentrack.api.tracking.updateTranslation({
+	items: [{
+		number: 'RR123456789CN',
+		carrier: 3011,
+		items: { lang: 'en', tag: 'This is my order id.' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  number: string | number,
+  carrier?: number | string,
+  items: {
+    origin_country?: string | null,
+    ship_date?: string | null,
+    destination_postal_code?: string | null,
+    destination_country?: string | null,
+    destination_city?: string | null,
+    shipper?: string | null,
+    consignee?: string | null,
+    phone_number_last_4?: string | null,
+    phone_number?: string | null,
+    cpf_or_cnpj?: string | null,
+    special_tracking_info?: {
+      number_type?: string | null,
+      parameter?: string | null
+    } | null,
+    tag?: string | null,
+    remark?: string | null,
+    order_no?: string | null,
+    order_time?: string | null,
+    lang?: string | null,
+    translation_mode?: Denied | UseDefaultLang | UseThirdPartyServices
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accepted: {
+    number: string | number,
+    carrier?: string | number | null,
+    icao?: string | null,
+    tag?: string | null,
+    lang?: string | null,
+    tracking_status?: string | null,
+    package_status?: string | null,
+    track_info?: {
+      latest_status?: {
+        status?: string | null,
+        sub_status?: string | null
+      } | null,
+      latest_event?: {
+        description?: string | null,
+        time_iso?: string | null
+      } | null,
+      tracking?: {
+        providers?: {
+          events?: {
+            description?: string | null,
+            time_iso?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      active?: {
+      } | null,
+      shipment?: {
+      } | null
+    } | null
+  }[],
+  rejected?: {
+    number?: string | number | null,
+    carrier?: string | number | null,
+    error: {
+      code: string | number
+    }
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

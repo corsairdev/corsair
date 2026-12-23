@@ -4,7 +4,8 @@ const empty = z.strictObject({});
 const text = z.string().nullish();
 const number = z
 	.union([z.string(), z.number()])
-	.pipe(z.coerce.string().regex(/^[a-zA-Z0-9-]{5,50}$/));
+	.transform(String)
+	.pipe(z.string().regex(/^[a-zA-Z0-9-]{5,50}$/));
 const carrier = z
 	.union([z.number().int(), z.string().regex(/^\d+$/)])
 	.transform(Number);

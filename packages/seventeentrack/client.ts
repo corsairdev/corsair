@@ -27,7 +27,10 @@ export async function send(
 	}).catch(() => {
 		throw new Error('17TRACK connection failed.' + (change ? caution : ''));
 	});
-	const value = await response.json().catch(() => undefined);
+	const value = await response
+		.text()
+		.then((text) => JSON.parse(text))
+		.catch(() => undefined);
 	const data = value?.data;
 	const accepted = Array.isArray(data?.accepted) && data.accepted.length > 0;
 	if (accepted) return value;
