@@ -1,7 +1,7 @@
 ---
 title: "UniFi API: Protect"
 sidebarTitle: "Protect"
-description: "UniFi API reference for Protect: 76 `unifi.api.*` operations with input and output types."
+description: "UniFi API reference for Protect: 78 `unifi.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -110,6 +110,94 @@ await corsair.unifi.api.protect.armAnExternalArmProfile({ consoleId: '123', id: 
   fri?: JsonValue | null,
   sat?: JsonValue | null
 } | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## changeLiveViewVisibility
+
+`protect.changeLiveViewVisibility`
+
+Save a live view with an explicit visibility setting. A global view is visible to all users.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.unifi.api.protect.changeLiveViewVisibility({
+	consoleId: '123',
+	id: '123',
+	body: {
+		id: '123',
+		modelKey: 'sample',
+		name: 'sample',
+		isDefault: false,
+		isGlobal: true,
+		owner: 'sample',
+		layout: 1,
+		slots: [{
+			cameras: ['sample'],
+			cycleMode: 'motion',
+			cycleInterval: 1,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consoleId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string | number,
+  modelKey: string,
+  name: string,
+  isDefault: boolean,
+  isGlobal: boolean,
+  owner: string,
+  layout: number,
+  slots: {
+    cameras: string[],
+    cycleMode: motion | time,
+    cycleInterval: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `modelKey` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `isGlobal` | `boolean \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `layout` | `number \| string \| null` | No | — |
+| `slots` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="slots full type">
+
+```text
+{
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -349,9 +437,9 @@ await corsair.unifi.api.protect.createArmProfile({
 
 `protect.createLiveView`
 
-Create live view.
+Save a private live view. Use protect.createSharedLiveView for system-wide visibility.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.unifi.api.protect.createLiveView({
@@ -362,6 +450,92 @@ await corsair.unifi.api.protect.createLiveView({
 		name: 'sample',
 		isDefault: false,
 		isGlobal: false,
+		owner: 'sample',
+		layout: 1,
+		slots: [{
+			cameras: ['sample'],
+			cycleMode: 'motion',
+			cycleInterval: 1,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consoleId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string | number,
+  modelKey: string,
+  name: string,
+  isDefault: boolean,
+  isGlobal: false,
+  owner: string,
+  layout: number,
+  slots: {
+    cameras: string[],
+    cycleMode: motion | time,
+    cycleInterval: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `modelKey` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `isGlobal` | `boolean \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `layout` | `number \| string \| null` | No | — |
+| `slots` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="slots full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSharedLiveView
+
+`protect.createSharedLiveView`
+
+Save a live view with an explicit visibility setting. A global view is visible to all users.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.unifi.api.protect.createSharedLiveView({
+	consoleId: '123',
+	body: {
+		id: '123',
+		modelKey: 'sample',
+		name: 'sample',
+		isDefault: false,
+		isGlobal: true,
 		owner: 'sample',
 		layout: 1,
 		slots: [{
@@ -2936,7 +3110,7 @@ await corsair.unifi.api.protect.movePtzCameraToPreset({ consoleId: '123', id: '1
 
 Patch alarm hub settings.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.unifi.api.protect.patchAlarmHubSettings({
@@ -3046,7 +3220,7 @@ await corsair.unifi.api.protect.patchAlarmHubSettings({
 
 Patch bridge settings.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.unifi.api.protect.patchBridgeSettings({
@@ -3341,7 +3515,7 @@ await corsair.unifi.api.protect.patchChimeSettings({
 
 Patch fob settings.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.unifi.api.protect.patchFobSettings({
@@ -3548,7 +3722,7 @@ await corsair.unifi.api.protect.patchLightSettings({
 
 Patch link station settings.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.unifi.api.protect.patchLinkStationSettings({
@@ -3656,9 +3830,9 @@ await corsair.unifi.api.protect.patchLinkStationSettings({
 
 `protect.patchLiveViewConfiguration`
 
-Patch live view configuration.
+Save a private live view. Use protect.changeLiveViewVisibility for system-wide visibility.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.unifi.api.protect.patchLiveViewConfiguration({
@@ -3698,7 +3872,7 @@ await corsair.unifi.api.protect.patchLiveViewConfiguration({
   modelKey: string,
   name: string,
   isDefault: boolean,
-  isGlobal: boolean,
+  isGlobal: false,
   owner: string,
   layout: number,
   slots: {
@@ -4295,7 +4469,7 @@ await corsair.unifi.api.protect.patchSpeakerSettings({
 
 Patch viewer settings.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.unifi.api.protect.patchViewerSettings({
@@ -4349,7 +4523,7 @@ await corsair.unifi.api.protect.patchViewerSettings({
 
 `protect.permanentlyDisableCameraMicrophone`
 
-Permanently disable camera microphone.
+Permanently disable the camera microphone. This cannot be undone.
 
 **Risk:** `destructive`
 

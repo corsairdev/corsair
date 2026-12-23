@@ -206,3 +206,80 @@ it('rejects path traversal', async () => {
 	).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
 });
+it('preserves the vendor code without the message', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ message: key, ...{ name: 'ValidationError' } },
+			{ status: 400 },
+		),
+	);
+	const e = await call(probe.id, probe.args).catch((e: Error) => e);
+	expect(e).toBeInstanceOf(ApiError);
+	expect(String(e)).toContain('ValidationError');
+	expect(String(e)).not.toContain(key);
+});
+it.each([
+	'protect.patchFobSettings',
+	'protect.patchBridgeSettings',
+	'protect.patchLinkStationSettings',
+	'protect.patchAlarmHubSettings',
+	'protect.patchViewerSettings',
+	'network.createTrafficMatchingList',
+] as const)('classifies %s as write', (id) =>
+	expect(endpointMeta[id].riskLevel).toBe('write'),
+);
+
+it('returns the voucher code at creation only', async () => {
+	const voucher = { id: 'guest', name: 'Visitor', code: '013459' };
+	const create = cases.find((x) => x.id === 'network.generateVouchers')!;
+	mock.mockResolvedValueOnce(Response.json({ vouchers: [voucher] }));
+	expect(await call(create.id, create.args)).toEqual({ vouchers: [voucher] });
+	mock.mockResolvedValueOnce(Response.json(voucher));
+	expect(
+		await call(
+			'network.getVoucherDetails',
+			cases.find((x) => x.id === 'network.getVoucherDetails')!.args,
+		),
+	).toEqual({ id: 'guest', name: 'Visitor' });
+});
+it.each([
+	'protect.createLiveView',
+	'protect.patchLiveViewConfiguration',
+] as const)('blocks shared views in %s', (id) => {
+	const args = cases.find((c) => c.id === id)!.args;
+	expect(
+		endpointSchemas[id].input.safeParse({
+			...args,
+			body: { ...(args.body as object), isGlobal: true },
+		}).success,
+	).toBe(false);
+});
+
+it('retries short throttles for reads only', async () => {
+	const check = async (c: Case, wait: number) => {
+		const err = new ApiError(
+			{ method: c.method as 'GET', url: c.id },
+			{
+				status: 429,
+				ok: false,
+				statusText: 'limited',
+				url: c.id,
+				body: undefined,
+			},
+			'limited',
+			{ retryAfter: wait },
+		);
+		const { errorHandlers } = await import('./error-handlers');
+		return errorHandlers.RATE_LIMIT.handler(err);
+	};
+	expect(
+		await check(
+			cases.find((c) => c.risk === 'read' && c.method === 'POST') ?? probe,
+			2000,
+		),
+	).toMatchObject({ maxRetries: 3, headersRetryAfterMs: 2000 });
+	expect(await check(probe, 61000)).toMatchObject({ maxRetries: 0 });
+	expect(
+		await check(cases.find((c) => c.risk === 'destructive')!, 100),
+	).toMatchObject({ maxRetries: 0 });
+});

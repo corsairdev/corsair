@@ -2,13 +2,15 @@ displayName: "UniFi"
 domain: ui.com
 description: "Find UniFi consoles, clients and sites, manage networks and firewall policies, and control Protect devices through Site Manager."
 category: cloud
-readmeAuthLine: "Create a dedicated API key at unifi.ui.com for your own equipment. Give the key only the permissions you need."
+readmeAuthLine: "At https://unifi.ui.com create a Site Manager API key for your own equipment. Choose Read Only to inspect devices or Read & Write to change them. To change permissions, create a new key."
 recommendedAuth: api_key
 connect:
-  fields: {"api_key":{"required":true,"label":"Site Manager API key","placeholder":"Create a dedicated API key at unifi.ui.com for your own equipment. Give the key only the permissions you need."}}
+  fields: {"api_key":{"required":true,"label":"Site Manager API key"}}
   check: {"op":"site.listHosts","args":{}}
 overviewNote: |
-  Create a dedicated API key at unifi.ui.com for your own equipment. Give the key only the permissions you need. Call site.listHosts for the consoleId, then network.listLocalSites for siteId. Site Manager uses nextToken. Network uses offset and limit. Cloud Connector requires a reachable console. Targets Network 11.1.65, Protect 7.4.119, Mobility 1.0.0 and InnerSpace 1.3.23. Network writes can interrupt service. Treat alarm and physical device controls as live changes. Reads omit WiFi passwords and guest codes. Supply fresh credentials when replacing a broadcast.
+  At https://unifi.ui.com create a Site Manager API key for your own equipment. Choose Read Only to inspect devices or Read & Write to change them. To change permissions, create a new key. Call site.listHosts for the consoleId, then network.listLocalSites for siteId. Site Manager uses nextToken. Network uses offset and limit. Cloud Connector requires a reachable console. Targets Network 11.1.65, Protect 7.4.119, Mobility 1.0.0 and InnerSpace 1.3.23. Network writes can interrupt service. Treat alarm and physical device controls as live changes. Reads omit WiFi passwords and guest codes. Supply fresh credentials when replacing a broadcast.
+
+  Cloud Connector only. Direct LAN addresses are unsupported. Use console firmware 5.0.3 or later and stay within 100 requests per minute per console.
 
   See the [UniFi API reference](https://developer.ui.com/llms.txt).
 examples:
@@ -371,3 +373,7 @@ apiExamples:
     args: {"consoleId":"123"}
   innerSpace.downloadPlanAssetFile:
     args: {"consoleId":"123","planId":"48cc3c26-f830-4eea-934a-cb66030ee1bc","filename":"sample"}
+  protect.createSharedLiveView:
+    args: {"consoleId":"123","body":{"id":"123","modelKey":"sample","name":"sample","isDefault":false,"isGlobal":true,"owner":"sample","layout":1,"slots":[{"cameras":["sample"],"cycleMode":"motion","cycleInterval":1}]}}
+  protect.changeLiveViewVisibility:
+    args: {"consoleId":"123","id":"123","body":{"id":"123","modelKey":"sample","name":"sample","isDefault":false,"isGlobal":true,"owner":"sample","layout":1,"slots":[{"cameras":["sample"],"cycleMode":"motion","cycleInterval":1}]}}

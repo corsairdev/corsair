@@ -414,7 +414,8 @@ export const routes = {
 	'network.generateVouchers': {
 		path: '/v1/connector/consoles/{consoleId}/proxy/network/integration/v1/sites/{siteId}/hotspot/vouchers',
 		method: 'POST',
-		description: 'Generate Vouchers.',
+		description:
+			'Generate guest access vouchers. Save each code now. List and detail calls hide the codes.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -535,7 +536,7 @@ export const routes = {
 		path: '/v1/connector/consoles/{consoleId}/proxy/network/integration/v1/sites/{siteId}/traffic-matching-lists',
 		method: 'POST',
 		description: 'Create Traffic Matching List.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'network.deleteTrafficMatchingList': {
@@ -635,7 +636,7 @@ export const routes = {
 		path: '/v1/connector/consoles/{consoleId}/proxy/protect/integration/v1/viewers/{id}',
 		method: 'PATCH',
 		description: 'Patch viewer settings.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'protect.listViewers': {
@@ -655,8 +656,9 @@ export const routes = {
 	'protect.patchLiveViewConfiguration': {
 		path: '/v1/connector/consoles/{consoleId}/proxy/protect/integration/v1/liveviews/{id}',
 		method: 'PATCH',
-		description: 'Patch live view configuration.',
-		riskLevel: 'destructive',
+		description:
+			'Save a private live view. Use protect.changeLiveViewVisibility for system-wide visibility.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'protect.listLiveViews': {
@@ -669,8 +671,9 @@ export const routes = {
 	'protect.createLiveView': {
 		path: '/v1/connector/consoles/{consoleId}/proxy/protect/integration/v1/liveviews',
 		method: 'POST',
-		description: 'Create live view.',
-		riskLevel: 'destructive',
+		description:
+			'Save a private live view. Use protect.createSharedLiveView for system-wide visibility.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'protect.startACameraPtzPatrol': {
@@ -852,7 +855,8 @@ export const routes = {
 	'protect.permanentlyDisableCameraMicrophone': {
 		path: '/v1/connector/consoles/{consoleId}/proxy/protect/integration/v1/cameras/{id}/disable-mic-permanently',
 		method: 'POST',
-		description: 'Permanently disable camera microphone.',
+		description:
+			'Permanently disable the camera microphone. This cannot be undone.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -930,7 +934,7 @@ export const routes = {
 		path: '/v1/connector/consoles/{consoleId}/proxy/protect/integration/v1/fobs/{id}',
 		method: 'PATCH',
 		description: 'Patch fob settings.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'protect.listFobs': {
@@ -1014,7 +1018,7 @@ export const routes = {
 		path: '/v1/connector/consoles/{consoleId}/proxy/protect/integration/v1/bridges/{id}',
 		method: 'PATCH',
 		description: 'Patch bridge settings.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'protect.listBridges': {
@@ -1035,7 +1039,7 @@ export const routes = {
 		path: '/v1/connector/consoles/{consoleId}/proxy/protect/integration/v1/link-stations/{id}',
 		method: 'PATCH',
 		description: 'Patch link station settings.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'protect.listLinkStations': {
@@ -1056,7 +1060,7 @@ export const routes = {
 		path: '/v1/connector/consoles/{consoleId}/proxy/protect/integration/v1/alarm-hubs/{id}',
 		method: 'PATCH',
 		description: 'Patch alarm hub settings.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'protect.listAlarmHubs': {
@@ -1250,5 +1254,21 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 		media: 'image/jpeg, image/png',
+	},
+	'protect.createSharedLiveView': {
+		path: '/v1/connector/consoles/{consoleId}/proxy/protect/integration/v1/liveviews',
+		method: 'POST',
+		description:
+			'Save a live view with an explicit visibility setting. A global view is visible to all users.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'protect.changeLiveViewVisibility': {
+		path: '/v1/connector/consoles/{consoleId}/proxy/protect/integration/v1/liveviews/{id}',
+		method: 'PATCH',
+		description:
+			'Save a live view with an explicit visibility setting. A global view is visible to all users.',
+		riskLevel: 'destructive',
+		empty: false,
 	},
 } as const;

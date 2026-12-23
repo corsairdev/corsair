@@ -237,6 +237,8 @@ export const endpoints = {
 		getIdentityUserDetails: operation('protect.getIdentityUserDetails'),
 		listIdentityUsers: operation('protect.listIdentityUsers'),
 		ingestAPosTransaction: operation('protect.ingestAPosTransaction'),
+		createSharedLiveView: operation('protect.createSharedLiveView'),
+		changeLiveViewVisibility: operation('protect.changeLiveViewVisibility'),
 	},
 	mobility: {
 		listWorkspaces: operation('mobility.listWorkspaces'),

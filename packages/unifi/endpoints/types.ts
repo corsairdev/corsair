@@ -800,7 +800,7 @@ export const unifiEndpointInputSchemas = {
 				modelKey: z.string(),
 				name: z.string(),
 				isDefault: z.boolean(),
-				isGlobal: z.boolean(),
+				isGlobal: z.literal(false),
 				owner: z.string(),
 				layout: z.number(),
 				slots: z.array(
@@ -822,7 +822,7 @@ export const unifiEndpointInputSchemas = {
 				modelKey: z.string(),
 				name: z.string(),
 				isDefault: z.boolean(),
-				isGlobal: z.boolean(),
+				isGlobal: z.literal(false),
 				owner: z.string(),
 				layout: z.number(),
 				slots: z.array(
@@ -1530,6 +1530,49 @@ export const unifiEndpointInputSchemas = {
 	'innerSpace.downloadPlanAssetFile': z.lazy(() =>
 		z.strictObject({ consoleId: pathId, planId: pathId, filename: pathId }),
 	),
+	'protect.createSharedLiveView': z.lazy(() =>
+		z.strictObject({
+			consoleId: pathId,
+			body: z.strictObject({
+				id: stringId,
+				modelKey: z.string(),
+				name: z.string(),
+				isDefault: z.boolean(),
+				isGlobal: z.boolean(),
+				owner: z.string(),
+				layout: z.number(),
+				slots: z.array(
+					z.strictObject({
+						cameras: z.array(z.string()),
+						cycleMode: z.enum(['motion', 'time']),
+						cycleInterval: z.number(),
+					}),
+				),
+			}),
+		}),
+	),
+	'protect.changeLiveViewVisibility': z.lazy(() =>
+		z.strictObject({
+			consoleId: pathId,
+			id: pathId,
+			body: z.strictObject({
+				id: stringId,
+				modelKey: z.string(),
+				name: z.string(),
+				isDefault: z.boolean(),
+				isGlobal: z.boolean(),
+				owner: z.string(),
+				layout: z.number(),
+				slots: z.array(
+					z.strictObject({
+						cameras: z.array(z.string()),
+						cycleMode: z.enum(['motion', 'time']),
+						cycleInterval: z.number(),
+					}),
+				),
+			}),
+		}),
+	),
 };
 export const unifiEndpointOutputSchemas = {
 	'site.listDevices': z.lazy(() =>
@@ -2218,6 +2261,7 @@ export const unifiEndpointOutputSchemas = {
 			vouchers: z
 				.array(
 					z.looseObject({
+						code: identifier.optional(),
 						id: identifier.nullish(),
 						name: z.string().nullish(),
 					}),
@@ -4384,4 +4428,28 @@ export const unifiEndpointOutputSchemas = {
 		}),
 	),
 	'innerSpace.downloadPlanAssetFile': z.lazy(() => FileOutputSchema),
+	'protect.createSharedLiveView': z.lazy(() =>
+		z.looseObject({
+			id: identifier.nullish(),
+			modelKey: z.string().nullish(),
+			name: z.string().nullish(),
+			isDefault: z.boolean().nullish(),
+			isGlobal: z.boolean().nullish(),
+			owner: z.string().nullish(),
+			layout: numeric.nullish(),
+			slots: z.array(z.looseObject({})).nullish(),
+		}),
+	),
+	'protect.changeLiveViewVisibility': z.lazy(() =>
+		z.looseObject({
+			id: identifier.nullish(),
+			modelKey: z.string().nullish(),
+			name: z.string().nullish(),
+			isDefault: z.boolean().nullish(),
+			isGlobal: z.boolean().nullish(),
+			owner: z.string().nullish(),
+			layout: numeric.nullish(),
+			slots: z.array(z.looseObject({})).nullish(),
+		}),
+	),
 };

@@ -18,7 +18,7 @@ function errorCode(text: string, credential: string) {
 			name?: unknown;
 			error?: { code?: unknown };
 		} = JSON.parse(text);
-		const code = data.error?.code ?? data.code;
+		const code = data.name ?? data.error?.code ?? data.code;
 		if (typeof code !== 'string' && typeof code !== 'number') return '';
 		const value = String(code);
 		return /^[A-Za-z0-9_.:-]{1,96}$/.test(value) && value !== credential
@@ -71,7 +71,6 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 		'network.getHotspotGuestDetails': ['personalWifiPassword'],
 		'network.deleteVouchers': ['data.code', 'code', 'vouchers.code'],
 		'network.listVouchers': ['data.code', 'code', 'vouchers.code'],
-		'network.generateVouchers': ['data.code', 'code', 'vouchers.code'],
 		'network.deleteVoucher': ['data.code', 'code', 'vouchers.code'],
 		'network.getVoucherDetails': ['data.code', 'code', 'vouchers.code'],
 		'network.listWifiBroadcasts': [
@@ -231,7 +230,7 @@ export async function send(
 			!String(value) ||
 			/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(value))
 		)
-			throw new Error('Invalid Unifi path');
+			throw new Error('Invalid UniFi path');
 		delete fields[name];
 		return encodeURIComponent(String(value));
 	});
@@ -274,7 +273,7 @@ export async function send(
 		});
 	} catch {
 		throw new Error(
-			'Unifi connection failed.' +
+			'UniFi connection failed.' +
 				(route.riskLevel === 'read'
 					? ''
 					: ' Check the outcome before retrying.'),
@@ -291,7 +290,7 @@ export async function send(
 				url: id,
 				body: undefined,
 			},
-			'Unifi ' +
+			'UniFi ' +
 				id +
 				' failed (' +
 				response.status +
