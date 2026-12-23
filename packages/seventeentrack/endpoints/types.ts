@@ -113,6 +113,20 @@ const list = z.strictObject({
 const listAir = z.strictObject({ ...filters, icao: z.string().optional() });
 // Carriers report different event details. Keep their additional fields and the documented nulls.
 const numeric = z.union([z.string(), z.number()]);
+const flightDate = z.looseObject({ date_type: text, date: text });
+const dimensions = {
+	pieces: numeric.nullish(),
+	weight: numeric.nullish(),
+	volume: numeric.nullish(),
+	weight_unit: text,
+	volume_unit: text,
+};
+const airports = {
+	origin_iata: text,
+	destination_iata: text,
+	origin: text,
+	destination: text,
+};
 const details = z.looseObject({
 	latest_status: z.looseObject({ status: text, sub_status: text }).nullish(),
 	latest_event: z.looseObject({ description: text, time_iso: text }).nullish(),
@@ -129,8 +143,72 @@ const details = z.looseObject({
 				.nullish(),
 		})
 		.nullish(),
-	active: z.looseObject({}).nullish(),
-	shipment: z.looseObject({}).nullish(),
+	active: z
+		.looseObject({
+			latest_flight: z
+				.looseObject({
+					flight_no: text,
+					departure: flightDate.nullish(),
+					arrived: flightDate.nullish(),
+				})
+				.nullish(),
+			is_house_awb: z.boolean().nullish(),
+			flight_routes: z
+				.looseObject({ airport_routes: z.array(z.string()).nullish() })
+				.nullish(),
+		})
+		.nullish(),
+	shipment: z
+		.looseObject({
+			latest_hash: numeric.nullish(),
+			latest_sync_status: text,
+			latest_sync_time: text,
+			latest_status: z.looseObject({ status: text }).nullish(),
+			awb_info: z
+				.looseObject({
+					...dimensions,
+					...airports,
+					name: text,
+					status: text,
+					shipper: text,
+					shipper_phone: text,
+					consignee: text,
+					consignee_phone: text,
+				})
+				.nullish(),
+			awb_transport_infos: z
+				.array(
+					z.looseObject({
+						...dimensions,
+						...airports,
+						flight_no: text,
+						std: text,
+						sta: text,
+						etd: text,
+						eta: text,
+						atd: text,
+						ata: text,
+						utd: text,
+						uta: text,
+						status: text,
+					}),
+				)
+				.nullish(),
+			awb_tracking_infos: z
+				.array(
+					z.looseObject({
+						...dimensions,
+						flight_no: text,
+						status_code: text,
+						description: text,
+						date: text,
+						planned: z.boolean().nullish(),
+						station: text,
+					}),
+				)
+				.nullish(),
+		})
+		.nullish(),
 });
 const record = z.looseObject({
 	number: numeric,

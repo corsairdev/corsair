@@ -31,6 +31,7 @@ const eventSchema = z.object({
 	}),
 });
 // Only retain the references needed to fetch the current shipment. Notifications include private delivery details.
+// Raw requests may be serialized or parsed JSON until validated against the event schema.
 function parse(body: unknown) {
 	try {
 		const parsed = eventSchema.safeParse(
@@ -74,10 +75,9 @@ export const webhookContract: PluginWebhookContract = {
 	verify,
 	eventName: (req) => parse(req.rawBody)?.action ?? null,
 };
-function receive(
-	event: keyof typeof events,
-): CorsairWebhook<
+function receive(event: keyof typeof events): CorsairWebhook<
 	SeventeentrackContext,
+	// The webhook binder accepts untrusted payloads until the handler validates them.
 	unknown,
 	z.output<typeof eventSchema>
 > {

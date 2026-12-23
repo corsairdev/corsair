@@ -201,3 +201,30 @@ it('round trips tags and page numbers without permitting paid translation throug
 	mock.mockResolvedValueOnce(Response.json({}));
 	await expect(api.tracking.list({})).rejects.toThrow(/Invalid/);
 });
+it.each(['', ' '])(
+	'rejects a blank top-level status for an empty batch %#',
+	async (code) => {
+		mock.mockResolvedValueOnce(
+			Response.json({ code, data: { accepted: [], rejected: [] } }),
+		);
+		await expect(send(key, 'tracking.list', {})).rejects.toThrow();
+	},
+);
+it('checks air waybill and flight fields against the carrier reply', async () => {
+	const example = cases.find((c) => c.id === 'airCargo.get')!;
+	mock.mockResolvedValueOnce(Response.json(example.response));
+	const result = await api.airCargo.get({
+		items: [{ number: '172-56846414' }],
+	});
+	const details = result.data.accepted[0]?.track_info;
+	const flight: string | null | undefined =
+		details?.active?.latest_flight?.flight_no;
+	const pieces = details?.shipment?.awb_info?.pieces;
+	expect([flight, pieces]).toEqual(['TK1751', 26]);
+	const invalid = JSON.parse(JSON.stringify(example.response));
+	invalid.data.accepted[0].track_info.shipment.awb_info.pieces = {};
+	mock.mockResolvedValueOnce(Response.json(invalid));
+	await expect(
+		api.airCargo.get({ items: [{ number: '172-56846414' }] }),
+	).rejects.toThrow(/Invalid/);
+});

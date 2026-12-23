@@ -7,7 +7,9 @@ const caution = ' Check the outcome before retrying.';
 export async function send(
 	key: string,
 	id: keyof typeof routes,
+	// Validated request keys differ by tracking operation.
 	args: Record<string, unknown>,
+	// Each route validates its own response after transport.
 ): Promise<unknown> {
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new AuthMissingError('seventeentrack', 'api_key');
@@ -40,7 +42,7 @@ export async function send(
 	const rejected = data?.rejected?.[0]?.error?.code;
 	if (
 		response.ok &&
-		Number(value?.code) === 0 &&
+		(value?.code === 0 || value?.code === '0') &&
 		Array.isArray(data?.accepted) &&
 		Array.isArray(data?.rejected) &&
 		data.rejected.length &&
@@ -54,7 +56,7 @@ export async function send(
 		!response.ok ||
 		data?.errors?.length ||
 		data?.rejected?.length ||
-		(value?.code != null && Number(value.code) !== 0)
+		(value?.code != null && value.code !== 0 && value.code !== '0')
 	) {
 		const code =
 			typeof reason === 'number' || typeof reason === 'string'
