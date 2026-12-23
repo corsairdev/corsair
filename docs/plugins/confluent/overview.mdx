@@ -1,0 +1,143 @@
+---
+title: "Confluent Cloud plugin"
+sidebarTitle: "Overview"
+description: "Manage Confluent Cloud environments, Kafka clusters, compute pools, service accounts, role bindings and private networks."
+---
+
+Use **Confluent Cloud** through Corsair: one client, typed API calls.
+
+In Confluent Cloud, open API keys and create a Cloud management key for a service account with access to list environments. Save the key ID and secret separately. Begin with environments.list. Use page_token from the metadata.next URL for another page. Cloud management credentials do not grant access to Kafka data, Schema Registry subjects or SQL sessions. Creating or scaling clusters, networks and compute pools can incur charges. Check the resource status before retrying a change.
+
+See the [Confluent Cloud API reference](https://docs.confluent.io/cloud/current/openapi.yaml).
+
+**What you get:**
+
+- 217 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/confluent better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/confluent better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/confluent better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/confluent better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { confluent } from '@corsair-dev/confluent';
+
+export const corsair = createCorsair({
+	plugins: [
+		confluent({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Confluent Cloud credentials for the selected tenant and account. Supply `api_key`, `api_secret`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+confluent({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'confluent',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List of Environments.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.confluent.api.environments.list({});
+```
+
+
+**`accessPoints.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.confluent.api.accessPoints.create({
+	body: {
+		spec: {
+			config: { kind: 'AwsEgressPrivateLinkEndpoint', vpc_endpoint_service_name: 'com.amazonaws.vpce.us-west-2.vpce-svc-00000000000000000' },
+			environment: { id: 'env-00000' },
+			gateway: { id: 'gw-00000' },
+		},
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/confluent/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/confluent/api">
+    Every `confluent.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
