@@ -1,0 +1,322 @@
+displayName: Kraken
+domain: kraken.com
+description: "Check Kraken exchange balances, analyze markets, place orders and manage funding on Spot and Futures."
+category: finance
+readmeAuthLine: "Create a dedicated key pair in Kraken Pro under Settings → API. Use a separate connection for Futures."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: {required: true, label: API key, placeholder: Public part of the Kraken key pair}
+    private_key: {required: true, label: Private key, placeholder: Base64 secret from the same key pair}
+    market: {required: false, label: Market, placeholder: "spot (default) or futures", example: spot}
+  check: {op: access.check, args: {}}
+overviewNote: |
+  Use a dedicated [API key pair](https://support.kraken.com/articles/360041395271-using-the-kraken-api-with-a-third-party-service) for each connection. Choose spot for Spot, Earn and funding or futures for Derivatives. Use nonce-based keys without API 2FA. A single process should own each key. Connect reads key permissions and removes the key itself. Public data calls send no credentials.
+
+  Start with Query funds for balances, Query open or closed orders and trades for order history, Query ledger entries for ledgers or Export data for reports. Grant Create and modify orders or Cancel and close orders only for trading. Grant deposit, withdrawal, transfer and address permissions separately and only for jobs that require them. Futures needs General read-only for private data, full access for trading and separate transfer permissions for moving funds.
+
+  Use asset pairs and instruments to look up symbols. Spot amounts are decimal strings. Use validate on new Spot orders for a dry run. Check error, result, sendStatus and individual batch entries before resubmitting. Reuse the same idempotencyKey and body when retrying a wallet transfer. An ambiguous response can mean the transaction completed. Check history first. Use the returned cursor or continuationToken for the next page. Export downloads support up to 128 MiB.
+
+  [Kraken Exchange REST reference](https://docs.kraken.com/exchange/guides/overview)
+examples:
+  read:
+    path: markets.getTickerInformation
+    title: Get the Bitcoin dollar ticker
+    args: {pair: XBTUSD}
+apiExamples:
+  markets.getServerTime:
+    args: {}
+  markets.getSystemStatus:
+    args: {}
+  markets.getMaintenanceSchedule:
+    args: {}
+  markets.getAssetInfo:
+    args: {}
+  markets.getTradableAssetPairs:
+    args: {}
+  markets.getTickerInformation:
+    args: {"pair":"XBTUSD"}
+  markets.getOHLCData:
+    args: {"pair":"XBTUSD","interval":60}
+  markets.getOrderBook:
+    args: {"pair":"XBTUSD","count":5}
+  markets.getLevel3OrderBook:
+    args: {"pair":"YFI/EUR"}
+  markets.getGroupedOrderBook:
+    args: {"pair":"BTC/USD"}
+  markets.getRecentTrades:
+    args: {"pair":"XBTUSD"}
+  markets.getRecentSpreads:
+    args: {"pair":"XBTUSD"}
+  account.getAccountBalance:
+    args: {}
+  account.getExtendedBalance:
+    args: {}
+  account.getCreditLines:
+    args: {}
+  account.getTradeBalance:
+    args: {"asset":"ZUSD"}
+  account.getOpenOrders:
+    args: {}
+  account.getClosedOrders:
+    args: {"trades":true,"cl_ord_id":"9cc788d8-9c00-4b25-94d3-26d93603948d","start":1695728276,"end":1695828276,"closetime":"open"}
+  account.getOrdersInfo:
+    args: {"txid":"OHYO67-6LP66-HMQ437"}
+  account.getOrderAmends:
+    args: {"order_id":"OVITN3-BFK3H-63K37C"}
+  account.getTradeHistory:
+    args: {"type":"all","trades":false,"consolidate_taker":true,"pair":"BTC/USD","limit":75}
+  account.getTradesInfo:
+    args: {"txid":"T12345-ABC12-D34567"}
+  account.getOpenPositions:
+    args: {"docalcs":false,"consolidation":"market","txid":"STMH53C-C54CG-4SO42I, ST4USDQ-ZQBMB-FGET2G"}
+  account.getLedgers:
+    args: {"type":"trade","start":1695728276,"end":1695828276}
+  account.getLedgersInfo:
+    args: {"id":"LUI2RA-CJFLB-EN5I4P, L2QE42-IGSZ3-WEVTLK"}
+  account.getTradeVolume:
+    args: {"pair":[{"asset":"BTC/USD","aclass":"forex"},{"asset":"PF_XBTUSD","aclass":"derivatives"}]}
+  exports.addExport:
+    args: {"report":"trades","description":"yearly report","format":"CSV","starttm":1695728276,"endtm":1695828276}
+  exports.exportStatus:
+    args: {"report":"trades"}
+  exports.retrieveExport:
+    args: {"id":"1234556"}
+  exports.removeExport:
+    args: {"id":"1234556","type":"cancel"}
+  access.checkSpotKey:
+    args: {}
+  account.listWalletAccounts:
+    args: {}
+  orders.addOrder:
+    args: {"ordertype":"limit","type":"buy","volume":"1.25","pair":"XBTUSD","price":"27500","cl_ord_id":"6d1b345e-2821-40e2-ad83-4ecb18a06876","validate":true}
+  orders.amendOrder:
+    args: {"txid":"OHYO67-6LP66-HMQ437","limit_price":"40000"}
+  orders.cancelOrder:
+    args: {"txid":"OHYO67-6LP66-HMQ437"}
+  orders.cancelAllOrders:
+    args: {}
+  orders.cancelAllOrdersAfter:
+    args: {"timeout":60}
+  orders.addOrderBatch:
+    args: {"orders":[{"close":{"ordertype":"stop-loss-limit","price":"37000","price2":"36000"},"ordertype":"limit","price":"40000","price2":"string","timeinforce":"GTC","type":"buy","cl_ord_id":"6d1b345e-2821-40e2-ad83-4ecb18a06876","volume":"1.2"},{"ordertype":"limit","price":"42000","starttm":"string","timeinforce":"GTC","type":"sell","cl_ord_id":"da8e4ad59b78481c93e589746b0cf91","volume":"1.2"}],"pair":"BTC/USD","validate":true,"deadline":"2023-09-24T14:15:22Z"}
+  orders.cancelOrderBatch:
+    args: {"orders":["OHYO67-6LP66-HMQ437"]}
+  orders.addGroup:
+    args: {"group_type":"bracket","primary_order":{"ordertype":"limit","type":"buy","pair":"XBTUSD","volume":"1","price":"50000"},"orders":[{"ordertype":"take-profit","type":"sell","pair":"XBTUSD","volume":"1","price":"55000"},{"ordertype":"stop-loss","type":"sell","pair":"XBTUSD","volume":"1","price":"48500"}]}
+  orders.cancelGroup:
+    args: {"group_id":"GA5JGQ-SBMRC-SCJ7J7"}
+  strategies.addStrategy:
+    args: {"symbol":"BTC/USD","asset_class":"forex","strategy_type":"twap","side":"buy","volume":"1.5","ordertype":"limit","price":"67000.0","expiretm":"+3600","validate":true}
+  strategies.cancelStrategy:
+    args: {"strategy_id":"ASMBA64-R23M2-J7JRJV"}
+  strategies.getOpenStrategies:
+    args: {"strategy_type":"twap"}
+  strategies.queryStrategies:
+    args: {"strategy_ids":"ASPBVCI-6MKBA-QE4VF6,ASMBA64-R23M2-J7JRJV"}
+  strategies.getClosedStrategies:
+    args: {"strategy_type":"twap","status":"cancelled","start":1781100000,"end":1781200000,"query_time_mode":"close","limit":50}
+  funding.calculateFees:
+    args: {"method_id":"d4ec4d52-b159-428e-ba64-f45455a978a1","amount":"5"}
+  funding.claimDepositAddress:
+    args: {"method_id":"27ede8db-804b-4d91-8e25-46b7b9668730"}
+  funding.listAddresses:
+    args: {}
+  funding.createAddress:
+    args: {"scope":{"network_id":"d9d375da-44b7-4be1-8a00-8b281acfe366"},"address_details":{"crypto":{"address":"0xBef7B36845cA31045E86D0B46DBCac4e6752..."}},"name":"Personal Wallet","description":"My hardware wallet address"}
+  funding.listWithdrawals:
+    args: {}
+  funding.createWithdrawal:
+    args: {"scope":{"method_id":"d4ec4d52-b159-428e-ba64-f45455a978a1"},"address_id":"ABR6SXP-SF6CY-VJMONY","amount":{"asset_amount":{"asset":{"class":"currency","name":"USDC"},"amount":"5"}},"fee":{"quoted_fee":{"token":"YOUR_WITHDRAWAL_FEE_TOKEN"},"fee_included":true}}
+  funding.updateAddress:
+    args: {"id":"AB7J4FF-BGM7G-V2JMIH","name":"Personal Wallet","description":"My hardware wallet address"}
+  funding.deleteAddress:
+    args: {"id":"AB7J4FF-BGM7G-V2JMIH"}
+  funding.listAssets:
+    args: {"direction":"deposit"}
+  funding.listClaimedAddresses:
+    args: {}
+  funding.listDepositLimits:
+    args: {"asset_class":"currency","asset":"BTC"}
+  funding.listDeposits:
+    args: {}
+  funding.listMethods:
+    args: {"direction":"deposit"}
+  funding.listNetworks:
+    args: {}
+  funding.listWithdrawalLimits:
+    args: {"asset_class":"currency","asset":"BTC"}
+  transfers.createAccountTransfer:
+    args: {"idempotencyKey":"06620135-9f63-41c4-a263-517c676eb69f","from":{"account_id":"ABCD 1234 EFGH 5678"},"to":{"account_id":"IJKL 0987 MNOP 6543"},"amount":{"asset_amount":{"asset":{"class":"currency","name":"USDC"},"amount":"0.01"}}}
+  subaccounts.createSubaccount:
+    args: {"username":"abc123","email":"desk@example.com"}
+  subaccounts.accountTransfer:
+    args: {"asset":"XBT","from":"ABCD 1234 EFGH 5678","to":"IJKL 0987 MNOP 6543","amount":"2.54"}
+  subaccounts.listAccountTransfers:
+    args: {"limit":50}
+  earn.allocateStrategy:
+    args: {"amount":"4.3","strategy_id":"ESRFUO3-Q62XD-WIOIL7"}
+  earn.deallocateStrategy:
+    args: {"amount":"4.3","strategy_id":"ESRFUO3-Q62XD-WIOIL7"}
+  earn.getAllocateStrategyStatus:
+    args: {"strategy_id":"ESRFUO3-Q62XD-WIOIL7"}
+  earn.getDeallocateStrategyStatus:
+    args: {"strategy_id":"ESRFUO3-Q62XD-WIOIL7"}
+  earn.listStrategies:
+    args: {"asset":"DOT"}
+  earn.listAllocations:
+    args: {"converted_asset":"EUR","hide_zero_allocations":true}
+  transparency.getPreTrade:
+    args: {"symbol":"BTC/USD"}
+  transparency.getPostTrade:
+    args: {}
+  futuresMargin.getPnlCurrencyPreference:
+    args: {}
+  futuresMargin.setPnlCurrencyPreference:
+    args: {"pnlPreference":"1"}
+  futuresMargin.deletePnlCurrencyPreference:
+    args: {}
+  futuresMargin.getLeverageSetting:
+    args: {}
+  futuresMargin.setLeverageSetting:
+    args: {"symbol":"PF_XBTUSD","maxLeverage":2}
+  futuresSettings.getRfqAssignmentMaxLeverage:
+    args: {}
+  futuresSettings.updateRfqAssignmentMaxLeverage:
+    args: {"maxLeverage":1}
+  futuresSettings.deleteRfqAssignmentMaxLeverage:
+    args: {}
+  futuresAccount.getAccounts:
+    args: {}
+  futuresOrders.sendBatchOrder:
+    args: {"json":{"batchOrder":[{"order":"send","order_tag":"1","orderType":"lmt","symbol":"PF_XBTUSD","side":"buy","size":1,"limitPrice":40000}]}}
+  futuresOrders.cancelAllOrders:
+    args: {}
+  futuresOrders.cancelAllOrdersAfter:
+    args: {"timeout":60}
+  futuresOrders.cancelOrder:
+    args: {"cliOrdId":"desk-14"}
+  futuresOrders.editOrder:
+    args: {"cliOrdId":"desk-14","size":1}
+  futuresHistory.getFills:
+    args: {}
+  futuresMarkets.getHistory:
+    args: {"symbol":"PF_XBTUSD"}
+  instruments.getInstruments:
+    args: {}
+  instruments.getTradingInstruments:
+    args: {}
+  instruments.instrumentsStatus:
+    args: {}
+  instruments.instrumentStatus:
+    args: {"symbol":"PF_BTCUSD"}
+  futuresAccount.getNotifications:
+    args: {}
+  futuresOrders.getOpenOrders:
+    args: {}
+  futuresAccount.getOpenPositions:
+    args: {}
+  futuresAccount.getUnwindQueue:
+    args: {}
+  futuresMarkets.getOrderbook:
+    args: {"symbol":"PF_XBTUSD"}
+  futuresOrders.sendOrder:
+    args: {"symbol":"PF_XBTUSD","side":"buy","size":1,"orderType":"lmt","limitPrice":40000,"cliOrdId":"desk-14"}
+  futuresSubaccounts.getSubaccountTradingCapability:
+    args: {"subaccountUid":"bc8491a7-3871-4241-a27f-814a551218fd"}
+  futuresSubaccounts.updateSubaccountTradingCapability:
+    args: {"subaccountUid":"bc8491a7-3871-4241-a27f-814a551218fd","tradingEnabled":true}
+  futuresSubaccounts.listSubaccounts:
+    args: {}
+  futuresMarkets.getTickers:
+    args: {}
+  futuresMarkets.getTicker:
+    args: {"symbol":"PF_BTCUSD"}
+  futuresTransfers.transfer:
+    args: {"fromAccount":"fi_ethusd","toAccount":"flex","unit":"eth","amount":0.1}
+  futuresTransfers.subAccountTransfer:
+    args: {"fromUser":"de768bb0-6250-40dd-b4c8-7edfc5371234","toUser":"bc8491a7-3871-4241-a27f-814a551218fd","fromAccount":"cash","toAccount":"flex","unit":"USD","amount":"0.01"}
+  futuresTransfers.getTransferableAssets:
+    args: {}
+  assignments.getAssignmentProgramCurrent:
+    args: {}
+  assignments.addAssignmentProgram:
+    args: {"contractType":"flex","acceptLong":true,"acceptShort":true,"timeFrame":"WEEKDAYS","enabled":false,"maxSize":1,"maxPosition":1}
+  assignments.deleteAssignmentProgram:
+    args: {"id":1}
+  assignments.getAssignmentProgramHistory:
+    args: {}
+  futuresOrders.getOrderStatus:
+    args: {"cliOrdIds":["desk-14"]}
+  futuresMarkets.historicalFundingRates:
+    args: {"symbol":"PF_BTCUSD"}
+  futuresSettings.getSelfTradeStrategy:
+    args: {}
+  futuresSettings.setSelfTradeStrategy:
+    args: {"strategy":"REJECT_TAKER"}
+  futuresSettings.getOptionsMmGreekLimits:
+    args: {}
+  futuresSettings.setOptionsMmGreekLimits:
+    args: {"currency":"USD","deltaLimit":"1","vegaLimit":"1"}
+  futuresSettings.deleteOptionsMmGreekLimits:
+    args: {}
+  futuresAccount.getPortfolioMarginingParameters:
+    args: {}
+  futuresAccount.simulatePortfolio:
+    args: {"json":{"positions":[{"instrument":"PF_BTCUSD","size":12.03532,"entryPrice":12.03532}]}}
+  futuresAccount.simulateIv:
+    args: {"json":{"options":[{"instrument":"1","price":1}]}}
+  quotes.getOpenRfqs:
+    args: {}
+  quotes.getRfq:
+    args: {"rfqUid":"bc8491a7-3871-4241-a27f-814a551218fd"}
+  quotes.getOpenRfqOffers:
+    args: {}
+  quotes.getClosedRfqOffers:
+    args: {}
+  quotes.placeRfqOffer:
+    args: {"rfqUid":"bc8491a7-3871-4241-a27f-814a551218fd","bid":"40000"}
+  quotes.cancelRfqOffer:
+    args: {"rfqUid":"bc8491a7-3871-4241-a27f-814a551218fd","offerUid":"de768bb0-6250-40dd-b4c8-7edfc5371234"}
+  quotes.getOpenRfqsForAccount:
+    args: {}
+  quotes.createUserRfq:
+    args: {"json":{"legs":[{"tradeable":"PF_XBTUSD","size":1}],"expiry":"2026-09-14T15:00:00Z"}}
+  quotes.cancelUserRfq:
+    args: {"rfqUid":"bc8491a7-3871-4241-a27f-814a551218fd"}
+  quotes.acceptRfqOffer:
+    args: {"rfqUid":"bc8491a7-3871-4241-a27f-814a551218fd","bidAccepted":"40000"}
+  marketHistory.getPublicExecutionEvents:
+    args: {"tradeable":"PF_XBTUSD"}
+  marketHistory.getPublicOrderEvents:
+    args: {"tradeable":"PF_XBTUSD"}
+  marketHistory.getPublicPriceEvents:
+    args: {"tradeable":"PF_XBTUSD"}
+  futuresHistory.getExecutionEvents:
+    args: {}
+  futuresHistory.getOrderEvents:
+    args: {}
+  futuresHistory.getRestTransactionEvents:
+    args: {}
+  futuresHistory.getTriggerEvents:
+    args: {}
+  futuresHistory.getPositionEvents:
+    args: {}
+  futuresHistory.accountLog:
+    args: {}
+  futuresHistory.accountLogCsv:
+    args: {}
+  charts.tickTypes:
+    args: {}
+  analytics.liquidityPoolStats:
+    args: {"since":1676556478,"interval":60}
+  analytics.marketAnalytics:
+    args: {"symbol":"PF_XBTUSD","analytics_type":"open-interest","since":1676556478,"interval":60}
+  charts.symbols:
+    args: {"tick_type":"spot"}
+  charts.resolutions:
+    args: {"tick_type":"spot","symbol":"PF_XBTUSD"}
+  charts.candles:
+    args: {"tick_type":"spot","symbol":"PF_XBTUSD","resolution":"1m"}
+  access.checkFuturesKey:
+    args: {}
