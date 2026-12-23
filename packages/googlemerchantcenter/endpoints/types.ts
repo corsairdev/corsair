@@ -1623,7 +1623,7 @@ export type GoogleMerchantCenterEndpointInputs = {
 			promotionDataSource?: In_datasources_v1_PromotionDataSource;
 			merchantReviewDataSource?: In_datasources_v1_MerchantReviewDataSource;
 			localInventoryDataSource?: In_datasources_v1_LocalInventoryDataSource;
-			name: string;
+			name?: string;
 			fileInput?: In_datasources_v1_FileInput;
 			supplementalProductDataSource?: In_datasources_v1_SupplementalProductDataSource;
 		};
