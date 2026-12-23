@@ -1,9 +1,9 @@
 /**
- * Example requests for an app's page, shown under its setup steps. Each one
+ * Example requests for an app's page. Each one
  * uses operations the plugin has (checked against explorer/data/plugins/<id>.json).
- * Names are made up. Apps without an entry get no section; a page with one
- * also heads its setup "How to connect <app> to Claude or ChatGPT", the words
- * people search for.
+ * Names are made up. They fill the "Try these" section after any written use
+ * cases; a page with an entry also heads its setup "How to connect <app> to
+ * Claude or ChatGPT", the words people search for.
  */
 const ASKS: Record<string, string[]> = {
 	garmin: [
@@ -15,7 +15,7 @@ const ASKS: Record<string, string[]> = {
 	pexels: [
 		'Find 5 landscape photos of a quiet harbor at dawn.',
 		"Show today's curated photos and pick three for a newsletter header.",
-		'Find popular short videos of city traffic at night.',
+		'Search for short videos of city traffic at night.',
 		'List the featured collections and show the media in the first one.',
 	],
 	fitbit: [
@@ -44,7 +44,7 @@ const ASKS: Record<string, string[]> = {
 	],
 	slack: [
 		'Summarize what was said in #launch since yesterday.',
-		'Search Slack for messages about the Q1 budget.',
+		'Read the replies in the latest thread in #launch.',
 		'Post "Standup in 5 minutes" in #team.',
 		'Schedule a message to #ops for tomorrow at 9 am.',
 	],

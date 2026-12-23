@@ -124,112 +124,94 @@ export function IntegrationMcpSetup({
 	const { id, displayName } = integration;
 	const risk = countToolsByRisk(integration.operations);
 	const guides = clientPagesFor(id);
-	const asks = integrationAsks(id);
+	// Apps with example requests head the block with the words people search.
+	const howTo = integrationAsks(id).length > 0;
 
 	return (
-		<>
-			<ReadingSection
-				id="connect"
-				title={
-					<>
-						<span>{asks.length ? 'How to connect' : 'Connect'}</span>{' '}
-						<span translate="no">{displayName}</span>{' '}
-						<span>
-							{asks.length
-								? 'to Claude or ChatGPT'
-								: 'to Claude, ChatGPT, Cursor or Codex'}
-						</span>
-					</>
-				}
-			>
-				<ol className="reading-steps">
-					<Step title={`Connect ${displayName} in Corsair`}>
-						<p>{connectStep(connectMethod, displayName)}</p>
-						<div className="mt-4">
-							<TrackedLink
-								cta={{
-									surface: 'integration_setup',
-									plugin: id,
-									connect_method: connectMethod ?? 'unknown',
-								}}
-								href={hubMcpConnectUrl(id)}
-								target="_blank"
-								rel="noopener noreferrer"
-								className="reading-button"
-								data-variant="ink"
-							>
-								<span>
-									<span>Connect</span> <span translate="no">{displayName}</span>
-								</span>
-								<ArrowRight size={16} weight="bold" aria-hidden />
-							</TrackedLink>
-						</div>
-						<p className="reading-note mt-2">
-							If your link lets the agent add apps, you can skip this: it gives
-							you a sign-in link the first time it needs {displayName}.
-						</p>
-					</Step>
+		<ReadingSection
+			id="connect"
+			title={
+				<>
+					<span>{howTo ? 'How to connect' : 'Connect'}</span>{' '}
+					<span translate="no">{displayName}</span>{' '}
+					<span>
+						{howTo
+							? 'to Claude or ChatGPT'
+							: 'to Claude, ChatGPT, Cursor or Codex'}
+					</span>
+				</>
+			}
+		>
+			<ol className="reading-steps">
+				<Step title={`Connect ${displayName} in Corsair`}>
+					<p>{connectStep(connectMethod, displayName)}</p>
+					<div className="mt-4">
+						<TrackedLink
+							cta={{
+								surface: 'integration_setup',
+								plugin: id,
+								connect_method: connectMethod ?? 'unknown',
+							}}
+							href={hubMcpConnectUrl(id)}
+							target="_blank"
+							rel="noopener noreferrer"
+							className="reading-button"
+							data-variant="ink"
+						>
+							<span>
+								<span>Connect</span> <span translate="no">{displayName}</span>
+							</span>
+							<ArrowRight size={16} weight="bold" aria-hidden />
+						</TrackedLink>
+					</div>
+					<p className="reading-note mt-2">
+						If your link lets the agent add apps, you can skip this: it gives
+						you a sign-in link the first time it needs {displayName}.
+					</p>
+				</Step>
 
-					<Step title="Add Corsair's MCP server to your agent">
-						<p>Every client uses the same address:</p>
-						<CodeLine code={MCP_URL} className="max-w-md" />
-						<ClientSetupTabs
-							clients={CLIENTS.map((client) => {
-								// Each tab ends with its own full guide, not a second row of
-								// the same five clients under the tabs.
-								const guide = guides.find((g) => g.name === client.name);
-								return guide
-									? {
-											...client,
-											body: (
-												<>
-													{client.body}
-													<p className="mt-4">
-														<Link href={guide.href} className="reading-link">
-															<span>Full {client.name} guide for</span>{' '}
-															<span translate="no">{displayName}</span>
-														</Link>
-													</p>
-												</>
-											),
-										}
-									: client;
-							})}
-						/>
-						<p className="reading-note mt-3">
-							Antigravity, Gemini CLI, VS Code, Zed and other clients with OAuth
-							sign-in work the same way. Clients without it, such as GitHub
-							Copilot&apos;s coding agent, use a link&apos;s own address and an
-							API key. <a href={MCP_DOCS_URL}>Setup for every client</a>
-						</p>
-					</Step>
+				<Step title="Add Corsair's MCP server to your agent">
+					<p>Every client uses the same address:</p>
+					<CodeLine code={MCP_URL} className="max-w-md" />
+					<ClientSetupTabs
+						clients={CLIENTS.map((client) => {
+							// Each tab ends with its own full guide, not a second row of
+							// the same five clients under the tabs.
+							const guide = guides.find((g) => g.name === client.name);
+							return guide
+								? {
+										...client,
+										body: (
+											<>
+												{client.body}
+												<p className="mt-4">
+													<Link href={guide.href} className="reading-link">
+														<span>Full {client.name} guide for</span>{' '}
+														<span translate="no">{displayName}</span>
+													</Link>
+												</p>
+											</>
+										),
+									}
+								: client;
+						})}
+					/>
+					<p className="reading-note mt-3">
+						Antigravity, Gemini CLI, VS Code, Zed and other clients with OAuth
+						sign-in work the same way. Clients without it, such as GitHub
+						Copilot&apos;s coding agent, use a link&apos;s own address and an
+						API key. <a href={MCP_DOCS_URL}>Setup for every client</a>
+					</p>
+				</Step>
 
-					<Step title="Sign in and choose what needs your approval">
-						<p>
-							Your client opens Corsair to sign in. Pick a link: the apps your
-							agent can use and a mode that decides what it may do without
-							asking. {integrationApprovalSummary(displayName, risk)}
-						</p>
-					</Step>
-				</ol>
-			</ReadingSection>
-			{asks.length ? (
-				<ReadingSection
-					id="what-you-can-ask"
-					title={
-						<>
-							<span>What you can ask</span>{' '}
-							<span translate="no">{displayName}</span>
-						</>
-					}
-				>
-					<ul className="reading-copy list-disc pl-5">
-						{asks.map((ask) => (
-							<li key={ask}>&ldquo;{ask}&rdquo;</li>
-						))}
-					</ul>
-				</ReadingSection>
-			) : null}
-		</>
+				<Step title="Sign in and choose what needs your approval">
+					<p>
+						Your client opens Corsair to sign in. Pick a link: the apps your
+						agent can use and a mode that decides what it may do without asking.{' '}
+						{integrationApprovalSummary(displayName, risk)}
+					</p>
+				</Step>
+			</ol>
+		</ReadingSection>
 	);
 }
