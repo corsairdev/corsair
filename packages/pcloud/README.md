@@ -1,4 +1,4 @@
-# PCloud for Corsair
+# pCloud for Corsair
 
 Browse pCloud files, transfer media, manage shared folders, organize collections and restore revisions or trash.
 

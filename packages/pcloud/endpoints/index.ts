@@ -23,9 +23,8 @@ const link = ok.extend({ hosts: text.array().min(1), path: text });
 const entries = ok.extend({
 	entries: z.array(z.looseObject({ event: text, diffid: id.nullish() })),
 });
-const collection = ok.extend({
-	collection: z.looseObject({ id: id.nullish(), name: z.string().nullish() }),
-});
+const group = z.looseObject({ id: id.nullish(), name: z.string().nullish() });
+const collection = ok.extend({ collection: z.union([group, group.array()]) });
 const thumbs = ok.extend({ thumbs: z.array(z.looseObject({ result: num })) });
 const variants = ok.extend({
 	variants: z.array(z.looseObject({ path: text.nullish() })),
