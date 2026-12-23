@@ -1,0 +1,190 @@
+import { AuthMissingError } from 'corsair/core';
+import type { FileInput } from 'corsair/http';
+import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
+import { routes } from './endpoints/routes';
+
+type Id = keyof typeof routes;
+// Endpoint-specific fields include GPS tracks, guide blocks and multipart file objects.
+type Fields = Record<string, unknown>;
+const object = (x: unknown): x is Fields =>
+	x !== null && typeof x === 'object' && !Array.isArray(x);
+
+const types = {
+	gpx: 'application/gpx+xml',
+	tcx: 'application/tcx+xml',
+	fit: 'application/vnd.ant.fit',
+	kml: 'application/vnd.google-earth.kml+xml',
+};
+async function upload(fields: Fields) {
+	const data = new FormData();
+	const file = await resolveFileInput(fields.file as FileInput, {
+		maxBytes: 64 * 1024 * 1024,
+	});
+	data.append('file', file.file, file.filename);
+	for (const [key, value] of Object.entries(fields)) {
+		if (key === 'file' || value === undefined) continue;
+		for (const item of Array.isArray(value) ? value : [value])
+			data.append(key, String(item));
+	}
+	return data;
+}
+
+async function requestBody(form: boolean, body: unknown) {
+	if (!object(body)) return;
+	if (form) return upload(body);
+	for (const root of ['event', 'experience', 'guide_page']) {
+		const fields = body[root];
+		const binary = ['logo', 'banner', 'cover', 'file'];
+		if (!object(fields) || !binary.some((k) => fields[k] != null)) continue;
+		const data = new FormData();
+		for (const [key, value] of Object.entries(fields)) {
+			if (value === undefined) continue;
+			const name = root + '[' + key + ']';
+			if (binary.includes(key) && value !== null) {
+				const file = await resolveFileInput(value as FileInput, {
+					maxBytes: 64 * 1024 * 1024,
+				});
+				data.append(name, file.file, file.filename);
+			} else if (Array.isArray(value)) {
+				if (!value.length) data.append(name + '[]', '');
+				for (const item of value) data.append(name + '[]', String(item));
+			} else data.append(name, String(value ?? ''));
+		}
+		return data;
+	}
+	return JSON.stringify(body);
+}
+// Join codes are credentials. Keep the record ID and the guest's code_kind for administration.
+function scrub(id: Id, data: unknown) {
+	if (!object(data) || id === 'experiences.createCode') return data;
+	if (id.startsWith('clubMembers.') && id !== 'clubMembers.create') {
+		for (const item of Array.isArray(data.members)
+			? data.members
+			: [data.member])
+			if (object(item) && object(item.invitation))
+				Reflect.deleteProperty(item.invitation, 'invite_url');
+	}
+	if (id.startsWith('experiences.')) {
+		for (const item of Array.isArray(data.experiences)
+			? data.experiences
+			: [data.experience])
+			if (object(item)) {
+				Reflect.deleteProperty(item, 'guest_code');
+				Reflect.deleteProperty(item, 'guide_code');
+			}
+		for (const name of ['guest', 'guests', 'code', 'codes']) {
+			const value = data[name];
+			for (const item of Array.isArray(value) ? value : [value])
+				if (object(item)) Reflect.deleteProperty(item, 'code');
+		}
+	}
+	return data;
+}
+function retryAfter(r: Response) {
+	const h = r.headers.get('retry-after');
+	if (!h) return;
+	const ms = /^\d+$/.test(h) ? Number(h) * 1000 : Date.parse(h) - Date.now();
+	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
+}
+export async function send(
+	key: string,
+	id: Id,
+	args: Fields,
+): Promise<unknown> {
+	const basic = /^Basic [A-Za-z0-9+/]+=*$/.test(key);
+	if (!key || (!basic && /[^!-~]/.test(key)))
+		throw new AuthMissingError('ridewithgps', 'access_token');
+	const { path, query, method, riskLevel } = routes[id];
+	const url = new URL(
+		'https://ridewithgps.com' +
+			path.replace(/\{(\w+)\}/g, (_, n: string) =>
+				encodeURIComponent(String(args[n])),
+			),
+	);
+
+	for (const n of query) {
+		const value = args[n];
+		if (value !== undefined) url.searchParams.set(n, String(value));
+	}
+	const format = args.format as keyof typeof types | undefined;
+	const headers = new Headers({
+		Authorization: basic ? key : 'Bearer ' + key,
+		Accept: format ? types[format] : 'application/json',
+	});
+	const form = routes[id].form;
+	const body = await requestBody(form, args.body);
+	if (typeof body === 'string') headers.set('Content-Type', 'application/json');
+	const warning =
+		riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+	let response: Response;
+	try {
+		response = await fetch(url, {
+			method,
+			headers,
+			body,
+			redirect: 'manual',
+			signal: AbortSignal.timeout(60000),
+		});
+	} catch {
+		throw new Error('Ride with GPS ' + id + ' connection failed.' + warning);
+	}
+
+	if (!response.ok) {
+		const status = response.status;
+		throw new ApiError(
+			{ method, url: id },
+			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
+			'Ride with GPS ' +
+				id +
+				' failed (' +
+				status +
+				')' +
+				(status >= 500 ? warning : ''),
+			{ retryAfter: retryAfter(response) },
+		);
+	}
+	if (format) {
+		const limit = 128 * 1024 * 1024;
+		const chunks: Uint8Array[] = [];
+		let size = 0;
+		const reader = response.body?.getReader();
+		if (!reader) throw new Error('Missing GPS file');
+		for (;;) {
+			const { value, done } = await reader.read();
+			if (done) break;
+			size += value.length;
+			if (size > limit) {
+				await reader.cancel();
+				throw new RangeError('GPS file exceeds 128 MiB');
+			}
+			chunks.push(value);
+		}
+		if (!size) throw new Error('Missing GPS file');
+		return toFileOutput(Buffer.concat(chunks), types[format], {
+			filename: id.split('.')[0] + '-' + String(args.id) + '.' + format,
+		});
+	}
+	let data: unknown;
+	try {
+		const text = await response.text();
+		if (text.trim()) data = JSON.parse(text);
+	} catch {
+		if (response.ok)
+			throw new Error('Invalid Ride with GPS ' + id + ' response.' + warning);
+	}
+
+	if (
+		data === undefined &&
+		(method === 'DELETE' ||
+			id === 'collections.addItems' ||
+			id === 'pointsOfInterest.attachToRoute')
+	)
+		return null;
+	if (
+		object(data) &&
+		Array.isArray(data.errors) &&
+		Object.keys(data).length === 1
+	)
+		throw new Error('Ride with GPS rejected ' + id);
+	return scrub(id, data);
+}

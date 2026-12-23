@@ -1296,6 +1296,7 @@ export const BaseProviders = [
 	'reversecontact',
 	'revolt',
 	'revolutbusiness',
+	'ridewithgps',
 	'ringcentral',
 	'ringover',
 	'rippling',
@@ -3024,6 +3025,7 @@ export const ProviderDisplayNames = {
 	reversecontact: 'Reverse Contact',
 	revolt: 'Revolt (Stoat)',
 	revolutbusiness: 'Revolut Business',
+	ridewithgps: 'Ride with GPS',
 	ringcentral: 'RingCentral',
 	ringover: 'Ringover',
 	rippling: 'Rippling',
@@ -4759,6 +4761,7 @@ export type AllProviders =
 	| 'reversecontact'
 	| 'revolt'
 	| 'revolutbusiness'
+	| 'ridewithgps'
 	| 'ringcentral'
 	| 'ringover'
 	| 'rippling'
