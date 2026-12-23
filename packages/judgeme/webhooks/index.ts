@@ -42,6 +42,7 @@ function decode(body: unknown) {
 }
 
 /** The store a delivery names, or the one in the callback URL when it names none. */
+// `unknown` because the payload is untrusted JSON: decode checks it.
 function storeOf(request: RawWebhookRequest | WebhookRequest<unknown>) {
 	const body = decode(
 		'payload' in request ? (request.rawBody ?? request.payload) : request.body,
@@ -69,6 +70,7 @@ export function matchJudgeMeWebhook(request: RawWebhookRequest) {
 /** Why a delivery is refused, or undefined when this account may handle it. */
 async function refusal(
 	ctx: JudgeMeContext,
+	// `unknown` because the payload is untrusted JSON: only storeOf reads it.
 	request: WebhookRequest<unknown>,
 ): Promise<{ statusCode: number; error: string } | undefined> {
 	if (request.hubVerified !== true) {
