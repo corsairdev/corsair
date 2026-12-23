@@ -4,6 +4,8 @@ export type Request = {
 	path: 'languages' | 'check' | 'words' | 'words/add' | 'words/delete';
 	fields?: Record<string, string | number | boolean | undefined>;
 };
+// The same transport receives checks, languages and dictionary replies.
+// Keep untrusted JSON unknown until the endpoint validates its specific schema.
 export async function request(
 	key: string,
 	{ path, fields }: Request,
