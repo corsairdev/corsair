@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { IntegrationDetailPage } from '@/components/integrations/detail/integration-detail-page';
+import { ShutDownAppPage } from '@/components/integrations/detail/shut-down-app-page';
 import { connectMethodFor, needsNothingFromVendor } from '@/lib/connect-method';
 import {
 	integrationMetaDescription,
 	integrationMetaTitle,
 } from '@/lib/integration-seo';
+import { shutDownApp } from '@/lib/shut-down-apps';
 import { getCatalogIntegrationById } from '@/server/catalog-integration-cache';
 import { getConnectMethods } from '@/server/connect-methods';
 
@@ -39,16 +41,21 @@ export async function generateMetadata({
 		integration.authTypes,
 		methods,
 	);
-	const title = integrationMetaTitle(integration.displayName, integration.id);
-	const description = integrationMetaDescription(
-		integration.displayName,
-		integration.counts.api,
-		method === 'corsair_account' || method === 'corsair_account_free'
-			? 'no_account'
-			: needsNothingFromVendor(method)
-				? 'handled'
-				: 'yours',
-	);
+	const closed = shutDownApp(integration.id);
+	const title =
+		closed?.metaTitle ??
+		integrationMetaTitle(integration.displayName, integration.id);
+	const description =
+		closed?.metaDescription ??
+		integrationMetaDescription(
+			integration.displayName,
+			integration.counts.api,
+			method === 'corsair_account' || method === 'corsair_account_free'
+				? 'no_account'
+				: needsNothingFromVendor(method)
+					? 'handled'
+					: 'yours',
+		);
 
 	return {
 		title,
@@ -81,6 +88,9 @@ export default async function IntegrationDetailRoute({ params }: PageProps) {
 	if (!integration) {
 		notFound();
 	}
+
+	const closed = shutDownApp(integration.id);
+	if (closed) return <ShutDownAppPage id={integration.id} app={closed} />;
 
 	return (
 		<IntegrationDetailPage

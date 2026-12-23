@@ -1,6 +1,6 @@
 import type { IntegrationFaqItem } from '@/lib/integration-page.types';
 
-/** Questions people ask about the app's MCP server, by app id. Slack and GitHub checked 16 Dec 2026; Apollo and LinkedIn 22 Dec 2026. */
+/** Questions people ask about the app's MCP server, by app id. Slack and GitHub checked 16 Dec 2026; Apollo and LinkedIn 22 Dec 2026; Splitwise 15 Dec 2026. */
 export const APP_FAQS: Record<string, IntegrationFaqItem[]> = {
 	slack: [
 		{
@@ -93,6 +93,32 @@ export const APP_FAQS: Record<string, IntegrationFaqItem[]> = {
 			question: 'Can I post to LinkedIn from Claude or ChatGPT?',
 			answer:
 				'Yes. Connect LinkedIn in Corsair, add Corsair to your client and ask in plain words. Your agent can publish text, article and image posts as you. Put LinkedIn on a link in Strict mode and every post waits for your approval.',
+		},
+	],
+	splitwise: [
+		{
+			id: 'claude-connector',
+			question: 'Is there a Splitwise connector for Claude?',
+			answer:
+				"Corsair works as one. Connect Splitwise in Corsair, then add Corsair's address to Claude as a custom connector. Claude can then read your groups, friends, balances and expenses, and add or change expenses. The same link works in ChatGPT, Cursor and Codex.",
+		},
+		{
+			id: 'add-expenses',
+			question: 'Can Claude add an expense to Splitwise without asking me?',
+			answer:
+				'Not in the default Cautious mode: adding, changing or deleting an expense waits for your approval. The other people in the split see the expense, as they would if you added it in Splitwise.',
+		},
+		{
+			id: 'settle-up',
+			question: 'Can Claude settle up or send money through Splitwise?',
+			answer:
+				'It cannot send money. Claude can show who owes whom and the simplified debts in a group, and you pay each other the way you do now.',
+		},
+		{
+			id: 'official-server',
+			question: 'Does Splitwise have an official MCP server?',
+			answer:
+				'We found none on 15 December 2026, only servers made by other people.',
 		},
 	],
 };
