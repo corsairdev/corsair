@@ -86,7 +86,9 @@ it.each(['oauth_2', 'managed'] as const)(
 				signingSecret: 'test',
 			},
 		};
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		const key = await app.keyBuilder!(ctx as never, 'endpoint');
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		await app.endpoints!.users.current({ key } as never, {});
 		expect(
 			new Headers(fetch.mock.calls[0]?.[1]?.headers).get('authorization'),
@@ -139,6 +141,7 @@ it.each(['oauth_2', 'managed'] as const)(
 				get_integration_credentials: async () => ({}),
 			},
 		};
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		const key = await plugin.keyBuilder!(ctx as never, 'endpoint');
 		expect(key).toBe('hub-access');
 	},

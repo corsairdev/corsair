@@ -4,6 +4,7 @@ const credential = (token: string) => token;
 afterEach(() => jest.restoreAllMocks());
 it('renews a rejected write once and surfaces the second refusal', async () => {
 	const refresh = jest.fn(async () => credential('fresh'));
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	const ctx = { key: credential('stale'), _refreshAuth: refresh } as never;
 	const spy = jest
 		.spyOn(globalThis, 'fetch')
@@ -12,6 +13,7 @@ it('renews a rejected write once and surfaces the second refusal', async () => {
 		)
 		.mockResolvedValueOnce(Response.json({ error_code: 200 }, { status: 401 }));
 	await expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		endpoints.users.updateProfile(ctx, { name: 'User' } as never),
 	).rejects.toThrow('200');
 	expect(refresh).toHaveBeenCalledTimes(1);
@@ -22,6 +24,7 @@ it('renews a rejected write once and surfaces the second refusal', async () => {
 });
 it('does not renew on a permission refusal or replay an uncertain write', async () => {
 	const refresh = jest.fn(async () => credential('fresh'));
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	const ctx = { key: credential('stale'), _refreshAuth: refresh } as never;
 	const spy = jest
 		.spyOn(globalThis, 'fetch')
@@ -30,9 +33,11 @@ it('does not renew on a permission refusal or replay an uncertain write', async 
 		)
 		.mockRejectedValueOnce(new Error('private'));
 	await expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		endpoints.users.updateProfile(ctx, { name: 'User' } as never),
 	).rejects.toMatchObject({ status: 403 });
 	await expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		endpoints.users.updateProfile(ctx, { name: 'User' } as never),
 	).rejects.toThrow('Check the outcome');
 	expect(refresh).not.toHaveBeenCalled();
@@ -40,6 +45,7 @@ it('does not renew on a permission refusal or replay an uncertain write', async 
 });
 it('recognizes embedded token rejection without replaying permission failures', async () => {
 	const refresh = jest.fn(async () => 'fresh');
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	const ctx = { key: 'old', _refreshAuth: refresh } as never;
 	jest
 		.spyOn(globalThis, 'fetch')
@@ -54,6 +60,7 @@ it('passes a single JSON array per list in search, inbox, thread and membership 
 	const spy = jest
 		.spyOn(globalThis, 'fetch')
 		.mockImplementation(async () => new Response(null, { status: 403 }));
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	const ctx = { key: 'sample' } as never;
 	for (const request of [
 		() =>

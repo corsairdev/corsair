@@ -109,7 +109,7 @@ const threadsRecord = z.looseObject({
 	pinned_ts: z.number().nullish(),
 	posted_ts: z.number().nullish(),
 	reactions: z.looseObject({}).nullish(),
-	recipients: z.array(z.json()).nullish(),
+	recipients: z.union([z.array(z.json()), z.literal('EVERYONE')]).nullish(),
 	snippet: z.string().nullish(),
 	snippet_creator: z.number().nullish(),
 	starred: z.boolean().nullish(),
@@ -128,7 +128,9 @@ const commentsRecord = z.looseObject({
 	workspace_id: identifier.nullish(),
 	obj_index: z.number().nullish(),
 	attachments: z.array(z.json()).nullish(),
-	recipients: z.array(z.json()).nullish(),
+	recipients: z
+		.union([z.array(z.json()), z.enum(['EVERYONE', 'EVERYONE_IN_THREAD'])])
+		.nullish(),
 	groups: z.array(z.json()).nullish(),
 	reactions: z.looseObject({}).nullish(),
 	direct_mentions: z.array(z.json()).nullish(),
@@ -264,7 +266,7 @@ export const twistEndpointInputSchemas = {
 	'workspaces.list': z.strictObject({}),
 	'workspaces.add': z.strictObject({ name: text, temp_id: integer.optional() }),
 	'workspaces.update': z.strictObject({ id: integer, name: text.optional() }),
-	'workspaces.updateAvatar': z.strictObject({ image: FileInputSchema }),
+
 	'workspaces.getPublicChannels': z.strictObject({ id: integer }),
 	'groups.get': z.strictObject({ id: integer }),
 	'groups.list': z.strictObject({ workspace_id: integer }),
@@ -520,7 +522,7 @@ export const twistEndpointInputSchemas = {
 	}),
 	'attachments.remove': z
 		.strictObject({
-			attachment_id: integer,
+			attachment_id: z.union([text, integer]),
 			thread_id: integer.optional(),
 			comment_id: integer.optional(),
 			message_id: integer.optional(),
@@ -619,14 +621,28 @@ export const twistEndpointInputSchemas = {
 		limit: integer.optional(),
 	}),
 	'notifications.get': z.strictObject({ workspace_id: integer }),
-	'notifications.update': z.strictObject({
-		workspace_id: integer,
-		setting: text,
-		value: z.boolean(),
-	}),
+	'notifications.update': z
+		.strictObject({
+			workspace_id: integer,
+			setting: text,
+			value: z.union([z.boolean(), integer.nonnegative()]),
+		})
+		.refine(({ setting, value }) =>
+			setting === 'push_delay'
+				? typeof value === 'number'
+				: typeof value === 'boolean',
+		),
 	'notifications.updateMany': z.strictObject({
 		workspace_id: integer,
-		mapping: z.record(text, z.boolean()),
+		mapping: z
+			.record(text, z.union([z.boolean(), integer.nonnegative()]))
+			.refine((values) =>
+				Object.entries(values).every(([setting, value]) =>
+					setting === 'push_delay'
+						? typeof value === 'number'
+						: typeof value === 'boolean',
+				),
+			),
 	}),
 	'urlJoin.get': z.strictObject({ workspace_id: integer }),
 	'urlJoin.issueInviteLink': z.strictObject({ workspace_id: integer }),
@@ -717,7 +733,7 @@ export const twistEndpointOutputSchemas = {
 	'workspaces.list': z.array(workspacesRecord),
 	'workspaces.add': workspacesRecord.nullable(),
 	'workspaces.update': workspacesRecord.nullable(),
-	'workspaces.updateAvatar': workspacesRecord.nullable(),
+
 	'workspaces.getPublicChannels': z.array(z.looseObject({})),
 	'groups.get': groupsRecord,
 	'groups.list': z.array(groupsRecord),

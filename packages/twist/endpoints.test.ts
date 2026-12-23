@@ -25,13 +25,15 @@ it.each(cases)(
 	'$id sends the expected request and decodes the response',
 	async (c) => {
 		const [group, action] = c.id.split('.') as [keyof typeof endpoints, string];
-		const run = (
-			endpoints[group] as Record<
-				string,
-				// Each operation validates the decoded reply with its own response schema.
-				(ctx: never, args: never) => Promise<unknown>
-			>
-		)[action]!;
+		const run =
+			// The fixture selects a handler dynamically, so its input type is known only at runtime.
+			(
+				endpoints[group] as Record<
+					string,
+					// Each operation validates the decoded reply with its own response schema.
+					(ctx: never, args: never) => Promise<unknown>
+				>
+			)[action]!;
 		const spy = jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(
@@ -43,6 +45,7 @@ it.each(cases)(
 								: c.response,
 						),
 			);
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		const result = await run({ key } as never, c.args as never);
 		if (
 			['users.current', 'users.updateProfile', 'users.updateAvatar'].includes(
@@ -70,6 +73,7 @@ it.each(cases)(
 		} else if (c.id.endsWith('Avatar') || c.id === 'attachments.upload') {
 			expect(headers.has('Content-Type')).toBe(false);
 			expect(init?.body).toBeInstanceOf(FormData);
+			// This request uses multipart encoding, while fetch types also allow other body and part formats.
 			const form = init?.body as FormData;
 			expect(
 				form.get(c.id === 'attachments.upload' ? 'file_name' : 'image'),
@@ -104,6 +108,7 @@ it('removes only the top-level session credential', async () => {
 	const fetch = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValue(Response.json(data));
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	expect(await endpoints.users.current({ key } as never, {})).toEqual({
 		id: 1,
 		contact_info: 'secret',
@@ -114,7 +119,9 @@ it('removes only the top-level session credential', async () => {
 it('refuses membership and visibility changes on a rename', async () => {
 	await expect(
 		endpoints.channels.rename(
+			// The test supplies only the credential and callbacks this handler reads from the bound context.
 			{ key } as never,
+			// This fixture exercises the runtime schema directly, bypassing the bound client’s input type.
 			{ name: 'New', id: 1, public: true } as never,
 		),
 	).rejects.toThrow('input');
@@ -159,6 +166,7 @@ it.each([201, 204, 999, 109])(
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(Response.json({ error: [code, 'redacted'] }));
 		await expect(
+			// The test supplies only the credential and callbacks this handler reads from the bound context.
 			endpoints.users.updateProfile({ key: 'demo' } as never, { name: 'Jane' }),
 		).rejects.toThrow(code === 109 ? 'Request refused' : 'Check the outcome');
 	},

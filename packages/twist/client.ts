@@ -43,6 +43,7 @@ export async function send(
 	let body: URLSearchParams | FormData | undefined;
 	if (routes[id].multipart) {
 		const field = id === 'attachments.upload' ? 'file_name' : 'image';
+		// The route schema already validated the file before the shared transport widened its type.
 		const file = await resolveFileInput(args[field] as FileInput, {
 			maxBytes: (field === 'image' ? 10 : 100) * 1024 * 1024,
 		});
@@ -79,7 +80,8 @@ export async function send(
 		const failureBody: unknown = await response.json().catch(() => undefined);
 		const problem =
 			failureBody && typeof failureBody === 'object'
-				? (failureBody as Fields)
+				? // The object check above allows looking up vendor-specific error fields.
+					(failureBody as Fields)
 				: {};
 		const code = errorCode(problem, key);
 		const status =

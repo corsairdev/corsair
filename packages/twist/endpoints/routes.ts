@@ -95,14 +95,6 @@ export const routes = {
 		riskLevel: 'write',
 		multipart: false,
 	},
-	'workspaces.updateAvatar': {
-		method: 'POST',
-		path: '/api/v3/workspaces/update_avatar',
-		query: [],
-		description: 'Update workspace avatar.',
-		riskLevel: 'write',
-		multipart: true,
-	},
 	'workspaces.getPublicChannels': {
 		method: 'GET',
 		path: '/api/v3/workspaces/get_public_channels',
@@ -493,7 +485,7 @@ export const routes = {
 		path: '/api/v3/comments/add',
 		query: [],
 		description:
-			'Post a comment. If recipients are omitted, everyone in the thread is notified. EVERYONE notifies the entire workspace.',
+			'Post a comment. The default EVERYONE_IN_THREAD notifies users mentioned in previous posts. EVERYONE notifies the entire workspace.',
 		riskLevel: 'destructive',
 		multipart: false,
 	},
