@@ -1,0 +1,113 @@
+import { processWebhook } from 'corsair';
+import { createCorsair } from 'corsair/core';
+import { optimizely } from './index';
+import { webhookContract as contract } from './webhooks';
+
+// Default-format example from https://docs.optimizely.com/feature-experimentation/docs/configure-webhooks
+// Digest computed separately using the vendor's Python procedure.
+const rawBody =
+	'{\n  "project_id": 1234,\n  "timestamp": 1468447113,\n  "event": "project.datafile_updated",\n  "data": {\n    "revision": 1,\n    "origin_url": "https://optimizely.s3.amazonaws.com/json/1234.json",\n    "cdn_url": "https://cdn.optimizely.com/json/1234.json",\n    "environment": "Production"\n  }\n}';
+const secret = 'fixture-signing';
+const headers = {
+	'X-Hub-Signature': 'sha1=9919e05dc488127f830c929b4d2cce0a47078e17',
+};
+const request = {
+	headers,
+	rawBody,
+	url: 'https://example.org/hooks/one',
+	query: {},
+};
+const ctx = { key: 'fixture' };
+const input = { target: request.url, resource: '1234', secret };
+afterEach(() => jest.restoreAllMocks());
+it('authenticates the exact body before user code and routes the datafile event', async () => {
+	expect(contract.verify(request, secret)).toBe(true);
+	expect(contract.verify({ ...request, rawBody: rawBody + ' ' }, secret)).toBe(
+		false,
+	);
+	expect(contract.verify(request, 'other')).toBe(false);
+	expect(contract.eventName(request)).toBe('projects.changed');
+	const before = jest.fn((ctx, args) => ({ ctx, args, continue: true }));
+	const after = jest.fn();
+	const client = createCorsair({
+		plugins: [
+			optimizely({
+				webhookSecret: secret,
+				webhookHooks: { projects: { changed: { before, after } } },
+			}),
+		],
+	});
+	expect(
+		(await processWebhook(client, headers, rawBody)).response?.success,
+	).toBe(true);
+	expect(after.mock.calls[0][1].data).toMatchObject({
+		project_id: 1234,
+		revision: 1,
+	});
+	await processWebhook(client, headers, rawBody + ' ');
+	expect(before).toHaveBeenCalledTimes(1);
+	expect(after).toHaveBeenCalledTimes(1);
+});
+it('recognizes the change history delivery', () => {
+	expect(
+		contract.eventName({
+			...request,
+			rawBody: JSON.stringify({
+				project_id: 1234,
+				timestamp: 1719500691,
+				event: 'project.ruleset_updated',
+				data: [{ change_type: 'update', project_id: 1234, id: 41933132 }],
+			}),
+		}),
+	).toBe('projects.changed');
+});
+it('conservatively handles a beta creation without a one-time secret', async () => {
+	const spy = jest.spyOn(globalThis, 'fetch');
+	spy
+		.mockResolvedValueOnce(Response.json([]))
+		.mockResolvedValueOnce(Response.json({ id: 7 }))
+		.mockImplementationOnce(async () =>
+			Response.json({
+				id: 7,
+				...JSON.parse(String(spy.mock.calls[1]![1]?.body)),
+			}),
+		)
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	await expect(contract.subscribe(ctx, input)).rejects.toMatchObject({
+		code: 'not_supported',
+	});
+	expect(spy.mock.calls[3]![1]?.method).toBe('DELETE');
+});
+it('reuses a subscription only with the same URL, owner and event', async () => {
+	const other = { project_id: 1234, id: 9, url: input.target, name: 'other' };
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json([other]))
+		.mockResolvedValueOnce(Response.json({ id: 7, secret: 'generated' }));
+	const current = await contract.subscribe(ctx, input);
+	expect(current).toEqual({ vendorId: '7', secret: 'generated' });
+	const body = JSON.parse(String(spy.mock.calls[1]![1]?.body));
+	expect(body.events).toEqual(['project.datafile_updated']);
+	spy
+		.mockResolvedValueOnce(Response.json([{ id: 7, ...body }]))
+		.mockResolvedValueOnce(Response.json(other));
+	await expect(contract.subscribe(ctx, { ...input, current })).resolves.toEqual(
+		{ vendorId: '7' },
+	);
+	await expect(
+		contract.unsubscribe(ctx, { vendorId: '9', resource: '1234' }),
+	).rejects.toThrow('unrelated');
+	expect(spy.mock.calls.some(([, i]) => i?.method === 'DELETE')).toBe(false);
+});
+it('classifies missing permissions and handles an absent webhook', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 403 }))
+		.mockResolvedValueOnce(new Response(null, { status: 404 }));
+	await expect(contract.subscribe(ctx, input)).rejects.toMatchObject({
+		code: 'missing_scope',
+	});
+	await expect(
+		contract.unsubscribe(ctx, { vendorId: '7', resource: '1234' }),
+	).resolves.toBeUndefined();
+});

@@ -1110,6 +1110,7 @@ export const BaseProviders = [
 	'opik',
 	'opnform',
 	'opoint',
+	'optimizely',
 	'optimoroute',
 	'orb',
 	'orbit',
@@ -2838,6 +2839,7 @@ export const ProviderDisplayNames = {
 	opik: 'Opik',
 	opnform: 'OpnForm',
 	opoint: 'Opoint',
+	optimizely: 'Optimizely',
 	optimoroute: 'OptimoRoute',
 	orb: 'Orb',
 	orbit: 'Orbit',
@@ -4573,6 +4575,7 @@ export type AllProviders =
 	| 'opik'
 	| 'opnform'
 	| 'opoint'
+	| 'optimizely'
 	| 'optimoroute'
 	| 'orb'
 	| 'orbit'
