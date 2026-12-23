@@ -24,7 +24,10 @@ const failedScrape = async (status: number, body: object) => {
 	);
 	const error = await makeFirecrawlRequest('v2/scrape', 'test-key', {
 		method: 'POST',
-		body: { url: 'https://example.com' },
+		body: {
+			url: 'https://example.com',
+			headers: { Authorization: 'Bearer page-login' },
+		},
 	}).catch((thrown: unknown) => thrown);
 	if (!(error instanceof ApiError)) throw error;
 	return error;
@@ -41,8 +44,17 @@ describe('Firecrawl errors', () => {
 		expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(false);
 	});
 
+	it('keep nothing the caller sent, which can hold a login for the page', async () => {
+		const error = await failedScrape(500, { error: 'Internal error' });
+
+		expect(JSON.stringify(error)).not.toContain('page-login');
+		expect(fetchMock.mock.calls[0]?.[1]?.body).toContain('page-login');
+	});
+
 	it('leave the retries of a 429 to core', async () => {
 		const error = await failedScrape(429, { error: 'Too many requests' });
+
+		expect(fetchMock).toHaveBeenCalledTimes(4);
 
 		expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(true);
 		expect(await errorHandlers.RATE_LIMIT_ERROR.handler()).toEqual({

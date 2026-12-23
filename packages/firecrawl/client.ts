@@ -1,5 +1,5 @@
 import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
-import { request } from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
 
 /** Firecrawl v2 API — paths use the `v2/...` prefix (e.g. `v2/scrape`). */
 const FIRECRAWL_API_BASE = 'https://api.firecrawl.dev';
@@ -37,5 +37,17 @@ export async function makeFirecrawlRequest<T>(
 		query: method === 'GET' ? query : undefined,
 	};
 
-	return request<T>(config, requestOptions);
+	try {
+		return await request<T>(config, requestOptions);
+	} catch (error) {
+		if (!(error instanceof ApiError)) throw error;
+		// Rebuilt without the request body: a scrape's `headers` can hold the
+		// caller's login for the page.
+		throw new ApiError(
+			{ method: error.request.method, url: error.request.url },
+			{ ...error, ok: false },
+			error.message,
+			error,
+		);
+	}
 }
