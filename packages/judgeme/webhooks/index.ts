@@ -2,9 +2,11 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import type {
 	CorsairWebhook,
 	RawWebhookRequest,
+	WebhookRequest,
 	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
+import { tryGetStoredKey } from '../client';
 import type { InternalJudgeMePlugin, JudgeMeContext } from '../index';
 
 const delivery = z.looseObject({
@@ -39,43 +41,66 @@ function decode(body: unknown) {
 	}
 }
 
+/** The store a delivery names, or the one in the callback URL when it names none. */
+function storeOf(request: RawWebhookRequest | WebhookRequest<unknown>) {
+	const body = decode(
+		'payload' in request ? (request.rawBody ?? request.payload) : request.body,
+	);
+	if (!body) return undefined;
+	const domain = body.shop_domain ?? request.query?.shop_domain;
+	return typeof domain === 'string' &&
+		/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/i.test(domain)
+		? domain.toLowerCase()
+		: undefined;
+}
+
 export function matchJudgeMeTenantWebhook(
 	request: RawWebhookRequest,
 ): WebhookTenantMatch | null {
 	if (!signature(request.headers)) return null;
-	const body = decode(request.body);
-	if (!body) return null;
-	const domain = body.shop_domain ?? request.query?.shop_domain;
-	return typeof domain === 'string' &&
-		/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/i.test(domain)
-		? { linkType: 'shop_domain', externalId: domain.toLowerCase() }
-		: null;
+	const store = storeOf(request);
+	return store ? { linkType: 'shop_domain', externalId: store } : null;
 }
 
 export function matchJudgeMeWebhook(request: RawWebhookRequest) {
 	return matchJudgeMeTenantWebhook(request) !== null;
 }
 
+/** Why a delivery is refused, or undefined when this account may handle it. */
+async function refusal(
+	ctx: JudgeMeContext,
+	request: WebhookRequest<unknown>,
+): Promise<{ statusCode: number; error: string } | undefined> {
+	if (request.hubVerified !== true) {
+		const signed = signature(request.headers);
+		if (
+			!signed ||
+			!ctx.key ||
+			!request.rawBody ||
+			!timingSafeEqual(
+				signed,
+				createHmac('sha256', ctx.key).update(request.rawBody).digest(),
+			)
+		)
+			return { statusCode: 401, error: 'Invalid Judge.me signature' };
+	}
+	// A private token signs for one store. An app's secret signs for every store
+	// that uses the app, so the delivery must also name this account's store.
+	if ((ctx.options?.authType ?? 'api_key') === 'api_key') return undefined;
+	const owner = await tryGetStoredKey(async () => ctx.keys?.get_shop_domain());
+	const store = storeOf(request);
+	// Hub picks the account itself, so there only a contradiction counts.
+	if (request.hubVerified === true && (!owner || !store)) return undefined;
+	return owner && owner.toLowerCase() === store
+		? undefined
+		: { statusCode: 403, error: 'Judge.me event belongs to a different store' };
+}
+
 const receive: CorsairWebhook<JudgeMeContext, Delivery, Delivery> = {
 	match: matchJudgeMeWebhook,
 	handler: async (ctx, request) => {
-		const signed = signature(request.headers);
-		if (
-			request.hubVerified !== true &&
-			(!signed ||
-				!ctx.key ||
-				!request.rawBody ||
-				!timingSafeEqual(
-					signed,
-					createHmac('sha256', ctx.key).update(request.rawBody).digest(),
-				))
-		) {
-			return {
-				success: false,
-				statusCode: 401,
-				error: 'Invalid Judge.me signature',
-			};
-		}
+		const refused = await refusal(ctx, request);
+		if (refused) return { success: false, ...refused };
 		const data = decode(request.rawBody ?? request.payload);
 		return data
 			? { success: true, data }
@@ -102,20 +127,9 @@ export function protectJudgeMeWebhookHooks(hooks: Hooks): Hooks {
 		events: {
 			receive: {
 				...receiveHook,
-				before(ctx, request) {
-					const signed = signature(request.headers);
-					if (
-						request.hubVerified === true ||
-						(signed &&
-							ctx.key &&
-							request.rawBody &&
-							timingSafeEqual(
-								signed,
-								createHmac('sha256', ctx.key).update(request.rawBody).digest(),
-							))
-					) {
-						return before(ctx, request);
-					}
+				async before(ctx, request) {
+					// The handler refuses the delivery; the caller's hook never sees it.
+					if (!(await refusal(ctx, request))) return before(ctx, request);
 					return { ctx, args: request, continue: true };
 				},
 			},

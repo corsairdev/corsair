@@ -32,6 +32,7 @@ import type {
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { JudgeMeSchema } from './schema';
+import { resolveJudgeMeTenantLink } from './tenant-link';
 import {
 	judgemeWebhookSchemas,
 	judgemeWebhooks,
@@ -62,7 +63,7 @@ export const judgemeAuthConfig = {
 		account: judgemeAccountFields,
 	},
 	oauth_2: { account: judgemeAccountFields },
-	managed: {},
+	managed: { account: judgemeAccountFields },
 } as const satisfies PluginAuthConfig;
 
 export type JudgeMeContext = CorsairPluginContext<
@@ -161,6 +162,7 @@ export function judgeme<const T extends JudgeMePluginOptions>(
 		endpointSchemas: judgemeEndpointSchemas,
 		pluginWebhookMatcher: matchJudgeMeWebhook,
 		pluginTenantWebhookMatcher: matchJudgeMeTenantWebhook,
+		oauthWebhookTenantLinkResolver: resolveJudgeMeTenantLink,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise

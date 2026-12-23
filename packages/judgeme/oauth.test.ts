@@ -46,7 +46,9 @@ const managed = createCorsair({
 });
 
 beforeAll(async () => {
-	jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({}));
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({ shop: { domain: STORE } }));
 	await setupCorsair(managed, { tenantId: 'default', silent: true });
 	// Judge.me returns no expiry and no refresh token.
 	for (const tenantId of ['default', 'shop-a'])
@@ -115,41 +117,112 @@ describe('sign-in through Hub', () => {
 	);
 });
 
-describe('webhooks', () => {
+describe('your own app', () => {
 	const SECRET = 'mock-app-secret';
-	const raw = JSON.stringify({ shop_domain: STORE, review: { id: 1 } });
-	const signed = (secret: string) => ({
-		'content-type': 'application/json',
-		'JUDGEME-HMAC-SHA256': createHmac('sha256', secret)
-			.update(raw)
-			.digest('hex'),
+	const STORES = { a: 'shop-a.myshopify.com', b: 'shop-b.myshopify.com' };
+	const ownDatabase = createTestDatabase();
+	const before = jest.fn((ctx, args) => ({ ctx, args }));
+	const own = createCorsair({
+		...config,
+		database: ownDatabase.db,
+		plugins: [
+			judgeme({
+				authType: 'oauth_2',
+				key: 'private-token',
+				webhookHooks: { events: { receive: { before } } },
+			}),
+		],
 	});
-
-	it("checks your own app's webhooks with the app's secret", async () => {
-		const ownDatabase = createTestDatabase();
-		const own = createCorsair({
-			...config,
-			database: ownDatabase.db,
-			plugins: [judgeme({ authType: 'oauth_2', key: 'private-token' })],
+	const signIn = (tenantId: string) =>
+		processManagedOAuthDelivery(own, {
+			plugin: 'judgeme',
+			tenantId,
+			authType: 'oauth_2',
+			accessToken: `own-${tenantId}`,
 		});
-		await setupCorsair(own, { tenantId: 'shop-a', silent: true });
+	beforeAll(async () => {
+		await setupCorsair(own, { tenantId: 'default', silent: true });
 		await own.keys.judgeme.set_client_secret(SECRET);
-		const send = (secret: string) =>
-			processWebhook(own, signed(secret), raw, { tenantId: 'shop-a' });
-		expect((await send(SECRET)).response).toMatchObject({ success: true });
-		expect((await send('private-token')).response).toMatchObject({
-			success: false,
-			statusCode: 401,
-		});
-		ownDatabase.cleanup();
+		for (const [tenant, domain] of Object.entries(STORES)) {
+			jest
+				.spyOn(globalThis, 'fetch')
+				.mockImplementation(async () => Response.json({ shop: { domain } }));
+			await signIn(tenant);
+		}
+	});
+	beforeEach(() => before.mockClear());
+	afterAll(() => ownDatabase.cleanup());
+
+	const event = (shop_domain?: string) =>
+		JSON.stringify({ shop_domain, review: { id: 1 } });
+	const send = (
+		raw: string,
+		query: Record<string, string>,
+		secret = SECRET,
+	) => {
+		const headers = {
+			'content-type': 'application/json',
+			'JUDGEME-HMAC-SHA256': createHmac('sha256', secret)
+				.update(raw)
+				.digest('hex'),
+		};
+		return processWebhook(own, headers, raw, query);
+	};
+
+	it('sends the token as a bearer token, with no store and no X-Api-Token', async () => {
+		reply({ shop: { domain: STORES.a } });
+		await own.withTenant('a').judgeme.api.shops.get({});
+		expect(urls()).toEqual([SHOP]);
+		expect(headersOf(0).get('authorization')).toBe('Bearer own-a');
+		expect(headersOf(0).has('x-api-token')).toBe(false);
 	});
 
-	it('refuses a managed webhook that Hub did not check', async () => {
-		const { response } = await processWebhook(managed, signed(SECRET), raw, {
-			tenantId: 'shop-a',
-		});
-		expect(response).toMatchObject({ success: false, statusCode: 401 });
+	it('saves the store at sign-in and routes its events by it', async () => {
+		await expect(
+			own.withTenant('b').judgeme.keys.get_shop_domain(),
+		).resolves.toBe(STORES.b);
+		// No tenant in the URL: the store in the event finds the account.
+		const { response } = await send(event(STORES.b), {});
+		expect(response).toMatchObject({ success: true });
+		expect(before).toHaveBeenCalledTimes(1);
+		expect(before.mock.calls[0]?.[0]).toMatchObject({ tenantId: 'b' });
 	});
+
+	it('takes the store from the callback URL when the event names none', async () => {
+		const { response } = await send(event(), { shop_domain: STORES.a });
+		expect(response).toMatchObject({ success: true });
+	});
+
+	it("refuses another store's event before any hook runs", async () => {
+		// Every store's events carry the same signature, so only the store tells.
+		const { response } = await send(event('shop-c.myshopify.com'), {
+			tenantId: 'b',
+		});
+		expect(response).toMatchObject({ success: false, statusCode: 403 });
+		expect(before).not.toHaveBeenCalled();
+	});
+
+	it('refuses an event not signed with the app secret', async () => {
+		const { response } = await send(event(STORES.a), {}, 'private-token');
+		expect(response).toMatchObject({ success: false, statusCode: 401 });
+		expect(before).not.toHaveBeenCalled();
+	});
+});
+
+it('refuses a managed webhook that Hub did not check', async () => {
+	const raw = JSON.stringify({ shop_domain: STORE, review: { id: 1 } });
+	const { response } = await processWebhook(
+		managed,
+		{
+			'content-type': 'application/json',
+			'JUDGEME-HMAC-SHA256': createHmac('sha256', 'guess')
+				.update(raw)
+				.digest('hex'),
+		},
+		raw,
+		{ tenantId: 'shop-a' },
+	);
+	expect(response).toMatchObject({ success: false, statusCode: 401 });
 });
 
 it('asks for every scope its operations need, unless your own app picks fewer', () => {
