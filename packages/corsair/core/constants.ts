@@ -722,6 +722,7 @@ export const BaseProviders = [
 	'here',
 	'heroku',
 	'hetzner',
+	'confluent',
 	'hevy',
 	'heypocket',
 	'hex',
@@ -2450,6 +2451,7 @@ export const ProviderDisplayNames = {
 	here: 'HERE',
 	heroku: 'Heroku',
 	hetzner: 'Hetzner Cloud',
+	confluent: 'Confluent Cloud',
 	hevy: 'Hevy',
 	heypocket: 'Pocket',
 	hex: 'Hex',
@@ -4185,6 +4187,7 @@ export type AllProviders =
 	| 'here'
 	| 'heroku'
 	| 'hetzner'
+	| 'confluent'
 	| 'hevy'
 	| 'hex'
 	| 'hexpm'

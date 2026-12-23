@@ -1,0 +1,453 @@
+displayName: "Confluent Cloud"
+domain: confluent.io
+description: "Manage Confluent Cloud environments, Kafka clusters, compute pools, service accounts, role bindings and private networks."
+category: cloud
+readmeAuthLine: "In Confluent Cloud, open API keys and create a Cloud management key for a service account with access to list environments. Save the key ID and secret separately."
+recommendedAuth: api_key
+connect:
+  fields: {"api_key":{"required":true,"label":"Cloud API key ID","placeholder":"In Confluent Cloud, open API keys and create a Cloud management key for a service account with access to list environments. Save the key ID and secret separately."},"api_secret":{"required":true,"label":"Cloud API secret","placeholder":"Copy the secret shown once when creating the Cloud API key."}}
+  check: {"op":"environments.list","args":{}}
+overviewNote: |
+  In Confluent Cloud, open API keys and create a Cloud management key for a service account with access to list environments. Save the key ID and secret separately. Begin with environments.list. Use page_token from the metadata.next URL for another page. Cloud management credentials do not grant access to Kafka data, Schema Registry subjects or SQL sessions. Creating or scaling clusters, networks and compute pools can incur charges. Check the resource status before retrying a change.
+
+  See the [Confluent Cloud API reference](https://docs.confluent.io/cloud/current/openapi.yaml).
+examples:
+  read:
+    path: environments.list
+    title: "List of Environments."
+    args: {}
+apiExamples:
+  apiKeys.list:
+    args: {"page_size":1,"page_token":"sample"}
+  apiKeys.get:
+    args: {"id":"123"}
+  apiKeys.update:
+    args: {"id":"123","body":{"spec":{"display_name":"CI kafka access key","description":"This API key provides kafka access to cluster x"}}}
+  apiKeys.delete:
+    args: {"id":"123"}
+  apiKeyOrgSettings.get:
+    args: {}
+  apiKeyOrgSettings.update:
+    args: {"body":{"spec":{"max_expiration_days":365,"retention_days":90}}}
+  environments.list:
+    args: {"page_size":1,"page_token":"sample"}
+  environments.create:
+    args: {"body":{"display_name":"prod-finance01"}}
+  environments.get:
+    args: {"id":"123"}
+  environments.update:
+    args: {"id":"123","body":{"display_name":"prod-finance01","stream_governance_config":{"package":"sample"}}}
+  environments.delete:
+    args: {"id":"123"}
+  organizations.list:
+    args: {"page_size":1,"page_token":"sample"}
+  organizations.get:
+    args: {"id":"123"}
+  organizations.update:
+    args: {"id":"123","body":{"display_name":"Finance Org","jit_enabled":false}}
+  users.list:
+    args: {"page_size":1,"page_token":"sample"}
+  users.get:
+    args: {"id":"123"}
+  users.update:
+    args: {"id":"123","body":{"email":"marty.mcfly@example.com","full_name":"Marty McFly"}}
+  users.delete:
+    args: {"id":"123"}
+  iamUsers.update:
+    args: {"id":"123","body":{"auth_type":"AUTH_TYPE_SSO"}}
+  serviceAccounts.list:
+    args: {"display_name":["sample"],"page_size":1,"page_token":"sample"}
+  serviceAccounts.create:
+    args: {"body":{"display_name":"DeLorean_auto_repair"}}
+  serviceAccounts.get:
+    args: {"id":"123"}
+  serviceAccounts.update:
+    args: {"id":"123","body":{"display_name":"DeLorean_auto_repair","description":"Doc's repair bot for the DeLorean"}}
+  serviceAccounts.delete:
+    args: {"id":"123"}
+  invitations.list:
+    args: {"page_size":1,"page_token":"sample"}
+  invitations.create:
+    args: {"body":{"email":"johndoe@confluent.io"}}
+  invitations.get:
+    args: {"id":"123"}
+  invitations.delete:
+    args: {"id":"123"}
+  ipGroups.list:
+    args: {"page_size":1,"page_token":"sample"}
+  ipGroups.create:
+    args: {"body":{"group_name":"CorpNet","cidr_blocks":["192.168.0.0/24","192.168.7.0/24"]}}
+  ipGroups.get:
+    args: {"id":"123"}
+  ipGroups.update:
+    args: {"id":"123","body":{"group_name":"CorpNet","cidr_blocks":["192.168.0.0/24","192.168.7.0/24"]}}
+  ipGroups.delete:
+    args: {"id":"123"}
+  ipFilters.list:
+    args: {"page_size":1,"page_token":"sample"}
+  ipFilters.create:
+    args: {"body":{"filter_name":"Management API Rules","resource_group":"management","ip_groups":[{"id":"123"}]}}
+  ipFilters.get:
+    args: {"id":"123"}
+  ipFilters.update:
+    args: {"id":"123","body":{"filter_name":"Management API Rules","resource_group":"management"}}
+  ipFilters.delete:
+    args: {"id":"123"}
+  ipFilterSummaries.get:
+    args: {"scope":"sample"}
+  roleBindings.list:
+    args: {"crn_pattern":"sample","page_size":1,"page_token":"sample"}
+  roleBindings.create:
+    args: {"body":{"principal":"User:u-111aaa","role_name":"CloudClusterAdmin","crn_pattern":"crn://confluent.cloud/organization=1111aaaa-11aa-11aa-11aa-111111aaaaaa/environment=env-aaa1111/cloud-cluster=lkc-1111aaa"}}
+  roleBindings.get:
+    args: {"id":"123"}
+  roleBindings.delete:
+    args: {"id":"123"}
+  subscriptions.list:
+    args: {"page_size":1,"page_token":"sample"}
+  subscriptions.create:
+    args: {"body":{"notification_type":{"id":"123"},"integrations":[{"id":"123"}]}}
+  subscriptions.get:
+    args: {"id":"123"}
+  subscriptions.update:
+    args: {"id":"123","body":{"current_state":"ENABLED","notification_type":{"id":"123"}}}
+  subscriptions.delete:
+    args: {"id":"123"}
+  integrations.delete:
+    args: {"id":"123"}
+  notificationTypes.get:
+    args: {"id":"123"}
+  notificationTypes.list:
+    args: {"page_size":1,"page_token":"sample"}
+  resourcePreferences.create:
+    args: {"body":{"resource":"environment=env-456xy/cloud-cluster=lkc-df123/connector=my_datagen_connector","resource_type":"CONNECTOR"}}
+  resourcePreferences.get:
+    args: {"id":"123"}
+  resourcePreferences.update:
+    args: {"id":"123","body":{"resource":"environment=env-456xy/cloud-cluster=lkc-df123/connector=my_datagen_connector","resource_type":"CONNECTOR"}}
+  resourcePreferences.delete:
+    args: {"id":"123"}
+  notificationsResourcePreferences.get:
+    args: {"resource":"sample","resource_type":"sample","page_size":1,"page_token":"sample"}
+  resourceSubscriptions.create:
+    args: {"body":{"resource":"environment=env-456xy/cloud-cluster=lkc-df123/connector=my_datagen_connector","resource_type":"CONNECTOR","notification_type":{"id":"123"},"integrations":[{"id":"123"}]}}
+  resourceSubscriptions.get:
+    args: {"id":"123"}
+  resourceSubscriptions.update:
+    args: {"id":"123","body":{"resource":"environment=env-456xy/cloud-cluster=lkc-df123/connector=my_datagen_connector","resource_type":"CONNECTOR"}}
+  resourceSubscriptions.delete:
+    args: {"id":"123"}
+  resourceSubscriptions.list:
+    args: {"resource":"sample","resource_type":"sample","page_size":1,"page_token":"sample"}
+  clusters.list:
+    args: {"environment":"sample","spec.network":["sample"],"page_size":1,"page_token":"sample"}
+  clusters.create:
+    args: {"body":{"spec":{"display_name":"ProdKafkaCluster","availability":"SINGLE_ZONE","cloud":"GCP","region":"us-east4","config":{"kind":"Basic"},"environment":{"id":"env-00000"}}}}
+  clusters.get:
+    args: {"id":"123","environment":"sample"}
+  clusters.update:
+    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+  clusters.delete:
+    args: {"id":"123","environment":"sample"}
+  ksqlClusters.list:
+    args: {"environment":"sample","page_size":1,"page_token":"sample"}
+  ksqlClusters.create:
+    args: {"body":{"spec":{"display_name":"ksqlDB_cluster_0","csu":4,"kafka_cluster":{"id":"lkc-00000"},"credential_identity":{"id":"u-a83k9b"},"environment":{"id":"env-00000"}}}}
+  ksqlClusters.get:
+    args: {"id":"123","environment":"sample"}
+  ksqlClusters.delete:
+    args: {"id":"123","environment":"sample"}
+  connectArtifacts.list:
+    args: {"spec.cloud":"sample","environment":"sample","page_size":1,"page_token":"sample"}
+  connectArtifacts.create:
+    args: {"spec.cloud":"sample","environment":"sample","body":{"spec":{"cloud":"AWS","environment":"env-00000","display_name":"sample"}}}
+  connectArtifacts.get:
+    args: {"id":"123","spec.cloud":"sample","environment":"sample"}
+  connectArtifacts.delete:
+    args: {"id":"123","spec.cloud":"sample","environment":"sample"}
+  appliedQuotas.list:
+    args: {"scope":"sample","page_size":1,"page_token":"sample"}
+  appliedQuotas.get:
+    args: {"id":"123"}
+  scopes.list:
+    args: {"page_size":1,"page_token":"sample"}
+  scopes.get:
+    args: {"id":"123"}
+  schemaRegistryClusters.list:
+    args: {"environment":"sample","page_size":1,"page_token":"sample"}
+  schemaRegistryClusters.get:
+    args: {"id":"123","environment":"sample"}
+  optIns.get:
+    args: {}
+  optIns.update:
+    args: {"body":{"stream_share_enabled":false}}
+  networks.list:
+    args: {"spec.display_name":["sample"],"spec.cloud":["sample"],"spec.region":["sample"],"spec.connection_types":["sample"],"spec.cidr":["sample"],"status.phase":["sample"],"environment":"sample","page_size":1,"page_token":"sample"}
+  networks.create:
+    args: {"body":{"spec":{"cloud":"AWS","region":"us-east-1","connection_types":["PRIVATELINK"],"environment":{"id":"env-00000"}}}}
+  networks.get:
+    args: {"id":"123","environment":"sample"}
+  networks.update:
+    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+  networks.delete:
+    args: {"id":"123","environment":"sample"}
+  peerings.list:
+    args: {"spec.display_name":["sample"],"status.phase":["sample"],"environment":"sample","spec.network":["sample"],"page_size":1,"page_token":"sample"}
+  peerings.create:
+    args: {"body":{"spec":{"cloud":{"kind":"AwsPeering","account":"000000000000","vpc":"vpc-00000000000000000","routes":["10.108.16.0/21"],"customer_region":"us-east-1"},"environment":{"id":"env-00000"},"network":{"id":"n-00000"}}}}
+  peerings.get:
+    args: {"id":"123","environment":"sample"}
+  peerings.update:
+    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+  peerings.delete:
+    args: {"id":"123","environment":"sample"}
+  transitGatewayAttachments.list:
+    args: {"spec.display_name":["sample"],"status.phase":["sample"],"environment":"sample","spec.network":["sample"],"page_size":1,"page_token":"sample"}
+  transitGatewayAttachments.create:
+    args: {"body":{"spec":{"cloud":{"kind":"AwsTransitGatewayAttachment","ram_share_arn":"arn:aws:ram:us-west-3:000000000000:resource-share/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxx","transit_gateway_id":"tgw-xxxxxxxxxxxxxxxxx","routes":["100.64.0.0/10","10.0.0.0/8","192.168.0.0/16","172.16.0.0/12"]},"environment":{"id":"env-00000"},"network":{"id":"n-00000"}}}}
+  transitGatewayAttachments.get:
+    args: {"id":"123","environment":"sample"}
+  transitGatewayAttachments.update:
+    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+  transitGatewayAttachments.delete:
+    args: {"id":"123","environment":"sample"}
+  privateLinkAccesses.list:
+    args: {"spec.display_name":["sample"],"status.phase":["sample"],"environment":"sample","spec.network":["sample"],"page_size":1,"page_token":"sample"}
+  privateLinkAccesses.create:
+    args: {"body":{"spec":{"cloud":{"kind":"AwsPrivateLinkAccess","account":"000000000000"},"environment":{"id":"env-00000"},"network":{"id":"n-00000"}}}}
+  privateLinkAccesses.get:
+    args: {"id":"123","environment":"sample"}
+  privateLinkAccesses.update:
+    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+  privateLinkAccesses.delete:
+    args: {"id":"123","environment":"sample"}
+  networkLinkServices.list:
+    args: {"spec.display_name":["sample"],"status.phase":["sample"],"environment":"sample","spec.network":["sample"],"page_size":1,"page_token":"sample"}
+  networkLinkServices.create:
+    args: {"body":{"spec":{"environment":{"id":"env-00000"},"network":{"id":"n-00000"}}}}
+  networkLinkServices.get:
+    args: {"id":"123","environment":"sample"}
+  networkLinkServices.update:
+    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+  networkLinkServices.delete:
+    args: {"id":"123","environment":"sample"}
+  networkLinkEndpoints.list:
+    args: {"spec.display_name":["sample"],"status.phase":["sample"],"environment":"sample","spec.network":["sample"],"spec.network_link_service":["sample"],"page_size":1,"page_token":"sample"}
+  networkLinkEndpoints.create:
+    args: {"body":{"spec":{"environment":{"id":"env-00000"},"network":{"id":"n-00000"},"network_link_service":{"id":"nls-abcde"}}}}
+  networkLinkEndpoints.get:
+    args: {"id":"123","environment":"sample"}
+  networkLinkEndpoints.update:
+    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+  networkLinkEndpoints.delete:
+    args: {"id":"123","environment":"sample"}
+  networkLinkServiceAssociations.list:
+    args: {"status.phase":["sample"],"spec.network_link_service":"sample","environment":"sample","page_size":1,"page_token":"sample"}
+  networkLinkServiceAssociations.get:
+    args: {"id":"123","spec.network_link_service":"sample","environment":"sample"}
+  ipAddresses.list:
+    args: {"cloud":["sample"],"region":["sample"],"services":["sample"],"address_type":["sample"],"page_size":1,"page_token":"sample"}
+  privateLinkAttachments.list:
+    args: {"spec.display_name":["sample"],"spec.cloud":["sample"],"spec.region":["sample"],"status.phase":["sample"],"environment":"sample","page_size":1,"page_token":"sample"}
+  privateLinkAttachments.create:
+    args: {"body":{"spec":{"cloud":"AWS","region":"us-east-1","environment":{"id":"env-00000"}}}}
+  privateLinkAttachments.get:
+    args: {"id":"123","environment":"sample"}
+  privateLinkAttachments.update:
+    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+  privateLinkAttachments.delete:
+    args: {"id":"123","environment":"sample"}
+  privateLinkAttachmentConnections.list:
+    args: {"environment":"sample","page_size":1,"page_token":"sample"}
+  privateLinkAttachmentConnections.create:
+    args: {"body":{"spec":{"cloud":{"kind":"AwsPrivateLinkAttachmentConnection","vpc_endpoint_id":"vpce-00000000000000000"},"environment":{"id":"env-00000"},"private_link_attachment":{"id":"platt-00000"}}}}
+  privateLinkAttachmentConnections.get:
+    args: {"id":"123","environment":"sample"}
+  privateLinkAttachmentConnections.update:
+    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+  privateLinkAttachmentConnections.delete:
+    args: {"id":"123","environment":"sample"}
+  identityProviders.list:
+    args: {"page_size":1,"page_token":"sample"}
+  identityProviders.create:
+    args: {"body":{"display_name":"My OIDC Provider","description":"sample","issuer":"https://login.microsoftonline.com/{tenantid}/v2.0","jwks_uri":"https://login.microsoftonline.com/common/discovery/v2.0/keys"}}
+  identityProviders.get:
+    args: {"id":"123"}
+  identityProviders.update:
+    args: {"id":"123","body":{"display_name":"My OIDC Provider","description":"sample"}}
+  identityProviders.delete:
+    args: {"id":"123"}
+  jwks.refreshJsonWebKeySet:
+    args: {"provider_id":"123","body":{"spec":{"jwks_status":"REFRESHED"}}}
+  identityPools.list:
+    args: {"provider_id":"123","page_size":1,"page_token":"sample"}
+  identityPools.create:
+    args: {"provider_id":"123","body":{"display_name":"My Identity Pool","description":"Prod Access to Kafka clusters to Release Engineering","identity_claim":"claims.sub","filter":"claims.aud==\"confluent\" && claims.group!=\"invalid_group\""}}
+  identityPools.get:
+    args: {"provider_id":"123","id":"123"}
+  identityPools.update:
+    args: {"provider_id":"123","id":"123","body":{"display_name":"My Identity Pool","description":"Prod Access to Kafka clusters to Release Engineering"}}
+  identityPools.delete:
+    args: {"provider_id":"123","id":"123"}
+  clientQuotas.list:
+    args: {"spec.cluster":"sample","environment":"sample","page_size":1,"page_token":"sample"}
+  clientQuotas.create:
+    args: {"body":{"spec":{"display_name":"QuotaForSA1","description":"This quota defines limits on how much the target principals can use cluster lkc-xxxxx","throughput":{"ingress_byte_rate":"5","egress_byte_rate":"5"},"cluster":{"id":"lkc-xxxxx"},"principals":[{"id":"sa-xxxxx"}],"environment":{"id":"env-xxxxx"}}}}
+  clientQuotas.get:
+    args: {"id":"123"}
+  clientQuotas.update:
+    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+  clientQuotas.delete:
+    args: {"id":"123"}
+  keys.list:
+    args: {"page_size":1,"page_token":"sample"}
+  keys.create:
+    args: {"body":{"key":{"key_arn":"arn:aws:kms:us-west-2:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab","kind":"AwsKey"}}}
+  keys.get:
+    args: {"id":"123"}
+  keys.update:
+    args: {"id":"123","body":{"key":{"key_arn":"arn:aws:kms:us-west-2:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab","kind":"AwsKey"},"display_name":"Key for billing cluster"}}
+  keys.delete:
+    args: {"id":"123"}
+  costs.list:
+    args: {"start_date":"sample","end_date":"sample","page_size":1,"page_token":"sample"}
+  groupMappings.list:
+    args: {"page_size":1,"page_token":"sample"}
+  groupMappings.create:
+    args: {"body":{"display_name":"Application Developers","description":"Admin access to production environment for Engineering","filter":"\"kafka\" in groups && \"all\" in groups || \"everyone\" in groups"}}
+  groupMappings.get:
+    args: {"id":"123"}
+  groupMappings.update:
+    args: {"id":"123","body":{"display_name":"Application Developers","description":"Admin access to production environment for Engineering"}}
+  groupMappings.delete:
+    args: {"id":"123"}
+  computePools.list:
+    args: {"environment":"sample","page_size":1,"page_token":"sample"}
+  computePools.create:
+    args: {"body":{"spec":{"display_name":"flink_compute_pool_0","cloud":"AWS","region":"us-west-1","max_cfu":5,"environment":{"id":"env-00000"}}}}
+  computePools.get:
+    args: {"id":"123","environment":"sample"}
+  computePools.update:
+    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+  computePools.delete:
+    args: {"id":"123","environment":"sample"}
+  regions.list:
+    args: {"page_size":1,"page_token":"sample"}
+  orgComputePoolConfigs.get:
+    args: {}
+  orgComputePoolConfigs.update:
+    args: {"body":{"spec":{"default_pool_enabled":false,"default_pool_max_cfu":20}}}
+  dnsForwarders.list:
+    args: {"environment":"sample","page_size":1,"page_token":"sample"}
+  dnsForwarders.create:
+    args: {"body":{"spec":{"domains":["example.com","domainname.com"],"config":{"kind":"ForwardViaIp","dns_server_ips":["10.200.0.0","10.200.0.1"]},"environment":{"id":"env-00000"},"gateway":{"id":"gw-00000"}}}}
+  dnsForwarders.get:
+    args: {"id":"123","environment":"sample"}
+  dnsForwarders.update:
+    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+  dnsForwarders.delete:
+    args: {"id":"123","environment":"sample"}
+  accessPoints.list:
+    args: {"spec.display_name":["sample"],"environment":"sample","spec.gateway":["sample"],"id":["123"],"page_size":1,"page_token":"sample"}
+  accessPoints.create:
+    args: {"body":{"spec":{"config":{"kind":"AwsEgressPrivateLinkEndpoint","vpc_endpoint_service_name":"com.amazonaws.vpce.us-west-2.vpce-svc-00000000000000000"},"environment":{"id":"env-00000"},"gateway":{"id":"gw-00000"}}}}
+  accessPoints.get:
+    args: {"id":"123","environment":"sample"}
+  accessPoints.update:
+    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+  accessPoints.delete:
+    args: {"id":"123","environment":"sample"}
+  dnsRecords.list:
+    args: {"spec.display_name":["sample"],"spec.domain":["sample"],"environment":"sample","spec.gateway":["sample"],"resource":["sample"],"page_size":1,"page_token":"sample"}
+  dnsRecords.create:
+    args: {"body":{"spec":{"domain":"example.com","config":{"kind":"PrivateLinkAccessPoint","resource_id":"ap-12345"},"environment":{"id":"env-00000"},"gateway":{"id":"gw-00000"}}}}
+  dnsRecords.get:
+    args: {"id":"123","environment":"sample"}
+  dnsRecords.update:
+    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+  dnsRecords.delete:
+    args: {"id":"123","environment":"sample"}
+  certificateAuthorities.list:
+    args: {"page_size":1,"page_token":"sample"}
+  certificateAuthorities.create:
+    args: {"body":{"display_name":"My Certificate Authority","description":"Sample description text"}}
+  certificateAuthorities.get:
+    args: {"id":"123"}
+  certificateAuthorities.update:
+    args: {"id":"123","body":{"display_name":"My Certificate Authority","description":"Sample description text"}}
+  certificateAuthorities.delete:
+    args: {"id":"123"}
+  certificateIdentityPools.list:
+    args: {"certificate_authority_id":"123","page_size":1,"page_token":"sample"}
+  certificateIdentityPools.create:
+    args: {"certificate_authority_id":"123","body":{"display_name":"My Identity Pool","description":"Prod Access to Kafka clusters to Release Engineering","external_identifier":"UID","filter":"C=='Canada' && O=='Confluent'"}}
+  certificateIdentityPools.get:
+    args: {"certificate_authority_id":"123","id":"123"}
+  certificateIdentityPools.update:
+    args: {"certificate_authority_id":"123","id":"123","body":{"display_name":"My Identity Pool","description":"Prod Access to Kafka clusters to Release Engineering"}}
+  certificateIdentityPools.delete:
+    args: {"certificate_authority_id":"123","id":"123"}
+  flinkArtifacts.list:
+    args: {"cloud":"sample","region":"sample","environment":"sample","page_size":1,"page_token":"sample"}
+  flinkArtifacts.create:
+    args: {"cloud":"sample","region":"sample","body":{"cloud":"AWS","region":"us-east-1","environment":"env-00000","display_name":"sample","upload_source":{"location":"PRESIGNED_URL_LOCATION","upload_id":"e53bb2e8-8de3-49fa-9fb1-4e3fd9a16b66"}}}
+  flinkArtifacts.get:
+    args: {"id":"123","cloud":"sample","region":"sample","environment":"sample"}
+  flinkArtifacts.update:
+    args: {"id":"123","cloud":"sample","region":"sample","environment":"sample","body":{"cloud":"AWS","region":"us-east-1"}}
+  flinkArtifacts.delete:
+    args: {"id":"123","cloud":"sample","region":"sample","environment":"sample"}
+  gateways.list:
+    args: {"environment":"sample","gateway_type":["sample"],"id":["123"],"spec.config.region":["sample"],"spec.display_name":["sample"],"status.phase":["sample"],"page_size":1,"page_token":"sample"}
+  gateways.create:
+    args: {"body":{"spec":{"config":{"kind":"AwsEgressPrivateLinkGatewaySpec","region":"sample"},"environment":{"id":"env-00000"}}}}
+  gateways.get:
+    args: {"id":"123","environment":"sample"}
+  gateways.update:
+    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+  gateways.delete:
+    args: {"id":"123","environment":"sample"}
+  customConnectPlugins.list:
+    args: {"environment":"sample","page_size":1,"page_token":"sample"}
+  customConnectPlugins.create:
+    args: {"body":{"spec":{"cloud":"AWS","display_name":"sample","environment":{"id":"env-00000"}}}}
+  customConnectPlugins.get:
+    args: {"id":"123","environment":"sample"}
+  customConnectPlugins.update:
+    args: {"id":"123","body":{"spec":{"environment":{"id":"env-00000"}}}}
+  customConnectPlugins.delete:
+    args: {"id":"123","environment":"sample"}
+  customConnectPluginVersions.list:
+    args: {"plugin_id":"123","environment":"sample"}
+  customConnectPluginVersions.create:
+    args: {"plugin_id":"123","body":{"spec":{"version":"sample","connector_classes":[{"class_name":"io.confluent.kafka.connect.datagen.DatagenConnector","type":"SOURCE"}],"upload_source":{"location":"PRESIGNED_URL_LOCATION","upload_id":"e53bb2e8-8de3-49fa-9fb1-4e3fd9a16b66"},"environment":{"id":"env-00000"}}}}
+  customConnectPluginVersions.get:
+    args: {"plugin_id":"123","id":"123","environment":"sample"}
+  customConnectPluginVersions.delete:
+    args: {"plugin_id":"123","id":"123","environment":"sample"}
+  externalKafkaClusters.list:
+    args: {"environment":"sample","page_size":1,"page_token":"sample"}
+  externalKafkaClusters.create:
+    args: {"body":{"display_name":"My-Prod-CP-Cluster","confluent_platform_kafka_cluster_id":"4k0R9d1GTS5tI9f4Y2xZ0Q","cloud":"AWS","region":"us-east-1","environment":{"id":"env-00000"}}}
+  externalKafkaClusters.get:
+    args: {"id":"123","environment":"sample"}
+  externalKafkaClusters.delete:
+    args: {"id":"123","environment":"sample"}
+  connectClusters.list:
+    args: {"environment":"sample","page_size":1,"page_token":"sample"}
+  connectClusters.create:
+    args: {"body":{"confluent_platform_connect_cluster_id":"connect-group-xyz123","kafka_cluster_id":"4k0R9d1GTS5tI9f4Y2xZ0Q","environment":{"id":"env-00000"}}}
+  connectClusters.get:
+    args: {"id":"123","environment":"sample"}
+  connectClusters.delete:
+    args: {"id":"123","environment":"sample"}
+  connectClusters.readConnectClusterManagementMode:
+    args: {"id":"123","environment":"sample"}
+  connectClusters.update:
+    args: {"id":"123","environment":"sample","body":{"management_mode":"CLOUD_MANAGED"}}
+  endpoints.list:
+    args: {"service":"sample","environment":"sample","page_size":1,"page_token":"sample"}
+  scimUsers.delete:
+    args: {"connection_name":"sample","id":"123"}
+  environments.rename:
+    args: {"id":"123","body":{"display_name":"production"}}
