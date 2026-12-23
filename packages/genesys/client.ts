@@ -42,13 +42,11 @@ export async function send(
 		const value = args[name];
 		if (value === undefined) continue;
 		if (where === 'header') headers.set(name, String(value));
-		if (where === 'query')
-			for (const v of Array.isArray(value) ? value : [value])
-				url.searchParams.append(name, String(v));
+		// The official SDK's serialize() joins lists after buildCollectionParam('multi').
+		if (where === 'query') url.searchParams.set(name, String(value));
 	}
 	const body = JSON.stringify(args.body);
-	if (body !== undefined)
-		headers.set('Content-Type', route.contentType ?? 'application/json');
+	headers.set('Content-Type', route.contentType ?? 'application/json');
 	const warning =
 		riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
 	let response: Response;
@@ -63,7 +61,7 @@ export async function send(
 	} catch {
 		throw new Error('Genesys ' + id + ' connection failed.' + warning);
 	}
-	function failure(status: number) {
+	function failure(status: number, code: string) {
 		return new ApiError(
 			{ method, url: id },
 			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
@@ -71,6 +69,7 @@ export async function send(
 				id +
 				' failed (' +
 				status +
+				(code ? ' ' + code : '') +
 				')' +
 				(status >= 500 || status === 408 ? warning : ''),
 			{ retryAfter: retryAfter(response) },
@@ -88,7 +87,16 @@ export async function send(
 				: { downloadUrl };
 	}
 	if (response.status === 304 && parameters['If-None-Match']) return null;
-	if (!response.ok) throw failure(response.status);
+	if (!response.ok) {
+		// Error bodies may be plain text, empty, or JSON depending on the gateway.
+		const failureBody: unknown = await response.json().catch(() => undefined);
+		const problem =
+			failureBody && typeof failureBody === 'object'
+				? (failureBody as Fields)
+				: {};
+		const code = errorCode(problem, token);
+		throw failure(response.status, code);
+	}
 	try {
 		const raw = await response.text();
 		if (route.accept === 'text/plain') return raw;
@@ -110,7 +118,7 @@ export async function send(
 			typeof value.status === 'number' &&
 			value.status >= 400
 		)
-			throw failure(value.status);
+			throw failure(value.status, safeCode(value.code, token));
 		if (!subscription)
 			scrub(
 				resource,
@@ -122,4 +130,43 @@ export async function send(
 		if (e instanceof ApiError) throw e;
 		throw new Error('Invalid Genesys ' + id + ' response.' + warning);
 	}
+}
+
+// A rejected credential is safe to replace once. Never replay an ambiguous write.
+// Core handles read retries and tracks refreshes across the call.
+export async function sendAuthorized(
+	ctx: { key: string; _refreshAuth?: () => Promise<string> },
+	id: string,
+	args: Fields,
+	subscription = false,
+) {
+	try {
+		return await send(ctx.key, id, args, subscription);
+	} catch (error) {
+		if (
+			!(error instanceof ApiError) ||
+			error.status !== 401 ||
+			!ctx._refreshAuth ||
+			(!subscription && routes[id]!.riskLevel === 'read')
+		)
+			throw error;
+		const fresh = await ctx._refreshAuth();
+		return send(fresh, id, args, subscription);
+	}
+}
+
+// Only fixed machine codes can leave the transport. Messages may contain customer data.
+// Vendor failures may contain strings or numbers, or omit the code.
+function safeCode(value: unknown, credential: string) {
+	const code =
+		typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+	return /^[A-Za-z0-9_.:-]{1,96}$/.test(code) && !code.includes(credential)
+		? code
+		: '';
+}
+function errorCode(problem: Fields, credential: string) {
+	return safeCode(
+		problem.code ?? problem.type ?? problem.errorcode,
+		credential,
+	);
 }

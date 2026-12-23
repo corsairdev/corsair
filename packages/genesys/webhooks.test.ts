@@ -73,11 +73,11 @@ it('pages, reuses its own integration, replaces failed setup and leaves other re
 		.mockResolvedValueOnce(
 			Response.json({ entities: [{ ...own, createStatus: 'Error' }] }),
 		)
-		.mockResolvedValueOnce(Response.json(own))
-		.mockResolvedValueOnce(new Response(null, { status: 204 }))
 		.mockResolvedValueOnce(
 			Response.json({ id: 'new', createStatus: 'Completed' }),
-		);
+		)
+		.mockResolvedValueOnce(Response.json(own))
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
 	await expect(contract.subscribe(ctx, input)).resolves.toEqual({
 		vendorId: 'new',
 	});

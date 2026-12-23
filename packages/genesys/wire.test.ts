@@ -44,8 +44,10 @@ it.each(wire)(
 			route.parameters,
 		)) {
 			args[name] =
-				(type === 'string' ? choices?.[0] : undefined) ??
-				(where === 'query' || type === 'integer' ? probe(type) : 'sample');
+				where === 'query' && type.startsWith('[')
+					? ['alpha', 'beta']
+					: ((type === 'string' ? choices?.[0] : undefined) ??
+						(where === 'query' || type === 'integer' ? probe(type) : 'sample'));
 		}
 		if (route.body) args.body = probe(route.body);
 		const [group, action] = id.split('.') as [keyof typeof endpoints, string];
@@ -74,7 +76,22 @@ it.each(wire)(
 		const h = new Headers(init?.headers);
 		expect(h.get('Authorization')).toBe('Bearer mock-access');
 		expect(h.get('Accept')).toBe(accept);
-		expect(h.get('Content-Type')).toBe(content || null);
+		expect(h.get('Content-Type')).toBe(
+			content ||
+				(path.includes('/scim/')
+					? 'application/scim+json'
+					: 'application/json'),
+		);
+		const expected = new URLSearchParams();
+		for (const [name, [where, type]] of Object.entries(route.parameters)) {
+			if (where === 'query')
+				expected.append(
+					name,
+					type.startsWith('[') ? 'alpha,beta' : String(args[name]),
+				);
+			if (where === 'header') expect(h.get(name)).toBe(String(args[name]));
+		}
+		expect(parsed.search.slice(1)).toBe(expected.toString());
 	},
 );
 it.each(Object.entries(examples))(

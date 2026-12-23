@@ -1,6 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import type { z } from 'zod';
-import { send } from '../client';
+import { sendAuthorized } from '../client';
 import type { GenesysContext } from '../index';
 import type { Names } from './names';
 import { routes } from './routes';
@@ -79,7 +79,7 @@ for (const [id, route] of Object.entries(routes)) {
 					' input at ' +
 					(params.error.issues[0]?.path.slice(0, 2).join('.') || 'request'),
 			);
-		const result = await send(ctx.key, id, params.data);
+		const result = await sendAuthorized(ctx, id, params.data);
 		const parsed = output.safeParse(result);
 		if (!parsed.success)
 			throw new Error(

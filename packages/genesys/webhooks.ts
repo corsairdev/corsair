@@ -8,7 +8,7 @@ import type {
 import { WebhookSubscribeError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
-import { send } from './client';
+import { sendAuthorized } from './client';
 import type { GenesysContext } from './index';
 
 const payload = z.looseObject({
@@ -115,8 +115,8 @@ async function call(
 	args: Record<string, unknown>,
 ) {
 	try {
-		return await send(
-			ctx.key,
+		return await sendAuthorized(
+			ctx,
 			'conversations.' +
 				verb +
 				base +
@@ -207,8 +207,15 @@ async function subscribe(
 				'Cannot establish the last page of Open Messaging integrations',
 			);
 	}
-	for (const entry of stale) await remove(ctx, entry.id, entry.name);
-	if (found) return confirmed(ctx, found, name);
+	async function retainReady(entry: {
+		id: string;
+		createStatus?: string | null;
+	}) {
+		const ready = await confirmed(ctx, entry, name);
+		for (const old of stale) await remove(ctx, old.id, old.name);
+		return ready;
+	}
+	if (found) return retainReady(found);
 	const created = z
 		.object({ id: integrationId, createStatus: z.string().nullish() })
 		.safeParse(
@@ -224,7 +231,7 @@ async function subscribe(
 		throw new Error(
 			'Open Messaging setup incomplete. Check the outcome before retrying.',
 		);
-	return confirmed(ctx, created.data, name);
+	return retainReady(created.data);
 }
 async function confirmed(
 	ctx: Context,
