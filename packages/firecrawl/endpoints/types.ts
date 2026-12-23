@@ -312,6 +312,7 @@ export const FirecrawlEndpointInputSchemas = {
 	agentStart: AgentStartInputSchema,
 	agentGet: JobIdInputSchema,
 	agentCancel: JobIdInputSchema,
+	accountCreditUsage: z.object({}),
 } as const;
 
 export type FirecrawlEndpointInputs = {
@@ -428,6 +429,22 @@ const AgentCancelOutputSchema = z
 	})
 	.loose();
 
+const AccountCreditUsageOutputSchema = z
+	.object({
+		success: z.boolean(),
+		data: z
+			.object({
+				/** The team's balance. A spend limit set on one API key does not lower it. */
+				remainingCredits: z.number(),
+				planCredits: z.number().optional(),
+				billingPeriodStart: z.string().nullable().optional(),
+				billingPeriodEnd: z.string().nullable().optional(),
+			})
+			.loose()
+			.optional(),
+	})
+	.loose();
+
 export const FirecrawlEndpointOutputSchemas = {
 	scrapeRun: ScrapeRunOutputSchema,
 	mapRun: MapRunOutputSchema,
@@ -438,6 +455,7 @@ export const FirecrawlEndpointOutputSchemas = {
 	agentStart: AgentStartOutputSchema,
 	agentGet: AgentGetOutputSchema,
 	agentCancel: AgentCancelOutputSchema,
+	accountCreditUsage: AccountCreditUsageOutputSchema,
 } as const;
 
 export type FirecrawlEndpointOutputs = {
@@ -455,3 +473,6 @@ export type CrawlCancelResponse = z.infer<typeof CrawlCancelOutputSchema>;
 export type AgentStartResponse = z.infer<typeof AgentStartOutputSchema>;
 export type AgentGetResponse = z.infer<typeof AgentGetOutputSchema>;
 export type AgentCancelResponse = z.infer<typeof AgentCancelOutputSchema>;
+export type AccountCreditUsageResponse = z.infer<
+	typeof AccountCreditUsageOutputSchema
+>;
