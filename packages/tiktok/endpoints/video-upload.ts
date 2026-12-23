@@ -17,11 +17,11 @@ const UPLOAD_TIMEOUT_MS = 120_000;
 const DOWNLOAD_TIMEOUT_MS = 60_000;
 
 /** The media types TikTok takes, by file extension. */
-const VIDEO_TYPES: Record<string, string> = {
-	mp4: 'video/mp4',
-	mov: 'video/quicktime',
-	webm: 'video/webm',
-};
+const VIDEO_TYPES = new Map([
+	['mp4', 'video/mp4'],
+	['mov', 'video/quicktime'],
+	['webm', 'video/webm'],
+]);
 
 export type TikTokVideoFile = { bytes: Uint8Array; contentType: string };
 
@@ -36,9 +36,9 @@ export type TikTokFileUploadSource = {
 /** The file's type as TikTok names it, from its media type or else its name. */
 function videoType(contentType: string, filename: string): string {
 	const stated = contentType.split(';')[0]?.trim().toLowerCase() ?? '';
-	if (Object.values(VIDEO_TYPES).includes(stated)) return stated;
+	if ([...VIDEO_TYPES.values()].includes(stated)) return stated;
 	const extension = /\.([a-z0-9]+)$/i.exec(filename)?.[1]?.toLowerCase();
-	const named = extension ? VIDEO_TYPES[extension] : undefined;
+	const named = extension ? VIDEO_TYPES.get(extension) : undefined;
 	// A server that says something else (an HTML page, an image) is believed.
 	if (named && (stated === '' || stated.endsWith('/octet-stream'))) {
 		return named;
@@ -119,6 +119,12 @@ export async function sendVideo(
 		let response = await send();
 		// TikTok's guide: send the same chunk again after a 5xx.
 		if (response.status >= 500) response = await send();
+		if (response.status === 429) {
+			// Worded so the plugin's rate-limit handler recognises it.
+			throw new Error(
+				'TikTok rate limit reached while uploading the video (HTTP 429). Nothing was sent. Try again in a minute.',
+			);
+		}
 		if (!response.ok) {
 			throw new Error(
 				`TikTok refused the video file (HTTP ${response.status}, part ${index + 1} of ${total_chunk_count}). Nothing was sent to the user's inbox or profile.`,

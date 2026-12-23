@@ -6,6 +6,7 @@ import {
 	sendVideo,
 	uploadSource,
 } from './endpoints/video-upload';
+import { errorHandlers } from './error-handlers';
 import { tiktok } from './index';
 
 const UPLOAD_URL =
@@ -180,6 +181,15 @@ describe('chunks', () => {
 		expect(failing.puts).toHaveLength(2);
 	});
 
+	it('reports a 429 as a rate limit', async () => {
+		fakeTikTok([429]);
+		const small = file(8);
+		const error = await sendVideo(UPLOAD_URL, small, uploadSource(small)).catch(
+			(caught: Error) => caught,
+		);
+		expect(errorHandlers.RATE_LIMIT_ERROR.match(error as Error)).toBe(true);
+	});
+
 	it('never quotes the upload link in an error', async () => {
 		fakeTikTok([403]);
 		const small = file(8);
@@ -205,6 +215,7 @@ describe('the file type', () => {
 		for (const input of [
 			{ base64 },
 			{ base64, contentType: 'text/html', filename: 'clip.mp4' },
+			{ base64, filename: 'clip.constructor' },
 		]) {
 			await expect(readVideo(input)).rejects.toThrow('MP4, MOV and WebM');
 		}
