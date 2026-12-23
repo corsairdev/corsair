@@ -810,7 +810,7 @@ function validatePluginDocsConfig(
 					errors.push(
 						`${prefix}: authInstructions."${authType}" is not managed or oauth_2`,
 					);
-				else if (typeof text !== 'string')
+				else if (text !== null && typeof text !== 'string')
 					errors.push(
 						`${prefix}: authInstructions.${authType} must be markdown text`,
 					);
@@ -1291,11 +1291,13 @@ ${authOrdered
 			t === 'managed' || t === 'oauth_2'
 				? docsConfig.authInstructions?.[t]?.trim()
 				: undefined;
-		// A leading > is a Markdown quote, which MDX keeps; anywhere else it stays escaped.
+		// A leading > is a Markdown quote. Hold it back from the escaping, which still covers every other >.
 		const note = custom
-			? escapeMdxText(custom).replace(/^(?:&gt; ?)+/gm, (quote) =>
-					quote.replaceAll('&gt;', '>'),
-				)
+			? escapeMdxText(
+					custom.replace(/^(?:> ?)+/gm, (quote) =>
+						quote.replaceAll('>', '\uE000'),
+					),
+				).replaceAll('\uE000', '>')
 			: authTypeCredentialInstructions(t, title, base, docsConfig.connect);
 		const callSnippet = pluginFactorySnippet(
 			exportKey,

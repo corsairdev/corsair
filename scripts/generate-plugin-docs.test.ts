@@ -450,6 +450,7 @@ test('invalid plugin YAML preserves existing pages and navigation in both modes'
 		'',
 		'# No overrides',
 		'authInstructions:\nfactory:\n  note:',
+		'authInstructions: { managed: , oauth_2: Use PKCE. }',
 	]) {
 		if (source !== undefined) writeFileSync(yaml, source);
 		const result = await generatePluginDocsForEntry(root, entry, {
@@ -481,6 +482,11 @@ test('OAuth setup overrides are independent, escaped and leave API keys alone', 
 	assert.match(
 		render({ oauth_2: '> Use your own <client>.\n> A > B.' }),
 		/^> Use your own &lt;client&gt;\.\n> A &gt; B\.$/m,
+	);
+	// Code keeps its own text: a literal &gt; is not turned into a quote.
+	assert.match(
+		render({ oauth_2: '```html\n&gt; <b>\n> c\n```' }),
+		/^```html\n&gt; <b>\n> c\n```$/m,
 	);
 	const both = render({ managed: 'Pending review.', oauth_2: 'Use PKCE.' });
 	assert.doesNotMatch(both, /Corsair hosts the OAuth app|client secret/);
