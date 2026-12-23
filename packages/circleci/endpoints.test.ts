@@ -145,13 +145,15 @@ type Sent = {
 	url: string;
 	path: string;
 	query: Record<string, string>;
+	/** unknown: each operation sends its own body, compared with toEqual. */
 	body?: unknown;
 	headers: Headers;
 };
 
 /**
  * Answers each successive request with the next response, repeating the last
- * one once exhausted, and records what was sent.
+ * one once exhausted, and records what was sent. Payloads are unknown because
+ * some tests answer with a shape the plugin has to refuse.
  */
 function mockResponses(
 	...responses: { status?: number; payload?: unknown }[]
@@ -1443,6 +1445,20 @@ describe('operations that moved from GraphQL to v3 return the shape they always 
 		).toEqual(expected);
 	});
 
+	it('contextsGraphQL.create returns the id of a context CircleCI describes no further', async () => {
+		mockResponses({ status: 201, payload: { data: { id: CONTEXT_ID } } });
+		const { ctx, db } = makeCtx();
+		await expect(
+			ContextsGraphQL.create(ctx, {
+				contextName: 'ctx',
+				ownerId: ORG_ID,
+				ownerType: 'organization',
+			}),
+		).resolves.toMatchObject({ id: CONTEXT_ID });
+		expect(db.contexts.upsertByEntityId).toHaveBeenCalledTimes(1);
+		expect(mockLogEvent).toHaveBeenCalledTimes(1);
+	});
+
 	it('contextsGraphQL writes answer {} - a 204 has no body, and a stored variable echoes nothing back', async () => {
 		mockResponses({ status: 204 });
 		expect(
@@ -1549,7 +1565,7 @@ describe('failures on the v3 routes', () => {
 			contextId: CONTEXT_ID,
 		}).catch((e: unknown) => e)) as Error;
 		expect(error).toBeInstanceOf(CircleCIAPIError);
-		expect(error.message).toContain('attributes.name, attributes.created_at');
+		expect(error.message).toContain('attributes.name');
 		expect(error.message).not.toContain('pii');
 		expect(db.contexts.upsertByEntityId).not.toHaveBeenCalled();
 	});
@@ -1953,9 +1969,13 @@ describe('list operations surface the pagination cursor CircleCI returns', () =>
 		// transport read `response.data ?? []` here, so this resolved to an
 		// empty list with no signal anything had gone wrong.
 		mockFetch({ error: 'something unexpected' });
-		await expect(Orbs.listNamespaceOrbs(ctx, {})).rejects.toThrow(
-			/did not match/i,
+		// unknown: whatever the call throws, checked on the next lines.
+		const error: unknown = await Orbs.listNamespaceOrbs(ctx, {}).catch(
+			(e: unknown) => e,
 		);
+		expect(error).toBeInstanceOf(CircleCIAPIError);
+		expect(String(error)).toMatch(/did not match/i);
+		expect(String(error)).not.toContain('something unexpected');
 	});
 
 	// `runners.list` does not appear here: its route's real response is

@@ -25,7 +25,7 @@ function toContext(
 	payload: unknown,
 ): CircleCIEndpointOutputs['contextsCreateGraphQL'] {
 	const { id, attributes } = parseV3(ContextEntity, payload, 'a context');
-	return { id, name: attributes.name, createdAt: attributes.created_at };
+	return { id, name: attributes?.name, createdAt: attributes?.created_at };
 }
 
 /**

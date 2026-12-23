@@ -74,6 +74,7 @@ async function findOrbVersion(
 ): Promise<CircleCIEndpointOutputs['orbGetVersion'] | undefined> {
 	if (!ref) return undefined;
 
+	// unknown: the provider's reply is untrusted until parseV3 checks it below.
 	let matches: unknown[];
 	try {
 		const found = await circleCIV3ListCall<unknown>(ctx, 'orb/versions', {

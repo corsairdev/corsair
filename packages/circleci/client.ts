@@ -231,7 +231,8 @@ export async function makeCircleCIV3Request<T>(
  * zero items instead of surfacing a failure. A caller reading "0 results" as
  * "the account has none" has no way to tell that apart from "the response
  * could not be understood," which is a strictly worse outcome than a thrown
- * error naming what was actually received.
+ * error. The error names the kind of value received, never its content, which
+ * can be a customer's.
  */
 export async function makeCircleCIV3ListRequest<T>(
 	endpoint: string,
@@ -277,7 +278,7 @@ export async function makeCircleCIV3ListRequest<T>(
 		}
 
 		throw new CircleCIAPIError(
-			`CircleCI v3 list response did not match either the {"data": [...]} envelope or a bare array: received ${JSON.stringify(response)?.slice(0, 200)}`,
+			`CircleCI v3 list response did not match either the {"data": [...]} envelope or a bare array: received ${response === null ? 'null' : typeof response}`,
 		);
 	} catch (error) {
 		throw wrapError(error);

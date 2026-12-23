@@ -37,9 +37,18 @@ export const OrbCategoryEntity = Entity({ name: z.string() });
 
 export const OrganizationEntity = Entity({ name: z.string() });
 
-export const ContextEntity = Entity({
-	name: z.string(),
-	created_at: z.string(),
+/**
+ * Only the id is required. A create that landed must return it even if
+ * CircleCI leaves the rest out, or the caller has a context it can't find.
+ */
+export const ContextEntity = z.object({
+	id: z.string(),
+	attributes: z
+		.object({
+			name: z.string().nullish(),
+			created_at: z.string().nullish(),
+		})
+		.nullish(),
 });
 
 /** Has no `id`: validating is not scoped to an existing orb. */

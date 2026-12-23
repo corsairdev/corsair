@@ -77,11 +77,14 @@ async function removeProbeContext(
 	contextId: string | undefined,
 ) {
 	if (!contextId) return;
-	await paced(() => ContextsGraphQL.remove(ctx, { contextId })).catch(
-		(error) => {
-			console.error('failed to clean up probe context', contextId, error);
-		},
-	);
+	try {
+		await paced(() => ContextsGraphQL.remove(ctx, { contextId }));
+	} catch (error) {
+		// Fails the test too: a leftover context needs a person to delete it.
+		throw new Error(`Probe context ${contextId} was not deleted`, {
+			cause: error,
+		});
+	}
 }
 
 describeLive('CircleCI live API', () => {
@@ -178,13 +181,17 @@ describeLive('CircleCI live API', () => {
 			const ctx = makeCtx();
 			const first = await paced(() => Orbs.listOrbs(ctx, { first: 2 }));
 			expect(first.items).toHaveLength(2);
+			const after = first.pageInfo?.endCursor;
+			expect(after).toEqual(expect.any(String));
 			const second = await paced(() =>
 				Orbs.listOrbs(ctx, {
 					first: 2,
-					after: first.pageInfo?.endCursor ?? undefined,
+					after: after ?? undefined,
 				}),
 			);
-			expect(second.items[0]?.id).not.toBe(first.items[1]?.id);
+			expect(second.items).toHaveLength(2);
+			const seen = first.items.map((orb) => orb.id);
+			for (const orb of second.items) expect(seen).not.toContain(orb.id);
 
 			const category = await paced(() =>
 				Orbs.queryCategoryId(ctx, { name: 'Build' }),
