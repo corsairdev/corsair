@@ -75,7 +75,7 @@ export const routes = {
 		path: '/projects/{project_id}/apps/{app_id}/public_api_keys',
 		query: ['starting_after', 'limit'],
 		description:
-			'List app key IDs and environments without the key values. Requires project_configuration:apps:read.',
+			'List public SDK key values with their IDs and environments. Requires project_configuration:apps:read.',
 		riskLevel: 'read',
 	},
 	'apps.getStoreKitConfig': {
@@ -362,7 +362,7 @@ export const routes = {
 		path: '/projects/{project_id}/customers/{customer_id}/actions/revoke_granted_entitlement',
 		query: [],
 		description:
-			'Revoke all active grants for this entitlement immediately. Requires customer_information:customers:read_write.',
+			'Revoke active promotional grants for this entitlement immediately. Store purchases remain in effect. Requires customer_information:customers:read_write.',
 		riskLevel: 'destructive',
 	},
 	'customers.transferData': {
@@ -1112,7 +1112,7 @@ export const routes = {
 		path: '/projects/{project_id}/purchases/{purchase_id}/actions/refund',
 		query: [],
 		description:
-			'Refund the purchase and revoke access immediately. Requires customer_information:purchases:read_write.',
+			'Refund a Web Billing purchase and revoke access immediately. Requires customer_information:purchases:read_write.',
 		riskLevel: 'destructive',
 	},
 	'purchases.reissueRedemptionLink': {
@@ -1120,7 +1120,7 @@ export const routes = {
 		path: '/projects/{project_id}/purchases/{purchase_id}/actions/reissue_redemption_link',
 		query: [],
 		description:
-			'Issue a new link and email the purchaser unless send_email is false. Earlier links stop working, including those for other purchases in the same checkout. The new link is returned once. Requires customer_information:customers:read_write, customer_information:subscriptions:read_write, customer_information:purchases:read_write.',
+			'Issue a new link and attempt to email the purchaser unless send_email is false. Check email_sent. Suppression, failure or unconfirmed delivery can leave it false. Earlier links stop working, including those for other purchases in the same checkout. The new link is returned once. Requires customer_information:customers:read_write, customer_information:subscriptions:read_write, customer_information:purchases:read_write.',
 		riskLevel: 'destructive',
 	},
 	'purchases.listEntitlements': {
@@ -1144,7 +1144,7 @@ export const routes = {
 		path: '/projects/{project_id}/subscriptions/{subscription_id}/transactions/{transaction_id}/actions/refund',
 		query: [],
 		description:
-			'Refund the transaction. Unless revoke is false, also cancel the subscription and revoke access immediately. Requires customer_information:subscriptions:read_write.',
+			'Refund a Play Store or Galaxy transaction. By default this cancels the subscription and revokes access immediately. Only Play Store supports revoke=false. Play Pass subscriptions are always revoked. Requires customer_information:subscriptions:read_write.',
 		riskLevel: 'destructive',
 	},
 	'subscriptions.search': {
@@ -1168,7 +1168,7 @@ export const routes = {
 		path: '/projects/{project_id}/subscriptions/{subscription_id}/actions/cancel',
 		query: [],
 		description:
-			'Cancel renewal without a refund. Access continues until the current period ends. Requires customer_information:subscriptions:read_write.',
+			'Cancel Web Billing or Play Store renewal without a refund. Access continues until the current period ends. Requires customer_information:subscriptions:read_write.',
 		riskLevel: 'destructive',
 	},
 	'subscriptions.extend': {
@@ -1184,7 +1184,7 @@ export const routes = {
 		path: '/projects/{project_id}/subscriptions/{subscription_id}/actions/refund',
 		query: [],
 		description:
-			'Refund the latest payment and cancel the subscription. Access ends immediately. Requires customer_information:subscriptions:read_write.',
+			'Refund the latest Web Billing payment and cancel the subscription. Access ends immediately. Requires customer_information:subscriptions:read_write.',
 		riskLevel: 'destructive',
 	},
 	'subscriptions.reissueRedemptionLink': {
@@ -1192,7 +1192,7 @@ export const routes = {
 		path: '/projects/{project_id}/subscriptions/{subscription_id}/actions/reissue_redemption_link',
 		query: [],
 		description:
-			'Issue a new link and email the purchaser unless send_email is false. Earlier links stop working, including those for other purchases in the same checkout. The new link is returned once. Requires customer_information:customers:read_write, customer_information:subscriptions:read_write, customer_information:purchases:read_write.',
+			'Issue a new link and attempt to email the purchaser unless send_email is false. Check email_sent. Suppression, failure or unconfirmed delivery can leave it false. Earlier links stop working, including those for other purchases in the same checkout. The new link is returned once. Requires customer_information:customers:read_write, customer_information:subscriptions:read_write, customer_information:purchases:read_write.',
 		riskLevel: 'destructive',
 	},
 	'subscriptions.listEntitlements': {

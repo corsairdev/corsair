@@ -61,6 +61,7 @@ async function content(id: Id, body: unknown) {
 		(id === 'assets.createFont' || id === 'assets.createMediaAsset') &&
 		'file' in body
 	) {
+		// The route schema already validated the file before the shared transport widened its type.
 		const file = await resolveFileInput(body.file as FileInput, {
 			maxBytes: (id === 'assets.createFont' ? 5 : 2) * 1024 * 1024,
 		});
@@ -162,7 +163,17 @@ export async function send(
 			{ url: location, filename: 'invoice.pdf' },
 			{ maxBytes: 32 * 1024 * 1024, httpsOnly: true },
 		);
+		const mime = file.contentType.split(';')[0]?.trim().toLowerCase();
+		const header = Buffer.from(file.bytes.subarray(0, 8)).toString('latin1');
+		const trailer = Buffer.from(file.bytes.subarray(-1024)).toString('latin1');
+		if (
+			(mime !== 'application/pdf' && mime !== 'application/octet-stream') ||
+			!/^%PDF-\d\.\d/.test(header) ||
+			!trailer.trimEnd().endsWith('%%EOF')
+		)
+			throw new Error('Invalid RevenueCat invoice PDF');
 		return toFileOutput(file.bytes, 'application/pdf', {
+			maxBytes: 32 * 1024 * 1024,
 			filename: 'invoice.pdf',
 		});
 	}

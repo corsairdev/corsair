@@ -1,6 +1,7 @@
 import { endpoints } from './endpoints/index.js';
 
 it('keeps public SDK keys and identifies invalid parameters without echoing messages', async () => {
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	const ctx = { key: 'mock' } as never;
 	jest
 		.spyOn(globalThis, 'fetch')
@@ -128,4 +129,29 @@ it('keeps consequential actions and their approval text visible', () => {
 	expect(routes['currencies.create'].riskLevel).toBe('write');
 
 	expect(routes['currencies.unarchive'].riskLevel).toBe('write');
+});
+
+it('describes the actual key, store, delivery and revocation outcomes', () => {
+	expect(routes['apps.listPublicKeys'].description).toContain(
+		'public SDK key values',
+	);
+	expect(routes['customers.revokeEntitlement'].description).toContain(
+		'promotional grants',
+	);
+	expect(routes['purchases.refund'].description).toContain('Web Billing');
+	expect(routes['subscriptions.cancel'].description).toContain(
+		'Web Billing or Play Store',
+	);
+	expect(routes['subscriptions.refund'].description).toContain('Web Billing');
+	expect(routes['subscriptions.refundStoreTransaction'].description).toContain(
+		'Play Store or Galaxy',
+	);
+	expect(routes['subscriptions.refundStoreTransaction'].description).toContain(
+		'Play Pass subscriptions are always revoked',
+	);
+	for (const id of [
+		'purchases.reissueRedemptionLink',
+		'subscriptions.reissueRedemptionLink',
+	] as const)
+		expect(routes[id].description).toContain('email_sent');
 });

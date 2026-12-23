@@ -29,6 +29,7 @@ function operation<K extends Id>(
 		const raw = await sendAuthorized(
 			ctx,
 			id,
+			// The selected route determines the JSON shape. Validate it before accessing its fields.
 			input.data as Record<string, unknown>,
 		);
 		const output = outputs[id].safeParse(raw);

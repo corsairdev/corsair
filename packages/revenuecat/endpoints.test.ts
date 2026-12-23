@@ -35,13 +35,15 @@ it('covers every operation', () =>
 	));
 it.each(cases)('$id follows the v2 reference', async (c) => {
 	const [group, action] = c.id.split('.') as [keyof typeof endpoints, string];
-	const run = (
-		endpoints[group] as Record<
-			string,
-			// Each operation validates the decoded reply with its own response schema.
-			(ctx: never, args: never) => Promise<unknown>
-		>
-	)[action]!;
+	const run =
+		// The fixture selects a handler dynamically, so its input type is known only at runtime.
+		(
+			endpoints[group] as Record<
+				string,
+				// Each operation validates the decoded reply with its own response schema.
+				(ctx: never, args: never) => Promise<unknown>
+			>
+		)[action]!;
 	const response =
 		c.status === 302
 			? new Response(null, {
@@ -52,10 +54,11 @@ it.each(cases)('$id follows the v2 reference', async (c) => {
 				? new Response(null, { status: c.status })
 				: Response.json(c.response, { status: c.status });
 	if (c.status === 302)
-		jest.mocked(http.resolveFileInput).mockResolvedValueOnce({
-			bytes: new Uint8Array([37, 80, 68, 70]),
-		} as http.ResolvedFile);
+		jest
+			.mocked(http.resolveFileInput)
+			.mockResolvedValueOnce(invoiceFile('%PDF-1.7\n%%EOF', 'application/pdf'));
 	const spy = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(response);
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	const value = await run({ key } as never, c.args as never);
 	if (c.status === 302)
 		expect(http.resolveFileInput).toHaveBeenCalledWith(
@@ -63,7 +66,7 @@ it.each(cases)('$id follows the v2 reference', async (c) => {
 			expect.objectContaining({ httpsOnly: true }),
 		);
 	if (c.status === 302)
-		expect(value).toMatchObject({ filename: 'invoice.pdf', byteLength: 4 });
+		expect(value).toMatchObject({ filename: 'invoice.pdf', byteLength: 14 });
 	else if (c.response === null) expect(value).toBeNull();
 	else expect(value).toBeDefined();
 	expect(spy).toHaveBeenCalledTimes(1);
@@ -156,6 +159,7 @@ it('rejects paths, headers and unsafe edits before the network', async () => {
 		api.offerings.editDetails({
 			project_id: 'p',
 			offering_id: 'o',
+			// Exercise runtime validation with a body outside the declared input type.
 			body: { display_name: 'name', is_current: true } as never,
 		}),
 	).rejects.toThrow();
@@ -170,6 +174,7 @@ it('passes page controls to apps.listPublicKeys', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(new Response(null, { status: 403 }));
 	await expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		endpoints.apps.listPublicKeys({ key } as never, {
 			project_id: 'proj1ab2c3d4',
 			app_id: 'app1ab2c3d4',
@@ -188,6 +193,7 @@ it('passes page controls to audiences.list', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(new Response(null, { status: 403 }));
 	await expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		endpoints.audiences.list({ key } as never, {
 			project_id: 'proj1ab2c3d4',
 			starting_after: 'after-id',
@@ -205,6 +211,7 @@ it('passes page controls to customers.listBlocked', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(new Response(null, { status: 403 }));
 	await expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		endpoints.customers.listBlocked({ key } as never, {
 			project_id: 'proj1ab2c3d4',
 			starting_after: 'after-id',
@@ -248,4 +255,65 @@ it('warns before replaying a mutation after an embedded server error', async () 
 			},
 		}),
 	).rejects.toThrow('Check the outcome');
+});
+
+function invoiceFile(data: string, contentType: string): http.ResolvedFile {
+	return {
+		filename: 'invoice.pdf',
+		contentType,
+		bytes: Buffer.from(data),
+		file: new File([data], 'invoice.pdf', { type: contentType }),
+	};
+}
+it.each([
+	['application/pdf', '<html>Login</html>'],
+	['application/pdf', '%PDF-1.7'],
+	['text/html', '%PDF-1.7\n%%EOF'],
+	['application/json', '{}'],
+	['application/pdf', ''],
+])('rejects a false invoice with %s', async (contentType, body) => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(null, {
+			status: 302,
+			headers: { location: 'https://download.example.org/file' },
+		}),
+	);
+	jest
+		.mocked(http.resolveFileInput)
+		.mockResolvedValueOnce(invoiceFile(body, contentType));
+	await expect(
+		api.invoices.download({
+			project_id: 'p',
+			customer_id: 'c',
+			invoice_id: 'i',
+		}),
+	).rejects.toThrow('Invalid RevenueCat invoice PDF');
+});
+it('selects the app validator by type for single apps and list results', () => {
+	const app = { type: 'app_store', app_store: { bundle_id: 42 } };
+	expect(endpointSchemas['apps.get'].output.safeParse(app).success).toBe(false);
+	expect(
+		endpointSchemas['apps.list'].output.safeParse({ items: [app] }).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['apps.get'].output.safeParse({
+			type: 'app_store',
+			app_store: { bundle_id: 'example.app' },
+		}).success,
+	).toBe(true);
+});
+it('reads each blocked customer timestamp and rejects missing records', async () => {
+	const object = 'blocked_customer';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ object, abc: { updated_at_ms: 123 } }),
+		);
+	const result = await api.customers.listBlocked({ project_id: 'p' });
+	expect(result.abc?.updated_at_ms).toBe(123);
+	for (const abc of [{}, { updated_at_ms: '123' }, null])
+		expect(
+			endpointSchemas['customers.listBlocked'].output.safeParse({ object, abc })
+				.success,
+		).toBe(false);
 });

@@ -46,7 +46,7 @@ const resultAmazonApp = z.looseObject({
 	id: identifier.nullish(),
 	name: z.string().nullish(),
 	created_at: numeric.nullish(),
-	type: z.string().nullish(),
+	type: z.literal('amazon'),
 	project_id: identifier.nullish(),
 	custom_url_scheme: z.string().nullish(),
 	amazon: z
@@ -58,12 +58,12 @@ const resultAppStoreApp = z.looseObject({
 	id: identifier.nullish(),
 	name: z.string().nullish(),
 	created_at: numeric.nullish(),
-	type: z.string().nullish(),
+	type: z.literal('app_store'),
 	project_id: identifier.nullish(),
 	custom_url_scheme: z.string().nullish(),
 	app_store: z
 		.looseObject({
-			bundle_id: identifier.nullable().nullish(),
+			bundle_id: z.string().nullish(),
 			app_store_connect_api_key_configured: z.boolean().nullish(),
 			subscription_key_configured: z.boolean().nullish(),
 			app_store_connect_vendor_number: z.string().nullable().nullish(),
@@ -76,12 +76,12 @@ const resultMacAppStoreApp = z.looseObject({
 	id: identifier.nullish(),
 	name: z.string().nullish(),
 	created_at: numeric.nullish(),
-	type: z.string().nullish(),
+	type: z.literal('mac_app_store'),
 	project_id: identifier.nullish(),
 	custom_url_scheme: z.string().nullish(),
 	mac_app_store: z
 		.looseObject({
-			bundle_id: identifier.nullable().nullish(),
+			bundle_id: z.string().nullish(),
 			custom_url_scheme: z.string().nullish(),
 		})
 		.nullish(),
@@ -91,7 +91,7 @@ const resultPlayStoreApp = z.looseObject({
 	id: identifier.nullish(),
 	name: z.string().nullish(),
 	created_at: numeric.nullish(),
-	type: z.string().nullish(),
+	type: z.literal('play_store'),
 	project_id: identifier.nullish(),
 	custom_url_scheme: z.string().nullish(),
 	play_store: z
@@ -107,7 +107,7 @@ const resultStripeApp = z.looseObject({
 	id: identifier.nullish(),
 	name: z.string().nullish(),
 	created_at: numeric.nullish(),
-	type: z.string().nullish(),
+	type: z.literal('stripe'),
 	project_id: identifier.nullish(),
 	custom_url_scheme: z.string().nullish(),
 	stripe: z
@@ -120,7 +120,7 @@ const resultRCBillingApp = z.looseObject({
 	id: identifier.nullish(),
 	name: z.string().nullish(),
 	created_at: numeric.nullish(),
-	type: z.string().nullish(),
+	type: z.literal('rc_billing'),
 	project_id: identifier.nullish(),
 	custom_url_scheme: z.string().nullish(),
 	rc_billing: z
@@ -139,7 +139,7 @@ const resultRokuApp = z.looseObject({
 	id: identifier.nullish(),
 	name: z.string().nullish(),
 	created_at: numeric.nullish(),
-	type: z.string().nullish(),
+	type: z.literal('roku'),
 	project_id: identifier.nullish(),
 	custom_url_scheme: z.string().nullish(),
 	roku: z
@@ -154,7 +154,7 @@ const resultPaddleApp = z.looseObject({
 	id: identifier.nullish(),
 	name: z.string().nullish(),
 	created_at: numeric.nullish(),
-	type: z.string().nullish(),
+	type: z.literal('paddle'),
 	project_id: identifier.nullish(),
 	custom_url_scheme: z.string().nullish(),
 	paddle: z
@@ -169,7 +169,7 @@ const resultTestStoreApp = z.looseObject({
 	id: identifier.nullish(),
 	name: z.string().nullish(),
 	created_at: numeric.nullish(),
-	type: z.string().nullish(),
+	type: z.literal('test_store'),
 	project_id: identifier.nullish(),
 	custom_url_scheme: z.string().nullish(),
 });
@@ -178,7 +178,7 @@ const resultExternalApp = z.looseObject({
 	id: identifier.nullish(),
 	name: z.string().nullish(),
 	created_at: numeric.nullish(),
-	type: z.string().nullish(),
+	type: z.literal('external'),
 	project_id: identifier.nullish(),
 	custom_url_scheme: z.string().nullish(),
 });
@@ -187,11 +187,11 @@ const resultGalaxyApp = z.looseObject({
 	id: identifier.nullish(),
 	name: z.string().nullish(),
 	created_at: numeric.nullish(),
-	type: z.string().nullish(),
+	type: z.literal('galaxy'),
 	project_id: identifier.nullish(),
 	custom_url_scheme: z.string().nullish(),
 });
-const resultApp = z.union([
+const resultApp = z.discriminatedUnion('type', [
 	resultAmazonApp,
 	resultAppStoreApp,
 	resultMacAppStoreApp,
@@ -204,6 +204,9 @@ const resultApp = z.union([
 	resultExternalApp,
 	resultGalaxyApp,
 ]);
+// The published product examples use {} for an unexpanded embedded app.
+// Only this exact placeholder may omit type. Top-level apps always carry it.
+const embeddedApp = z.union([z.strictObject({}), resultApp]).nullish();
 const resultListApps = z.looseObject({
 	object: z.string().nullish(),
 	items: z.array(resultApp),
@@ -981,7 +984,7 @@ const resultProduct = z.looseObject({
 	one_time: resultOneTimeProduct.nullish(),
 	created_at: numeric.nullish(),
 	app_id: identifier.nullish(),
-	app: z.union([z.null(), resultApp]).nullish(),
+	app: embeddedApp,
 	indicative_price: resultIndicativePrice.nullish(),
 	display_name: z.string().nullable().nullish(),
 });
@@ -1081,7 +1084,7 @@ const resultSubscription = z.looseObject({
 					one_time: resultOneTimeProduct.nullish(),
 					created_at: numeric.nullish(),
 					app_id: identifier.nullish(),
-					app: z.union([z.null(), resultApp]).nullish(),
+					app: embeddedApp,
 					indicative_price: resultIndicativePrice.nullish(),
 					display_name: z.string().nullable().nullish(),
 				})
@@ -1250,9 +1253,10 @@ const inputCreateCustomerRequest = z.strictObject({
 		)
 		.optional(),
 });
-const resultListBlockedCustomers = z.looseObject({
-	object: z.string().nullish(),
-});
+// Customer IDs are dynamic keys beside the fixed object discriminator.
+const resultListBlockedCustomers = z
+	.object({ object: z.literal('blocked_customer') })
+	.catchall(z.looseObject({ updated_at_ms: z.number().int() }));
 const inputAssignCustomerOfferingRequest = z.strictObject({
 	offering_id: identifier.nullable(),
 });

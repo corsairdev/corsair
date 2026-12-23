@@ -4,6 +4,7 @@ const credential = (token: string) => token;
 afterEach(() => jest.restoreAllMocks());
 it('renews a rejected write once and surfaces the second refusal', async () => {
 	const refresh = jest.fn(async () => credential('fresh'));
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	const ctx = { key: credential('stale'), _refreshAuth: refresh } as never;
 	const spy = jest
 		.spyOn(globalThis, 'fetch')
@@ -18,6 +19,7 @@ it('renews a rejected write once and surfaces the second refusal', async () => {
 			project_id: 'proj1ab2c3d4',
 			app_id: 'app1ab2c3d4',
 			body: { name: 'New App name' },
+			// This fixture exercises the runtime schema directly, bypassing the bound client’s input type.
 		} as never),
 	).rejects.toThrow('auth.revoked');
 	expect(refresh).toHaveBeenCalledTimes(1);
@@ -28,6 +30,7 @@ it('renews a rejected write once and surfaces the second refusal', async () => {
 });
 it('does not renew on a permission refusal or replay an uncertain write', async () => {
 	const refresh = jest.fn(async () => credential('fresh'));
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	const ctx = { key: credential('stale'), _refreshAuth: refresh } as never;
 	const spy = jest
 		.spyOn(globalThis, 'fetch')
@@ -40,6 +43,7 @@ it('does not renew on a permission refusal or replay an uncertain write', async 
 			project_id: 'proj1ab2c3d4',
 			app_id: 'app1ab2c3d4',
 			body: { name: 'New App name' },
+			// This fixture exercises the runtime schema directly, bypassing the bound client’s input type.
 		} as never),
 	).rejects.toMatchObject({ status: 403 });
 	await expect(
@@ -47,6 +51,7 @@ it('does not renew on a permission refusal or replay an uncertain write', async 
 			project_id: 'proj1ab2c3d4',
 			app_id: 'app1ab2c3d4',
 			body: { name: 'New App name' },
+			// This fixture exercises the runtime schema directly, bypassing the bound client’s input type.
 		} as never),
 	).rejects.toThrow('Check the outcome');
 	expect(refresh).not.toHaveBeenCalled();
@@ -56,6 +61,7 @@ it('sends comma-separated aggregates and repeated expansion, field and locale fi
 	const spy = jest
 		.spyOn(globalThis, 'fetch')
 		.mockImplementation(async () => new Response(null, { status: 403 }));
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	const ctx = { key: 'sample' } as never;
 	const project_id = 'proj123';
 	for (const request of [

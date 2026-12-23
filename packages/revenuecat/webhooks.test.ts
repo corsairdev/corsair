@@ -65,6 +65,7 @@ it('verifies the exact bytes and timestamp and delivers only identifiers to hook
 		response: { success: true },
 	});
 	const event = await revenuecat().webhooks!.events.initialPurchase.handler(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		{ key: 'fixture' } as never,
 		{ headers, rawBody, payload: JSON.parse(rawBody) },
 	);
