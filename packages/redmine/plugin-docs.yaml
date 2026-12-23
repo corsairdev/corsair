@@ -1,0 +1,401 @@
+displayName: Redmine
+domain: redmine.org
+category: projects
+description: Manage Redmine issues, projects, wiki pages, attachments, time entries, news and access.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key under My account
+    server:
+      label: Installation URL
+      example: https://tracker.example.org/team
+      required: true
+  check:
+    op: account.get
+    args: &id001 {}
+overviewNote: 'Use Redmine 6.1 with REST enabled. Copy the installation URL and the API key under My account. HTTPS
+  is required except on loopback. Start with projects.list and issues.list. Use offset and limit with total_count
+  on paged lists. Upload attachments first. Pass the returned upload token, filename and content_type in issue.uploads
+  or files.create. Supply wiki page titles as plain text. Deleting issues, notifying watchers and changing access
+  need approval.
+
+
+  For OAuth, have an administrator register the client at /oauth/applications on that installation. Set server on
+  the plugin and in the account. Register the exact HTTPS callback. Use the server’s permission names as scopes.
+  Project and membership operations use project, member and version permissions. Issues, relations, watchers, news,
+  wiki, time and file operations use their matching permissions. Admin is needed for user and group administration.
+  Override scopes to omit capabilities you do not need.
+
+
+  view_project, search_project, add_project, edit_project, close_project, delete_project, select_project_publicity,
+  select_project_modules, view_members, manage_members, manage_versions, add_subprojects, view_issues, add_issues,
+  edit_issues, manage_issue_relations, manage_subtasks, set_issues_private, add_issue_notes, edit_issue_notes, view_private_notes,
+  set_notes_private, delete_issues, view_issue_watchers, add_issue_watchers, delete_issue_watchers, manage_categories,
+  view_time_entries, log_time, edit_time_entries, log_time_for_other_users, view_news, manage_news, view_files,
+  manage_files, view_wiki_pages, view_wiki_edits, edit_wiki_pages, delete_wiki_pages, manage_related_issues, admin.
+
+
+  Built against Redmine 6.1 stable. No native signed webhook contract in that release. Excludes add-ons and the
+  Documents API absent from this release. Text filters accept Redmine expressions. File transfers are capped at
+  256 MiB.
+
+
+  To run the optional live read, set REDMINE_SERVER, REDMINE_API_KEY and REDMINE_LIVE=1.'
+examples:
+  read:
+    path: issues.list
+    title: Find open issues
+    args: &id002
+      limit: 10
+      offset: 0
+      status_id: open
+  write:
+    path: timeEntries.create
+    title: Log an hour
+    args: &id007
+      time_entry: &id008
+        issue_id: 1
+        hours: 1
+apiExamples:
+  account.get:
+    args: *id001
+  account.update:
+    args:
+      user:
+        language: en
+  issues.list:
+    args: *id002
+  issues.get:
+    args:
+      id: 1
+  issues.create:
+    args:
+      issue: &id003
+        project_id: 1
+        subject: Unable to print recipes
+  issues.update:
+    args:
+      id: 1
+      issue: *id003
+  issues.delete:
+    args:
+      id: 1
+  projects.list:
+    args:
+      limit: 10
+      offset: 0
+  projects.get:
+    args:
+      id: 1
+  projects.create:
+    args:
+      project: &id004
+        name: Guide
+        identifier: guide
+        is_public: false
+  projects.update:
+    args:
+      id: 1
+      project: *id004
+  projects.delete:
+    args:
+      id: 1
+  memberships.list:
+    args:
+      projectId: 1
+      limit: 10
+      offset: 0
+  memberships.get:
+    args:
+      id: 1
+  memberships.create:
+    args:
+      projectId: 1
+      membership:
+        user_id: 1
+        role_ids:
+        - 2
+  memberships.update:
+    args:
+      id: 1
+      membership:
+        role_ids:
+        - 3
+  memberships.delete:
+    args:
+      id: 1
+  versions.list:
+    args:
+      projectId: 1
+  versions.get:
+    args:
+      id: 1
+  versions.create:
+    args:
+      projectId: 1
+      version: &id005
+        name: Release
+  versions.update:
+    args:
+      id: 1
+      version: *id005
+  versions.delete:
+    args:
+      id: 1
+  categories.list:
+    args:
+      projectId: 1
+  categories.get:
+    args:
+      id: 1
+  categories.create:
+    args:
+      projectId: 1
+      issue_category: &id006
+        name: Printing
+  categories.update:
+    args:
+      id: 1
+      issue_category: *id006
+  categories.delete:
+    args:
+      id: 1
+  relations.list:
+    args:
+      issueId: 1
+  relations.get:
+    args:
+      id: 1
+  relations.create:
+    args:
+      issueId: 1
+      relation:
+        issue_to_id: 2
+        relation_type: relates
+  relations.delete:
+    args:
+      id: 1
+  timeEntries.list:
+    args:
+      limit: 10
+      offset: 0
+  timeEntries.get:
+    args:
+      id: 1
+  timeEntries.create:
+    args: *id007
+  timeEntries.update:
+    args:
+      id: 1
+      time_entry: *id008
+  timeEntries.delete:
+    args:
+      id: 1
+  users.list:
+    args:
+      limit: 10
+      offset: 0
+  users.get:
+    args:
+      id: 1
+  users.create:
+    args:
+      user:
+        login: alex
+        firstname: Alex
+        lastname: Lee
+        mail: alex@example.org
+        generate_password: true
+  users.update:
+    args:
+      id: 1
+      user:
+        firstname: Alex
+  users.delete:
+    args:
+      id: 1
+  groups.list:
+    args: {}
+  groups.get:
+    args:
+      id: 1
+  groups.create:
+    args:
+      group: &id009
+        name: Editors
+  groups.update:
+    args:
+      id: 1
+      group: *id009
+  groups.delete:
+    args:
+      id: 1
+  news.list:
+    args:
+      projectId: 1
+      limit: 10
+      offset: 0
+  news.get:
+    args:
+      id: 1
+  news.create:
+    args:
+      projectId: 1
+      news: &id010
+        title: Release
+        description: Ready for review.
+  news.update:
+    args:
+      id: 1
+      news: *id010
+  news.delete:
+    args:
+      id: 1
+  projects.editDetails:
+    args:
+      id: 1
+      project:
+        name: Guide
+  versions.editDetails:
+    args:
+      id: 1
+      version:
+        name: Next release
+  issues.editDetails:
+    args:
+      id: 1
+      issue:
+        subject: Updated title
+  projects.archive:
+    args:
+      projectId: 1
+  projects.unarchive:
+    args:
+      projectId: 1
+  projects.close:
+    args:
+      projectId: 1
+  projects.reopen:
+    args:
+      projectId: 1
+  roles.list:
+    args: {}
+  queries.list:
+    args: {}
+  trackers.list:
+    args: {}
+  statuses.list:
+    args: {}
+  customFields.list:
+    args: {}
+  activities.list:
+    args: {}
+  documentCategories.list:
+    args: {}
+  priorities.list:
+    args: {}
+  roles.get:
+    args:
+      id: 1
+  groups.addUser:
+    args:
+      id: 1
+      user_id: 2
+  groups.removeUser:
+    args:
+      id: 1
+      userId: 1
+  issues.addWatcher:
+    args:
+      id: 1
+      user_id: 2
+  issues.removeWatcher:
+    args:
+      id: 1
+      userId: 1
+  journals.update:
+    args:
+      id: 1
+      journal:
+        notes: Updated
+  news.listAll:
+    args: {}
+  search.project:
+    args:
+      projectId: 1
+      q: guide
+      offset: 0
+      limit: 10
+  search.all:
+    args:
+      q: guide
+      offset: 0
+      limit: 10
+  wiki.list:
+    args:
+      projectId: 1
+  wiki.getVersion:
+    args:
+      projectId: 1
+      title: Guide
+      version: 1
+  wiki.get:
+    args:
+      projectId: 1
+      title: Guide
+  wiki.save:
+    args:
+      projectId: 1
+      title: Guide
+      wiki_page:
+        text: Hello
+        version: 1
+  wiki.delete:
+    args:
+      projectId: 1
+      title: Guide
+  attachments.upload:
+    args:
+      file:
+        base64: SGk=
+        filename: memo.txt
+  attachments.get:
+    args:
+      id: 1
+  attachments.download:
+    args:
+      id: 1
+  attachments.thumbnail:
+    args:
+      id: 1
+  attachments.update:
+    args:
+      id: 1
+      attachment:
+        description: Memo
+  attachments.delete:
+    args:
+      id: 1
+  files.list:
+    args:
+      projectId: 1
+  files.create:
+    args:
+      projectId: 1
+      file:
+        token: 1.example
+        filename: memo.txt
+  revisions.linkIssue:
+    args:
+      projectId: 1
+      repositoryId: 1
+      rev: 1
+      issue_id: 1
+  revisions.unlinkIssue:
+    args:
+      projectId: 1
+      repositoryId: 1
+      rev: 1
+      issueId: 1

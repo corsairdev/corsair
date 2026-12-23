@@ -1273,6 +1273,7 @@ export const BaseProviders = [
 	'reddit',
 	'redditads',
 	'redirectpizza',
+	'redmine',
 	'reducto',
 	'referralrock',
 	'refiner',
@@ -3001,6 +3002,7 @@ export const ProviderDisplayNames = {
 	reddit: 'Reddit',
 	redditads: 'Reddit Ads',
 	redirectpizza: 'redirect.pizza',
+	redmine: 'Redmine',
 	reducto: 'Reducto',
 	referralrock: 'Referral Rock',
 	refiner: 'Refiner',
@@ -4736,6 +4738,7 @@ export type AllProviders =
 	| 'reddit'
 	| 'redditads'
 	| 'redirectpizza'
+	| 'redmine'
 	| 'reducto'
 	| 'referralrock'
 	| 'refiner'
