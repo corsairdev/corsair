@@ -140,7 +140,8 @@ export const routes = {
 		path: '/api/v1/assets/import/',
 		method: 'POST',
 		riskLevel: 'destructive',
-		description: 'Import multiple assets',
+		description:
+			'Imports assets and replaces existing charts, dashboards, datasets and connections unless overwrite is false.',
 		media: 'multipart/form-data',
 		file: '',
 	},
@@ -843,7 +844,7 @@ export const routes = {
 		method: 'PUT',
 		riskLevel: 'destructive',
 		description:
-			'Update a dashboard including access, publication or replacement settings.',
+			'Change access, publication or layout. Metadata and positions can replace filters and charts, disable reports and email their owners.',
 		media: 'application/json',
 		file: '',
 	},
@@ -2577,8 +2578,9 @@ export const routes = {
 	'sqlLab.export': {
 		path: '/api/v1/sqllab/export/{client_id}/',
 		method: 'GET',
-		riskLevel: 'read',
-		description: 'Export the SQL query results to a CSV',
+		riskLevel: 'destructive',
+		description:
+			'Export only a query that reads data. Superset 6.0 and 6.1 may execute the original SQL again.',
 		media: '',
 		file: 'csv',
 	},
@@ -2721,8 +2723,9 @@ export const routes = {
 	'tags.update': {
 		path: '/api/v1/tag/{pk}',
 		method: 'PUT',
-		riskLevel: 'write',
-		description: 'Update a tag',
+		riskLevel: 'destructive',
+		description:
+			'Replaces the entire list of tagged objects. Anything omitted loses the tag. An empty list removes every link.',
 		media: 'application/json',
 		file: '',
 	},
@@ -2917,7 +2920,8 @@ export const routes = {
 		path: '/api/v1/user/{user_id}/avatar.png',
 		method: 'GET',
 		riskLevel: 'read',
-		description: 'Get the user avatar',
+		description:
+			'Return the avatar URL without following it, or null if absent.',
 		media: '',
 		file: 'png',
 	},

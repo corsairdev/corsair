@@ -187,7 +187,12 @@ async function makeBody(headers: Headers, media: string, body: unknown) {
 					if (!file.bytes.length) throw new Error('Empty Superset upload.');
 					form.append(k, file.file, file.filename);
 				}
-			} else form.append(k, typeof v === 'string' ? v : JSON.stringify(v));
+			} else if (
+				Array.isArray(v) &&
+				['columns_read', 'column_dates', 'null_values'].includes(k)
+			)
+				form.append(k, v.join(','));
+			else form.append(k, typeof v === 'string' ? v : JSON.stringify(v));
 		}
 		return form;
 	}
@@ -217,6 +222,10 @@ async function csrf(server: string, headers: Headers) {
 		throw new Error('Superset CSRF request could not connect.');
 	});
 	if (!res.ok) return res;
+	if (res.headers.get('content-type')?.includes('text/html'))
+		throw new Error(
+			'Superset returned an HTML page instead of the API. Check the server URL and login method.',
+		);
 	const parsed = z
 		.object({ result: ascii })
 		.safeParse(await res.json().catch(() => null));
@@ -296,6 +305,8 @@ export async function send(
 		if (target.includes('{' + k + '}'))
 			target = target.replace('{' + k + '}', encodeURIComponent(String(v)));
 		else if (k === 'If-Match') headers.set(k, String(v));
+		else if (id === 'tags.objects' && Array.isArray(v))
+			query.set(k, v.join(','));
 		else if (k === 'q') query.set(k, typeof v === 'string' ? v : rison(v));
 		else
 			for (const item of Array.isArray(v) ? v : [v])
@@ -347,6 +358,18 @@ export async function send(
 			}
 		}
 	}
+	if (id === 'avatars.get' && response.status === 301) {
+		const location = response.headers.get('location');
+		if (!location) throw new Error('No avatar location returned.');
+		const url = new URL(location, a.server + target);
+		if (
+			url.username ||
+			url.password ||
+			!['https:', 'http:'].includes(url.protocol)
+		)
+			throw new Error('Invalid avatar location.');
+		return url.href;
+	}
 	if (!response.ok) {
 		const err = await response.json().catch(() => null);
 		const code = z
@@ -361,7 +384,18 @@ export async function send(
 			method,
 			id,
 			response,
-			code.success && code.data !== access ? code.data : undefined,
+			code.success && code.data !== access
+				? code.data
+				: Object.keys(
+						z.object({ message: z.record(z.string(), z.json()) }).safeParse(err)
+							.data?.message ?? {},
+					)
+						.filter(
+							(field) =>
+								field !== access && /^[a-zA-Z_][\w.]{0,63}$/.test(field),
+						)
+						.slice(0, 8)
+						.join(', '),
 			change,
 		);
 	}

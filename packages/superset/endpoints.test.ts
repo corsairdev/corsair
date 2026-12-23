@@ -63,7 +63,11 @@ it.each(cases)(
 		const [group, action] = c.id.split('.');
 		if (c.method !== 'GET') allowChange();
 		mock.mockResolvedValueOnce(
-			c.reply === 'file' ? new Response('bytes') : Response.json(c.reply),
+			c.id === 'avatars.get'
+				? new Response(null, { status: 204 })
+				: c.reply === 'file'
+					? new Response('bytes')
+					: Response.json(c.reply),
 		);
 		const result = await Reflect.get(Reflect.get(api, group!), action!)(c.args);
 		if (c.reply === 'file') expect(result).toHaveProperty('filename');
@@ -332,3 +336,114 @@ it.each(['superset/dashboard/sales/', 'dashboard/sales/', 'api/v1/chart/'])(
 		).toBe('https://analytics.example.com/dashboard/team/bi');
 	},
 );
+it('requires destructive approval for replacement and repeat SQL', () => {
+	for (const id of [
+		'tags.update',
+		'sqlLab.export',
+		'dashboards.updateWithAccess',
+	] as const)
+		expect(endpointMeta[id].riskLevel).toBe('destructive');
+});
+it('requires a full tag list and reserves layout changes for updateWithAccess', async () => {
+	await expect(
+		api.tags.update({ pk: 1, body: { name: 'x' } } as never),
+	).rejects.toThrow(/objects_to_tag/);
+	for (const k of ['json_metadata', 'position_json'])
+		await expect(
+			api.dashboards.update({ pk: 1, body: { [k]: '{}' } }),
+		).rejects.toThrow(/input/);
+	expect(mock).not.toHaveBeenCalled();
+});
+it.each([
+	'tags.create',
+	'tags.attach',
+	'cache.invalidate',
+	'timeLimits.acknowledge',
+	'databases.tableExtra',
+	'databases.extraMetadata',
+])('accepts the server empty object for %s', async (id) => {
+	const c = cases.find((x) => x.id === id)!;
+	if (c.method !== 'GET') allowChange();
+	mock.mockResolvedValueOnce(Response.json({}));
+	const [g, n] = id.split('.');
+	expect(await Reflect.get(Reflect.get(api, g!), n!)(c.args)).toEqual({});
+});
+it('encodes multipart lists and rejects ambiguous entries', async () => {
+	const body = {
+		file: { base64: 'YSxiCjEsMgo=', filename: 'data.csv' },
+		table_name: 'sales',
+		type: 'csv' as const,
+		columns_read: ['a', 'b'],
+		null_values: ['N/A', '-'],
+		column_dates: ['d'],
+	};
+	allowChange();
+	mock.mockResolvedValueOnce(Response.json({ message: 'OK' }));
+	await api.databases.upload({ pk: 1, body });
+	const form = mock.mock.calls[1]![1]?.body as FormData;
+	expect([
+		form.get('columns_read'),
+		form.get('null_values'),
+		form.get('column_dates'),
+	]).toEqual(['a,b', 'N/A,-', 'd']);
+	await expect(
+		api.databases.upload({ pk: 1, body: { ...body, columns_read: ['a,b'] } }),
+	).rejects.toThrow(/columns_read/);
+});
+it('joins all tag selectors', async () => {
+	mock.mockResolvedValueOnce(Response.json({ result: [] }));
+	await api.tags.objects({
+		tags: ['x', 'y'],
+		types: ['chart', 'dashboard'],
+		tagIds: [2, 3],
+	});
+	expect(
+		Object.fromEntries(new URL(String(mock.mock.calls[0]![0])).searchParams),
+	).toEqual({ tags: 'x,y', types: 'chart,dashboard', tagIds: '2,3' });
+});
+it('returns an avatar location or null without following redirects', async () => {
+	mock
+		.mockResolvedValueOnce(
+			new Response(null, {
+				status: 301,
+				headers: { location: 'https://images.example.org/x' },
+			}),
+		)
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	expect(await api.avatars.get({ user_id: 1 })).toBe(
+		'https://images.example.org/x',
+	);
+	expect(await api.avatars.get({ user_id: 1 })).toBeNull();
+	expect(mock).toHaveBeenCalledTimes(2);
+});
+it.each([
+	'explore/?slice_id=1',
+	'savedqueryview/list/',
+	'databaseview/list/',
+	'alert/list/',
+	'users/list/',
+	'roles/',
+	'user_info/',
+	'chart/add',
+	'swagger/v1',
+	'dashboard/login/',
+])('strips %s', (path) =>
+	expect(serverUrl('site.org/bi/' + path)).toBe('https://site.org/bi'),
+);
+it('names rejected fields without exposing their values', async () => {
+	allowChange();
+	mock.mockResolvedValueOnce(
+		Response.json({ message: { slug: [key] } }, { status: 422 }),
+	);
+	const result = api.dashboards.update({ pk: 1, body: { slug: 'test' } });
+	await expect(result).rejects.toThrow(/slug/);
+	await expect(result).rejects.not.toThrow(key);
+});
+it('recognizes a login page at the csrf endpoint', async () => {
+	mock.mockResolvedValueOnce(
+		new Response('<html/>', { headers: { 'content-type': 'text/html' } }),
+	);
+	await expect(
+		api.dashboards.update({ pk: 1, body: { slug: 'test' } }),
+	).rejects.toThrow(/HTML/);
+});

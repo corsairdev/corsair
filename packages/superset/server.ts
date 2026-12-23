@@ -26,13 +26,13 @@ export function serverUrl(input: string) {
 		throw invalid();
 	// Prefer explicit Superset and API routes over a dashboard segment in a proxy mount.
 	const route =
-		/\/(?:api\/v1|superset\/(?:dashboard|welcome|explore|sqllab|profile)|chart\/list|tablemodelview\/list|login|sqllab)(?:\/|$)/i.exec(
+		/\/(?:api\/v1|superset\/(?:dashboard|welcome|explore|sqllab|profile)|explore|savedqueryview\/list|databaseview\/list|alert\/list|users\/list|roles|user_info|chart\/add|swagger\/v1|chart\/list|tablemodelview\/list|login|sqllab)(?:\/|$)/i.exec(
 			url.pathname,
 		);
 	const dashboard = /\/dashboard\/[^/]+\/?$/i.exec(url.pathname);
 	const prefix = url.pathname.slice(
 		0,
-		route?.index ?? dashboard?.index ?? url.pathname.length,
+		Math.min(route?.index ?? Infinity, dashboard?.index ?? Infinity),
 	);
 	return url.origin + prefix.replace(/\/+$/, '');
 }

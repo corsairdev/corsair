@@ -10,6 +10,8 @@ pnpm add @corsair-dev/superset
 
 ## Connection
 
+Prefer a dedicated Superset username and password (db or ldap). Pasted JWTs expire, often after 15 minutes, and cannot renew. SSO-only sites need an API credential. Superset 6.1 lacks canvases, widgets, semantic layers and views, subjects, time limits, version history, restore, purge, reports.execute and workbook export. Check the local Swagger routes before using these newer APIs.
+
 Pass a trusted server or dashboard address as serverUrl and a bearer token as key. To use a dedicated DB or LDAP account, also set username and provider and use the account password as key. For Preset Enterprise set the workspace URL, presetToken and its API secret as key. Never use a Preset login password. Only loopback accepts HTTP.
 
 Pass q as an object for filters and zero-based pagination. For chart or dashboard thumbnails, retry with the new digest when one is returned. Reuse the quoted etag as If-Match when restoring a version. Check query history before resubmitting interrupted SQL. Files have a 100 MiB limit. Operations track the [REST reference](https://superset.apache.org/developer-docs/api/) and can require Next features, permissions or feature flags.
@@ -25,8 +27,8 @@ Pass q as an object for filters and zero-based pagination. For chart or dashboar
 | `annotations.list` | `superset.api.annotations.list` | `read` | Get a list of annotations in this layer |
 | `annotations.update` | `superset.api.annotations.update` | `write` | Update an annotation in this layer |
 | `assets.export` | `superset.api.assets.export` | `read` | Export all assets |
-| `assets.import` | `superset.api.assets.import` | `destructive` | Import multiple assets |
-| `avatars.get` | `superset.api.avatars.get` | `read` | Get the user avatar |
+| `assets.import` | `superset.api.assets.import` | `destructive` | Imports assets and replaces existing charts, dashboards, datasets and connections unless overwrite is false. |
+| `avatars.get` | `superset.api.avatars.get` | `read` | Return the avatar URL without following it, or null if absent. |
 | `cache.invalidate` | `superset.api.cache.invalidate` | `destructive` | Invalidate cache records and remove the database records |
 | `canvases.changes` | `superset.api.canvases.changes` | `read` | Get a canvas' definition changes since a revision |
 | `canvases.create` | `superset.api.canvases.create` | `write` | Create a canvas |
@@ -119,7 +121,7 @@ Pass q as an object for filters and zero-based pagination. For chart or dashboar
 | `dashboards.updateFilters` | `superset.api.dashboards.updateFilters` | `write` | Update a dashboard's filter state value |
 | `dashboards.updateNativeFilters` | `superset.api.dashboards.updateNativeFilters` | `destructive` | Update native filters configuration for a dashboard. |
 | `dashboards.updateTimeLimits` | `superset.api.dashboards.updateTimeLimits` | `destructive` | Replace or remove the time range limits of a dashboard |
-| `dashboards.updateWithAccess` | `superset.api.dashboards.updateWithAccess` | `destructive` | Update a dashboard including access, publication or replacement settings. |
+| `dashboards.updateWithAccess` | `superset.api.dashboards.updateWithAccess` | `destructive` | Change access, publication or layout. Metadata and positions can replace filters and charts, disable reports and email their owners. |
 | `dashboards.version` | `superset.api.dashboards.version` | `read` | Read-only snapshot of the dashboard at a given version |
 | `dashboards.versions` | `superset.api.dashboards.versions` | `read` | Return the version history for a dashboard |
 | `dashboards.workbookStatus` | `superset.api.dashboards.workbookStatus` | `read` | Poll the status of a dashboard Excel export job |
@@ -306,7 +308,7 @@ Pass q as an object for filters and zero-based pagination. For chart or dashboar
 | `sqlLab.createPermalink` | `superset.api.sqlLab.createPermalink` | `write` | Create a new permanent link |
 | `sqlLab.estimate` | `superset.api.sqlLab.estimate` | `read` | Estimate the SQL query execution cost |
 | `sqlLab.execute` | `superset.api.sqlLab.execute` | `destructive` | Execute SQL, including DDL or writes if allowed by the database. |
-| `sqlLab.export` | `superset.api.sqlLab.export` | `read` | Export the SQL query results to a CSV |
+| `sqlLab.export` | `superset.api.sqlLab.export` | `destructive` | Export only a query that reads data. Superset 6.0 and 6.1 may execute the original SQL again. |
 | `sqlLab.exportStreaming` | `superset.api.sqlLab.exportStreaming` | `read` | Export SQL query results to CSV with streaming |
 | `sqlLab.format` | `superset.api.sqlLab.format` | `read` | Format SQL code |
 | `sqlLab.permalink` | `superset.api.sqlLab.permalink` | `read` | Get permanent link state for SQLLab editor. |
@@ -339,7 +341,7 @@ Pass q as an object for filters and zero-based pagination. For chart or dashboar
 | `tags.objects` | `superset.api.tags.objects` | `read` | Get all objects associated with a tag |
 | `tags.related` | `superset.api.tags.related` | `read` | Get related fields data |
 | `tags.unfavorite` | `superset.api.tags.unfavorite` | `write` | Remove a favorite tag |
-| `tags.update` | `superset.api.tags.update` | `write` | Update a tag |
+| `tags.update` | `superset.api.tags.update` | `destructive` | Replaces the entire list of tagged objects. Anything omitted loses the tag. An empty list removes every link. |
 | `themes.create` | `superset.api.themes.create` | `write` | Create a theme |
 | `themes.createWithAccess` | `superset.api.themes.createWithAccess` | `destructive` | Create a theme including access, publication or replacement settings. |
 | `themes.delete` | `superset.api.themes.delete` | `destructive` | Delete a theme |
