@@ -197,16 +197,18 @@ export async function send(
 	const body = fields.body;
 	// Aiven escapes punctuation in a few example keys. Only translate those schema fields.
 	if (body && typeof body === 'object') {
-		const aliases =
+		const aliases: Record<string, string> =
 			id === 'kafka.createQuota'
-				? ['client\\-id']
+				? { 'client\\-id': 'client-id' }
 				: id === 'kafkaMirrorMaker.createReplicationFlow' ||
 						id === 'kafkaMirrorMaker.patchReplicationFlow'
-					? ['topics\\.exclude', 'topics\\.blacklist']
-					: [];
-		for (const name of aliases) {
+					? {
+							'topics\\.exclude': 'topics.exclude',
+							'topics\\.blacklist': 'topics.blacklist',
+						}
+					: {};
+		for (const [name, field] of Object.entries(aliases)) {
 			if (!Object.hasOwn(body, name)) continue;
-			const field = name.replace('\\', '');
 			if (Object.hasOwn(body, field))
 				throw new Error('Duplicate field body.' + field);
 			Reflect.set(body, field, Reflect.get(body, name));
