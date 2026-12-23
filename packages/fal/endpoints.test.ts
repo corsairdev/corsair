@@ -1,5 +1,5 @@
 import { logEventFromContext } from 'corsair/core';
-import { ApiError } from 'corsair/http';
+import { ApiError, resolveFileInput } from 'corsair/http';
 import { makeFalRequest, putToSignedUrl, waitOnStatusStream } from './client';
 import { billing as accountBilling } from './endpoints/account';
 import { upload as filesUpload } from './endpoints/files';
@@ -23,6 +23,15 @@ import {
 	billingEvents as usageBillingEvents,
 	get as usageGet,
 } from './endpoints/usage';
+
+// Real, but for the link tests, which stand in for the download.
+jest.mock('corsair/http', () => {
+	const actual = jest.requireActual('corsair/http');
+	return {
+		...actual,
+		resolveFileInput: jest.fn(actual.resolveFileInput),
+	};
+});
 
 jest.mock('./client', () => ({
 	...jest.requireActual('./client'),
@@ -721,6 +730,88 @@ describe('usage and account', () => {
 
 describe('files.upload', () => {
 	const png = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
+
+	it.each([
+		[{}, 'image/png', 'cat.png'],
+		[
+			{ contentType: 'image/webp', fileName: 'mine.webp' },
+			'image/webp',
+			'mine.webp',
+		],
+	])(
+		'takes a file with its own type and name, unless given %j',
+		async (given, type, name) => {
+			mockRequest.mockResolvedValueOnce({
+				upload_url: 'https://storage.example/signed',
+				file_url: 'https://v3b.fal.media/files/b/x/cat.png',
+			});
+			const response = await filesUpload(ctx, {
+				file: {
+					base64: png,
+					filename: 'cat.png',
+					contentType: 'image/png; charset=binary',
+				},
+				...given,
+			});
+			expect(mockRequest.mock.calls[0]![3]).toMatchObject({
+				body: { content_type: type, file_name: name },
+			});
+			expect(Buffer.from(mockPut.mock.calls[0]![1]).toString('base64')).toBe(
+				png,
+			);
+			expect(mockPut.mock.calls[0]![2]).toBe(type);
+			expect(response).toMatchObject({ content_type: type, file_name: name });
+		},
+	);
+
+	it.each([
+		[{ file: 'data:image/png;base64,YWJj', contentBase64: 'YWJj' }, 'not both'],
+		[{ contentBase64: 'YWJj' }, 'needs contentType'],
+		[{}, 'Give the file'],
+	])('refuses %j before asking for a URL', async (input, message) => {
+		await expect(filesUpload(ctx, input)).rejects.toThrow(message);
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
+
+	describe('a file by link', () => {
+		const link = 'https://files.example.com/a1/cat.png?sig=x';
+		const answer = (bytes: string) => ({
+			bytes: new TextEncoder().encode(bytes),
+			filename: 'cat.png',
+			contentType: 'image/png',
+			file: new File([bytes], 'cat.png', { type: 'image/png' }),
+		});
+
+		it('downloads it, up to 90 MB, and sends its bytes, name and type', async () => {
+			jest.mocked(resolveFileInput).mockResolvedValueOnce(answer('cat'));
+			mockRequest.mockResolvedValueOnce({
+				upload_url: 'https://storage.example/signed',
+				file_url: 'https://v3b.fal.media/files/b/x/cat.png',
+			});
+			await filesUpload(ctx, { file: link });
+			expect(resolveFileInput).toHaveBeenLastCalledWith(link, {
+				maxBytes: 90 * 1024 * 1024,
+			});
+			expect(mockRequest.mock.calls[0]![3]).toMatchObject({
+				body: { content_type: 'image/png', file_name: 'cat.png' },
+			});
+			expect(Buffer.from(mockPut.mock.calls[0]![1]).toString()).toBe('cat');
+			// The file's own name isn't logged: it can be personal.
+			expect(
+				JSON.stringify(jest.mocked(logEventFromContext).mock.lastCall),
+			).not.toContain('cat.png');
+		});
+
+		it('starts no upload when the download fails or is empty', async () => {
+			jest
+				.mocked(resolveFileInput)
+				.mockRejectedValueOnce(new Error('HTTP 403'))
+				.mockResolvedValueOnce(answer(''));
+			await expect(filesUpload(ctx, { file: link })).rejects.toThrow('403');
+			await expect(filesUpload(ctx, { file: link })).rejects.toThrow('empty');
+			expect(mockRequest).not.toHaveBeenCalled();
+		});
+	});
 
 	it('initiates an upload, PUTs the bytes and returns the file URL', async () => {
 		mockRequest.mockResolvedValueOnce({

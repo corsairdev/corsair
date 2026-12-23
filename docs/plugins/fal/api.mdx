@@ -56,21 +56,39 @@ Needs a fal key with billing read access (the BILLING, READONLY or FULL preset);
 
 `files.upload`
 
-Upload a file to fal storage and get a public URL to pass as a model input
+Upload a file (file: a public URL, or base64 for a small one; up to 90 MB) to fal storage and get a public URL to pass as a model input
 
 **Risk:** `write`
 
 ```ts
-await corsair.fal.api.files.upload({ contentBase64: '<base64 bytes>', contentType: 'image/png', fileName: 'reference.png' });
+await corsair.fal.api.files.upload({ file: 'https://example.com/reference.png' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `contentBase64` | `string` | Yes | The file’s bytes, base64 encoded (a data: URL prefix is fine). |
-| `contentType` | `string` | Yes | MIME type, for example image/png or audio/wav. |
-| `fileName` | `string` | No | — |
+| `file` | `string \| object` | No | The file, up to 90 MB: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. On Corsair, a fileId (fil_…) works too. Give this or contentBase64. |
+| `contentBase64` | `string` | No | The file’s bytes, base64 encoded (a data: URL prefix is fine), in place of file. Needs contentType. |
+| `contentType` | `string` | No | MIME type, for example image/png or audio/wav. With file, defaults to the file’s own type. |
+| `fileName` | `string` | No | Defaults to the file’s own name. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 

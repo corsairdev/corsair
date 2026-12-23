@@ -13,7 +13,7 @@ pnpm add @corsair-dev/fal
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `account.billing` | `fal.api.account.billing` | `read` | The account's credit balance (needs a key with billing read access) |
-| `files.upload` | `fal.api.files.upload` | `write` | Upload a file to fal storage and get a public URL to pass as a model input |
+| `files.upload` | `fal.api.files.upload` | `write` | Upload a file (file: a public URL, or base64 for a small one; up to 90 MB) to fal storage and get a public URL to pass as a model input |
 | `models.estimateCost` | `fal.api.models.estimateCost` | `read` | Estimate what a number of calls or output units will cost |
 | `models.pricing` | `fal.api.models.pricing` | `read` | Unit price of fal models (per image, megapixel, second…) |
 | `models.run` | `fal.api.models.run` | `write` | Run a model and wait up to waitSeconds (default 10) for its output; spends fal credits. SUCCEEDED and FAILED are final. IN_QUEUE or IN_PROGRESS is a job to follow with queue.status; video, audio and training usually take longer than the wait. |

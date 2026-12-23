@@ -1,6 +1,8 @@
 import { logEventFromContext } from 'corsair/core';
+import { resolveFileInput } from 'corsair/http';
 import { FalAPIError, makeFalRequest, putToSignedUrl } from '../client';
 import type { FalEndpoints } from '../index';
+import type { FilesUploadInput } from './types';
 import {
 	FalEndpointInputSchemas,
 	FalEndpointOutputSchemas,
@@ -49,31 +51,63 @@ function extensionFor(contentType: string): string {
 	return subtype.split(/[-;+]/)[0] || 'bin';
 }
 
+/** The bytes to send with their type, and the name a file came with. */
+async function contentOf(input: FilesUploadInput) {
+	if (input.file !== undefined && input.contentBase64 !== undefined) {
+		throw new FalAPIError('Give file or contentBase64, not both.');
+	}
+	if (input.file !== undefined) {
+		const got = await resolveFileInput(input.file, {
+			maxBytes: MAX_UPLOAD_BYTES,
+		});
+		if (got.bytes.byteLength === 0) {
+			throw new FalAPIError('The file is empty. Nothing was uploaded.');
+		}
+		const contentType =
+			input.contentType ?? (got.contentType.split(';')[0] ?? '').trim();
+		return { bytes: got.bytes, contentType, name: got.filename };
+	}
+	if (input.contentBase64 === undefined) {
+		throw new FalAPIError(
+			'Give the file: a link or fileId as file, or contentBase64 with contentType.',
+		);
+	}
+	if (!input.contentType) {
+		throw new FalAPIError('contentBase64 needs contentType.');
+	}
+	return {
+		bytes: decodeBase64(input.contentBase64),
+		contentType: input.contentType,
+		name: undefined,
+	};
+}
+
 export const upload: FalEndpoints['filesUpload'] = async (ctx, rawInput) => {
 	const input = FalEndpointInputSchemas.filesUpload.parse(rawInput);
-	const bytes = decodeBase64(input.contentBase64);
+	const { bytes, contentType, name } = await contentOf(input);
 
 	const fileName =
-		input.fileName ?? `${Date.now()}.${extensionFor(input.contentType)}`;
+		input.fileName ?? name ?? `${Date.now()}.${extensionFor(contentType)}`;
 	const initiated = FilesUploadInitiateResponseSchema.parse(
 		await makeFalRequest('rest', '/storage/upload/initiate', ctx.key, {
 			method: 'POST',
 			query: { storage_type: 'fal-cdn-v3' },
-			body: { content_type: input.contentType, file_name: fileName },
+			body: { content_type: contentType, file_name: fileName },
 		}),
 	);
-	await putToSignedUrl(initiated.upload_url, bytes, input.contentType);
+	await putToSignedUrl(initiated.upload_url, bytes, contentType);
 
 	const response = FalEndpointOutputSchemas.filesUpload.parse({
 		file_url: initiated.file_url,
 		file_name: fileName,
-		content_type: input.contentType,
+		content_type: contentType,
 		size: bytes.byteLength,
 	});
 	await logEventFromContext(
 		ctx,
 		'fal.files.upload',
-		{ fileName, contentType: input.contentType, size: bytes.byteLength },
+		// A name read off the file or its link can be personal, so only one the caller chose is logged.
+		{ fileName: input.fileName, contentType, size: bytes.byteLength },
 		'completed',
 	);
 	return response;
