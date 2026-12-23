@@ -226,20 +226,26 @@ it('encodes membership filters and null checks, and guards access changes', asyn
 		expect(server('https://example.org/' + tail)).toBe('https://example.org');
 });
 
-it('keeps installation roots and removes only recognizable browser page suffixes', async () => {
-	const { server } = await import('./server');
-	const root = 'https://example.org/tools';
-	for (const address of [
-		root,
-		root + '/',
-		root + '/?x=1#tab',
-		root + '/engineering/projects/active?x=1#tab',
-	])
-		expect(server(address)).toBe(root);
-	expect(server(root + '/engineering/projects/active/')).toBe(
-		root + '/engineering/projects/active',
-	);
-});
+it.each(['', '/'])(
+	'keeps the installation prefix for Plane links ending in "%s"',
+	async (suffix) => {
+		const { server } = await import('./server');
+		const origin = 'https://tracker.example.org';
+		const root = origin + '/tools';
+		const issues = '/acme/projects/4af68566-94a4-4eb3-94aa-50dc9427067b/issues';
+		expect(server(root + suffix)).toBe(root);
+		expect(server(root + suffix + '?x=1#tab')).toBe(root);
+		expect(server(root + '/acme/browse/WEB-12' + suffix)).toBe(root);
+		expect(
+			server(root + '/engineering/projects/active' + suffix + '?x=1#tab'),
+		).toBe(root);
+		expect(server(root + issues + suffix)).toBe(root);
+		expect(server(root + '/api/v2/workspaces/acme/projects' + suffix)).toBe(
+			root,
+		);
+		expect(server(origin + issues + suffix)).toBe(origin);
+	},
+);
 
 it.each([
 	['storage', 403],

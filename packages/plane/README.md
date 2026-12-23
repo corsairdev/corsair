@@ -23,4 +23,4 @@ Verify your connection with users.getCurrent. Pass slug to projects.list, then p
 
 [API reference](https://developers.plane.so/api-reference/v2/introduction)
 
-A trailing slash marks the exact installation root. For example, https://example.org/tools/ keeps the /tools path. When pasting a browser page, omit its final slash so the plugin can remove the page suffix.
+Paste your installation URL or a Plane workspace page, with or without a trailing slash. For example, https://tracker.example.org/tools/ and https://tracker.example.org/tools/acme/browse/WEB-12/ both use https://tracker.example.org/tools as the server root.

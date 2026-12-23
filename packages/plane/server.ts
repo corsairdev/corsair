@@ -22,15 +22,12 @@ export function server(raw: string) {
 		url.origin === 'https://api.plane.so'
 	)
 		return 'https://api.plane.so';
-	// A final slash names the exact installation root, even for paths that resemble UI pages.
-	if (url.pathname.endsWith('/'))
-		return url.origin + url.pathname.replace(/\/+$/, '');
-
-	return (
-		url.origin +
-		url.pathname.replace(
-			/\/(?:api\/v2(?:\/.*)?|settings\/profile|[^/]+\/(?:projects|browse|analytics|drafts|workspace-settings|settings|views|notifications|dashboard|profile)(?:\/.*)?)$/,
-			'',
-		)
+	// Plane itself adds a trailing slash to work item links. Strip the workspace
+	// and page together so a preceding installation path stays intact.
+	const path = url.pathname.replace(
+		/\/[^/]+\/(?:projects|browse|analytics|drafts|workspace-settings|settings|views|notifications|dashboard|profile)(?:\/.*)?$/,
+		'',
 	);
+	if (path.endsWith('/')) return url.origin + path.replace(/\/+$/, '');
+	return url.origin + path.replace(/\/api\/v2(?:\/.*)?$/, '');
 }
