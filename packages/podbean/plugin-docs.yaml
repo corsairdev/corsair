@@ -1,0 +1,138 @@
+displayName: Podbean
+domain: podbean.com
+category: entertainment
+description: Manage Podbean podcasts, episode drafts, publication, chapters, file uploads and listening reports.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Client secret from your Podbean developer app
+    client_id:
+      label: Client ID on the My Apps page
+      required: true
+    podcast_id:
+      label: Podcast ID from your dashboard
+      needed_for: a podcast other than the default
+  check:
+    op: podcast.get
+    args: &id001 {}
+overviewNote: 'Register a Podbean app at developers.podbean.com. To manage your own podcast, enter the client ID
+  and use the client secret as the key. Set podcastId for a specific podcast. For another user, choose OAuth with
+  your registered callback. OAuth uses podcast_read for show details and analytics, podcast_update for show changes,
+  episode_read for episode and chapter reads, and episode_publish for uploads and changes. Use files.upload with
+  media up to 256 MiB, then give the file_key to episodes.createDraft as media_key. Publication and scheduling require
+  approval. Read episodes.list with offset and limit while has_more is true. Get podcast IDs from the Podbean dashboard.
+  Use YYYYMM for listener months and YYYY-MM-DD for stats dates.
+
+
+  No documented signed webhooks. Excludes token debugging, bulk token export and member administration. Business
+  reports depend on the account plan. Use analytics only for podcasts you manage. No cross-customer data products.
+
+
+  To run the optional live read, set PODBEAN_API_KEY, PODBEAN_CLIENT_ID and PODBEAN_LIVE=1.'
+examples:
+  read:
+    path: podcast.get
+    title: Read the connected podcast
+    args: *id001
+  write:
+    path: episodes.createDraft
+    title: Start a draft
+    args: &id002
+      title: Good day
+      content: Time you enjoy wasting.
+      media_key: tmp2/49755/abc.mp3
+apiExamples:
+  embed.get:
+    args:
+      url: https://yoursubdomain.podbean.com/e/permalink
+      format: json
+  episodes.delete:
+    args:
+      episodeId: IWPNG2FB3F
+  chapters.list:
+    args:
+      episodeId: IWPNG2FB3F
+  episodes.list:
+    args:
+      offset: 0
+      limit: 10
+  episodes.createDraft:
+    args: *id002
+  episodes.publish:
+    args:
+      title: Good day
+      content: Time you enjoy wasting.
+      status: publish
+      media_key: tmp2/49755/abc.mp3
+  episodes.get:
+    args:
+      episodeId: IWPNG2FB3F
+  chapters.replace:
+    args:
+      episodeId: IWPNG2FB3F
+      chapters:
+      - title: chapter1
+        start_time: 20
+  episodes.update:
+    args:
+      episodeId: IWPNG2FB3F
+      title: Good day
+      content: Time you enjoy wasting.
+      status: publish
+      media_key: tmp2/49755/abc.mp3
+  files.upload:
+    args:
+      file:
+        filename: abc.mp3
+        base64: SGk=
+        contentType: audio/mpeg
+  podcast.get:
+    args: *id001
+  podcast.update:
+    args:
+      title: Updated Podcast Title
+  reports.downloads:
+    args:
+      podcast_id: 123
+      year: 2024
+  reports.engagement:
+    args:
+      podcast_id: 123
+      year: 2024
+  stats.countries:
+    args:
+      start: '2024-12-01'
+      end: '2024-12-31'
+      period: d
+  stats.networkListeners:
+    args:
+      month: '202412'
+  stats.podcastListeners:
+    args:
+      month: '202412'
+  stats.downloads:
+    args:
+      start: '2024-12-01'
+  stats.engagement:
+    args:
+      episode_id: IWPNG2FB3F
+      period: all_time
+  stats.platforms:
+    args:
+      start: '2024-12-01'
+      end: '2024-12-31'
+      period: d
+  stats.sources:
+    args:
+      start: '2024-12-01'
+      end: '2024-12-31'
+      period: d
+  stats.retention:
+    args:
+      period: w
+  stats.summary:
+    args:
+      types:
+      - followers
