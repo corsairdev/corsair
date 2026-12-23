@@ -20,12 +20,7 @@ if (!live)
 		});
 		await sdk.keys.transistor.issue_new_dek();
 		await sdk.transistor.keys.issue_new_dek();
-		const setters = sdk.transistor.keys as unknown as Record<
-			string,
-			(v: string) => Promise<void>
-		>;
-		for (const [field, v] of Object.entries(fields))
-			await setters['set_' + field]!(v!);
+		await sdk.transistor.keys.set_api_key(fields.api_key!);
 		expect(await sdk.transistor.api.account.get({})).toBeDefined();
 	} finally {
 		await db.db.destroy();

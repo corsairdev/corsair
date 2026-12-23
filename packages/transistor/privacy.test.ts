@@ -37,7 +37,7 @@ it('preserves editable content and omits only private subscription links', async
 	});
 	await api.episodes.editDetails({
 		id: 1,
-		description: String(item.data.attributes?.description),
+		description: item.data.attributes?.description ?? undefined,
 	});
 	expect(
 		new URLSearchParams(String(spy.mock.calls[1]?.[1]?.body)).get(

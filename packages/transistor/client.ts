@@ -55,6 +55,7 @@ export async function request(key: string, c: Call) {
 	const text = await read(c, r);
 	if (typeof text !== 'string') throw failure(c, r);
 	if (!text && c.mode === 'empty') return null;
+	// Validate the route-specific JSON only after handling upload URLs and private links.
 	let result: unknown;
 	try {
 		result = JSON.parse(text);
@@ -85,11 +86,13 @@ export async function request(key: string, c: Call) {
 			upload.file,
 		);
 	}
+	// JSON:API data can be one resource or a collection. Included resources may use other schemas.
 	const payload = result as { data?: unknown; included?: unknown[] };
 	for (const record of [payload?.data, payload?.included].flat()) {
 		if (!record || typeof record !== 'object') continue;
 		const { type, attributes } = record as {
 			type?: string;
+			// Each resource type defines different attributes. Narrow the fields used below.
 			attributes?: Record<string, unknown>;
 		};
 		if (!attributes) continue;

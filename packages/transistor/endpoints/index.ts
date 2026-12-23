@@ -40,6 +40,39 @@ const resource = z.looseObject({
 		.nullish(),
 });
 const one = z.looseObject({ data: resource });
+const dailyDownloads = z.array(
+	z.looseObject({ date: z.string().nullish(), downloads: num.nullish() }),
+);
+const dateRange = {
+	start_date: z.string().nullish(),
+	end_date: z.string().nullish(),
+};
+const analytics = one.extend({
+	data: resource.extend({
+		attributes: z.looseObject({
+			...dateRange,
+			downloads: dailyDownloads.nullish(),
+		}),
+	}),
+});
+const episodesAnalytics = one.extend({
+	data: resource.extend({
+		attributes: z.looseObject({
+			...dateRange,
+			episodes: z
+				.array(
+					z.looseObject({
+						id: id.nullish(),
+						title: z.string().nullish(),
+						published_at: z.string().nullish(),
+						downloads: dailyDownloads.nullish(),
+					}),
+				)
+				.nullish(),
+		}),
+	}),
+});
+
 const many = z.looseObject({
 	data: resource.array(),
 	meta: z
@@ -69,7 +102,7 @@ export const operations = {
 			start_date: z.string().optional(),
 			end_date: z.string().optional(),
 		}),
-		one,
+		analytics,
 		'Get analytics for a show. Send start_date and end_date together as dd-mm-yyyy.',
 		'',
 	),
@@ -83,7 +116,7 @@ export const operations = {
 			start_date: z.string().optional(),
 			end_date: z.string().optional(),
 		}),
-		one,
+		episodesAnalytics,
 		'Get analytics for all episodes. Send start_date and end_date together as dd-mm-yyyy.',
 		'',
 	),
@@ -97,7 +130,7 @@ export const operations = {
 			start_date: z.string().optional(),
 			end_date: z.string().optional(),
 		}),
-		one,
+		analytics,
 		'Get analytics for one episode. Send start_date and end_date together as dd-mm-yyyy.',
 		'',
 	),

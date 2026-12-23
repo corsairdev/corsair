@@ -11,6 +11,7 @@ export type Call = {
 	path: string;
 	mode: string;
 	write: boolean;
+	// Each route validates a different object before passing its fields to this shared client.
 	args: Record<string, unknown>;
 };
 export function operation<I extends z.ZodObject, O extends z.ZodType>(
