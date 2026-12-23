@@ -104,7 +104,7 @@ export function vidyard<const T extends VidyardPluginOptions>(
 				(await stored(() => ctx.keys?.get_api_key?.())) ??
 				(fallback ? options.key : undefined);
 			if (!token || /[^!-~]/.test(token))
-				throw new AuthMissingError('@id', 'api_key');
+				throw new AuthMissingError('vidyard', 'api_key');
 			return token;
 		},
 	};

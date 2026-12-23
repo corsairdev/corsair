@@ -1,0 +1,137 @@
+---
+title: "Vidyard plugin"
+sidebarTitle: "Overview"
+description: "Manage Vidyard players, videos, chapters, captions, tags, events and folders with a Dashboard API token."
+---
+
+Use **Vidyard** through Corsair: one client, typed API calls.
+
+Use a folder token for the role you want to act as. Start with roles.current and organizations.list. Use page with per_page to receive a summary alongside the records. Copy the token under Admin → Integrations → API Tokens. Keep it private. Use players.create with chapters_attributes to import a video. Only give Vidyard URLs it can fetch. Check videos.status after the import. Publishing, changing a player’s visibility, replacing tags and adding a webhook require approval. Reads omit access codes, webhook keys and API tokens. Use PATCH to change individual fields.
+
+Dashboard media operations take source URLs and return rendition links. No direct byte upload route. Webhook registrations use a shared value without a documented body signature, so there is no event receiver. Omits duplicate UUID variants, deprecated thumbnails, script generation without a request schema and the public oEmbed API.
+
+To run the optional live read, set VIDYARD_API_KEY and VIDYARD_LIVE=1.
+
+**What you get:**
+
+- 115 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/vidyard better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/vidyard better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/vidyard better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/vidyard better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { vidyard } from '@corsair-dev/vidyard';
+
+export const corsair = createCorsair({
+	plugins: [
+		vidyard({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Vidyard credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+vidyard({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'vidyard',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find videos**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.vidyard.api.videos.list({ per_page: 10, page: 1 });
+```
+
+
+**Import a video from a URL**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.vidyard.api.videos.create({ upload_url: 'https://example.org/clip.mp4' });
+```
+
+
+See the full list on the [API](/plugins/vidyard/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/vidyard/api">
+    Every `vidyard.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

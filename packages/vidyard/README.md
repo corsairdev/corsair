@@ -52,15 +52,15 @@ await sdk.vidyard.api.roles.current({})
 | `organizationEvents.list` | read | Get all events belonging to your organization, with their timing information. |
 | `organizationEvents.update` | destructive | Modify an existing organization's default event. |
 | `events.addToPlayer` | destructive | Add an event to a player by UUID. |
-| `events.create` | write | Create a new event. |
+| `events.create` | destructive | Create a new event. |
 | `events.delete` | destructive | Delete an event. |
-| `events.duplicate` | destructive | Make a copy of an event. |
+| `events.duplicate` | write | Make a copy of an event. |
 | `events.list` | read | Get all events belonging to your organization. |
 | `events.ownerMeta` | read | Get information about events attached to chapters. |
 | `events.playerEventMeta` | read | Get the event metadata for a player. |
 | `events.search` | read | Search for events belonging to your organization. |
 | `events.get` | read | Get a single event. |
-| `events.update` | write | Update an event. |
+| `events.update` | destructive | Update an event. |
 | `gdprRequests.create` | destructive | Submit a GDPR request to Vidyard on behalf of an account. |
 | `hubCategories.list` | read | List all categories for a hub. |
 | `hubs.list` | read | List all hubs. |
@@ -114,7 +114,7 @@ await sdk.vidyard.api.roles.current({})
 | `captions.getContentStatus` | read | Get status of caption VTT content. |
 | `captions.create` | destructive | Add an SRT or VTT file to an existing video resource. |
 | `captions.delete` | destructive | Delete a caption. |
-| `captions.saveDraft` | write | Set caption to draft. |
+| `captions.saveDraft` | destructive | Unpublish a completed or published caption by setting it to draft. |
 | `captions.list` | read | Gets all captions for a video that satisfies the provided filtering and sorting parameters (if any). |
 | `captions.publish` | destructive | Publish the draft captions to viewers. |
 | `captions.get` | read | Get a caption. |
@@ -129,7 +129,7 @@ await sdk.vidyard.api.roles.current({})
 | `videos.getStatuses` | read | Create a set of video statuses from a list of video_ids. |
 | `videos.get` | read | Get a video. |
 | `videos.status` | read | Get the length of a video. |
-| `videos.update` | destructive | Update a video. |
+| `videos.update` | destructive | Edit video details and optionally sync to YouTube or notify an approver. |
 | `videos.youtubePush` | destructive | Push a video to YouTube. |
 | `videos.youtubePushStatus` | read | Get a videos Youtube push status. |
 | `videos.youtubeRepush` | destructive | Repush a video to YouTube that has failed. |
@@ -137,3 +137,5 @@ await sdk.vidyard.api.roles.current({})
 | `webhooks.createPlayer` | destructive | Registers a webhook that listens to changes on players. |
 | `webhooks.deleteAnalytics` | destructive | Deletes an analytics webhook. |
 | `webhooks.deletePlayer` | destructive | Delete a webhook that listens to changes on players. |
+| `videos.editDetails` | write | Edit descriptive text only. Disable YouTube sync for this change. |
+| `players.editDetails` | write | Edit descriptive text only. |

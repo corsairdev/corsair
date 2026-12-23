@@ -59,6 +59,7 @@ export async function request(key: string, c: Call) {
 	let body: RequestInit['body'];
 	url.searchParams.set('auth_token', key);
 
+	if (c.id === 'videos.editDetails') args.sync = false;
 	if (c.method === 'GET' || c.method === 'DELETE') {
 		for (const [k, v] of Object.entries(args)) {
 			if (Array.isArray(v)) {

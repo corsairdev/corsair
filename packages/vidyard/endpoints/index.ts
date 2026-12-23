@@ -48,7 +48,10 @@ export const operations = {
 		'GET',
 		'/organizations/:organization_id/allotments',
 		z.strictObject({ organization_id: id, types: z.array(id).optional() }),
-		z.union([record.array(), z.looseObject({ allotments: record.array() })]),
+		z.record(
+			text,
+			z.looseObject({ current_usage: num.nullish(), limit: num.nullish() }),
+		),
 		'Fetches allotment usage and limits for an account.',
 		'',
 	),
@@ -372,7 +375,7 @@ export const operations = {
 	),
 	'events.create': operation(
 		'events.create',
-		'write',
+		'destructive',
 		'POST',
 		'/events',
 		z.strictObject({
@@ -404,7 +407,7 @@ export const operations = {
 	),
 	'events.duplicate': operation(
 		'events.duplicate',
-		'destructive',
+		'write',
 		'POST',
 		'/events/:id/duplicate',
 		z.strictObject({
@@ -478,7 +481,7 @@ export const operations = {
 	),
 	'events.update': operation(
 		'events.update',
-		'write',
+		'destructive',
 		'PATCH',
 		'/events/:id',
 		z.strictObject({
@@ -520,10 +523,7 @@ export const operations = {
 		'GET',
 		'/hubs/:id/categories',
 		z.strictObject({ id: id, per_page: num.optional(), page: num.optional() }),
-		z.union([
-			record.array(),
-			z.looseObject({ hub_categories: record.array() }),
-		]),
+		z.union([record.array(), z.looseObject({ categories: record.array() })]),
 		'List all categories for a hub.',
 		'',
 	),
@@ -1282,12 +1282,12 @@ export const operations = {
 	),
 	'captions.saveDraft': operation(
 		'captions.saveDraft',
-		'write',
+		'destructive',
 		'PATCH',
 		'/captions/:id/draft',
 		z.strictObject({ id: id }),
 		z.union([record, z.null()]),
-		'Set caption to draft.',
+		'Unpublish a completed or published caption by setting it to draft.',
 		'',
 	),
 	'captions.list': operation(
@@ -1490,7 +1490,7 @@ export const operations = {
 			approver: z.string().optional(),
 		}),
 		z.union([record, z.null()]),
-		'Update a video.',
+		'Edit video details and optionally sync to YouTube or notify an approver.',
 		'',
 	),
 	'videos.youtubePush': operation(
@@ -1581,6 +1581,35 @@ export const operations = {
 		'Delete a webhook that listens to changes on players.',
 		'',
 	),
+	'videos.editDetails': operation(
+		'videos.editDetails',
+		'write',
+		'PATCH',
+		'/videos/:id',
+		z.strictObject({
+			id,
+			name: z.string().optional(),
+			description: z.string().optional(),
+			notes: z.string().optional(),
+		}),
+		z.union([record, z.null()]),
+		'Edit descriptive text only. Disable YouTube sync for this change.',
+		'',
+	),
+	'players.editDetails': operation(
+		'players.editDetails',
+		'write',
+		'PATCH',
+		'/players/:id',
+		z.strictObject({
+			id,
+			name: z.string().optional(),
+			description: z.string().optional(),
+		}),
+		z.union([record, z.null()]),
+		'Edit descriptive text only.',
+		'',
+	),
 };
 export const vidyardEndpoints = {
 	accessManagers: { list: operations['accessManagers.list'].endpoint },
@@ -1664,6 +1693,7 @@ export const vidyardEndpoints = {
 		getByUuid: operations['players.getByUuid'].endpoint,
 		update: operations['players.update'].endpoint,
 		youtubePush: operations['players.youtubePush'].endpoint,
+		editDetails: operations['players.editDetails'].endpoint,
 	},
 	roles: {
 		current: operations['roles.current'].endpoint,
@@ -1724,6 +1754,7 @@ export const vidyardEndpoints = {
 		youtubePush: operations['videos.youtubePush'].endpoint,
 		youtubePushStatus: operations['videos.youtubePushStatus'].endpoint,
 		youtubeRepush: operations['videos.youtubeRepush'].endpoint,
+		editDetails: operations['videos.editDetails'].endpoint,
 	},
 	webhooks: {
 		createAnalytics: operations['webhooks.createAnalytics'].endpoint,
