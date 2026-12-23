@@ -1,0 +1,64 @@
+displayName: LIFX
+domain: lifx.com
+category: home
+description: "Inspect LIFX lights and scenes, validate colors, and control lighting, effects and clean mode."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: {required: true, label: Personal access token from LIFX Cloud settings}
+  check:
+    op: lights.list
+overviewNote: |
+  Create a personal access token in [LIFX Cloud settings](https://cloud.lifx.com/settings). Store it with set_api_key. It grants remote control of your lights. The key option applies only to the default client without an explicit account.
+
+  Call lights.list to find lights and capabilities. Use a stable selector like `id:d3b2f2d97452` and verify the target before changing anything. [Selectors](https://api.developer.lifx.com/reference/selectors) can address groups, scenes or every light with `all`. Separate up to 25 selectors with commas. For scenes.activate supply the UUID returned by scenes.list.
+
+  Durations and periods use seconds. Brightness and infrared use 0 to 1. Effects can turn lights on and may continue until stopped. Only enable clean mode on supported devices. All physical changes require an explicit target. Check each result for offline or timed-out lights. Where supported, fast mode can return `{ accepted: true }` before devices respond. Confirm the state before retrying.
+examples:
+  read:
+    path: lights.list
+    title: "Inspect connected devices"
+    args: {}
+  write:
+    path: lights.setState
+    title: "Turn one verified light blue"
+    args: {"selector": "id:d3b2f2d97452", "power": "on", "color": "blue saturation:0.5", "brightness": 0.5, "duration": 5}
+apiExamples:
+  scenes.activate:
+    args: {"scene_uuid": "1d52671c-99ba-4631-a563-2c31809b700d", "duration": 2, "ignore": ["brightness"], "overrides": {"power": "on"}}
+  scenes.list:
+    args: {}
+  lights.list:
+    args: {}
+  colors.validate:
+    args: {"string": "red"}
+  lights.setState:
+    args: {"selector": "id:d3b2f2d97452", "power": "on", "color": "blue saturation:0.5", "brightness": 0.5, "duration": 5}
+  lights.setStates:
+    args: {"states": [{"selector": "label:Lamp", "color": "#440099"}, {"selector": "label:Bedroom", "color": "kelvin:2700"}]}
+  lights.adjustState:
+    args: {"selector": "id:d3b2f2d97452", "brightness": -0.1}
+  lights.cycle:
+    args: {"selector": "id:d3b2f2d97452", "states": [{"color": "blue"}, {"color": "green"}]}
+  lights.clean:
+    args: {"selector": "id:d3b2f2d97452", "stop": true}
+  lights.togglePower:
+    args: {"selector": "id:d3b2f2d97452", "duration": 1}
+  effects.stop:
+    args: {"selector": "id:d3b2f2d97452", "power_off": false}
+  effects.breathe:
+    args: {"selector": "id:d3b2f2d97452", "color": "blue", "cycles": 1}
+  effects.pulse:
+    args: {"selector": "id:d3b2f2d97452", "color": "blue", "cycles": 2}
+  effects.clouds:
+    args: {"selector": "id:d3b2f2d97452", "duration": 10}
+  effects.flame:
+    args: {"selector": "id:d3b2f2d97452", "duration": 20}
+  effects.morph:
+    args: {"selector": "id:d3b2f2d97452", "palette": ["red", "blue"], "duration": 20}
+  effects.move:
+    args: {"selector": "id:d3b2f2d97452", "direction": "forward", "cycles": 2}
+  effects.sunrise:
+    args: {"selector": "id:d3b2f2d97452", "duration": 60}
+  effects.sunset:
+    args: {"selector": "id:d3b2f2d97452", "duration": 60}

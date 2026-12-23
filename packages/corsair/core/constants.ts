@@ -887,6 +887,7 @@ export const BaseProviders = [
 	'lever',
 	'lexoffice',
 	'lichess',
+	'lifx',
 	'lightspeedretail',
 	'line',
 	'linear',
@@ -2615,6 +2616,7 @@ export const ProviderDisplayNames = {
 	lever: 'Lever',
 	lexoffice: 'Lexoffice',
 	lichess: 'Lichess',
+	lifx: 'LIFX',
 	lightspeedretail: 'Lightspeed Retail',
 	line: 'LINE',
 	linear: 'Linear',
@@ -4350,6 +4352,7 @@ export type AllProviders =
 	| 'lever'
 	| 'lexoffice'
 	| 'lichess'
+	| 'lifx'
 	| 'lightspeedretail'
 	| 'line'
 	| 'linear'

@@ -1,0 +1,143 @@
+---
+title: "LIFX plugin"
+sidebarTitle: "Overview"
+description: "Inspect LIFX lights and scenes, validate colors, and control lighting, effects and clean mode."
+---
+
+Use **LIFX** through Corsair: one client, typed API calls.
+
+Create a personal access token in [LIFX Cloud settings](https://cloud.lifx.com/settings). Store it with set_api_key. It grants remote control of your lights. The key option applies only to the default client without an explicit account.
+
+Call lights.list to find lights and capabilities. Use a stable selector like `id:d3b2f2d97452` and verify the target before changing anything. [Selectors](https://api.developer.lifx.com/reference/selectors) can address groups, scenes or every light with `all`. Separate up to 25 selectors with commas. For scenes.activate supply the UUID returned by scenes.list.
+
+Durations and periods use seconds. Brightness and infrared use 0 to 1. Effects can turn lights on and may continue until stopped. Only enable clean mode on supported devices. All physical changes require an explicit target. Check each result for offline or timed-out lights. Where supported, fast mode can return `{ accepted: true }` before devices respond. Confirm the state before retrying.
+
+**What you get:**
+
+- 19 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/lifx better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/lifx better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/lifx better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/lifx better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { lifx } from '@corsair-dev/lifx';
+
+export const corsair = createCorsair({
+	plugins: [
+		lifx({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the LIFX credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+lifx({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'lifx',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Inspect connected devices**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.lifx.api.lights.list({});
+```
+
+
+**Turn one verified light blue**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.lifx.api.lights.setState({
+	selector: 'id:d3b2f2d97452',
+	power: 'on',
+	color: 'blue saturation:0.5',
+	brightness: 0.5,
+	duration: 5,
+});
+```
+
+
+See the full list on the [API](/plugins/lifx/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/lifx/api">
+    Every `lifx.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
