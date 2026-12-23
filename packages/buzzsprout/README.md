@@ -35,14 +35,14 @@ await sdk.buzzsprout.api.podcasts.list({})
 | `contributors.list` | read | List contributors. |
 | `contributors.create` | write | Create contributor. |
 | `contributors.update` | write | Edit contributor. |
-| `contributors.delete` | destructive | Delete the contributor. |
+| `contributors.delete` | destructive | Delete the contributor and remove their credit from every episode. |
 | `contributors.get` | read | Read one contributor. |
-| `contributors.assign` | destructive | Add to episode credits or sponsor links in RSS. |
+| `contributors.assign` | write | Credit the contributor on this episode. Remove the credit with contributors.unassign. |
 | `contributors.unassign` | destructive | Remove from the episode without deleting the record. |
 | `affiliations.list` | read | List brand affiliations. |
 | `affiliations.create` | write | Create brand affiliation. |
 | `affiliations.update` | write | Edit brand affiliation. |
-| `affiliations.delete` | destructive | Delete the brand affiliation. |
+| `affiliations.delete` | destructive | Delete the brand affiliation and remove its sponsor link from every episode. |
 | `affiliations.get` | read | Read one brand affiliation. |
 | `affiliations.assign` | destructive | Add to episode credits or sponsor links in RSS. |
 | `affiliations.unassign` | destructive | Remove from the episode without deleting the record. |
@@ -52,7 +52,7 @@ await sdk.buzzsprout.api.podcasts.list({})
 | `feedVerifications.delete` | destructive | Delete the feed verification. |
 | `insertionPoints.list` | read | List insertion points. |
 | `insertionPoints.create` | destructive | Create insertion point. |
-| `insertionPoints.update` | destructive | Edit insertion point. |
+| `insertionPoints.update` | destructive | Update the mid-roll time or eligibility. Omitting eligible sets it back to true. |
 | `insertionPoints.delete` | destructive | Delete the insertion point. |
 | `podrolls.list` | read | List podrolls. |
 | `podrolls.create` | write | Create podroll. |
@@ -66,7 +66,7 @@ await sdk.buzzsprout.api.podcasts.list({})
 | `fanMail.markRead` | write | Mark the thread read. |
 | `fanMail.block` | destructive | Block the sender. There is no API undo. |
 | `listings.list` | read | List available directories and submission status. |
-| `listings.submitAll` | destructive | Submit all eligible directories. Check listings.list for completion. |
+| `listings.submitAll` | destructive | Submit to all remaining eligible directories. Submission accepts Amazon Music and iHeartRadio terms where applicable. Confirm the podcaster agrees. Check listings.list for completion. |
 | `soundbites.get` | read | Check rendering progress. |
 | `soundbites.render` | destructive | Replace the episode clip and start rendering. Check soundbites.get. |
 | `soundbites.delete` | destructive | Delete the soundbite. |
@@ -82,4 +82,4 @@ await sdk.buzzsprout.api.podcasts.list({})
 | `transcripts.upload` | destructive | Publish or replace the custom transcript. |
 | `transcripts.delete` | destructive | Delete the custom transcript. |
 | `uploads.abort` | destructive | Abort an unfinished upload. |
-| `uploads.attach` | destructive | Replace episode media and start encoding. Overage charges may apply. Check episodes.get. |
+| `uploads.attach` | destructive | Replace media and start encoding. Overage charges may apply. Check episodes.get after a failure and use uploads.abort with the recovery ID only for unfinished uploads. |

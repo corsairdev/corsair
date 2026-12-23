@@ -125,12 +125,12 @@ it('preserves rate limits without exposing the response', async () => {
 		async () =>
 			new Response('private content', {
 				status: 429,
-				headers: { 'retry-after': '45' },
+				headers: { 'retry-after': '61' },
 			}),
 	);
 	const err = await invoke(check, cases[check]!.args).catch((e: Error) => e);
 	expect(err).toBeInstanceOf(ApiError);
-	expect(err).toMatchObject({ status: 429, retryAfter: 45000 });
+	expect(err).toMatchObject({ status: 429, retryAfter: 61000 });
 	expect(JSON.stringify(err)).not.toContain('private content');
 	expect(spy).toHaveBeenCalledTimes(1);
 });
@@ -212,4 +212,91 @@ it('resolves URL strings as file inputs before talking to Buzzsprout', async () 
 		}),
 	).rejects.toThrow();
 	expect(spy).not.toHaveBeenCalled();
+});
+
+it('retries a short throttle on a read and never on a change', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '1' } }),
+		)
+		.mockResolvedValueOnce(Response.json(cases[check]!.reply));
+	await invoke(check, cases[check]!.args);
+	expect(spy).toHaveBeenCalledTimes(2);
+	const [name, item] = Object.entries(cases).find(
+		([, v]) => v.risk === 'destructive',
+	)!;
+	spy.mockResolvedValueOnce(new Response(null, { status: 429 }));
+	await expect(invoke(name, item.args)).rejects.toMatchObject({ status: 429 });
+	expect(spy).toHaveBeenCalledTimes(3);
+});
+
+it('retries a controller throttle even without Retry-After', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ error: 'Rate limit exceeded. Try again later.' },
+				{ status: 429 },
+			),
+		)
+		.mockResolvedValueOnce(Response.json([]));
+	await expect(api.podcasts.list({})).resolves.toEqual([]);
+	expect(spy).toHaveBeenCalledTimes(2);
+});
+it('exposes the recovery ID on a refused completion without the signed URL', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({
+				upload: {
+					id: 'upload-42',
+					upload_url: 'https://uploads.example.org/private',
+				},
+			}),
+		)
+		.mockResolvedValueOnce(new Response(null))
+		.mockResolvedValueOnce(
+			Response.json(
+				{ error: { code: 'suspended', message: 'private' } },
+				{ status: 403 },
+			),
+		);
+	const err = await invoke(
+		'uploads.attach',
+		cases['uploads.attach']!.args,
+	).catch((e: Error) => e);
+	expect(err).toMatchObject({
+		status: 403,
+		uploadId: 'upload-42',
+		message: expect.stringMatching(/suspended.*upload-42/),
+	});
+	expect(String(err)).not.toContain('private');
+	expect(spy).toHaveBeenCalledTimes(3);
+});
+it('removes read-only chapter IDs on replacement', async () => {
+	const chapters = [
+		{ id: 1, title: 'Intro', start_time: '00:00:00', url: null },
+	];
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json(chapters));
+	const args = { podcast_id: 1, episode_id: 2 };
+	await invoke('chapters.replace', {
+		...args,
+		chapters: await api.chapters.list(args),
+	});
+	expect(JSON.parse(String(spy.mock.calls[1]?.[1]?.body))).toEqual({
+		chapters: [{ title: 'Intro', start_time: '00:00:00', url: null }],
+	});
+});
+it('discloses publishing, terms and removal side effects', () => {
+	expect(plugin.endpointMeta?.['listings.submitAll']?.description).toMatch(
+		/Amazon Music.*iHeartRadio/,
+	);
+	expect(
+		plugin.endpointMeta?.['insertionPoints.update']?.description,
+	).toContain('true');
+	for (const op of ['contributors.delete', 'affiliations.delete'] as const)
+		expect(plugin.endpointMeta?.[op]?.description).toMatch(/every episode/);
 });

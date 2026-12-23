@@ -1,6 +1,6 @@
 // Different multipart operations take different named files.
 import type { FileInput } from 'corsair/http';
-import { resolveFileInput } from 'corsair/http';
+import { ApiError, resolveFileInput } from 'corsair/http';
 import { z } from 'zod';
 import type { Call } from './endpoints/operation';
 import { failure, limit, read, send } from './transport';
@@ -27,14 +27,25 @@ export async function request(credential: string, c: Call) {
 	const route = c.path.replace(/:(\w+)/g, (_, field: string) => {
 		const v = String(args[field]);
 		Reflect.deleteProperty(args, field);
+		if (
+			field === 'upload_id' &&
+			v &&
+			v !== '.' &&
+			v !== '..' &&
+			!/[\x00-\x1f\x7f]/.test(v)
+		)
+			return encodeURIComponent(v);
 		return segment(v);
 	});
-	let url = new URL('https://www.buzzsprout.com/api' + route);
+	const url = new URL('https://www.buzzsprout.com/api' + route);
 	const headers = new Headers({
 		accept: 'application/json',
 		authorization: (oauth ? 'Bearer ' : 'Token token=') + key,
 		'user-agent': 'Corsair/1.0',
 	});
+	if (c.id === 'chapters.replace' && Array.isArray(args.chapters)) {
+		args.chapters = args.chapters.map(({ id: _oldId, ...entry }) => entry);
+	}
 	let body: RequestInit['body'];
 	if (c.mode === 'draft') args.private = true;
 	if (c.method === 'GET') {
@@ -62,25 +73,46 @@ export async function request(credential: string, c: Call) {
 		} catch {
 			throw failure(c, init);
 		}
-		const dest = new URL(upload.upload_url);
-		if (dest.protocol !== 'https:' || dest.username || dest.password)
+		const uploadId = String(upload.id);
+		if (
+			!uploadId ||
+			uploadId === '.' ||
+			uploadId === '..' ||
+			/[\x00-\x1f\x7f]/.test(uploadId)
+		)
 			throw failure(c, init);
-		const id = segment(String(upload.id));
 		try {
-			await send(
+			const dest = new URL(upload.upload_url);
+			if (dest.protocol !== 'https:' || dest.username || dest.password)
+				throw failure(c, init);
+			const transfer = await send(
 				{ ...c, method: 'PUT' },
 				dest,
 				new Headers({ 'content-type': f.contentType }),
 				f.file,
 			);
+			await transfer.body?.cancel().catch(() => {});
+			headers.delete('Content-Type');
+			const finish = await send(
+				c,
+				new URL(url.href + '/' + encodeURIComponent(uploadId) + '/complete'),
+				headers,
+			);
+			const result = JSON.parse(String(await read(c, finish)));
+			if (!result || !['number', 'string'].includes(typeof result.id))
+				throw failure(c, finish);
+			return result;
 		} catch (error) {
-			// Keep the opaque session ID out of messages and URLs in thrown errors.
-			if (error instanceof Error)
-				throw Object.assign(error, { uploadId: upload.id });
-			throw error;
+			const cause =
+				error instanceof ApiError
+					? error
+					: new Error('Buzzsprout media transfer or completion failed.');
+			cause.message +=
+				' Check episodes.get before retrying. For an unfinished upload use uploads.abort with upload_id ' +
+				JSON.stringify(uploadId) +
+				'.';
+			throw Object.assign(cause, { uploadId: upload.id });
 		}
-		headers.delete('Content-Type');
-		url = new URL(url.href + '/' + id + '/complete');
 	} else if (Object.keys(args).length) {
 		const files = c.id.startsWith('soundbites.')
 			? []

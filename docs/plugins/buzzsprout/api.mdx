@@ -97,7 +97,7 @@ string | {
 
 `affiliations.delete`
 
-Delete the brand affiliation.
+Delete the brand affiliation and remove its sponsor link from every episode.
 
 **Risk:** `destructive`
 
@@ -338,6 +338,7 @@ await corsair.buzzsprout.api.chapters.replace({
 
 ```text
 {
+  id?: string | number,
   title: string,
   start_time: number | string,
   url?: string | null,
@@ -371,9 +372,9 @@ await corsair.buzzsprout.api.chapters.replace({
 
 `contributors.assign`
 
-Add to episode credits or sponsor links in RSS.
+Credit the contributor on this episode. Remove the credit with contributors.unassign.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.buzzsprout.api.contributors.assign({ podcast_id: 1, episode_id: 1, contributor_id: 123 });
@@ -455,7 +456,7 @@ string | {
 
 `contributors.delete`
 
-Delete the contributor.
+Delete the contributor and remove their credit from every episode.
 
 **Risk:** `destructive`
 
@@ -1306,7 +1307,7 @@ await corsair.buzzsprout.api.insertionPoints.list({ podcast_id: 1, episode_id: 1
 
 `insertionPoints.update`
 
-Edit insertion point.
+Update the mid-roll time or eligibility. Omitting eligible sets it back to true.
 
 **Risk:** `destructive`
 
@@ -1386,7 +1387,7 @@ await corsair.buzzsprout.api.listings.list({ podcast_id: 1 });
 
 `listings.submitAll`
 
-Submit all eligible directories. Check listings.list for completion.
+Submit to all remaining eligible directories. Submission accepts Amazon Music and iHeartRadio terms where applicable. Confirm the podcaster agrees. Check listings.list for completion.
 
 **Risk:** `destructive`
 
@@ -2255,7 +2256,7 @@ await corsair.buzzsprout.api.uploads.abort({ podcast_id: 1, episode_id: 1, uploa
 
 `uploads.attach`
 
-Replace episode media and start encoding. Overage charges may apply. Check episodes.get.
+Replace media and start encoding. Overage charges may apply. Check episodes.get after a failure and use uploads.abort with the recovery ID only for unfinished uploads.
 
 **Risk:** `destructive`
 

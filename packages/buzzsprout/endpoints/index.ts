@@ -22,6 +22,7 @@ const segment = z.looseObject({
 	type: text.nullish(),
 });
 const chapter = z.strictObject({
+	id: id.optional(),
 	title: text,
 	start_time: num,
 	url: z.string().nullish(),
@@ -212,7 +213,7 @@ export const operations = {
 		'/:podcast_id/contributors/:id',
 		z.strictObject({ podcast_id: id, id: id }),
 		z.null(),
-		'Delete the contributor.',
+		'Delete the contributor and remove their credit from every episode.',
 		'empty',
 	),
 	'contributors.get': operation(
@@ -227,12 +228,12 @@ export const operations = {
 	),
 	'contributors.assign': operation(
 		'contributors.assign',
-		'destructive',
+		'write',
 		'POST',
 		'/:podcast_id/episodes/:episode_id/contributors',
 		z.strictObject({ podcast_id: id, episode_id: id, contributor_id: id }),
 		record,
-		'Add to episode credits or sponsor links in RSS.',
+		'Credit the contributor on this episode. Remove the credit with contributors.unassign.',
 		'',
 	),
 	'contributors.unassign': operation(
@@ -295,7 +296,7 @@ export const operations = {
 		'/:podcast_id/brand_affiliations/:id',
 		z.strictObject({ podcast_id: id, id: id }),
 		z.null(),
-		'Delete the brand affiliation.',
+		'Delete the brand affiliation and remove its sponsor link from every episode.',
 		'empty',
 	),
 	'affiliations.get': operation(
@@ -421,7 +422,7 @@ export const operations = {
 			eligible: flag.optional(),
 		}),
 		record,
-		'Edit insertion point.',
+		'Update the mid-roll time or eligibility. Omitting eligible sets it back to true.',
 		'',
 	),
 	'insertionPoints.delete': operation(
@@ -576,7 +577,7 @@ export const operations = {
 		'/:podcast_id/listings/submit_all',
 		z.strictObject({ podcast_id: id }),
 		z.looseObject({ id: id.nullable(), status: text }).array(),
-		'Submit all eligible directories. Check listings.list for completion.',
+		'Submit to all remaining eligible directories. Submission accepts Amazon Music and iHeartRadio terms where applicable. Confirm the podcaster agrees. Check listings.list for completion.',
 		'',
 	),
 	'soundbites.get': operation(
@@ -784,7 +785,7 @@ export const operations = {
 		'/:podcast_id/episodes/:episode_id/uploads',
 		z.strictObject({ podcast_id: id, episode_id: id, file: FileInputSchema }),
 		episode,
-		'Replace episode media and start encoding. Overage charges may apply. Check episodes.get.',
+		'Replace media and start encoding. Overage charges may apply. Check episodes.get after a failure and use uploads.abort with the recovery ID only for unfinished uploads.',
 		'upload',
 	),
 };
