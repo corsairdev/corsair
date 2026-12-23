@@ -1,7 +1,7 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { tiktokEndpointMeta } from './endpoints/catalog';
-import { tiktokOperations } from './endpoints/manifest';
+import { tiktokDefinitions, tiktokOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import type { TikTokPluginOptions } from './index';
 import { tiktok } from './index';
@@ -44,6 +44,30 @@ describe('tiktok plugin', () => {
 			oauth_2: {},
 			managed: {},
 		});
+	});
+
+	it('says how to follow a post or a draft to its end', () => {
+		const jobs = Object.entries(tiktokEndpointMeta).flatMap(([id, meta]) =>
+			'job' in meta ? [{ id, job: meta.job }] : [],
+		);
+		// Reads and the cancel start nothing to wait for.
+		expect(jobs.map((j) => j.id)).toEqual([
+			'photos.post',
+			'videos.post',
+			'videos.upload',
+		]);
+		// `unknown` because the manifest's definitions are untyped JSON Schema.
+		const { properties } = tiktokDefinitions.PublishStatus as unknown as {
+			properties: { data: { properties: { status: { enum: string[] } } } };
+		};
+		const statuses = properties.data.properties.status.enum;
+		for (const { job } of jobs) {
+			expect(tiktokOperations.some((o) => o.id === job.status.op)).toBe(true);
+			// Every status TikTok documents either ends the job or is still processing.
+			expect([...job.status.done, ...job.status.failed].sort()).toEqual(
+				statuses.filter((s) => !s.startsWith('PROCESSING_')).sort(),
+			);
+		}
 	});
 
 	it('prefers the key from options', async () => {

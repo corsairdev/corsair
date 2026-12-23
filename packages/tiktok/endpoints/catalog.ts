@@ -2,6 +2,7 @@
 // one entry per operation in tiktok-manifest.json. Risk levels follow
 // .github/PLUGIN_PR_RULES.md (R8).
 import type {
+	EndpointJob,
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
@@ -42,6 +43,20 @@ export const tiktokEndpointSchemas = {
 	'videos.upload': tiktokSchemaEntry('videos.upload'),
 } satisfies RequiredPluginEndpointSchemas<typeof tiktokEndpointsNested>;
 
+// TikTok answers a post or a draft with a publish_id and processes it afterwards.
+// A draft ends in the user's inbox and reads PUBLISH_COMPLETE only once they post
+// it themselves. No cancel: TikTok only stops a post it is still downloading from a URL.
+const publishJob = {
+	idPath: 'data.publish_id',
+	status: {
+		op: 'publishes.getStatus',
+		idArg: 'publish_id',
+		statusPath: 'data.status',
+		done: ['SEND_TO_USER_INBOX', 'PUBLISH_COMPLETE'],
+		failed: ['FAILED'],
+	},
+} as const satisfies EndpointJob;
+
 export const tiktokEndpointMeta = {
 	'creatorInfo.get': {
 		riskLevel: 'read',
@@ -53,6 +68,7 @@ export const tiktokEndpointMeta = {
 		irreversible: true,
 		description:
 			"Posts up to 35 photos (`photo_images`, public URLs on a verified prefix) as one photo post: `post_mode` DIRECT_POST publishes it with a title, description and privacy level (video.publish), MEDIA_UPLOAD sends it to the user's inbox to finish in TikTok (video.upload). 6 calls a minute per user.",
+		job: publishJob,
 	},
 	'publishes.cancel': {
 		riskLevel: 'destructive',
@@ -80,6 +96,7 @@ export const tiktokEndpointMeta = {
 		irreversible: true,
 		description:
 			"Starts a direct video post to the connected user's profile with a caption, privacy level, interaction settings and disclosure flags. Pass the file as `video` and it is uploaded for you. Posts from unaudited apps are private (SELF_ONLY). 6 calls a minute per user. Needs video.publish.",
+		job: publishJob,
 	},
 	'videos.query': {
 		riskLevel: 'read',
@@ -91,5 +108,6 @@ export const tiktokEndpointMeta = {
 		irreversible: true,
 		description:
 			"Sends a video to the connected user's TikTok inbox as a draft: they get a notification and finish the post in TikTok's editor. Pass the file as `video` and it is uploaded for you. At most 5 pending drafts in 24 hours; 6 calls a minute per user. Needs video.upload.",
+		job: publishJob,
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof tiktokEndpointsNested>;
