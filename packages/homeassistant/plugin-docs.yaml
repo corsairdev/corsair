@@ -1,0 +1,60 @@
+displayName: Home Assistant
+domain: home-assistant.io
+category: home
+description: "Read device states and history, run actions and fire events on your Home Assistant instance."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: {label: Long-lived access token from Profile → Security, required: true}
+    base_url: {label: Home Assistant instance URL, example: 'https://home.example.org:8123', required: true}
+  check: {op: system.status, args: {}}
+overviewNote: |
+  Use Home Assistant Core 2026.10 or later with the [REST API](https://contributors.home-assistant.io/core/internals/rest-api/) enabled. The default configuration includes history and logbook. Set `baseUrl` to the address reachable from Corsair, such as `https://home.example.org:8123`. Use HTTPS except on loopback. Only connect an instance you trust. Dashboard and profile links work too.
+  
+  For a personal connection, create a long-lived access token in your profile under Security and pass it as `key`. For example, use `homeassistant({baseUrl: process.env.HA_URL, key: process.env.HA_TOKEN})`. The token has the permissions of the user who made it.
+  
+  For [OAuth](https://contributors.home-assistant.io/core/internals/auth-api/), supply the instance as `baseUrl` when constructing the plugin. Use the app’s website URL as client ID with a callback on the same origin. Use S256 PKCE, verify state and call `exchangeHomeAssistantCode(baseUrl, clientId, code, verifier)`. Save the integration client ID, account `base_url`, access token, refresh token and absolute expiry in seconds. No client secret or scopes are needed. Each account must point to the instance that issued its token.
+  
+  Start with `states.list` to find entity IDs and `services.list` to check action names and parameters. State edits replace attributes and can trigger automations. To change a physical device, call its service. Camera, image and media player access tokens and picture URLs are omitted from state records. No signed REST webhooks are documented.
+examples:
+  read:
+    path: states.get
+    title: "Read the position of the sun"
+    args: {"entity_id": "sun.sun"}
+  write:
+    path: services.call
+    title: "Turn on the kitchen light"
+    args: {"domain": "light", "service": "turn_on", "data": {"entity_id": "light.kitchen"}}
+apiExamples:
+  system.status:
+    args: {}
+  system.config:
+    args: {}
+  system.state:
+    args: {}
+  system.components:
+    args: {}
+  system.checkConfig:
+    args: {}
+  system.errorLog:
+    args: {}
+  states.list:
+    args: {}
+  states.get:
+    args: {"entity_id": "sun.sun"}
+  states.set:
+    args: {"entity_id": "sensor.temperature", "state": "25", "attributes": {"unit_of_measurement": "°C"}}
+  states.delete:
+    args: {"entity_id": "sensor.temperature"}
+  services.list:
+    args: {}
+  services.call:
+    args: {"domain": "light", "service": "turn_on", "data": {"entity_id": "light.kitchen"}}
+  events.list:
+    args: {}
+  events.fire:
+    args: {"event_type": "front_door_pressed", "data": {"button_id": "front_door"}}
+  history.list:
+    args: {"timestamp": "2026-10-01T00:00:00+02:00", "filter_entity_id": ["sun.sun", "sensor.temperature"], "minimal_response": true, "significant_changes_only": false}
+  history.logbook:
+    args: {"entity": ["sun.sun"], "period": 1}
