@@ -22,7 +22,7 @@ export function serverRoot(value: string) {
 			u.origin +
 			u.pathname
 				.replace(
-					/\/(?:my\/(?:account|page)|projects\/[^/]+(?:\/.*)?|issues\/\d+|oauth\/applications)\/?$/,
+					/\/(?:my\/(?:account|page)|projects\/[^/]+\/(?:issues|activity|wiki|news|settings)(?:\/.*)?|issues\/\d+|oauth\/applications)\/?$/,
 					'',
 				)
 				.replace(/\/+$/, '')

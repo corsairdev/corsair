@@ -53,11 +53,19 @@ export async function send(
 			redirect: 'manual',
 			signal: AbortSignal.timeout(120000),
 		});
-		if (!response.ok) {
-			await response.body?.cancel().catch(() => {});
-			throw failure(c, response);
+		if (response.ok) return response;
+		// Error responses may contain user content. Keep only a bounded vendor code.
+		let code = '';
+		try {
+			const raw = await read(c, response);
+			const data = JSON.parse(String(raw));
+			const value = data?.error?.code;
+			if (typeof value === 'string' || typeof value === 'number')
+				code = String(value);
+		} catch {
+			/* Text and empty refusals still retain the HTTP status. */
 		}
-		return response;
+		throw failure(c, response, response.status, code);
 	} catch (e) {
 		if (e instanceof ApiError) throw e;
 		throw new Error('Redmine connection failed' + (c.write ? caution : ''));

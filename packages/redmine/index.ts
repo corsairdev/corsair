@@ -10,7 +10,6 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
-import { resolveManagedAccessToken } from 'corsair/hub';
 import { serverRoot } from './client';
 import {
 	redmineEndpointMeta,
@@ -34,10 +33,9 @@ async function stored(
 export const redmineAuthConfig = {
 	api_key: { account: ['server'] },
 	oauth_2: { account: ['server'] },
-	managed: { account: ['server'] },
 } as const satisfies PluginAuthConfig;
 export type RedminePluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	authType?: PickAuth<'api_key' | 'oauth_2'>;
 	key?: string;
 	server?: string;
 	scopes?: string[];
@@ -126,7 +124,6 @@ export function redmine<const T extends RedminePluginOptions>(
 						'edit_wiki_pages',
 						'delete_wiki_pages',
 						'manage_related_issues',
-						'admin',
 					],
 				}
 			: undefined,
@@ -157,9 +154,7 @@ export function redmine<const T extends RedminePluginOptions>(
 			if (options.authType !== (ctx.authType ?? 'api_key'))
 				throw new AuthMissingError('redmine', options.authType);
 			const fallback =
-				ctx.tenantId === 'default' &&
-				ctx.hasExplicitAccount === false &&
-				ctx.authType !== 'managed';
+				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			const host =
 				(await stored(() => ctx.keys?.get_server?.())) ??
 				(fallback ? options.server : undefined);
@@ -181,14 +176,11 @@ export function redmine<const T extends RedminePluginOptions>(
 				(!options.server || serverRoot(options.server) !== server)
 			)
 				throw new AuthMissingError('redmine', 'server');
-			const token =
-				ctx.authType === 'managed'
-					? await resolveManagedAccessToken(ctx, 'redmine')
-					: await getOAuthAccessToken(ctx, {
-							plugin: 'redmine',
-							tokenUrl: server + '/oauth/token',
-							tokenAuthMethod: 'body',
-						});
+			const token = await getOAuthAccessToken(ctx, {
+				plugin: 'redmine',
+				tokenUrl: server + '/oauth/token',
+				tokenAuthMethod: 'body',
+			});
 			const retry = ctx as { _refreshAuth?: () => Promise<string> };
 			const refresh = retry._refreshAuth;
 			if (refresh) retry._refreshAuth = async () => pack(await refresh());

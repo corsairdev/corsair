@@ -8,7 +8,7 @@ Use Redmine 6.1 with REST enabled. Copy the installation URL and the API key und
 
 Redmine requires an API key for account.update. For OAuth, have an administrator register the client at /oauth/applications on that installation. Set server on the plugin and in the account. Register the exact HTTPS callback. Use the server’s permission names as scopes. Project and membership operations use project, member and version permissions. Issues, relations, watchers, news, wiki, time and file operations use their matching permissions. Admin is needed for user and group administration. Override scopes to omit capabilities you do not need.
 
-view_project, search_project, add_project, edit_project, close_project, delete_project, select_project_publicity, select_project_modules, view_members, manage_members, manage_versions, add_subprojects, view_issues, add_issues, edit_issues, manage_issue_relations, manage_subtasks, set_issues_private, add_issue_notes, edit_issue_notes, view_private_notes, set_notes_private, delete_issues, view_issue_watchers, add_issue_watchers, delete_issue_watchers, manage_categories, view_time_entries, log_time, edit_time_entries, log_time_for_other_users, view_news, manage_news, view_files, manage_files, view_wiki_pages, view_wiki_edits, edit_wiki_pages, delete_wiki_pages, manage_related_issues, admin.
+view_project, search_project, add_project, edit_project, close_project, delete_project, select_project_publicity, select_project_modules, view_members, manage_members, manage_versions, add_subprojects, view_issues, add_issues, edit_issues, manage_issue_relations, manage_subtasks, set_issues_private, add_issue_notes, edit_issue_notes, view_private_notes, set_notes_private, delete_issues, view_issue_watchers, add_issue_watchers, delete_issue_watchers, manage_categories, view_time_entries, log_time, edit_time_entries, log_time_for_other_users, view_news, manage_news, view_files, manage_files, view_wiki_pages, view_wiki_edits, edit_wiki_pages, delete_wiki_pages, manage_related_issues. Add admin to scopes explicitly for user and group administration. Use the installation root or My account URL. A bare projects path is treated as part of the installation.
 
 Built against Redmine 6.1 stable. No native signed webhook contract in that release. Excludes add-ons and the Documents API absent from this release. Text filters accept Redmine expressions. File transfers are capped at 256 MiB.
 
@@ -32,9 +32,9 @@ await sdk.redmine.api.account.get({})
 | `account.update` | destructive | Update your name, language or email preferences. |
 | `issues.list` | read | List issues. |
 | `issues.get` | read | Get one issue. |
-| `issues.create` | destructive | Create issue. May notify watchers. |
-| `issues.update` | destructive | Edit issue. May move the issue, change visibility or notify watchers. |
-| `issues.delete` | destructive | Delete the issue. |
+| `issues.create` | write | Create an issue. Project notifications may reach watchers. Use issues.addWatcher for additional recipients. |
+| `issues.update` | destructive | Move an issue, change visibility or add notes. Redmine may notify watchers. Use issues.addWatcher to subscribe someone. |
+| `issues.delete` | destructive | Delete this issue, its sub-issues and their logged time. |
 | `projects.list` | read | List projects. |
 | `projects.get` | read | Get one project. |
 | `projects.create` | destructive | Create project. |
@@ -81,7 +81,7 @@ await sdk.redmine.api.account.get({})
 | `news.delete` | destructive | Delete the news. |
 | `projects.editDetails` | write | Edit descriptive fields without moving the record or changing access. |
 | `versions.editDetails` | write | Edit descriptive fields without moving the record or changing access. |
-| `issues.editDetails` | destructive | Edit descriptive fields without moving the record or changing access. May notify watchers. |
+| `issues.editDetails` | write | Edit issue text and custom fields. Redmine may notify existing watchers. |
 | `projects.archive` | destructive | Archive the project. |
 | `projects.unarchive` | destructive | Unarchive the project. |
 | `projects.close` | destructive | Close the project. |

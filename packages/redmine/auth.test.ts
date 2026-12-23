@@ -24,7 +24,7 @@ it('keeps context paths and rejects unsafe URLs', () => {
 	for (const path of [
 		'',
 		'/my/account',
-		'/projects/guide?x',
+		'/projects/guide/issues?x',
 		'/my/page#recent',
 	])
 		expect(serverRoot(server + path)).toBe(server);

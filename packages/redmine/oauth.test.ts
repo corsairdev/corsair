@@ -98,23 +98,36 @@ it('renews once and stores the rotated token after a 401', async () => {
 		cleanup();
 	}
 });
-it('ignores options in managed mode', async () => {
-	const plugin = redmine({
-		authType: 'managed',
-		key: 'unused',
-	});
-	const ctx = {
-		tenantId: 'default',
-		hasExplicitAccount: false,
-		authType: 'managed',
-		keys: {
-			get_server: async () => 'https://tracker.example.org/team',
-			get_access_token: async () => null,
-			get_refresh_token: async () => null,
-			get_expires_at: async () => null,
-		},
-	};
-	await expect(plugin.keyBuilder!(ctx as never, 'endpoint')).rejects.toThrow(
-		/auth-missing:redmine:managed/,
-	);
-});
+
+it.each(['oauth_2'] as const)(
+	'uses a saved %s token when Hub holds the client credentials',
+	async (authType) => {
+		const plugin = redmine({
+			authType,
+			server: 'https://cloud.example.org',
+			key: 'unused',
+		});
+		const ctx = {
+			authType,
+			tenantId: 'default',
+			hasExplicitAccount: false,
+			hub: {
+				apiUrl: 'https://hub.test',
+				projectApiKey: 'example',
+				signingSecret: 'example',
+			},
+			keys: {
+				get_server: async () => 'https://cloud.example.org',
+				get_access_token: async () => 'saved-access',
+				get_refresh_token: async () => null,
+				get_expires_at: async () => String(Date.now() + 3600000),
+				get_integration_credentials: async () => ({}),
+			},
+		};
+		const spy = jest.spyOn(globalThis, 'fetch');
+		const key = await plugin.keyBuilder!(ctx as never, 'endpoint');
+		expect(key).toContain('saved-access');
+		expect(key).not.toContain('unused');
+		expect(spy).not.toHaveBeenCalled();
+	},
+);

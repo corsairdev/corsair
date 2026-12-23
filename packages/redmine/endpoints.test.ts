@@ -100,12 +100,12 @@ it('preserves rate limits without exposing the response', async () => {
 		async () =>
 			new Response('private content', {
 				status: 429,
-				headers: { 'retry-after': '9' },
+				headers: { 'retry-after': '61' },
 			}),
 	);
 	const err = await invoke(check, cases[check]!.args).catch((e: Error) => e);
 	expect(err).toBeInstanceOf(ApiError);
-	expect(err).toMatchObject({ status: 429, retryAfter: 9000 });
+	expect(err).toMatchObject({ status: 429, retryAfter: 61000 });
 	expect(JSON.stringify(err)).not.toContain('private content');
 	expect(spy).toHaveBeenCalledTimes(1);
 });
@@ -124,4 +124,52 @@ it('rejects malformed replies', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockImplementation(async () => Response.json({}));
 	await expect(invoke(check, cases[check]!.args)).rejects.toThrow();
+});
+
+it('retries a short throttle on a read and never on a change', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '1' } }),
+		)
+		.mockResolvedValueOnce(Response.json(cases[check]!.reply));
+	await invoke(check, cases[check]!.args);
+	expect(spy).toHaveBeenCalledTimes(2);
+	const [name, item] = Object.entries(cases).find(
+		([, v]) => v.risk === 'destructive',
+	)!;
+	spy.mockResolvedValueOnce(new Response(null, { status: 429 }));
+	await expect(invoke(name, item.args)).rejects.toMatchObject({ status: 429 });
+	expect(spy).toHaveBeenCalledTimes(3);
+});
+
+it('only advertises sign-in methods available on a customer server', () => {
+	expect(Object.keys(plugin.authConfig!)).toEqual(['api_key', 'oauth_2']);
+});
+
+it('separates routine issue edits from watcher and access changes', () => {
+	expect(plugin.endpointMeta?.['issues.create']?.riskLevel).toBe('write');
+	expect(plugin.endpointMeta?.['issues.editDetails']?.riskLevel).toBe('write');
+	expect(plugin.endpointMeta?.['issues.delete']?.description).toMatch(
+		/sub-issues.*time/,
+	);
+	expect(
+		redmineEndpointSchemas['issues.update'].input.safeParse({
+			id: 1,
+			issue: { watcher_user_ids: [2] },
+		}).success,
+	).toBe(false);
+	expect(
+		redmineEndpointSchemas['issues.create'].input.safeParse({
+			issue: { project_id: 1, subject: 'x', is_private: true },
+		}).success,
+	).toBe(false);
+	expect(
+		redmine({ server: 'https://tracker.example.org' }).oauthConfig?.scopes,
+	).not.toContain('admin');
+});
+it('preserves the full installation path on a projects host', () => {
+	expect(
+		redmine({ server: 'https://host/projects/redmine' }).oauthConfig?.authUrl,
+	).toBe('https://host/projects/redmine/oauth/authorize');
 });

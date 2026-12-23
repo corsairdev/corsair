@@ -39,9 +39,9 @@ await corsair.redmine.api.issues.addWatcher({ id: 1, user_id: 2 });
 
 `issues.create`
 
-Create issue. May notify watchers.
+Create an issue. Project notifications may reach watchers. Use issues.addWatcher for additional recipients.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.redmine.api.issues.create({
@@ -70,12 +70,10 @@ await corsair.redmine.api.issues.create({
   fixed_version_id?: string | number | null,
   assigned_to_id?: string | number | null,
   parent_issue_id?: string | number | null,
-  is_private?: boolean,
   start_date?: string | null,
   due_date?: string | null,
   estimated_hours?: number | string | null,
   done_ratio?: number | string,
-  watcher_user_ids?: (string | number)[],
   custom_fields?: {
     id: string | number,
     name?: string,
@@ -122,7 +120,7 @@ await corsair.redmine.api.issues.create({
 
 `issues.delete`
 
-Delete the issue.
+Delete this issue, its sub-issues and their logged time.
 
 **Risk:** `destructive`
 
@@ -147,9 +145,9 @@ await corsair.redmine.api.issues.delete({ id: 1 });
 
 `issues.editDetails`
 
-Edit descriptive fields without moving the record or changing access. May notify watchers.
+Edit issue text and custom fields. Redmine may notify existing watchers.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.redmine.api.issues.editDetails({
@@ -329,7 +327,7 @@ await corsair.redmine.api.issues.removeWatcher({ id: 1, userId: 1 });
 
 `issues.update`
 
-Edit issue. May move the issue, change visibility or notify watchers.
+Move an issue, change visibility or add notes. Redmine may notify watchers. Use issues.addWatcher to subscribe someone.
 
 **Risk:** `destructive`
 
@@ -367,7 +365,6 @@ await corsair.redmine.api.issues.update({
   due_date?: string | null,
   estimated_hours?: number | string | null,
   done_ratio?: number | string,
-  watcher_user_ids?: (string | number)[],
   custom_fields?: {
     id: string | number,
     name?: string,

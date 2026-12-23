@@ -112,7 +112,7 @@ export const operations = {
 	),
 	'issues.create': operation(
 		'issues.create',
-		'destructive',
+		'write',
 		'POST',
 		'/issues.json',
 		z.strictObject({
@@ -127,18 +127,18 @@ export const operations = {
 				fixed_version_id: id.nullish(),
 				assigned_to_id: id.nullish(),
 				parent_issue_id: id.nullish(),
-				is_private: flag.optional(),
+
 				start_date: z.string().nullish(),
 				due_date: z.string().nullish(),
 				estimated_hours: num.nullish(),
 				done_ratio: num.optional(),
-				watcher_user_ids: id.array().optional(),
+
 				custom_fields: custom,
 				uploads,
 			}),
 		}),
 		z.looseObject({ issue: item }),
-		'Create issue. May notify watchers.',
+		'Create an issue. Project notifications may reach watchers. Use issues.addWatcher for additional recipients.',
 		'',
 	),
 	'issues.update': operation(
@@ -164,7 +164,7 @@ export const operations = {
 				due_date: z.string().nullish(),
 				estimated_hours: num.nullish(),
 				done_ratio: num.optional(),
-				watcher_user_ids: id.array().optional(),
+
 				custom_fields: custom,
 				uploads,
 				notes: z.string().optional(),
@@ -172,7 +172,7 @@ export const operations = {
 			}),
 		}),
 		z.null(),
-		'Edit issue. May move the issue, change visibility or notify watchers.',
+		'Move an issue, change visibility or add notes. Redmine may notify watchers. Use issues.addWatcher to subscribe someone.',
 		'empty',
 	),
 	'issues.delete': operation(
@@ -182,7 +182,7 @@ export const operations = {
 		'/issues/:id.json',
 		z.strictObject({ id: id }),
 		z.null(),
-		'Delete the issue.',
+		'Delete this issue, its sub-issues and their logged time.',
 		'empty',
 	),
 	'projects.list': operation(
@@ -838,7 +838,7 @@ export const operations = {
 	),
 	'issues.editDetails': operation(
 		'issues.editDetails',
-		'destructive',
+		'write',
 		'PUT',
 		'/issues/:id.json',
 		z.strictObject({
@@ -850,7 +850,7 @@ export const operations = {
 			}),
 		}),
 		z.null(),
-		'Edit descriptive fields without moving the record or changing access. May notify watchers.',
+		'Edit issue text and custom fields. Redmine may notify existing watchers.',
 		'empty',
 	),
 	'projects.archive': operation(
