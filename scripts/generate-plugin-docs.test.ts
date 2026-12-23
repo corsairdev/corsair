@@ -448,3 +448,48 @@ test('invalid plugin YAML preserves existing pages and navigation in both modes'
 		assert.deepEqual(result, { ok: true, pluginId: 'demo' });
 	}
 });
+
+test('OAuth setup overrides are independent, escaped and leave API keys alone', () => {
+	const multi = { ...options, authTypes: ['managed', 'oauth_2', 'api_key'] };
+	const render = (authInstructions?: { managed?: string; oauth_2?: string }) =>
+		buildMainMdx({ ...multi, docsConfig: { authInstructions } });
+	const baseline = render();
+	assert.match(baseline, /Corsair hosts the OAuth app/);
+	assert.match(baseline, /\*\*client secret\*\*/);
+	assert.equal(render({ managed: '  ', oauth_2: '' }), baseline);
+	assert.equal(
+		render({ managed: 'Pending <review>' }),
+		baseline.replace(
+			'No setup required. Corsair hosts the OAuth app for **Demo** — your tenants connect through Hub when they sign in.',
+			'Pending &lt;review&gt;',
+		),
+	);
+	const publicClient = render({ oauth_2: 'Use `client_id` with {PKCE}.' });
+	assert.match(publicClient, /Use `client_id` with &#123;PKCE&#125;\./);
+	assert.match(publicClient, /Corsair hosts the OAuth app/);
+	assert.doesNotMatch(publicClient, /client secret/);
+	const both = render({ managed: 'Pending review.', oauth_2: 'Use PKCE.' });
+	assert.doesNotMatch(both, /Corsair hosts the OAuth app|client secret/);
+	assert.match(both, /Supply `api_key`/);
+	assert.match(both, /Pending review\./);
+	assert.match(both, /Use PKCE\./);
+});
+
+test('a shared factory note appears once before multiple tabs or inside the only tab', () => {
+	const docsConfig = { factory: { note: 'Use the <region> setting.' } };
+	const single = buildMainMdx({ ...options, docsConfig });
+	const multiple = buildMainMdx({
+		...options,
+		authTypes: ['api_key', 'managed', 'oauth_2'],
+		docsConfig,
+	});
+	for (const page of [single, multiple])
+		assert.equal(page.split('Use the &lt;region&gt; setting.').length, 2);
+	assert.ok(
+		single.indexOf('Use the &lt;region&gt;') > single.indexOf('<Tab title='),
+	);
+	assert.ok(
+		multiple.indexOf('Use the &lt;region&gt;') <
+			multiple.indexOf('<Tab title='),
+	);
+});
