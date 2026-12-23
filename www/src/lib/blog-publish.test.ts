@@ -8,6 +8,7 @@ import {
 	parsePostInput,
 	refusal,
 	toPostInput,
+	versionOf,
 } from './blog-publish';
 
 const post = {
@@ -77,29 +78,42 @@ describe('parsePostInput', () => {
 });
 
 describe('refusal', () => {
-	const live = { status: 'published', title: 'Oura MCP' } as const;
-	const draft = { status: 'draft', title: 'Oura MCP' } as const;
+	const updatedAt = new Date('2026-12-23T09:00:00.123Z');
+	const live = { slug: 'oura-mcp', title: 'Oura', updatedAt } as const;
+	const stored = { ...live, status: 'published' } as const;
+	const draft = { ...live, status: 'draft' } as const;
+	const edit = { ...stored, version: versionOf(stored) };
 
-	it('never puts a new post over a live one', () => {
-		assert.match(
-			refusal('publish', post.slug, live, 'published') ?? '',
-			/live/,
-		);
-		assert.equal(refusal('publish', post.slug, draft, 'published'), null);
-		assert.equal(refusal('publish', post.slug, undefined, 'published'), null);
+	it('never puts a new post over one that exists', () => {
+		assert.match(refusal('publish', edit, stored) ?? '', /already exists/);
+		assert.match(refusal('publish', edit, draft) ?? '', /already exists/);
+		assert.equal(refusal('publish', edit, undefined), null);
 	});
 
-	it('updates only a post that exists, so an edit cannot make a second page', () => {
+	it('updates only the post that was pulled', () => {
+		assert.equal(refusal('update', edit, stored), null);
+		// Imported posts share update times, so the time alone isn't enough.
+		const other = { ...stored, slug: 'splitwise-mcp' };
 		assert.match(
-			refusal('update', 'new', undefined, 'published') ?? '',
-			/no post/,
+			refusal('update', { ...edit, slug: other.slug }, other) ?? '',
+			/edit of "oura-mcp"/,
 		);
-		assert.equal(refusal('update', post.slug, live, 'published'), null);
+		assert.match(refusal('update', edit, undefined) ?? '', /no post/);
+		assert.match(
+			refusal('update', { ...edit, version: undefined }, stored) ?? '',
+			/Pull/,
+		);
+	});
+
+	it('refuses an edit of a post that changed since it was pulled', () => {
+		const newer = { ...stored, updatedAt: new Date('2026-12-23T09:05:00Z') };
+		assert.match(refusal('update', edit, newer) ?? '', /changed after/);
 	});
 
 	it('never takes a live post down', () => {
-		assert.match(refusal('update', post.slug, live, 'draft') ?? '', /down/);
-		assert.equal(refusal('update', post.slug, draft, 'draft'), null);
+		const toDraft = { ...edit, status: 'draft' } as const;
+		assert.match(refusal('update', toDraft, stored) ?? '', /down/);
+		assert.equal(refusal('update', toDraft, draft), null);
 	});
 });
 
@@ -125,7 +139,7 @@ describe('toPostInput', () => {
 		const stored = {
 			...parsed,
 			publishedAt: publishedAt ?? null,
-			updatedAt: new Date(),
+			updatedAt: new Date('2026-12-02T10:00:00.000Z'),
 			metaTitle: null,
 			metaDescription: null,
 			coverImage: null,
@@ -134,6 +148,7 @@ describe('toPostInput', () => {
 		};
 		assert.deepEqual(toPostInput(stored), {
 			...post,
+			version: 'oura-mcp@2026-12-02T10:00:00.000Z',
 			author: 'Corsair Team',
 			status: 'published',
 			publishedAt: '2026-12-01T10:00:00.000Z',

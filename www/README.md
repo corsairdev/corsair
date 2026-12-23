@@ -55,14 +55,14 @@ pnpm blog:pull oura-mcp       # saves oura-mcp.md
 pnpm blog:update oura-mcp.md
 ```
 
-`blog:publish` never replaces a live post, and `blog:update` never makes a new one, so a copied file or a changed slug can't overwrite a page or double it.
+`blog:publish` never replaces a post, and `blog:update` only changes the one it was pulled from. The `version` line at the top of the file says which post and which edit that is; both commands keep it up to date. If someone else changed the post in the meantime, the update is refused: pull it again.
 
 A post can hold H2 and H3 headings, paragraphs, lists, quotes, links, code blocks (```` ```toml title="config.toml" ````) and images; anything else is refused with a message that names it.
 
 To undo a change, copy the old text back from `blog_post_version`. Another column, like `share_image` or `faqs`, goes in `SET` the same way:
 
 ```sql
-UPDATE blog_post p SET title = v.title, description = v.description, body = v.body
+UPDATE blog_post p SET title = v.title, description = v.description, body = v.body, updated_at = now()
 FROM (
   SELECT (jsonb_populate_record(NULL::blog_post, post)).*
   FROM blog_post_version WHERE id = 123
@@ -72,7 +72,7 @@ WHERE p.slug = v.slug;
 
 The first version of each of the 105 posts that came from Sanity is its original Sanity record, kept for reference. This statement doesn't match it.
 
-An edit made in the database shows on the site within a day. Update any post to show it now.
+An edit made in the database shows on the site within a day. Update a published post to show it now.
 
 `BLOG_PUBLISH_TOKEN` is set on the site too. `BLOG_SITE_URL` publishes to another address, such as a preview.
 

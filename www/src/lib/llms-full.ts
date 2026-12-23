@@ -252,7 +252,7 @@ export function portableTextToMarkdown(
 
 		const heading = HEADINGS[block.style ?? ''];
 		// A soft line break would end a heading early or drop out of a quote.
-		if (heading) out.push(`${heading} ${text.replace(/\s*\n\s*/g, ' ')}`);
+		if (heading) out.push(`${heading} ${line.replace(/\s*\n\s*/g, ' ')}`);
 		else if (block.style === 'blockquote')
 			out.push(`> ${escapeLineStarts(text).replace(/\n/g, '\n> ')}`);
 		else out.push(escapeLineStarts(text));

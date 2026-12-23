@@ -185,6 +185,12 @@ export function blocksFromMarkdown(markdown: string): BlogBlock[] {
 	for (const token of marked.lexer(markdown)) {
 		if (token.type === 'space') continue;
 		if (token.type === 'heading' && (token.depth === 2 || token.depth === 3)) {
+			const { children } = inline(token.tokens ?? [], '');
+			if (children.some((span) => span.text.includes('\n'))) {
+				throw new BlogMarkdownError(
+					`Heading "${token.text}" has a line break. Write it on one line.`,
+				);
+			}
 			addText(token.tokens ?? [], `h${token.depth}`);
 		} else if (token.type === 'paragraph') {
 			const [first, ...rest] = token.tokens ?? [];

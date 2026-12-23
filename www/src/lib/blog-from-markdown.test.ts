@@ -72,6 +72,25 @@ describe('blocksFromMarkdown', () => {
 			}
 	});
 
+	it('refuses a line break in a heading, which could not be edited later', () => {
+		assert.throws(() => blocksFromMarkdown('one  \ntwo\n---'), /line break/);
+		const [heading] = blocksFromMarkdown('one\ntwo\n---') as PortableBlock[];
+		assert.equal(heading?.children?.[0]?.text, 'one two');
+		assert.equal(
+			portableTextToMarkdown(
+				[
+					{
+						_type: 'block',
+						style: 'h2',
+						children: [{ _type: 'span', text: 'one\ntwo' }],
+					},
+				],
+				{ forEditing: true },
+			),
+			'## one two',
+		);
+	});
+
 	it('joins a line that only wraps in the file', () => {
 		const [block] = blocksFromMarkdown('one\ntwo') as PortableBlock[];
 		assert.equal(block?.children?.[0]?.text, 'one two');

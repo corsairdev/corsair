@@ -1,4 +1,4 @@
-import { eq, inArray, sql } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { ZodError, z } from 'zod';
 
 import { db } from '@/db';
@@ -10,6 +10,7 @@ import {
 	parsePostInput,
 	refusal,
 	toPostInput,
+	versionOf,
 } from '@/lib/blog-publish';
 import { refreshBlogPost } from '@/lib/blog-refresh';
 
@@ -60,15 +61,6 @@ async function save(request: Request, action: 'publish' | 'update') {
 		throw error;
 	}
 
-	const [current] = await db
-		.select({ status: blogPost.status, title: blogPost.title })
-		.from(blogPost)
-		.where(eq(blogPost.slug, post.slug));
-	const refused = refusal(action, post.slug, current, post.status);
-	if (refused) {
-		return Response.json({ message: refused }, { status: current ? 409 : 404 });
-	}
-
 	const names = imageNamesOf(post);
 	const stored = await db
 		.select({ name: blogImage.name })
@@ -83,7 +75,7 @@ async function save(request: Request, action: 'publish' | 'update') {
 	}
 
 	const now = new Date();
-	const { slug, publishedAt, ...fields } = post;
+	const { slug, publishedAt, version: _, ...fields } = post;
 	// A draft has no publish date until the day it goes live.
 	const firstPublished = fields.status === 'published' ? now : null;
 	const row = {
@@ -96,33 +88,51 @@ async function save(request: Request, action: 'publish' | 'update') {
 		shareImage: fields.shareImage ?? null,
 		updatedAt: now,
 	};
-	const [saved] = await db
-		.insert(blogPost)
-		.values({ ...row, slug, publishedAt: publishedAt ?? firstPublished })
-		.onConflictDoUpdate({
-			target: blogPost.slug,
-			set: {
-				...row,
-				// An edit keeps the first publish date unless the post names one.
-				publishedAt:
-					publishedAt ??
-					sql`coalesce(${blogPost.publishedAt}, ${firstPublished})`,
-			},
-			// `current` again, in case another save came in between.
-			setWhere:
-				action === 'publish'
-					? sql`${blogPost.status} = 'draft'`
-					: sql`${blogPost.status} = 'draft' or excluded.status = 'published'`,
-		})
-		.returning({ slug: blogPost.slug, status: blogPost.status });
+	const result = await db.transaction(async (tx) => {
+		// Locked, so the check still holds when the row is written.
+		const [current] = await tx
+			.select()
+			.from(blogPost)
+			.where(eq(blogPost.slug, slug))
+			.for('update');
+		const refused = refusal(action, post, current);
+		if (refused) return { refused, status: current ? 409 : 404 };
 
-	if (!saved) {
+		const [saved] = current
+			? await tx
+					.update(blogPost)
+					// An edit keeps the first publish date unless the post names one.
+					.set({
+						...row,
+						publishedAt: publishedAt ?? current.publishedAt ?? firstPublished,
+					})
+					.where(eq(blogPost.slug, slug))
+					.returning()
+			: await tx
+					.insert(blogPost)
+					.values({ ...row, slug, publishedAt: publishedAt ?? firstPublished })
+					.onConflictDoNothing()
+					.returning();
+		return saved
+			? { saved }
+			: {
+					refused: `"${slug}" was just published by someone else.`,
+					status: 409,
+				};
+	});
+
+	if (!result.saved) {
 		return Response.json(
-			{ message: `"${slug}" was just published by someone else.` },
-			{ status: 409 },
+			{ message: result.refused },
+			{ status: result.status },
 		);
 	}
 
+	const { saved } = result;
 	if (saved.status === 'published') refreshBlogPost(saved.slug);
-	return Response.json(saved);
+	return Response.json({
+		slug: saved.slug,
+		status: saved.status,
+		version: versionOf(saved),
+	});
 }

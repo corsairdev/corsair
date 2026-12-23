@@ -67,6 +67,10 @@ async function upload(image: string, folder: string): Promise<string> {
 	const type = TYPES[path.extname(file).toLowerCase()];
 	if (!type) throw new Error(`${image}: use a PNG, JPEG, WebP or GIF file`);
 	const body = new Uint8Array(fs.readFileSync(file));
+	// Vercel takes 4.5 MB in one request.
+	if (body.length > 4_000_000) {
+		throw new Error(`${image} is over 4 MB. Make it smaller first.`);
+	}
 	return (await call('/api/blog/images', { type, body })).src;
 }
 
@@ -79,7 +83,8 @@ const engines = {
 
 async function save(target: string, method: 'POST' | 'PUT') {
 	const file = path.resolve(here, target);
-	const { data, content } = matter(fs.readFileSync(file, 'utf8'), { engines });
+	const source = fs.readFileSync(file, 'utf8');
+	const { data, content } = matter(source, { engines });
 	const folder = path.dirname(file);
 
 	for (const field of ['shareImage', 'coverImage']) {
@@ -105,6 +110,14 @@ async function save(target: string, method: 'POST' | 'PUT') {
 		type: 'application/json',
 		body: JSON.stringify({ ...data, markdown }),
 	});
+	// The file now holds this version, so it can be edited and updated again.
+	fs.writeFileSync(
+		file,
+		source.replace(
+			/^---\r?\n(version: .*\r?\n)?/,
+			() => `---\nversion: ${saved.version}\n`,
+		),
+	);
 	console.log(
 		saved.status === 'published'
 			? `Live: ${new URL(`/blog/${saved.slug}`, SITE)}`

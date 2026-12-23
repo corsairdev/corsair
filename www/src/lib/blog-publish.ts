@@ -45,6 +45,8 @@ const text = z.string().trim().min(1);
 /** What a post is published from. The body is Markdown. */
 export const postInput = z
 	.object({
+		// From a pulled post, for an update. A new post has none.
+		version: text.optional(),
 		slug: z
 			.string()
 			.max(96)
@@ -82,26 +84,42 @@ export function parsePostInput(input: unknown) {
 	return { ...post, body: body as PortableTextBlock[] };
 }
 
-type Status = (typeof blogPost.$inferSelect)['status'];
+type Stored = Pick<
+	typeof blogPost.$inferSelect,
+	'slug' | 'title' | 'status' | 'updatedAt'
+>;
+
+/** Which post, and which edit of it, a pulled file holds. */
+export function versionOf(post: Pick<Stored, 'slug' | 'updatedAt'>): string {
+	return `${post.slug}@${post.updatedAt.toISOString()}`;
+}
 
 /**
- * Why a post can't be saved over the one stored at its slug, or null when it
- * can. A live post is only changed on purpose, keeps its page and its address.
+ * Why a post can't be saved, or null when it can. A new post never replaces
+ * one, and an edit only replaces the text it was made from.
  */
 export function refusal(
 	action: 'publish' | 'update',
-	slug: string,
-	stored: { status: Status; title: string } | undefined,
-	status: Status,
+	post: Pick<Stored, 'slug' | 'status'> & { version?: string },
+	stored: Stored | undefined,
 ): string | null {
-	if (action === 'update' && !stored) {
-		return `There is no post "${slug}" to update. A post can't change its slug.`;
-	}
-	if (stored?.status !== 'published') return null;
+	const { slug, version } = post;
 	if (action === 'publish') {
-		return `"${slug}" is live: "${stored.title}". Use another slug, or update that post.`;
+		return stored
+			? `"${slug}" already exists: "${stored.title}". Use another slug, or pull that post and update it.`
+			: null;
 	}
-	return status === 'draft'
+
+	const pulled = version?.split('@')[0];
+	if (pulled && pulled !== slug) {
+		return `This is an edit of "${pulled}", not of "${slug}". A post can't change its slug.`;
+	}
+	if (!stored) return `There is no post "${slug}" to update.`;
+	if (!version) return `Pull "${slug}" first, and edit that file.`;
+	if (version !== versionOf(stored)) {
+		return `"${slug}" changed after you pulled it. Pull it again, and make your edit there.`;
+	}
+	return stored.status === 'published' && post.status === 'draft'
 		? `"${slug}" is live. Saving it as a draft would take it down.`
 		: null;
 }
@@ -131,6 +149,8 @@ export function toPostInput(
 		([, value]) => value != null && !(Array.isArray(value) && !value.length),
 	);
 	return {
+		// First, where scripts/blog.ts keeps it up to date.
+		version: versionOf(post),
 		...(Object.fromEntries(filled) as Omit<
 			z.input<typeof postInput>,
 			'markdown'
