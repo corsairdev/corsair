@@ -1,0 +1,337 @@
+---
+title: "Apache Superset API: Sources"
+sidebarTitle: "Sources"
+description: "Apache Superset API reference for Sources: 6 `superset.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Apache Superset API reference](/plugins/superset/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## compatible
+
+`sources.compatible`
+
+Get compatible metrics and dimensions
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.sources.compatible({
+	datasource_type: 'table',
+	datasource_id: 1,
+	body: {
+		dimension_grains: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasource_type` | `number \| string` | Yes | — |
+| `datasource_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dimension_grains?: Record<string, JsonValue>,
+  selected_dimensions?: string[],
+  selected_metrics?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## get
+
+`sources.get`
+
+Get datasource metadata and capabilities
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.sources.get({ datasource_type: 'table', datasource_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasource_type` | `number \| string` | Yes | — |
+| `datasource_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## list
+
+`sources.list`
+
+List datasets and semantic views combined
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.sources.list({
+	q: { page: 0, page_size: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  columns?: string[],
+  filters?: {
+    col: string,
+    opr: string,
+    value: JsonValue
+  }[],
+  keys?: (list_columns | order_columns | label_columns | description_columns | list_title | none)[],
+  order_column?: string,
+  order_direction?: asc | desc,
+  page?: number,
+  page_size?: number,
+  select_columns?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## query
+
+`sources.query`
+
+Query a semantic datasource as JSON or Arrow
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.sources.query({
+	datasource_type: 'table',
+	datasource_id: 1,
+	body: { cache_timeout: -1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasource_type` | `number \| string` | Yes | — |
+| `datasource_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cache_timeout?: number | null,
+  dimensions?: JsonValue[],
+  filters?: (
+    {
+      col: JsonValue,
+      grain?: string | null,
+      isExtra?: boolean,
+      op: == | != |
+    > | < |>= | <= | LIKE | NOT LIKE | ILIKE | NOT ILIKE | IS NULL | IS NOT NULL | IN | NOT IN | IS TRUE | IS FALSE | TEMPORAL_RANGE | CONTAINS_ANY | CONTAINS_ALL | IS_EMPTY | IS_NOT_EMPTY | LENGTH_EQUALS | LENGTH_GREATER_THAN | LENGTH_LESS_THAN | LENGTH_GREATER_THAN_OR_EQUALS | LENGTH_LESS_THAN_OR_EQUALS, val?: JsonValue | null}
+  )[],
+  force?: boolean,
+  limit?: number | null,
+  metrics?: JsonValue[],
+  offset?: number,
+  order?: {
+    column: string,
+    descending?: boolean
+  }[],
+  result_format?: csv | json | xlsx | arrow,
+  semantic_selection_version?: string | null,
+  time_column?: string | null,
+  time_grain?: string | null,
+  time_range?: string | null,
+  use_cache?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+} | {
+  result: JsonValue[],
+  count?: number | string | null,
+  ids?: (number | string)[] | null,
+  etag?: string
+} | {
+  task_ids: string[],
+  cursor?: string | null
+} | {
+  job_id: number | string
+} | {
+  cache_key: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## validateExpression
+
+`sources.validateExpression`
+
+Validate a SQL expression against a datasource
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.sources.validateExpression({
+	datasource_type: 'table',
+	datasource_id: 1,
+	body: { expression: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasource_type` | `number \| string` | Yes | — |
+| `datasource_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  clause?: WHERE | HAVING,
+  expression: string,
+  expression_type?: column | metric | where | having
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## values
+
+`sources.values`
+
+Get possible values for a datasource column
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.sources.values({ datasource_type: 'table', datasource_id: 1, column_name: 'owners' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasource_type` | `number \| string` | Yes | — |
+| `datasource_id` | `number \| string` | Yes | — |
+| `column_name` | `number \| string` | Yes | — |
+| `q` | `string` | No | — |
+| `semantic_selection_version` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+

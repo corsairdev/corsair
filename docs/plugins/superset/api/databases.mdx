@@ -1,0 +1,1211 @@
+---
+title: "Apache Superset API: Databases"
+sidebarTitle: "Databases"
+description: "Apache Superset API reference for Databases: 29 `superset.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Apache Superset API reference](/plugins/superset/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## available
+
+`databases.available`
+
+Get names of databases currently available
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.available({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## catalogs
+
+`databases.catalogs`
+
+Get all catalogs from a database
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.catalogs({ pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  force?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## create
+
+`databases.create`
+
+Create a new database
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.databases.create({
+	body: { database_name: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  allow_ctas?: boolean,
+  allow_cvas?: boolean,
+  allow_dml?: boolean,
+  allow_file_upload?: boolean,
+  allow_run_async?: boolean,
+  cache_timeout?: number | null,
+  configuration_method?: sqlalchemy_form | dynamic_form,
+  database_name: string,
+  driver?: string | null,
+  engine?: string | null,
+  expose_in_sqllab?: boolean,
+  external_url?: string | null,
+  extra?: string,
+  force_ctas_schema?: string | null,
+  impersonate_user?: boolean,
+  is_managed_externally?: boolean | null,
+  masked_encrypted_extra?: string | null,
+  parameters?: Record<string, JsonValue>,
+  server_cert?: string | null,
+  sqlalchemy_uri?: string,
+  ssh_tunnel?: {
+    id?: number | string | null,
+    password?: string,
+    private_key?: string,
+    private_key_password?: string,
+    server_address?: string,
+    server_host_key?: string | null,
+    server_port?: number,
+    username?: string
+  } | null,
+  uuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## delete
+
+`databases.delete`
+
+Delete a database
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.databases.delete({ pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## export
+
+`databases.export`
+
+Download database(s) and associated dataset(s) as a zip file
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.export({
+	q: [1, 2, 3],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `(number \| string)[]` | Yes | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+} | Record<string, JsonValue>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## extraHints
+
+`databases.extraHints`
+
+Get hints for the masked fields of a database's encrypted extra
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.extraHints({ pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## extraMetadata
+
+`databases.extraMetadata`
+
+Get table extra metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.extraMetadata({ pk: 1, name: 'Revenue' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `schema` | `string` | No | — |
+| `catalog` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## functions
+
+`databases.functions`
+
+Get function names supported by a database
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.functions({ pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## get
+
+`databases.get`
+
+Get a database
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.get({ pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## import
+
+`databases.import`
+
+Import database(s) with associated datasets
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.databases.import({
+	body: {
+		formData: { base64: 'YSxiCjEsMgo=', filename: 'bundle.zip' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  encrypted_extra_secrets?: string,
+  formData: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  ignore_unknown_fields?: boolean,
+  overwrite?: boolean,
+  passwords?: string,
+  ssh_tunnel_passwords?: string,
+  ssh_tunnel_private_key_passwords?: string,
+  ssh_tunnel_private_keys?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## info
+
+`databases.info`
+
+Get metadata information about this API resource
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.info({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  add_columns?: Record<string, JsonValue>,
+  edit_columns?: Record<string, JsonValue>,
+  keys?: (add_columns | edit_columns | filters | permissions | add_title | edit_title | none)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## list
+
+`databases.list`
+
+Get a list of databases
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.list({
+	q: { page: 0, page_size: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  columns?: string[],
+  filters?: {
+    col: string,
+    opr: string,
+    value: JsonValue
+  }[],
+  keys?: (list_columns | order_columns | label_columns | description_columns | list_title | none)[],
+  order_column?: string,
+  order_direction?: asc | desc,
+  page?: number,
+  page_size?: number,
+  select_columns?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## previewUpload
+
+`databases.previewUpload`
+
+Upload a file and returns file metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.previewUpload({
+	body: {
+		file: { base64: 'YSxiCjEsMgo=', filename: 'data.csv' },
+		type: 'csv',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  delimiter?: string,
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  header_row?: number,
+  type: csv | excel | columnar
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## related
+
+`databases.related`
+
+Get related fields data
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.related({
+	column_name: 'owners',
+	q: { page: 0, page_size: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `column_name` | `number \| string` | Yes | — |
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  filter?: string,
+  include_ids?: (number | string)[],
+  page?: number,
+  page_size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## relatedObjects
+
+`databases.relatedObjects`
+
+Get charts and dashboards count associated to a database
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.relatedObjects({ pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## schemas
+
+`databases.schemas`
+
+Get all schemas from a database
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.schemas({ pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  catalog?: string,
+  force?: boolean,
+  upload_allowed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## selectStar
+
+`databases.selectStar`
+
+Get database select star for table
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.selectStar({ pk: 1, table_name: 'sales', schema_name: 'public' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `table_name` | `number \| string` | Yes | — |
+| `schema_name` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string` | Yes | — |
+
+
+
+---
+
+## selectStarInSchema
+
+`databases.selectStarInSchema`
+
+Get database select star for table
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.selectStarInSchema({ pk: 1, table_name: 'sales', schema_name: 'public' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `table_name` | `number \| string` | Yes | — |
+| `schema_name` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string` | Yes | — |
+
+
+
+---
+
+## syncPermissions
+
+`databases.syncPermissions`
+
+Re-sync all permissions for a database connection
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.databases.syncPermissions({ pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## table
+
+`databases.table`
+
+Get database table metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.table({ pk: 1, table_name: 'sales', schema_name: 'public' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `table_name` | `number \| string` | Yes | — |
+| `schema_name` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## tableExtra
+
+`databases.tableExtra`
+
+Get table extra metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.tableExtra({ pk: 1, table_name: 'sales', schema_name: 'public' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `table_name` | `number \| string` | Yes | — |
+| `schema_name` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## tableMetadata
+
+`databases.tableMetadata`
+
+Get table metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.tableMetadata({ pk: 1, name: 'Revenue' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `schema` | `string` | No | — |
+| `catalog` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## tables
+
+`databases.tables`
+
+Get a list of tables for given database
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.tables({
+	pk: 1,
+	q: { schema_name: 'public' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `q` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  catalog_name?: string,
+  force?: boolean,
+  schema_name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## testConnection
+
+`databases.testConnection`
+
+Test a database connection
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.databases.testConnection({
+	body: { configuration_method: 'sqlalchemy_form' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  configuration_method?: sqlalchemy_form | dynamic_form,
+  database_name?: string | null,
+  driver?: string | null,
+  engine?: string | null,
+  extra?: string,
+  impersonate_user?: boolean,
+  masked_encrypted_extra?: string | null,
+  parameters?: Record<string, JsonValue>,
+  server_cert?: string | null,
+  sqlalchemy_uri?: string,
+  ssh_tunnel?: {
+    id?: number | string | null,
+    password?: string,
+    private_key?: string,
+    private_key_password?: string,
+    server_address?: string,
+    server_host_key?: string | null,
+    server_port?: number,
+    username?: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## update
+
+`databases.update`
+
+Change a database
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.databases.update({
+	pk: 1,
+	body: { allow_ctas: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  allow_ctas?: boolean,
+  allow_cvas?: boolean,
+  allow_dml?: boolean,
+  allow_file_upload?: boolean,
+  allow_run_async?: boolean,
+  cache_timeout?: number | null,
+  configuration_method?: sqlalchemy_form | dynamic_form,
+  database_name?: string | null,
+  driver?: string | null,
+  engine?: string | null,
+  expose_in_sqllab?: boolean,
+  external_url?: string | null,
+  extra?: string,
+  force_ctas_schema?: string | null,
+  impersonate_user?: boolean,
+  is_managed_externally?: boolean | null,
+  masked_encrypted_extra?: string | null,
+  parameters?: Record<string, JsonValue>,
+  server_cert?: string | null,
+  sqlalchemy_uri?: string,
+  ssh_tunnel?: {
+    id?: number | string | null,
+    password?: string,
+    private_key?: string,
+    private_key_password?: string,
+    server_address?: string,
+    server_host_key?: string | null,
+    server_port?: number,
+    username?: string
+  } | null,
+  uuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## upload
+
+`databases.upload`
+
+Upload a file to a database table
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.databases.upload({
+	pk: 1,
+	body: {
+		file: { base64: 'YSxiCjEsMgo=', filename: 'data.csv' },
+		table_name: 'sales',
+		type: 'csv',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  already_exists?: fail | replace | append,
+  column_data_types?: string,
+  column_dates?: string[],
+  columns_read?: string[],
+  dataframe_index?: boolean,
+  day_first?: boolean,
+  decimal_character?: string,
+  delimiter?: string,
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  header_row?: number,
+  index_column?: string,
+  index_label?: string,
+  null_values?: string[],
+  rows_to_read?: number | null,
+  schema?: string,
+  sheet_name?: string,
+  skip_blank_lines?: boolean,
+  skip_initial_space?: boolean,
+  skip_rows?: number,
+  table_name: string,
+  type: csv | excel | columnar
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## uploadSchemas
+
+`databases.uploadSchemas`
+
+The list of the database schemas where to upload information
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.uploadSchemas({ pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## validate
+
+`databases.validate`
+
+Validate database connection parameters
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.validate({
+	body: { configuration_method: 'sqlalchemy_form', engine: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  catalog?: Record<string, JsonValue>,
+  configuration_method: sqlalchemy_form | dynamic_form,
+  database_name?: string | null,
+  driver?: string | null,
+  engine: string,
+  extra?: string,
+  id?: number | string | null,
+  impersonate_user?: boolean,
+  masked_encrypted_extra?: string | null,
+  parameters?: Record<string, JsonValue>,
+  server_cert?: string | null,
+  ssh_tunnel?: {
+    id?: number | string | null,
+    password?: string | null,
+    private_key?: string | null,
+    private_key_password?: string | null,
+    server_address?: string | null,
+    server_host_key?: string | null,
+    server_port?: number | null,
+    username?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## validateSql
+
+`databases.validateSql`
+
+Validate arbitrary SQL
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.databases.validateSql({
+	pk: 1,
+	body: { sql: 'SELECT 1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  catalog?: string | null,
+  schema?: string | null,
+  sql: string,
+  template_params?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+

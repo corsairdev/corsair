@@ -1,0 +1,1887 @@
+---
+title: "Apache Superset API: Dashboards"
+sidebarTitle: "Dashboards"
+description: "Apache Superset API reference for Dashboards: 48 `superset.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Apache Superset API reference](/plugins/superset/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activity
+
+`dashboards.activity`
+
+Activity stream — dashboard own edits + transitive chart-on-dashboard and dataset-via-chart edits, time-bounded by association windows
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.activity({ uuid_str: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid_str` | `number \| string` | Yes | — |
+| `since` | `string` | No | — |
+| `until` | `string` | No | — |
+| `include` | `self \| related \| all` | No | — |
+| `q` | `string` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## cacheScreenshot
+
+`dashboards.cacheScreenshot`
+
+Compute and cache a screenshot
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.dashboards.cacheScreenshot({
+	pk: 1,
+	body: {
+		activeTabs: ['sales'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  activeTabs?: string[],
+  anchor?: string,
+  chartStates?: Record<string, JsonValue> | null,
+  dataMask?: Record<string, JsonValue>,
+  urlParams?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## chartRanges
+
+`dashboards.chartRanges`
+
+List the charts and filter defaults a dashboard policy would refuse
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.chartRanges({ id_or_slug: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_slug` | `number \| string` | Yes | — |
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  policy?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## charts
+
+`dashboards.charts`
+
+Get a dashboard's chart definitions.
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.charts({ id_or_slug: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_slug` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## copy
+
+`dashboards.copy`
+
+Create a copy of an existing dashboard
+
+**Risk:** `write`
+
+```ts
+await corsair.superset.api.dashboards.copy({
+	id_or_slug: 'sales',
+	body: { json_metadata: '{}' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_slug` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  adjust_time_ranges?: boolean,
+  css?: string,
+  dashboard_title?: string | null,
+  duplicate_slices?: boolean,
+  json_metadata: string,
+  replace_metadata?: boolean,
+  time_range_adjustments_fingerprint?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## create
+
+`dashboards.create`
+
+Create a new dashboard
+
+**Risk:** `write`
+
+```ts
+await corsair.superset.api.dashboards.create({
+	body: { dashboard_title: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  certification_details?: string | null,
+  certified_by?: string | null,
+  css?: string,
+  dashboard_title?: string | null,
+  description?: string | null,
+  external_url?: string | null,
+  is_managed_externally?: boolean | null,
+  json_metadata?: string,
+  position_json?: string,
+  slug?: string | null,
+  theme_id?: number | string | null,
+  uuid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## createPermalink
+
+`dashboards.createPermalink`
+
+Create a new dashboard's permanent link
+
+**Risk:** `write`
+
+```ts
+await corsair.superset.api.dashboards.createPermalink({
+	pk: 'sales',
+	body: {
+		activeTabs: ['sales'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  activeTabs?: string[] | null,
+  anchor?: string | null,
+  chartStates?: Record<string, JsonValue> | null,
+  dataMask?: Record<string, JsonValue> | null,
+  urlParams?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## createWithAccess
+
+`dashboards.createWithAccess`
+
+Create a new dashboard including access, publication or replacement settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.dashboards.createWithAccess({
+	body: { dashboard_title: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  certification_details?: string | null,
+  certified_by?: string | null,
+  css?: string,
+  dashboard_title?: string | null,
+  description?: string | null,
+  editors?: JsonValue[],
+  external_url?: string | null,
+  is_managed_externally?: boolean | null,
+  json_metadata?: string,
+  position_json?: string,
+  published?: boolean,
+  slug?: string | null,
+  theme_id?: number | string | null,
+  uuid?: string | null,
+  viewers?: JsonValue[],
+  owners?: (number | string)[],
+  roles?: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## customizeCharts
+
+`dashboards.customizeCharts`
+
+Update chart customizations configuration for a dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.dashboards.customizeCharts({
+	pk: 1,
+	body: {
+		deleted: ['sales'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  deleted?: string[],
+  modified?: JsonValue[],
+  reordered?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## datasets
+
+`dashboards.datasets`
+
+Get dashboard's datasets
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.datasets({ id_or_slug: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_slug` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## delete
+
+`dashboards.delete`
+
+Delete a dashboard (soft delete, recoverable via restore, when the SOFT_DELETE feature flag is enabled; permanent otherwise)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.dashboards.delete({ pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deleteFilters
+
+`dashboards.deleteFilters`
+
+Delete a dashboard's filter state value
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.dashboards.deleteFilters({ pk: 1, key: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `key` | `number \| string` | Yes | — |
+| `tab_id` | `number \| string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deleteMany
+
+`dashboards.deleteMany`
+
+Bulk delete dashboards (soft delete, recoverable via restore, when the SOFT_DELETE feature flag is enabled; permanent otherwise)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.dashboards.deleteMany({
+	q: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `(number \| string)[]` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## disableEmbedding
+
+`dashboards.disableEmbedding`
+
+Delete a dashboard's embedded configuration
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.dashboards.disableEmbedding({ id_or_slug: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_slug` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## downloadWorkbook
+
+`dashboards.downloadWorkbook`
+
+Download a completed dashboard Excel export
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.downloadWorkbook({ job_id: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+} | Record<string, JsonValue>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## embedding
+
+`dashboards.embedding`
+
+Get the dashboard's embedded configuration
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.embedding({ id_or_slug: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_slug` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## enableEmbedding
+
+`dashboards.enableEmbedding`
+
+Set a dashboard's embedded configuration
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.dashboards.enableEmbedding({
+	id_or_slug: 'sales',
+	body: {
+		allowed_domains: ['sales'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_slug` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  allowed_domains: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## export
+
+`dashboards.export`
+
+Download multiple dashboards as YAML files
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.export({
+	q: [1, 2, 3],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `(number \| string)[]` | Yes | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+} | Record<string, JsonValue>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## exportExample
+
+`dashboards.exportExample`
+
+Export dashboard as example bundle
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.exportExample({ pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `export_data` | `boolean` | No | — |
+| `sample_rows` | `number` | No | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+} | Record<string, JsonValue>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## exportWorkbook
+
+`dashboards.exportWorkbook`
+
+Export dashboard chart data to Excel
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.exportWorkbook({
+	pk: 1,
+	body: {
+		active_data_mask: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `download_reason` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  active_data_mask?: Record<string, JsonValue>,
+  mode?: data | images
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+} | Record<string, JsonValue>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## favorite
+
+`dashboards.favorite`
+
+Mark the dashboard as favorite for the current user
+
+**Risk:** `write`
+
+```ts
+await corsair.superset.api.dashboards.favorite({ pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## favoriteStatus
+
+`dashboards.favoriteStatus`
+
+Check favorited dashboards for current user
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.favoriteStatus({
+	q: [1, 2, 3],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `(number \| string)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## get
+
+`dashboards.get`
+
+Get a dashboard detail information
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.get({ id_or_slug: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_slug` | `number \| string` | Yes | — |
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  columns?: string[],
+  keys?: (show_columns | description_columns | label_columns | show_title | none)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## getFilters
+
+`dashboards.getFilters`
+
+Get a dashboard's filter state value
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.getFilters({ pk: 1, key: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `key` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## import
+
+`dashboards.import`
+
+Import dashboard(s) with associated charts/datasets/databases
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.dashboards.import({
+	body: {
+		formData: { base64: 'YSxiCjEsMgo=', filename: 'bundle.zip' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  adjust_time_ranges?: boolean,
+  encrypted_extra_secrets?: string,
+  formData: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  ignore_unknown_fields?: boolean,
+  overwrite?: boolean,
+  overwrite_all?: boolean,
+  passwords?: string,
+  ssh_tunnel_passwords?: string,
+  ssh_tunnel_private_key_passwords?: string,
+  ssh_tunnel_private_keys?: string,
+  time_range_adjustments_fingerprint?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## info
+
+`dashboards.info`
+
+Get metadata information about this API resource
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.info({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  add_columns?: Record<string, JsonValue>,
+  edit_columns?: Record<string, JsonValue>,
+  keys?: (add_columns | edit_columns | filters | permissions | add_title | edit_title | none)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## list
+
+`dashboards.list`
+
+Get a list of dashboards
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.list({
+	q: { page: 0, page_size: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  columns?: string[],
+  filters?: {
+    col: string,
+    opr: string,
+    value: JsonValue
+  }[],
+  keys?: (list_columns | order_columns | label_columns | description_columns | list_title | none)[],
+  order_column?: string,
+  order_direction?: asc | desc,
+  page?: number,
+  page_size?: number,
+  select_columns?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## permalink
+
+`dashboards.permalink`
+
+Get dashboard's permanent link state
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.permalink({ key: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## purge
+
+`dashboards.purge`
+
+Permanently delete a soft-deleted dashboard
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.dashboards.purge({ uuid: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## related
+
+`dashboards.related`
+
+Get related fields data
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.related({
+	column_name: 'owners',
+	q: { page: 0, page_size: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `column_name` | `number \| string` | Yes | — |
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  filter?: string,
+  include_ids?: (number | string)[],
+  page?: number,
+  page_size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## restore
+
+`dashboards.restore`
+
+Restore a soft-deleted dashboard
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.dashboards.restore({ uuid: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## restoreVersion
+
+`dashboards.restoreVersion`
+
+Revert a dashboard to an earlier version (non-destructive)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.dashboards.restoreVersion({ uuid_str: 'eb28eed1-8687-41ad-92ae-3e9674265670', version_uuid_str: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid_str` | `number \| string` | Yes | — |
+| `version_uuid_str` | `number \| string` | Yes | — |
+| `If-Match` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## saveFilters
+
+`dashboards.saveFilters`
+
+Create a dashboard's filter state
+
+**Risk:** `write`
+
+```ts
+await corsair.superset.api.dashboards.saveFilters({
+	pk: 1,
+	body: { value: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `tab_id` | `number \| string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## screenshot
+
+`dashboards.screenshot`
+
+Get a computed screenshot from cache
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.screenshot({ pk: 1, digest: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `digest` | `number \| string` | Yes | — |
+| `download_format` | `png \| pdf` | No | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+} | Record<string, JsonValue>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## tabs
+
+`dashboards.tabs`
+
+Get dashboard's tabs
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.tabs({ id_or_slug: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_slug` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## thumbnail
+
+`dashboards.thumbnail`
+
+Get dashboard's thumbnail
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.thumbnail({ pk: 1, digest: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `digest` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+} | Record<string, JsonValue>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## timeLimits
+
+`dashboards.timeLimits`
+
+Get the time range limits of a dashboard
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.timeLimits({ id_or_slug: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_slug` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## unfavorite
+
+`dashboards.unfavorite`
+
+Remove the dashboard from the user favorite list
+
+**Risk:** `write`
+
+```ts
+await corsair.superset.api.dashboards.unfavorite({ pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## update
+
+`dashboards.update`
+
+Update a dashboard
+
+**Risk:** `write`
+
+```ts
+await corsair.superset.api.dashboards.update({
+	pk: 1,
+	body: { dashboard_title: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  certification_details?: string | null,
+  certified_by?: string | null,
+  css?: string | null,
+  dashboard_title?: string | null,
+  description?: string | null,
+  external_url?: string | null,
+  is_managed_externally?: boolean | null,
+  json_metadata?: string | null,
+  position_json?: string | null,
+  slug?: string | null,
+  theme_id?: number | string | null,
+  uuid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## updateColors
+
+`dashboards.updateColors`
+
+Update colors configuration for a dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.dashboards.updateColors({
+	pk: 1,
+	body: { color_namespace: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `mark_updated` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  color_namespace?: string | null,
+  color_scheme?: string | null,
+  color_scheme_domain?: string[],
+  label_colors?: Record<string, JsonValue>,
+  map_label_colors?: Record<string, JsonValue>,
+  shared_label_colors?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## updateEmbedding
+
+`dashboards.updateEmbedding`
+
+Set the embedded dashboard access policy
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.dashboards.updateEmbedding({
+	id_or_slug: 'sales',
+	body: {
+		allowed_domains: ['sales'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_slug` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  allowed_domains: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## updateFilters
+
+`dashboards.updateFilters`
+
+Update a dashboard's filter state value
+
+**Risk:** `write`
+
+```ts
+await corsair.superset.api.dashboards.updateFilters({
+	pk: 1,
+	key: 'sales',
+	body: { value: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `key` | `number \| string` | Yes | — |
+| `tab_id` | `number \| string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## updateNativeFilters
+
+`dashboards.updateNativeFilters`
+
+Update native filters configuration for a dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.dashboards.updateNativeFilters({
+	pk: 1,
+	body: {
+		deleted: ['sales'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  deleted?: string[],
+  modified?: JsonValue[],
+  reordered?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## updateTimeLimits
+
+`dashboards.updateTimeLimits`
+
+Replace or remove the time range limits of a dashboard
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.dashboards.updateTimeLimits({
+	id_or_slug: 'sales',
+	body: { policy: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_slug` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  global_revision?: number | null,
+  policy: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## updateWithAccess
+
+`dashboards.updateWithAccess`
+
+Update a dashboard including access, publication or replacement settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.dashboards.updateWithAccess({
+	pk: 1,
+	body: { dashboard_title: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  certification_details?: string | null,
+  certified_by?: string | null,
+  css?: string | null,
+  dashboard_title?: string | null,
+  description?: string | null,
+  editors?: JsonValue[],
+  external_url?: string | null,
+  is_managed_externally?: boolean | null,
+  json_metadata?: string | null,
+  position_json?: string | null,
+  published?: boolean | null,
+  slug?: string | null,
+  tags?: number[],
+  theme_id?: number | string | null,
+  uuid?: string | null,
+  viewers?: JsonValue[],
+  owners?: (number | string)[],
+  roles?: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## version
+
+`dashboards.version`
+
+Read-only snapshot of the dashboard at a given version
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.version({ uuid_str: 'eb28eed1-8687-41ad-92ae-3e9674265670', version_uuid_str: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid_str` | `number \| string` | Yes | — |
+| `version_uuid_str` | `number \| string` | Yes | — |
+| `include_restore_impact` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## versions
+
+`dashboards.versions`
+
+Return the version history for a dashboard
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.versions({ uuid_str: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid_str` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## workbookStatus
+
+`dashboards.workbookStatus`
+
+Poll the status of a dashboard Excel export job
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.dashboards.workbookStatus({ job_id: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+

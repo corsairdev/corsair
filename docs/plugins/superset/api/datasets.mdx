@@ -1,0 +1,1352 @@
+---
+title: "Apache Superset API: Datasets"
+sidebarTitle: "Datasets"
+description: "Apache Superset API reference for Datasets: 33 `superset.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Apache Superset API reference](/plugins/superset/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activity
+
+`datasets.activity`
+
+Get a dataset's activity stream
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.datasets.activity({ uuid_str: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid_str` | `number \| string` | Yes | — |
+| `since` | `string` | No | — |
+| `until` | `string` | No | — |
+| `include` | `self \| related \| all` | No | — |
+| `q` | `string` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## bulk
+
+`datasets.bulk`
+
+Register multiple tables or views as datasets
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.datasets.bulk({
+	body: {
+		database: 1,
+		tables: [{ table_name: 'sales' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  catalog?: string | null,
+  database: number,
+  tables: {
+    schema?: string | null,
+    table_name: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## chartRanges
+
+`datasets.chartRanges`
+
+List the charts on a dataset that a dataset policy would refuse
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.datasets.chartRanges({ pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  policy?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## columnUsage
+
+`datasets.columnUsage`
+
+List the objects that reference the given dataset columns
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.datasets.columnUsage({
+	pk: 1,
+	body: {
+		columns: ['sales'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  columns: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## create
+
+`datasets.create`
+
+Create a new dataset
+
+**Risk:** `write`
+
+```ts
+await corsair.superset.api.datasets.create({
+	body: { database: 1, table_name: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  always_filter_main_dttm?: boolean,
+  catalog?: string | null,
+  currency_code_column?: string | null,
+  database: number,
+  external_url?: string | null,
+  is_managed_externally?: boolean | null,
+  normalize_columns?: boolean,
+  partition_column?: string | null,
+  partition_mapped_column?: string | null,
+  schema?: string | null,
+  sql?: string | null,
+  table_name: string,
+  template_params?: string | null,
+  uuid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## createWithAccess
+
+`datasets.createWithAccess`
+
+Create a new dataset including access, publication or replacement settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.datasets.createWithAccess({
+	body: { database: 1, table_name: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  always_filter_main_dttm?: boolean,
+  catalog?: string | null,
+  currency_code_column?: string | null,
+  database: number,
+  editors?: JsonValue[],
+  external_url?: string | null,
+  is_managed_externally?: boolean | null,
+  normalize_columns?: boolean,
+  partition_column?: string | null,
+  partition_mapped_column?: string | null,
+  schema?: string | null,
+  sql?: string | null,
+  table_name: string,
+  template_params?: string | null,
+  uuid?: string | null,
+  owners?: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## delete
+
+`datasets.delete`
+
+Delete a dataset (soft delete, recoverable via restore, when the SOFT_DELETE feature flag is enabled; permanent otherwise)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.datasets.delete({ pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deleteColumn
+
+`datasets.deleteColumn`
+
+Delete a dataset column
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.datasets.deleteColumn({ pk: 1, column_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `column_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deleteMany
+
+`datasets.deleteMany`
+
+Bulk delete datasets (soft delete, recoverable via restore, when the SOFT_DELETE feature flag is enabled; permanent otherwise)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.datasets.deleteMany({
+	q: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `(number \| string)[]` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deleteMetric
+
+`datasets.deleteMetric`
+
+Delete a dataset metric
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.datasets.deleteMetric({ pk: 1, metric_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `metric_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## dependencies
+
+`datasets.dependencies`
+
+Get charts and dashboards count associated to a dataset
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.datasets.dependencies({ id_or_uuid: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_uuid` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## distinct
+
+`datasets.distinct`
+
+Get distinct values from field data
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.datasets.distinct({
+	column_name: 'owners',
+	q: { page: 0, page_size: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `column_name` | `number \| string` | Yes | — |
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  filter?: string,
+  include_ids?: (number | string)[],
+  page?: number,
+  page_size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## drillInfo
+
+`datasets.drillInfo`
+
+Get dataset drill info
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.datasets.drillInfo({ pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## duplicate
+
+`datasets.duplicate`
+
+Duplicate a dataset
+
+**Risk:** `write`
+
+```ts
+await corsair.superset.api.datasets.duplicate({
+	body: { base_model_id: 1, table_name: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  base_model_id: number | string,
+  table_name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## export
+
+`datasets.export`
+
+Download multiple datasets as YAML files
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.datasets.export({
+	q: [1, 2, 3],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `(number \| string)[]` | Yes | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+} | Record<string, JsonValue>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`datasets.get`
+
+Get a dataset
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.datasets.get({ id_or_uuid: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_uuid` | `number \| string` | Yes | — |
+| `q` | `object` | No | — |
+| `include_rendered_sql` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  columns?: string[],
+  keys?: (show_columns | description_columns | label_columns | show_title | none)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## getOrCreate
+
+`datasets.getOrCreate`
+
+Retrieve a table by name, or create it if it does not exist
+
+**Risk:** `write`
+
+```ts
+await corsair.superset.api.datasets.getOrCreate({
+	body: { database_id: 1, table_name: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  always_filter_main_dttm?: boolean,
+  catalog?: string | null,
+  database_id: number | string,
+  normalize_columns?: boolean,
+  schema?: string | null,
+  table_name: string,
+  template_params?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## import
+
+`datasets.import`
+
+Import dataset(s) with associated databases
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.datasets.import({
+	body: {
+		formData: { base64: 'YSxiCjEsMgo=', filename: 'bundle.zip' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  encrypted_extra_secrets?: string,
+  formData: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  ignore_unknown_fields?: boolean,
+  overwrite?: boolean,
+  passwords?: string,
+  ssh_tunnel_passwords?: string,
+  ssh_tunnel_private_key_passwords?: string,
+  ssh_tunnel_private_keys?: string,
+  sync_columns?: boolean,
+  sync_metrics?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## info
+
+`datasets.info`
+
+Get metadata information about this API resource
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.datasets.info({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  add_columns?: Record<string, JsonValue>,
+  edit_columns?: Record<string, JsonValue>,
+  keys?: (add_columns | edit_columns | filters | permissions | add_title | edit_title | none)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## list
+
+`datasets.list`
+
+Get a list of datasets
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.datasets.list({
+	q: { page: 0, page_size: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  columns?: string[],
+  filters?: {
+    col: string,
+    opr: string,
+    value: JsonValue
+  }[],
+  keys?: (list_columns | order_columns | label_columns | description_columns | list_title | none)[],
+  order_column?: string,
+  order_direction?: asc | desc,
+  page?: number,
+  page_size?: number,
+  select_columns?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## previewPartitions
+
+`datasets.previewPartitions`
+
+Preview a partition filter mapping
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.datasets.previewPartitions({
+	pk: 1,
+	body: {
+		mapped_column: 'sales',
+		sample_values: ['sales'],
+		value_transform: 'sales',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  is_monotonic?: boolean,
+  mapped_column: string,
+  operator?: < | <= | == |> |>= | IN,
+  partition_column?: string | null,
+  sample_values: string[],
+  validation_partition_values?: string[] | null,
+  value_transform: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## purge
+
+`datasets.purge`
+
+Permanently delete a soft-deleted dataset
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.datasets.purge({
+	uuid: 'eb28eed1-8687-41ad-92ae-3e9674265670',
+	body: { confirmed_impact_token: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  confirmed_impact_token: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## purgeImpact
+
+`datasets.purgeImpact`
+
+Preview the dependency impact of purging an archived dataset
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.datasets.purgeImpact({ uuid: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## refresh
+
+`datasets.refresh`
+
+Refresh and update columns of a dataset
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.datasets.refresh({ pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## related
+
+`datasets.related`
+
+Get related fields data
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.datasets.related({
+	column_name: 'owners',
+	q: { page: 0, page_size: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `column_name` | `number \| string` | Yes | — |
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  filter?: string,
+  include_ids?: (number | string)[],
+  page?: number,
+  page_size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## relatedObjects
+
+`datasets.relatedObjects`
+
+Get charts and dashboards associated to multiple datasets
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.datasets.relatedObjects({
+	q: [1, 2, 3],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `(number \| string)[]` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## restore
+
+`datasets.restore`
+
+Restore a soft-deleted dataset
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.datasets.restore({ uuid: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## restoreVersion
+
+`datasets.restoreVersion`
+
+Revert a dataset to an earlier version (non-destructive)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.datasets.restoreVersion({ uuid_str: 'eb28eed1-8687-41ad-92ae-3e9674265670', version_uuid_str: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid_str` | `number \| string` | Yes | — |
+| `version_uuid_str` | `number \| string` | Yes | — |
+| `If-Match` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## timeLimits
+
+`datasets.timeLimits`
+
+Get the time range limits of a dataset
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.datasets.timeLimits({ pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## update
+
+`datasets.update`
+
+Update a dataset
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.datasets.update({
+	pk: 1,
+	body: { description: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `override_columns` | `boolean` | No | — |
+| `If-Match` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  always_filter_main_dttm?: boolean,
+  cache_timeout?: number | null,
+  catalog?: string | null,
+  columns?: {
+    advanced_data_type?: string | null,
+    certification_details?: string | null,
+    certified_by?: string | null,
+    column_name: string,
+    datetime_format?: string | null,
+    description?: string | null,
+    expression?: string | null,
+    extra?: string | null,
+    filterable?: boolean,
+    groupby?: boolean,
+    id?: number | string,
+    is_active?: boolean | null,
+    is_certified?: boolean | null,
+    is_dttm?: boolean | null,
+    partition_transform_is_monotonic?: boolean | null,
+    partition_value_transform?: string | null,
+    python_date_format?: string | null,
+    type?: string | null,
+    uuid?: string | null,
+    verbose_name?: string | null,
+    warning_markdown?: string | null
+  }[],
+  currency_code_column?: string | null,
+  database_id?: number | string,
+  default_endpoint?: string | null,
+  description?: string | null,
+  editors?: JsonValue[],
+  external_url?: string | null,
+  extra?: string | null,
+  fetch_values_predicate?: string | null,
+  filter_select_enabled?: boolean | null,
+  folders?: {
+    children?: Record<string, JsonValue>[] | null,
+    description?: string | null,
+    name?: string,
+    type?: metric | column | folder,
+    uuid: string
+  }[],
+  is_managed_externally?: boolean | null,
+  is_sqllab_view?: boolean | null,
+  main_dttm_col?: string | null,
+  metrics?: {
+    certification_details?: string | null,
+    certified_by?: string | null,
+    currency?: Record<string, JsonValue> | null,
+    d3format?: string | null,
+    description?: string | null,
+    expression: string,
+    extra?: string | null,
+    id?: number | string,
+    is_certified?: boolean | null,
+    metric_name: string,
+    metric_type?: string | null,
+    uuid?: string | null,
+    verbose_name?: string | null,
+    warning_markdown?: string | null,
+    warning_text?: string | null
+  }[],
+  normalize_columns?: boolean | null,
+  offset?: number | null,
+  partition_column?: string | null,
+  partition_mapped_column?: string | null,
+  schema?: string | null,
+  sql?: string | null,
+  table_name?: string | null,
+  template_params?: string | null,
+  uuid?: string | null,
+  owners?: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## version
+
+`datasets.version`
+
+Read-only snapshot of the dataset at a given version
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.datasets.version({ uuid_str: 'eb28eed1-8687-41ad-92ae-3e9674265670', version_uuid_str: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid_str` | `number \| string` | Yes | — |
+| `version_uuid_str` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## versions
+
+`datasets.versions`
+
+Return the version history for a dataset
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.datasets.versions({ uuid_str: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid_str` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## warmCache
+
+`datasets.warmCache`
+
+Warm up the cache for each chart powered by the given table
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.datasets.warmCache({
+	body: { db_name: 'sales', table_name: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dashboard_id?: number | string,
+  db_name: string,
+  extra_filters?: string,
+  table_name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+

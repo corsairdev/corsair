@@ -1,0 +1,108 @@
+---
+title: "Apache Superset API: Assets"
+sidebarTitle: "Assets"
+description: "Apache Superset API reference for Assets: 2 `superset.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Apache Superset API reference](/plugins/superset/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## export
+
+`assets.export`
+
+Export all assets
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.assets.export({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| Record<string, JsonValue>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+} | Record<string, JsonValue>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## import
+
+`assets.import`
+
+Import multiple assets
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.assets.import({
+	body: {
+		bundle: { base64: 'YSxiCjEsMgo=', filename: 'bundle.zip' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  adjust_time_ranges?: boolean,
+  bundle: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  encrypted_extra_secrets?: string,
+  ignore_unknown_fields?: boolean,
+  overwrite?: boolean,
+  passwords?: string,
+  sparse?: boolean,
+  ssh_tunnel_passwords?: string,
+  ssh_tunnel_private_key_passwords?: string,
+  ssh_tunnel_private_keys?: string,
+  time_range_adjustments_fingerprint?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
