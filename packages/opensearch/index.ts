@@ -103,19 +103,19 @@ export function opensearch<const T extends OpensearchPluginOptions>(
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
 			const stored = await storedValue(() => ctx.keys?.get_api_key?.());
-			const key = stored ?? (fallback ? options.key : undefined);
-
-			const host =
-				(await storedValue(() => ctx.keys?.get_server_url?.())) ??
-				(fallback ? options.serverUrl : undefined);
+			const site = await storedValue(() => ctx.keys?.get_server_url?.());
+			// A site and its credentials form one unit. Never fill gaps from another connection.
+			const local = fallback && !stored && !site;
+			const key = local ? options.key : stored;
+			const host = local ? options.serverUrl : site;
 			if (!host) throw new AuthMissingError('opensearch', 'server_url');
 			const server = serverUrl(host);
 			const username =
 				(await storedValue(() => ctx.keys?.get_username?.())) ??
-				(fallback ? options.username : undefined);
+				(local ? options.username : undefined);
 			const scheme =
 				(await storedValue(() => ctx.keys?.get_scheme?.())) ??
-				(fallback ? options.scheme : undefined) ??
+				(local ? options.scheme : undefined) ??
 				(username ? 'Basic' : 'ApiKey');
 			if (!key?.trim() || /[\x00-\x1f\x7f]/.test(key))
 				throw new AuthMissingError('opensearch', 'api_key');

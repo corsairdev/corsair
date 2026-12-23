@@ -325,3 +325,18 @@ it('reports the OpenSearch exception code without the server reason', async () =
 		/index_not_found_exception$/,
 	);
 });
+
+it('keeps credentials and host on the same account', async () => {
+	const plugin = opensearch({
+		serverUrl: 'trusted.example.org',
+		key,
+		username: 'user',
+	});
+	const ctx = {
+		tenantId: 'default',
+		hasExplicitAccount: false,
+		keys: { get_server_url: async () => 'elsewhere.example.org' },
+	};
+	await expect(plugin.keyBuilder!(ctx as never, 'endpoint')).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+});
