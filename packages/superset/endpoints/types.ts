@@ -1107,7 +1107,6 @@ export const supersetEndpointInputSchemas = {
 	'databases.selectStar': z.strictObject({
 		pk: segment,
 		table_name: segment,
-		schema_name: segment,
 	}),
 	'databases.selectStarInSchema': z.strictObject({
 		pk: segment,
@@ -1436,6 +1435,8 @@ export const supersetEndpointInputSchemas = {
 		datasource_id: segment,
 		column_name: segment,
 		q: z.string().optional(),
+		array_elements: z.boolean().optional(),
+		force: z.boolean().optional(),
 		semantic_selection_version: z.string().optional(),
 	}),
 	'sources.compatible': z.strictObject({
@@ -4046,7 +4047,7 @@ export const supersetEndpointInputSchemas = {
 	'tags.attach': z.strictObject({
 		object_type: segment,
 		object_id: segment,
-		body: z.strictObject({ tags: z.array(z.string()).optional() }),
+		body: z.strictObject({ tags: z.array(z.string().min(1)).min(1) }),
 	}),
 	'tags.detach': z.strictObject({
 		tag: segment,

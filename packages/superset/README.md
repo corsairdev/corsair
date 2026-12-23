@@ -186,7 +186,7 @@ Pass q as an object for filters and zero-based pagination. For chart or dashboar
 | `datasets.versions` | `superset.api.datasets.versions` | `read` | Return the version history for a dataset |
 | `datasets.warmCache` | `superset.api.datasets.warmCache` | `destructive` | Warm up the cache for each chart powered by the given table |
 | `domains.list` | `superset.api.domains.list` | `read` | Get all available domains |
-| `embedded.get` | `superset.api.embedded.get` | `read` | Get a report schedule log |
+| `embedded.get` | `superset.api.embedded.get` | `read` | Get the embedded dashboard configuration by UUID |
 | `explore.createPermalink` | `superset.api.explore.createPermalink` | `write` | Create a new permanent link |
 | `explore.deleteForm` | `superset.api.explore.deleteForm` | `destructive` | Delete a form_data |
 | `explore.get` | `superset.api.explore.get` | `read` | Assemble Explore related information in a single endpoint |

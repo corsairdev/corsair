@@ -6,13 +6,15 @@ readmeAuthLine: "Use a Superset bearer token, a dedicated database or LDAP accou
 recommendedAuth: api_key
 connect:
   fields:
-    api_key: {required: true, label: "Bearer token, Superset password or Preset API secret", placeholder: Credential for the selected connection}
+    api_key: {required: true, label: "Bearer token, Superset password or Preset API secret", placeholder: eyJ…}
     server_url: {required: true, label: Superset server or Preset workspace URL, example: https://analytics.example.com}
-    username: {label: Superset username, placeholder: Only for password authentication}
+    username: {label: Superset username, placeholder: analyst}
     provider: {label: Login provider, placeholder: db or ldap}
-    preset_token: {label: Preset API token, placeholder: Token paired with the API secret}
+    preset_token: {label: Preset API token, placeholder: team-token}
   check: {op: profile.get, args: {}}
 overviewNote: |
+  Replace each import example URL with your own matching Superset export. Keep credentials out of export bundles. For private files, pass base64 and filename directly instead of hosting them.
+
   Paste a dashboard or server URL. Bare hosts use HTTPS. HTTP is limited to loopback. Preserve any reverse proxy prefix. Use a trusted server that you control. Redirects are refused. Use the workspace URL for [Preset Enterprise](https://docs.preset.io/docs/the-preset-api), with an API token and secret from team settings. Never enter a Preset login password.
 
   For Superset supply a JWT without the Bearer prefix, or set username and use the password as the key with provider db or ldap. Grant read access to the datasets and charts you need. SQL Lab requires database access. Grant write and security permissions separately. Some endpoints need feature flags, admin privileges or the Next release. Check /swagger/v1 on your deployment.
@@ -39,7 +41,7 @@ apiExamples:
   layers.info:
     args: {}
   layers.related:
-    args: {"column_name":"owners","q":{"page":0,"page_size":20}}
+    args: {"column_name":"changed_by","q":{"page":0,"page_size":20}}
   layers.delete:
     args: {"pk":1}
   layers.get:
@@ -61,7 +63,7 @@ apiExamples:
   assets.export:
     args: {}
   assets.import:
-    args: {"body":{"bundle":{"base64":"YSxiCjEsMgo=","filename":"bundle.zip"}}}
+    args: {"body":{"bundle":{"url":"https://files.example.org/assets-export.zip","filename":"assets-export.zip"}}}
   domains.list:
     args: {}
   cache.invalidate:
@@ -121,7 +123,7 @@ apiExamples:
   charts.favoriteStatus:
     args: {"q":[1,2,3]}
   charts.import:
-    args: {"body":{"formData":{"base64":"YSxiCjEsMgo=","filename":"bundle.zip"}}}
+    args: {"body":{"formData":{"url":"https://files.example.org/charts-export.zip","filename":"charts-export.zip"}}}
   charts.related:
     args: {"column_name":"owners","q":{"page":0,"page_size":20}}
   charts.warmCache:
@@ -171,7 +173,7 @@ apiExamples:
   styles.export:
     args: {"q":[1,2,3]}
   styles.import:
-    args: {"body":{"formData":[{"base64":"YSxiCjEsMgo=","filename":"bundle.zip"}]}}
+    args: {"body":{"formData":[{"url":"https://files.example.org/styles-export.zip","filename":"styles-export.zip"}]}}
   styles.related:
     args: {"column_name":"owners","q":{"page":0,"page_size":20}}
   styles.delete:
@@ -199,7 +201,7 @@ apiExamples:
   dashboards.favoriteStatus:
     args: {"q":[1,2,3]}
   dashboards.import:
-    args: {"body":{"formData":{"base64":"YSxiCjEsMgo=","filename":"bundle.zip"}}}
+    args: {"body":{"formData":{"url":"https://files.example.org/dashboards-export.zip","filename":"dashboards-export.zip"}}}
   dashboards.permalink:
     args: {"key":"sales"}
   dashboards.related:
@@ -287,7 +289,7 @@ apiExamples:
   databases.export:
     args: {"q":[1,2,3]}
   databases.import:
-    args: {"body":{"formData":{"base64":"YSxiCjEsMgo=","filename":"bundle.zip"}}}
+    args: {"body":{"formData":{"url":"https://files.example.org/databases-export.zip","filename":"databases-export.zip"}}}
   databases.related:
     args: {"column_name":"owners","q":{"page":0,"page_size":20}}
   databases.testConnection:
@@ -315,7 +317,7 @@ apiExamples:
   databases.uploadSchemas:
     args: {"pk":1}
   databases.selectStar:
-    args: {"pk":1,"table_name":"sales","schema_name":"public"}
+    args: {"pk":1,"table_name":"sales"}
   databases.selectStarInSchema:
     args: {"pk":1,"table_name":"sales","schema_name":"public"}
   databases.syncPermissions:
@@ -355,7 +357,7 @@ apiExamples:
   datasets.getOrCreate:
     args: {"body":{"database_id":1,"table_name":"sales"}}
   datasets.import:
-    args: {"body":{"formData":{"base64":"YSxiCjEsMgo=","filename":"bundle.zip"}}}
+    args: {"body":{"formData":{"url":"https://files.example.org/datasets-export.zip","filename":"datasets-export.zip"}}}
   datasets.related:
     args: {"column_name":"owners","q":{"page":0,"page_size":20}}
   datasets.relatedObjects:
@@ -523,7 +525,7 @@ apiExamples:
   savedQueries.export:
     args: {"q":[1,2,3]}
   savedQueries.import:
-    args: {"body":{"formData":{"base64":"YSxiCjEsMgo=","filename":"bundle.zip"}}}
+    args: {"body":{"formData":{"url":"https://files.example.org/savedQueries-export.zip","filename":"savedQueries-export.zip"}}}
   savedQueries.related:
     args: {"column_name":"owners","q":{"page":0,"page_size":20}}
   savedQueries.delete:
@@ -719,7 +721,7 @@ apiExamples:
   themes.export:
     args: {"q":[1,2,3]}
   themes.import:
-    args: {"body":{"formData":{"base64":"YSxiCjEsMgo=","filename":"bundle.zip"}}}
+    args: {"body":{"formData":{"url":"https://files.example.org/themes-export.zip","filename":"themes-export.zip"}}}
   themes.related:
     args: {"column_name":"owners","q":{"page":0,"page_size":20}}
   themes.system:

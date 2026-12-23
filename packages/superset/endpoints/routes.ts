@@ -1569,7 +1569,7 @@ export const routes = {
 		path: '/api/v1/embedded_dashboard/{uuid}',
 		method: 'GET',
 		riskLevel: 'read',
-		description: 'Get a report schedule log',
+		description: 'Get the embedded dashboard configuration by UUID',
 		media: '',
 		file: '',
 	},

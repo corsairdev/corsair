@@ -25,7 +25,7 @@ export function serverUrl(input: string) {
 	)
 		throw invalid();
 	const prefix = url.pathname.split(
-		/\/(?:api\/v1|superset\/(?:dashboard|welcome|explore|sqllab|profile)|dashboard\/list|chart\/list|tablemodelview\/list|login|sqllab)(?:\/|$)/i,
+		/\/(?:api\/v1|superset\/(?:dashboard|welcome|explore|sqllab|profile)|dashboard\/[^/]+|chart\/list|tablemodelview\/list|login|sqllab)(?:\/|$)/i,
 	)[0]!;
 	return url.origin + prefix.replace(/\/+$/, '');
 }

@@ -32,7 +32,9 @@ type Case = {
 	id: string;
 	method: string;
 	path: string;
+	// The transport spans endpoints with different schema-validated requests and replies.
 	args: { body?: unknown; q?: unknown };
+	// The wire fixtures span different operation schemas.
 	reply: unknown;
 };
 // The Superset REST OpenAPI schemas supply the shapes. Values are synthetic unless a published example exists.
@@ -86,7 +88,10 @@ it.each(cases)(
 				expect([...options.body.keys()].length).toBeGreaterThan(0);
 			} else if (c.id === 'sqlLab.exportStreaming')
 				expect(String(options?.body)).toContain('client_id=');
-			else expect(JSON.parse(String(options?.body))).toEqual(c.args.body);
+			else
+				expect(JSON.parse(String(options?.body))).toEqual(
+					c.id === 'tags.attach' ? { properties: c.args.body } : c.args.body,
+				);
 		}
 	},
 );
@@ -263,4 +268,58 @@ it('uses lowercase form booleans on imports and preserves text downloads', async
 		text: 'id\n1\n',
 		contentType: 'text/csv',
 	});
+});
+it('sends the nested tag envelope expected by TagRestApi and accepts an empty Created response', async () => {
+	allowChange();
+	mock.mockResolvedValueOnce(new Response(null, { status: 201 }));
+	await expect(
+		api.tags.attach({
+			object_type: 1,
+			object_id: 3,
+			body: { tags: ['urgent'] },
+		}),
+	).resolves.toBeNull();
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))).toEqual({
+		properties: { tags: ['urgent'] },
+	});
+});
+it('keeps plain text filters out of Rison and passes the column options', async () => {
+	mock.mockResolvedValueOnce(Response.json({ result: [] }));
+	await api.sources.values({
+		datasource_id: 1,
+		datasource_type: 'table',
+		column_name: 'name',
+		q: 'C & D',
+		array_elements: true,
+		force: false,
+	});
+	expect(new URL(String(mock.mock.calls[0]![0])).search).toBe(
+		'?q=C+%26+D&array_elements=true&force=false',
+	);
+});
+it('uses the default database schema and strips modern dashboard URLs', async () => {
+	expect(serverUrl('analytics.example.com/bi/dashboard/sales/')).toBe(
+		'https://analytics.example.com/bi',
+	);
+	const c = cases.find((v) => v.id === 'databases.selectStar')!;
+	mock.mockResolvedValueOnce(Response.json(c.reply));
+	await api.databases.selectStar({ pk: 1, table_name: 'sales' });
+	expect(mock.mock.calls[0]![0]).toBe(
+		'https://analytics.example.com/bi' + c.path,
+	);
+});
+
+it('keeps credentials and host on the same account', async () => {
+	const plugin = superset({
+		serverUrl: 'trusted.example.org',
+		key,
+		username: 'user',
+	});
+	const ctx = {
+		tenantId: 'default',
+		hasExplicitAccount: false,
+		keys: { get_server_url: async () => 'elsewhere.example.org' },
+	};
+	await expect(plugin.keyBuilder!(ctx as never, 'endpoint')).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
 });

@@ -87,13 +87,12 @@ async function exchange(key: string): Promise<Grant> {
 	});
 	if (!response.ok) throw failure('POST', 'login', response);
 	const body = await response.json().catch(() => null);
-	const grant = z
-		.object({ access_token: ascii })
-		.safeParse(
-			a.presetToken
-				? z.object({ payload: z.unknown() }).safeParse(body).data?.payload
-				: body,
-		);
+	const grant = z.object({ access_token: ascii }).safeParse(
+		a.presetToken
+			? // Preset wraps the JWT in a payload which is parsed by the grant schema.
+				z.object({ payload: z.unknown() }).safeParse(body).data?.payload
+			: body,
+	);
 	if (!grant.success) throw new AuthMissingError('superset', 'access_token');
 	return { value: grant.data.access_token, until: Date.now() + 10 * 60_000 };
 }
@@ -138,6 +137,7 @@ async function read(response: Response) {
 	}
 	return Buffer.concat(chunks);
 }
+// Rison encodes recursively nested, route-specific JSON filters.
 function rison(value: unknown): string {
 	if (value === null) return '!n';
 	if (typeof value === 'boolean') return value ? '!t' : '!f';
@@ -166,12 +166,16 @@ const mime = {
 	png: 'image/png',
 	pdf: 'application/pdf',
 };
+// Form parts can hold files, strings or structured JSON values.
 async function makeBody(headers: Headers, media: string, body: unknown) {
 	if (!media) return;
 	if (media === 'multipart/form-data') {
 		const form = new FormData();
 		for (const [k, v] of Object.entries(
-			z.record(z.string(), z.unknown()).parse(body),
+			// Form parts can hold files, strings or structured JSON values.
+			z
+				.record(z.string(), z.unknown())
+				.parse(body),
 		)) {
 			if (v == null) continue;
 			if (['bundle', 'formData', 'file'].includes(k)) {
@@ -191,7 +195,10 @@ async function makeBody(headers: Headers, media: string, body: unknown) {
 	if (media === 'application/x-www-form-urlencoded') {
 		const form = new URLSearchParams();
 		for (const [k, v] of Object.entries(
-			z.record(z.string(), z.unknown()).parse(body),
+			// Form parts can hold files, strings or structured JSON values.
+			z
+				.record(z.string(), z.unknown())
+				.parse(body),
 		))
 			if (v != null) form.set(k, String(v));
 		return form.toString();
@@ -232,6 +239,7 @@ const dbFields = [
 	'server_cert',
 	'access_token',
 ];
+// Narrow vendor JSON before accessing optional credential fields.
 function sanitize(id: Id, data: unknown) {
 	if (!data || typeof data !== 'object') return;
 	const fields = id.startsWith('databases.')
@@ -255,7 +263,9 @@ function sanitize(id: Id, data: unknown) {
 export async function send(
 	key: string,
 	id: Id,
+	// The transport spans endpoints with different schema-validated requests and replies.
 	args: Record<string, unknown>,
+	// The transport spans endpoints with different schema-validated requests and replies.
 ): Promise<unknown> {
 	const a: Account = JSON.parse(key);
 	const { method, path, media, file, riskLevel } = routes[id];
@@ -286,12 +296,17 @@ export async function send(
 		if (target.includes('{' + k + '}'))
 			target = target.replace('{' + k + '}', encodeURIComponent(String(v)));
 		else if (k === 'If-Match') headers.set(k, String(v));
-		else if (k === 'q') query.set(k, rison(v));
+		else if (k === 'q') query.set(k, typeof v === 'string' ? v : rison(v));
 		else
 			for (const item of Array.isArray(v) ? v : [v])
 				query.append(k, String(item));
 	}
-	const body = await makeBody(headers, media, args.body);
+	// TagRestApi.add_objects reads properties.tags despite the flat OpenAPI body.
+	const body = await makeBody(
+		headers,
+		media,
+		id === 'tags.attach' ? { properties: args.body } : args.body,
+	);
 	const request = async (access: string) => {
 		const h = new Headers(headers);
 		h.set('Authorization', 'Bearer ' + access);
@@ -385,6 +400,7 @@ export async function send(
 				text: kind === 'csv' || kind === 'css',
 			});
 	}
+	// The endpoint validates decoded JSON with its own response schema.
 	let data: unknown;
 	try {
 		data = JSON.parse(bytes.toString('utf8'));
