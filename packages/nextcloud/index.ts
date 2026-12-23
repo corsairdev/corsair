@@ -65,6 +65,7 @@ export type NextcloudPlugin<T extends NextcloudPluginOptions> = CorsairPlugin<
 export { nextcloudEndpointSchemas };
 
 export function nextcloud<const T extends NextcloudPluginOptions>(
+	// TypeScript cannot infer the caller's generic option type from the empty default.
 	incoming: NextcloudPluginOptions & T = {} as NextcloudPluginOptions & T,
 ): NextcloudPlugin<T> {
 	const options = {
@@ -163,6 +164,8 @@ export function nextcloud<const T extends NextcloudPluginOptions>(
 				tokenUrl: server + '/index.php/apps/oauth2/api/v1/token',
 				tokenAuthMethod: 'body',
 			});
+			// getOAuthAccessToken attaches the callback at runtime. KeyBuilderContext omits it.
+			// Keep the server and authorization scheme when core replaces the key after a 401.
 			const retry = ctx as { _refreshAuth?: () => Promise<string> };
 			const refresh = retry._refreshAuth;
 			if (refresh) retry._refreshAuth = async () => pack(await refresh());

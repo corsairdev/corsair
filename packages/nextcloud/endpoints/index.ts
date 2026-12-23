@@ -14,7 +14,22 @@ const multi = z.object({
 				href: text,
 				name: text.optional(),
 				status: text.optional(),
-				properties: z.array(z.looseObject({ status: text })),
+				properties: z.array(
+					z.looseObject({
+						status: text,
+						prop: z
+							.union([
+								z.literal(''),
+								z.looseObject({
+									getetag: z.string().nullish(),
+									displayname: z.string().nullish(),
+									'calendar-data': z.string().nullish(),
+									'address-data': z.string().nullish(),
+								}),
+							])
+							.optional(),
+					}),
+				),
 			}),
 		)
 		.min(1),

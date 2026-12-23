@@ -10,12 +10,16 @@ type Example = {
 	risk: string;
 	headers: Record<string, string>;
 	query: Record<string, string>;
+	// Captured bodies can be JSON, multipart entries, raw bytes or an empty request.
 	body: unknown;
 	raw: boolean;
+	// The mock also serves file bytes and responses with no body.
 	reply: unknown;
 	code: number;
+	// Each operation validates its own result before comparison with this fixture.
 	expected?: unknown;
 };
+// The JSON table uses a different request and result pair for every operation.
 const cases = require('./wire.json') as Record<string, Example>;
 const options = {
 	server:
@@ -27,12 +31,13 @@ const plugin = nextcloud(options);
 const api = createCorsair({ plugins: [plugin] }).nextcloud.api;
 const invoke = (name: string, args: object) => {
 	const [g, m] = name.split('.');
-	return (
-		api as unknown as Record<
-			string,
-			Record<string, (x: object) => Promise<unknown>>
-		>
-	)[g!]![m!]!(args);
+	// Fixture names are resolved at runtime. The endpoint's schema checks the arguments.
+	const group = Reflect.get(api, g!);
+	const action = Reflect.get(group, m!);
+	if (typeof action !== 'function')
+		throw new Error('Missing fixture operation');
+	// The operation is chosen from the fixture, so its result type varies by row.
+	return action(args) as Promise<unknown>;
 };
 afterEach(() => jest.restoreAllMocks());
 it('covers every registered operation', () =>
@@ -76,9 +81,13 @@ it.each(Object.entries(cases))('%s', async (name, c) => {
 	expect(init?.redirect).toBe('manual');
 	const headers = new Headers(init?.headers);
 	expect(Object.fromEntries(headers)).toEqual(c.headers);
+	// Normalization below replaces the fetch body with its decoded representation.
 	let body: unknown = init?.body ?? null;
 	if (body instanceof FormData) {
-		const parts: Record<string, unknown> = {};
+		const parts: Record<
+			string,
+			string | { filename: string; content: string }
+		> = {};
 		for (const [k, v] of body)
 			parts[k] =
 				typeof v === 'string'
@@ -94,6 +103,7 @@ it.each(Object.entries(cases))('%s', async (name, c) => {
 	)
 		body = JSON.parse(body);
 	expect(body).toEqual(c.body);
+	// The registration test checks every fixture name before this dynamic lookup.
 	expect(
 		plugin.endpointMeta?.[name as keyof typeof nextcloudEndpointSchemas]
 			?.riskLevel,
@@ -182,7 +192,8 @@ it('round-trips DAV entities, decoded names and quoted validators for an email l
 			{ prop: { getetag: '"6436d084d4805"', displayname: 'Tom & Ana & Joe' } },
 		],
 	});
-	const prop = row.properties[0]!.prop as { getetag: string };
+	const prop = row.properties[0]!.prop;
+	if (!prop || !prop.getetag) throw new Error('Expected DAV ETag');
 	await cloud.files.replace({
 		path: row.name!,
 		etag: prop.getetag,
@@ -270,4 +281,41 @@ it('queries calendar and address book resources and accepts no matches', async (
 		expect(spy.mock.calls.at(-1)?.[1]?.method).toBe('REPORT');
 	}
 	expect(String(spy.mock.calls.at(-1)?.[1]?.body)).toContain('Tom &amp; Ana');
+});
+
+it('returns event and vCard data on their own DAV resource paths', async () => {
+	for (const [name, field, content, filename] of [
+		[
+			'calendar.query',
+			'calendar-data',
+			'SUMMARY:Planning & review',
+			'planning.ics',
+		],
+		['contacts.query', 'address-data', 'FN:Ana Lee', 'ana.vcf'],
+	] as const) {
+		const fixture = cases[name]!;
+		const spy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(cases['account.get']!.reply))
+			.mockResolvedValueOnce(
+				new Response(String(fixture.reply), {
+					status: 207,
+					headers: { 'content-type': 'application/xml' },
+				}),
+			);
+		const result = await invoke(name, fixture.args);
+		expect(result).toMatchObject({
+			entries: [
+				{
+					name: filename,
+					href: '/team' + fixture.path + filename,
+					properties: [{ prop: { [field]: expect.stringContaining(content) } }],
+				},
+			],
+		});
+		expect(String(spy.mock.calls.at(-1)?.[1]?.body)).toContain(
+			'<c:' + field + '/>',
+		);
+		spy.mockRestore();
+	}
 });

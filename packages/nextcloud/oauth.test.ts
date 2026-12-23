@@ -1,4 +1,3 @@
-// The HTTPS mock only implements the request methods used during code exchange.
 import { EventEmitter } from 'node:events';
 import { createCorsair, exchangeCodeForTokens } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
@@ -10,6 +9,7 @@ const tokenUrl = server + '/index.php/apps/oauth2/api/v1/token';
 it('exchanges an authorization code on the configured server', async () => {
 	const write = jest.fn();
 	const https = require('node:https') as typeof import('node:https');
+	// Only the overload and stream events used by the SDK are implemented by this HTTPS double.
 	const request = jest.spyOn(https, 'request').mockImplementation(((
 		opts: object,
 		cb: (r: EventEmitter) => void,
@@ -130,6 +130,7 @@ it.each(['oauth_2'] as const)(
 			},
 		};
 		const spy = jest.spyOn(globalThis, 'fetch');
+		// Only the account lookup methods supplied by Hub are present in this test double.
 		const key = await plugin.keyBuilder!(ctx as never, 'endpoint');
 		expect(key).toContain('saved-access');
 		expect(key).not.toContain('unused');

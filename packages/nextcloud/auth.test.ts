@@ -11,6 +11,7 @@ const fallback = {
 	hasExplicitAccount: false,
 	keys: { get_server: async () => null, get_api_key: async () => 'saved' },
 };
+// The fixture deliberately omits fields to simulate partial accounts and older core versions.
 const build = (ctx: object) => plugin.keyBuilder!(ctx as never, 'endpoint');
 it('uses a saved password with default account fields', async () => {
 	expect(await build(fallback)).toContain(

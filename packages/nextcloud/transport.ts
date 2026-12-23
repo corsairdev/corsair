@@ -22,6 +22,7 @@ export function failure(c: Call, r: Response, status = r.status, code = '') {
 			? caution
 			: '');
 	return new ApiError(
+		// ApiError only types standard verbs. Preserve the actual DAV method in its request metadata.
 		{ method: c.method as ApiError['request']['method'], url: c.id },
 		{
 			status,

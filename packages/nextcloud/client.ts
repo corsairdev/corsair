@@ -54,8 +54,10 @@ function segment(v: string) {
 	return encodeURIComponent(v);
 }
 const path = (v: string) => stripSlashes(v).split('/').map(segment).join('/');
+// OCS returns either a list or one share. The operation schema validates each record after redaction.
 function cleanShare(item: unknown) {
 	if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
+	// Local and federated shares have different fields. Only the named credentials below are removed.
 	const result = { ...item } as Record<string, unknown>;
 	if (result.share_type === 3 || result.share_type === '3')
 		Reflect.deleteProperty(result, 'share_with');
@@ -69,11 +71,13 @@ function cleanShare(item: unknown) {
 		Reflect.deleteProperty(result, field);
 	return result;
 }
+// DAV XML, OCS envelopes, files and empty replies are validated by the calling operation.
 export async function request(key: string, c: Call): Promise<unknown> {
-	const { server, authorization } = JSON.parse(key) as Record<
-		'server' | 'user' | 'authorization',
-		string
-	>;
+	// This internal envelope is serialized by keyBuilder for both supported sign-in methods.
+	const { server, authorization } = JSON.parse(key) as {
+		server: string;
+		authorization: string;
+	};
 	const args = { ...c.args };
 	// A login can be an email alias. Only the OCS profile id names a DAV principal.
 	let user = '';
@@ -169,6 +173,7 @@ export async function request(key: string, c: Call): Promise<unknown> {
 					: '<d:propfind xmlns:d="DAV:"><d:allprop/></d:propfind>';
 		}
 	} else if (args.file) {
+		// Upload routes validate this field with FileInputSchema before the shared request code runs.
 		const f = await resolveFileInput(args.file as FileInput, {
 			maxBytes: limit,
 		});
