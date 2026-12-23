@@ -1,4 +1,3 @@
-import {server} from "./server";
 import type {
 	BindEndpoints,
 	CorsairErrorHandler,
@@ -10,11 +9,12 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import {resolveManagedAccessToken} from 'corsair/hub';import { AuthMissingError,getOAuthAccessToken } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
-
 import { errorHandlers } from './error-handlers';
 import { PlaneSchema } from './schema';
+import { server } from './server';
 import type { SafeHooks } from './webhooks';
 import {
 	match,
@@ -25,15 +25,17 @@ import {
 } from './webhooks';
 
 export const planeAuthConfig = {
-	oauth_2:{account:["base_url"] as const},managed:{account:["base_url"] as const},api_key: {account:["base_url"] as const},
+	oauth_2: { account: ['base_url'] as const },
+	managed: { account: ['base_url'] as const },
+	api_key: { account: ['base_url'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type PlanePluginOptions = {
-	authType?: PickAuth<'api_key'|'oauth_2'|'managed'>;
-	key?:string;
-baseUrl?:string;
-webhookSecret?:string;
-hooks?: PlanePlugin<PlanePluginOptions>['hooks'];
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	key?: string;
+	baseUrl?: string;
+	webhookSecret?: string;
+	hooks?: PlanePlugin<PlanePluginOptions>['hooks'];
 	webhookHooks?: SafeHooks;
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof endpoints>;
@@ -77,11 +79,27 @@ async function storedValue(
 export function plane<const T extends PlanePluginOptions>(
 	incoming: PlanePluginOptions & T = {} as PlanePluginOptions & T,
 ): PlanePlugin<T> {
-	const options = { ...incoming, authType: incoming.authType??('api_key' as const) };
+	const options = {
+		...incoming,
+		authType: incoming.authType ?? ('api_key' as const),
+	};
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
-	const oauthOrigin=options.authType==='api_key'?'https://api.plane.so':server(options.baseUrl??'https://api.plane.so');
-return {oauthConfig:{providerName:"Plane",authUrl:oauthOrigin+"/auth/o/authorize-app/",tokenUrl:oauthOrigin+"/auth/o/token/",scopes:["read","write","projects.work_items.worklogs:read"],tokenAuthMethod:"body",requiresRegisteredRedirect:true,pkce:false},id: 'plane',
+	const oauthOrigin =
+		options.authType === 'api_key'
+			? 'https://api.plane.so'
+			: server(options.baseUrl ?? 'https://api.plane.so');
+	return {
+		oauthConfig: {
+			providerName: 'Plane',
+			authUrl: oauthOrigin + '/auth/o/authorize-app/',
+			tokenUrl: oauthOrigin + '/auth/o/token/',
+			scopes: ['read', 'write', 'projects.work_items.worklogs:read'],
+			tokenAuthMethod: 'body',
+			requiresRegisteredRedirect: true,
+			pkce: false,
+		},
+		id: 'plane',
 		authConfig: planeAuthConfig,
 		schema: PlaneSchema,
 		options,
@@ -106,10 +124,7 @@ return {oauthConfig:{providerName:"Plane",authUrl:oauthOrigin+"/auth/o/authorize
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
 		keyBuilder: async (
-			ctx: KeyBuilderContext<
-				PlanePluginOptions,
-				typeof planeAuthConfig
-			>,
+			ctx: KeyBuilderContext<PlanePluginOptions, typeof planeAuthConfig>,
 			source,
 		) => {
 			const fallback =
@@ -118,25 +133,57 @@ return {oauthConfig:{providerName:"Plane",authUrl:oauthOrigin+"/auth/o/authorize
 				const secret =
 					(await storedValue(() => ctx.keys?.get_webhook_signature?.())) ??
 					(fallback ? options.webhookSecret?.trim() : undefined);
-				if (!secret)
-					throw new AuthMissingError('plane', 'webhook_signature');
+				if (!secret) throw new AuthMissingError('plane', 'webhook_signature');
 				return secret;
 			}
 			if (source !== 'endpoint') return '';
-			if(ctx.authType==='managed'||ctx.authType==='oauth_2'||options.authType!=='api_key'){
-if((ctx.authType!=='managed'&&ctx.authType!=='oauth_2')||!ctx.keys||ctx.authType!==options.authType)throw new AuthMissingError('plane',options.authType);
-const baseUrl=(await storedValue(()=>ctx.keys?.get_base_url?.()))??(ctx.authType==='oauth_2'&&fallback?options.baseUrl:undefined);
-if(!baseUrl||server(baseUrl)!==oauthOrigin)throw new AuthMissingError('plane','base_url');
-const pack=(token:string)=>{
-if(!token||/[^!-~]/.test(token))throw new AuthMissingError('plane','access_token');
-return JSON.stringify({key:token,oauth:true,baseUrl})};
-const token=ctx.authType==='managed'?await resolveManagedAccessToken(ctx,'plane'):await getOAuthAccessToken(ctx,{plugin:'plane',tokenUrl:oauthOrigin+"/auth/o/token/",tokenAuthMethod:"body"});
-const target=ctx as {_refreshAuth?:()=>Promise<string>};const renew=target._refreshAuth;
-if(renew)target._refreshAuth=async()=>pack(await renew());
-return pack(token)
+			if (
+				ctx.authType === 'managed' ||
+				ctx.authType === 'oauth_2' ||
+				options.authType !== 'api_key'
+			) {
+				if (
+					(ctx.authType !== 'managed' && ctx.authType !== 'oauth_2') ||
+					!ctx.keys ||
+					ctx.authType !== options.authType
+				)
+					throw new AuthMissingError('plane', options.authType);
+				const baseUrl =
+					(await storedValue(() => ctx.keys?.get_base_url?.())) ??
+					(ctx.authType === 'oauth_2' && fallback
+						? options.baseUrl
+						: undefined);
+				if (!baseUrl || server(baseUrl) !== oauthOrigin)
+					throw new AuthMissingError('plane', 'base_url');
+				const pack = (token: string) => {
+					if (!token || /[^!-~]/.test(token))
+						throw new AuthMissingError('plane', 'access_token');
+					return JSON.stringify({ key: token, oauth: true, baseUrl });
+				};
+				const token =
+					ctx.authType === 'managed'
+						? await resolveManagedAccessToken(ctx, 'plane')
+						: await getOAuthAccessToken(ctx, {
+								plugin: 'plane',
+								tokenUrl: oauthOrigin + '/auth/o/token/',
+								tokenAuthMethod: 'body',
+							});
+				const target = ctx as { _refreshAuth?: () => Promise<string> };
+				const renew = target._refreshAuth;
+				if (renew) target._refreshAuth = async () => pack(await renew());
+				return pack(token);
+			}
+			const key =
+				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
+				(fallback ? options.key : undefined);
+			if (!key || /[^!-~]/.test(key))
+				throw new AuthMissingError('plane', 'api_key');
+			const baseUrl =
+				(await storedValue(() => ctx.keys?.get_base_url?.())) ??
+				(fallback ? options.baseUrl : undefined);
+			if (!baseUrl || /[^!-~]/.test(baseUrl))
+				throw new AuthMissingError('plane', 'base_url');
+			return JSON.stringify({ key, baseUrl });
+		},
+	};
 }
-const key=(await storedValue(()=>ctx.keys?.get_api_key?.()))??(fallback?options.key:undefined);
-if(!key||/[^!-~]/.test(key))throw new AuthMissingError('plane','api_key');
-const baseUrl=(await storedValue(()=>ctx.keys?.get_base_url?.()))??(fallback?options.baseUrl:undefined);
-if(!baseUrl||/[^!-~]/.test(baseUrl))throw new AuthMissingError('plane','base_url');
-return JSON.stringify({key,baseUrl});},};}
