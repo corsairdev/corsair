@@ -62,7 +62,9 @@ export const operations = {
 		'/attributes/default',
 		z.strictObject({
 			name: z.string(),
-			attribute_type: flag.optional(),
+			attribute_type: z
+				.enum(['String', 'Boolean', 'Integer', 'List'])
+				.optional(),
 			list_options: z.array(id).optional(),
 			value: z.union([text, z.number()]),
 			is_public: flag.optional(),
@@ -79,7 +81,9 @@ export const operations = {
 		z.strictObject({
 			player_id: id,
 			name: z.string(),
-			attribute_type: flag.optional(),
+			attribute_type: z
+				.enum(['String', 'Boolean', 'Integer', 'List'])
+				.optional(),
 			list_options: z.array(id).optional(),
 			value: z.union([text, z.number()]),
 			is_public: flag.optional(),
@@ -194,7 +198,7 @@ export const operations = {
 			video_id: id,
 			language: z.string(),
 			original_file_url: z.string(),
-			duration: z.string().optional(),
+			duration: num.optional(),
 		}),
 		z.union([record, z.null()]),
 		'Add an audio track (translated audio) to a video.',
@@ -1028,7 +1032,7 @@ export const operations = {
 		'GET',
 		'/tags/names',
 		z.strictObject({
-			query: z.array(id).optional(),
+			query: z.string().optional(),
 			organization_ids: z.array(id).optional(),
 			per_page: num.optional(),
 			page: num.optional(),
