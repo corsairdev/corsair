@@ -101,9 +101,10 @@ async function contentOf(input: FilesUploadInput) {
 		const got = await resolveFileInput(input.file, {
 			maxBytes: MAX_UPLOAD_BYTES,
 		});
-		const stated = (got.contentType.split(';')[0] as string)
-			.trim()
-			.toLowerCase();
+		if (got.bytes.byteLength === 0) {
+			throw invalid('The file is empty. Nothing was uploaded.');
+		}
+		const stated = (got.contentType.split(';')[0] ?? '').trim().toLowerCase();
 		const type = UploadContentTypeSchema.safeParse(
 			input.contentType ?? TYPE_ALIASES[stated] ?? stated,
 		);
