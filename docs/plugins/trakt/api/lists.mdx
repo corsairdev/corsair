@@ -1,7 +1,7 @@
 ---
 title: "Trakt API: Lists"
 sidebarTitle: "Lists"
-description: "Trakt API reference for Lists: 8 `trakt.api.*` operations with input and output types."
+description: "Trakt API reference for Lists: 19 `trakt.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -101,6 +101,76 @@ await corsair.trakt.api.lists.addItems({
   existing?: Record<string, number>,
   updated?: Record<string, number>
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## comments
+
+`lists.comments`
+
+Read comments on a list.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.lists.comments({ id: 2142753, sort: 'newest', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `sort` | `newest \| oldest \| likes \| replies` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: number,
+  comment: string,
+  spoiler: boolean,
+  review: boolean,
+  parent_id?: number | null,
+  created_at: string,
+  updated_at?: string | null,
+  replies: number,
+  likes: number,
+  user: {
+    username: string,
+    private: boolean,
+    name?: string | null,
+    ids: {
+      slug: string | null,
+      trakt?: number
+    },
+    vip?: boolean,
+    joined_at?: string | null,
+    about?: string | null
+  },
+  user_rating?: number | null
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -290,6 +360,76 @@ await corsair.trakt.api.lists.get({ list_id: 'weekend' });
 
 ---
 
+## getPublic
+
+`lists.getPublic`
+
+Read any public list by its Trakt ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.lists.getPublic({ id: 2142753 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  name: string,
+  ids: {
+    trakt: number,
+    slug?: string | null,
+    tmdb?: number | null,
+    tvdb?: number | null,
+    imdb?: string | null
+  },
+  description?: string | null,
+  privacy?: string,
+  item_count?: number,
+  sort_by?: string,
+  sort_how?: string,
+  user?: {
+    username: string,
+    private: boolean,
+    name?: string | null,
+    ids: {
+      slug: string | null,
+      trakt?: number
+    },
+    vip?: boolean,
+    joined_at?: string | null,
+    about?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## items
 
 `lists.items`
@@ -451,6 +591,111 @@ await corsair.trakt.api.lists.items({
 
 ---
 
+## like
+
+`lists.like`
+
+Like a list.
+
+**Risk:** `write`
+
+```ts
+await corsair.trakt.api.lists.like({ id: 2142753 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: 204
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## likes
+
+`lists.likes`
+
+See who liked a list.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.lists.likes({ id: 2142753, limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  liked_at: string,
+  user: {
+    username: string,
+    private: boolean,
+    name?: string | null,
+    ids: {
+      slug: string | null,
+      trakt?: number
+    },
+    vip?: boolean,
+    joined_at?: string | null,
+    about?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## mine
 
 `lists.mine`
@@ -501,6 +746,242 @@ await corsair.trakt.api.lists.mine({ limit: 2 });
   item_count?: number,
   sort_by?: string,
   sort_how?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## popular
+
+`lists.popular`
+
+Discover the most liked lists of all time.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.lists.popular({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  like_count: number,
+  comment_count: number,
+  list: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    description?: string | null,
+    privacy?: string,
+    item_count?: number,
+    sort_by?: string,
+    sort_how?: string,
+    user?: {
+      username: string,
+      private: boolean,
+      name?: string | null,
+      ids: {
+        slug: string | null,
+        trakt?: number
+      },
+      vip?: boolean,
+      joined_at?: string | null,
+      about?: string | null
+    } | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publicItems
+
+`lists.publicItems`
+
+Read sorted entries in any public list.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.lists.publicItems({
+	id: 2142753,
+	type: 'movie',
+	sort_by: 'rank',
+	sort_how: 'asc',
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `type` | `movie \| show \| season \| episode \| person` | Yes | — |
+| `sort_by` | `rank \| added \| title \| released \| runtime \| popularity \| percentage \| votes \| my_rating` | Yes | — |
+| `sort_how` | `asc \| desc` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: number,
+  rank: number,
+  listed_at: string,
+  type: string,
+  notes?: string | null,
+  movie?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  show?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  episode?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    season: number,
+    number: number,
+    title: string | null,
+    first_aired?: string | null,
+    runtime?: number | null,
+    overview?: string | null
+  },
+  person?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    biography?: string | null,
+    birthday?: string | null,
+    death?: string | null,
+    birthplace?: string | null
+  },
+  season?: {
+    number: number,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    episode_count?: number | null,
+    title?: string | null,
+    aired_episodes?: number | null,
+    overview?: string | null
+  },
+  list?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    description?: string | null,
+    privacy?: string,
+    item_count?: number,
+    sort_by?: string,
+    sort_how?: string
+  }
 }[]
 ```
 </Accordion>
@@ -608,6 +1089,224 @@ await corsair.trakt.api.lists.removeItems({
 
 ---
 
+## reorder
+
+`lists.reorder`
+
+Set the order of your lists. Send every list ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.trakt.api.lists.reorder({
+	rank: [42, 41],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rank` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  updated: number,
+  skipped_ids: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reorderItems
+
+`lists.reorderItems`
+
+Set the order of a list. Send the list item IDs from lists.items.
+
+**Risk:** `write`
+
+```ts
+await corsair.trakt.api.lists.reorderItems({
+	list_id: 42,
+	rank: [9, 8],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | — |
+| `rank` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  updated: number,
+  skipped_ids: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trending
+
+`lists.trending`
+
+Discover lists with the most likes and comments this week.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.lists.trending({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  like_count: number,
+  comment_count: number,
+  list: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    description?: string | null,
+    privacy?: string,
+    item_count?: number,
+    sort_by?: string,
+    sort_how?: string,
+    user?: {
+      username: string,
+      private: boolean,
+      name?: string | null,
+      ids: {
+        slug: string | null,
+        trakt?: number
+      },
+      vip?: boolean,
+      joined_at?: string | null,
+      about?: string | null
+    } | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlike
+
+`lists.unlike`
+
+Remove your like from a list.
+
+**Risk:** `write`
+
+```ts
+await corsair.trakt.api.lists.unlike({ id: 2142753 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: 204
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## update
 
 `lists.update`
@@ -677,6 +1376,53 @@ await corsair.trakt.api.lists.update({
   item_count?: number,
   sort_by?: string,
   sort_how?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateItem
+
+`lists.updateItem`
+
+Set the note on a list entry, by the list item ID from lists.items.
+
+**Risk:** `write`
+
+```ts
+await corsair.trakt.api.lists.updateItem({ list_id: 42, item_id: 9, notes: 'With Sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | — |
+| `item_id` | `number` | Yes | — |
+| `notes` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: 204
 }
 ```
 </Accordion>
