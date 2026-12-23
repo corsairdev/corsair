@@ -1,0 +1,218 @@
+---
+title: "bol Retailer API API: Commissions"
+sidebarTitle: "Commissions"
+description: "bol Retailer API API reference for Commissions: 3 `bolcom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [bol Retailer API API reference](/plugins/bolcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`commissions.get`
+
+Get all commissions and reductions by EAN per single EAN.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.commissions.get({ ean: '0000007740404', condition: 'NEW', unitPrice: 59 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ean` | `string \| number` | Yes | — |
+| `condition` | `NEW \| AS_NEW \| GOOD \| REASONABLE \| MODERATE` | No | — |
+| `unitPrice` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ean` | `string \| number \| null` | No | — |
+| `condition` | `string \| null` | No | — |
+| `unitPrice` | `number \| string \| null` | No | — |
+| `fixedAmount` | `number \| string \| null` | No | — |
+| `percentage` | `number \| string \| null` | No | — |
+| `totalCost` | `number \| string \| null` | No | — |
+| `totalCostWithoutReduction` | `number \| string \| null` | No | — |
+| `reductions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reductions full type">
+
+```text
+{
+  maximumPrice?: number | string | null,
+  costReduction?: number | string | null,
+  startDate?: string | null,
+  endDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBulk
+
+`commissions.getBulk`
+
+Get all commissions and reductions by EAN in bulk.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.commissions.getBulk({
+	body: {
+		commissionQueries: [{ ean: '0000007740404', unitPrice: 59 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  commissionQueries: {
+    ean: string | number,
+    condition?: NEW | AS_NEW | GOOD | REASONABLE | MODERATE | null,
+    unitPrice: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commissions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="commissions full type">
+
+```text
+{
+  ean?: string | number | null,
+  condition?: string | null,
+  unitPrice?: number | string | null,
+  fixedAmount?: number | string | null,
+  percentage?: number | string | null,
+  totalCost?: number | string | null,
+  totalCostWithoutReduction?: number | string | null,
+  reductions?: {
+    maximumPrice?: number | string | null,
+    costReduction?: number | string | null,
+    startDate?: string | null,
+    endDate?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRates
+
+`commissions.getRates`
+
+Get a list of commissions by EAN.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.commissions.getRates({
+	body: {
+		products: [{ ean: '0000007740404' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  products: {
+    ean: string | number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `successfulQueries` | `object[] \| null` | No | — |
+| `failedQueries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="successfulQueries full type">
+
+```text
+{
+  index?: number | string | null,
+  status?: number | string | null,
+  commissionRates?: {
+    ean?: string | number | null,
+    dateRanges?: {
+      startDate?: JsonValue | null,
+      endDate?: JsonValue | null,
+      rates?: JsonValue | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failedQueries full type">
+
+```text
+{
+  index?: number | string | null,
+  status?: number | string | null,
+  violations?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

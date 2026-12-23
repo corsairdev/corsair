@@ -1,0 +1,254 @@
+---
+title: "bol Retailer API API: Retailers"
+sidebarTitle: "Retailers"
+description: "bol Retailer API API reference for Retailers: 4 `bolcom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [bol Retailer API API reference](/plugins/bolcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`retailers.get`
+
+Retrieves the retailer information for a retailer.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.retailers.get({ retailerId: 'current' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retailerId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retailerId` | `string \| number \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `vatNumber` | `string \| null` | No | — |
+| `kvkNumber` | `string \| null` | No | — |
+| `registrationDateTime` | `JsonValue \| null` | No | — |
+| `countryAvailability` | `string[] \| null` | No | — |
+
+
+
+---
+
+## getPerformance
+
+`retailers.getPerformance`
+
+Retrieves the current performance status for authenticated retailer.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.retailers.getPerformance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitoringSystem` | `object \| null` | No | — |
+| `policy` | `object \| null` | No | — |
+| `qualityScore` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitoringSystem full type">
+
+```text
+{
+  description?: string | null,
+  strike?: {
+    count?: number | string | null,
+    weeks?: {
+      week?: string | null,
+      reasons?: string[] | null
+    }[] | null,
+    monitorPeriod?: {
+      startWeek?: string | null,
+      endWeek?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  pointsLeft?: number | string | null,
+  violations?: {
+    violationId?: string | number | null,
+    registrationDateTime?: JsonValue | null,
+    category?: string | null,
+    subCategory?: string | null,
+    violationType?: string | null,
+    points?: number | string | null,
+    isProportionalityApplied?: boolean | null,
+    preProportionalPoints?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="qualityScore full type">
+
+```text
+{
+  yearWeek?: string | null,
+  score?: number | string | null,
+  shippingMethodScores?: {
+    shippingMethod?: string | null,
+    score?: number | string | null,
+    weight?: number | string | null,
+    kpiScores?: {
+      kpiName?: string | null,
+      score?: number | string | null,
+      norm?: number | string | null,
+      aggregationLevel?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRatings
+
+`retailers.getRatings`
+
+Retrieves the rating of a retailer.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.retailers.getRatings({ retailerId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retailerId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retailerId` | `string \| number \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
+| `ratingCounts` | `object \| null` | No | — |
+| `calculationDateTime` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ratingCounts full type">
+
+```text
+{
+  total?: number | string | null,
+  positive?: number | string | null,
+  negative?: number | string | null,
+  excluded?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getScores
+
+`retailers.getScores`
+
+Retrieves the KPI scores of the current retailer for a given week.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.retailers.getScores({ kpi: 'FULFILMENT', week: '2025-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kpi` | `CANCELLATIONS \| CASE_ITEM_RATIO \| FULFILMENT \| HANDOVER \| ON_TIME \| RESPONSE_TIME \| RETURNS \| REVIEWS \| TRACK_AND_TRACE` | Yes | — |
+| `week` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kpi` | `string \| null` | No | — |
+| `score` | `object \| null` | No | — |
+| `norm` | `object \| null` | No | — |
+| `period` | `object \| null` | No | — |
+| `excluded` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="score full type">
+
+```text
+{
+  numerator?: number | string | null,
+  denominator?: number | string | null,
+  value?: number | string | null,
+  distanceToNorm?: number | string | null,
+  conformsToNorm?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="norm full type">
+
+```text
+{
+  type?: string | null,
+  condition?: string | null,
+  value?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="period full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

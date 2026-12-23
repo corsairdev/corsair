@@ -1,0 +1,344 @@
+---
+title: "bol Retailer API API: Insights"
+sidebarTitle: "Insights"
+description: "bol Retailer API API reference for Insights: 5 `bolcom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [bol Retailer API API reference](/plugins/bolcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getOffer
+
+`insights.getOffer`
+
+Get offer insights.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.insights.getOffer({
+	offerId: '13722de8-8182-4e7e-be7b-5428c4a6a599',
+	period: 'DAY',
+	numberOfPeriods: 1,
+	name: 'PRODUCT_VISITS',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offerId` | `string \| number` | Yes | — |
+| `period` | `DAY \| WEEK \| MONTH` | Yes | — |
+| `numberOfPeriods` | `number` | Yes | — |
+| `name` | `PRODUCT_VISITS \| BUY_BOX_PERCENTAGE` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offerInsights` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="offerInsights full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  total?: number | string | null,
+  countries?: {
+    countryCode?: string | null,
+    value?: number | string | null
+  }[] | null,
+  periods?: {
+    period?: {
+      day?: number | string | null,
+      week?: number | string | null,
+      month?: number | string | null,
+      year?: number | string | null
+    } | null,
+    total?: number | string | null,
+    countries?: {
+      countryCode?: JsonValue | null,
+      value?: JsonValue | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPerformance
+
+`insights.getPerformance`
+
+Get performance indicators.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.insights.getPerformance({ name: 'CANCELLATIONS', year: '2026', week: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `CANCELLATIONS \| FULFILMENT \| PHONE_AVAILABILITY \| RESPONSE_TIME \| CASE_ITEM_RATIO \| TRACK_AND_TRACE \| RETURNS \| REVIEWS` | Yes | — |
+| `year` | `string` | Yes | — |
+| `week` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `performanceIndicators` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="performanceIndicators full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  details?: {
+    period?: {
+      week?: string | null,
+      year?: string | null
+    } | null,
+    score?: {
+      conforms?: boolean | null,
+      numerator?: number | string | null,
+      denominator?: number | string | null,
+      value?: number | string | null,
+      distanceToNorm?: number | string | null
+    } | null,
+    norm?: {
+      condition?: string | null,
+      value?: number | string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProductRanks
+
+`insights.getProductRanks`
+
+Get product ranks.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.insights.getProductRanks({
+	ean: '0000007740404',
+	date: '2026-10-13',
+	type: 'SEARCH',
+	page: 1,
+	language: 'nl-NL',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ean` | `string \| number` | Yes | — |
+| `date` | `string` | Yes | — |
+| `type` | `SEARCH \| BROWSE` | No | — |
+| `page` | `number` | No | — |
+| `language` | `nl \| nl-BE \| nl-NL \| fr \| fr-BE` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ranks` | `object[]` | Yes | — |
+| `hasNextPage` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ranks full type">
+
+```text
+{
+  categoryId?: string | number | null,
+  searchTerm?: string | null,
+  wasSponsored?: boolean | null,
+  rank?: number | string | null,
+  impressions?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSalesForecast
+
+`insights.getSalesForecast`
+
+Get sales forecast.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.insights.getSalesForecast({ offerId: '13722de8-8182-4e7e-be7b-5428c4a6a599', weeksAhead: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offerId` | `string \| number` | Yes | — |
+| `weeksAhead` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `total` | `object \| null` | No | — |
+| `countries` | `object[] \| null` | No | — |
+| `periods` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="total full type">
+
+```text
+{
+  minimum?: number | string | null,
+  maximum?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="countries full type">
+
+```text
+{
+  countryCode?: string | null,
+  minimum?: number | string | null,
+  maximum?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="periods full type">
+
+```text
+{
+  weeksAhead?: number | string | null,
+  total?: {
+    minimum?: number | string | null,
+    maximum?: number | string | null
+  } | null,
+  countries?: {
+    countryCode?: string | null,
+    minimum?: number | string | null,
+    maximum?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSearchTerms
+
+`insights.getSearchTerms`
+
+Get search terms.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.insights.getSearchTerms({
+	searchTerm: 'book',
+	period: 'DAY',
+	numberOfPeriods: 1,
+	relatedSearchTerms: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchTerm` | `string` | Yes | — |
+| `period` | `DAY \| WEEK \| MONTH` | Yes | — |
+| `numberOfPeriods` | `number` | Yes | — |
+| `relatedSearchTerms` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchTerms` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="searchTerms full type">
+
+```text
+{
+  searchTerm?: string | null,
+  type?: string | null,
+  total?: number | string | null,
+  countries?: {
+    countryCode?: string | null,
+    value?: number | string | null
+  }[] | null,
+  periods?: {
+    period?: {
+      day?: string | null,
+      week?: string | null,
+      month?: string | null,
+      year?: string | null
+    } | null,
+    total?: number | string | null,
+    countries?: {
+      countryCode?: string | null,
+      value?: number | string | null
+    }[] | null
+  }[] | null,
+  relatedSearchTerms?: {
+    total?: number | string | null,
+    searchTerm?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

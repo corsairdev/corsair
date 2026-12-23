@@ -1,0 +1,265 @@
+---
+title: "bol Retailer API API: Orders"
+sidebarTitle: "Orders"
+description: "bol Retailer API API reference for Orders: 3 `bolcom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [bol Retailer API API reference](/plugins/bolcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelItems
+
+`orders.cancelItems`
+
+Cancel order items or confirm a customer cancellation request. Accepted for processing. Check processes.get with processStatusId before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bolcom.api.orders.cancelItems({
+	body: {
+		orderItems: [{ orderItemId: '2012345678', reasonCode: 'BAD_CONDITION' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  orderItems: {
+    orderItemId: string | number,
+    reasonCode: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processStatusId` | `string \| number \| null` | No | — |
+| `entityId` | `string \| number \| null` | No | — |
+| `eventType` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `errorMessage` | `string \| null` | No | — |
+| `createTimestamp` | `string \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  hreflang?: string | null,
+  title?: string | null,
+  type?: string | null,
+  deprecation?: string | null,
+  profile?: string | null,
+  name?: string | null,
+  templated?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Get an order by order id.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.orders.get({ orderId: 'A2K8290LP8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string \| number \| null` | No | — |
+| `pickupPoint` | `boolean \| null` | No | — |
+| `orderPlacedDateTime` | `string \| null` | No | — |
+| `shipmentDetails` | `object \| null` | No | — |
+| `billingDetails` | `object \| null` | No | — |
+| `orderItems` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shipmentDetails full type">
+
+```text
+{
+  pickupPointName?: string | null,
+  salutation?: string | null,
+  firstName?: string | null,
+  surname?: string | null,
+  streetName?: string | null,
+  houseNumber?: string | null,
+  houseNumberExtension?: string | null,
+  extraAddressInformation?: string | null,
+  zipCode?: string | null,
+  city?: string | null,
+  countryCode?: string | null,
+  email?: string | null,
+  company?: string | null,
+  deliveryPhoneNumber?: string | null,
+  language?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingDetails full type">
+
+```text
+{
+  salutation?: string | null,
+  firstName?: string | null,
+  surname?: string | null,
+  streetName?: string | null,
+  houseNumber?: string | null,
+  houseNumberExtension?: string | null,
+  extraAddressInformation?: string | null,
+  zipCode?: string | null,
+  city?: string | null,
+  countryCode?: string | null,
+  email?: string | null,
+  company?: string | null,
+  vatNumber?: string | null,
+  kvkNumber?: string | null,
+  orderReference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orderItems full type">
+
+```text
+{
+  orderItemId?: string | number | null,
+  cancellationRequest?: boolean | null,
+  fulfilment?: {
+    method?: string | null,
+    distributionParty?: string | null,
+    latestDeliveryDate?: string | null,
+    exactDeliveryDate?: string | null,
+    expiryDate?: string | null,
+    timeFrameType?: string | null
+  } | null,
+  offer?: {
+    offerId?: string | number | null,
+    reference?: string | null
+  } | null,
+  product?: {
+    ean?: string | number | null,
+    title?: string | null
+  } | null,
+  quantity?: number | string | null,
+  quantityShipped?: number | string | null,
+  quantityCancelled?: number | string | null,
+  unitPrice?: number | string | null,
+  totalPrice?: number | string | null,
+  discounts?: {
+    title?: string | null,
+    amount?: number | string | null
+  }[] | null,
+  commission?: number | string | null,
+  additionalServices?: {
+    serviceType?: string | null
+  }[] | null,
+  latestChangedDateTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+Get a list of orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.orders.list({ page: 1, fulfilmentMethod: 'FBR', status: 'OPEN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `fulfilmentMethod` | `FBR \| FBB \| ALL` | No | — |
+| `status` | `OPEN \| SHIPPED \| ALL` | No | — |
+| `changeIntervalMinute` | `number` | No | — |
+| `latestChangeDate` | `string` | No | — |
+| `vvbOnly` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  orderId?: string | number | null,
+  orderPlacedDateTime?: string | null,
+  orderItems?: {
+    orderItemId?: string | number | null,
+    ean?: string | number | null,
+    fulfilmentMethod?: string | null,
+    fulfilmentStatus?: string | null,
+    quantity?: number | string | null,
+    quantityShipped?: number | string | null,
+    quantityCancelled?: number | string | null,
+    cancellationRequest?: boolean | null,
+    latestChangedDateTime?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

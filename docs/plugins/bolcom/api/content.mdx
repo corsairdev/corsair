@@ -1,0 +1,343 @@
+---
+title: "bol Retailer API API: Content"
+sidebarTitle: "Content"
+description: "bol Retailer API API reference for Content: 4 `bolcom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [bol Retailer API API reference](/plugins/bolcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getProduct
+
+`content.getProduct`
+
+Get catalog product details by EAN.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.content.getProduct({ ean: '0000007740404', language: 'nl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ean` | `string \| number` | Yes | — |
+| `language` | `nl \| nl-BE \| nl-NL \| fr \| fr-BE` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `published` | `boolean \| null` | No | — |
+| `gpc` | `object \| null` | No | — |
+| `enrichment` | `object \| null` | No | — |
+| `attributes` | `object[] \| null` | No | — |
+| `parties` | `object[] \| null` | No | — |
+| `audioTracks` | `object[] \| null` | No | — |
+| `series` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="gpc full type">
+
+```text
+{
+  chunkId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="enrichment full type">
+
+```text
+{
+  status?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  id?: string | number | null,
+  values?: {
+    value?: string | null,
+    unitId?: string | number | null,
+    valueId?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="parties full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="audioTracks full type">
+
+```text
+{
+  discNumber?: string | null,
+  trackNumber?: string | null,
+  discSide?: string | null,
+  title?: string | null,
+  artistName?: string | null,
+  playTime?: string | null,
+  clipUrl?: string | null,
+  clipType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="series full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecommendations
+
+`content.getRecommendations`
+
+Get chunk recommendations.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.content.getRecommendations({
+	body: {
+		productContents: [{
+			attributes: [{
+				id: 'Name',
+				values: [{ value: 'Blue shirt' }],
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  productContents: {
+    attributes: {
+      id: string | number,
+      values: {
+        value: JsonValue
+      }[]
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recommendations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="recommendations full type">
+
+```text
+{
+  predictions?: {
+    chunkId?: string | number | null,
+    probability?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReport
+
+`content.getReport`
+
+Get an upload report by upload id.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.content.getReport({ uploadId: '1234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadId` | `string \| number \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `attributes` | `object[] \| null` | No | — |
+| `assets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  id?: string | number | null,
+  values?: {
+    value?: string | null,
+    unitId?: string | number | null
+  }[] | null,
+  status?: string | null,
+  subStatus?: string | null,
+  subStatusDescription?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+{
+  url?: string | null,
+  labels?: string[] | null,
+  status?: string | null,
+  subStatus?: string | null,
+  subStatusDescription?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`content.submit`
+
+Submit product text and assets for processing in the shared catalog. Accepted for processing. Check processes.get with processStatusId before retrying.
+
+**Risk:** `write`
+
+```ts
+await corsair.bolcom.api.content.submit({
+	body: {
+		language: 'nl',
+		attributes: [{
+			id: 'EAN',
+			values: [{ value: '0000007740404' }],
+		}, {
+			id: 'Width',
+			values: [{ value: '14.5' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  language: nl | nl-BE | fr | fr-BE,
+  attributes: {
+    id: string | number,
+    values: {
+      value: string,
+      unitId?: string | number
+    }[]
+  }[],
+  assets?: {
+    url: string,
+    labels: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processStatusId` | `string \| number \| null` | No | — |
+| `entityId` | `string \| number \| null` | No | — |
+| `eventType` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `errorMessage` | `string \| null` | No | — |
+| `createTimestamp` | `string \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  rel?: string | null,
+  href?: string | null,
+  hreflang?: string | null,
+  media?: string | null,
+  title?: string | null,
+  type?: string | null,
+  deprecation?: string | null,
+  profile?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

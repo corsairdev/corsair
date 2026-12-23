@@ -1,0 +1,343 @@
+---
+title: "bol Retailer API API: Invoices"
+sidebarTitle: "Invoices"
+description: "bol Retailer API API reference for Invoices: 7 `bolcom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [bol Retailer API API reference](/plugins/bolcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`invoices.get`
+
+Get an invoice by invoice id.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.invoices.get({ invoiceId: '1234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string \| number \| null` | No | — |
+| `invoiceType` | `string \| null` | No | — |
+
+
+
+---
+
+## getPdf
+
+`invoices.getPdf`
+
+Download the invoice as PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.invoices.getPdf({ invoiceId: '1234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getSpecification
+
+`invoices.getSpecification`
+
+Get an invoice specification by invoice id.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.invoices.getSpecification({ invoiceId: '1234567', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string \| number \| null` | No | — |
+| `invoiceType` | `string \| null` | No | — |
+
+
+
+---
+
+## getSpreadsheet
+
+`invoices.getSpreadsheet`
+
+Download the invoice specification as an Excel workbook.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.invoices.getSpreadsheet({ invoiceId: '1234567', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+Get all invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.invoices.list({ periodStartDate: '2019-03-01', periodEndDate: '2019-03-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `periodStartDate` | `string` | No | — |
+| `periodEndDate` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  invoiceId?: string | number | null,
+  invoiceType?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRequests
+
+`invoices.listRequests`
+
+Get a list of invoice requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.invoices.listRequests({ shipmentId: 541757635, page: 1, state: 'OPEN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string \| number` | No | — |
+| `page` | `number` | No | — |
+| `state` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceRequests` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoiceRequests full type">
+
+```text
+{
+  shipmentId?: string | number | null,
+  orderId?: string | number | null,
+  customerAccountNumber?: string | null,
+  billingDetails?: {
+    salutation?: string | null,
+    firstName?: string | null,
+    surname?: string | null,
+    streetName?: string | null,
+    houseNumber?: string | null,
+    houseNumberExtension?: string | null,
+    zipCode?: string | null,
+    city?: string | null,
+    countryCode?: string | null,
+    company?: string | null,
+    vatNumber?: string | null,
+    kvkNumber?: string | null
+  } | null,
+  products?: {
+    description?: string | null,
+    quantity?: number | string | null,
+    unitPrice?: number | string | null
+  }[] | null,
+  status?: string | null,
+  statusTransitions?: {
+    status?: string | null,
+    statusDateTime?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`invoices.upload`
+
+Send a PDF invoice for a shipment to bol. Accepted for processing. Check processes.get with processStatusId before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bolcom.api.invoices.upload({
+	shipmentId: 541757635,
+	body: {
+		invoice: { base64: 'JVBERi0xLjQK', filename: 'invoice.pdf', contentType: 'application/pdf' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  invoice: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processStatusId` | `string \| number \| null` | No | — |
+| `entityId` | `string \| number \| null` | No | — |
+| `eventType` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `errorMessage` | `string \| null` | No | — |
+| `createTimestamp` | `string \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  hreflang?: string | null,
+  title?: string | null,
+  type?: string | null,
+  deprecation?: string | null,
+  profile?: string | null,
+  name?: string | null,
+  templated?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
