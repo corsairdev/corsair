@@ -49,22 +49,40 @@ The upload URL is good for one hour. PUT the file there with every `upload_heade
 
 `files.upload`
 
-Upload an image, audio or video file from base64 and get the public URL to pass as a model input. A file already at a public https URL needs no upload: pass that URL to the model.
+Upload an image, audio or video file (file: a public URL, or base64 for a small one; up to 100 MB) and get the public URL to pass as a model input. A file already at a public https URL needs no upload: pass that URL to the model.
 
 **Risk:** `write`
 
 ```ts
-await corsair.higgsfield.api.files.upload({ contentBase64: '<base64 bytes>', contentType: 'image/png' });
+await corsair.higgsfield.api.files.upload({ file: 'https://example.com/reference.png' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `contentBase64` | `string` | Yes | The file’s bytes, base64 encoded (a data: URL prefix is fine). Up to 100 MB. |
-| `contentType` | `image/png \| image/jpeg \| image/jpg \| image/gif \| image/webp \| audio/x-wav \| audio/wav \| audio/mpeg \| audio/mp3 \| audio/mp4 \| audio/x-m4a \| audio/aac \| audio/ogg \| audio/flac \| audio/x-flac \| audio/webm \| video/mp4` | Yes | The file’s type. |
+| `file` | `string \| object` | No | The file, up to 100 MB: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. On Corsair, a fileId (fil_…) works too. Give this or contentBase64. |
+| `contentBase64` | `string` | No | The file’s bytes, base64 encoded (a data: URL prefix is fine), in place of file. Up to 100 MB. Needs contentType. |
+| `contentType` | `image/png \| image/jpeg \| image/jpg \| image/gif \| image/webp \| audio/x-wav \| audio/wav \| audio/mpeg \| audio/mp3 \| audio/mp4 \| audio/x-m4a \| audio/aac \| audio/ogg \| audio/flac \| audio/x-flac \| audio/webm \| video/mp4` | No | The file’s type. With file, defaults to the file’s own type. |
 
 Up to 100 MB, as base64. A file already at a public https URL needs no upload, since model inputs take public URLs. Uploaded files are deleted within seven days.
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 

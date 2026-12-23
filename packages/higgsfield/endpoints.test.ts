@@ -725,6 +725,50 @@ describe('files', () => {
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
+	describe('files.upload from a file', () => {
+		const sent = () =>
+			fetchMock
+				.mockResolvedValueOnce(jsonResponse(created))
+				.mockResolvedValueOnce(new Response(null, { status: 200 }));
+
+		it.each([
+			['image/png', undefined, 'image/png'],
+			['Audio/Wave; codecs=1', undefined, 'audio/wav'],
+			['application/octet-stream', 'video/mp4', 'video/mp4'],
+		] as const)(
+			'sends a %s file (contentType %s) as %s',
+			async (own, given, type) => {
+				sent();
+				const response = await filesUpload(ctx, {
+					file: {
+						base64: Buffer.from('hello').toString('base64'),
+						contentType: own,
+					},
+					...(given ? { contentType: given } : {}),
+				});
+				expect(JSON.parse(callOf(0).init.body)).toEqual({ content_type: type });
+				expect(Buffer.from(callOf(1).init.body).toString()).toBe('hello');
+				expect(response).toMatchObject({ content_type: type, size: 5 });
+			},
+		);
+
+		it.each([
+			[
+				{ file: 'data:application/pdf;base64,YWJj' },
+				"doesn't take application/pdf files",
+			],
+			[
+				{ file: 'data:image/png;base64,YWJj', contentBase64: 'YWJj' },
+				'not both',
+			],
+			[{ contentBase64: 'YWJj' }, 'needs contentType'],
+			[{}, 'Give the file'],
+		])('refuses %j before asking for a URL', async (input, message) => {
+			await expect(filesUpload(ctx, input)).rejects.toThrow(message);
+			expect(fetchMock).not.toHaveBeenCalled();
+		});
+	});
+
 	describe('files.upload from base64', () => {
 		it('decodes, PUTs with the returned headers and no key, and answers the public URL', async () => {
 			fetchMock
