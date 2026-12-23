@@ -1,5 +1,5 @@
 import { ApiError } from 'corsair/http';
-import { downloadBytes, makeWordRequest, WordAPIError } from './client';
+import { downloadCapped, makeWordRequest, WordAPIError } from './client';
 import { DOCX_MIME, MAX_DOCX_BYTES, WordDocument } from './docx';
 import type { DocumentRef } from './endpoints/types';
 
@@ -153,11 +153,15 @@ export async function openDocument(
 	}
 	if (ref.size !== undefined && ref.size > MAX_DOCX_BYTES) {
 		throw new WordAPIError(
-			`The document is ${ref.size} bytes; this plugin edits documents up to ${MAX_DOCX_BYTES} bytes. documents.download still gets it.`,
+			`The document is ${ref.size} bytes; this plugin edits documents up to ${MAX_DOCX_BYTES} bytes.${ref.size <= MAX_DOWNLOAD_BYTES ? ' documents.download still gets it.' : ''}`,
 			'too_large',
 		);
 	}
-	const { bytes } = await downloadBytes(`${itemUrl(ref)}/content`, token);
+	const { bytes } = await downloadCapped(
+		`${itemUrl(ref)}/content`,
+		token,
+		MAX_DOCX_BYTES,
+	);
 	await confirmVersion(token, ref);
 	return { ref, doc: WordDocument.open(bytes) };
 }
@@ -328,17 +332,12 @@ export async function downloadDocument(
 			'too_large',
 		);
 	}
-	const got = await downloadBytes(
+	const got = await downloadCapped(
 		`${itemUrl(ref)}/content`,
 		token,
+		MAX_DOWNLOAD_BYTES,
 		format ? { format } : undefined,
 	);
-	if (got.bytes.byteLength > MAX_DOWNLOAD_BYTES) {
-		throw new WordAPIError(
-			`The ${format === 'pdf' ? 'PDF' : 'file'} is ${got.bytes.byteLength} bytes, more than the ${MAX_DOWNLOAD_BYTES} bytes this plugin returns.`,
-			'too_large',
-		);
-	}
 	await confirmVersion(token, ref);
 	return got;
 }
@@ -352,5 +351,34 @@ export async function displayName(token: string): Promise<string | null> {
 		return me.displayName ?? null;
 	} catch {
 		return null;
+	}
+}
+
+/** Replaces an existing item's content, only if it is still at `eTag`. */
+export async function replaceItem(
+	token: string,
+	target: { id: string; driveId?: string; eTag: string },
+	bytes: Uint8Array,
+): Promise<DocumentRef> {
+	try {
+		const item = await makeWordRequest<GraphDriveItem>(
+			`${itemUrl(target)}/content`,
+			token,
+			{
+				method: 'PUT',
+				body: new Blob([bytes], { type: DOCX_MIME }),
+				contentType: DOCX_MIME,
+				headers: { 'If-Match': target.eTag },
+			},
+		);
+		return toRef(item);
+	} catch (error) {
+		if (error instanceof ApiError && error.status === 412) {
+			throw new WordAPIError(
+				'The file at that path changed while this ran, so nothing was saved.',
+				'stale',
+			);
+		}
+		throw error;
 	}
 }

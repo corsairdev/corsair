@@ -4,7 +4,7 @@ import type {
 	OpenAPIConfig,
 	RateLimitConfig,
 } from 'corsair/http';
-import { request } from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
 
 /** A request the plugin refuses before calling Graph, or a document it cannot edit. */
 export class WordAPIError extends Error {
@@ -80,14 +80,77 @@ export async function makeWordRequest<T>(
 	});
 }
 
-export async function downloadBytes(
+/**
+ * Downloads a file from Graph, reading it as it streams and stopping once it
+ * passes `maxBytes`, so a large file or PDF is never held whole in memory
+ * first. Graph's redirect to a pre-authenticated link is followed; fetch
+ * drops the Authorization header on that cross-origin hop.
+ */
+export async function downloadCapped(
 	endpoint: string,
 	token: string,
+	maxBytes: number,
 	query?: Record<string, string>,
 ): Promise<BinaryResponse> {
-	return makeWordRequest<BinaryResponse>(endpoint, token, {
-		method: 'GET',
-		responseType: 'binary',
-		...(query ? { query } : {}),
+	const url = new URL(`${GRAPH_API_BASE}/${endpoint}`);
+	for (const [key, value] of Object.entries(query ?? {}))
+		url.searchParams.set(key, value);
+	const response = await fetch(url, {
+		headers: { Authorization: `Bearer ${token}` },
+		redirect: 'follow',
+		signal: AbortSignal.timeout(120_000),
 	});
+	if (!response.ok) {
+		const text = await response.text().catch(() => '');
+		let body: unknown = text;
+		try {
+			body = JSON.parse(text);
+		} catch {}
+		const retryAfter = Number(response.headers.get('retry-after'));
+		// The same error core's request() raises, so its 401 renewal and 429 handling still apply.
+		throw new ApiError(
+			{ method: 'GET', url: endpoint },
+			{
+				url: url.toString(),
+				ok: false,
+				status: response.status,
+				statusText: response.statusText,
+				body,
+			},
+			`Microsoft Graph answered ${response.status} ${response.statusText}`.trim(),
+			Number.isFinite(retryAfter) && retryAfter > 0
+				? { retryAfter }
+				: undefined,
+		);
+	}
+	const declared = Number(response.headers.get('content-length'));
+	const tooLarge = () =>
+		new WordAPIError(
+			`The file is more than the ${maxBytes} bytes this plugin returns.`,
+			'too_large',
+		);
+	if (Number.isFinite(declared) && declared > maxBytes) {
+		await response.body?.cancel();
+		throw tooLarge();
+	}
+	const chunks: Uint8Array[] = [];
+	let total = 0;
+	const reader = response.body?.getReader();
+	while (reader) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		total += value.byteLength;
+		if (total > maxBytes) {
+			await reader.cancel();
+			throw tooLarge();
+		}
+		chunks.push(value);
+	}
+	const bytes = new Uint8Array(total);
+	let offset = 0;
+	for (const chunk of chunks) {
+		bytes.set(chunk, offset);
+		offset += chunk.byteLength;
+	}
+	return { bytes, contentType: response.headers.get('content-type') };
 }

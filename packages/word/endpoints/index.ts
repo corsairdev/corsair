@@ -47,7 +47,11 @@ function checked<K extends keyof WordEndpointInputs & keyof WordEndpoints>(
 		const parsed = schema.safeParse(input);
 		if (!parsed.success) {
 			const problems = parsed.error.issues
-				.map((issue) => `${issue.path.join('.') || 'input'}: ${issue.message}`)
+				.map(
+					// Only the top-level field name: deeper path parts can be caller
+					// data, such as a placeholder name in values.
+					(issue) => `${String(issue.path[0] ?? 'input')}: ${issue.message}`,
+				)
 				.join('; ');
 			throw new WordAPIError(`Invalid input. ${problems}`, 'invalid');
 		}

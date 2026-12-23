@@ -614,6 +614,120 @@ describe('second review fixes', () => {
 	});
 });
 
+describe('third review fixes', () => {
+	function failOnce(
+		match: (url: string, method: string) => boolean,
+		status: number,
+	) {
+		const realFetch = globalThis.fetch as jest.Mock;
+		const inner = realFetch.getMockImplementation() as (
+			i: unknown,
+			init?: RequestInit,
+		) => Promise<Response>;
+		realFetch.mockImplementation(async (input: unknown, init?: RequestInit) => {
+			if (match(String(input), init?.method ?? 'GET')) {
+				return new Response(
+					JSON.stringify({ error: { code: 'serviceNotAvailable' } }),
+					{
+						status,
+						headers: { 'content-type': 'application/json' },
+					},
+				);
+			}
+			return inner(input, init);
+		});
+	}
+
+	it('stops a replace copy when the destination lookup fails, leaving the template alone', async () => {
+		const template = add('T.docx', createDocument('Hi {{name}}'));
+		const original = template.bytes;
+		failOnce(
+			(url, method) => method === 'GET' && url.includes('root:/T.docx'),
+			503,
+		);
+		await expect(
+			client().documents.fillTemplate({
+				itemId: template.id,
+				values: { name: 'A' },
+				saveAs: { path: 'T.docx', conflictBehavior: 'replace' },
+			}),
+		).rejects.toMatchObject({ status: 503 });
+		expect(template.bytes).toBe(original);
+		expect(calls.some((c) => c.method === 'PUT')).toBe(false);
+	});
+
+	it('replaces another existing file by its id, under If-Match', async () => {
+		const template = add('T.docx', createDocument('Hi {{name}}'));
+		const other = add('Out.docx', createDocument('old'));
+		const result = await client().documents.fillTemplate({
+			itemId: template.id,
+			values: { name: 'A' },
+			saveAs: { path: 'Out.docx', conflictBehavior: 'replace' },
+		});
+		expect(result.document.id).toBe(other.id);
+		const put = calls.find((c) => c.method === 'PUT');
+		expect(put?.url).toContain(`items/${other.id}/content`);
+		expect(put?.headers['if-match']).toBe(`"{${other.id}},1"`);
+		expect(textOf(other.bytes)).toEqual(['Hi A']);
+	});
+
+	it('creates the copy with fail when nothing is at the path', async () => {
+		const template = add('T.docx', createDocument('Hi {{name}}'));
+		await client().documents.fillTemplate({
+			itemId: template.id,
+			values: { name: 'A' },
+			saveAs: { path: 'New.docx', conflictBehavior: 'replace' },
+		});
+		const put = calls.find((c) => c.method === 'PUT');
+		expect(put?.url).toContain('conflictBehavior=fail');
+	});
+
+	it('stops reading a download once it passes the limit', async () => {
+		const item = add('Big.docx', createDocument('x'));
+		const realFetch = globalThis.fetch as jest.Mock;
+		const inner = realFetch.getMockImplementation() as (
+			i: unknown,
+			init?: RequestInit,
+		) => Promise<Response>;
+		realFetch.mockImplementation(async (input: unknown, init?: RequestInit) => {
+			if (String(input).includes('format=pdf')) {
+				// No Content-Length: the size is only known by reading.
+				const chunk = new Uint8Array(8 * 1024 * 1024);
+				let sent = 0;
+				const body = new ReadableStream<Uint8Array>({
+					pull(controller) {
+						sent += 1;
+						if (sent > 8) controller.close();
+						else controller.enqueue(chunk);
+					},
+				});
+				return new Response(body, {
+					status: 200,
+					headers: { 'content-type': 'application/pdf' },
+				});
+			}
+			return inner(input, init);
+		});
+		await expect(
+			client().documents.exportPdf({ itemId: item.id }),
+		).rejects.toThrow(/more than the 52428800 bytes/);
+	});
+
+	it('keeps placeholder names out of input errors', async () => {
+		const item = add('T.docx', createDocument('Hi {{name}}'));
+		await expect(
+			client().documents.fillTemplate({
+				itemId: item.id,
+				values: { 'person@example.com': 5 },
+			} as never),
+		).rejects.toThrow(
+			expect.objectContaining({
+				message: expect.not.stringContaining('person@example.com'),
+			}),
+		);
+	});
+});
+
 describe('tables', () => {
 	const md = '| Region | Revenue |\n|---|---|\n| EU | 1 |\n| US | 2 |';
 

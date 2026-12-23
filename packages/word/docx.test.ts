@@ -736,3 +736,60 @@ describe('second review fixes', () => {
 		);
 	});
 });
+
+describe('third review fixes', () => {
+	it('gives a new comments part a free name when another part has the usual one', () => {
+		const header = `<?xml version="1.0"?><w:hdr xmlns:w="${W}"><w:p><w:r><w:t>Letterhead</w:t></w:r></w:p></w:hdr>`;
+		const doc = WordDocument.open(
+			docx('<w:p><w:r><w:t>hi</w:t></w:r></w:p>', {
+				'word/_rels/document.xml.rels':
+					'<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="comments.xml"/></Relationships>',
+				'word/comments.xml': header,
+			}),
+		);
+		addComment(doc, { paragraph: doc.paragraph(0), comment: 'c', author: 'A' });
+		doc.insertNodes(new MarkdownWriter(doc).blocks('- x'), { at: 'end' });
+		const out = doc.save();
+		expect(partOf(out, 'word/comments.xml')).toContain('Letterhead');
+		expect(partOf(out, 'word/comments1.xml')).toContain('<w:comment ');
+		expect(partOf(out, 'word/_rels/document.xml.rels')).toContain(
+			'Target="comments1.xml"',
+		);
+		expect(listComments(WordDocument.open(out))).toHaveLength(1);
+	});
+
+	it('leaves &constructor; and other unknown names as written', () => {
+		expect(
+			texts(
+				WordDocument.open(createDocument('&constructor; &toString; &copy;')),
+			),
+		).toEqual(['&constructor; &toString; ©']);
+	});
+
+	it('reads a literal replacement character', () => {
+		const doc = WordDocument.open(
+			docx('<w:p><w:r><w:t>bad \ufffd byte</w:t></w:r></w:p>'),
+		);
+		expect(texts(doc)).toEqual(['bad \ufffd byte']);
+	});
+
+	it('rewrites an encoding declaration written with spaces', () => {
+		const bytes = unzipSync(docx('<w:p><w:r><w:t>x</w:t></w:r></w:p>'));
+		const xml = strFromU8(bytes['word/document.xml'] as Uint8Array).replace(
+			'<?xml version="1.0" encoding="UTF-8"?>',
+			"<?xml version='1.0' encoding = 'UTF-16'?>",
+		);
+		const utf16 = new Uint8Array(2 + xml.length * 2);
+		utf16.set([0xff, 0xfe]);
+		for (let i = 0; i < xml.length; i += 1) {
+			utf16[2 + i * 2] = xml.charCodeAt(i) & 0xff;
+			utf16[3 + i * 2] = xml.charCodeAt(i) >> 8;
+		}
+		bytes['word/document.xml'] = utf16;
+		const doc = WordDocument.open(zipSync(bytes));
+		doc.replaceText('x', 'y');
+		expect(partOf(doc.save(), 'word/document.xml')).toMatch(
+			/^<\?xml version='1.0' encoding = 'UTF-8'\?>/,
+		);
+	});
+});

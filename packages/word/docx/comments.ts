@@ -153,13 +153,15 @@ export function addComment(
 	const pkg = doc.pkg;
 	let part = commentsPart(doc);
 	if (!part) {
-		part = pkg.besideMain('comments.xml');
+		// A free name beside the main part, so no other part is overwritten.
+		const created = pkg.newPartBesideMain('comments', 'xml');
+		part = created.part;
 		pkg.addXmlPart(
 			part,
 			`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:comments xmlns:w="${W_NS}"/>`,
 			COMMENTS_TYPE,
 		);
-		pkg.addRelationship(pkg.mainPart, REL_TYPE.comments, 'comments.xml');
+		pkg.addRelationship(pkg.mainPart, REL_TYPE.comments, created.target);
 	}
 	const commentsXml = pkg.xml(part);
 	const root = commentsXml.documentElement;

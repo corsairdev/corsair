@@ -450,13 +450,14 @@ export class MarkdownWriter {
 		const pkg = this.doc.pkg;
 		let part = pkg.relatedPart(pkg.mainPart, REL_TYPE.numbering);
 		if (!part || !pkg.has(part)) {
-			part = pkg.besideMain('numbering.xml');
+			const created = pkg.newPartBesideMain('numbering', 'xml');
+			part = created.part;
 			pkg.addXmlPart(
 				part,
 				`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:numbering xmlns:w="${W_NS}"/>`,
 				NUMBERING_TYPE,
 			);
-			pkg.addRelationship(pkg.mainPart, REL_TYPE.numbering, 'numbering.xml');
+			pkg.addRelationship(pkg.mainPart, REL_TYPE.numbering, created.target);
 		}
 		const numbering = pkg.xml(part);
 		const root = numbering.documentElement;
@@ -670,7 +671,7 @@ function decode(text: string): string {
 					? String.fromCodePoint(code)
 					: '\ufffd';
 			}
-			return NAMED[ref] ?? whole;
+			return Object.hasOwn(NAMED, ref) ? (NAMED[ref] as string) : whole;
 		},
 	);
 }

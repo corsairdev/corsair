@@ -1,5 +1,5 @@
 import { logEventFromContext } from 'corsair/core';
-import { resolveFileInput, toFileOutput } from 'corsair/http';
+import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
 import type { WordEndpoints } from '..';
 import { WordAPIError } from '../client';
 import type { Position } from '../docx';
@@ -15,9 +15,11 @@ import {
 	downloadDocument,
 	listDocuments,
 	openDocument,
+	replaceItem,
 	resolveDocument,
 } from '../drive';
 import { asPluginError, editDocument, targetOf } from './edit';
+import type { DocumentRef } from './types';
 
 const DEFAULT_MAX_BLOCKS = 200;
 
@@ -170,6 +172,77 @@ export const replaceText: WordEndpoints['documentsReplaceText'] = async (
 	return result;
 };
 
+/**
+ * Writes the filled copy. With replace, the destination is looked up first
+ * and only a 404 counts as "nothing there": an existing file is replaced by
+ * its id under If-Match, and the template itself is never the destination,
+ * even if it moves to that path while this runs.
+ */
+async function saveCopy(
+	token: string,
+	templateId: string,
+	input: {
+		saveAs?: { path: string; conflictBehavior?: 'fail' | 'rename' | 'replace' };
+		driveId?: string;
+	},
+	bytes: Uint8Array,
+): Promise<DocumentRef> {
+	const saveAs = input.saveAs as {
+		path: string;
+		conflictBehavior?: 'fail' | 'rename' | 'replace';
+	};
+	const drive = input.driveId ? { driveId: input.driveId } : {};
+	if (saveAs.conflictBehavior !== 'replace') {
+		return createFile(
+			token,
+			{
+				path: saveAs.path,
+				conflictBehavior: saveAs.conflictBehavior,
+				...drive,
+			},
+			bytes,
+		);
+	}
+	const path = /\.docx$/i.test(saveAs.path)
+		? saveAs.path
+		: `${saveAs.path}.docx`;
+	let existing: DocumentRef | null = null;
+	try {
+		existing = await resolveDocument(token, { path, ...drive });
+	} catch (error) {
+		if (!(error instanceof ApiError && error.status === 404)) throw error;
+	}
+	if (!existing) {
+		// Nothing was there: create it, and refuse if something appeared meanwhile.
+		return createFile(
+			token,
+			{ path, conflictBehavior: 'fail', ...drive },
+			bytes,
+		);
+	}
+	if (existing.id === templateId) {
+		throw new WordAPIError(
+			'saveAs points at the template itself. Pick another path, or leave saveAs out to fill the document in place.',
+			'invalid',
+		);
+	}
+	if (!existing.eTag) {
+		throw new WordAPIError(
+			'OneDrive gave no version (eTag) for the file at that path, so it was not replaced.',
+			'stale',
+		);
+	}
+	return replaceItem(
+		token,
+		{
+			id: existing.id,
+			eTag: existing.eTag,
+			...(existing.driveId ? { driveId: existing.driveId } : {}),
+		},
+		bytes,
+	);
+}
+
 export const fillTemplate: WordEndpoints['documentsFillTemplate'] = async (
 	ctx,
 	input,
@@ -194,30 +267,7 @@ export const fillTemplate: WordEndpoints['documentsFillTemplate'] = async (
 					'invalid',
 				);
 			}
-			if (input.saveAs.conflictBehavior === 'replace') {
-				// "Leave the template as it is" holds even when the copy's path is the template's.
-				const existing = await resolveDocument(ctx.key, {
-					path: /\.docx$/i.test(input.saveAs.path)
-						? input.saveAs.path
-						: `${input.saveAs.path}.docx`,
-					...(input.driveId ? { driveId: input.driveId } : {}),
-				}).catch(() => null);
-				if (existing && existing.id === ref.id) {
-					throw new WordAPIError(
-						'saveAs points at the template itself. Pick another path, or leave saveAs out to fill the document in place.',
-						'invalid',
-					);
-				}
-			}
-			const document = await createFile(
-				ctx.key,
-				{
-					path: input.saveAs.path,
-					conflictBehavior: input.saveAs.conflictBehavior,
-					...(input.driveId ? { driveId: input.driveId } : {}),
-				},
-				doc.save(),
-			);
+			const document = await saveCopy(ctx.key, ref.id, input, doc.save());
 			await logEventFromContext(
 				ctx,
 				'word.documents.fillTemplate',

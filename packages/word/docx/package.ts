@@ -178,10 +178,22 @@ export class DocxPackage {
 		return part;
 	}
 
-	/** A new part's name in the main part's folder, e.g. word/comments.xml. */
-	besideMain(file: string): string {
+	/**
+	 * A free name for a new part in the main part's folder, as the part name
+	 * and the relationship target from the main part: comments.xml, or
+	 * comments1.xml if that name is taken by another part.
+	 */
+	newPartBesideMain(
+		base: string,
+		ext: string,
+	): { part: string; target: string } {
 		const slash = this.mainPart.lastIndexOf('/');
-		return slash >= 0 ? `${this.mainPart.slice(0, slash + 1)}${file}` : file;
+		const dir = slash >= 0 ? this.mainPart.slice(0, slash + 1) : '';
+		for (let n = 0; ; n += 1) {
+			const target = `${base}${n === 0 ? '' : n}.${ext}`;
+			if (!this.has(`${dir}${target}`))
+				return { part: `${dir}${target}`, target };
+		}
 	}
 
 	has(part: string): boolean {
@@ -215,6 +227,11 @@ export class DocxPackage {
 
 	/** Adds a new XML part with its content type. */
 	addXmlPart(part: string, xml: string, contentType: string): Document {
+		if (this.has(part)) {
+			throw new DocxFormatError(
+				'A new part would overwrite one the document already has.',
+			);
+		}
 		const doc = parseXml(xml, part);
 		this.parsed.set(part, doc);
 		this.dirty.add(part);
