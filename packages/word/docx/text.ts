@@ -167,18 +167,3 @@ export function paragraphHolds(p: Element): Holding[] {
 	walk(p);
 	return [...found];
 }
-
-/** The net field nesting a set of elements opens (begin minus end). */
-export function fieldBalance(nodes: Element[]): number {
-	let balance = 0;
-	for (const node of nodes) {
-		for (const fld of descendantsW(node, 'fldChar')) {
-			const type =
-				fld.getAttributeNS(W_NS, 'fldCharType') ??
-				fld.getAttribute('w:fldCharType');
-			if (type === 'begin') balance += 1;
-			else if (type === 'end') balance -= 1;
-		}
-	}
-	return balance;
-}

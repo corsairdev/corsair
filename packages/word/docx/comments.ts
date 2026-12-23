@@ -153,7 +153,7 @@ export function addComment(
 	const pkg = doc.pkg;
 	let part = commentsPart(doc);
 	if (!part) {
-		part = 'word/comments.xml';
+		part = pkg.besideMain('comments.xml');
 		pkg.addXmlPart(
 			part,
 			`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:comments xmlns:w="${W_NS}"/>`,
@@ -222,7 +222,7 @@ export function addComment(
 		: false;
 	if (options.anchorText && !anchored) {
 		throw new DocxFormatError(
-			`"${options.anchorText}" is not in that paragraph as one piece of text, so the comment has nowhere to attach.`,
+			'The anchor text is not in that paragraph as one piece of plain text (it may be missing or split by formatting), so the comment has nowhere to attach. Leave anchorText out to comment on the whole paragraph.',
 		);
 	}
 	if (!anchored) {

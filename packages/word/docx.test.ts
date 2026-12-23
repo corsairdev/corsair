@@ -624,3 +624,115 @@ describe('review fixes', () => {
 		expect(() => WordDocument.open(cfb)).toThrow(/password-protected/);
 	});
 });
+
+describe('second review fixes', () => {
+	const fld = (type: string) =>
+		`<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`;
+
+	it('refuses a delete that holds one field end and the next field begin', () => {
+		const doc = WordDocument.open(
+			docx(
+				`<w:p>${fld('begin')}</w:p><w:p>${fld('end')}</w:p><w:p>${fld('begin')}</w:p><w:p>${fld('end')}</w:p>`,
+			),
+		);
+		expect(() => doc.deleteBlocks(1, 2)).toThrow(/cuts through a field/);
+		expect(doc.deleteBlocks(0, 1)).toBe(2);
+	});
+
+	it('checks every paragraph of a cell before changing any', () => {
+		const doc = WordDocument.open(
+			docx(
+				'<w:tbl><w:tr><w:tc><w:p><w:r><w:t>text</w:t></w:r></w:p><w:p><w:r><w:drawing/></w:r></w:p></w:tc></w:tr></w:tbl>',
+			),
+		);
+		const before = partOf(doc.save(), 'word/document.xml');
+		expect(() => doc.setCellText(doc.cell(doc.table(0), 0, 0), 'x')).toThrow(
+			/holds image/,
+		);
+		expect(partOf(doc.save(), 'word/document.xml')).toBe(before);
+	});
+
+	it('fills placeholders even when values hold private-use characters', () => {
+		const doc = WordDocument.open(
+			docx('<w:p><w:r><w:t>{{a}} / {{b}}</w:t></w:r></w:p>'),
+		);
+		doc.fillPlaceholders({ a: '\ue0001\ue000', b: 'B' });
+		expect(texts(doc)).toEqual(['\ue0001\ue000 / B']);
+	});
+
+	it('keeps code spans literal and decodes character references in text', () => {
+		expect(
+			texts(
+				WordDocument.open(
+					createDocument('`&amp;` &#x41; &copy; &#169; &nosuch;'),
+				),
+			),
+		).toEqual(['&amp; A © © &nosuch;']);
+	});
+
+	it('creates new parts beside a main part outside word/', () => {
+		const bytes = zipSync({
+			'[Content_Types].xml': strToU8(
+				'<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/custom/doc.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+			),
+			'_rels/.rels': strToU8(
+				'<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="custom/doc.xml"/></Relationships>',
+			),
+			'custom/doc.xml': strToU8(
+				`<?xml version="1.0"?><w:document xmlns:w="${W}"><w:body><w:p><w:r><w:t>hi</w:t></w:r></w:p></w:body></w:document>`,
+			),
+		});
+		const doc = WordDocument.open(bytes);
+		addComment(doc, { paragraph: doc.paragraph(0), comment: 'c', author: 'A' });
+		doc.insertNodes(new MarkdownWriter(doc).blocks('- x'), { at: 'end' });
+		const out = doc.save();
+		expect(Object.keys(unzipSync(out))).toEqual(
+			expect.arrayContaining(['custom/comments.xml', 'custom/numbering.xml']),
+		);
+		expect(listComments(WordDocument.open(out))).toHaveLength(1);
+	});
+
+	it('reads a UTF-16 part', () => {
+		const xml = `<?xml version="1.0" encoding="UTF-16"?><w:document xmlns:w="${W}"><w:body><w:p><w:r><w:t>wide</w:t></w:r></w:p></w:body></w:document>`;
+		const utf16 = new Uint8Array(2 + xml.length * 2);
+		utf16.set([0xff, 0xfe]);
+		for (let i = 0; i < xml.length; i += 1) {
+			utf16[2 + i * 2] = xml.charCodeAt(i) & 0xff;
+			utf16[3 + i * 2] = xml.charCodeAt(i) >> 8;
+		}
+		const bytes = unzipSync(docx(''));
+		bytes['word/document.xml'] = utf16;
+		const doc = WordDocument.open(zipSync(bytes));
+		expect(texts(doc)).toEqual(['wide']);
+		doc.replaceText('wide', 'narrow');
+		expect(partOf(doc.save(), 'word/document.xml')).toMatch(
+			/^<\?xml version="1.0" encoding="UTF-8"\?>.*narrow/s,
+		);
+	});
+
+	it('refuses a part xmldom would only have warned about', () => {
+		const bytes = unzipSync(docx('<w:p/>'));
+		bytes['word/document.xml'] = strToU8(
+			`<w:document xmlns:w="${W}"><w:body><w:p w:x=value/></w:body></w:document>`,
+		);
+		expect(() => WordDocument.open(zipSync(bytes)).blocks()).toThrow(
+			/not valid XML/,
+		);
+	});
+
+	it('keeps the anchor text out of the refusal', () => {
+		const doc = WordDocument.open(createDocument('Hello'));
+		expect(() =>
+			addComment(doc, {
+				paragraph: doc.paragraph(0),
+				comment: 'x',
+				author: 'X',
+				anchorText: 'person@example.com',
+			}),
+		).toThrow(
+			expect.objectContaining({
+				message: expect.not.stringContaining('person@example.com'),
+			}),
+		);
+	});
+});

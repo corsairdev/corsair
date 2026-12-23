@@ -32,10 +32,10 @@ export class DocxFormatError extends Error {
 export function parseXml(xml: string, part: string): Document {
 	try {
 		return new DOMParser({
-			onError: (level, message) => {
-				if (level !== 'warning') {
-					throw new DocxFormatError(`${part} is not valid XML: ${message}`);
-				}
+			// Every diagnostic, warnings included: xmldom "recovers" from things like an
+			// unquoted attribute with only a warning, and Word-written parts raise none.
+			onError: (_level, message) => {
+				throw new DocxFormatError(`${part} is not valid XML: ${message}`);
 			},
 		}).parseFromString(xml, 'application/xml');
 	} catch (error) {
@@ -48,8 +48,9 @@ export function parseXml(xml: string, part: string): Document {
 
 export function serializeXml(doc: Document): string {
 	const xml = new XMLSerializer().serializeToString(doc);
+	// Parts are written back as UTF-8, whatever encoding they were read in.
 	return xml.startsWith('<?xml')
-		? xml
+		? xml.replace(/^(<\?xml[^>]*?encoding=)(["'])[^"']*\2/, '$1$2UTF-8$2')
 		: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n${xml}`;
 }
 

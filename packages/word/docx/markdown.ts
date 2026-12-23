@@ -347,7 +347,7 @@ export class MarkdownWriter {
 					break;
 				case 'codespan':
 					out.push(
-						this.run(decode((token as Tokens.Codespan).text), {
+						this.run((token as Tokens.Codespan).text, {
 							...format,
 							code: true,
 						}),
@@ -450,7 +450,7 @@ export class MarkdownWriter {
 		const pkg = this.doc.pkg;
 		let part = pkg.relatedPart(pkg.mainPart, REL_TYPE.numbering);
 		if (!part || !pkg.has(part)) {
-			part = 'word/numbering.xml';
+			part = pkg.besideMain('numbering.xml');
 			pkg.addXmlPart(
 				part,
 				`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:numbering xmlns:w="${W_NS}"/>`,
@@ -611,11 +611,66 @@ function textToken(text: string): Tokens.Text {
 	return { type: 'text', raw: text, text };
 }
 
+const NAMED: Record<string, string> = {
+	amp: '&',
+	lt: '<',
+	gt: '>',
+	quot: '"',
+	apos: "'",
+	nbsp: '\u00a0',
+	copy: '©',
+	reg: '®',
+	trade: '™',
+	mdash: '—',
+	ndash: '–',
+	hellip: '…',
+	lsquo: '‘',
+	rsquo: '’',
+	ldquo: '“',
+	rdquo: '”',
+	laquo: '«',
+	raquo: '»',
+	euro: '€',
+	pound: '£',
+	yen: '¥',
+	cent: '¢',
+	sect: '§',
+	para: '¶',
+	deg: '°',
+	plusmn: '±',
+	times: '×',
+	divide: '÷',
+	middot: '·',
+	bull: '•',
+	larr: '←',
+	rarr: '→',
+	uarr: '↑',
+	darr: '↓',
+	harr: '↔',
+	check: '✓',
+	ne: '≠',
+	le: '≤',
+	ge: '≥',
+};
+
+/**
+ * Character references in Markdown text, as Markdown reads them: decimal
+ * and hex numbers, and the common names. An unknown name stays as written.
+ */
 function decode(text: string): string {
-	return text
-		.replace(/&lt;/g, '<')
-		.replace(/&gt;/g, '>')
-		.replace(/&quot;/g, '"')
-		.replace(/&#39;/g, "'")
-		.replace(/&amp;/g, '&');
+	return text.replace(
+		/&(#\d{1,7}|#[xX][0-9a-fA-F]{1,6}|[A-Za-z][A-Za-z0-9]{1,31});/g,
+		(whole, ref: string) => {
+			if (ref.startsWith('#')) {
+				const code =
+					ref[1] === 'x' || ref[1] === 'X'
+						? Number.parseInt(ref.slice(2), 16)
+						: Number(ref.slice(1));
+				return code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff)
+					? String.fromCodePoint(code)
+					: '\ufffd';
+			}
+			return NAMED[ref] ?? whole;
+		},
+	);
 }

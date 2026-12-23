@@ -175,7 +175,9 @@ describe("the customer's own Microsoft app", () => {
 					new Response(docx, {
 						headers: { 'content-type': 'application/octet-stream' },
 					}),
-				);
+				)
+				// The version check after the download.
+				.mockResolvedValueOnce(Response.json({ eTag: item.eTag }));
 
 			const result = await tenant.api.documents.read({ itemId: 'item1' });
 			expect(result.blocks).toEqual([

@@ -178,6 +178,12 @@ export class DocxPackage {
 		return part;
 	}
 
+	/** A new part's name in the main part's folder, e.g. word/comments.xml. */
+	besideMain(file: string): string {
+		const slash = this.mainPart.lastIndexOf('/');
+		return slash >= 0 ? `${this.mainPart.slice(0, slash + 1)}${file}` : file;
+	}
+
 	has(part: string): boolean {
 		return this.raw.has(part) || this.parsed.has(part);
 	}
@@ -196,7 +202,7 @@ export class DocxPackage {
 				`The document's ${part} is ${bytes.byteLength} bytes of XML; this plugin edits parts up to ${MAX_XML_PART_BYTES}. documents.download still gets the file.`,
 			);
 		}
-		const doc = parseXml(strFromU8(bytes), part);
+		const doc = parseXml(decodeXml(bytes), part);
 		this.parsed.set(part, doc);
 		return doc;
 	}
@@ -335,6 +341,21 @@ export class DocxPackage {
 		}
 		return zipSync(out);
 	}
+}
+
+/**
+ * An XML part's text. XML allows UTF-16 as well as UTF-8; a UTF-16 part
+ * starts with a byte-order mark or has a zero byte in its first two.
+ */
+function decodeXml(bytes: Uint8Array): string {
+	const [a, b] = [bytes[0], bytes[1]];
+	if ((a === 0xff && b === 0xfe) || (a === 0x3c && b === 0x00)) {
+		return new TextDecoder('utf-16le').decode(bytes);
+	}
+	if ((a === 0xfe && b === 0xff) || (a === 0x00 && b === 0x3c)) {
+		return new TextDecoder('utf-16be').decode(bytes);
+	}
+	return strFromU8(bytes).replace(/^\ufeff/, '');
 }
 
 /** A relationship target, relative to its source part's folder, as a part name. */

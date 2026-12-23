@@ -3,7 +3,6 @@ import { DocxPackage, REL_TYPE } from './package';
 import type { Holding, Segment } from './text';
 import {
 	cellsOf,
-	fieldBalance,
 	paragraphHolds,
 	paragraphList,
 	paragraphStyleId,
@@ -302,6 +301,23 @@ export class WordDocument {
 		notFound: string[];
 	} {
 		const spellings = this.placeholderSpellings();
+		// A private-use character found nowhere in the document or the values
+		// marks filled spots, so no marker can match text or another value.
+		const corpus = [...Object.values(values)];
+		for (const part of this.textParts()) {
+			const root = this.pkg.xml(part).documentElement;
+			if (root) corpus.push(root.textContent ?? '');
+		}
+		let code = 0xe000;
+		while (
+			code <= 0xf8ff &&
+			corpus.some((t) => t.includes(String.fromCharCode(code)))
+		) {
+			code += 1;
+		}
+		if (code > 0xf8ff)
+			throw new DocxFormatError('The values could not be filled safely.');
+		const mark = String.fromCharCode(code);
 		const filled: Record<string, number> = {};
 		const notFound: string[] = [];
 		const pending: [string, string][] = [];
@@ -309,8 +325,7 @@ export class WordDocument {
 		for (const [name, value] of Object.entries(values)) {
 			const forms = spellings.get(name.trim());
 			let n = 0;
-			// Private-use characters never occur in a value or a document's text.
-			const marker = `\ue000${i++}\ue001`;
+			const marker = `${mark}${i++}${mark}`;
 			for (const raw of forms ?? []) n += this.replaceText(raw, marker);
 			if (n === 0) {
 				notFound.push(name);
@@ -361,6 +376,28 @@ export class WordDocument {
 		this.touch();
 	}
 
+	/**
+	 * Each field that spans blocks, as [first block, last block]: a table of
+	 * contents, say, from its begin mark to its end mark. A field left open
+	 * runs to the last block.
+	 */
+	private fieldSpans(blocks: Block[]): [number, number][] {
+		const open: number[] = [];
+		const spans: [number, number][] = [];
+		for (const block of blocks) {
+			for (const fld of descendantsW(block.el, 'fldChar')) {
+				const type = wAttr(fld, 'fldCharType');
+				if (type === 'begin') open.push(block.index);
+				else if (type === 'end') {
+					const start = open.pop();
+					if (start !== undefined) spans.push([start, block.index]);
+				}
+			}
+		}
+		for (const start of open) spans.push([start, blocks.length - 1]);
+		return spans;
+	}
+
 	/** The child of the body that holds `el`. */
 	private topLevel(el: Element): Element {
 		const body = this.body();
@@ -407,7 +444,12 @@ export class WordDocument {
 				`Block ${section.index} ends a section (its page layout, headers and footers), so deleting it would change the pages before it. Leave it out of the range.`,
 			);
 		}
-		if (fieldBalance(doomed.map((b) => b.el)) !== 0) {
+		const cut = this.fieldSpans(all).some(
+			([start, end]) =>
+				start !== end &&
+				(start >= from && start <= to) !== (end >= from && end <= to),
+		);
+		if (cut) {
 			throw new DocxFormatError(
 				'That range cuts through a field such as a table of contents, which would leave it broken. Widen or narrow the range to cover the whole field or none of it.',
 			);
@@ -512,6 +554,15 @@ export class WordDocument {
 			);
 		}
 		const paragraphs = childElements(tc, 'p');
+		// Check every paragraph before changing any, so nothing is half done.
+		for (const p of paragraphs) {
+			const holds = paragraphHolds(p).filter((h) => h !== 'sectionBreak');
+			if (holds.length > 0) {
+				throw new DocxFormatError(
+					`That cell also holds ${holds.join(', ')}, which setting its text would remove. Change its words with documents.replaceText instead.`,
+				);
+			}
+		}
 		const first =
 			paragraphs[0] ?? (tc.appendChild(wEl(this.xml, 'p')) as Element);
 		const rPr = this.baseRunProperties(first);

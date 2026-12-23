@@ -555,6 +555,65 @@ describe('refusals from the review', () => {
 	});
 });
 
+describe('second review fixes', () => {
+	it('checks inputs against the schema before running', async () => {
+		const item = add('T.docx', createDocument('| a |\n|---|\n| 1 |\n| 2 |'));
+		await expect(
+			client().tables.deleteRows({
+				itemId: item.id,
+				table: 0,
+				fromRow: '1',
+			} as never),
+		).rejects.toThrow(/Invalid input. fromRow/);
+		expect(calls).toHaveLength(0);
+	});
+
+	it('refuses a saveAs that would replace the template itself', async () => {
+		const item = add('T.docx', createDocument('Hi {{name}}'));
+		const original = item.bytes;
+		await expect(
+			client().documents.fillTemplate({
+				itemId: item.id,
+				values: { name: 'A' },
+				saveAs: { path: 'T.docx', conflictBehavior: 'replace' },
+			}),
+		).rejects.toThrow(/template itself/);
+		expect(item.bytes).toBe(original);
+	});
+
+	it('refuses to upload a package whose document has no body', async () => {
+		const parts = unzipSync(createDocument('x'));
+		parts['word/document.xml'] = new TextEncoder().encode(
+			'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"/>',
+		);
+		const { zipSync } = await import('fflate');
+		await expect(
+			client().documents.upload({
+				file: { base64: Buffer.from(zipSync(parts)).toString('base64') },
+				path: 'Bad.docx',
+			}),
+		).rejects.toThrow(/no body/);
+		expect(byPath('Bad.docx')).toBeUndefined();
+	});
+
+	it('refuses content that changed between the version check and the download', async () => {
+		const item = add('D.docx', createDocument('x'));
+		const realFetch = globalThis.fetch as jest.Mock;
+		const inner = realFetch.getMockImplementation() as (
+			i: unknown,
+			init?: RequestInit,
+		) => Promise<Response>;
+		realFetch.mockImplementation(async (input: unknown, init?: RequestInit) => {
+			const response = await inner(input, init);
+			if (String(input).endsWith('/content')) item.version += 1;
+			return response;
+		});
+		await expect(client().documents.read({ itemId: item.id })).rejects.toThrow(
+			/changed while it was being read/,
+		);
+	});
+});
+
 describe('tables', () => {
 	const md = '| Region | Revenue |\n|---|---|\n| EU | 1 |\n| US | 2 |';
 

@@ -31,7 +31,7 @@ function encodePath(path: string): string {
 	// "." or ".." would climb out of the drive into other Graph paths.
 	if (segments.some((s) => s === '.' || s === '..' || s === '')) {
 		throw new WordAPIError(
-			`"${path}" is not a path in the drive: drop the empty, "." and ".." parts.`,
+			'That path is not a path in the drive: drop its empty, "." and ".." parts.',
 			'invalid',
 		);
 	}
@@ -41,7 +41,7 @@ function encodePath(path: string): string {
 /** An id as one URL segment, never "." or "..". */
 function encodeId(id: string, what: string): string {
 	if (id === '.' || id === '..')
-		throw new WordAPIError(`${what} "${id}" is not an id.`, 'invalid');
+		throw new WordAPIError(`That ${what} is not an id.`, 'invalid');
 	return encodeURIComponent(id);
 }
 
@@ -114,7 +114,7 @@ export async function resolveDocument(
 	});
 	if (item.folder) {
 		throw new WordAPIError(
-			`${item.name} is a folder, not a Word document.`,
+			'That item is a folder, not a Word document.',
 			'not_docx',
 		);
 	}
@@ -125,13 +125,13 @@ export async function resolveDocument(
 		name.endsWith('.dotx')
 	) {
 		throw new WordAPIError(
-			`${item.name} is not a .docx file. Open it in Word and save it as a Word Document (.docx) first.`,
+			'That file is not a .docx file. Open it in Word and save it as a Word Document (.docx) first.',
 			'not_docx',
 		);
 	}
 	if (!name.endsWith('.docx') && item.file?.mimeType !== DOCX_MIME) {
 		throw new WordAPIError(
-			`${item.name} is not a Word document (.docx).`,
+			'That file is not a Word document (.docx).',
 			'not_docx',
 		);
 	}
@@ -147,19 +147,41 @@ export async function openDocument(
 	const ref = await resolveDocument(token, target);
 	if (expectedETag && ref.eTag && expectedETag !== ref.eTag) {
 		throw new WordAPIError(
-			`${ref.name} changed since you read it. Read it again and redo the edit on the new version.`,
+			'The document changed since you read it. Read it again and redo the edit on the new version.',
 			'stale',
 		);
 	}
 	if (ref.size !== undefined && ref.size > MAX_DOCX_BYTES) {
 		throw new WordAPIError(
-			`${ref.name} is ${ref.size} bytes; this plugin edits documents up to ${MAX_DOCX_BYTES} bytes. documents.download still gets it.`,
+			`The document is ${ref.size} bytes; this plugin edits documents up to ${MAX_DOCX_BYTES} bytes. documents.download still gets it.`,
 			'too_large',
 		);
 	}
 	const { bytes } = await downloadBytes(`${itemUrl(ref)}/content`, token);
+	await confirmVersion(token, ref);
 	return { ref, doc: WordDocument.open(bytes) };
 }
+
+/**
+ * Checks the document still has the eTag it was read at, after its bytes
+ * came down in a separate request, so the content returned or copied is the
+ * version the caller was told about.
+ */
+async function confirmVersion(token: string, ref: DocumentRef): Promise<void> {
+	if (!ref.eTag) return;
+	const now = await makeWordRequest<{ eTag?: string }>(itemUrl(ref), token, {
+		query: { $select: 'eTag' },
+	});
+	if (now.eTag && now.eTag !== ref.eTag) {
+		throw new WordAPIError(
+			'The document changed while it was being read. Try again.',
+			'stale',
+		);
+	}
+}
+
+/** Largest file documents.download and documents.exportPdf fetch: the whole file is held in memory. */
+export const MAX_DOWNLOAD_BYTES = 50 * 1024 * 1024;
 
 /**
  * Saves new bytes over the document, only if it is still the version that
@@ -173,7 +195,7 @@ export async function saveDocument(
 	// Without the version it was read at, a save could overwrite someone else's.
 	if (!ref.eTag) {
 		throw new WordAPIError(
-			`OneDrive gave no version (eTag) for ${ref.name}, so it was not saved.`,
+			'OneDrive gave no version (eTag) for the document, so it was not saved.',
 			'stale',
 		);
 	}
@@ -192,7 +214,7 @@ export async function saveDocument(
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 412) {
 			throw new WordAPIError(
-				`${ref.name} was changed by someone else while this edit ran, so nothing was saved. Read it again and redo the edit.`,
+				'The document was changed by someone else while this edit ran, so nothing was saved. Read it again and redo the edit.',
 				'stale',
 			);
 		}
@@ -231,7 +253,7 @@ export async function createFile(
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 409) {
 			throw new WordAPIError(
-				`A file named ${path} already exists. Pick another path, or set conflictBehavior to rename or replace.`,
+				'A file with that name already exists. Pick another path, or set conflictBehavior to rename or replace.',
 				'exists',
 			);
 		}
@@ -300,11 +322,25 @@ export async function downloadDocument(
 	ref: DocumentRef,
 	format?: 'pdf',
 ): Promise<{ bytes: Uint8Array; contentType: string | null }> {
-	return downloadBytes(
+	if (ref.size !== undefined && ref.size > MAX_DOWNLOAD_BYTES) {
+		throw new WordAPIError(
+			`The document is ${ref.size} bytes; download and PDF export take documents up to ${MAX_DOWNLOAD_BYTES} bytes.`,
+			'too_large',
+		);
+	}
+	const got = await downloadBytes(
 		`${itemUrl(ref)}/content`,
 		token,
 		format ? { format } : undefined,
 	);
+	if (got.bytes.byteLength > MAX_DOWNLOAD_BYTES) {
+		throw new WordAPIError(
+			`The ${format === 'pdf' ? 'PDF' : 'file'} is ${got.bytes.byteLength} bytes, more than the ${MAX_DOWNLOAD_BYTES} bytes this plugin returns.`,
+			'too_large',
+		);
+	}
+	await confirmVersion(token, ref);
+	return got;
 }
 
 /** The signed-in user's name, for comments. */

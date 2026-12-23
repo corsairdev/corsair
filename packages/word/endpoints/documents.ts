@@ -96,8 +96,8 @@ export const upload: WordEndpoints['documentsUpload'] = async (ctx, input) => {
 		fallbackName: 'document.docx',
 	});
 	try {
-		// Refuse anything that is not a Word document before it lands in the drive.
-		WordDocument.open(file.bytes);
+		// Refuse anything that is not a readable Word document before it lands in the drive.
+		WordDocument.open(file.bytes).blocks();
 	} catch (error) {
 		throw asPluginError(error);
 	}
@@ -182,13 +182,32 @@ export const fillTemplate: WordEndpoints['documentsFillTemplate'] = async (
 	try {
 		if (input.saveAs) {
 			// Fill a copy and keep the template unchanged.
-			const { doc } = await openDocument(ctx.key, targetOf(input), input.eTag);
+			const { ref, doc } = await openDocument(
+				ctx.key,
+				targetOf(input),
+				input.eTag,
+			);
 			const result = fill(doc);
 			if (Object.keys(result.filled).length === 0) {
 				throw new WordAPIError(
 					`None of the values matched a placeholder, so no copy was made. The document has: ${doc.placeholders().join(', ') || 'no placeholders'}.`,
 					'invalid',
 				);
+			}
+			if (input.saveAs.conflictBehavior === 'replace') {
+				// "Leave the template as it is" holds even when the copy's path is the template's.
+				const existing = await resolveDocument(ctx.key, {
+					path: /\.docx$/i.test(input.saveAs.path)
+						? input.saveAs.path
+						: `${input.saveAs.path}.docx`,
+					...(input.driveId ? { driveId: input.driveId } : {}),
+				}).catch(() => null);
+				if (existing && existing.id === ref.id) {
+					throw new WordAPIError(
+						'saveAs points at the template itself. Pick another path, or leave saveAs out to fill the document in place.',
+						'invalid',
+					);
+				}
 			}
 			const document = await createFile(
 				ctx.key,
