@@ -34,6 +34,7 @@ export function serverRoot(value: string) {
 		throw new Error('Invalid BookStack server URL');
 	}
 }
+// Multipart fields can be scalars, arrays or nested objects. Recurse after narrowing each value.
 function formField(form: FormData, key: string, value: unknown) {
 	if (value === undefined) return;
 	if (value !== null && typeof value === 'object') {

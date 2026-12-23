@@ -29,7 +29,43 @@ const item = z.looseObject({
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
+const userRef = z.looseObject({
+	id: id.optional(),
+	name: z.string().nullish(),
+	slug: z.string().nullish(),
+});
+const roleRef = z.looseObject({
+	id: id.optional(),
+	display_name: z.string().nullish(),
+});
+const role = item.extend({
+	display_name: z.string().nullish(),
+	system_name: z.string().nullish(),
+	external_auth_id: z.string().nullish(),
+	mfa_enforced: flag.nullish(),
+	permissions: z.string().array().nullish(),
+	users: userRef.array().nullish(),
+	users_count: num.nullish(),
+	permissions_count: num.nullish(),
+});
+const user = item.extend({
+	email: z.string().nullish(),
+	external_auth_id: z.string().nullish(),
+	last_activity_at: z.string().nullish(),
+	profile_url: z.string().nullish(),
+	edit_url: z.string().nullish(),
+	avatar_url: z.string().nullish(),
+	roles: roleRef.array().nullish(),
+});
 const rights = { view: flag, create: flag, update: flag, delete: flag };
+const flags = z.looseObject(rights).partial();
+const permissions = z.looseObject({
+	owner: userRef.nullish(),
+	role_permissions: flags
+		.extend({ role_id: id, role: roleRef.nullish() })
+		.array(),
+	fallback_permissions: flags.extend({ inheriting: flag.nullish() }).nullish(),
+});
 const page = z.looseObject({
 	data: z.array(
 		z.looseObject({ id: id.optional(), name: z.string().nullish() }),
@@ -701,9 +737,7 @@ export const operations = {
 			contentType: z.enum(['book', 'chapter', 'page', 'bookshelf']),
 			contentId: id,
 		}),
-		z.looseObject({
-			role_permissions: z.array(z.looseObject({ role_id: id })),
-		}),
+		permissions,
 		'Read the configured content-level permissions for the item of the given type and ID.',
 		'',
 	),
@@ -725,9 +759,7 @@ export const operations = {
 				.nullable()
 				.optional(),
 		}),
-		z.looseObject({
-			role_permissions: z.array(z.looseObject({ role_id: id })),
-		}),
+		permissions,
 		'Update the configured content-level permission overrides for the item of the given type and ID. The supplied role list replaces existing overrides.',
 		'',
 	),
@@ -988,7 +1020,7 @@ export const operations = {
 			sort: text.optional(),
 			filter: z.record(text, z.union([id, flag])).optional(),
 		}),
-		page,
+		page.extend({ data: role.array() }),
 		'Get a listing of roles in the system.',
 		'',
 	),
@@ -1004,7 +1036,7 @@ export const operations = {
 			external_auth_id: id.optional(),
 			permissions: text.array().optional(),
 		}),
-		item,
+		role,
 		'Create a new role in the system.',
 		'',
 	),
@@ -1014,7 +1046,7 @@ export const operations = {
 		'GET',
 		'/roles/:id',
 		z.strictObject({ id: id }),
-		item,
+		role,
 		'View the details of a single role.',
 		'',
 	),
@@ -1031,7 +1063,7 @@ export const operations = {
 			external_auth_id: id.optional(),
 			permissions: text.array().optional(),
 		}),
-		item,
+		role,
 		'Update an existing role in the system.',
 		'',
 	),
@@ -1141,7 +1173,7 @@ export const operations = {
 			sort: text.optional(),
 			filter: z.record(text, z.union([id, flag])).optional(),
 		}),
-		page,
+		page.extend({ data: user.array() }),
 		'Get a listing of users in the system.',
 		'',
 	),
@@ -1159,7 +1191,7 @@ export const operations = {
 			roles: id.array().optional(),
 			send_invite: flag.optional(),
 		}),
-		item,
+		user,
 		'Create a new user in the system. May send an invitation.',
 		'',
 	),
@@ -1169,7 +1201,7 @@ export const operations = {
 		'GET',
 		'/users/:id',
 		z.strictObject({ id: id }),
-		item,
+		user,
 		'View the details of a single user.',
 		'',
 	),
@@ -1187,7 +1219,7 @@ export const operations = {
 			password: z.string().optional(),
 			roles: id.array().optional(),
 		}),
-		item,
+		user,
 		'Update an existing user in the system.',
 		'',
 	),

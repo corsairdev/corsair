@@ -24,12 +24,9 @@ if (!live)
 		});
 		await sdk.keys.bookstack.issue_new_dek();
 		await sdk.bookstack.keys.issue_new_dek();
-		const setters = sdk.bookstack.keys as unknown as Record<
-			string,
-			(v: string) => Promise<void>
-		>;
-		for (const [field, v] of Object.entries(fields))
-			await setters['set_' + field]!(v!);
+		await sdk.bookstack.keys.set_api_key(fields.api_key!);
+		await sdk.bookstack.keys.set_server(fields.server!);
+		await sdk.bookstack.keys.set_token_id(fields.token_id!);
 		expect(
 			await sdk.bookstack.api.books.list({ count: 5, offset: 0 }),
 		).toBeDefined();
