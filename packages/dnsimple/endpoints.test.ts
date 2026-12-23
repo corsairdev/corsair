@@ -1,0 +1,114 @@
+// DNSimple developer reference examples for all public operations. The fixture bodies use example accounts and zones.
+// https://developer.dnsimple.com/v2/ and https://developer.dnsimple.com/v2/openapi.json
+import { readFileSync } from 'node:fs';
+import { endpointSchemas, endpoints } from './endpoints';
+
+type Case = {
+	id: string;
+	method: string;
+	url: string;
+	args: Record<string, unknown>;
+	response: unknown;
+};
+const cases: Case[] = JSON.parse(
+	readFileSync(__dirname + '/wire.json', 'utf8'),
+);
+const key = 'mock-access';
+it('covers all operations', () =>
+	expect(cases.map((x) => x.id).sort()).toEqual(
+		Object.keys(endpointSchemas).sort(),
+	));
+it.each(cases)(
+	'$id sends the expected request and decodes the response',
+	async (c) => {
+		const [group, action] = c.id.split('.') as [keyof typeof endpoints, string];
+		const run = (
+			endpoints[group] as Record<
+				string,
+				(ctx: never, args: never) => Promise<unknown>
+			>
+		)[action]!;
+		const spy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				c.response === null ? new Response(null) : Response.json(c.response),
+			);
+		const result = await run({ key } as never, c.args as never);
+		expect(result).toEqual(c.response);
+		expect(spy).toHaveBeenCalledTimes(1);
+		const [url, init] = spy.mock.calls[0]!;
+		expect(String(url)).toBe(c.url);
+		expect(init?.method).toBe(c.method);
+		expect(init?.redirect).toBe('manual');
+		const headers = new Headers(init?.headers);
+		expect(headers.get('Authorization')).toBe('Bearer ' + key);
+		expect(headers.get('Accept')).toBe('application/json');
+		expect(headers.get('Content-Type')).toBe(
+			c.args.body ? 'application/json' : null,
+		);
+		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+			c.args.body,
+		);
+	},
+);
+const additional: Partial<Case>[] = JSON.parse(
+	readFileSync(__dirname + '/additional.json', 'utf8'),
+);
+it.each(additional)('$id accepts alternate published examples', (c) => {
+	const schema = endpointSchemas[c.id as keyof typeof endpointSchemas];
+	if (c.args) expect(schema.input.parse(c.args)).toEqual(c.args);
+	else expect(schema.output.parse(c.response)).toEqual(c.response);
+});
+it('checks paths, preserves apex record names and rejects empty list envelopes', async () => {
+	const ctx = { key } as never;
+	await expect(
+		endpoints.domains.get(ctx, { account: 1, domain: '..' }),
+	).rejects.toThrow('input');
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({}));
+	await expect(endpoints.domains.list(ctx, { account: 1 })).rejects.toThrow(
+		'response',
+	);
+});
+it('does not replay a registration after a service error', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ message: 'private' },
+				{ status: 503, headers: { 'Retry-After': '10' } },
+			),
+		);
+	await expect(
+		endpoints.registrar.register({ key } as never, {
+			account: 1,
+			domain: 'example.com',
+			body: { registrant_id: 7 },
+		}),
+	).rejects.toMatchObject({
+		status: 503,
+		retryAfter: 10000,
+		message: expect.stringContaining('Check the outcome'),
+	});
+	expect(spy).toHaveBeenCalledTimes(1);
+});
+it('limits callback URLs to origin and leaves ordinary zone content intact', async () => {
+	const spy = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			data: [{ id: 1, url: 'https://example.org/hooks/secret?token=hidden' }],
+		}),
+	);
+	expect(
+		await endpoints.webhooks.list({ key } as never, { account: 1 }),
+	).toEqual({ data: [{ id: 1, url: 'https://example.org' }] });
+	const value = {
+		data: { type: 'TXT', name: '', content: 'token=customer-content' },
+	};
+	spy.mockResolvedValueOnce(Response.json(value));
+	expect(
+		await endpoints.records.get({ key } as never, {
+			account: 1,
+			zone: 'example.org',
+			zonerecord: 2,
+		}),
+	).toEqual(value);
+});
