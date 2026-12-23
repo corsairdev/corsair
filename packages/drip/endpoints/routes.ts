@@ -90,7 +90,7 @@ export const routes = {
 		path: '/v2/{account_id}/broadcasts',
 		query: [],
 		description:
-			'Create a draft single-email campaign. HTML must include {{ unsubscribe_url }} and {{ postal_address }} for CAN-SPAM compliance.',
+			'Create a draft single-email campaign. HTML must include an unsubscribe tag (unsubscribe_url or unsubscribe_link) and an address tag (postal_address, inline_postal_address or html_postal_address).',
 		riskLevel: 'write',
 		media: 'application/json',
 	},
@@ -107,7 +107,7 @@ export const routes = {
 		path: '/v2/{account_id}/broadcasts/{broadcast_id}',
 		query: [],
 		description:
-			'Edit a draft broadcast before scheduling. HTML must include {{ unsubscribe_url }} and {{ postal_address }} for CAN-SPAM compliance.',
+			'Edit a draft broadcast before scheduling. HTML must include an unsubscribe tag (unsubscribe_url or unsubscribe_link) and an address tag (postal_address, inline_postal_address or html_postal_address).',
 		riskLevel: 'write',
 		media: 'application/json',
 	},

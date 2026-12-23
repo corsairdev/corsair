@@ -22,13 +22,15 @@ it.each(cases)(
 	'$id sends the expected request and decodes the response',
 	async (c) => {
 		const [group, action] = c.id.split('.') as [keyof typeof endpoints, string];
-		const run = (
-			endpoints[group] as Record<
-				string,
-				// Each operation validates the decoded reply with its own response schema.
-				(ctx: never, args: never) => Promise<unknown>
-			>
-		)[action]!;
+		const run =
+			// The fixture selects a handler dynamically, so its input type is known only at runtime.
+			(
+				endpoints[group] as Record<
+					string,
+					// Each operation validates the decoded reply with its own response schema.
+					(ctx: never, args: never) => Promise<unknown>
+				>
+			)[action]!;
 		const upload = c.id === 'images.upload';
 		const spy = jest.spyOn(globalThis, 'fetch');
 		if (upload)
@@ -45,6 +47,7 @@ it.each(cases)(
 			spy.mockResolvedValueOnce(
 				c.response === null ? new Response(null) : Response.json(c.response),
 			);
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		const result = await run({ key } as never, c.args as never);
 		if (c.id.startsWith('webhooks.') && c.response) {
 			const payload = c.response as { webhooks: { post_url: string }[] };
@@ -75,6 +78,7 @@ it.each(cases)(
 			const [target, post] = spy.mock.calls[1]!;
 			expect(target).toBe('https://UPLOAD_URL');
 			expect(new Headers(post?.headers).has('authorization')).toBe(false);
+			// This request uses multipart encoding, while fetch types also allow other body and part formats.
 			expect((post?.body as FormData).get('file')).toBeInstanceOf(Blob);
 			expect(JSON.parse(String(init?.body))).toEqual({
 				filenames: ['spring-hero.png'],
@@ -87,12 +91,14 @@ it.each(cases)(
 	},
 );
 it('limits draft editing and avoids accidental audience changes', async () => {
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	const ctx = { key } as never;
 	await expect(
 		endpoints.broadcasts.update(ctx, {
 			account_id: 'a',
 			broadcast_id: 'b',
 			body: { broadcasts: [{ name: 'title', send_immediately: true }] },
+			// This fixture exercises the runtime schema directly, bypassing the bound client’s input type.
 		} as never),
 	).rejects.toThrow('input');
 	await expect(
@@ -107,6 +113,7 @@ it('keeps subscriber fields, including custom keys and text', async () => {
 	};
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(value));
 	expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		await endpoints.subscribers.list({ key } as never, { account_id: 'a' }),
 	).toEqual(value);
 });
@@ -122,6 +129,7 @@ it('masks embedded passwords and preserves callback paths and queries', async ()
 		}),
 	);
 	expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		await endpoints.webhooks.list({ key } as never, { account_id: 'a' }),
 	).toEqual({
 		webhooks: [
@@ -139,6 +147,7 @@ it('does not replay a throttle or echo vendor diagnostics', async () => {
 			),
 		);
 	await expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		endpoints.broadcasts.unschedule({ key } as never, {
 			account_id: 'a',
 			broadcast_id: 'b',
@@ -171,6 +180,7 @@ it('keeps merchant attributes on both the cart and its items', async () => {
 	const spy = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json({ request_id: 'r' }));
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	await endpoints.shopper.recordCart({ key } as never, {
 		account_id: 'a',
 		body,
@@ -212,6 +222,7 @@ it('encodes all metric lists with brackets and exposes only validation codes', a
 				{ status: 422 },
 			),
 		);
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	const ctx = { key } as never;
 	await endpoints.metrics.email(ctx, {
 		account_id: '1',
@@ -226,3 +237,57 @@ it('encodes all metric lists with brackets and exposes only validation codes', a
 		/422 can_spam_compliance\)$/,
 	);
 });
+
+it.each(['Customer/VIP', '  first  ', 'tag#1?', 'a%2Fb', 'móvil'])(
+	'removes the exact tag applied: %s',
+	async (tag) => {
+		const email = 'user@example.org',
+			account_id = '42';
+		endpointSchemas['tags.apply'].input.parse({
+			account_id,
+			body: { tags: [{ email, tag }] },
+		});
+		const spy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response(null, { status: 204 }));
+		// Direct transport tests need only the credential from a bound context.
+		await endpoints.tags.remove({ key } as never, { account_id, email, tag });
+		expect(
+			new URL(String(spy.mock.calls.at(-1)![0])).pathname.endsWith(
+				'/' + encodeURIComponent(tag),
+			),
+		).toBe(true);
+	},
+);
+it.each(['malformed', 'refused', 'disconnected'])(
+	'retains the image ID after a %s upload without leaking fields or retrying',
+	async (failure) => {
+		const job = {
+			image_id: 'img-42',
+			method: 'POST',
+			url: 'https://storage.test/temporary',
+			multipart: { file_field: 'file', fields: { credential: 'temporary' } },
+		};
+		const spy = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			Response.json({
+				uploads: [failure === 'malformed' ? { ...job, multipart: null } : job],
+			}),
+		);
+		if (failure === 'refused')
+			spy.mockResolvedValueOnce(new Response('temporary', { status: 403 }));
+		if (failure === 'disconnected')
+			spy.mockRejectedValueOnce(new Error('temporary'));
+		// Direct transport tests need only the credential from a bound context.
+		await expect(
+			endpoints.images.upload({ key } as never, {
+				account_id: '42',
+				body: { file: { base64: 'iVBORw0KGgo=', filename: 'test.png' } },
+			}),
+		).rejects.toThrow(/^(?!.*temporary).*images.get for img-42/);
+		expect(spy).toHaveBeenCalledTimes(failure === 'malformed' ? 1 : 2);
+		if (failure !== 'malformed')
+			expect(
+				new Headers(spy.mock.calls[1]![1]?.headers).has('authorization'),
+			).toBe(false);
+	},
+);

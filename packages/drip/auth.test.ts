@@ -3,6 +3,7 @@ import { drip } from './index';
 
 it('uses the saved private token and isolates option credentials', async () => {
 	const app = drip({ key: 'token' });
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	const resolve = (v: object) => app.keyBuilder!(v as never, 'endpoint');
 	const ctx = {
 		authType: 'api_key',
@@ -54,6 +55,7 @@ it('allows an option token without a database while refusing unsupported stored 
 					tenantId: 'default',
 					hasExplicitAccount: false,
 					authType: 'oauth_2',
+					// This fixture exercises the runtime schema directly, bypassing the bound client’s input type.
 				} as never,
 				'endpoint',
 			),

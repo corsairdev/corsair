@@ -73,7 +73,8 @@ export async function send(
 		const failureBody: unknown = await response.json().catch(() => undefined);
 		const problem =
 			failureBody && typeof failureBody === 'object'
-				? (failureBody as Fields)
+				? // The object check above allows looking up vendor-specific error fields.
+					(failureBody as Fields)
 				: {};
 		const code = errorCode(problem, key);
 		const status = response.status;
@@ -119,10 +120,16 @@ export async function send(
 	if (file) {
 		// The upload form is a short-lived credential. Post exactly the issued fields, without Drip authorization.
 		const issued = receipt.safeParse(data);
-		if (!issued.success)
+		if (!issued.success) {
+			const id = z
+				.object({ uploads: z.array(z.object({ image_id: imageId })) })
+				.safeParse(data).data?.uploads[0]?.image_id;
 			throw new Error(
-				'Invalid image upload instructions. Check pending uploads before retrying.',
+				'Invalid image upload instructions. Check ' +
+					(id ? 'images.get for ' + id : 'pending uploads') +
+					' before retrying.',
 			);
+		}
 		const job = issued.data.uploads[0]!;
 		const form = new FormData();
 		for (const [k, v] of Object.entries(job.multipart.fields))
@@ -171,11 +178,12 @@ export async function send(
 	}
 	return data;
 }
+const imageId = z.string().regex(/^[a-zA-Z0-9_-]+$/);
 const receipt = z.object({
 	uploads: z
 		.array(
 			z.object({
-				image_id: z.string().regex(/^[a-zA-Z0-9_-]+$/),
+				image_id: imageId,
 				method: z.literal('POST'),
 				url: z.url({ protocol: /^https$/ }),
 				headers: z.record(z.string(), z.string()).optional(),

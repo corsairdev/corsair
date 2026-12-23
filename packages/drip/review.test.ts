@@ -3,6 +3,7 @@ import { endpoints } from './endpoints';
 it('paginates campaigns, preserves validation fields and filters the raw token', async () => {
 	const ctx = {
 		key: 'Basic ' + Buffer.from('private:').toString('base64'),
+		// This fixture exercises the runtime schema directly, bypassing the bound client’s input type.
 	} as never;
 	const spy = jest
 		.spyOn(globalThis, 'fetch')
@@ -31,7 +32,9 @@ it('renews a rejected OAuth write exactly once', async () => {
 		.mockImplementation(async () => new Response(null, { status: 401 }));
 	await expect(
 		endpoints.webhooks.delete(
+			// The test supplies only the credential and callbacks this handler reads from the bound context.
 			{ key: 'old', _refreshAuth: refresh } as never,
+			// This fixture exercises the runtime schema directly, bypassing the bound client’s input type.
 			{ account_id: '1', webhook_id: '2' } as never,
 		),
 	).rejects.toMatchObject({ status: 401 });
@@ -45,11 +48,11 @@ import { routes } from './endpoints/routes';
 
 it('keeps consequential actions and their approval text visible', () => {
 	expect(routes['broadcasts.create'].description).toContain(
-		'stal_address }} for CAN-SPAM compliance.',
+		'inline_postal_address or html_postal_address',
 	);
 
 	expect(routes['broadcasts.update'].description).toContain(
-		'stal_address }} for CAN-SPAM compliance.',
+		'inline_postal_address or html_postal_address',
 	);
 
 	expect(routes['batches.recordCarts'].description).toContain(
@@ -88,3 +91,11 @@ it('keeps consequential actions and their approval text visible', () => {
 		'equires the Images beta on this account.',
 	);
 });
+
+it.each(['broadcasts.create', 'broadcasts.update'] as const)(
+	'lists alternate unsubscribe tags for %s',
+	(id) =>
+		expect(routes[id].description).toContain(
+			'unsubscribe_url or unsubscribe_link',
+		),
+);

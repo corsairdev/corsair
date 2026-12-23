@@ -9,6 +9,9 @@ const segment = z
 import { FileInputSchema } from 'corsair/http';
 
 const text = z.string().min(1);
+// Dot-only path segments would be normalized by URL. Preserve spaces and
+// separators in all other tag names, then encode the complete segment once.
+const tagName = text.refine((name) => name !== '.' && name !== '..');
 const identifier = z.union([text, z.number()]);
 // Property names are defined by each Drip account or automation.
 const attributes = z.record(z.string(), z.json());
@@ -734,13 +737,13 @@ export const dripEndpointInputSchemas = {
 	'tags.apply': z.strictObject({
 		account_id: segment,
 		body: z.strictObject({
-			tags: z.array(z.strictObject({ email: text, tag: text })).length(1),
+			tags: z.array(z.strictObject({ email: text, tag: tagName })).length(1),
 		}),
 	}),
 	'tags.remove': z.strictObject({
 		account_id: segment,
 		email: segment,
-		tag: segment,
+		tag: tagName,
 	}),
 	'users.current': z.strictObject({}),
 	'workflows.list': z.strictObject({
