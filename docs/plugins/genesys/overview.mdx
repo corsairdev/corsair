@@ -1,0 +1,164 @@
+---
+title: "Genesys plugin"
+sidebarTitle: "Overview"
+description: "Manage Genesys Cloud users, queues, interactions, routing, workforce schedules and analytics with the regional Platform API."
+---
+
+Use **Genesys** through Corsair: one client, typed API calls, and incoming webhooks.
+
+[Create a confidential OAuth client](https://help.genesys.cloud/articles/create-an-oauth-client/) with the Code Authorization grant. Register the exact HTTPS callback and save the client ID and secret. Set the plugin region to the SDK code for your organization before starting OAuth. Store the same region on the account with set_region, for example eu_west_1 for Ireland. The default is us_east_1. Government and sovereign organizations need the matching environment and app.
+
+Start with users.current. Each operation names its scope where the [Platform API](https://api.mypurecloud.com/api/v2/docs/swagger) specifies one. Enable only the scopes you intend to use. The signed-in user also needs the corresponding roles, divisions and licenses. Use pageNumber and pageSize on entity listings and the returned cursor on cursor-based resources. Pass quoted SCIM versions unchanged in If-Match. Treat one-time secrets and signed download links as confidential.
+
+Calling, sending, recording and publishing can affect real customers and incur charges. HTTP 202 means the job was accepted. Use its ID to check status before resubmitting. The package covers the Platform API. Guest and password flows, network diagnostics and standalone binary data warehouse downloads are excluded.
+
+For outgoing [Open Messaging](https://help.genesys.cloud/articles/configure-an-open-messaging-integration/) notifications, use a unique HTTPS endpoint on port 443 and a signing secret longer than 15 characters. Store webhook_secret for direct verification. Automatic setup creates a dedicated integration and requires Messaging Integration view, add and delete permissions and a Digital license. Route messages to that integration. This does not subscribe to general WebSocket notifications.
+
+**What you get:**
+
+- 3185 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/genesys better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/genesys better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/genesys better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/genesys better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { genesys } from '@corsair-dev/genesys';
+
+export const corsair = createCorsair({
+	plugins: [
+		genesys({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Genesys OAuth app.
+
+```ts
+genesys({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Genesys** — your tenants connect through Hub when they sign in.
+
+```ts
+genesys({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'genesys',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Identify the signed-in user**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.genesys.api.users.current({});
+```
+
+
+**Create a routing skill**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.genesys.api.routing.postRoutingSkills({
+	body: { name: 'Warranty support' },
+});
+```
+
+
+See the full list on the [API](/plugins/genesys/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/genesys/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/genesys/api">
+    Every `genesys.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/genesys/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,224 @@
+---
+title: "Genesys API: Textbots"
+sidebarTitle: "Textbots"
+description: "Genesys API reference for Textbots: 4 `genesys.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Genesys API reference](/plugins/genesys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getTextbotsBotsSearch
+
+`textbots.getTextbotsBotsSearch`
+
+Find bots using the currently configured friendly name or ID. Scope: integrations.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.textbots.getTextbotsBotsSearch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `botType` | `string[]` | No | — |
+| `botName` | `string` | No | — |
+| `botId` | `string[]` | No | — |
+| `virtualAgentEnabled` | `boolean` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+## postTextbotsBotflowsSessions
+
+`textbots.postTextbotsBotflowsSessions`
+
+Create an execution instance of a bot flow definition. Scope: textbots.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.textbots.postTextbotsBotflowsSessions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  flow: Record<string, JsonValue>,
+  externalSessionId: string,
+  conversationId?: string | null,
+  inputData?: Record<string, JsonValue> | null,
+  channel: Record<string, JsonValue>,
+  language?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## postTextbotsBotflowsSessionTurns
+
+`textbots.postTextbotsBotflowsSessionTurns`
+
+Issue a bot flow turn event Scope: textbots.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.textbots.postTextbotsBotflowsSessionTurns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  previousTurn?: Record<string, JsonValue> | null,
+  inputEventType: string,
+  inputEventUserInput?: Record<string, JsonValue> | null,
+  inputEventRichMedia?: Record<string, JsonValue> | null,
+  inputEventError?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  previousTurn?: Record<string, JsonValue> | null,
+  prompts?: Record<string, JsonValue> | null,
+  nextActionType?: string | null,
+  nextActionDisconnect?: Record<string, JsonValue> | null,
+  nextActionWaitForInput?: Record<string, JsonValue> | null,
+  nextActionExit?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## postTextbotsBotsExecute
+
+`textbots.postTextbotsBotsExecute`
+
+Send an intent to a bot to start a dialog/interact with it via text Scope: textbots.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.textbots.postTextbotsBotsExecute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  botId: string,
+  botAlias?: string | null,
+  integrationId: string,
+  botSessionId: string,
+  postTextMessage: Record<string, JsonValue>,
+  languageCode?: string | null,
+  botSessionTimeoutMinutes?: number | null,
+  botChannels?: string[] | null,
+  botCorrelationId?: string | null,
+  messagingPlatformType?: string | null,
+  amazonLexRequest?: Record<string, JsonValue> | null,
+  googleDialogflow?: Record<string, JsonValue> | null,
+  genesysBotConnector?: Record<string, JsonValue> | null,
+  nuanceMixDlg?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  botState?: string | null,
+  replyMessages?: Record<string, JsonValue>[] | null,
+  intentName?: string | null,
+  slots?: Record<string, string> | null,
+  botCorrelationId?: string | null,
+  amazonLex?: Record<string, JsonValue> | null,
+  googleDialogFlow?: Record<string, JsonValue> | null,
+  genesysDialogEngine?: Record<string, JsonValue> | null,
+  genesysBotConnector?: Record<string, JsonValue> | null,
+  nuanceMixDlg?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
