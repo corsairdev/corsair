@@ -168,10 +168,17 @@ export async function send(
 				{ retryAfter: retryAfter(res) },
 			);
 		}
-		if (accept === 'application/pdf')
-			return toFileOutput(await read(res, true), 'application/pdf', {
+		if (accept === 'application/pdf') {
+			const bytes = await read(res, true);
+			if (
+				/html/i.test(res.headers.get('content-type') ?? '') ||
+				bytes.subarray(0, 5).toString('ascii') !== '%PDF-'
+			)
+				throw new Error('Invalid PDF response');
+			return toFileOutput(bytes, 'application/pdf', {
 				filename: 'work-package.pdf',
 			});
+		}
 		const text = await read(res);
 		if (!text && route.empty) return null;
 		const data = JSON.parse(text);

@@ -22,3 +22,7 @@ const result = await app.openproject.api.users.get({"id":"me"});
 The connection reads users.get with id me. List projects with projects.list. Use offset (page number) and pageSize to paginate, and JSON strings for filters and sortBy. A work package needs a subject and links for its project and type. Read lockVersion before editing. Changes can email watchers. Configure webhooks with a signing secret in Administration → API and webhooks. The signature has no timestamp. Deduplicate updates by resource ID and version.
 
 [API reference](https://www.openproject.org/docs/api/)
+
+A trailing slash marks the exact installation root. For example, https://example.org/home/ keeps the /home path. When pasting a browser page, omit its final slash so the plugin can remove the page suffix.
+
+Register a separate OAuth app configuration for each installation. A saved account address must match that configured server, including its installation path.

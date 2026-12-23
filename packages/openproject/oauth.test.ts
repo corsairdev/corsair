@@ -55,7 +55,7 @@ it('retries one refused request, saving the rotated refresh token', async () => 
 		await app.keys.openproject.set_client_id('client');
 		await app.keys.openproject.set_client_secret('private');
 		await app.openproject.keys.issue_new_dek();
-		await app.openproject.keys.set_base_url('https://projects.example.org');
+		// An ordinary OAuth callback only stores the grant.
 		await app.openproject.keys.set_access_token('old');
 		await app.openproject.keys.set_refresh_token('first');
 		const fetchSpy = jest
@@ -106,9 +106,36 @@ it('uses a Hub-backed customer grant without local client credentials', async ()
 			get_access_token: async () => 'account-token',
 			get_refresh_token: async () => null,
 			get_expires_at: async () => null,
-			get_base_url: async () => 'https://projects.example.org',
+			get_base_url: async () => null,
 		},
 	};
+	for (const scope of [
+		{ tenantId: 'another', hasExplicitAccount: false },
+		{ tenantId: 'default', hasExplicitAccount: true },
+	]) {
+		const value = await plugin.keyBuilder!(
+			{ ...ctx, ...scope } as never,
+			'endpoint',
+		);
+		expect(JSON.parse(value)).toMatchObject({
+			baseUrl: options.baseUrl,
+			key: 'account-token',
+		});
+	}
+	for (const server of [
+		'https://other.example.org',
+		'https://projects.example.org/another',
+	]) {
+		await expect(
+			plugin.keyBuilder!(
+				{
+					...ctx,
+					keys: { ...ctx.keys, get_base_url: async () => server },
+				} as never,
+				'endpoint',
+			),
+		).rejects.toThrow();
+	}
 	const value = await plugin.keyBuilder!(ctx as never, 'endpoint');
 	expect(JSON.parse(value)).toMatchObject({
 		key: 'account-token',

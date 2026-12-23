@@ -54,11 +54,13 @@ afterAll(() => {
 it.each(wire)('$id $method $path', async (c) => {
 	mock.mockResolvedValueOnce(
 		new Response(
-			c.response === null
-				? null
-				: c.accept === 'text/csv'
-					? 'column\nvalue'
-					: JSON.stringify(c.response),
+			c.accept === 'application/pdf'
+				? '%PDF-1.7\n%%EOF'
+				: c.response === null
+					? null
+					: c.accept === 'text/csv'
+						? 'column\nvalue'
+						: JSON.stringify(c.response),
 			{ status: c.status, headers: { 'Content-Type': c.accept } },
 		),
 	);
@@ -223,11 +225,37 @@ it('requires locks, validates each capability segment and normalizes UI paths', 
 		].input.safeParse({ id: 'work_packages/../12' }).success,
 	).toBe(false);
 	const { server } = await import('./server');
-	for (const tail of ['notifications', 'wp/12', 'my/access_tokens'])
+	for (const tail of ['wp/12', 'my/access_tokens'])
 		expect(server('projects.example.org/office/' + tail)).toBe(
 			'https://projects.example.org/office',
 		);
 	expect(server('projects.example.org/projects')).toBe(
 		'https://projects.example.org/projects',
 	);
+});
+
+it('keeps installation roots and removes only recognizable browser page suffixes', async () => {
+	const { server } = await import('./server');
+	const root = 'https://example.org/home';
+	for (const address of [
+		root,
+		root + '/',
+		root + '/?x=1#tab',
+		root + '/projects/support/work_packages?x=1#tab',
+	])
+		expect(server(address)).toBe(root);
+	expect(server(root + '/projects/support/work_packages/')).toBe(
+		root + '/projects/support/work_packages',
+	);
+});
+
+it.each([
+	['', 'application/pdf'],
+	['<html>login</html>', 'text/html'],
+	['<html>login</html>', 'application/pdf'],
+])('rejects invalid work package PDFs', async (content, type) => {
+	mock.mockResolvedValueOnce(
+		new Response(content, { headers: { 'Content-Type': type } }),
+	);
+	await expect(call('workPackages.getPdf', { id: 12 })).rejects.toThrow();
 });

@@ -17,13 +17,15 @@ export function server(raw: string) {
 			))
 	)
 		throw new Error('Invalid server URL');
+	// A final slash names the exact installation root, even for paths that resemble UI pages.
+	if (url.pathname.endsWith('/'))
+		return url.origin + url.pathname.replace(/\/+$/, '');
+
 	return (
 		url.origin +
-		url.pathname
-			.replace(/\/+$/, '')
-			.replace(
-				/\/(?:api\/v3|projects(?=\/)|notifications|wp|my\/account|my\/access_tokens?|my\/page|work_packages|admin|login|activity|meetings|home)(?:\/.*)?$/,
-				'',
-			)
+		url.pathname.replace(
+			/\/(?:api\/v3(?:\/.*)?|projects\/[^/]+(?:\/.*)?|wp\/\d+|my\/(?:account|access_tokens?|page)|work_packages\/\d+(?:\/.*)?)$/,
+			'',
+		)
 	);
 }

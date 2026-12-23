@@ -47,7 +47,7 @@ it('keeps work package IDs from attachment containers', async () => {
 	const data = await contractEvent();
 	expect(data).toMatchObject({ workPackageId: '42' });
 });
-async function contractEvent() {
+async function contractEvent(href: string | null = '/api/v3/work_packages/42') {
 	const { webhooks } = await import('./webhooks');
 	const result = await webhooks.attachment.created.handler(
 		{ key: secret } as never,
@@ -59,10 +59,15 @@ async function contractEvent() {
 				action: 'attachment:created',
 				attachment: {
 					id: 3,
-					_links: { container: { href: '/api/v3/work_packages/42' } },
+					_links: { container: { href } },
 				},
 			},
 		} as never,
 	);
 	return result.data;
 }
+it('accepts an attachment without a container', async () => {
+	const data = await contractEvent(null);
+	expect(data).toMatchObject({ id: 3, kind: 'attachment:created' });
+	expect(data?.workPackageId).toBeUndefined();
+});

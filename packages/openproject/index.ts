@@ -150,10 +150,9 @@ export function openproject<const T extends OpenProjectPluginOptions>(
 					throw new AuthMissingError('openproject', options.authType);
 				const baseUrl =
 					(await storedValue(() => ctx.keys?.get_base_url?.())) ??
-					(ctx.authType === 'oauth_2' && fallback
-						? options.baseUrl
-						: undefined);
-				if (!baseUrl || (options.baseUrl && server(baseUrl) !== oauthOrigin))
+					options.baseUrl;
+				// Every tenant uses the issuer configured for this OAuth app. Never let a saved account redirect its token.
+				if (!baseUrl || server(baseUrl) !== oauthOrigin)
 					throw new AuthMissingError('openproject', 'base_url');
 				const pack = (token: string) => {
 					if (!token || /[^!-~]/.test(token))
@@ -162,7 +161,7 @@ export function openproject<const T extends OpenProjectPluginOptions>(
 				};
 				const token = await getOAuthAccessToken(ctx, {
 					plugin: 'openproject',
-					tokenUrl: server(baseUrl) + '/oauth/token',
+					tokenUrl: oauthOrigin + '/oauth/token',
 					tokenAuthMethod: 'body',
 				});
 				const target = ctx as { _refreshAuth?: () => Promise<string> };

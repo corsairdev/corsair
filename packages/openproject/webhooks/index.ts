@@ -33,8 +33,8 @@ const record = z
 		id: maybeId,
 		_links: z
 			.object({
-				workPackage: z.object({ href: z.string() }).nullish(),
-				container: z.object({ href: z.string() }).nullish(),
+				workPackage: z.object({ href: z.string().nullish() }).nullish(),
+				container: z.object({ href: z.string().nullish() }).nullish(),
 			})
 			.nullish(),
 		lockVersion: maybeId,
