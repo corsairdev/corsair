@@ -24,15 +24,19 @@ export function serverUrl(input: string) {
 			!['127.0.0.1', '[::1]', 'localhost'].includes(url.hostname))
 	)
 		throw invalid();
-	// Prefer explicit Superset and API routes over a dashboard segment in a proxy mount.
-	const route =
-		/\/(?:api\/v1|superset\/(?:dashboard|welcome|explore|sqllab|profile)|explore|savedqueryview\/list|databaseview\/list|alert\/list|users\/list|roles|user_info|chart\/add|swagger\/v1|chart\/list|tablemodelview\/list|login|sqllab)(?:\/|$)/i.exec(
+	// A proxy mount can contain UI names like roles. Match short navigation
+	// paths only as suffixes and give explicit product routes priority.
+	const explicit =
+		/\/(?:api\/v1|superset\/(?:dashboard|welcome|explore|sqllab|profile))(?:\/|$)/i.exec(
 			url.pathname,
 		);
-	const dashboard = /\/dashboard\/[^/]+\/?$/i.exec(url.pathname);
+	const navigation =
+		/\/(?:dashboard\/[^/]+|explore|savedqueryview\/list|databaseview\/list|alert\/list|users\/list|roles|user_info|chart\/add|swagger\/v1|chart\/list|tablemodelview\/list|login|sqllab)\/?$/i.exec(
+			url.pathname,
+		);
 	const prefix = url.pathname.slice(
 		0,
-		Math.min(route?.index ?? Infinity, dashboard?.index ?? Infinity),
+		explicit?.index ?? navigation?.index ?? url.pathname.length,
 	);
 	return url.origin + prefix.replace(/\/+$/, '');
 }

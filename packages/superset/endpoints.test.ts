@@ -447,3 +447,83 @@ it('recognizes a login page at the csrf endpoint', async () => {
 		api.dashboards.update({ pk: 1, body: { slug: 'test' } }),
 	).rejects.toThrow(/HTML/);
 });
+it('refuses a promise of overwrite protection before making an asset import request', async () => {
+	await expect(
+		api.assets.import({
+			body: {
+				bundle: { base64: 'YQ==', filename: 'assets.zip' },
+				overwrite: false,
+			} as never,
+		}),
+	).rejects.toThrow(/overwrite/i);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('warns approvers about the 6.1 asset import behavior', () => {
+	const { description, riskLevel } = endpointMeta['assets.import'];
+	expect(riskLevel).toBe('destructive');
+	expect(description).toMatch(/6\.1/);
+	expect(description).toMatch(/overwrite/i);
+	expect(description).toMatch(/existing charts/i);
+});
+it.each([
+	'roles/team/bi/superset/dashboard/sales/',
+	'roles/team/bi/api/v1/chart/',
+	'roles/team/bi/dashboard/sales/',
+	'roles/team/bi/explore/?slice_id=1',
+	'roles/team/bi/',
+])('preserves a roles mount in %s', (suffix) => {
+	expect(serverUrl('https://analytics.example.com/' + suffix)).toBe(
+		'https://analytics.example.com/roles/team/bi',
+	);
+});
+
+describe('Superset 429 handling', () => {
+	const throttle = (seconds: number) =>
+		Response.json(
+			{ message: 'Limited' },
+			{ status: 429, headers: { 'Retry-After': String(seconds) } },
+		);
+	beforeEach(() => {
+		jest.useFakeTimers();
+	});
+	afterEach(() => {
+		jest.useRealTimers();
+	});
+	it('retries a short read exactly once after the full requested delay', async () => {
+		mock
+			.mockResolvedValueOnce(throttle(2))
+			.mockResolvedValueOnce(Response.json({ result: [], count: 0 }));
+		const result = expect(api.dashboards.list({})).resolves.toEqual({
+			result: [],
+			count: 0,
+		});
+		await jest.advanceTimersByTimeAsync(1999);
+		expect(mock).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(1);
+		expect(mock).toHaveBeenCalledTimes(2);
+		await result;
+	});
+	it('returns a read cooldown above 60 seconds without delay or retry', async () => {
+		mock.mockResolvedValueOnce(throttle(61));
+		const result = expect(api.dashboards.list({})).rejects.toMatchObject({
+			status: 429,
+			retryAfter: 61000,
+		});
+		await jest.advanceTimersByTimeAsync(0);
+		await result;
+		expect(mock).toHaveBeenCalledTimes(1);
+	});
+	it('does not replay a throttled change or repeat its CSRF request', async () => {
+		allowChange();
+		mock.mockResolvedValueOnce(throttle(2));
+		const result = expect(
+			api.dashboards.update({ pk: 1, body: { slug: 'demo' } }),
+		).rejects.toMatchObject({ status: 429, retryAfter: 2000 });
+		await jest.advanceTimersByTimeAsync(0);
+		await result;
+		expect(mock.mock.calls.map(([, init]) => init?.method ?? 'GET')).toEqual([
+			'GET',
+			'PUT',
+		]);
+	});
+});

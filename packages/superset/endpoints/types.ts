@@ -238,7 +238,7 @@ export const supersetEndpointInputSchemas = {
 			bundle: FileInputSchema,
 			encrypted_extra_secrets: z.string().optional(),
 			ignore_unknown_fields: z.boolean().optional(),
-			overwrite: z.boolean().optional(),
+			overwrite: z.literal(true).optional(),
 			passwords: z.string().optional(),
 			sparse: z.boolean().optional(),
 			ssh_tunnel_passwords: z.string().optional(),

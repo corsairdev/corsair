@@ -141,7 +141,7 @@ export const routes = {
 		method: 'POST',
 		riskLevel: 'destructive',
 		description:
-			'Imports assets and replaces existing charts, dashboards, datasets and connections unless overwrite is false.',
+			'Import assets and overwrite existing charts, dashboards, datasets and connections. Superset 6.1 ignores overwrite=false. Only proceed if replacement is intended.',
 		media: 'multipart/form-data',
 		file: '',
 	},

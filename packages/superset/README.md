@@ -27,7 +27,7 @@ Pass q as an object for filters and zero-based pagination. For chart or dashboar
 | `annotations.list` | `superset.api.annotations.list` | `read` | Get a list of annotations in this layer |
 | `annotations.update` | `superset.api.annotations.update` | `write` | Update an annotation in this layer |
 | `assets.export` | `superset.api.assets.export` | `read` | Export all assets |
-| `assets.import` | `superset.api.assets.import` | `destructive` | Imports assets and replaces existing charts, dashboards, datasets and connections unless overwrite is false. |
+| `assets.import` | `superset.api.assets.import` | `destructive` | Import assets and overwrite existing charts, dashboards, datasets and connections. Superset 6.1 ignores overwrite=false. Only proceed if replacement is intended. |
 | `avatars.get` | `superset.api.avatars.get` | `read` | Return the avatar URL without following it, or null if absent. |
 | `cache.invalidate` | `superset.api.cache.invalidate` | `destructive` | Invalidate cache records and remove the database records |
 | `canvases.changes` | `superset.api.canvases.changes` | `read` | Get a canvas' definition changes since a revision |
