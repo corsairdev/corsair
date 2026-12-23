@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ReadingSection } from '@/components/site/reading/reading-frame';
 import { CopyPromptButton } from '@/components/use-cases/copy-prompt-button';
 import { UseCaseAppIcons } from '@/components/use-cases/use-case-parts';
+import { integrationAsks } from '@/lib/integration-asks';
 import { useCasesForApp } from '@/lib/use-cases';
 
 const MAX_SHOWN = 4;
@@ -60,9 +61,14 @@ export function IntegrationUseCasesSection({
 	displayName: string;
 }) {
 	const useCases = useCasesForApp(integrationId).slice(0, MAX_SHOWN);
-	// No written use case: no section. A generic "show me what you can do"
-	// prompt said nothing about the app and pushed the tools further down.
-	if (useCases.length === 0) return null;
+	// Written use cases first; an app's own example requests fill the rest.
+	// Neither: no section. A generic "show me what you can do" prompt said
+	// nothing about the app and pushed the tools further down.
+	const asks = integrationAsks(integrationId).slice(
+		0,
+		MAX_SHOWN - useCases.length,
+	);
+	if (useCases.length + asks.length === 0) return null;
 
 	return (
 		<ReadingSection
@@ -90,6 +96,9 @@ export function IntegrationUseCasesSection({
 								: undefined
 						}
 					/>
+				))}
+				{asks.map((ask) => (
+					<PromptRow key={ask} prompt={ask} />
 				))}
 			</ul>
 		</ReadingSection>

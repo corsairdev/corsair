@@ -39,7 +39,7 @@ export async function generateMetadata({
 		integration.authTypes,
 		methods,
 	);
-	const title = integrationMetaTitle(integration.displayName);
+	const title = integrationMetaTitle(integration.displayName, integration.id);
 	const description = integrationMetaDescription(
 		integration.displayName,
 		integration.counts.api,
