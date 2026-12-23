@@ -13,7 +13,30 @@ const resource = z.looseObject({
 	id,
 	type: text,
 	attributes: z
-		.looseObject({ title: z.string().nullish(), status: z.string().nullish() })
+		.looseObject({
+			title: z.string().nullish(),
+			status: z.string().nullish(),
+			name: z.string().nullish(),
+			email: z.string().nullish(),
+			description: z.string().nullish(),
+			author: z.string().nullish(),
+			audio_url: z.string().nullish(),
+			media_url: z.string().nullish(),
+			video_url: z.string().nullish(),
+			image_url: z.string().nullish(),
+			summary: z.string().nullish(),
+			published_at: z.string().nullish(),
+			event_name: z.string().nullish(),
+			url: z.string().nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			slug: z.string().nullish(),
+			number: num.nullish(),
+			season: num.nullish(),
+			private: flag.nullish(),
+			explicit: flag.nullish(),
+			email_notifications: flag.nullish(),
+		})
 		.nullish(),
 });
 const one = z.looseObject({ data: resource });
