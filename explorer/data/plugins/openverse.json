@@ -1,12 +1,12 @@
 {
   "id": "openverse",
   "displayName": "Openverse",
-  "description": "Search openly licensed images and audio, find related works, check attribution, inspect sources, check usage and report specific media issues.",
+  "description": "Search openly licensed images and audio, download previews or full-size images, find related works, check attribution, inspect sources, check usage and report specific media issues.",
   "npmPackageName": "@corsair-dev/openverse",
   "authTypes": ["api_key"],
   "recommendedAuth": "api_key",
   "counts": {
-    "api": 13,
+    "api": 15,
     "webhooks": 0,
     "db": 0
   },
@@ -37,7 +37,7 @@
     {
       "path": "openverse.api.account.rateLimit",
       "shortPath": "account.rateLimit",
-      "description": "Check usage and verification status for an authenticated application.",
+      "description": "Check usage and verification status for your own Openverse application.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -254,7 +254,7 @@
     {
       "path": "openverse.api.audio.report",
       "shortPath": "audio.report",
-      "description": "Submit a moderation report for one audio track. This sends the explanation to Openverse.",
+      "description": "Submit a moderation report for one audio track. This sends the explanation to Openverse. Needs your own Openverse application.",
       "riskLevel": "destructive",
       "input": {
         "kind": "object",
@@ -425,6 +425,87 @@
       "output": {
         "kind": "inline",
         "type": "{ source_name: string, display_name: string, source_url?: string | null, logo_url?: string | null, media_count: number }[]"
+      }
+    },
+    {
+      "path": "openverse.api.audio.thumbnail",
+      "shortPath": "audio.thumbnail",
+      "description": "Download the artwork of a recording, up to 25 MB. Only recordings with a `thumbnail` have one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "full_size",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return the image at its full size instead of a 600 px preview"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
       }
     },
     {
@@ -679,7 +760,7 @@
     {
       "path": "openverse.api.images.report",
       "shortPath": "images.report",
-      "description": "Submit a moderation report for one image. This sends the explanation to Openverse.",
+      "description": "Submit a moderation report for one image. This sends the explanation to Openverse. Needs your own Openverse application.",
       "riskLevel": "destructive",
       "input": {
         "kind": "object",
@@ -850,6 +931,87 @@
       "output": {
         "kind": "inline",
         "type": "{ source_name: string, display_name: string, source_url?: string | null, logo_url?: string | null, media_count: number }[]"
+      }
+    },
+    {
+      "path": "openverse.api.images.thumbnail",
+      "shortPath": "images.thumbnail",
+      "description": "Download an image as a preview up to 600 px wide, or at full size up to 25 MB. Read images.get for who to credit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "full_size",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return the image at its full size instead of a 600 px preview"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
       }
     }
   ],
