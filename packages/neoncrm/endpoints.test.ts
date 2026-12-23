@@ -257,3 +257,47 @@ it('accepts field names, custom IDs and range filters for donor searches', async
 	});
 	expect(JSON.parse(stored).trial).toBe(true);
 });
+
+it('validates one changed field at a time on every PATCH route', () => {
+	const rows = wire.filter((c) => c.method === 'PATCH');
+	expect(rows).toHaveLength(28);
+	for (const c of rows) {
+		const schema = neoncrmEndpointSchemas[
+			c.id as keyof typeof neoncrmEndpointSchemas
+		].input as import('zod').ZodType;
+		for (const [name, value] of Object.entries(c.body as object))
+			expect(
+				schema.safeParse({ ...c.args, body: { [name]: value } }).success,
+			).toBe(true);
+	}
+});
+it('allows numeric filter IDs in all seven searches and preserves referenced campaign statuses', () => {
+	const searches = wire.filter((c) => c.id.endsWith('.search'));
+	expect(searches).toHaveLength(7);
+	for (const row of searches) {
+		const schema = neoncrmEndpointSchemas[
+			row.id as keyof typeof neoncrmEndpointSchemas
+		].input as import('zod').ZodType;
+		expect(
+			schema.safeParse({
+				body: {
+					outputFields: ['Account ID'],
+					searchFields: [{ field: 33, operator: 'EQUAL', value: 'yes' }],
+				},
+			}).success,
+		).toBe(true);
+	}
+	const input = neoncrmEndpointSchemas['campaigns.createCampaign'].input.parse({
+		body: {
+			name: 'Spring drive',
+			fund: { id: '12', status: 'ACTIVE' },
+			purpose: { id: '1' },
+		},
+	});
+	expect(input.body).toEqual({
+		name: 'Spring drive',
+		status: 'INACTIVE',
+		fund: { id: '12', status: 'ACTIVE' },
+		purpose: { id: '1' },
+	});
+});
