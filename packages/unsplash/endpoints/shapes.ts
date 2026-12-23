@@ -11,6 +11,12 @@ export const profile = z.looseObject({
 	links: strings.nullish(),
 	profile_image: strings.nullish(),
 });
+const credit = z.object({
+	photographer: z.string().describe('Name to credit'),
+	photographer_url: z.string().describe('Link for the name'),
+	photo_url: z.string().optional().describe('Link to the photo on Unsplash'),
+	unsplash_url: z.string().describe('Link for the word Unsplash'),
+});
 export const photo = z.looseObject({
 	id: z.string().nullish(),
 	width: z.number().nullish(),
@@ -19,6 +25,9 @@ export const photo = z.looseObject({
 	urls: strings.nullish(),
 	links: strings.nullish(),
 	user: profile.nullish(),
+	credit: credit
+		.optional()
+		.describe('Added by Corsair. Show it wherever you show the photo'),
 });
 export const collection = z.looseObject({
 	id: id.nullish(),

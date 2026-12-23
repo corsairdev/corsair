@@ -37,6 +37,11 @@ export type UnsplashOptions = {
 	key?: string;
 	/** Scopes for your own OAuth application. Hub sets the managed scopes. */
 	scopes?: readonly string[];
+	/**
+	 * Your Unsplash application's name, sent as utm_source on the links in each
+	 * photo's `credit`. Unsplash requires it. Managed sign-in uses Corsair's.
+	 */
+	appName?: string;
 	hooks?: Plugin<UnsplashOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof endpoints>;
