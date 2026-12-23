@@ -122,12 +122,12 @@ it('preserves rate limits without exposing the response', async () => {
 		async () =>
 			new Response('private content', {
 				status: 429,
-				headers: { 'retry-after': '9' },
+				headers: { 'retry-after': '61' },
 			}),
 	);
 	const err = await invoke(check, cases[check]!.args).catch((e: Error) => e);
 	expect(err).toBeInstanceOf(ApiError);
-	expect(err).toMatchObject({ status: 429, retryAfter: 9000 });
+	expect(err).toMatchObject({ status: 429, retryAfter: 61000 });
 	expect(JSON.stringify(err)).not.toContain('private content');
 	expect(spy).toHaveBeenCalledTimes(1);
 });
@@ -172,4 +172,50 @@ it('keeps customer episode content through a form update', async () => {
 	expect(
 		new URLSearchParams(String(spy.mock.calls[1]?.[1]?.body)).get('content'),
 	).toBe(content);
+});
+
+it('retries a short throttle on a read and never on a change', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '1' } }),
+		)
+		.mockResolvedValueOnce(Response.json(cases[check]!.reply));
+	await invoke(check, cases[check]!.args);
+	expect(spy).toHaveBeenCalledTimes(2);
+	const [name, item] = Object.entries(cases).find(
+		([, v]) => v.risk === 'destructive',
+	)!;
+	spy.mockResolvedValueOnce(new Response(null, { status: 429 }));
+	await expect(invoke(name, item.args)).rejects.toMatchObject({ status: 429 });
+	expect(spy).toHaveBeenCalledTimes(3);
+});
+
+it('distinguishes new publication from releasing a draft and warns about timestamp defaults', () => {
+	expect(plugin.endpointMeta?.['episodes.publish']?.description).toMatch(
+		/new episode.*episodes.update/,
+	);
+	expect(plugin.endpointMeta?.['episodes.update']?.description).toMatch(
+		/publish_timestamp.*now.*publish_time/,
+	);
+	const s = podbeanEndpointSchemas;
+	expect(
+		s['stats.countries'].input.safeParse({
+			start: '2024-01-01',
+			end: '2024-01-03',
+			period: 'w',
+		}).success,
+	).toBe(false);
+	expect(s['stats.retention'].input.safeParse({ period: 'd' }).success).toBe(
+		false,
+	);
+	expect(
+		s['stats.engagement'].input.safeParse({
+			episode_id: 1,
+			period: 'yesterday',
+		}).success,
+	).toBe(false);
+	expect(
+		s['stats.podcastListeners'].input.safeParse({ month: '2024-12' }).success,
+	).toBe(false);
 });

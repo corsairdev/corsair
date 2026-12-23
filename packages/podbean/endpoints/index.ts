@@ -120,7 +120,7 @@ export const operations = {
 			content_explicit: z.string().optional(),
 		}),
 		result,
-		'Publish, schedule or change an episode. Use future with publish_timestamp to schedule.',
+		'Always create a new episode. Use status publish to release it or future with publish_timestamp to schedule it. To publish an existing draft, use episodes.update with its ID.',
 		'',
 	),
 	'episodes.get': operation(
@@ -169,7 +169,7 @@ export const operations = {
 			content_explicit: z.string().optional(),
 		}),
 		result,
-		'Publish, schedule or change an episode. Use future with publish_timestamp to schedule.',
+		'Change or release an existing episode. Omitting publish_timestamp when publishing resets its publication date to now. Pass the original publish_time from episodes.get to preserve feed order.',
 		'',
 	),
 	'files.upload': operation(
@@ -248,7 +248,7 @@ export const operations = {
 		z.strictObject({
 			start: z.iso.date(),
 			end: z.iso.date(),
-			period: z.string(),
+			period: z.enum(['d', 'm']),
 		}),
 		z.record(text, num),
 		'Country Stats.',
@@ -259,7 +259,12 @@ export const operations = {
 		'read',
 		'GET',
 		'/analytics/networkDailyListener',
-		z.strictObject({ month: num }),
+		z.strictObject({
+			month: z
+				.union([z.string(), z.int()])
+				.refine((v) => /^\d{4}(0[1-9]|1[0-2])$/.test(String(v)))
+				.describe('Calendar month as YYYYMM'),
+		}),
 		z.record(text, num),
 		'Daily listener reports on network.',
 		'',
@@ -269,7 +274,12 @@ export const operations = {
 		'read',
 		'GET',
 		'/analytics/podcastDailyListener',
-		z.strictObject({ month: num }),
+		z.strictObject({
+			month: z
+				.union([z.string(), z.int()])
+				.refine((v) => /^\d{4}(0[1-9]|1[0-2])$/.test(String(v)))
+				.describe('Calendar month as YYYYMM'),
+		}),
 		z.record(text, num),
 		'Daily listener reports on podcast.',
 		'',
@@ -283,7 +293,7 @@ export const operations = {
 			episode_id: id.optional(),
 			start: z.iso.date(),
 			end: z.iso.date().optional(),
-			period: z.string().optional(),
+			period: z.enum(['d', 'm']).optional(),
 		}),
 		z.record(text, num),
 		'Download Stats.',
@@ -294,7 +304,10 @@ export const operations = {
 		'read',
 		'GET',
 		'/engagementStats/stats',
-		z.strictObject({ episode_id: id, period: z.string() }),
+		z.strictObject({
+			episode_id: id,
+			period: z.enum(['all_time', 'this_month', 'last_month']),
+		}),
 		z.record(text, num),
 		'Episode Engagement stats.',
 		'',
@@ -307,7 +320,7 @@ export const operations = {
 		z.strictObject({
 			start: z.iso.date(),
 			end: z.iso.date(),
-			period: z.string(),
+			period: z.enum(['d', 'm']),
 		}),
 		z.record(text, num),
 		'Platform Stats.',
@@ -321,7 +334,7 @@ export const operations = {
 		z.strictObject({
 			start: z.iso.date(),
 			end: z.iso.date(),
-			period: z.string(),
+			period: z.enum(['d', 'm']),
 		}),
 		z.record(text, num),
 		'Source Stats.',
@@ -332,7 +345,7 @@ export const operations = {
 		'read',
 		'GET',
 		'/podcastStats/userRetention',
-		z.strictObject({ period: z.string() }),
+		z.strictObject({ period: z.enum(['m', 'w']) }),
 		z.record(text, z.array(z.looseObject({ listeners: num, retention: num }))),
 		'User Retention.',
 		'',
@@ -351,7 +364,7 @@ export const operations = {
 			podcast_id: id.optional(),
 		}),
 		z.record(text, num),
-		'User interactions stats.',
+		'Request one or more types such as followers, likes, comments or total_episode_length.',
 		'',
 	),
 };

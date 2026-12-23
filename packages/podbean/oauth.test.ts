@@ -123,3 +123,31 @@ it('ignores options in managed mode', async () => {
 	};
 	await expect(plugin.keyBuilder!(ctx as never, 'endpoint')).rejects.toThrow();
 });
+
+it.each(['oauth_2', 'managed'] as const)(
+	'uses a saved %s token when Hub holds the client credentials',
+	async (authType) => {
+		const plugin = podbean({ authType, key: 'unused' });
+		const ctx = {
+			authType,
+			tenantId: 'default',
+			hasExplicitAccount: false,
+			hub: {
+				apiUrl: 'https://hub.test',
+				projectApiKey: 'example',
+				signingSecret: 'example',
+			},
+			keys: {
+				get_access_token: async () => 'saved-access',
+				get_refresh_token: async () => null,
+				get_expires_at: async () => String(Date.now() + 3600000),
+				get_integration_credentials: async () => ({}),
+			},
+		};
+		const spy = jest.spyOn(globalThis, 'fetch');
+		const key = await plugin.keyBuilder!(ctx as never, 'endpoint');
+		expect(key).toContain('saved-access');
+		expect(key).not.toContain('unused');
+		expect(spy).not.toHaveBeenCalled();
+	},
+);
