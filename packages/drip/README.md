@@ -10,9 +10,9 @@ pnpm add corsair @corsair-dev/drip
 
 ## Connect
 
-Public integrations must use OAuth. [Register your application](https://www.getdrip.com/user/applications), set a matching callback URL, then activate it. Drip grants the public scope and issues a non-expiring token. Sign in again after revocation. For private use only, choose api_key with your [personal API token](https://www.getdrip.com/user/edit).
+Use this plugin only for your own private account. Copy your [personal API token](https://www.getdrip.com/user/edit) from Drip user settings. Public integrations require OAuth. The documented sign-in URL returned HTTP 404 during verification, so public connections are unavailable.
 
-Start with accounts.list and pass the chosen account_id to account operations. Paginated responses include meta.page and meta.total_pages. Use metrics.listClickers with next_cursor for the next page. Read the audience before replacing it. A filter of [[]] selects everyone. Scheduling can send immediately. Subscriber changes, tags and shopper events can trigger email or automation.
+Start with accounts.list and pass the chosen account_id to account operations. Paginated responses include meta.page and meta.total_pages. Pass next_cursor from metrics.listClickers as cursor on the next request. Read the audience before replacing it. A filter of [[]] selects everyone. Scheduling can send immediately. Subscriber changes, tags and shopper events can trigger email or automation.
 
 Prefer shopper operations for new cart, order and product integrations. Batch imports take up to 1,000 records and may finish asynchronously. A refund record tracks a refund that already happened. It does not return money to a customer.
 
@@ -20,16 +20,12 @@ Upload one PNG, JPEG or GIF up to 10 MiB with images.upload and poll images.get 
 
 ## Find an account
 
-After authorizing the account, use the same Corsair database and encryption key that store its grant.
-
 ```ts
 import { createCorsair } from 'corsair/core';
 import { drip } from '@corsair-dev/drip';
 
 const client = createCorsair({
-  database,
-  kek,
-  plugins: [drip({ authType: 'oauth_2' })],
+  plugins: [drip({ key: process.env.DRIP_API_KEY })],
 });
 const { accounts } = await client.drip.api.accounts.list({});
 const account = accounts[0];
@@ -39,4 +35,4 @@ if (account?.id) {
 }
 ```
 
-See the [Drip API reference](https://developer.drip.com/) and [Corsair operation examples](https://docs.corsair.dev/plugins/drip).
+See the [Drip API reference](https://developer.drip.com/) and [Corsair operation examples](https://docs.corsair.dev/plugins/drip/api).

@@ -11,7 +11,7 @@ type Case = {
 const cases: Case[] = JSON.parse(
 	readFileSync(__dirname + '/wire.json', 'utf8'),
 );
-const key = 'mock-access';
+const key = 'Basic ' + Buffer.from('mock-access:').toString('base64');
 it('covers all operations', () =>
 	expect(cases.map((x) => x.id).sort()).toEqual(
 		Object.keys(endpointSchemas).sort(),
@@ -59,7 +59,7 @@ it.each(cases)(
 		expect(init?.method).toBe(c.method);
 		expect(init?.redirect).toBe('manual');
 		const headers = new Headers(init?.headers);
-		expect(headers.get('Authorization')).toBe('Bearer ' + key);
+		expect(headers.get('Authorization')).toBe(key);
 		expect(headers.get('Accept')).toBe('application/json');
 		expect(headers.get('Content-Type')).toBe(
 			c.args.body
@@ -166,4 +166,28 @@ it('keeps merchant attributes on both the cart and its items', async () => {
 		body,
 	});
 	expect(JSON.parse(String(spy.mock.calls[0]?.[1]?.body))).toEqual(body);
+});
+
+it('clears sender overrides and uses the original auto-resend subject by default', () => {
+	const ids = { account_id: 'a', broadcast_id: 'b' };
+	const body = {
+		broadcasts: [
+			{ from_email_address_id: null, reply_to_email_address_id: '' },
+		],
+	};
+	expect(
+		endpointSchemas['broadcasts.update'].input.parse({ ...ids, body }),
+	).toEqual({ ...ids, body });
+	expect(
+		endpointSchemas['broadcasts.schedule'].input.safeParse({
+			...ids,
+			body: { send_immediately: true, auto_resend: true, resend_delay: 2 },
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['broadcasts.schedule'].input.safeParse({
+			...ids,
+			body: { send_immediately: true, auto_resend: true },
+		}).success,
+	).toBe(false);
 });

@@ -19,8 +19,7 @@ export async function send(
 	args: Fields,
 ): Promise<unknown> {
 	const basic = /^Basic [A-Za-z0-9+/]+=*$/.test(key);
-	if (!key || (!basic && /[^!-~]/.test(key)))
-		throw new AuthMissingError('drip', 'access_token');
+	if (!basic) throw new AuthMissingError('drip', 'api_key');
 	const { path, query, method, riskLevel } = routes[id];
 	const url = new URL(
 		'https://api.getdrip.com' +
@@ -36,7 +35,7 @@ export async function send(
 		else if (value !== undefined) url.searchParams.set(n, String(value));
 	}
 	const headers = new Headers({
-		Authorization: basic ? key : 'Bearer ' + key,
+		Authorization: key,
 		Accept: 'application/json',
 		'User-Agent': 'Corsair-Drip/0.1',
 	});

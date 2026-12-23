@@ -469,8 +469,8 @@ export const dripEndpointInputSchemas = {
 							preheader: z.string().optional(),
 							postal_address: z.string().optional(),
 							from_name: z.string().optional(),
-							from_email_address_id: identifier.optional(),
-							reply_to_email_address_id: identifier.optional(),
+							from_email_address_id: identifier.or(z.literal('')).nullish(),
+							reply_to_email_address_id: identifier.or(z.literal('')).nullish(),
 						})
 						.refine((v) => Object.keys(v).length > 0),
 				)
@@ -520,7 +520,7 @@ export const dripEndpointInputSchemas = {
 					? !v.send_at
 					: !!v.send_at && v.localize_sending_time !== undefined,
 			)
-			.refine((v) => !v.auto_resend || !!(v.resend_delay && v.resend_subject)),
+			.refine((v) => !v.auto_resend || !!v.resend_delay),
 	}),
 	'broadcasts.unschedule': z.strictObject({
 		account_id: segment,

@@ -6,9 +6,9 @@ description: "Manage Drip subscribers, draft broadcasts, run workflows and repor
 
 Use **Drip** through Corsair: one client, typed API calls.
 
-Public integrations must use OAuth. [Register your application](https://www.getdrip.com/user/applications), set a matching callback URL, then activate it. Drip grants the public scope and issues a non-expiring token. Sign in again after revocation. For private use only, choose api_key with your [personal API token](https://www.getdrip.com/user/edit).
+Use this plugin only for your own private account. Copy your [personal API token](https://www.getdrip.com/user/edit) from Drip user settings. Public integrations require OAuth. The documented sign-in URL returned HTTP 404 during verification, so public connections are unavailable.
 
-Start with accounts.list and pass the chosen account_id to account operations. Paginated responses include meta.page and meta.total_pages. Use metrics.listClickers with next_cursor for the next page. Read the audience before replacing it. A filter of [[]] selects everyone. Scheduling can send immediately. Subscriber changes, tags and shopper events can trigger email or automation.
+Start with accounts.list and pass the chosen account_id to account operations. Paginated responses include meta.page and meta.total_pages. Pass next_cursor from metrics.listClickers as cursor on the next request. Read the audience before replacing it. A filter of [[]] selects everyone. Scheduling can send immediately. Subscriber changes, tags and shopper events can trigger email or automation.
 
 Prefer shopper operations for new cart, order and product integrations. Batch imports take up to 1,000 records and may finish asynchronously. A refund record tracks a refund that already happened. It does not return money to a customer.
 
@@ -53,7 +53,7 @@ import { drip } from '@corsair-dev/drip';
 export const corsair = createCorsair({
 	plugins: [
 		drip({
-			authType: 'oauth_2',
+			authType: 'api_key',
 		}),
 	],
 	database: new Database('corsair.db'),
@@ -72,33 +72,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="OAuth 2.0 (Recommended)">
-
-Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Drip OAuth app.
-
-```ts
-drip({
-	authType: 'oauth_2',
-})
-```
-
-More: [OAuth 2.0](/concepts/oauth)
-
-</Tab>
-<Tab title="Managed OAuth">
-
-No setup required. Corsair hosts the OAuth app for **Drip** — your tenants connect through Hub when they sign in.
-
-```ts
-drip({
-	authType: 'managed',
-})
-```
-
-More: [Managed OAuth](/concepts/auth#managed)
-
-</Tab>
-<Tab title="API Key">
+<Tab title="API Key (Recommended)">
 
 Before the first authenticated call, store the Drip credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
