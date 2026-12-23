@@ -1293,6 +1293,7 @@ export const BaseProviders = [
 	'retellai',
 	'retently',
 	'revai',
+	'revenuecat',
 	'reversecontact',
 	'revolt',
 	'revolutbusiness',
@@ -3021,6 +3022,7 @@ export const ProviderDisplayNames = {
 	retellai: 'Retell AI',
 	retently: 'Retently',
 	revai: 'RevAI',
+	revenuecat: 'RevenueCat',
 	reversecontact: 'Reverse Contact',
 	revolt: 'Revolt (Stoat)',
 	revolutbusiness: 'Revolut Business',
@@ -4756,6 +4758,7 @@ export type AllProviders =
 	| 'retellai'
 	| 'retently'
 	| 'revai'
+	| 'revenuecat'
 	| 'reversecontact'
 	| 'revolt'
 	| 'revolutbusiness'

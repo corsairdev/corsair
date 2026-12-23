@@ -1,0 +1,37 @@
+displayName: RevenueCat
+description: Manage products, paywalls and customer access, reconcile purchases, issue refunds and read subscription metrics in RevenueCat.
+domain: revenuecat.com
+docsUrl: https://www.revenuecat.com/docs/api-v2
+category: commerce
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: RevenueCat v2 secret key, placeholder: Copy a secret key with Projects read access from Project settings → API keys }
+    webhook_secret: { needed_for: signed webhook deliveries, label: Webhook signing secret, placeholder: Enable HMAC signing in the webhook integration and copy the secret }
+  check:
+    op: projects.list
+    args: {}
+overviewNote: |
+  For your own backend, create a v2 secret key under **Project settings → API keys** with project read access and only the permissions your workflow needs. Keep the key on your server. For other developers, use `oauth_2` with a confidential client registered through [RevenueCat Support](https://www.revenuecat.com/docs/projects/oauth-setup). Register the exact callback URI. Use PKCE with S256 and Basic client authentication. The full grant includes pre-registration scopes for discounts, invoices, refunds and subscription changes. IAM and secret-key management require separate credentials with the corresponding permissions.
+
+  Start with `projects.list`. Pass the returned ID as `project_id`. Pass the `starting_after` value from `next_page` to the same operation with the same filters. Customer operations take your App User ID. Search for a purchase or subscription before refunding it. If a request times out, check the record before retrying. Use the same `Idempotency-Key` on retries of balance adjustments.
+
+  Enable **HMAC webhook signing** on the destination in the RevenueCat dashboard and save the secret when it appears. The API can create the destination but does not enable signing. Deliver the raw bytes and signature header to Corsair. Deduplicate by event ID.
+examples:
+  read:
+    path: projects.list
+    title: List accessible projects
+    args: { limit: 10 }
+  write:
+    path: entitlements.create
+    title: Define a premium entitlement
+    args: { project_id: proj1ab2c3d4, body: { lookup_key: premium, display_name: Premium } }
+apiExamples:
+  projects.list:
+    args: { limit: 10 }
+  customers.get:
+    args: { project_id: proj1ab2c3d4, customer_id: customer-42 }
+  projects.create:
+    args: { body: { name: Summer } }
+  entitlements.create:
+    args: { project_id: proj1ab2c3d4, body: { lookup_key: premium, display_name: Premium } }

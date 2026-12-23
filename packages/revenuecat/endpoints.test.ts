@@ -1,0 +1,159 @@
+import { readFileSync } from 'node:fs';
+import { createCorsair } from 'corsair/core';
+import * as http from 'corsair/http';
+import { endpointSchemas, endpoints } from './endpoints';
+import { revenuecat } from './index';
+
+// Published v2 Markdown request/response samples, with the OpenAPI path and query examples.
+// JSON shapes vary by operation. The table exercises each public validator on its own fixture.
+type Case = {
+	id: string;
+	args: Record<string, unknown>;
+	path: string;
+	method: string;
+	status: number;
+	headers: Record<string, string>;
+	query: string[][];
+	response: unknown;
+};
+const cases: Case[] = JSON.parse(
+	readFileSync(__dirname + '/wire.json', 'utf8'),
+);
+const key = 'mock-account';
+const api = createCorsair({ plugins: [revenuecat({ key })] }).revenuecat.api;
+jest.mock('corsair/http', () => ({
+	...jest.requireActual('corsair/http'),
+	resolveFileInput: jest.fn(
+		jest.requireActual('corsair/http').resolveFileInput,
+	),
+}));
+it('covers every operation', () =>
+	expect(cases.map((c) => c.id).sort()).toEqual(
+		Object.keys(endpointSchemas).sort(),
+	));
+it.each(cases)('$id follows the v2 reference', async (c) => {
+	const [group, action] = c.id.split('.') as [keyof typeof endpoints, string];
+	const run = (
+		endpoints[group] as Record<
+			string,
+			(ctx: never, args: never) => Promise<unknown>
+		>
+	)[action]!;
+	const response =
+		c.status === 302
+			? new Response(null, {
+					status: 302,
+					headers: { location: 'https://download.example.com/file' },
+				})
+			: c.response === null
+				? new Response(null, { status: c.status })
+				: Response.json(c.response, { status: c.status });
+	if (c.status === 302)
+		jest.mocked(http.resolveFileInput).mockResolvedValueOnce({
+			bytes: new Uint8Array([37, 80, 68, 70]),
+		} as http.ResolvedFile);
+	const spy = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(response);
+	const value = await run({ key } as never, c.args as never);
+	if (c.status === 302)
+		expect(value).toMatchObject({ filename: 'invoice.pdf', byteLength: 4 });
+	else if (c.response === null) expect(value).toBeNull();
+	else expect(value).toBeDefined();
+	expect(spy).toHaveBeenCalledTimes(1);
+	const [target, init] = spy.mock.calls[0]!;
+	const url = new URL(String(target));
+	expect(url.origin + url.pathname).toEqual(
+		'https://api.revenuecat.com' + c.path,
+	);
+	expect([...url.searchParams]).toEqual(c.query);
+	expect(init?.method).toBe(c.method);
+	expect(init?.redirect).toBe('manual');
+	const headers = new Headers(init?.headers);
+	expect(headers.get('Authorization')).toBe('Bearer ' + key);
+	expect(headers.get('Accept')).toBe(
+		c.status === 302 ? 'application/pdf' : 'application/json',
+	);
+	expect(headers.get('Content-Type')).toBe(
+		['POST', 'PATCH'].includes(c.method) ? 'application/json' : null,
+	);
+	for (const [name, val] of Object.entries(c.headers))
+		expect(headers.get(name)).toBe(val);
+	expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+		c.args.body,
+	);
+});
+it('preserves user metadata through a read and edit', async () => {
+	const metadata = {
+		secret: 'name',
+		token: 'https://example.com/reset-password/{{token}}?token=abc',
+		authorization: 'your verification code is 123456',
+		webhook_url: 'private',
+	};
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({ id: 'off', metadata }));
+	const args = { project_id: 'p', offering_id: 'off' };
+	const offer = await api.offerings.get(args);
+	expect(offer.metadata).toEqual(metadata);
+	await api.offerings.update({ ...args, body: { metadata: offer.metadata! } });
+	expect(JSON.parse(String(spy.mock.calls[1]?.[1]?.body))).toEqual({
+		metadata,
+	});
+});
+it('removes only documented secrets from outbound webhook records', async () => {
+	const hook = {
+		id: 'h',
+		authorization_header: 'hidden',
+		signing_secret: 'hidden',
+		url: 'https://user:pass@example.org/path',
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ items: [hook] }));
+	expect(await api.webhooks.list({ project_id: 'p' })).toEqual({
+		items: [{ id: 'h', url: 'https://user:***@example.org/path' }],
+	});
+});
+it('retains status and backoff but never the error body', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ type: 'rate_limit_error', message: key },
+				{ status: 429, headers: { 'Retry-After': '93' } },
+			),
+		);
+	const error = await api.projects.list({}).catch((e: Error) => e);
+	expect(error).toMatchObject({ status: 429, retryAfter: 93000 });
+	expect(JSON.stringify(error)).not.toContain(key);
+});
+it('rejects malformed lists and accepts empty projects', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(Response.json({ items: [] }));
+	await expect(api.projects.list({})).rejects.toThrow('Invalid or empty');
+	await expect(api.projects.list({})).resolves.toEqual({ items: [] });
+});
+it('never replays an ambiguous change', async () => {
+	const spy = jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error(key));
+	await expect(
+		api.projects.create({ body: { name: 'Summer' } }),
+	).rejects.toThrow('Check the outcome');
+	expect(spy).toHaveBeenCalledTimes(1);
+});
+it('rejects paths, headers and unsafe edits before the network', async () => {
+	for (const project_id of ['..', 'a/b', 'a\\b', '\n'])
+		await expect(api.apps.list({ project_id })).rejects.toThrow();
+	await expect(
+		api.offerings.editDetails({
+			project_id: 'p',
+			offering_id: 'o',
+			body: { display_name: 'name', is_current: true } as never,
+		}),
+	).rejects.toThrow();
+	await expect(
+		createCorsair({
+			plugins: [revenuecat({ key: 'bad\nkey' })],
+		}).revenuecat.api.projects.list({}),
+	).rejects.toThrow('auth-missing');
+});
