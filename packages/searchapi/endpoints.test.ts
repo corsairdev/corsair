@@ -3,11 +3,13 @@ import { ApiError, request } from 'corsair/http';
 import type { SearchApiContext } from './context';
 import {
 	getAccount,
+	getAnalytics,
 	getSearch,
 	getSearchHtml,
 	listLocations,
+	resolveLinks,
 	runSearch,
-} from './endpoints/read';
+} from './endpoints';
 
 jest.mock('corsair/core', () => {
 	const actual = jest.requireActual('corsair/core');
@@ -34,7 +36,7 @@ describe('searchapi', () => {
 		jest.clearAllMocks();
 	});
 
-	it('stores account usage and sends api_key as a query param', async () => {
+	it('stores account usage and sends the key as a header, not in the URL', async () => {
 		const upsert = jest.fn().mockResolvedValue(undefined);
 		mockRequest.mockResolvedValue({
 			account: {
@@ -65,9 +67,13 @@ describe('searchapi', () => {
 		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
 			method: 'GET',
 			url: '/api/v1/me',
-			query: { api_key: 'sekrit' },
 		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
+		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toMatchObject({
+			Authorization: 'Bearer sekrit',
+		});
+		expect(JSON.stringify(mockRequest.mock.calls[0]?.[1])).not.toContain(
+			'sekrit',
+		);
 	});
 
 	it('stores locations and omits the query from the event', async () => {
@@ -149,6 +155,7 @@ describe('searchapi', () => {
 					link: 'https://en.wikipedia.org/wiki/Coffee',
 					displayed_link: 'en.wikipedia.org › wiki › Coffee',
 					snippet: 'Coffee is a beverage.',
+					link_token: 'tok_1',
 					source: 'Wikipedia',
 					domain: 'en.wikipedia.org',
 					sitelinks: { inline: [] },
@@ -184,11 +191,11 @@ describe('searchapi', () => {
 				time_period: 'last_week',
 				nfpr: 1,
 				verbatim: true,
-				api_key: 'k',
 			},
 		});
 		expect(result.results[0]?.snippet).toBe('Coffee is a beverage.');
 		expect(result.results[0]?.domain).toBe('en.wikipedia.org');
+		expect(result.results[0]?.link_token).toBe('tok_1');
 		expect(Object.keys(result.sections).sort()).toEqual([
 			'answer_box',
 			'knowledge_graph',
@@ -226,9 +233,6 @@ describe('searchapi', () => {
 		).rejects.toThrow();
 		await expect(
 			runSearch(context('k'), { engine: 'google', params: { engine: 'bing' } }),
-		).rejects.toThrow();
-		await expect(
-			runSearch(context('k'), { engine: 'google' }),
 		).rejects.toThrow();
 		expect(mockRequest).not.toHaveBeenCalled();
 	});
@@ -284,6 +288,7 @@ describe('searchapi', () => {
 		);
 		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
 			Accept: 'text/html',
+			Authorization: 'Bearer sekrit',
 		});
 		expect(mockRequest.mock.calls[0]?.[1]?.url).toBe(
 			'/api/v1/searches/search_abc.html',
@@ -300,19 +305,179 @@ describe('searchapi', () => {
 		expect(mockRequest).not.toHaveBeenCalled();
 	});
 
-	it('lets an HTTP 401 through unchanged', async () => {
-		const error = new ApiError(
-			{ method: 'GET', url: '/api/v1/me' },
-			{
-				url: 'https://www.searchapi.io/api/v1/me',
-				ok: false,
-				status: 401,
-				statusText: 'Unauthorized',
-				body: { error: 'Invalid API key.' },
-			},
-			'Unauthorized',
+	it('runs an engine that needs no parameters', async () => {
+		mockRequest.mockResolvedValue({
+			search_metadata: { id: 'search_g', status: 'Success' },
+			search_parameters: { engine: 'github_trending' },
+			trending_repositories: [{ full_name: 'a/b' }],
+		});
+		const result = await runSearch(context('k'), { engine: 'github_trending' });
+		expect(result.sections.trending_repositories).toEqual([
+			{ full_name: 'a/b' },
+		]);
+	});
+
+	it("accepts another engine's own time_period and safe values", async () => {
+		mockRequest.mockResolvedValue({
+			search_metadata: { id: 'search_d', status: 'Success' },
+			search_parameters: { engine: 'duckduckgo_news' },
+		});
+		await runSearch(context('k'), {
+			engine: 'duckduckgo_news',
+			q: 'coffee',
+			time_period: 'past_week',
+			safe: 'moderate',
+		});
+		expect(mockRequest.mock.calls[0]?.[1]?.query).toMatchObject({
+			time_period: 'past_week',
+			safe: 'moderate',
+		});
+	});
+
+	it('waits as long as SearchAPI does for a slow engine', async () => {
+		mockRequest.mockResolvedValue({
+			search_metadata: { id: 'search_s', status: 'Success' },
+			search_parameters: { engine: 'gemini' },
+		});
+		await runSearch(context('k'), { engine: 'gemini', q: 'x' });
+		expect(mockRequest.mock.calls[0]?.[0]?.TIMEOUT).toBeGreaterThan(90_000);
+	});
+
+	it('accepts a date range as time_period', async () => {
+		mockRequest.mockResolvedValue({
+			search_metadata: { id: 'search_r', status: 'Success' },
+			search_parameters: { engine: 'duckduckgo_light' },
+		});
+		await runSearch(context('k'), {
+			engine: 'duckduckgo_light',
+			q: 'coffee',
+			time_period: '2026-12-01..2026-12-20',
+		});
+		expect(mockRequest.mock.calls[0]?.[1]?.query).toMatchObject({
+			time_period: '2026-12-01..2026-12-20',
+		});
+	});
+
+	it('shortens a very long reason quickly', async () => {
+		mockRequest.mockRejectedValue(
+			new ApiError(
+				{ method: 'GET', url: '/api/v1/me' },
+				{
+					url: 'https://www.searchapi.io/api/v1/me',
+					ok: false,
+					status: 500,
+					statusText: 'Error',
+					body: { error: 'a'.repeat(200_000) },
+				},
+				'Error',
+			),
 		);
-		mockRequest.mockRejectedValue(error);
-		await expect(getAccount(context(), {})).rejects.toBe(error);
+		const started = Date.now();
+		const error = await getAccount(context('k'), {}).catch((e: Error) => e);
+		expect(Date.now() - started).toBeLessThan(1000);
+		expect((error as Error).message.length).toBeLessThan(350);
+	});
+
+	it('refuses a malformed key without repeating it', async () => {
+		const error = await getAccount(context('sek\nrit'), {}).catch(
+			(e: unknown) => e,
+		);
+		expect(String(error)).toMatch(/line break/);
+		expect(String(error)).not.toMatch(/sek|rit/);
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
+
+	it('says why a search came back empty', async () => {
+		mockRequest.mockResolvedValue({
+			search_metadata: { id: 'search_e', status: 'Success' },
+			search_parameters: { engine: 'google', q: 'zzz' },
+			error: "Google didn't return any results.",
+		});
+		const result = await runSearch(context('k'), {
+			engine: 'google',
+			q: 'zzz',
+		});
+		expect(result.error).toBe("Google didn't return any results.");
+		expect(result.sections).toEqual({});
+	});
+
+	it('reads analytics', async () => {
+		mockRequest.mockResolvedValue({
+			search_parameters: { engine: 'all' },
+			summary: {
+				total_searches: 2,
+				total_success: 2,
+				success_rate: 100,
+				avg_speed_time_s: null,
+			},
+			performance_by_engine: [{ engine: 'google', total_searches: 2 }],
+			buckets: [],
+		});
+		const result = await getAnalytics(context('k'), {
+			time_period: 'last_day',
+		});
+		expect(result.summary.total_searches).toBe(2);
+		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
+			url: '/api/v1/search_analytics',
+			query: { time_period: 'last_day' },
+		});
+	});
+
+	it('resolves link tokens with a POST body', async () => {
+		mockRequest.mockResolvedValue({
+			results: [
+				{ link: 'https://example.com/a' },
+				{ link_token: 't2', error: 'Link not found' },
+			],
+			retry_after: 0,
+		});
+		const result = await resolveLinks(context('k'), { tokens: ['t1', 't2'] });
+		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
+			method: 'POST',
+			url: '/api/v1/search',
+			body: {
+				engine: 'google_resolve',
+				results: [{ link_token: 't1' }, { link_token: 't2' }],
+			},
+		});
+		expect(result.links).toEqual([
+			{ link: 'https://example.com/a' },
+			{ link_token: 't2', error: 'Link not found' },
+		]);
+		await expect(
+			resolveLinks(context('k'), { tokens: Array(26).fill('t') }),
+		).rejects.toThrow();
+	});
+
+	it("passes on SearchAPI's reason, without the search, the key or an email address", async () => {
+		mockRequest.mockRejectedValue(
+			new ApiError(
+				{ method: 'GET', url: '/api/v1/search?q=secret-query' },
+				{
+					url: 'https://www.searchapi.io/api/v1/search?q=secret-query',
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: {
+						error: 'Missing required parameter: q. sekrit a@example.com',
+						search_parameters: { q: 'secret-query' },
+					},
+				},
+				'Bad Request',
+				{ retryAfter: 2000 },
+			),
+		);
+		const error = await runSearch(context('sekrit'), {
+			engine: 'google',
+			q: 'secret-query',
+		}).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error).toMatchObject({
+			status: 400,
+			retryAfter: 2000,
+			message:
+				'SearchAPI HTTP 400: Missing required parameter: q. [redacted] [email]',
+		});
+		expect(JSON.stringify(error)).not.toMatch(/sekrit|secret-query|a@example/);
 	});
 });
