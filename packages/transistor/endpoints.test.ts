@@ -35,26 +35,24 @@ it('covers every registered operation', () =>
 		Object.keys(transistorEndpointSchemas).sort(),
 	));
 it.each(Object.entries(cases))('%s', async (name, c) => {
-	const spy = jest
-		.spyOn(globalThis, 'fetch')
-		.mockImplementation(
-			async () =>
-				new Response(
-					c.reply === null
-						? null
-						: c.raw
-							? String(c.reply)
-							: JSON.stringify(c.reply),
-					{
-						status: c.code,
-						headers: {
-							'content-type': c.raw
-								? 'application/octet-stream'
-								: 'application/json',
-						},
+	const spy = jest.spyOn(globalThis, 'fetch').mockImplementation(
+		async () =>
+			new Response(
+				c.reply === null
+					? null
+					: c.raw
+						? String(c.reply)
+						: JSON.stringify(c.reply),
+				{
+					status: c.code,
+					headers: {
+						'content-type': c.raw
+							? 'application/octet-stream'
+							: 'application/json',
 					},
-				),
-		);
+				},
+			),
+	);
 	const value = await invoke(name, c.args);
 	expect(value).toEqual('expected' in c ? c.expected : c.reply);
 	if (name === 'media.upload') {
@@ -108,15 +106,13 @@ it.each(Object.entries(cases))('%s', async (name, c) => {
 });
 const check = 'account.get';
 it('preserves rate limits without exposing the response', async () => {
-	const spy = jest
-		.spyOn(globalThis, 'fetch')
-		.mockImplementation(
-			async () =>
-				new Response('private content', {
-					status: 429,
-					headers: { 'retry-after': '9' },
-				}),
-		);
+	const spy = jest.spyOn(globalThis, 'fetch').mockImplementation(
+		async () =>
+			new Response('private content', {
+				status: 429,
+				headers: { 'retry-after': '9' },
+			}),
+	);
 	const err = await invoke(check, cases[check]!.args).catch((e: Error) => e);
 	expect(err).toBeInstanceOf(ApiError);
 	expect(err).toMatchObject({ status: 429, retryAfter: 9000 });

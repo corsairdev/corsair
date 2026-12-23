@@ -1,4 +1,5 @@
-import { type FileInput, resolveFileInput } from 'corsair/http';
+import type { FileInput } from 'corsair/http';
+import { resolveFileInput } from 'corsair/http';
 import { z } from 'zod';
 // Each operation validates the arguments before the client encodes path and query parameters.
 import type { Call } from './endpoints/operation';
