@@ -1,0 +1,1024 @@
+---
+title: "Chatwoot API: Conversations"
+sidebarTitle: "Conversations"
+description: "Chatwoot API reference for Conversations: 16 `chatwoot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Chatwoot API reference](/plugins/chatwoot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`conversations.assign`
+
+Assign Conversation
+
+**Risk:** `write`
+
+```ts
+await corsair.chatwoot.api.conversations.assign({
+	account_id: 12,
+	conversation_id: 12,
+	body: { assignee_id: 1, team_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  assignee_id?: number | string | null,
+  team_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `access_token` | `number \| string \| boolean \| null` | No | — |
+| `account_id` | `number \| string \| null` | No | — |
+| `available_name` | `number \| string \| boolean \| null` | No | — |
+| `avatar_url` | `number \| string \| boolean \| null` | No | — |
+| `confirmed` | `boolean \| number \| string \| null` | No | — |
+| `display_name` | `number \| string \| boolean \| null` | No | — |
+| `message_signature` | `number \| string \| boolean \| null` | No | — |
+| `email` | `number \| string \| boolean \| null` | No | — |
+| `hmac_identifier` | `number \| string \| boolean \| null` | No | — |
+| `inviter_id` | `number \| string \| null` | No | — |
+| `name` | `number \| string \| boolean \| null` | No | — |
+| `provider` | `number \| string \| boolean \| null` | No | — |
+| `pubsub_token` | `number \| string \| boolean \| null` | No | — |
+| `role` | `number \| string \| boolean \| null` | No | — |
+| `ui_settings` | `Record<string, JsonValue> \| null` | No | — |
+| `uid` | `number \| string \| boolean \| null` | No | — |
+| `type` | `number \| string \| boolean \| null` | No | — |
+| `custom_attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `accounts` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## create
+
+`conversations.create`
+
+Create New Conversation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatwoot.api.conversations.create({
+	account_id: 12,
+	body: { source_id: 'customer-12', inbox_id: 12, contact_id: 24 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  source_id: number | string,
+  inbox_id?: number | string | null,
+  contact_id?: number | string | null,
+  additional_attributes?: Record<string, JsonValue> | null,
+  custom_attributes?: Record<string, JsonValue> | null,
+  status?: string | null,
+  assignee_id?: number | string | null,
+  team_id?: number | string | null,
+  snoozed_until?: string | null,
+  message?: {
+    content: string,
+    template_params?: {
+      name?: string | null,
+      category?: string | null,
+      language?: string | null,
+      processed_params?: Record<string, JsonValue> | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `account_id` | `number \| string \| null` | No | — |
+| `inbox_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## filter
+
+`conversations.filter`
+
+Conversations Filter
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.conversations.filter({
+	page: 12,
+	sort_by: 'last_activity_at_asc',
+	account_id: 12,
+	body: {
+		payload: [{
+			attribute_key: 'browser_language',
+			filter_operator: 'not_equal_to',
+			values: ['en'],
+			query_operator: 'AND',
+		}, {
+			attribute_key: 'status',
+			filter_operator: 'equal_to',
+			values: ['pending'],
+			query_operator: null,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `sort_by` | `string` | No | — |
+| `account_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payload?: {
+    attribute_key?: string | null,
+    filter_operator?: string | null,
+    values?: string[] | null,
+    timezone?: string | null,
+    query_operator?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payload: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`conversations.get`
+
+Conversation Details
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.conversations.get({ account_id: 12, conversation_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `messages` | `JsonValue[] \| null` | No | — |
+| `account_id` | `number \| string \| null` | No | — |
+| `uuid` | `number \| string \| boolean \| null` | No | — |
+| `additional_attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `agent_last_seen_at` | `number \| string \| null` | No | — |
+| `assignee_last_seen_at` | `number \| string \| null` | No | — |
+| `can_reply` | `boolean \| number \| string \| null` | No | — |
+| `contact_last_seen_at` | `number \| string \| null` | No | — |
+| `custom_attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `inbox_id` | `number \| string \| null` | No | — |
+| `labels` | `JsonValue[] \| null` | No | — |
+| `muted` | `boolean \| number \| string \| null` | No | — |
+| `snoozed_until` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| boolean \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `updated_at` | `number \| string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `first_reply_created_at` | `number \| string \| null` | No | — |
+| `unread_count` | `number \| string \| null` | No | — |
+| `last_non_activity_message` | `object \| null` | No | — |
+| `last_message_at` | `number \| string \| null` | No | — |
+| `last_activity_at` | `number \| string \| null` | No | — |
+| `priority` | `number \| string \| boolean \| null` | No | — |
+| `waiting_since` | `number \| string \| null` | No | — |
+| `sla_policy_id` | `number \| string \| null` | No | — |
+| `applied_sla` | `Record<string, JsonValue> \| null` | No | — |
+| `sla_events` | `JsonValue[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_non_activity_message full type">
+
+```text
+{
+  id?: JsonValue | null,
+  content?: JsonValue | null,
+  account_id?: JsonValue | null,
+  inbox_id?: JsonValue | null,
+  conversation_id?: JsonValue | null,
+  message_type?: JsonValue | null,
+  created_at?: JsonValue | null,
+  updated_at?: JsonValue | null,
+  private?: JsonValue | null,
+  status?: JsonValue | null,
+  source_id?: JsonValue | null,
+  content_type?: JsonValue | null,
+  content_attributes?: JsonValue | null,
+  sender_type?: JsonValue | null,
+  sender_id?: JsonValue | null,
+  external_source_ids?: JsonValue | null,
+  additional_attributes?: JsonValue | null,
+  processed_message_content?: JsonValue | null,
+  sentiment?: JsonValue | null,
+  conversation?: JsonValue | null,
+  attachment?: JsonValue | null,
+  sender?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  sender?: JsonValue | null,
+  channel?: JsonValue | null,
+  assignee?: JsonValue | null,
+  hmac_verified?: JsonValue | null,
+  participant_ids?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCounts
+
+`conversations.getCounts`
+
+Get Conversation Counts
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.conversations.getCounts({
+	status: 'all',
+	q: 'support',
+	inbox_id: 12,
+	team_id: 12,
+	labels: ['support'],
+	account_id: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+| `q` | `string` | No | — |
+| `inbox_id` | `number \| string` | No | — |
+| `team_id` | `number \| string` | No | — |
+| `labels` | `string[]` | No | — |
+| `account_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  mine_count?: JsonValue | null,
+  unassigned_count?: JsonValue | null,
+  assigned_count?: JsonValue | null,
+  all_count?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`conversations.list`
+
+Conversations List
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.conversations.list({
+	assignee_type: 'me',
+	status: 'all',
+	sort_by: 'last_activity_at_asc',
+	q: 'support',
+	inbox_id: 12,
+	team_id: 12,
+	labels: ['support'],
+	page: 12,
+	account_id: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignee_type` | `string` | No | — |
+| `status` | `string` | No | — |
+| `sort_by` | `string` | No | — |
+| `q` | `string` | No | — |
+| `inbox_id` | `number \| string` | No | — |
+| `team_id` | `number \| string` | No | — |
+| `labels` | `string[]` | No | — |
+| `page` | `number` | No | — |
+| `account_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payload: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLabels
+
+`conversations.listLabels`
+
+List Labels
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.conversations.listLabels({ account_id: 12, conversation_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listReportingEvents
+
+`conversations.listReportingEvents`
+
+Conversation Reporting Events
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.conversations.listReportingEvents({ account_id: 12, conversation_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: JsonValue | null,
+  name?: JsonValue | null,
+  value?: JsonValue | null,
+  value_in_business_hours?: JsonValue | null,
+  event_start_time?: JsonValue | null,
+  event_end_time?: JsonValue | null,
+  account_id?: JsonValue | null,
+  conversation_id?: JsonValue | null,
+  inbox_id?: JsonValue | null,
+  user_id?: JsonValue | null,
+  created_at?: JsonValue | null,
+  updated_at?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markSeen
+
+`conversations.markSeen`
+
+Update Last Seen
+
+**Risk:** `write`
+
+```ts
+await corsair.chatwoot.api.conversations.markSeen({ account_id: 12, conversation_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `messages` | `JsonValue[] \| null` | No | — |
+| `account_id` | `number \| string \| null` | No | — |
+| `uuid` | `number \| string \| boolean \| null` | No | — |
+| `additional_attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `agent_last_seen_at` | `number \| string \| null` | No | — |
+| `assignee_last_seen_at` | `number \| string \| null` | No | — |
+| `can_reply` | `boolean \| number \| string \| null` | No | — |
+| `contact_last_seen_at` | `number \| string \| null` | No | — |
+| `custom_attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `inbox_id` | `number \| string \| null` | No | — |
+| `labels` | `JsonValue[] \| null` | No | — |
+| `muted` | `boolean \| number \| string \| null` | No | — |
+| `snoozed_until` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| boolean \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `updated_at` | `number \| string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `first_reply_created_at` | `number \| string \| null` | No | — |
+| `unread_count` | `number \| string \| null` | No | — |
+| `last_non_activity_message` | `object \| null` | No | — |
+| `last_message_at` | `number \| string \| null` | No | — |
+| `last_activity_at` | `number \| string \| null` | No | — |
+| `priority` | `number \| string \| boolean \| null` | No | — |
+| `waiting_since` | `number \| string \| null` | No | — |
+| `sla_policy_id` | `number \| string \| null` | No | — |
+| `applied_sla` | `Record<string, JsonValue> \| null` | No | — |
+| `sla_events` | `JsonValue[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_non_activity_message full type">
+
+```text
+{
+  id?: JsonValue | null,
+  content?: JsonValue | null,
+  account_id?: JsonValue | null,
+  inbox_id?: JsonValue | null,
+  conversation_id?: JsonValue | null,
+  message_type?: JsonValue | null,
+  created_at?: JsonValue | null,
+  updated_at?: JsonValue | null,
+  private?: JsonValue | null,
+  status?: JsonValue | null,
+  source_id?: JsonValue | null,
+  content_type?: JsonValue | null,
+  content_attributes?: JsonValue | null,
+  sender_type?: JsonValue | null,
+  sender_id?: JsonValue | null,
+  external_source_ids?: JsonValue | null,
+  additional_attributes?: JsonValue | null,
+  processed_message_content?: JsonValue | null,
+  sentiment?: JsonValue | null,
+  conversation?: JsonValue | null,
+  attachment?: JsonValue | null,
+  sender?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  sender?: JsonValue | null,
+  channel?: JsonValue | null,
+  assignee?: JsonValue | null,
+  hmac_verified?: JsonValue | null,
+  participant_ids?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeCustomAttributes
+
+`conversations.removeCustomAttributes`
+
+Destroy Custom Attributes
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatwoot.api.conversations.removeCustomAttributes({
+	account_id: 12,
+	conversation_id: 12,
+	body: {
+		custom_attributes: ['order_id', 'previous_conversation'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  custom_attributes: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_attributes` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## setCustomAttributes
+
+`conversations.setCustomAttributes`
+
+Update Custom Attributes
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatwoot.api.conversations.setCustomAttributes({
+	account_id: 12,
+	conversation_id: 12,
+	body: {
+		custom_attributes: { order_id: '12345', previous_conversation: '67890' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  custom_attributes: Record<string, JsonValue>,
+  merge?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_attributes` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## setLabels
+
+`conversations.setLabels`
+
+Replace all labels. Existing labels omitted from the list are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatwoot.api.conversations.setLabels({
+	account_id: 12,
+	conversation_id: 12,
+	body: {
+		labels: ['support', 'billing'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  labels: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## togglePriority
+
+`conversations.togglePriority`
+
+Toggle Priority
+
+**Risk:** `write`
+
+```ts
+await corsair.chatwoot.api.conversations.togglePriority({
+	account_id: 12,
+	conversation_id: 12,
+	body: { priority: 'high' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  priority?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| null`
+
+
+---
+
+## toggleStatus
+
+`conversations.toggleStatus`
+
+Toggle Status
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatwoot.api.conversations.toggleStatus({
+	account_id: 12,
+	conversation_id: 12,
+	body: { status: 'open' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: string,
+  snoozed_until?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  success?: JsonValue | null,
+  current_status?: JsonValue | null,
+  conversation_id?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## toggleTypingStatus
+
+`conversations.toggleTypingStatus`
+
+Toggle Typing Status
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatwoot.api.conversations.toggleTypingStatus({
+	account_id: 12,
+	conversation_id: 12,
+	body: { typing_status: 'on' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  typing_status: string,
+  is_private?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| null`
+
+
+---
+
+## update
+
+`conversations.update`
+
+Update Conversation
+
+**Risk:** `write`
+
+```ts
+await corsair.chatwoot.api.conversations.update({
+	account_id: 12,
+	conversation_id: 12,
+	body: { priority: 'high', sla_policy_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  priority?: string | null,
+  sla_policy_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `messages` | `JsonValue[] \| null` | No | — |
+| `account_id` | `number \| string \| null` | No | — |
+| `uuid` | `number \| string \| boolean \| null` | No | — |
+| `additional_attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `agent_last_seen_at` | `number \| string \| null` | No | — |
+| `assignee_last_seen_at` | `number \| string \| null` | No | — |
+| `can_reply` | `boolean \| number \| string \| null` | No | — |
+| `contact_last_seen_at` | `number \| string \| null` | No | — |
+| `custom_attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `inbox_id` | `number \| string \| null` | No | — |
+| `labels` | `JsonValue[] \| null` | No | — |
+| `muted` | `boolean \| number \| string \| null` | No | — |
+| `snoozed_until` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| boolean \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `updated_at` | `number \| string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `first_reply_created_at` | `number \| string \| null` | No | — |
+| `unread_count` | `number \| string \| null` | No | — |
+| `last_non_activity_message` | `object \| null` | No | — |
+| `last_message_at` | `number \| string \| null` | No | — |
+| `last_activity_at` | `number \| string \| null` | No | — |
+| `priority` | `number \| string \| boolean \| null` | No | — |
+| `waiting_since` | `number \| string \| null` | No | — |
+| `sla_policy_id` | `number \| string \| null` | No | — |
+| `applied_sla` | `Record<string, JsonValue> \| null` | No | — |
+| `sla_events` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_non_activity_message full type">
+
+```text
+{
+  id?: JsonValue | null,
+  content?: JsonValue | null,
+  account_id?: JsonValue | null,
+  inbox_id?: JsonValue | null,
+  conversation_id?: JsonValue | null,
+  message_type?: JsonValue | null,
+  created_at?: JsonValue | null,
+  updated_at?: JsonValue | null,
+  private?: JsonValue | null,
+  status?: JsonValue | null,
+  source_id?: JsonValue | null,
+  content_type?: JsonValue | null,
+  content_attributes?: JsonValue | null,
+  sender_type?: JsonValue | null,
+  sender_id?: JsonValue | null,
+  external_source_ids?: JsonValue | null,
+  additional_attributes?: JsonValue | null,
+  processed_message_content?: JsonValue | null,
+  sentiment?: JsonValue | null,
+  conversation?: JsonValue | null,
+  attachment?: JsonValue | null,
+  sender?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

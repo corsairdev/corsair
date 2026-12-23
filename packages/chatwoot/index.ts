@@ -24,15 +24,15 @@ import {
 } from './webhooks';
 
 export const chatwootAuthConfig = {
-	api_key: {account:["base_url"] as const},
+	api_key: { account: ['base_url'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type ChatwootPluginOptions = {
 	authType?: PickAuth<'api_key'>;
-	key?:string;
-baseUrl?:string;
-webhookSecret?:string;
-hooks?: ChatwootPlugin<ChatwootPluginOptions>['hooks'];
+	key?: string;
+	baseUrl?: string;
+	webhookSecret?: string;
+	hooks?: ChatwootPlugin<ChatwootPluginOptions>['hooks'];
 	webhookHooks?: SafeHooks;
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof endpoints>;
@@ -105,10 +105,7 @@ export function chatwoot<const T extends ChatwootPluginOptions>(
 			DEFAULT: callerDefault ?? DEFAULT,
 		},
 		keyBuilder: async (
-			ctx: KeyBuilderContext<
-				ChatwootPluginOptions,
-				typeof chatwootAuthConfig
-			>,
+			ctx: KeyBuilderContext<ChatwootPluginOptions, typeof chatwootAuthConfig>,
 			source,
 		) => {
 			const fallback =
@@ -122,8 +119,17 @@ export function chatwoot<const T extends ChatwootPluginOptions>(
 				return secret;
 			}
 			if (source !== 'endpoint') return '';
-			const key=(await storedValue(()=>ctx.keys?.get_api_key?.()))??(fallback?options.key:undefined);
-if(!key||/[^!-~]/.test(key))throw new AuthMissingError('chatwoot','api_key');
-const baseUrl=(await storedValue(()=>ctx.keys?.get_base_url?.()))??(fallback?options.baseUrl:undefined);
-if(!baseUrl||/[^!-~]/.test(baseUrl))throw new AuthMissingError('chatwoot','base_url');
-return JSON.stringify({key,baseUrl});},};}
+			const key =
+				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
+				(fallback ? options.key : undefined);
+			if (!key || /[^!-~]/.test(key))
+				throw new AuthMissingError('chatwoot', 'api_key');
+			const baseUrl =
+				(await storedValue(() => ctx.keys?.get_base_url?.())) ??
+				(fallback ? options.baseUrl : undefined);
+			if (!baseUrl || /[^!-~]/.test(baseUrl))
+				throw new AuthMissingError('chatwoot', 'base_url');
+			return JSON.stringify({ key, baseUrl });
+		},
+	};
+}

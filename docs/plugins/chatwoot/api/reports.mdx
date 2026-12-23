@@ -1,0 +1,316 @@
+---
+title: "Chatwoot API: Reports"
+sidebarTitle: "Reports"
+description: "Chatwoot API reference for Reports: 7 `chatwoot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Chatwoot API reference](/plugins/chatwoot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadSummary
+
+`reports.downloadSummary`
+
+Download aggregate conversation metrics as CSV
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.reports.downloadSummary({
+	since: 12,
+	until: 12,
+	business_hours: false,
+	account_id: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `number` | Yes | — |
+| `until` | `number` | Yes | — |
+| `business_hours` | `boolean` | No | — |
+| `account_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## list
+
+`reports.list`
+
+Get Account reports
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.reports.list({
+	metric: 'conversations_count',
+	type: 'account',
+	id: '12',
+	since: 'support',
+	until: 'support',
+	account_id: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metric` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `id` | `number \| string` | No | — |
+| `since` | `string` | No | — |
+| `until` | `string` | No | — |
+| `account_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  value?: JsonValue | null,
+  timestamp?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listConversations
+
+`reports.listConversations`
+
+Account Conversation Metrics
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.reports.listConversations({ type: 'account', account_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `account_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `open` | `number \| string \| null` | No | — |
+| `unattended` | `number \| string \| null` | No | — |
+| `unassigned` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## listFirstResponseTimeDistribution
+
+`reports.listFirstResponseTimeDistribution`
+
+Get first response time distribution by channel
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.reports.listFirstResponseTimeDistribution({ since: 'support', until: 'support', account_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | No | — |
+| `until` | `string` | No | — |
+| `account_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## listInboxLabelMatrix
+
+`reports.listInboxLabelMatrix`
+
+Get inbox-label matrix report
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.reports.listInboxLabelMatrix({
+	since: 'support',
+	until: 'support',
+	inbox_ids: [12],
+	label_ids: [12],
+	account_id: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | No | — |
+| `until` | `string` | No | — |
+| `inbox_ids` | `(number \| string)[]` | No | — |
+| `label_ids` | `(number \| string)[]` | No | — |
+| `account_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboxes` | `JsonValue[] \| null` | No | — |
+| `labels` | `JsonValue[] \| null` | No | — |
+| `matrix` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## listOutgoingMessagesCount
+
+`reports.listOutgoingMessagesCount`
+
+Get outgoing messages count grouped by entity
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.reports.listOutgoingMessagesCount({
+	since: 'support',
+	until: 'support',
+	group_by: 'agent',
+	account_id: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | No | — |
+| `until` | `string` | No | — |
+| `group_by` | `string` | Yes | — |
+| `account_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: JsonValue | null,
+  name?: JsonValue | null,
+  outgoing_messages_count?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSummary
+
+`reports.listSummary`
+
+Get Account reports summary
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.reports.listSummary({
+	type: 'account',
+	id: '12',
+	since: 'support',
+	until: 'support',
+	account_id: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `id` | `number \| string` | No | — |
+| `since` | `string` | No | — |
+| `until` | `string` | No | — |
+| `account_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `avg_first_response_time` | `number \| string \| boolean \| null` | No | — |
+| `avg_resolution_time` | `number \| string \| boolean \| null` | No | — |
+| `conversations_count` | `number \| string \| null` | No | — |
+| `incoming_messages_count` | `number \| string \| null` | No | — |
+| `outgoing_messages_count` | `number \| string \| null` | No | — |
+| `resolutions_count` | `number \| string \| null` | No | — |
+| `previous` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="previous full type">
+
+```text
+{
+  avg_first_response_time?: JsonValue | null,
+  avg_resolution_time?: JsonValue | null,
+  conversations_count?: JsonValue | null,
+  incoming_messages_count?: JsonValue | null,
+  outgoing_messages_count?: JsonValue | null,
+  resolutions_count?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

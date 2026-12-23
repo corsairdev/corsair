@@ -1,0 +1,254 @@
+---
+title: "Chatwoot API: Messages"
+sidebarTitle: "Messages"
+description: "Chatwoot API reference for Messages: 4 `chatwoot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Chatwoot API reference](/plugins/chatwoot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`messages.list`
+
+Get messages
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.messages.list({
+	after: 12,
+	before: 12,
+	account_id: 12,
+	conversation_id: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `number \| string` | No | — |
+| `before` | `number \| string` | No | — |
+| `account_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `payload` | `JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  labels?: JsonValue | null,
+  additional_attributes?: JsonValue | null,
+  contact?: JsonValue | null,
+  assignee?: JsonValue | null,
+  agent_last_seen_at?: JsonValue | null,
+  assignee_last_seen_at?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`messages.remove`
+
+Delete a message
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatwoot.api.messages.remove({ account_id: 12, conversation_id: 12, message_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | — |
+| `message_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| null`
+
+
+---
+
+## send
+
+`messages.send`
+
+Send a customer reply or add a private note. Supply files as attachments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatwoot.api.messages.send({
+	account_id: 12,
+	conversation_id: 12,
+	body: { content: 'Can I help?', message_type: 'outgoing' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `attachments` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content: string,
+  message_type?: string | null,
+  private?: boolean | null,
+  content_type?: string | null,
+  content_attributes?: Record<string, JsonValue> | null,
+  source_id?: number | string | null,
+  sender_type?: string | null,
+  sender_id?: number | string | null,
+  echo_id?: number | string | null,
+  campaign_id?: number | string | null,
+  template_params?: {
+    name: string,
+    category: string,
+    language: string,
+    content_mode?: string | null,
+    processed_params: {
+      body?: Record<string, JsonValue> | null,
+      header?: {
+        media_url?: string | null,
+        media_type?: string | null
+      } | null,
+      buttons?: {
+        type?: JsonValue | null,
+        parameter?: JsonValue | null
+      }[] | null
+    }
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+
+
+
+---
+
+## updateStatus
+
+`messages.updateStatus`
+
+Update message status
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatwoot.api.messages.updateStatus({
+	account_id: 12,
+	conversation_id: 12,
+	message_id: 12,
+	body: { status: 'sent' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | — |
+| `message_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: string,
+  external_error?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `content` | `number \| string \| boolean \| null` | No | — |
+| `account_id` | `number \| string \| null` | No | — |
+| `inbox_id` | `number \| string \| null` | No | — |
+| `conversation_id` | `number \| string \| null` | No | — |
+| `message_type` | `number \| string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `updated_at` | `number \| string \| null` | No | — |
+| `private` | `boolean \| number \| string \| null` | No | — |
+| `status` | `number \| string \| boolean \| null` | No | — |
+| `source_id` | `number \| string \| null` | No | — |
+| `content_type` | `number \| string \| boolean \| null` | No | — |
+| `content_attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `sender_type` | `number \| string \| boolean \| null` | No | — |
+| `sender_id` | `number \| string \| null` | No | — |
+| `external_source_ids` | `Record<string, JsonValue> \| null` | No | — |
+| `additional_attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `processed_message_content` | `number \| string \| boolean \| null` | No | — |
+| `sentiment` | `Record<string, JsonValue> \| null` | No | — |
+| `conversation` | `Record<string, JsonValue> \| null` | No | — |
+| `attachment` | `Record<string, JsonValue> \| null` | No | — |
+| `sender` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
