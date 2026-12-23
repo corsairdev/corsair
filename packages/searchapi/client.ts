@@ -3,7 +3,7 @@ import type {
 	OpenAPIConfig,
 	RateLimitConfig,
 } from 'corsair/http';
-import { request } from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
 
 export const SEARCHAPI_BASE = 'https://www.searchapi.io';
 
@@ -15,27 +15,82 @@ const NO_TRANSPORT_RETRIES: RateLimitConfig = {
 	headerNames: { retryAfter: 'retry-after' },
 };
 
-export async function searchApiGet<T>(
+async function send<T>(
 	apiKey: string | undefined,
-	url: string,
-	query?: Record<string, string | number | boolean | undefined>,
-	accept = 'application/json',
+	options: ApiRequestOptions,
+	accept: string,
 ): Promise<T> {
+	const key = apiKey?.trim() ?? '';
 	const config: OpenAPIConfig = {
 		BASE: SEARCHAPI_BASE,
 		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		HEADERS: { Accept: accept },
+		// In a header, not SearchAPI's api_key query parameter: URLs end up in logs and error messages.
+		HEADERS: { Accept: accept, Authorization: `Bearer ${key}` },
 	};
-	const requestOptions: ApiRequestOptions = {
-		method: 'GET',
-		url,
-		query: { ...query, api_key: apiKey ?? '' },
-	};
-	return await request<T>(config, requestOptions, {
-		rateLimitConfig: NO_TRANSPORT_RETRIES,
-	});
+	try {
+		return await request<T>(config, options, {
+			rateLimitConfig: NO_TRANSPORT_RETRIES,
+		});
+	} catch (error) {
+		if (error instanceof ApiError) throw withReason(error, key);
+		throw error;
+	}
+}
+
+export function searchApiGet<T>(
+	apiKey: string | undefined,
+	url: string,
+	query?: Record<string, string | number | boolean | undefined>,
+	accept = 'application/json',
+): Promise<T> {
+	return send<T>(apiKey, { method: 'GET', url, query }, accept);
+}
+
+export function searchApiPost<T>(
+	apiKey: string | undefined,
+	url: string,
+	// unknown: each caller sends its own validated body.
+	body: Record<string, unknown>,
+): Promise<T> {
+	return send<T>(
+		apiKey,
+		{ method: 'POST', url, body, mediaType: 'application/json' },
+		'application/json',
+	);
+}
+
+const EMAIL_PATTERN = /[^\s@'"<>()]+@[^\s@'"<>()]+\.[a-z]{2,}/gi;
+
+/**
+ * SearchAPI's error body is `{ error }`, and it says what to change ("Missing required parameter: q"), so it becomes the
+ * message. The query string (the search) and any key or email address are left out: on Corsair's key the message also
+ * goes to Hub.
+ */
+function withReason(error: ApiError, key: string): ApiError {
+	const said = asRecord(error.body)?.error;
+	let reason = typeof said === 'string' ? said : undefined;
+	if (reason && key) reason = reason.split(key).join('[redacted]');
+	reason = reason?.replace(EMAIL_PATTERN, '[email]').slice(0, 300);
+	const path = (url: string | undefined) => url?.split('?')[0] ?? '';
+	return new ApiError(
+		{ method: error.request.method, url: path(error.request.url) },
+		{
+			url: path(error.url),
+			ok: false,
+			status: error.status,
+			statusText: error.statusText,
+			body: reason ? { error: reason } : undefined,
+		},
+		`SearchAPI HTTP ${error.status}${reason ? `: ${reason}` : ''}`,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
 }
 
 // Responses arrive as untyped JSON; callers narrow each field before use.

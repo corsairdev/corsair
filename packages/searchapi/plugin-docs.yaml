@@ -1,24 +1,38 @@
 displayName: SearchAPI
-description: Read SearchAPI account usage and locations, run a search, and read a cached search.
+description: Search Google, Bing, YouTube, Amazon, TikTok, Instagram, LinkedIn jobs, flights, hotels and 400 more sites through SearchAPI, billed per search.
 domain: searchapi.io
 recommendedAuth: api_key
 connect:
   check:
     op: account.get
 overviewNote: |
-  The key is the api_key query parameter. GET /api/v1/me, GET /api/v1/locations, and GET /api/v1/search with an empty key returned HTTP 401 Invalid API key. GET /api/v1/searches/search_doesnotexist and the .html form returned HTTP 404 Search not found. A search spends a credit. The query, result rows, and cached HTML are not stored.
+  SearchAPI runs one search at a time on one of 411 engines: search engines, shops, social networks, maps, flights, hotels, jobs, app stores and AI answers. Three calls cover it: `engines.list` finds the engine ("tiktok comments", "flights"), `engines.get` lists its parameters and their allowed values, and `searches.run` runs it. The first two read a list that ships with the plugin, so they use no search.
+
+  Get a key at https://www.searchapi.io (100 free searches). It is sent in the `Authorization` header. Each search uses one search from the plan, including one SearchAPI answers with an `error` such as no matches. A refused search (a missing parameter, an unknown engine) is free.
+
+  With `authType: 'managed_pricing'`, searches run on Corsair's SearchAPI key and are billed in Corsair credits. Do not pass `key` with managed pricing. Reading a past search and the account's usage need your own key. SearchAPI keeps a copy of each search on the account that ran it.
+
+  With managed pricing and a database configured, Corsair tries to save each successful call's arguments and result in `managed_result`. The arguments can include search queries. If the serialized result exceeds 256 KiB, the record keeps the arguments and sets `truncated: true` in place of the result.
 examples:
   read:
-    path: account.get
-    title: Read account
-    args: {}
+    path: searches.run
+    title: Search Google
+    args: { engine: google, q: coffee roasters }
 apiNotes:
   account.get: |
     GET /api/v1/me. Stores the usage numbers on id account.
   locations.list: |
     GET /api/v1/locations. Stores google_id, name, canonical name, country code, and target type.
+  account.analytics: |
+    GET /api/v1/search_analytics. The last month by day unless you set a period. Free.
+  engines.list: |
+    No call to SearchAPI. `search` matches engines that have every word. `required` names the parameters an engine can't run without; some engines need one of several instead, which engines.get explains.
+  engines.get: |
+    No call to SearchAPI. `values` is left out when there are more than 25 (country lists). `spec` links SearchAPI's OpenAPI file, with the parameters in full and the response fields.
+  links.resolve: |
+    POST /api/v1/search with engine google_resolve or brave_resolve. Free, up to 25 tokens. A row that still has a link_token and no error isn't ready: send it again after retry_after seconds.
   searches.run: |
-    GET /api/v1/search. engine picks the source (google, google_news, google_maps, bing, youtube, amazon_search and the others in searchapi.io/docs). location, gl, hl, device, page, safe and time_period are typed; any other parameter the engine documents goes in params (for example { video_id } for youtube_transcripts). results holds organic_results (position, title, link, snippet, date, source, domain); sections holds every other part of the answer under SearchAPI's own key (answer_box, ai_overview, knowledge_graph, related_questions, top_stories, local_results, pagination). Uses one search credit. Stores id, status, and engine; the query and results are not stored.
+    GET /api/v1/search. q, location, gl, hl, device, page, safe and time_period are named; every other parameter goes in params, for example { video_id } for youtube_transcripts. results holds organic_results (position, title, link, snippet, date, source, domain). sections holds every other part of the answer under SearchAPI's own name: answer_box, ai_overview, local_results, trending_repositories, pagination. error says why a search has no results. Uses one search. Stores id, status and engine; the query and results are not stored.
   searches.get: |
     GET /api/v1/searches/{id}. This is the json_url. Returns the same results and sections as searches.run. Stores id, status, and engine.
   searches.html: |
@@ -26,6 +40,14 @@ apiNotes:
 apiExamples:
   account.get:
     call: "{}"
+  account.analytics:
+    call: "{ time_period: 'last_week' }"
+  engines.list:
+    call: "{ search: 'tiktok comments' }"
+  engines.get:
+    call: "{ engine: 'google_flights' }"
+  links.resolve:
+    call: "{ tokens: ['link_token_from_a_search'] }"
   locations.list:
     call: "{ q: 'london' }"
   searches.run:
