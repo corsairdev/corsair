@@ -35,7 +35,14 @@ export async function send(
 
 	for (const n of query) {
 		const value = args[n];
-		if (value !== undefined)
+		// Search mixes CSV fields with repeated parameters such as project_id.
+		if (
+			id === 'search.query' &&
+			['project_type', 'expand', 'status'].includes(n) &&
+			Array.isArray(value)
+		)
+			url.searchParams.set(n, value.join(','));
+		else if (value !== undefined)
 			for (const item of Array.isArray(value) ? value : [value])
 				url.searchParams.append(n, String(item));
 	}
@@ -84,7 +91,21 @@ export async function send(
 		}
 	}
 	if (!response.ok) {
-		const status = response.status;
+		// Error bodies may be plain text, empty, or JSON depending on the gateway.
+		const failureBody: unknown = await response.json().catch(() => undefined);
+		const problem =
+			failureBody && typeof failureBody === 'object'
+				? (failureBody as Fields)
+				: {};
+		const code = errorCode(problem, key);
+		const status =
+			response.status === 403 &&
+			typeof problem.message === 'string' &&
+			/^(?:authentication failed|invalid (?:access )?token|(?:access )?token (?:expired|revoked))\.?$/i.test(
+				problem.message,
+			)
+				? 401
+				: response.status;
 		throw new ApiError(
 			{ method, url: id },
 			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
@@ -92,6 +113,7 @@ export async function send(
 				id +
 				' failed (' +
 				status +
+				(code ? ' ' + code : '') +
 				')' +
 				(status >= 500 || status === 408 ? warning : ''),
 			{ retryAfter: retryAfter(response) },
@@ -138,11 +160,13 @@ export async function send(
 		'message' in data &&
 		'uuid' in data
 	) {
-		const code = String(data.code);
+		const code = safeCode(data.code, key);
 		throw new Error(
 			'Optimizely ' +
 				id +
-				' failed.' +
+				' failed' +
+				(code ? ' (' + code + ')' : '') +
+				'.' +
 				(/^4(?!08)\d{2}$/.test(code) ? ' Request refused.' : warning),
 		);
 	}
@@ -173,4 +197,43 @@ export async function send(
 			Reflect.deleteProperty(row, 'export_location');
 	}
 	return data;
+}
+
+// A rejected credential is safe to replace once. Never replay an ambiguous write.
+// Core handles read retries and tracks refreshes across the call.
+export async function sendAuthorized(
+	ctx: { key: string; _refreshAuth?: () => Promise<string> },
+	id: Id,
+	args: Fields,
+	subscription = false,
+) {
+	try {
+		return await send(ctx.key, id, args, subscription);
+	} catch (error) {
+		if (
+			!(error instanceof ApiError) ||
+			error.status !== 401 ||
+			!ctx._refreshAuth ||
+			(!subscription && routes[id].riskLevel === 'read')
+		)
+			throw error;
+		const fresh = await ctx._refreshAuth();
+		return send(fresh, id, args, subscription);
+	}
+}
+
+// Only fixed machine codes can leave the transport. Messages may contain customer data.
+// Vendor failures may contain strings or numbers, or omit the code.
+function safeCode(value: unknown, credential: string) {
+	const code =
+		typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+	return /^[A-Za-z0-9_.:-]{1,96}$/.test(code) && !code.includes(credential)
+		? code
+		: '';
+}
+function errorCode(problem: Fields, credential: string) {
+	return safeCode(
+		problem.code ?? problem.type ?? problem.errorcode,
+		credential,
+	);
 }

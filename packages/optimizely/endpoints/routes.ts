@@ -699,7 +699,7 @@ export const routes = {
 	'projects.list': {
 		method: 'GET',
 		path: '/projects',
-		query: ['per_page', 'page'],
+		query: ['per_page', 'page', 'filter'],
 		description:
 			'Get a list of all the Projects in your account, with associated metadata.',
 		riskLevel: 'read',

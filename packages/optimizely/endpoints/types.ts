@@ -551,6 +551,7 @@ export const optimizelyEndpointInputSchemas = {
 			.refine((v) => Object.values(v).some((x) => x !== undefined)),
 	}),
 	'projects.list': z.strictObject({
+		filter: z.array(z.string()).optional(),
 		per_page: z.number().int().positive().max(100).optional(),
 		page: z.number().int().positive().optional(),
 	}),

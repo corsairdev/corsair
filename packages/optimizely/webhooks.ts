@@ -9,7 +9,7 @@ import type {
 import { WebhookSubscribeError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
-import { send } from './client';
+import { sendAuthorized } from './client';
 import type {
 	OptimizelyContext,
 	OptimizelyPlugin,
@@ -29,11 +29,17 @@ const datafile = envelope.extend({
 const change = envelope.extend({
 	event: z
 		.string()
-		.regex(/^project\.[a-z_]+_(?:created|updated|archived|deleted)$/)
+		.regex(
+			/^project\.[a-z0-9_]+(?:\.[a-z0-9_]+)*_(?:created|updated|archived|deleted)$/,
+		)
 		.refine((v) => v !== 'project.datafile_updated'),
 	data: z.array(z.looseObject({ change_type: z.string(), id: id.optional() })),
 });
-const payload = z.union([datafile, change]);
+const snippet = envelope.extend({
+	event: z.literal('project.snippet_updated'),
+	data: z.looseObject({ revision: id.optional() }),
+});
+const payload = z.union([datafile, change, snippet]);
 const result = envelope.extend({
 	revision: id.optional(),
 	changeIds: z.array(id).optional(),
@@ -95,7 +101,7 @@ const changed: CorsairWebhook<
 				statusCode: 401,
 				error: 'Invalid Optimizely signature or event',
 			};
-		const { event, timestamp, project_id, data } = request.payload;
+		const { event, timestamp, project_id, data } = value;
 		return {
 			success: true,
 			data: {
@@ -167,7 +173,7 @@ async function call(
 	args: Record<string, unknown>,
 ) {
 	try {
-		return await send(ctx.key, `webhooks.${verb}`, args, true);
+		return await sendAuthorized(ctx, `webhooks.${verb}`, args, true);
 	} catch (e) {
 		if (e instanceof ApiError && e.status === 403)
 			throw new WebhookSubscribeError(
@@ -248,8 +254,13 @@ async function subscribe(
 		if (page >= 1000)
 			throw new Error('Could not establish the last Optimizely webhook page');
 	}
-	for (const vendorId of stale) await remove(ctx, { resource, vendorId });
-	if (retained) return { vendorId: retained };
+	async function removeStale() {
+		for (const vendorId of stale) await remove(ctx, { resource, vendorId });
+	}
+	if (retained) {
+		await removeStale();
+		return { vendorId: retained };
+	}
 	const created = z
 		.object({
 			id,
@@ -281,5 +292,6 @@ async function subscribe(
 			'This project requires dashboard setup to retrieve its one-time webhook signing secret',
 		);
 	}
+	await removeStale();
 	return { vendorId, secret };
 }

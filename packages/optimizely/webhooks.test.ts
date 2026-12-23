@@ -120,17 +120,17 @@ it('distinguishes an orphan from a retained registration before rotating credent
 	const orphan = { id: 8, ...JSON.parse(String(spy.mock.calls[1]![1]?.body)) };
 	spy
 		.mockResolvedValueOnce(Response.json([orphan]))
+		.mockResolvedValueOnce(Response.json({ id: 9, secret: 'next' }))
 		.mockResolvedValueOnce(Response.json(orphan))
-		.mockResolvedValueOnce(new Response(null, { status: 204 }))
-		.mockResolvedValueOnce(Response.json({ id: 9, secret: 'next' }));
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
 	await expect(contract.subscribe(ctx, input)).resolves.toEqual({
 		vendorId: '9',
 		secret: 'next',
 	});
 	expect(spy.mock.calls.slice(2).map(([, init]) => init?.method)).toEqual([
 		'GET',
+		'POST',
 		'GET',
 		'DELETE',
-		'POST',
 	]);
 });
