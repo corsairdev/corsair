@@ -103,6 +103,7 @@ export function bolcom<const T extends BolcomPluginOptions>(
 			tokenUrl: 'https://login.bol.com/token',
 			tokenAuthMethod: 'basic',
 			scopes: ['offline_access'],
+			authParams: { prompt: 'login' },
 			requiresRegisteredRedirect: true,
 		},
 		endpointMeta: endpointMeta satisfies RequiredPluginEndpointMeta<

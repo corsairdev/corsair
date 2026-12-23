@@ -144,3 +144,18 @@ it('signals missing subscription permission', async () => {
 		code: 'missing_scope',
 	});
 });
+it('creates the first subscription and tolerates an already removed subscription', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('offline'))
+		.mockResolvedValueOnce(Response.json(retailer))
+		.mockResolvedValueOnce(Response.json(keys))
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(Response.json({ id: 123 }, { status: 201 }))
+		.mockResolvedValueOnce(Response.json({}));
+	const created = await subscribe(context, request);
+	expect(wire.mock.calls[3]?.[1]?.method).toBe('POST');
+	await unsubscribe(context, created);
+	expect(wire.mock.calls.at(-1)?.[1]?.method).toBe('GET');
+	expect(wire).toHaveBeenCalledTimes(5);
+});

@@ -81,7 +81,7 @@ For direct webhooks, store `webhook_signature` as a JSON string with the current
 | `replenishments.list` | `bolcom.api.replenishments.list` | `read` | Get replenishments. |
 | `replenishments.listDeliveryDates` | `bolcom.api.replenishments.listDeliveryDates` | `read` | Get delivery dates. |
 | `replenishments.listPickupSlots` | `bolcom.api.replenishments.listPickupSlots` | `read` | Find available pickup times for a given address and load. |
-| `replenishments.requestDestinations` | `bolcom.api.replenishments.requestDestinations` | `destructive` | Request product destinations. Accepted for processing. Check processes.get with processStatusId before retrying. |
+| `replenishments.requestDestinations` | `bolcom.api.replenishments.requestDestinations` | `write` | Request product destinations. Accepted for processing. Check processes.get with processStatusId before retrying. |
 | `replenishments.update` | `bolcom.api.replenishments.update` | `destructive` | Update or cancel an inbound replenishment, replacing any supplied carrier list. Accepted for processing. Check processes.get with processStatusId before retrying. |
 | `retailers.get` | `bolcom.api.retailers.get` | `read` | Retrieves the retailer information for a retailer. |
 | `retailers.getPerformance` | `bolcom.api.retailers.getPerformance` | `read` | Retrieves the current performance status for authenticated retailer. |

@@ -194,7 +194,11 @@ it('preserves response data, pagination and accepted jobs without replay', async
 		}),
 	);
 	const page = await api.offers.list({});
-	expect(page.offers[0]).toEqual({ reference: text, custom });
+	expect(page.offers[0]).toEqual({
+		reference: text,
+		custom,
+		countryAvailabilities: [],
+	});
 	mock.mockResolvedValueOnce(Response.json({ offers: [] }));
 	await api.offers.list({ cursor: page.page?.nextCursor ?? undefined });
 	expect(String(mock.mock.calls.at(-1)?.[0])).toContain('cursor=abc');
@@ -221,14 +225,14 @@ it('preserves response data, pagination and accepted jobs without replay', async
 	);
 	expect(mock).toHaveBeenCalledTimes(5);
 });
-it('rejects unsafe segments, a stock edit on the text route and a missing list', async () => {
+it('rejects unsafe segments, a stock edit on the text route and malformed order data', async () => {
 	for (const orderId of ['', '.', '..', 'a/b', 'a\\b', 'x\n'])
 		await expect(api.orders.get({ orderId })).rejects.toThrow();
 	await expect(
 		call('offers.editText', { offerId: 12, body: { stock: { amount: 1 } } }),
 	).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
-	mock.mockResolvedValueOnce(Response.json({}));
+	mock.mockResolvedValueOnce(Response.json({ orders: 42 }));
 	await expect(api.orders.list({})).rejects.toThrow(/Invalid/);
 });
 it('retains safe status and retry delay and drops echoed data', async () => {
@@ -375,4 +379,57 @@ it('uses just the removal tokens for cleanup without a connected seller', async 
 	});
 	await expect(account.api.offers.list({})).rejects.toThrow();
 	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+// bol's null-value convention omits empty lists entirely.
+const lists = {
+	'commissions.getBulk': 'commissions',
+	'insights.getOffer': 'offerInsights',
+	'insights.getPerformance': 'performanceIndicators',
+	'insights.getProductRanks': 'ranks',
+	'inventory.list': 'inventory',
+	'invoices.list': 'invoiceListItems',
+	'orders.list': 'orders',
+	'products.listCategories': 'categories',
+	'products.search': 'products',
+	'products.getAssets': 'assets',
+	'products.listOffers': 'offers',
+	'products.getRatings': 'ratings',
+	'replenishments.list': 'replenishments',
+	'replenishments.listDeliveryDates': 'deliveryDates',
+	'replenishments.listPickupSlots': 'timeSlots',
+	'replenishments.getDestinations': 'productDestinations',
+	'returns.list': 'returns',
+	'shipments.list': 'shipments',
+	'invoices.listRequests': 'invoiceRequests',
+	'shippingLabels.getDeliveryOptions': 'deliveryOptions',
+	'deliveryPromise.listProfiles': 'profiles',
+	'operators.list': 'operators',
+	'offers.list': 'offers',
+	'processes.list': 'processStatuses',
+	'processes.getBulk': 'processStatuses',
+	'content.getRecommendations': 'recommendations',
+	'promotions.list': 'promotions',
+	'promotions.listProducts': 'products',
+	'subscriptions.list': 'subscriptions',
+	'subscriptions.getKeys': 'signatureKeys',
+} as const;
+it.each(Object.keys(lists) as (keyof typeof lists)[])(
+	'%s normalizes an omitted empty list',
+	(id) => {
+		expect(endpointSchemas[id].output.parse({})).toMatchObject({
+			[lists[id]]: [],
+		});
+	},
+);
+it('normalizes nested order items and keeps paging fields', () => {
+	expect(
+		endpointSchemas['orders.list'].output.parse({
+			orders: [{ orderId: 'a' }],
+			page: 1,
+		}),
+	).toEqual({ orders: [{ orderId: 'a', orderItems: [] }], page: 1 });
+});
+it('requests explicit account selection for intermediary login', () => {
+	expect(plugin.oauthConfig?.authParams).toEqual({ prompt: 'login' });
 });

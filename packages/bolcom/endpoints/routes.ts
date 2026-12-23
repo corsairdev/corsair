@@ -365,7 +365,7 @@ export const routes = {
 		accept: 'application/vnd.retailer.v10+json',
 		content: 'application/vnd.retailer.v10+json',
 		status: 202,
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Request product destinations. Accepted for processing. Check processes.get with processStatusId before retrying.',
 	},

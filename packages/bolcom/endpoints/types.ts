@@ -20,7 +20,10 @@ export const bolcomEndpointInputSchemas = {
 							.enum(['NEW', 'AS_NEW', 'GOOD', 'REASONABLE', 'MODERATE'])
 							.nullable()
 							.optional(),
-						unitPrice: z.number(),
+						unitPrice: z.union([
+							z.number(),
+							z.string().regex(/^\d+(?:\.\d+)?$/),
+						]),
 					}),
 				)
 				.min(1),
@@ -31,7 +34,7 @@ export const bolcomEndpointInputSchemas = {
 		condition: z
 			.enum(['NEW', 'AS_NEW', 'GOOD', 'REASONABLE', 'MODERATE'])
 			.optional(),
-		unitPrice: z.number(),
+		unitPrice: z.union([z.number(), z.string().regex(/^\d+(?:\.\d+)?$/)]),
 	}),
 	'commissions.getRates': z.strictObject({
 		body: z.strictObject({
@@ -786,29 +789,33 @@ export const bolcomEndpointInputSchemas = {
 	'subscriptions.sendTest': z.strictObject({ subscriptionId: segment }),
 	'products.exportWhiteSpots': z.strictObject({}),
 };
+// bol omits empty lists, including nested collections and the first subscription list.
 export const bolcomEndpointOutputSchemas = {
 	'commissions.getBulk': z.looseObject({
-		commissions: z.array(
-			z.looseObject({
-				ean: identifier.nullish(),
-				condition: z.string().nullish(),
-				unitPrice: numeric.nullish(),
-				fixedAmount: numeric.nullish(),
-				percentage: numeric.nullish(),
-				totalCost: numeric.nullish(),
-				totalCostWithoutReduction: numeric.nullish(),
-				reductions: z
-					.array(
-						z.looseObject({
-							maximumPrice: numeric.nullish(),
-							costReduction: numeric.nullish(),
-							startDate: z.string().nullish(),
-							endDate: z.string().nullish(),
-						}),
-					)
-					.nullish(),
-			}),
-		),
+		commissions: z
+			.array(
+				z.looseObject({
+					ean: identifier.nullish(),
+					condition: z.string().nullish(),
+					unitPrice: numeric.nullish(),
+					fixedAmount: numeric.nullish(),
+					percentage: numeric.nullish(),
+					totalCost: numeric.nullish(),
+					totalCostWithoutReduction: numeric.nullish(),
+					reductions: z
+						.array(
+							z.looseObject({
+								maximumPrice: numeric.nullish(),
+								costReduction: numeric.nullish(),
+								startDate: z.string().nullish(),
+								endDate: z.string().nullish(),
+							}),
+						)
+						.nullish()
+						.default([]),
+				}),
+			)
+			.default([]),
 	}),
 	'commissions.get': z.looseObject({
 		ean: identifier.nullish(),
@@ -827,7 +834,8 @@ export const bolcomEndpointOutputSchemas = {
 					endDate: z.string().nullish(),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 	}),
 	'commissions.getRates': z.looseObject({
 		successfulQueries: z
@@ -847,13 +855,16 @@ export const bolcomEndpointOutputSchemas = {
 											rates: z.json().nullish(),
 										}),
 									)
-									.nullish(),
+									.nullish()
+									.default([]),
 							}),
 						)
-						.nullish(),
+						.nullish()
+						.default([]),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 		failedQueries: z
 			.array(
 				z.looseObject({
@@ -866,94 +877,105 @@ export const bolcomEndpointOutputSchemas = {
 								reason: z.string().nullish(),
 							}),
 						)
+						.nullish()
+						.default([]),
+				}),
+			)
+			.nullish()
+			.default([]),
+	}),
+	'insights.getOffer': z.looseObject({
+		offerInsights: z
+			.array(
+				z.looseObject({
+					name: z.string().nullish(),
+					type: z.string().nullish(),
+					total: numeric.nullish(),
+					countries: z
+						.array(
+							z.looseObject({
+								countryCode: z.string().nullish(),
+								value: numeric.nullish(),
+							}),
+						)
+						.nullish()
+						.default([]),
+					periods: z
+						.array(
+							z.looseObject({
+								period: z
+									.looseObject({
+										day: numeric.nullish(),
+										week: numeric.nullish(),
+										month: numeric.nullish(),
+										year: numeric.nullish(),
+									})
+									.nullish(),
+								total: numeric.nullish(),
+								countries: z
+									.array(
+										z.looseObject({
+											countryCode: z.json().nullish(),
+											value: z.json().nullish(),
+										}),
+									)
+									.nullish()
+									.default([]),
+							}),
+						)
+						.nullish()
+						.default([]),
+				}),
+			)
+			.default([]),
+	}),
+	'insights.getPerformance': z.looseObject({
+		performanceIndicators: z
+			.array(
+				z.looseObject({
+					name: z.string().nullish(),
+					type: z.string().nullish(),
+					details: z
+						.looseObject({
+							period: z
+								.looseObject({
+									week: z.string().nullish(),
+									year: z.string().nullish(),
+								})
+								.nullish(),
+							score: z
+								.looseObject({
+									conforms: z.boolean().nullish(),
+									numerator: numeric.nullish(),
+									denominator: numeric.nullish(),
+									value: numeric.nullish(),
+									distanceToNorm: numeric.nullish(),
+								})
+								.nullish(),
+							norm: z
+								.looseObject({
+									condition: z.string().nullish(),
+									value: numeric.nullish(),
+								})
+								.nullish(),
+						})
 						.nullish(),
 				}),
 			)
-			.nullish(),
-	}),
-	'insights.getOffer': z.looseObject({
-		offerInsights: z.array(
-			z.looseObject({
-				name: z.string().nullish(),
-				type: z.string().nullish(),
-				total: numeric.nullish(),
-				countries: z
-					.array(
-						z.looseObject({
-							countryCode: z.string().nullish(),
-							value: numeric.nullish(),
-						}),
-					)
-					.nullish(),
-				periods: z
-					.array(
-						z.looseObject({
-							period: z
-								.looseObject({
-									day: numeric.nullish(),
-									week: numeric.nullish(),
-									month: numeric.nullish(),
-									year: numeric.nullish(),
-								})
-								.nullish(),
-							total: numeric.nullish(),
-							countries: z
-								.array(
-									z.looseObject({
-										countryCode: z.json().nullish(),
-										value: z.json().nullish(),
-									}),
-								)
-								.nullish(),
-						}),
-					)
-					.nullish(),
-			}),
-		),
-	}),
-	'insights.getPerformance': z.looseObject({
-		performanceIndicators: z.array(
-			z.looseObject({
-				name: z.string().nullish(),
-				type: z.string().nullish(),
-				details: z
-					.looseObject({
-						period: z
-							.looseObject({
-								week: z.string().nullish(),
-								year: z.string().nullish(),
-							})
-							.nullish(),
-						score: z
-							.looseObject({
-								conforms: z.boolean().nullish(),
-								numerator: numeric.nullish(),
-								denominator: numeric.nullish(),
-								value: numeric.nullish(),
-								distanceToNorm: numeric.nullish(),
-							})
-							.nullish(),
-						norm: z
-							.looseObject({
-								condition: z.string().nullish(),
-								value: numeric.nullish(),
-							})
-							.nullish(),
-					})
-					.nullish(),
-			}),
-		),
+			.default([]),
 	}),
 	'insights.getProductRanks': z.looseObject({
-		ranks: z.array(
-			z.looseObject({
-				categoryId: identifier.nullish(),
-				searchTerm: z.string().nullish(),
-				wasSponsored: z.boolean().nullish(),
-				rank: numeric.nullish(),
-				impressions: numeric.nullish(),
-			}),
-		),
+		ranks: z
+			.array(
+				z.looseObject({
+					categoryId: identifier.nullish(),
+					searchTerm: z.string().nullish(),
+					wasSponsored: z.boolean().nullish(),
+					rank: numeric.nullish(),
+					impressions: numeric.nullish(),
+				}),
+			)
+			.default([]),
 		hasNextPage: z.boolean().nullish(),
 	}),
 	'insights.getSalesForecast': z.looseObject({
@@ -970,7 +992,8 @@ export const bolcomEndpointOutputSchemas = {
 					maximum: numeric.nullish(),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 		periods: z
 			.array(
 				z.looseObject({
@@ -989,10 +1012,12 @@ export const bolcomEndpointOutputSchemas = {
 								maximum: numeric.nullish(),
 							}),
 						)
-						.nullish(),
+						.nullish()
+						.default([]),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 	}),
 	'insights.getSearchTerms': z.looseObject({
 		searchTerms: z
@@ -1007,7 +1032,8 @@ export const bolcomEndpointOutputSchemas = {
 							value: numeric.nullish(),
 						}),
 					)
-					.nullish(),
+					.nullish()
+					.default([]),
 				periods: z
 					.array(
 						z.looseObject({
@@ -1027,10 +1053,12 @@ export const bolcomEndpointOutputSchemas = {
 										value: numeric.nullish(),
 									}),
 								)
-								.nullish(),
+								.nullish()
+								.default([]),
 						}),
 					)
-					.nullish(),
+					.nullish()
+					.default([]),
 				relatedSearchTerms: z
 					.array(
 						z.looseObject({
@@ -1038,61 +1066,71 @@ export const bolcomEndpointOutputSchemas = {
 							searchTerm: z.string().nullish(),
 						}),
 					)
-					.nullish(),
+					.nullish()
+					.default([]),
 			})
 			.nullish(),
 	}),
 	'inventory.list': z.looseObject({
-		inventory: z.array(
-			z.looseObject({
-				ean: identifier.nullish(),
-				bsku: z.string().nullish(),
-				gradedStock: numeric.nullish(),
-				regularStock: numeric.nullish(),
-				title: z.string().nullish(),
-			}),
-		),
+		inventory: z
+			.array(
+				z.looseObject({
+					ean: identifier.nullish(),
+					bsku: z.string().nullish(),
+					gradedStock: numeric.nullish(),
+					regularStock: numeric.nullish(),
+					title: z.string().nullish(),
+				}),
+			)
+			.default([]),
 	}),
 	'invoices.list': z.looseObject({
-		invoices: z.array(
-			z.looseObject({
-				invoiceId: identifier.nullish(),
-				invoiceType: z.string().nullish(),
-			}),
-		),
+		period: z.string().nullish(),
+		invoiceListItems: z
+			.array(
+				z.looseObject({
+					invoiceId: identifier.nullish(),
+					invoiceType: z.string().nullish(),
+				}),
+			)
+			.default([]),
 	}),
 	'invoices.get': z.looseObject({
-		invoiceId: identifier.nullish(),
-		invoiceType: z.string().nullish(),
+		ID: z.looseObject({ value: identifier.nullish() }).nullish(),
+		IssueDate: z.looseObject({ value: identifier.nullish() }).nullish(),
+		InvoiceTypeCode: z.looseObject({ value: identifier.nullish() }).nullish(),
+		InvoiceLine: z.array(z.record(z.string(), z.json())).nullish().default([]),
 	}),
 	'invoices.getPdf': FileOutputSchema,
 	'invoices.getSpecification': z.looseObject({
-		invoiceId: identifier.nullish(),
-		invoiceType: z.string().nullish(),
+		invoiceSpecification: z.array(z.record(z.string(), z.json())).default([]),
 	}),
 	'invoices.getSpreadsheet': FileOutputSchema,
 	'orders.list': z.looseObject({
-		orders: z.array(
-			z.looseObject({
-				orderId: identifier.nullish(),
-				orderPlacedDateTime: z.string().nullish(),
-				orderItems: z
-					.array(
-						z.looseObject({
-							orderItemId: identifier.nullish(),
-							ean: identifier.nullish(),
-							fulfilmentMethod: z.string().nullish(),
-							fulfilmentStatus: z.string().nullish(),
-							quantity: numeric.nullish(),
-							quantityShipped: numeric.nullish(),
-							quantityCancelled: numeric.nullish(),
-							cancellationRequest: z.boolean().nullish(),
-							latestChangedDateTime: z.string().nullish(),
-						}),
-					)
-					.nullish(),
-			}),
-		),
+		orders: z
+			.array(
+				z.looseObject({
+					orderId: identifier.nullish(),
+					orderPlacedDateTime: z.string().nullish(),
+					orderItems: z
+						.array(
+							z.looseObject({
+								orderItemId: identifier.nullish(),
+								ean: identifier.nullish(),
+								fulfilmentMethod: z.string().nullish(),
+								fulfilmentStatus: z.string().nullish(),
+								quantity: numeric.nullish(),
+								quantityShipped: numeric.nullish(),
+								quantityCancelled: numeric.nullish(),
+								cancellationRequest: z.boolean().nullish(),
+								latestChangedDateTime: z.string().nullish(),
+							}),
+						)
+						.nullish()
+						.default([]),
+				}),
+			)
+			.default([]),
 	}),
 	'orders.cancelItems': z
 		.looseObject({
@@ -1205,33 +1243,43 @@ export const bolcomEndpointOutputSchemas = {
 								amount: numeric.nullish(),
 							}),
 						)
-						.nullish(),
+						.nullish()
+						.default([]),
 					commission: numeric.nullish(),
 					additionalServices: z
 						.array(z.looseObject({ serviceType: z.string().nullish() }))
-						.nullish(),
+						.nullish()
+						.default([]),
 					latestChangedDateTime: z.string().nullish(),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 	}),
 	'products.listCategories': z.looseObject({
-		categories: z.array(
-			z.looseObject({
-				categoryId: identifier.nullish(),
-				categoryName: z.string().nullish(),
-				order: numeric.nullish(),
-				subcategories: z.array(z.json()).nullish(),
-			}),
-		),
+		categories: z
+			.array(
+				z.looseObject({
+					categoryId: identifier.nullish(),
+					categoryName: z.string().nullish(),
+					order: numeric.nullish(),
+					subcategories: z.array(z.json()).nullish().default([]),
+				}),
+			)
+			.default([]),
 	}),
 	'products.search': z.looseObject({
-		products: z.array(
-			z.looseObject({
-				title: z.string().nullish(),
-				eans: z.array(z.looseObject({ ean: identifier.nullish() })).nullish(),
-			}),
-		),
+		products: z
+			.array(
+				z.looseObject({
+					title: z.string().nullish(),
+					eans: z
+						.array(z.looseObject({ ean: identifier.nullish() }))
+						.nullish()
+						.default([]),
+				}),
+			)
+			.default([]),
 		sort: z.string().nullish(),
 	}),
 	'products.listFilters': z.looseObject({
@@ -1245,7 +1293,8 @@ export const bolcomEndpointOutputSchemas = {
 							categoryValueName: z.string().nullish(),
 						}),
 					)
-					.nullish(),
+					.nullish()
+					.default([]),
 			})
 			.nullish(),
 		filterRanges: z
@@ -1258,7 +1307,8 @@ export const bolcomEndpointOutputSchemas = {
 					unit: z.string().nullish(),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 		filters: z
 			.array(
 				z.looseObject({
@@ -1270,45 +1320,52 @@ export const bolcomEndpointOutputSchemas = {
 								filterValueName: z.string().nullish(),
 							}),
 						)
-						.nullish(),
+						.nullish()
+						.default([]),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 	}),
 	'products.getAssets': z.looseObject({
-		assets: z.array(
-			z.looseObject({
-				usage: z.string().nullish(),
-				order: numeric.nullish(),
-				variants: z
-					.array(
-						z.looseObject({
-							size: z.string().nullish(),
-							width: numeric.nullish(),
-							height: numeric.nullish(),
-							mimeType: z.string().nullish(),
-							url: z.string().nullish(),
-						}),
-					)
-					.nullish(),
-			}),
-		),
+		assets: z
+			.array(
+				z.looseObject({
+					usage: z.string().nullish(),
+					order: numeric.nullish(),
+					variants: z
+						.array(
+							z.looseObject({
+								size: z.string().nullish(),
+								width: numeric.nullish(),
+								height: numeric.nullish(),
+								mimeType: z.string().nullish(),
+								url: z.string().nullish(),
+							}),
+						)
+						.nullish()
+						.default([]),
+				}),
+			)
+			.default([]),
 	}),
 	'products.listOffers': z.looseObject({
-		offers: z.array(
-			z.looseObject({
-				offerId: identifier.nullish(),
-				retailerId: identifier.nullish(),
-				countryCode: z.string().nullish(),
-				bestOffer: z.boolean().nullish(),
-				price: numeric.nullish(),
-				fulfilmentMethod: z.string().nullish(),
-				condition: z.string().nullish(),
-				ultimateOrderTime: z.string().nullish(),
-				minDeliveryDate: z.string().nullish(),
-				maxDeliveryDate: z.string().nullish(),
-			}),
-		),
+		offers: z
+			.array(
+				z.looseObject({
+					offerId: identifier.nullish(),
+					retailerId: identifier.nullish(),
+					countryCode: z.string().nullish(),
+					bestOffer: z.boolean().nullish(),
+					price: numeric.nullish(),
+					fulfilmentMethod: z.string().nullish(),
+					condition: z.string().nullish(),
+					ultimateOrderTime: z.string().nullish(),
+					minDeliveryDate: z.string().nullish(),
+					maxDeliveryDate: z.string().nullish(),
+				}),
+			)
+			.default([]),
 	}),
 	'products.getPlacement': z.looseObject({
 		url: z.string().nullish(),
@@ -1322,13 +1379,15 @@ export const bolcomEndpointOutputSchemas = {
 							z.looseObject({
 								id: identifier.nullish(),
 								name: z.string().nullish(),
-								subcategories: z.array(z.json()).nullish(),
+								subcategories: z.array(z.json()).nullish().default([]),
 							}),
 						)
-						.nullish(),
+						.nullish()
+						.default([]),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 	}),
 	'products.getPriceBoundaries': z.looseObject({
 		lastModifiedDateTime: z.string().nullish(),
@@ -1339,29 +1398,41 @@ export const bolcomEndpointOutputSchemas = {
 					boundaryPrice: numeric.nullish(),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 	}),
 	'products.getIdentifiers': z.looseObject({
 		bolProductId: identifier.nullish(),
-		eans: z.array(z.looseObject({ ean: identifier.nullish() })).nullish(),
+		eans: z
+			.array(z.looseObject({ ean: identifier.nullish() }))
+			.nullish()
+			.default([]),
 	}),
 	'products.getRatings': z.looseObject({
-		ratings: z.array(
-			z.looseObject({ rating: numeric.nullish(), count: numeric.nullish() }),
-		),
+		ratings: z
+			.array(
+				z.looseObject({ rating: numeric.nullish(), count: numeric.nullish() }),
+			)
+			.default([]),
 	}),
 	'replenishments.list': z.looseObject({
-		replenishments: z.array(
-			z.looseObject({
-				replenishmentId: identifier.nullish(),
-				reference: z.string().nullish(),
-				creationDateTime: z.string().nullish(),
-				lines: z.array(z.looseObject({ ean: identifier.nullish() })).nullish(),
-				invalidLines: z
-					.array(z.looseObject({ type: z.string().nullish() }))
-					.nullish(),
-			}),
-		),
+		replenishments: z
+			.array(
+				z.looseObject({
+					replenishmentId: identifier.nullish(),
+					reference: z.string().nullish(),
+					creationDateTime: z.string().nullish(),
+					lines: z
+						.array(z.looseObject({ ean: identifier.nullish() }))
+						.nullish()
+						.default([]),
+					invalidLines: z
+						.array(z.looseObject({ type: z.string().nullish() }))
+						.nullish()
+						.default([]),
+				}),
+			)
+			.default([]),
 	}),
 	'replenishments.create': z
 		.looseObject({
@@ -1394,15 +1465,17 @@ export const bolcomEndpointOutputSchemas = {
 				value.entityId != null,
 		),
 	'replenishments.listDeliveryDates': z.looseObject({
-		deliveryDates: z.array(z.string()),
+		deliveryDates: z.array(z.string()).default([]),
 	}),
 	'replenishments.listPickupSlots': z.looseObject({
-		timeSlots: z.array(
-			z.looseObject({
-				fromDateTime: z.string().nullish(),
-				untilDateTime: z.string().nullish(),
-			}),
-		),
+		timeSlots: z
+			.array(
+				z.looseObject({
+					fromDateTime: z.string().nullish(),
+					untilDateTime: z.string().nullish(),
+				}),
+			)
+			.default([]),
 	}),
 	'replenishments.requestDestinations': z
 		.looseObject({
@@ -1435,26 +1508,31 @@ export const bolcomEndpointOutputSchemas = {
 				value.entityId != null,
 		),
 	'replenishments.getDestinations': z.looseObject({
-		productDestinations: z.array(
-			z.looseObject({
-				destinationWarehouse: z
-					.looseObject({
-						address: z
-							.looseObject({
-								streetName: z.string().nullish(),
-								houseNumber: numeric.nullish(),
-								zipCode: z.string().nullish(),
-								city: z.string().nullish(),
-								countryCode: z.string().nullish(),
-								attentionOf: z.string().nullish(),
-								houseNumberExtension: z.string().nullish(),
-							})
-							.nullish(),
-					})
-					.nullish(),
-				eans: z.array(z.looseObject({ ean: identifier.nullish() })).nullish(),
-			}),
-		),
+		productDestinations: z
+			.array(
+				z.looseObject({
+					destinationWarehouse: z
+						.looseObject({
+							address: z
+								.looseObject({
+									streetName: z.string().nullish(),
+									houseNumber: numeric.nullish(),
+									zipCode: z.string().nullish(),
+									city: z.string().nullish(),
+									countryCode: z.string().nullish(),
+									attentionOf: z.string().nullish(),
+									houseNumberExtension: z.string().nullish(),
+								})
+								.nullish(),
+						})
+						.nullish(),
+					eans: z
+						.array(z.looseObject({ ean: identifier.nullish() }))
+						.nullish()
+						.default([]),
+				}),
+			)
+			.default([]),
 	}),
 	'replenishments.getProductLabels': FileOutputSchema,
 	'replenishments.get': z.looseObject({
@@ -1514,7 +1592,8 @@ export const bolcomEndpointOutputSchemas = {
 					transportStateUpdateDateTime: z.string().nullish(),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 		lines: z
 			.array(
 				z.looseObject({
@@ -1527,7 +1606,8 @@ export const bolcomEndpointOutputSchemas = {
 					quantityWithRegularState: numeric.nullish(),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 		invalidLines: z
 			.array(
 				z.looseObject({
@@ -1539,7 +1619,8 @@ export const bolcomEndpointOutputSchemas = {
 					quantityWithRegularState: numeric.nullish(),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 		stateTransitions: z
 			.array(
 				z.looseObject({
@@ -1547,7 +1628,8 @@ export const bolcomEndpointOutputSchemas = {
 					stateDateTime: z.string().nullish(),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 	}),
 	'replenishments.update': z
 		.looseObject({
@@ -1582,41 +1664,45 @@ export const bolcomEndpointOutputSchemas = {
 	'replenishments.getCarrierLabels': FileOutputSchema,
 	'replenishments.getPickList': FileOutputSchema,
 	'returns.list': z.looseObject({
-		returns: z.array(
-			z.looseObject({
-				returnId: identifier.nullish(),
-				registrationDateTime: z.string().nullish(),
-				fulfilmentMethod: z.string().nullish(),
-				returnItems: z
-					.array(
-						z.looseObject({
-							rmaId: identifier.nullish(),
-							orderId: identifier.nullish(),
-							ean: identifier.nullish(),
-							expectedQuantity: numeric.nullish(),
-							returnReason: z
-								.looseObject({
-									mainReason: z.string().nullish(),
-									detailedReason: z.string().nullish(),
-									customerComments: z.string().nullish(),
-								})
-								.nullish(),
-							handled: z.boolean().nullish(),
-							processingResults: z
-								.array(
-									z.looseObject({
-										quantity: z.json().nullish(),
-										processingResult: z.json().nullish(),
-										handlingResult: z.json().nullish(),
-										processingDateTime: z.json().nullish(),
-									}),
-								)
-								.nullish(),
-						}),
-					)
-					.nullish(),
-			}),
-		),
+		returns: z
+			.array(
+				z.looseObject({
+					returnId: identifier.nullish(),
+					registrationDateTime: z.string().nullish(),
+					fulfilmentMethod: z.string().nullish(),
+					returnItems: z
+						.array(
+							z.looseObject({
+								rmaId: identifier.nullish(),
+								orderId: identifier.nullish(),
+								ean: identifier.nullish(),
+								expectedQuantity: numeric.nullish(),
+								returnReason: z
+									.looseObject({
+										mainReason: z.string().nullish(),
+										detailedReason: z.string().nullish(),
+										customerComments: z.string().nullish(),
+									})
+									.nullish(),
+								handled: z.boolean().nullish(),
+								processingResults: z
+									.array(
+										z.looseObject({
+											quantity: z.json().nullish(),
+											processingResult: z.json().nullish(),
+											handlingResult: z.json().nullish(),
+											processingDateTime: z.json().nullish(),
+										}),
+									)
+									.nullish()
+									.default([]),
+							}),
+						)
+						.nullish()
+						.default([]),
+				}),
+			)
+			.default([]),
 	}),
 	'returns.create': z
 		.looseObject({
@@ -1679,7 +1765,8 @@ export const bolcomEndpointOutputSchemas = {
 								processingDateTime: z.string().nullish(),
 							}),
 						)
-						.nullish(),
+						.nullish()
+						.default([]),
 					customerDetails: z
 						.looseObject({
 							salutation: z.string().nullish(),
@@ -1700,7 +1787,8 @@ export const bolcomEndpointOutputSchemas = {
 						.nullish(),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 	}),
 	'returns.handle': z
 		.looseObject({
@@ -1733,30 +1821,33 @@ export const bolcomEndpointOutputSchemas = {
 				value.entityId != null,
 		),
 	'shipments.list': z.looseObject({
-		shipments: z.array(
-			z.looseObject({
-				shipmentId: identifier.nullish(),
-				shipmentDateTime: z.string().nullish(),
-				shipmentReference: z.string().nullish(),
-				order: z
-					.looseObject({
-						orderId: identifier.nullish(),
-						orderPlacedDateTime: z.string().nullish(),
-					})
-					.nullish(),
-				shipmentItems: z
-					.array(
-						z.looseObject({
-							orderItemId: identifier.nullish(),
-							ean: identifier.nullish(),
-						}),
-					)
-					.nullish(),
-				transport: z
-					.looseObject({ transportId: identifier.nullish() })
-					.nullish(),
-			}),
-		),
+		shipments: z
+			.array(
+				z.looseObject({
+					shipmentId: identifier.nullish(),
+					shipmentDateTime: z.string().nullish(),
+					shipmentReference: z.string().nullish(),
+					order: z
+						.looseObject({
+							orderId: identifier.nullish(),
+							orderPlacedDateTime: z.string().nullish(),
+						})
+						.nullish(),
+					shipmentItems: z
+						.array(
+							z.looseObject({
+								orderItemId: identifier.nullish(),
+								ean: identifier.nullish(),
+							}),
+						)
+						.nullish()
+						.default([]),
+					transport: z
+						.looseObject({ transportId: identifier.nullish() })
+						.nullish(),
+				}),
+			)
+			.default([]),
 	}),
 	'shipments.create': z
 		.looseObject({
@@ -1789,47 +1880,51 @@ export const bolcomEndpointOutputSchemas = {
 				value.entityId != null,
 		),
 	'invoices.listRequests': z.looseObject({
-		invoiceRequests: z.array(
-			z.looseObject({
-				shipmentId: identifier.nullish(),
-				orderId: identifier.nullish(),
-				customerAccountNumber: z.string().nullish(),
-				billingDetails: z
-					.looseObject({
-						salutation: z.string().nullish(),
-						firstName: z.string().nullish(),
-						surname: z.string().nullish(),
-						streetName: z.string().nullish(),
-						houseNumber: z.string().nullish(),
-						houseNumberExtension: z.string().nullish(),
-						zipCode: z.string().nullish(),
-						city: z.string().nullish(),
-						countryCode: z.string().nullish(),
-						company: z.string().nullish(),
-						vatNumber: z.string().nullish(),
-						kvkNumber: z.string().nullish(),
-					})
-					.nullish(),
-				products: z
-					.array(
-						z.looseObject({
-							description: z.string().nullish(),
-							quantity: numeric.nullish(),
-							unitPrice: numeric.nullish(),
-						}),
-					)
-					.nullish(),
-				status: z.string().nullish(),
-				statusTransitions: z
-					.array(
-						z.looseObject({
-							status: z.string().nullish(),
-							statusDateTime: z.string().nullish(),
-						}),
-					)
-					.nullish(),
-			}),
-		),
+		invoiceRequests: z
+			.array(
+				z.looseObject({
+					shipmentId: identifier.nullish(),
+					orderId: identifier.nullish(),
+					customerAccountNumber: z.string().nullish(),
+					billingDetails: z
+						.looseObject({
+							salutation: z.string().nullish(),
+							firstName: z.string().nullish(),
+							surname: z.string().nullish(),
+							streetName: z.string().nullish(),
+							houseNumber: z.string().nullish(),
+							houseNumberExtension: z.string().nullish(),
+							zipCode: z.string().nullish(),
+							city: z.string().nullish(),
+							countryCode: z.string().nullish(),
+							company: z.string().nullish(),
+							vatNumber: z.string().nullish(),
+							kvkNumber: z.string().nullish(),
+						})
+						.nullish(),
+					products: z
+						.array(
+							z.looseObject({
+								description: z.string().nullish(),
+								quantity: numeric.nullish(),
+								unitPrice: numeric.nullish(),
+							}),
+						)
+						.nullish()
+						.default([]),
+					status: z.string().nullish(),
+					statusTransitions: z
+						.array(
+							z.looseObject({
+								status: z.string().nullish(),
+								statusDateTime: z.string().nullish(),
+							}),
+						)
+						.nullish()
+						.default([]),
+				}),
+			)
+			.default([]),
 	}),
 	'invoices.upload': z
 		.looseObject({
@@ -1939,7 +2034,8 @@ export const bolcomEndpointOutputSchemas = {
 					commission: numeric.nullish(),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 		transport: z
 			.looseObject({
 				transportId: identifier.nullish(),
@@ -1953,7 +2049,8 @@ export const bolcomEndpointOutputSchemas = {
 							eventDateTime: z.string().nullish(),
 						}),
 					)
-					.nullish(),
+					.nullish()
+					.default([]),
 			})
 			.nullish(),
 	}),
@@ -1988,31 +2085,35 @@ export const bolcomEndpointOutputSchemas = {
 				value.entityId != null,
 		),
 	'shippingLabels.getDeliveryOptions': z.looseObject({
-		deliveryOptions: z.array(
-			z.looseObject({
-				shippingLabelOfferId: identifier.nullish(),
-				recommended: z.boolean().nullish(),
-				validUntilDate: z.string().nullish(),
-				transporterCode: z.string().nullish(),
-				labelType: z.string().nullish(),
-				labelDisplayName: z.string().nullish(),
-				labelPrice: z.looseObject({ totalPrice: numeric.nullish() }).nullish(),
-				packageRestrictions: z
-					.looseObject({
-						maxWeight: z.string().nullish(),
-						maxDimensions: z.string().nullish(),
-					})
-					.nullish(),
-				handoverDetails: z
-					.looseObject({
-						meetsCustomerExpectation: z.boolean().nullish(),
-						earliestHandoverDateTime: z.string().nullish(),
-						latestHandoverDateTime: z.string().nullish(),
-						collectionMethod: z.string().nullish(),
-					})
-					.nullish(),
-			}),
-		),
+		deliveryOptions: z
+			.array(
+				z.looseObject({
+					shippingLabelOfferId: identifier.nullish(),
+					recommended: z.boolean().nullish(),
+					validUntilDate: z.string().nullish(),
+					transporterCode: z.string().nullish(),
+					labelType: z.string().nullish(),
+					labelDisplayName: z.string().nullish(),
+					labelPrice: z
+						.looseObject({ totalPrice: numeric.nullish() })
+						.nullish(),
+					packageRestrictions: z
+						.looseObject({
+							maxWeight: z.string().nullish(),
+							maxDimensions: z.string().nullish(),
+						})
+						.nullish(),
+					handoverDetails: z
+						.looseObject({
+							meetsCustomerExpectation: z.boolean().nullish(),
+							earliestHandoverDateTime: z.string().nullish(),
+							latestHandoverDateTime: z.string().nullish(),
+							collectionMethod: z.string().nullish(),
+						})
+						.nullish(),
+				}),
+			)
+			.default([]),
 	}),
 	'shippingLabels.get': FileOutputSchema,
 	'shipments.addTracking': z
@@ -2046,24 +2147,27 @@ export const bolcomEndpointOutputSchemas = {
 				value.entityId != null,
 		),
 	'deliveryPromise.listProfiles': z.looseObject({
-		profiles: z.array(
-			z.looseObject({
-				profileId: identifier.nullish(),
-				name: z.string().nullish(),
-				isDefault: z.boolean().nullish(),
-				workingDays: z
-					.array(
-						z.looseObject({
-							dayOfWeek: z.string().nullish(),
-							isDeliveryDay: z.boolean().nullish(),
-							latestOrderTime: z.string().nullish(),
-							minCarrierDeliveryDays: numeric.nullish(),
-							maxCarrierDeliveryDays: numeric.nullish(),
-						}),
-					)
-					.nullish(),
-			}),
-		),
+		profiles: z
+			.array(
+				z.looseObject({
+					profileId: identifier.nullish(),
+					name: z.string().nullish(),
+					isDefault: z.boolean().nullish(),
+					workingDays: z
+						.array(
+							z.looseObject({
+								dayOfWeek: z.string().nullish(),
+								isDeliveryDay: z.boolean().nullish(),
+								latestOrderTime: z.string().nullish(),
+								minCarrierDeliveryDays: numeric.nullish(),
+								maxCarrierDeliveryDays: numeric.nullish(),
+							}),
+						)
+						.nullish()
+						.default([]),
+				}),
+			)
+			.default([]),
 	}),
 	'operators.create': z
 		.looseObject({
@@ -2184,30 +2288,32 @@ export const bolcomEndpointOutputSchemas = {
 				value.status != null,
 		),
 	'operators.list': z.looseObject({
-		operators: z.array(
-			z.looseObject({
-				id: identifier.nullish(),
-				externalReference: z.string().nullish(),
-				name: z.string().nullish(),
-				address: z
-					.looseObject({
-						street: z.string().nullish(),
-						houseNumber: z.string().nullish(),
-						additionalAddressInfo: z.string().nullish(),
-						postalCode: z.string().nullish(),
-						city: z.string().nullish(),
-						country: z.string().nullish(),
-					})
-					.nullish(),
-				contactInformation: z
-					.looseObject({
-						emailAddress: z.string().nullish(),
-						phoneNumber: z.string().nullish(),
-					})
-					.nullish(),
-				status: z.string().nullish(),
-			}),
-		),
+		operators: z
+			.array(
+				z.looseObject({
+					id: identifier.nullish(),
+					externalReference: z.string().nullish(),
+					name: z.string().nullish(),
+					address: z
+						.looseObject({
+							street: z.string().nullish(),
+							houseNumber: z.string().nullish(),
+							additionalAddressInfo: z.string().nullish(),
+							postalCode: z.string().nullish(),
+							city: z.string().nullish(),
+							country: z.string().nullish(),
+						})
+						.nullish(),
+					contactInformation: z
+						.looseObject({
+							emailAddress: z.string().nullish(),
+							phoneNumber: z.string().nullish(),
+						})
+						.nullish(),
+					status: z.string().nullish(),
+				}),
+			)
+			.default([]),
 		page: z
 			.looseObject({
 				pageSize: numeric.nullish(),
@@ -2218,76 +2324,80 @@ export const bolcomEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'offers.list': z.looseObject({
-		offers: z.array(
-			z.looseObject({
-				offerId: identifier.nullish(),
-				ean: identifier.nullish(),
-				lastModifiedDateTime: z.string().nullish(),
-				reference: z.string().nullish(),
-				onHoldByRetailer: z.boolean().nullish(),
-				economicOperatorId: identifier.nullish(),
-				unknownProductTitle: z.string().nullish(),
-				stock: z
-					.looseObject({
-						amount: numeric.nullish(),
-						correctedStock: numeric.nullish(),
-						managedByRetailer: z.boolean().nullish(),
-					})
-					.nullish(),
-				countryAvailabilities: z
-					.array(
-						z.looseObject({
-							countryCode: z.string().nullish(),
-							forSale: z.boolean().nullish(),
-						}),
-					)
-					.nullish(),
-				condition: z
-					.union([
-						z.looseObject({ category: z.string().nullish() }),
-						z.looseObject({
-							category: z.string().nullish(),
-							state: z.string().nullish(),
-							comment: z.string().nullish(),
-						}),
-						z.looseObject({
-							category: z.string().nullish(),
-							grade: z.string().nullish(),
-							margin: z.boolean().nullish(),
-						}),
-					])
-					.nullish(),
-				product: z
-					.looseObject({ bolProductId: identifier.nullish() })
-					.nullish(),
-				pricing: z
-					.looseObject({
-						bundlePrices: z
-							.array(
-								z.looseObject({
-									quantity: numeric.nullish(),
-									unitPrice: numeric.nullish(),
-								}),
-							)
-							.nullish(),
-					})
-					.nullish(),
-				fulfilment: z
-					.looseObject({
-						method: z.string().nullish(),
-						schedule: z.string().nullish(),
-						profileId: identifier.nullish(),
-						deliveryPromise: z
-							.looseObject({
-								minimumDaysToCustomer: numeric.nullish(),
-								maximumDaysToCustomer: numeric.nullish(),
-								ultimateOrderTime: z.string().nullish(),
-							})
-							.nullish(),
-					})
-					.nullish(),
-			}),
-		),
+		offers: z
+			.array(
+				z.looseObject({
+					offerId: identifier.nullish(),
+					ean: identifier.nullish(),
+					lastModifiedDateTime: z.string().nullish(),
+					reference: z.string().nullish(),
+					onHoldByRetailer: z.boolean().nullish(),
+					economicOperatorId: identifier.nullish(),
+					unknownProductTitle: z.string().nullish(),
+					stock: z
+						.looseObject({
+							amount: numeric.nullish(),
+							correctedStock: numeric.nullish(),
+							managedByRetailer: z.boolean().nullish(),
+						})
+						.nullish(),
+					countryAvailabilities: z
+						.array(
+							z.looseObject({
+								countryCode: z.string().nullish(),
+								forSale: z.boolean().nullish(),
+							}),
+						)
+						.nullish()
+						.default([]),
+					condition: z
+						.union([
+							z.looseObject({ category: z.string().nullish() }),
+							z.looseObject({
+								category: z.string().nullish(),
+								state: z.string().nullish(),
+								comment: z.string().nullish(),
+							}),
+							z.looseObject({
+								category: z.string().nullish(),
+								grade: z.string().nullish(),
+								margin: z.boolean().nullish(),
+							}),
+						])
+						.nullish(),
+					product: z
+						.looseObject({ bolProductId: identifier.nullish() })
+						.nullish(),
+					pricing: z
+						.looseObject({
+							bundlePrices: z
+								.array(
+									z.looseObject({
+										quantity: numeric.nullish(),
+										unitPrice: numeric.nullish(),
+									}),
+								)
+								.nullish()
+								.default([]),
+						})
+						.nullish(),
+					fulfilment: z
+						.looseObject({
+							method: z.string().nullish(),
+							schedule: z.string().nullish(),
+							profileId: identifier.nullish(),
+							deliveryPromise: z
+								.looseObject({
+									minimumDaysToCustomer: numeric.nullish(),
+									maximumDaysToCustomer: numeric.nullish(),
+									ultimateOrderTime: z.string().nullish(),
+								})
+								.nullish(),
+						})
+						.nullish(),
+				}),
+			)
+			.default([]),
 		page: z
 			.looseObject({
 				pageSize: numeric.nullish(),
@@ -2320,7 +2430,8 @@ export const bolcomEndpointOutputSchemas = {
 					forSale: z.boolean().nullish(),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 		condition: z
 			.union([
 				z.looseObject({ category: z.string().nullish() }),
@@ -2346,7 +2457,8 @@ export const bolcomEndpointOutputSchemas = {
 							unitPrice: numeric.nullish(),
 						}),
 					)
-					.nullish(),
+					.nullish()
+					.default([]),
 			})
 			.nullish(),
 		fulfilment: z
@@ -2380,7 +2492,7 @@ export const bolcomEndpointOutputSchemas = {
 									category: z.string().nullish(),
 									code: z.string().nullish(),
 									description: z.string().nullish(),
-									missingAttributes: z.array(z.json()).nullish(),
+									missingAttributes: z.array(z.json()).nullish().default([]),
 								}),
 								z.looseObject({
 									category: z.string().nullish(),
@@ -2424,68 +2536,76 @@ export const bolcomEndpointOutputSchemas = {
 								}),
 							]),
 						)
-						.nullish(),
+						.nullish()
+						.default([]),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 	}),
 	'processes.list': z.looseObject({
-		processStatuses: z.array(
-			z.looseObject({
-				processStatusId: identifier.nullish(),
-				entityId: identifier.nullish(),
-				eventType: z.string().nullish(),
-				description: z.string().nullish(),
-				status: z.string().nullish(),
-				errorMessage: z.string().nullish(),
-				createTimestamp: z.string().nullish(),
-				links: z
-					.array(
-						z.looseObject({
-							href: z.string().nullish(),
-							rel: z.string().nullish(),
-							method: z.string().nullish(),
-							hreflang: z.string().nullish(),
-							title: z.string().nullish(),
-							type: z.string().nullish(),
-							deprecation: z.string().nullish(),
-							profile: z.string().nullish(),
-							name: z.string().nullish(),
-							templated: z.boolean().nullish(),
-						}),
-					)
-					.nullish(),
-			}),
-		),
+		processStatuses: z
+			.array(
+				z.looseObject({
+					processStatusId: identifier.nullish(),
+					entityId: identifier.nullish(),
+					eventType: z.string().nullish(),
+					description: z.string().nullish(),
+					status: z.string().nullish(),
+					errorMessage: z.string().nullish(),
+					createTimestamp: z.string().nullish(),
+					links: z
+						.array(
+							z.looseObject({
+								href: z.string().nullish(),
+								rel: z.string().nullish(),
+								method: z.string().nullish(),
+								hreflang: z.string().nullish(),
+								title: z.string().nullish(),
+								type: z.string().nullish(),
+								deprecation: z.string().nullish(),
+								profile: z.string().nullish(),
+								name: z.string().nullish(),
+								templated: z.boolean().nullish(),
+							}),
+						)
+						.nullish()
+						.default([]),
+				}),
+			)
+			.default([]),
 	}),
 	'processes.getBulk': z.looseObject({
-		processStatuses: z.array(
-			z.looseObject({
-				processStatusId: identifier.nullish(),
-				entityId: identifier.nullish(),
-				eventType: z.string().nullish(),
-				description: z.string().nullish(),
-				status: z.string().nullish(),
-				errorMessage: z.string().nullish(),
-				createTimestamp: z.string().nullish(),
-				links: z
-					.array(
-						z.looseObject({
-							href: z.string().nullish(),
-							rel: z.string().nullish(),
-							method: z.string().nullish(),
-							hreflang: z.string().nullish(),
-							title: z.string().nullish(),
-							type: z.string().nullish(),
-							deprecation: z.string().nullish(),
-							profile: z.string().nullish(),
-							name: z.string().nullish(),
-							templated: z.boolean().nullish(),
-						}),
-					)
-					.nullish(),
-			}),
-		),
+		processStatuses: z
+			.array(
+				z.looseObject({
+					processStatusId: identifier.nullish(),
+					entityId: identifier.nullish(),
+					eventType: z.string().nullish(),
+					description: z.string().nullish(),
+					status: z.string().nullish(),
+					errorMessage: z.string().nullish(),
+					createTimestamp: z.string().nullish(),
+					links: z
+						.array(
+							z.looseObject({
+								href: z.string().nullish(),
+								rel: z.string().nullish(),
+								method: z.string().nullish(),
+								hreflang: z.string().nullish(),
+								title: z.string().nullish(),
+								type: z.string().nullish(),
+								deprecation: z.string().nullish(),
+								profile: z.string().nullish(),
+								name: z.string().nullish(),
+								templated: z.boolean().nullish(),
+							}),
+						)
+						.nullish()
+						.default([]),
+				}),
+			)
+			.default([]),
 	}),
 	'processes.get': z.looseObject({
 		processStatusId: identifier.nullish(),
@@ -2510,7 +2630,8 @@ export const bolcomEndpointOutputSchemas = {
 					templated: z.boolean().nullish(),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 	}),
 	'content.getProduct': z.looseObject({
 		published: z.boolean().nullish(),
@@ -2528,10 +2649,12 @@ export const bolcomEndpointOutputSchemas = {
 								valueId: identifier.nullish(),
 							}),
 						)
-						.nullish(),
+						.nullish()
+						.default([]),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 		parties: z
 			.array(
 				z.looseObject({
@@ -2540,7 +2663,8 @@ export const bolcomEndpointOutputSchemas = {
 					role: z.string().nullish(),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 		audioTracks: z
 			.array(
 				z.looseObject({
@@ -2554,22 +2678,29 @@ export const bolcomEndpointOutputSchemas = {
 					clipType: z.string().nullish(),
 				}),
 			)
-			.nullish(),
-		series: z.array(z.looseObject({ name: z.string().nullish() })).nullish(),
+			.nullish()
+			.default([]),
+		series: z
+			.array(z.looseObject({ name: z.string().nullish() }))
+			.nullish()
+			.default([]),
 	}),
 	'content.getRecommendations': z.looseObject({
-		recommendations: z.array(
-			z.looseObject({
-				predictions: z
-					.array(
-						z.looseObject({
-							chunkId: identifier.nullish(),
-							probability: numeric.nullish(),
-						}),
-					)
-					.nullish(),
-			}),
-		),
+		recommendations: z
+			.array(
+				z.looseObject({
+					predictions: z
+						.array(
+							z.looseObject({
+								chunkId: identifier.nullish(),
+								probability: numeric.nullish(),
+							}),
+						)
+						.nullish()
+						.default([]),
+				}),
+			)
+			.default([]),
 	}),
 	'content.submit': z
 		.looseObject({
@@ -2617,46 +2748,52 @@ export const bolcomEndpointOutputSchemas = {
 								unitId: identifier.nullish(),
 							}),
 						)
-						.nullish(),
+						.nullish()
+						.default([]),
 					status: z.string().nullish(),
 					subStatus: z.string().nullish(),
 					subStatusDescription: z.string().nullish(),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 		assets: z
 			.array(
 				z.looseObject({
 					url: z.string().nullish(),
-					labels: z.array(z.string()).nullish(),
+					labels: z.array(z.string()).nullish().default([]),
 					status: z.string().nullish(),
 					subStatus: z.string().nullish(),
 					subStatusDescription: z.string().nullish(),
 				}),
 			)
-			.nullish(),
+			.nullish()
+			.default([]),
 	}),
 	'promotions.list': z.looseObject({
-		promotions: z.array(
-			z.looseObject({
-				promotionId: identifier.nullish(),
-				title: z.string().nullish(),
-				startDateTime: z.string().nullish(),
-				endDateTime: z.string().nullish(),
-				countries: z
-					.array(z.looseObject({ countryCode: z.string().nullish() }))
-					.nullish(),
-				promotionType: z.string().nullish(),
-				retailerSpecificPromotion: z.boolean().nullish(),
-				campaign: z
-					.looseObject({
-						name: z.string().nullish(),
-						startDateTime: z.string().nullish(),
-						endDateTime: z.string().nullish(),
-					})
-					.nullish(),
-			}),
-		),
+		promotions: z
+			.array(
+				z.looseObject({
+					promotionId: identifier.nullish(),
+					title: z.string().nullish(),
+					startDateTime: z.string().nullish(),
+					endDateTime: z.string().nullish(),
+					countries: z
+						.array(z.looseObject({ countryCode: z.string().nullish() }))
+						.nullish()
+						.default([]),
+					promotionType: z.string().nullish(),
+					retailerSpecificPromotion: z.boolean().nullish(),
+					campaign: z
+						.looseObject({
+							name: z.string().nullish(),
+							startDateTime: z.string().nullish(),
+							endDateTime: z.string().nullish(),
+						})
+						.nullish(),
+				}),
+			)
+			.default([]),
 	}),
 	'promotions.get': z.looseObject({
 		promotionId: identifier.nullish(),
@@ -2665,7 +2802,8 @@ export const bolcomEndpointOutputSchemas = {
 		endDateTime: z.string().nullish(),
 		countries: z
 			.array(z.looseObject({ countryCode: z.string().nullish() }))
-			.nullish(),
+			.nullish()
+			.default([]),
 		promotionType: z.string().nullish(),
 		retailerSpecificPromotion: z.boolean().nullish(),
 		campaign: z
@@ -2677,20 +2815,23 @@ export const bolcomEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'promotions.listProducts': z.looseObject({
-		products: z.array(
-			z.looseObject({
-				ean: identifier.nullish(),
-				relevanceScores: z
-					.array(
-						z.looseObject({
-							countryCode: z.string().nullish(),
-							relevanceScore: numeric.nullish(),
-						}),
-					)
-					.nullish(),
-				maximumPrice: numeric.nullish(),
-			}),
-		),
+		products: z
+			.array(
+				z.looseObject({
+					ean: identifier.nullish(),
+					relevanceScores: z
+						.array(
+							z.looseObject({
+								countryCode: z.string().nullish(),
+								relevanceScore: numeric.nullish(),
+							}),
+						)
+						.nullish()
+						.default([]),
+					maximumPrice: numeric.nullish(),
+				}),
+			)
+			.default([]),
 	}),
 	'retailers.get': z.looseObject({
 		retailerId: identifier.nullish(),
@@ -2699,7 +2840,7 @@ export const bolcomEndpointOutputSchemas = {
 		vatNumber: z.string().nullish(),
 		kvkNumber: z.string().nullish(),
 		registrationDateTime: z.json().nullish(),
-		countryAvailability: z.array(z.string()).nullish(),
+		countryAvailability: z.array(z.string()).nullish().default([]),
 	}),
 	'retailers.getRatings': z.looseObject({
 		retailerId: identifier.nullish(),
@@ -2725,10 +2866,11 @@ export const bolcomEndpointOutputSchemas = {
 							.array(
 								z.looseObject({
 									week: z.string().nullish(),
-									reasons: z.array(z.string()).nullish(),
+									reasons: z.array(z.string()).nullish().default([]),
 								}),
 							)
-							.nullish(),
+							.nullish()
+							.default([]),
 						monitorPeriod: z
 							.looseObject({
 								startWeek: z.string().nullish(),
@@ -2755,7 +2897,8 @@ export const bolcomEndpointOutputSchemas = {
 							preProportionalPoints: numeric.nullish(),
 						}),
 					)
-					.nullish(),
+					.nullish()
+					.default([]),
 			})
 			.nullish(),
 		qualityScore: z
@@ -2777,10 +2920,12 @@ export const bolcomEndpointOutputSchemas = {
 										aggregationLevel: z.string().nullish(),
 									}),
 								)
-								.nullish(),
+								.nullish()
+								.default([]),
 						}),
 					)
-					.nullish(),
+					.nullish()
+					.default([]),
 			})
 			.nullish(),
 	}),
@@ -2808,17 +2953,19 @@ export const bolcomEndpointOutputSchemas = {
 		excluded: z.boolean().nullish(),
 	}),
 	'subscriptions.list': z.looseObject({
-		subscriptions: z.array(
-			z.looseObject({
-				id: identifier.nullish(),
-				resources: z.array(z.string()).nullish(),
-				eventDestination: z.string().nullish(),
-				subscriptionType: z.string().nullish(),
-				enabled: z.boolean().nullish(),
-				identity: z.string().nullish(),
-				autoDisabledReason: z.string().nullish(),
-			}),
-		),
+		subscriptions: z
+			.array(
+				z.looseObject({
+					id: identifier.nullish(),
+					resources: z.array(z.string()).nullish().default([]),
+					eventDestination: z.string().nullish(),
+					subscriptionType: z.string().nullish(),
+					enabled: z.boolean().nullish(),
+					identity: z.string().nullish(),
+					autoDisabledReason: z.string().nullish(),
+				}),
+			)
+			.default([]),
 	}),
 	'subscriptions.create': z
 		.looseObject({
@@ -2840,7 +2987,7 @@ export const bolcomEndpointOutputSchemas = {
 		),
 	'subscriptions.get': z.looseObject({
 		id: identifier.nullish(),
-		resources: z.array(z.string()).nullish(),
+		resources: z.array(z.string()).nullish().default([]),
 		eventDestination: z.string().nullish(),
 		subscriptionType: z.string().nullish(),
 		enabled: z.boolean().nullish(),
@@ -2851,13 +2998,15 @@ export const bolcomEndpointOutputSchemas = {
 	'subscriptions.delete': z.null(),
 	'subscriptions.cleanup': z.null(),
 	'subscriptions.getKeys': z.looseObject({
-		signatureKeys: z.array(
-			z.looseObject({
-				id: identifier.nullish(),
-				type: z.string().nullish(),
-				publicKey: z.string().nullish(),
-			}),
-		),
+		signatureKeys: z
+			.array(
+				z.looseObject({
+					id: identifier.nullish(),
+					type: z.string().nullish(),
+					publicKey: z.string().nullish(),
+				}),
+			)
+			.default([]),
 	}),
 	'subscriptions.sendTest': z
 		.looseObject({
