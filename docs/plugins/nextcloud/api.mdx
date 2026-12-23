@@ -1,0 +1,1815 @@
+---
+title: "Nextcloud API reference"
+sidebarTitle: "API"
+description: "API reference for the Nextcloud plugin in Corsair: every `nextcloud.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read the signed-in user ID and profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `displayname` | `string \| null` | No | — |
+
+
+
+---
+
+## Calendar
+
+### create
+
+`calendar.create`
+
+Create a new resource without overwriting. May notify attendees.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nextcloud.api.calendar.create({
+	collection: 'personal',
+	name: 'item.ics',
+	file: { filename: 'memo.txt', contentType: 'text/plain', base64: 'SGk=' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+### delete
+
+`calendar.delete`
+
+Delete the resource. May notify attendees.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nextcloud.api.calendar.delete({ collection: 'personal', name: 'item.ics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### download
+
+`calendar.download`
+
+Download the complete ics resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.calendar.download({ collection: 'personal', name: 'item.ics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### list
+
+`calendar.list`
+
+List available calendars.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.calendar.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `xml` | `string` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  href: string,
+  status?: string,
+  properties: {
+    status: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listItems
+
+`calendar.listItems`
+
+List resource names and ETags in the collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.calendar.listItems({ collection: 'personal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `xml` | `string` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  href: string,
+  status?: string,
+  properties: {
+    status: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replace
+
+`calendar.replace`
+
+Replace the complete resource, losing omitted data. May notify attendees.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nextcloud.api.calendar.replace({
+	collection: 'personal',
+	name: 'item.ics',
+	file: { filename: 'memo.txt', contentType: 'text/plain', base64: 'SGk=' },
+	etag: '"v1"',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `etag` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## Contacts
+
+### create
+
+`contacts.create`
+
+Create a new resource without overwriting.
+
+**Risk:** `write`
+
+```ts
+await corsair.nextcloud.api.contacts.create({
+	collection: 'contacts',
+	name: 'item.vcf',
+	file: { filename: 'memo.txt', contentType: 'text/plain', base64: 'SGk=' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+### delete
+
+`contacts.delete`
+
+Delete the resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nextcloud.api.contacts.delete({ collection: 'contacts', name: 'item.vcf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### download
+
+`contacts.download`
+
+Download the complete vcf resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.contacts.download({ collection: 'contacts', name: 'item.vcf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### list
+
+`contacts.list`
+
+List available address books.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.contacts.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `xml` | `string` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  href: string,
+  status?: string,
+  properties: {
+    status: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listItems
+
+`contacts.listItems`
+
+List resource names and ETags in the collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.contacts.listItems({ collection: 'contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `xml` | `string` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  href: string,
+  status?: string,
+  properties: {
+    status: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replace
+
+`contacts.replace`
+
+Replace the complete resource, losing omitted data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nextcloud.api.contacts.replace({
+	collection: 'contacts',
+	name: 'item.vcf',
+	file: { filename: 'memo.txt', contentType: 'text/plain', base64: 'SGk=' },
+	etag: '"v1"',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `etag` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## Files
+
+### copy
+
+`files.copy`
+
+Copy an item without overwriting its destination.
+
+**Risk:** `write`
+
+```ts
+await corsair.nextcloud.api.files.copy({ path: 'docs/a.txt', destination: 'copy.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+| `destination` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### createFolder
+
+`files.createFolder`
+
+Create a folder without replacing an existing entry.
+
+**Risk:** `write`
+
+```ts
+await corsair.nextcloud.api.files.createFolder({ path: 'docs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### delete
+
+`files.delete`
+
+Delete the resource. Folder deletion is recursive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nextcloud.api.files.delete({ path: 'docs/a.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### download
+
+`files.download`
+
+Download a file by relative path.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.files.download({ path: 'docs/a.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### list
+
+`files.list`
+
+List files and folders in the account root.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.files.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `xml` | `string` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  href: string,
+  status?: string,
+  properties: {
+    status: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listFolder
+
+`files.listFolder`
+
+List a folder and its immediate children.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.files.listFolder({ path: 'docs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `xml` | `string` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  href: string,
+  status?: string,
+  properties: {
+    status: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### move
+
+`files.move`
+
+Move an item without overwriting its destination.
+
+**Risk:** `write`
+
+```ts
+await corsair.nextcloud.api.files.move({ path: 'docs/a.txt', destination: 'copy.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+| `destination` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### replace
+
+`files.replace`
+
+Replace the complete resource, losing omitted data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nextcloud.api.files.replace({
+	path: 'docs/a.txt',
+	file: { filename: 'memo.txt', contentType: 'text/plain', base64: 'SGk=' },
+	etag: '"v1"',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `etag` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+### setFavorite
+
+`files.setFavorite`
+
+Set or clear a favorite.
+
+**Risk:** `write`
+
+```ts
+await corsair.nextcloud.api.files.setFavorite({ path: 'docs/a.txt', favorite: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+| `favorite` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `xml` | `string` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  href: string,
+  status?: string,
+  properties: {
+    status: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### stat
+
+`files.stat`
+
+Read properties and ETag of a file or folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.files.stat({ path: 'docs/a.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `xml` | `string` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  href: string,
+  status?: string,
+  properties: {
+    status: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`files.upload`
+
+Create a new resource without overwriting.
+
+**Risk:** `write`
+
+```ts
+await corsair.nextcloud.api.files.upload({
+	path: 'docs/a.txt',
+	file: { filename: 'memo.txt', contentType: 'text/plain', base64: 'SGk=' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## Notes
+
+### create
+
+`notes.create`
+
+Create a note.
+
+**Risk:** `write`
+
+```ts
+await corsair.nextcloud.api.notes.create({ title: 'New note', category: 'Category/Sub Category', content: 'New note\n and something more' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | — |
+| `content` | `string` | No | — |
+| `category` | `string` | No | — |
+| `favorite` | `boolean` | No | — |
+| `modified` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `etag` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`notes.delete`
+
+Delete the note.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nextcloud.api.notes.delete({ id: 76 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null \| never[] \| true \| "" \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+null | never[] | true | "" | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### deleteAttachment
+
+`notes.deleteAttachment`
+
+Delete an attachment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nextcloud.api.notes.deleteAttachment({ id: 76, path: '.attachments.76/memo.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `path` | `string` | Yes | — |
+
+
+
+**Output:** `null \| never[] \| true \| "" \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+null | never[] | true | "" | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### downloadAttachment
+
+`notes.downloadAttachment`
+
+Download an attachment using the path in the note.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.notes.downloadAttachment({ id: 76, path: '.attachments.76/memo.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `path` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### get
+
+`notes.get`
+
+Read a note with its ETag.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.notes.get({ id: 76 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `etag` | `string \| null` | No | — |
+
+
+
+---
+
+### getSettings
+
+`notes.getSettings`
+
+Read note preferences.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.notes.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notesPath` | `string` | Yes | — |
+| `fileSuffix` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`notes.list`
+
+List notes and return the next chunk cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.notes.list({ chunkSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string` | No | — |
+| `chunkSize` | `number` | No | — |
+| `chunkCursor` | `string` | No | — |
+| `pruneBefore` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notes` | `object[]` | Yes | — |
+| `chunkCursor` | `string \| null` | Yes | — |
+| `lastModified` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  id: string | number,
+  title?: string | null,
+  content?: string | null,
+  category?: string | null,
+  etag?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`notes.update`
+
+Edit supplied fields. Supply the previous ETag to prevent lost changes.
+
+**Risk:** `write`
+
+```ts
+await corsair.nextcloud.api.notes.update({
+	title: 'New note',
+	category: 'Category/Sub Category',
+	content: 'New note\n and something more',
+	id: 76,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | — |
+| `content` | `string` | No | — |
+| `category` | `string` | No | — |
+| `favorite` | `boolean` | No | — |
+| `modified` | `number` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `etag` | `string \| null` | No | — |
+
+
+
+---
+
+### updateSettings
+
+`notes.updateSettings`
+
+Edit note preferences.
+
+**Risk:** `write`
+
+```ts
+await corsair.nextcloud.api.notes.updateSettings({ fileSuffix: '.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileSuffix` | `string` | No | — |
+| `notesPath` | `string` | No | — |
+| `noteMode` | `rich \| edit \| preview` | No | — |
+| `showHidden` | `boolean` | No | — |
+| `loadRecentOnStartUp` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notesPath` | `string` | Yes | — |
+| `fileSuffix` | `string` | Yes | — |
+
+
+
+---
+
+### uploadAttachment
+
+`notes.uploadAttachment`
+
+Attach a file and return its relative name.
+
+**Risk:** `write`
+
+```ts
+await corsair.nextcloud.api.notes.uploadAttachment({
+	id: 76,
+	file: { filename: 'memo.txt', contentType: 'text/plain', base64: 'SGk=' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | Yes | — |
+
+
+
+---
+
+## Shares
+
+### accept
+
+`shares.accept`
+
+Accept a federated share.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nextcloud.api.shares.accept({ id: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null \| never[] \| true \| "" \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+null | never[] | true | "" | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### create
+
+`shares.create`
+
+Grant access. Type 3 creates a public link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nextcloud.api.shares.create({ path: '/docs/a.txt', shareType: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+| `shareType` | `number` | Yes | — |
+| `shareWith` | `string` | No | — |
+| `sendMail` | `boolean` | No | — |
+| `permissions` | `number` | No | — |
+| `password` | `string` | No | — |
+| `expireDate` | `string` | No | — |
+| `note` | `string` | No | — |
+| `label` | `string` | No | — |
+| `publicUpload` | `boolean` | No | — |
+| `attributes` | `string` | No | — |
+
+
+
+**Output:** `object \| string \| number`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  path?: string | null,
+  share_type?: string | number | null
+} | string | number
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### decline
+
+`shares.decline`
+
+Decline a federated share.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nextcloud.api.shares.decline({ id: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null \| never[] \| true \| "" \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+null | never[] | true | "" | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`shares.delete`
+
+Revoke a share.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nextcloud.api.shares.delete({ id: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null \| never[] \| true \| "" \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+null | never[] | true | "" | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### deleteRemote
+
+`shares.deleteRemote`
+
+Remove a federated share.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nextcloud.api.shares.deleteRemote({ id: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null \| never[] \| true \| "" \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+null | never[] | true | "" | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`shares.get`
+
+Read a share.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.shares.get({ id: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  path?: string | null,
+  share_type?: string | number | null
+} | {
+  id: string | number,
+  path?: string | null,
+  share_type?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getRemote
+
+`shares.getRemote`
+
+Read a federated share.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.shares.getRemote({ id: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  path?: string | null,
+  share_type?: string | number | null
+} | {
+  id: string | number,
+  path?: string | null,
+  share_type?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`shares.list`
+
+List local shares.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.shares.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | No | — |
+| `shared_with_me` | `boolean` | No | — |
+| `reshares` | `boolean` | No | — |
+| `subfiles` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  path?: string | null,
+  share_type?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listPending
+
+`shares.listPending`
+
+List pending federated shares.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.shares.listPending({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  path?: string | null,
+  share_type?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listRemote
+
+`shares.listRemote`
+
+List accepted federated shares.
+
+**Risk:** `read`
+
+```ts
+await corsair.nextcloud.api.shares.listRemote({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  path?: string | null,
+  share_type?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### sendEmail
+
+`shares.sendEmail`
+
+Email the share recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nextcloud.api.shares.sendEmail({ id: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `password` | `string` | No | — |
+
+
+
+**Output:** `null \| never[] \| true \| "" \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+null | never[] | true | "" | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`shares.update`
+
+Change access or expiration for a share.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nextcloud.api.shares.update({ id: 4, permissions: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `permissions` | `number` | No | — |
+| `password` | `string` | No | — |
+| `expireDate` | `string` | No | — |
+| `note` | `string` | No | — |
+| `label` | `string` | No | — |
+| `publicUpload` | `boolean` | No | — |
+| `attributes` | `string` | No | — |
+
+
+
+**Output:** `object \| null \| never[] \| true \| ""`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  path?: string | null,
+  share_type?: string | number | null
+} | null | never[] | true | "" | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
