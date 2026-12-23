@@ -56,17 +56,43 @@ describe('tiktok plugin', () => {
 			'videos.post',
 			'videos.upload',
 		]);
-		// `unknown` because the manifest's definitions are untyped JSON Schema.
-		const { properties } = tiktokDefinitions.PublishStatus as unknown as {
-			properties: { data: { properties: { status: { enum: string[] } } } };
+		const operation = (id: string) => {
+			const found = tiktokOperations.find((o) => o.id === id);
+			if (!found) throw new Error(`no operation ${id}`);
+			return found;
 		};
-		const statuses = properties.data.properties.status.enum;
-		for (const { job } of jobs) {
-			expect(tiktokOperations.some((o) => o.id === job.status.op)).toBe(true);
-			// Every status TikTok documents either ends the job or is still processing.
-			expect([...job.status.done, ...job.status.failed].sort()).toEqual(
-				statuses.filter((s) => !s.startsWith('PROCESSING_')).sort(),
-			);
+		// The field a dot path names in an operation's documented result.
+		type Field = {
+			type?: string;
+			enum?: string[];
+			properties?: Record<string, Field>;
+		};
+		// `unknown` because the manifest's definitions are untyped JSON Schema.
+		const definitions = tiktokDefinitions as unknown as Record<string, Field>;
+		const fieldAt = (id: string, path: string) =>
+			path
+				.split('.')
+				.reduce<Field | undefined>(
+					(field, key) => field?.properties?.[key],
+					definitions[String(operation(id).output?.$ref)],
+				);
+		for (const { id, job } of jobs) {
+			expect(fieldAt(id, job.idPath)?.type).toBe('string');
+			expect(operation(job.status.op).input.required).toEqual([
+				job.status.idArg,
+			]);
+			expect(job.status.done).toEqual([
+				'SEND_TO_USER_INBOX',
+				'PUBLISH_COMPLETE',
+			]);
+			expect(job.status.failed).toEqual(['FAILED']);
+			// Every other status TikTok documents is still processing.
+			expect(fieldAt(job.status.op, job.status.statusPath)?.enum).toEqual([
+				'PROCESSING_UPLOAD',
+				'PROCESSING_DOWNLOAD',
+				...job.status.done,
+				...job.status.failed,
+			]);
 		}
 	});
 
