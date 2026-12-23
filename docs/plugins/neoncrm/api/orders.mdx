@@ -149,13 +149,13 @@ await corsair.neoncrm.api.orders.addPayment({
 
 `orders.calculate`
 
-Calculate the total cost of the order
+Calculate the total cost of the order. sendAcknowledgeEmail can email the constituent. sendSystemEmail can email the constituent.
 
 **Risk:** `read`
 
 ```ts
 await corsair.neoncrm.api.orders.calculate({
-	body: { id: '12', orderDate: 'support', accountId: '12' },
+	body: { id: '12', orderDate: '2027-01-01T12:00:00Z', accountId: '12' },
 });
 ```
 
@@ -554,13 +554,13 @@ await corsair.neoncrm.api.orders.calculate({
 
 `orders.create`
 
-Create a store order
+Create a store order. sendAcknowledgeEmail can email the constituent. sendSystemEmail can email the constituent.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.neoncrm.api.orders.create({
-	body: { id: '12', orderDate: 'support', accountId: '12' },
+	body: { id: '12', orderDate: '2027-01-01T12:00:00Z', accountId: '12' },
 });
 ```
 
@@ -1080,7 +1080,7 @@ await corsair.neoncrm.api.orders.get({ id: 12 });
 
 `orders.listShippingMethod`
 
-Get a list of shipping methods
+Get a list of shipping methods. sendAcknowledgeEmail can email the constituent.
 
 **Risk:** `read`
 
@@ -1232,8 +1232,13 @@ Search for orders
 ```ts
 await corsair.neoncrm.api.orders.search({
 	body: {
-		searchFields: [{ field: 'support', operator: 'EQUAL' }],
-		outputFields: [{}],
+		outputFields: ['Account ID'],
+		searchFields: [{
+			field: 'Account ID',
+			operator: 'IN_RANGE',
+			valueList: ['1', '100'],
+		}],
+		pagination: { currentPage: 0, pageSize: 10 },
 	},
 });
 ```
@@ -1253,9 +1258,9 @@ await corsair.neoncrm.api.orders.search({
     field?: string | null,
     operator?: string | null,
     value?: string | null,
-    valueList?: Record<string, JsonValue>[] | null
+    valueList?: (string | number)[] | null
   }[] | null,
-  outputFields?: Record<string, JsonValue>[] | null,
+  outputFields?: (string | number)[] | null,
   pagination?: {
     currentPage?: number | null,
     pageSize?: number | null,

@@ -1,7 +1,7 @@
 ---
 title: "Neon CRM API: Campaigns"
 sidebarTitle: "Campaigns"
-description: "Neon CRM API reference for Campaigns: 7 `neoncrm.api.*` operations with input and output types."
+description: "Neon CRM API reference for Campaigns: 8 `neoncrm.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -51,16 +51,16 @@ await corsair.neoncrm.api.campaigns.addFundraiserToCampaign({
 
 ---
 
-## createCampaign
+## createActive
 
-`campaigns.createCampaign`
+`campaigns.createActive`
 
-Creates a campaign
+Create a campaign with an explicit publication status.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.neoncrm.api.campaigns.createCampaign({
+await corsair.neoncrm.api.campaigns.createActive({
 	body: { id: '12', name: 'Support' },
 });
 ```
@@ -98,6 +98,106 @@ await corsair.neoncrm.api.campaigns.createCampaign({
   } | null,
   pageContent?: string | null,
   status?: string | null,
+  goal?: number | null,
+  campaignPageUrl?: string | null,
+  donationFormUrl?: string | null,
+  statistics?: {
+    donationCount?: number | null,
+    donationAmount?: number | null,
+    pledgeCount?: number | null,
+    pledgeAmount?: number | null,
+    eventRegistrationCount?: number | null,
+    eventRegistrationAmount?: number | null,
+    grandTotal?: number | null
+  } | null,
+  socialFundraising?: {
+    enabled?: boolean | null,
+    fundraisersCount?: number | null,
+    createFundraiserUrl?: string | null,
+    fundraiserListUrl?: string | null,
+    fundraisingPageContent?: string | null,
+    statistics?: {
+      donationCount?: number | null,
+      donationAmount?: number | null,
+      pledgeCount?: number | null,
+      pledgeAmount?: number | null,
+      eventRegistrationCount?: number | null,
+      eventRegistrationAmount?: number | null,
+      grandTotal?: number | null
+    } | null
+  } | null,
+  craInfo?: {
+    advantageAmount?: number | null,
+    advantageDescription?: string | null
+  } | null,
+  taxDeductibleInfo?: {
+    nonDeductibleAmount?: number | null,
+    nonDeductibleDescription?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## createCampaign
+
+`campaigns.createCampaign`
+
+Create an inactive campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.neoncrm.api.campaigns.createCampaign({
+	body: { name: 'Spring drive', status: 'INACTIVE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  code?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  fund?: {
+    id?: number | string | null,
+    name?: string | null,
+    status: INACTIVE
+  } | null,
+  purpose?: {
+    id?: number | string | null,
+    name?: string | null,
+    status: INACTIVE
+  } | null,
+  parentCampaign?: {
+    id?: number | string | null,
+    name?: string | null,
+    status: INACTIVE
+  } | null,
+  pageContent?: string | null,
+  status: INACTIVE,
   goal?: number | null,
   campaignPageUrl?: string | null,
   donationFormUrl?: string | null,
@@ -317,7 +417,7 @@ Gets peer-to-peer fundraiser list
 **Risk:** `read`
 
 ```ts
-await corsair.neoncrm.api.campaigns.getPeer2PeerFundraiser({ currentPage: 1, pageSize: 10, id: 12 });
+await corsair.neoncrm.api.campaigns.getPeer2PeerFundraiser({ currentPage: 0, pageSize: 10, id: 12 });
 ```
 
 **Input**

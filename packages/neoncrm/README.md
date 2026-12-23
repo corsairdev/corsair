@@ -19,6 +19,6 @@ const app = createCorsair({ plugins: [neoncrm({
 const result = await app.neoncrm.api.properties.currentSystemUser({});
 ```
 
-Use accounts.list and accounts.search to find account IDs. Pass currentPage and pageSize for pages. Event calls cover legacy events only. A refund can move funds. Check the payment before repeating an interrupted request. Configure webhook destinations with the API, but the webhook payloads have no published signature. Read responses omit callback credentials, custom authentication parameters and stored payment tokens.
+Use accounts.list and accounts.search to find account IDs. Pages start at currentPage 0. Set pageSize to control the number of records. Event calls cover legacy events only. A refund can move funds. Check the payment before repeating an interrupted request. Configure webhook destinations with the API, but the webhook payloads have no published signature. Read responses omit callback credentials, custom authentication parameters and stored payment tokens.
 
 [API reference](https://developer.neoncrm.com/api-v2/)

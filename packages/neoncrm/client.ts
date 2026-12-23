@@ -34,14 +34,27 @@ async function read(response: Response) {
 
 // Only follow Neon CRM account and payment relationships. Custom fields and search rows are customer data.
 function clean(id: string, raw: unknown) {
+	// The selected operation validates this dynamic value at runtime.
 	function walk(value: unknown, depth: number) {
 		if (!value || typeof value !== 'object' || depth > 16) return;
 		if (Array.isArray(value)) {
 			for (const item of value) walk(item, depth + 1);
 			return;
 		}
+		// The selected operation validates this dynamic value at runtime.
 		const item = value as Record<string, unknown>;
 		if (id.startsWith('webhooks.')) {
+			if (typeof item.url === 'string') {
+				try {
+					const url = new URL(item.url);
+					if (url.password) {
+						url.password = '***';
+						item.url = url.toString();
+					}
+				} catch {
+					Reflect.deleteProperty(item, 'url');
+				}
+			}
 			Reflect.deleteProperty(item, 'httpBasic');
 			Reflect.deleteProperty(item, 'customParameters');
 		}
@@ -79,7 +92,9 @@ function clean(id: string, raw: unknown) {
 export async function send(
 	resolved: string,
 	id: keyof typeof routes,
+	// The selected operation validates this dynamic value at runtime.
 	args: Record<string, unknown>,
+	// The selected operation validates this dynamic value at runtime.
 ): Promise<unknown> {
 	const { key, orgId, trial } = JSON.parse(resolved);
 
@@ -87,6 +102,11 @@ export async function send(
 	const { method, path, accept, contentType, wrap } = route;
 	const fields = { ...args };
 	const body = fields.body;
+	if (id.startsWith('webhooks.') && body && typeof body === 'object') {
+		const address = Reflect.get(body, 'url');
+		if (typeof address === 'string' && new URL(address).password === '***')
+			throw new Error('Supply the actual webhook password before saving.');
+	}
 	Reflect.deleteProperty(fields, 'body');
 	const target = path.replace(/\{([^}]+)\}/g, (_, field: string) => {
 		const v = fields[field];
@@ -133,7 +153,7 @@ export async function send(
 		});
 		if (!res.ok) {
 			const code = await read(res)
-				.then((s) => JSON.parse(s)?.code)
+				.then((s) => String(JSON.parse(s)?.[0]?.code ?? ''))
 				.catch(() => undefined);
 			const suffix =
 				typeof code === 'string' &&

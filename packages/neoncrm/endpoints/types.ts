@@ -133,7 +133,7 @@ export const neoncrmEndpointInputSchemas = {
 								.nullish(),
 						})
 						.nullish(),
-					sendSystemEmail: z.boolean().nullish(),
+					sendSystemEmail: z.literal(false).default(false),
 					email1OptOut: z.boolean().nullish(),
 					origin: z
 						.looseObject({
@@ -292,7 +292,7 @@ export const neoncrmEndpointInputSchemas = {
 								.nullish(),
 						})
 						.nullish(),
-					sendSystemEmail: z.boolean().nullish(),
+					sendSystemEmail: z.literal(false).default(false),
 					email1OptOut: z.boolean().nullish(),
 					origin: z
 						.looseObject({
@@ -432,11 +432,11 @@ export const neoncrmEndpointInputSchemas = {
 						field: z.string().nullish(),
 						operator: z.string().nullish(),
 						value: z.string().nullish(),
-						valueList: z.array(map).nullish(),
+						valueList: z.array(z.union([z.string(), z.number()])).nullish(),
 					}),
 				)
 				.nullish(),
-			outputFields: z.array(map).nullish(),
+			outputFields: z.array(z.union([z.string(), z.number()])).nullish(),
 			pagination: z
 				.looseObject({
 					currentPage: z.number().nullish(),
@@ -898,7 +898,6 @@ export const neoncrmEndpointInputSchemas = {
 		}),
 	}),
 	'accounts.getContact': z.strictObject({ id: segment, contactId: segment }),
-	'accounts.delete': z.strictObject({ id: segment, contactId: segment }),
 	'accounts.patchContact': z.strictObject({
 		id: segment,
 		contactId: segment,
@@ -1174,11 +1173,11 @@ export const neoncrmEndpointInputSchemas = {
 						field: z.string().nullish(),
 						operator: z.string().nullish(),
 						value: z.string().nullish(),
-						valueList: z.array(map).nullish(),
+						valueList: z.array(z.union([z.string(), z.number()])).nullish(),
 					}),
 				)
 				.nullish(),
-			outputFields: z.array(map).nullish(),
+			outputFields: z.array(z.union([z.string(), z.number()])).nullish(),
 			pagination: z
 				.looseObject({
 					currentPage: z.number().nullish(),
@@ -1465,25 +1464,25 @@ export const neoncrmEndpointInputSchemas = {
 				.looseObject({
 					id: identifier.nullish(),
 					name: z.string().nullish(),
-					status: z.string().nullish(),
+					status: z.literal('INACTIVE').default('INACTIVE'),
 				})
 				.nullish(),
 			purpose: z
 				.looseObject({
 					id: identifier.nullish(),
 					name: z.string().nullish(),
-					status: z.string().nullish(),
+					status: z.literal('INACTIVE').default('INACTIVE'),
 				})
 				.nullish(),
 			parentCampaign: z
 				.looseObject({
 					id: identifier.nullish(),
 					name: z.string().nullish(),
-					status: z.string().nullish(),
+					status: z.literal('INACTIVE').default('INACTIVE'),
 				})
 				.nullish(),
 			pageContent: z.string().nullish(),
-			status: z.string().nullish(),
+			status: z.literal('INACTIVE').default('INACTIVE'),
 			goal: z.number().nullish(),
 			campaignPageUrl: z.string().nullish(),
 			donationFormUrl: z.string().nullish(),
@@ -1706,15 +1705,6 @@ export const neoncrmEndpointInputSchemas = {
 			component: z.string(),
 		}),
 	}),
-	'customFields.update': z.strictObject({
-		groupId: segment,
-		body: z.strictObject({
-			id: identifier.nullish(),
-			displayName: z.string(),
-			description: z.string().nullish(),
-		}),
-	}),
-	'customFields.delete': z.strictObject({ groupId: segment }),
 	'customFields.get': z.strictObject({ id: segment }),
 	'customFields.updateCustomFields': z.strictObject({
 		id: segment,
@@ -2027,11 +2017,11 @@ export const neoncrmEndpointInputSchemas = {
 						field: z.string().nullish(),
 						operator: z.string().nullish(),
 						value: z.string().nullish(),
-						valueList: z.array(map).nullish(),
+						valueList: z.array(z.union([z.string(), z.number()])).nullish(),
 					}),
 				)
 				.nullish(),
-			outputFields: z.array(map).nullish(),
+			outputFields: z.array(z.union([z.string(), z.number()])).nullish(),
 			pagination: z
 				.looseObject({
 					currentPage: z.number().nullish(),
@@ -3230,11 +3220,11 @@ export const neoncrmEndpointInputSchemas = {
 						field: z.string().nullish(),
 						operator: z.string().nullish(),
 						value: z.string().nullish(),
-						valueList: z.array(map).nullish(),
+						valueList: z.array(z.union([z.string(), z.number()])).nullish(),
 					}),
 				)
 				.nullish(),
-			outputFields: z.array(map).nullish(),
+			outputFields: z.array(z.union([z.string(), z.number()])).nullish(),
 			pagination: z
 				.looseObject({
 					currentPage: z.number().nullish(),
@@ -3424,11 +3414,11 @@ export const neoncrmEndpointInputSchemas = {
 						field: z.string().nullish(),
 						operator: z.string().nullish(),
 						value: z.string().nullish(),
-						valueList: z.array(map).nullish(),
+						valueList: z.array(z.union([z.string(), z.number()])).nullish(),
 					}),
 				)
 				.nullish(),
-			outputFields: z.array(map).nullish(),
+			outputFields: z.array(z.union([z.string(), z.number()])).nullish(),
 			pagination: z
 				.looseObject({
 					currentPage: z.number().nullish(),
@@ -6068,11 +6058,11 @@ export const neoncrmEndpointInputSchemas = {
 						field: z.string().nullish(),
 						operator: z.string().nullish(),
 						value: z.string().nullish(),
-						valueList: z.array(map).nullish(),
+						valueList: z.array(z.union([z.string(), z.number()])).nullish(),
 					}),
 				)
 				.nullish(),
-			outputFields: z.array(map).nullish(),
+			outputFields: z.array(z.union([z.string(), z.number()])).nullish(),
 			pagination: z
 				.looseObject({
 					currentPage: z.number().nullish(),
@@ -6777,11 +6767,11 @@ export const neoncrmEndpointInputSchemas = {
 						field: z.string().nullish(),
 						operator: z.string().nullish(),
 						value: z.string().nullish(),
-						valueList: z.array(map).nullish(),
+						valueList: z.array(z.union([z.string(), z.number()])).nullish(),
 					}),
 				)
 				.nullish(),
-			outputFields: z.array(map).nullish(),
+			outputFields: z.array(z.union([z.string(), z.number()])).nullish(),
 			pagination: z
 				.looseObject({
 					currentPage: z.number().nullish(),
@@ -7352,17 +7342,6 @@ export const neoncrmEndpointInputSchemas = {
 		}),
 	}),
 	'volunteerGroups.delete': z.strictObject({ id: segment }),
-	'volunteerGroups.createOrUpdate': z.strictObject({
-		body: z.strictObject({
-			id: identifier.nullish(),
-			name: z.string(),
-			description: z.string().nullish(),
-			totalVolunteers: z.number().nullish(),
-			hours: z.number().nullish(),
-			expenses: z.number().nullish(),
-			mileages: z.number().nullish(),
-		}),
-	}),
 	'volunteerGroups.addVolunteers': z.strictObject({
 		id: segment,
 		body: z.strictObject({ accountIds: z.array(identifier) }),
@@ -7593,23 +7572,6 @@ export const neoncrmEndpointInputSchemas = {
 		id: segment,
 		body: z.strictObject({ accountIds: z.array(identifier) }),
 	}),
-	'volunteerRoles.createOrUpdate': z.strictObject({
-		body: z.strictObject({
-			id: identifier.nullish(),
-			name: z.string(),
-			description: z.string().nullish(),
-			statusColor: z.string(),
-			status: z.string(),
-			timestamps: z
-				.looseObject({
-					createdBy: z.string().nullish(),
-					createdDateTime: z.string().nullish(),
-					lastModifiedBy: z.string().nullish(),
-					lastModifiedDateTime: z.string().nullish(),
-				})
-				.nullish(),
-		}),
-	}),
 	'volunteerRoles.list': z.strictObject({
 		pageSize: z.number().optional(),
 		currentPage: z.number().optional(),
@@ -7838,50 +7800,6 @@ export const neoncrmEndpointInputSchemas = {
 		roleIds: z.string().optional(),
 		shiftIds: z.string().optional(),
 		statusList: z.array(z.string()).optional(),
-	}),
-	'volunteerTimeSheets.createOrUpdate': z.strictObject({
-		body: z.strictObject({
-			id: identifier.nullish(),
-			accountId: identifier,
-			projectId: identifier.nullish(),
-			weekOf: z.string(),
-			timeSheetItems: z
-				.array(
-					z.looseObject({
-						id: identifier.nullish(),
-						timeSheetId: identifier.nullish(),
-						shiftId: identifier.nullish(),
-						roleId: identifier.nullish(),
-						date: z.string().nullish(),
-						hours: z.number().nullish(),
-						expenses: z.number().nullish(),
-						mileages: z.number().nullish(),
-						timestamps: z
-							.looseObject({
-								createdBy: z.string().nullish(),
-								createdDateTime: z.string().nullish(),
-								lastModifiedBy: z.string().nullish(),
-								lastModifiedDateTime: z.string().nullish(),
-							})
-							.nullish(),
-					}),
-				)
-				.nullish(),
-			status: z.string(),
-			totalHours: z.number().nullish(),
-			totalExpenses: z.number().nullish(),
-			totalMileages: z.number().nullish(),
-			approvalDatetime: z.string().nullish(),
-			approvalBy: z.string().nullish(),
-			timestamps: z
-				.looseObject({
-					createdBy: z.string().nullish(),
-					createdDateTime: z.string().nullish(),
-					lastModifiedBy: z.string().nullish(),
-					lastModifiedDateTime: z.string().nullish(),
-				})
-				.nullish(),
-		}),
 	}),
 	'volunteerTimeSheets.get': z.strictObject({ id: segment }),
 	'volunteerTimeSheets.delete': z.strictObject({ id: segment }),
@@ -8715,6 +8633,509 @@ export const neoncrmEndpointInputSchemas = {
 		householdId: identifier.optional(),
 		accountId: identifier.optional(),
 	}),
+	'accounts.deleteContact': z.strictObject({ id: segment, contactId: segment }),
+	'customFields.deleteGroup': z.strictObject({ groupId: segment }),
+	'customFields.updateGroup': z.strictObject({
+		groupId: segment,
+		body: z.strictObject({
+			id: identifier.nullish(),
+			displayName: z.string(),
+			description: z.string().nullish(),
+		}),
+	}),
+	'volunteerGroups.create': z.strictObject({
+		body: z.strictObject({
+			name: z.string(),
+			description: z.string().nullish(),
+			totalVolunteers: z.number().nullish(),
+			hours: z.number().nullish(),
+			expenses: z.number().nullish(),
+			mileages: z.number().nullish(),
+		}),
+	}),
+	'volunteerRoles.create': z.strictObject({
+		body: z.strictObject({
+			name: z.string(),
+			description: z.string().nullish(),
+			statusColor: z.string(),
+			status: z.string(),
+			timestamps: z
+				.looseObject({
+					createdBy: z.string().nullish(),
+					createdDateTime: z.string().nullish(),
+					lastModifiedBy: z.string().nullish(),
+					lastModifiedDateTime: z.string().nullish(),
+				})
+				.nullish(),
+		}),
+	}),
+	'volunteerTimeSheets.create': z.strictObject({
+		body: z.strictObject({
+			accountId: identifier,
+			projectId: identifier.nullish(),
+			weekOf: z.string(),
+			timeSheetItems: z
+				.array(
+					z.looseObject({
+						id: identifier.nullish(),
+						timeSheetId: identifier.nullish(),
+						shiftId: identifier.nullish(),
+						roleId: identifier.nullish(),
+						date: z.string().nullish(),
+						hours: z.number().nullish(),
+						expenses: z.number().nullish(),
+						mileages: z.number().nullish(),
+						timestamps: z
+							.looseObject({
+								createdBy: z.string().nullish(),
+								createdDateTime: z.string().nullish(),
+								lastModifiedBy: z.string().nullish(),
+								lastModifiedDateTime: z.string().nullish(),
+							})
+							.nullish(),
+					}),
+				)
+				.nullish(),
+			status: z.string(),
+			totalHours: z.number().nullish(),
+			totalExpenses: z.number().nullish(),
+			totalMileages: z.number().nullish(),
+			approvalDatetime: z.string().nullish(),
+			approvalBy: z.string().nullish(),
+			timestamps: z
+				.looseObject({
+					createdBy: z.string().nullish(),
+					createdDateTime: z.string().nullish(),
+					lastModifiedBy: z.string().nullish(),
+					lastModifiedDateTime: z.string().nullish(),
+				})
+				.nullish(),
+		}),
+	}),
+	'accounts.createWithEmail': z.strictObject({
+		body: z.strictObject({
+			individualAccount: z
+				.looseObject({
+					accountId: identifier.nullish(),
+					noSolicitation: z.boolean().nullish(),
+					login: z
+						.looseObject({
+							username: z.string().nullish(),
+							password: z.string().nullish(),
+						})
+						.nullish(),
+					url: z.string().nullish(),
+					timestamps: z
+						.looseObject({
+							createdBy: z.string().nullish(),
+							createdDateTime: z.string().nullish(),
+							lastModifiedBy: z.string().nullish(),
+							lastModifiedDateTime: z.string().nullish(),
+						})
+						.nullish(),
+					consent: z
+						.looseObject({
+							email: z.string().nullish(),
+							phone: z.string().nullish(),
+							mail: z.string().nullish(),
+							sms: z.string().nullish(),
+							dataSharing: z.string().nullish(),
+						})
+						.nullish(),
+					accountCustomFields: z
+						.array(
+							z.looseObject({
+								id: identifier.nullish(),
+								value: z.string().nullish(),
+								name: z.string().nullish(),
+								optionValues: z.array(z.json()).nullish(),
+							}),
+						)
+						.nullish(),
+					source: z
+						.looseObject({
+							id: identifier.nullish(),
+							name: z.string().nullish(),
+							status: z.string().nullish(),
+						})
+						.nullish(),
+					primaryContact: z
+						.looseObject({
+							accountId: identifier.nullish(),
+							contactId: identifier.nullish(),
+							firstName: z.string().nullish(),
+							middleName: z.string().nullish(),
+							lastName: z.string().nullish(),
+							prefix: z.string().nullish(),
+							suffix: z.string().nullish(),
+							salutation: z.string().nullish(),
+							preferredName: z.string().nullish(),
+							dob: z
+								.looseObject({
+									day: z.string().nullish(),
+									month: z.string().nullish(),
+									year: z.string().nullish(),
+								})
+								.nullish(),
+							gender: z
+								.looseObject({
+									code: z.string().nullish(),
+									name: z.string().nullish(),
+									status: z.string().nullish(),
+								})
+								.nullish(),
+							email1: z.string().nullish(),
+							email2: z.string().nullish(),
+							email3: z.string().nullish(),
+							deceased: z.boolean().nullish(),
+							department: z.string().nullish(),
+							title: z.string().nullish(),
+							primaryContact: z.boolean().nullish(),
+							currentEmployer: z.boolean().nullish(),
+							startDate: z.string().nullish(),
+							endDate: z.string().nullish(),
+							addresses: z
+								.array(
+									z.looseObject({
+										addressId: z.json().nullish(),
+										isPrimaryAddress: z.json().nullish(),
+										type: z.json().nullish(),
+										validAddress: z.json().nullish(),
+										addressLine1: z.json().nullish(),
+										startDate: z.json().nullish(),
+										addressLine2: z.json().nullish(),
+										endDate: z.json().nullish(),
+										addressLine3: z.json().nullish(),
+										addressLine4: z.json().nullish(),
+										city: z.json().nullish(),
+										stateProvince: z.json().nullish(),
+										country: z.json().nullish(),
+										territory: z.json().nullish(),
+										county: z.json().nullish(),
+										zipCode: z.json().nullish(),
+										zipCodeSuffix: z.json().nullish(),
+										phone1: z.json().nullish(),
+										phone1Type: z.json().nullish(),
+										phone2: z.json().nullish(),
+										phone2Type: z.json().nullish(),
+										phone3: z.json().nullish(),
+										phone3Type: z.json().nullish(),
+										fax: z.json().nullish(),
+										faxType: z.json().nullish(),
+									}),
+								)
+								.nullish(),
+						})
+						.nullish(),
+					sendSystemEmail: z.boolean().nullish(),
+					email1OptOut: z.boolean().nullish(),
+					origin: z
+						.looseObject({
+							originDetail: z.string().nullish(),
+							originCategory: z.string().nullish(),
+						})
+						.nullish(),
+					sendTextOptIn: z.boolean().nullish(),
+					smsNumber: z.string().nullish(),
+					company: z
+						.looseObject({
+							id: identifier.nullish(),
+							name: z.string().nullish(),
+							status: z.string().nullish(),
+						})
+						.nullish(),
+					facebookPage: z.string().nullish(),
+					twitterPage: z.string().nullish(),
+					individualTypes: z
+						.array(
+							z.looseObject({
+								id: identifier.nullish(),
+								name: z.string().nullish(),
+								status: z.string().nullish(),
+							}),
+						)
+						.nullish(),
+					roleVoList: z
+						.array(
+							z.looseObject({
+								id: identifier,
+								name: z.string().nullish(),
+								description: z.string().nullish(),
+								color: z
+									.looseObject({
+										id: z.json().nullish(),
+										name: z.json().nullish(),
+										status: z.json().nullish(),
+									})
+									.nullish(),
+							}),
+						)
+						.nullish(),
+				})
+				.nullish(),
+			companyAccount: z
+				.looseObject({
+					accountId: identifier.nullish(),
+					noSolicitation: z.boolean().nullish(),
+					login: z
+						.looseObject({
+							username: z.string().nullish(),
+							password: z.string().nullish(),
+						})
+						.nullish(),
+					url: z.string().nullish(),
+					timestamps: z
+						.looseObject({
+							createdBy: z.string().nullish(),
+							createdDateTime: z.string().nullish(),
+							lastModifiedBy: z.string().nullish(),
+							lastModifiedDateTime: z.string().nullish(),
+						})
+						.nullish(),
+					consent: z
+						.looseObject({
+							email: z.string().nullish(),
+							phone: z.string().nullish(),
+							mail: z.string().nullish(),
+							sms: z.string().nullish(),
+							dataSharing: z.string().nullish(),
+						})
+						.nullish(),
+					accountCustomFields: z
+						.array(
+							z.looseObject({
+								id: identifier.nullish(),
+								value: z.string().nullish(),
+								name: z.string().nullish(),
+								optionValues: z.array(z.json()).nullish(),
+							}),
+						)
+						.nullish(),
+					source: z
+						.looseObject({
+							id: identifier.nullish(),
+							name: z.string().nullish(),
+							status: z.string().nullish(),
+						})
+						.nullish(),
+					primaryContact: z
+						.looseObject({
+							accountId: identifier.nullish(),
+							contactId: identifier.nullish(),
+							firstName: z.string().nullish(),
+							middleName: z.string().nullish(),
+							lastName: z.string().nullish(),
+							prefix: z.string().nullish(),
+							suffix: z.string().nullish(),
+							salutation: z.string().nullish(),
+							preferredName: z.string().nullish(),
+							dob: z
+								.looseObject({
+									day: z.string().nullish(),
+									month: z.string().nullish(),
+									year: z.string().nullish(),
+								})
+								.nullish(),
+							gender: z
+								.looseObject({
+									code: z.string().nullish(),
+									name: z.string().nullish(),
+									status: z.string().nullish(),
+								})
+								.nullish(),
+							email1: z.string().nullish(),
+							email2: z.string().nullish(),
+							email3: z.string().nullish(),
+							deceased: z.boolean().nullish(),
+							department: z.string().nullish(),
+							title: z.string().nullish(),
+							primaryContact: z.boolean().nullish(),
+							currentEmployer: z.boolean().nullish(),
+							startDate: z.string().nullish(),
+							endDate: z.string().nullish(),
+							addresses: z
+								.array(
+									z.looseObject({
+										addressId: z.json().nullish(),
+										isPrimaryAddress: z.json().nullish(),
+										type: z.json().nullish(),
+										validAddress: z.json().nullish(),
+										addressLine1: z.json().nullish(),
+										startDate: z.json().nullish(),
+										addressLine2: z.json().nullish(),
+										endDate: z.json().nullish(),
+										addressLine3: z.json().nullish(),
+										addressLine4: z.json().nullish(),
+										city: z.json().nullish(),
+										stateProvince: z.json().nullish(),
+										country: z.json().nullish(),
+										territory: z.json().nullish(),
+										county: z.json().nullish(),
+										zipCode: z.json().nullish(),
+										zipCodeSuffix: z.json().nullish(),
+										phone1: z.json().nullish(),
+										phone1Type: z.json().nullish(),
+										phone2: z.json().nullish(),
+										phone2Type: z.json().nullish(),
+										phone3: z.json().nullish(),
+										phone3Type: z.json().nullish(),
+										fax: z.json().nullish(),
+										faxType: z.json().nullish(),
+									}),
+								)
+								.nullish(),
+						})
+						.nullish(),
+					sendSystemEmail: z.boolean().nullish(),
+					email1OptOut: z.boolean().nullish(),
+					origin: z
+						.looseObject({
+							originDetail: z.string().nullish(),
+							originCategory: z.string().nullish(),
+						})
+						.nullish(),
+					sendTextOptIn: z.boolean().nullish(),
+					smsNumber: z.string().nullish(),
+					name: z.string(),
+					primaryContactAccountId: identifier.nullish(),
+					companyTypes: z
+						.array(
+							z.looseObject({
+								id: identifier.nullish(),
+								name: z.string().nullish(),
+								status: z.string().nullish(),
+							}),
+						)
+						.nullish(),
+					shippingAddresses: z
+						.array(
+							z.looseObject({
+								addressId: identifier.nullish(),
+								shippingCompanyName: z.string().nullish(),
+								shippingDeliverTo: z.string().nullish(),
+								type: z
+									.looseObject({
+										id: z.json().nullish(),
+										name: z.json().nullish(),
+										status: z.json().nullish(),
+									})
+									.nullish(),
+								addressLine1: z.string().nullish(),
+								addressLine2: z.string().nullish(),
+								addressLine3: z.string().nullish(),
+								addressLine4: z.string().nullish(),
+								city: z.string().nullish(),
+								stateProvince: z
+									.looseObject({
+										code: z.json().nullish(),
+										name: z.json().nullish(),
+										status: z.json().nullish(),
+									})
+									.nullish(),
+								country: z
+									.looseObject({
+										id: z.json().nullish(),
+										name: z.json().nullish(),
+										status: z.json().nullish(),
+									})
+									.nullish(),
+								territory: z.string().nullish(),
+								county: z.string().nullish(),
+								zipCode: z.string().nullish(),
+								zipCodeSuffix: z.string().nullish(),
+								phone1: z.string().nullish(),
+								phone1Type: z.string().nullish(),
+								phone2: z.string().nullish(),
+								phone2Type: z.string().nullish(),
+								phone3: z.string().nullish(),
+								phone3Type: z.string().nullish(),
+								fax: z.string().nullish(),
+								faxType: z.string().nullish(),
+							}),
+						)
+						.nullish(),
+				})
+				.nullish(),
+		}),
+	}),
+	'campaigns.createActive': z.strictObject({
+		body: z.strictObject({
+			id: identifier.nullish(),
+			name: z.string().nullish(),
+			code: z.string().nullish(),
+			startDate: z.string().nullish(),
+			endDate: z.string().nullish(),
+			fund: z
+				.looseObject({
+					id: identifier.nullish(),
+					name: z.string().nullish(),
+					status: z.string().nullish(),
+				})
+				.nullish(),
+			purpose: z
+				.looseObject({
+					id: identifier.nullish(),
+					name: z.string().nullish(),
+					status: z.string().nullish(),
+				})
+				.nullish(),
+			parentCampaign: z
+				.looseObject({
+					id: identifier.nullish(),
+					name: z.string().nullish(),
+					status: z.string().nullish(),
+				})
+				.nullish(),
+			pageContent: z.string().nullish(),
+			status: z.string().nullish(),
+			goal: z.number().nullish(),
+			campaignPageUrl: z.string().nullish(),
+			donationFormUrl: z.string().nullish(),
+			statistics: z
+				.looseObject({
+					donationCount: z.number().nullish(),
+					donationAmount: z.number().nullish(),
+					pledgeCount: z.number().nullish(),
+					pledgeAmount: z.number().nullish(),
+					eventRegistrationCount: z.number().nullish(),
+					eventRegistrationAmount: z.number().nullish(),
+					grandTotal: z.number().nullish(),
+				})
+				.nullish(),
+			socialFundraising: z
+				.looseObject({
+					enabled: z.boolean().nullish(),
+					fundraisersCount: z.number().nullish(),
+					createFundraiserUrl: z.string().nullish(),
+					fundraiserListUrl: z.string().nullish(),
+					fundraisingPageContent: z.string().nullish(),
+					statistics: z
+						.looseObject({
+							donationCount: z.number().nullish(),
+							donationAmount: z.number().nullish(),
+							pledgeCount: z.number().nullish(),
+							pledgeAmount: z.number().nullish(),
+							eventRegistrationCount: z.number().nullish(),
+							eventRegistrationAmount: z.number().nullish(),
+							grandTotal: z.number().nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
+			craInfo: z
+				.looseObject({
+					advantageAmount: z.number().nullish(),
+					advantageDescription: z.string().nullish(),
+				})
+				.nullish(),
+			taxDeductibleInfo: z
+				.looseObject({
+					nonDeductibleAmount: z.number().nullish(),
+					nonDeductibleDescription: z.string().nullish(),
+				})
+				.nullish(),
+		}),
+	}),
 };
 export const neoncrmEndpointOutputSchemas = {
 	'accounts.list': z.looseObject({
@@ -8840,9 +9261,6 @@ export const neoncrmEndpointOutputSchemas = {
 		endDate: scalar.nullish(),
 		addresses: z.array(z.json()).nullish(),
 	}),
-	'accounts.delete': z
-		.looseObject({ accountId: identifier.nullish() })
-		.nullable(),
 	'accounts.patchContact': z
 		.looseObject({ accountId: identifier.nullish() })
 		.nullable(),
@@ -9163,8 +9581,6 @@ export const neoncrmEndpointOutputSchemas = {
 	'customFields.createGroups': z
 		.looseObject({ id: identifier.nullish() })
 		.nullable(),
-	'customFields.update': map.nullable(),
-	'customFields.delete': map.nullable(),
 	'customFields.get': z.looseObject({
 		id: identifier.nullish(),
 		name: scalar.nullish(),
@@ -10896,7 +11312,6 @@ export const neoncrmEndpointOutputSchemas = {
 	}),
 	'volunteerGroups.update': z.looseObject({ id: identifier.nullish() }),
 	'volunteerGroups.delete': scalar,
-	'volunteerGroups.createOrUpdate': z.looseObject({ id: identifier.nullish() }),
 	'volunteerGroups.addVolunteers': z.looseObject({ id: identifier.nullish() }),
 	'volunteerGroups.pageVolunteers': z.looseObject({
 		volunteerList: z.array(z.json()),
@@ -10982,7 +11397,6 @@ export const neoncrmEndpointOutputSchemas = {
 	'volunteerOpportunities.removeVolunteers': z.looseObject({
 		id: identifier.nullish(),
 	}),
-	'volunteerRoles.createOrUpdate': z.looseObject({ id: identifier.nullish() }),
 	'volunteerRoles.list': z.looseObject({
 		volunteerRoleApis: z.array(z.json()),
 		pagination: map.nullish(),
@@ -11076,9 +11490,6 @@ export const neoncrmEndpointOutputSchemas = {
 	'volunteerTimeSheets.list': z.looseObject({
 		timeSheetApiList: z.array(z.json()),
 		pagination: map.nullish(),
-	}),
-	'volunteerTimeSheets.createOrUpdate': z.looseObject({
-		id: identifier.nullish(),
 	}),
 	'volunteerTimeSheets.get': z.looseObject({
 		id: identifier.nullish(),
@@ -11407,4 +11818,20 @@ export const neoncrmEndpointOutputSchemas = {
 			contacts: z.json().nullish(),
 		}),
 	),
+	'accounts.deleteContact': z
+		.looseObject({ accountId: identifier.nullish() })
+		.nullable(),
+	'customFields.deleteGroup': map.nullable(),
+	'customFields.updateGroup': map.nullable(),
+	'volunteerGroups.create': z.looseObject({ id: identifier.nullish() }),
+	'volunteerRoles.create': z.looseObject({ id: identifier.nullish() }),
+	'volunteerTimeSheets.create': z.looseObject({
+		id: identifier.nullish(),
+	}),
+	'accounts.createWithEmail': z
+		.looseObject({ id: identifier.nullish() })
+		.nullable(),
+	'campaigns.createActive': z
+		.looseObject({ id: identifier.nullish() })
+		.nullable(),
 };

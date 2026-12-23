@@ -149,7 +149,7 @@ await corsair.neoncrm.api.donations.addPayment({
 
 `donations.create`
 
-Creates a new donation
+Creates a new donation. sendAcknowledgeEmail can email the constituent.
 
 **Risk:** `destructive`
 
@@ -657,8 +657,13 @@ Search for donations, pledges, and pledge payments
 ```ts
 await corsair.neoncrm.api.donations.search({
 	body: {
-		searchFields: [{ field: 'support', operator: 'EQUAL' }],
-		outputFields: [{}],
+		outputFields: ['Account ID'],
+		searchFields: [{
+			field: 'Account ID',
+			operator: 'IN_RANGE',
+			valueList: ['1', '100'],
+		}],
+		pagination: { currentPage: 0, pageSize: 10 },
 	},
 });
 ```
@@ -678,9 +683,9 @@ await corsair.neoncrm.api.donations.search({
     field?: string | null,
     operator?: string | null,
     value?: string | null,
-    valueList?: Record<string, JsonValue>[] | null
+    valueList?: (string | number)[] | null
   }[] | null,
-  outputFields?: Record<string, JsonValue>[] | null,
+  outputFields?: (string | number)[] | null,
   pagination?: {
     currentPage?: number | null,
     pageSize?: number | null,
@@ -742,7 +747,7 @@ await corsair.neoncrm.api.donations.searchFields({});
 
 `donations.update`
 
-Patch a donation
+Patch a donation. sendAcknowledgeEmail can email the constituent.
 
 **Risk:** `destructive`
 

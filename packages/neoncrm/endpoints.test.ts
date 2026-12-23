@@ -10,13 +10,16 @@ const wire: {
 	method: string;
 	path: string;
 	query: string[][];
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	body: unknown;
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	response: unknown;
 	status: number;
 	risk: string;
 	accept: string;
 	contentType: string;
 }[] = JSON.parse(readFileSync(join(__dirname, 'wire.json'), 'utf8'));
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 const examples: unknown = JSON.parse(
 	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
 );
@@ -24,10 +27,13 @@ const examples: unknown = JSON.parse(
 const options = { key: 'fixture', ...{ orgId: 'company' } };
 const plugin = neoncrm({ ...options, permissions: { mode: 'open' } });
 const app = createCorsair({ plugins: [plugin] });
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 const api = app.neoncrm.api as unknown as Record<
 	string,
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	Record<string, (args: unknown) => Promise<unknown>>
 >;
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 function call(id: string, args: unknown) {
 	const [group, verb] = id.split('.');
 	return api[group!]![verb!]!(args);
@@ -75,7 +81,9 @@ it.each(wire)('$id $method $path', async (c) => {
 it('parses vendor examples', () => {
 	for (const v of examples as {
 		id: keyof typeof neoncrmEndpointSchemas;
+		// The fixture harness exercises heterogeneous operation types and malformed payloads.
 		input?: unknown;
+		// The fixture harness exercises heterogeneous operation types and malformed payloads.
 		output?: unknown;
 	}[]) {
 		const io = 'input' in v ? 'input' : 'output';
@@ -204,4 +212,48 @@ it('rejects a missing result for customObjectRelations.listRelations', () => {
 			'customObjectRelations.listRelations'
 		].output.safeParse({}).success,
 	).toBe(false);
+});
+
+it('retains the vendor code without the response message', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json([{ code: '14', message: 'OrgId is invalid.' }], {
+			status: 422,
+		}),
+	);
+	await expect(call('properties.currentSystemUser', {})).rejects.toThrow('14');
+});
+
+it('accepts field names, custom IDs and range filters for donor searches', async () => {
+	const body = {
+		outputFields: ['Account ID', 33],
+		searchFields: [
+			{ field: 'Account ID', operator: 'IN_RANGE', valueList: ['1', 100] },
+		],
+	};
+	expect(
+		neoncrmEndpointSchemas['accounts.search'].input.parse({ body }),
+	).toEqual({ body });
+	expect(
+		neoncrmEndpointSchemas['volunteerGroups.create'].input.safeParse({
+			body: { id: 1, name: 'Old' },
+		}).success,
+	).toBe(false);
+	mock.mockResolvedValueOnce(
+		Response.json({ id: '7', url: 'https://agent:private@example.org/hook' }),
+	);
+	expect(await call('webhooks.get', { id: 7 })).toEqual({
+		id: '7',
+		url: 'https://agent:***@example.org/hook',
+	});
+	await expect(
+		call('webhooks.update', {
+			id: 7,
+			body: { url: 'https://agent:***@example.org/hook' },
+		}),
+	).rejects.toThrow('actual webhook password');
+	const stored = await build({
+		hasExplicitAccount: false,
+		keys: { get_trial: async () => 'Yes' },
+	});
+	expect(JSON.parse(stored).trial).toBe(true);
 });

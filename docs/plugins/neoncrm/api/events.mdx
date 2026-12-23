@@ -463,7 +463,7 @@ Get a list of attendees for an event
 **Risk:** `read`
 
 ```ts
-await corsair.neoncrm.api.events.getEventAttendees({ currentPage: 1, id: 12 });
+await corsair.neoncrm.api.events.getEventAttendees({ currentPage: 0, id: 12 });
 ```
 
 **Input**
@@ -691,7 +691,7 @@ Gets a list of events
 **Risk:** `read`
 
 ```ts
-await corsair.neoncrm.api.events.list({ currentPage: 1, pageSize: 10 });
+await corsair.neoncrm.api.events.list({ currentPage: 0, pageSize: 10 });
 ```
 
 **Input**
@@ -841,8 +841,13 @@ Search for events
 ```ts
 await corsair.neoncrm.api.events.search({
 	body: {
-		searchFields: [{ field: 'support', operator: 'EQUAL' }],
-		outputFields: [{}],
+		outputFields: ['Account ID'],
+		searchFields: [{
+			field: 'Account ID',
+			operator: 'IN_RANGE',
+			valueList: ['1', '100'],
+		}],
+		pagination: { currentPage: 0, pageSize: 10 },
 	},
 });
 ```
@@ -862,9 +867,9 @@ await corsair.neoncrm.api.events.search({
     field?: string | null,
     operator?: string | null,
     value?: string | null,
-    valueList?: Record<string, JsonValue>[] | null
+    valueList?: (string | number)[] | null
   }[] | null,
-  outputFields?: Record<string, JsonValue>[] | null,
+  outputFields?: (string | number)[] | null,
   pagination?: {
     currentPage?: number | null,
     pageSize?: number | null,

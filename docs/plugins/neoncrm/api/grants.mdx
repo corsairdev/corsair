@@ -259,8 +259,13 @@ Search for grants
 ```ts
 await corsair.neoncrm.api.grants.search({
 	body: {
-		searchFields: [{ field: 'support', operator: 'EQUAL' }],
-		outputFields: [{}],
+		outputFields: ['Account ID'],
+		searchFields: [{
+			field: 'Account ID',
+			operator: 'IN_RANGE',
+			valueList: ['1', '100'],
+		}],
+		pagination: { currentPage: 0, pageSize: 10 },
 	},
 });
 ```
@@ -280,9 +285,9 @@ await corsair.neoncrm.api.grants.search({
     field?: string | null,
     operator?: string | null,
     value?: string | null,
-    valueList?: Record<string, JsonValue>[] | null
+    valueList?: (string | number)[] | null
   }[] | null,
-  outputFields?: Record<string, JsonValue>[] | null,
+  outputFields?: (string | number)[] | null,
   pagination?: {
     currentPage?: number | null,
     pageSize?: number | null,
@@ -346,7 +351,7 @@ await corsair.neoncrm.api.grants.searchFields({ searchKey: 'support' });
 
 Patch a grant
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.neoncrm.api.grants.update({

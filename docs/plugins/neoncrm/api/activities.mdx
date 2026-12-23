@@ -13,9 +13,9 @@ Part of the [Neon CRM API reference](/plugins/neoncrm/api), which lists every op
 
 `activities.create`
 
-Create a activity
+Create an activity
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.neoncrm.api.activities.create({
@@ -23,7 +23,7 @@ await corsair.neoncrm.api.activities.create({
 		id: '12',
 		subject: 'support',
 		activityDates: {
-			startDate: 'support',
+			startDate: '2027-01-01T12:00:00Z',
 			timeZone: { id: '12', name: 'Support' },
 		},
 		status: { id: '12', name: 'Support' },
@@ -353,8 +353,13 @@ Search for activities
 ```ts
 await corsair.neoncrm.api.activities.search({
 	body: {
-		searchFields: [{ field: 'support', operator: 'EQUAL' }],
-		outputFields: [{}],
+		outputFields: ['Account ID'],
+		searchFields: [{
+			field: 'Account ID',
+			operator: 'IN_RANGE',
+			valueList: ['1', '100'],
+		}],
+		pagination: { currentPage: 0, pageSize: 10 },
 	},
 });
 ```
@@ -374,9 +379,9 @@ await corsair.neoncrm.api.activities.search({
     field?: string | null,
     operator?: string | null,
     value?: string | null,
-    valueList?: Record<string, JsonValue>[] | null
+    valueList?: (string | number)[] | null
   }[] | null,
-  outputFields?: Record<string, JsonValue>[] | null,
+  outputFields?: (string | number)[] | null,
   pagination?: {
     currentPage?: number | null,
     pageSize?: number | null,
@@ -440,7 +445,7 @@ await corsair.neoncrm.api.activities.searchFields({});
 
 Patch an activity
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.neoncrm.api.activities.update({
@@ -449,7 +454,7 @@ await corsair.neoncrm.api.activities.update({
 		id: '12',
 		subject: 'support',
 		activityDates: {
-			startDate: 'support',
+			startDate: '2027-01-01T12:00:00Z',
 			timeZone: { id: '12', name: 'Support' },
 		},
 		status: { id: '12', name: 'Support' },

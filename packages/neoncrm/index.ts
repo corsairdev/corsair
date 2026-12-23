@@ -111,12 +111,17 @@ export function neoncrm<const T extends NeonCRMPluginOptions>(
 			if (!orgId || /[^!-~]/.test(orgId))
 				throw new AuthMissingError('neoncrm', 'org_id');
 			if (orgId.includes(':')) throw new AuthMissingError('neoncrm', 'org_id');
-			const trial =
+			const selectedTrial =
 				(await storedValue(() => ctx.keys?.get_trial?.())) ??
 				(fallback && options.trial ? 'true' : 'false');
-			if (!['true', 'false'].includes(trial))
+			const trial = selectedTrial.toLowerCase();
+			if (!['true', 'false', 'yes', 'no'].includes(trial))
 				throw new AuthMissingError('neoncrm', 'trial');
-			return JSON.stringify({ key, orgId, trial: trial === 'true' });
+			return JSON.stringify({
+				key,
+				orgId,
+				trial: trial === 'true' || trial === 'yes',
+			});
 		},
 	};
 }
