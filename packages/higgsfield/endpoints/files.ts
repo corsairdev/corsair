@@ -1,14 +1,16 @@
 import { logEventFromContext } from 'corsair/core';
+import { resolveFileInput } from 'corsair/http';
 import {
 	HiggsfieldError,
 	makeHiggsfieldRequest,
 	putToPresignedUrl,
 } from '../client';
 import type { HiggsfieldEndpoints } from '../index';
-import type { FilesCreateUploadUrlResponse } from './types';
+import type { FilesCreateUploadUrlResponse, FilesUploadInput } from './types';
 import {
 	HiggsfieldEndpointInputSchemas,
 	HiggsfieldEndpointOutputSchemas,
+	UploadContentTypeSchema,
 } from './types';
 
 const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
@@ -79,13 +81,59 @@ export const createUploadUrl: HiggsfieldEndpoints['filesCreateUploadUrl'] =
 		return response;
 	};
 
+const invalid = (message: string) =>
+	new HiggsfieldError(message, 'invalid_input');
+
+// Servers and file names spell these types differently from Higgsfield's list.
+const TYPE_ALIASES: Record<string, string> = {
+	'audio/wave': 'audio/wav',
+	'audio/vnd.wave': 'audio/wav',
+	'audio/m4a': 'audio/x-m4a',
+	'audio/x-mp3': 'audio/mp3',
+};
+
+/** The bytes to send and their type, one Higgsfield takes. */
+async function contentOf(input: FilesUploadInput) {
+	if (input.file !== undefined && input.contentBase64 !== undefined) {
+		throw invalid('Give file or contentBase64, not both.');
+	}
+	if (input.file !== undefined) {
+		const got = await resolveFileInput(input.file, {
+			maxBytes: MAX_UPLOAD_BYTES,
+		});
+		if (got.bytes.byteLength === 0) {
+			throw invalid('The file is empty. Nothing was uploaded.');
+		}
+		const stated = (got.contentType.split(';')[0] ?? '').trim().toLowerCase();
+		const type = UploadContentTypeSchema.safeParse(
+			input.contentType ?? TYPE_ALIASES[stated] ?? stated,
+		);
+		if (!type.success) {
+			throw invalid(
+				`Higgsfield doesn't take ${stated} files. It takes ${UploadContentTypeSchema.options.join(', ')}. If the file is one of these, pass contentType.`,
+			);
+		}
+		return { bytes: got.bytes, contentType: type.data };
+	}
+	if (input.contentBase64 === undefined) {
+		throw invalid(
+			'Give the file: a link or fileId as file, or contentBase64 with contentType.',
+		);
+	}
+	if (!input.contentType) throw invalid('contentBase64 needs contentType.');
+	return {
+		bytes: decodeBase64(input.contentBase64),
+		contentType: input.contentType,
+	};
+}
+
 export const upload: HiggsfieldEndpoints['filesUpload'] = async (
 	ctx,
 	rawInput,
 ) => {
-	const { contentBase64, contentType } =
-		HiggsfieldEndpointInputSchemas.filesUpload.parse(rawInput);
-	const bytes = decodeBase64(contentBase64);
+	const { bytes, contentType } = await contentOf(
+		HiggsfieldEndpointInputSchemas.filesUpload.parse(rawInput),
+	);
 
 	const created = await createUploadUrlFor(ctx.key, contentType);
 	await putToPresignedUrl(created.upload_url, bytes, {

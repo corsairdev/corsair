@@ -249,7 +249,7 @@ const higgsfieldEndpointMeta = {
 	'files.upload': {
 		riskLevel: 'write',
 		description:
-			'Upload an image, audio or video file from base64 and get the public URL to pass as a model input. A file already at a public https URL needs no upload: pass that URL to the model.',
+			'Upload an image, audio or video file (file: a public URL, or base64 for a small one; up to 100 MB) and get the public URL to pass as a model input. A file already at a public https URL needs no upload: pass that URL to the model.',
 	},
 	'models.list': {
 		riskLevel: 'read',

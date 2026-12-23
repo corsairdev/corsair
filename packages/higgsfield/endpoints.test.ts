@@ -1,4 +1,5 @@
 import { logEventFromContext } from 'corsair/core';
+import { resolveFileInput } from 'corsair/http';
 import { HiggsfieldAPIError, HiggsfieldError } from './client';
 import {
 	createUploadUrl as filesCreateUploadUrl,
@@ -23,6 +24,15 @@ import {
 	jsonResponse,
 	REQUEST_ID,
 } from './test-fixtures';
+
+// Real, but for the link tests, which stand in for the download.
+jest.mock('corsair/http', () => {
+	const actual = jest.requireActual('corsair/http');
+	return {
+		...actual,
+		resolveFileInput: jest.fn(actual.resolveFileInput),
+	};
+});
 
 jest.mock('corsair/core', () => ({
 	...jest.requireActual('corsair/core'),
@@ -723,6 +733,92 @@ describe('files', () => {
 			}),
 		).rejects.toThrow();
 		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	describe('files.upload from a file', () => {
+		const sent = (type: string) =>
+			fetchMock
+				.mockResolvedValueOnce(
+					jsonResponse({
+						...created,
+						content_type: type,
+						upload_headers: { ...created.upload_headers, 'Content-Type': type },
+					}),
+				)
+				.mockResolvedValueOnce(new Response(null, { status: 200 }));
+
+		it.each([
+			['image/png', undefined, 'image/png'],
+			['Audio/Wave; codecs=1', undefined, 'audio/wav'],
+			['application/octet-stream', 'video/mp4', 'video/mp4'],
+		] as const)(
+			'sends a %s file (contentType %s) as %s',
+			async (own, given, type) => {
+				sent(type);
+				const response = await filesUpload(ctx, {
+					file: {
+						base64: Buffer.from('hello').toString('base64'),
+						contentType: own,
+					},
+					...(given ? { contentType: given } : {}),
+				});
+				expect(JSON.parse(callOf(0).init.body)).toEqual({ content_type: type });
+				expect(Buffer.from(callOf(1).init.body).toString()).toBe('hello');
+				expect(callOf(1).init.headers).toMatchObject({ 'Content-Type': type });
+				expect(response).toMatchObject({ content_type: type, size: 5 });
+			},
+		);
+
+		it.each([
+			[
+				{ file: 'data:application/pdf;base64,YWJj' },
+				"doesn't take application/pdf files",
+			],
+			[
+				{ file: 'data:image/png;base64,YWJj', contentBase64: 'YWJj' },
+				'not both',
+			],
+			[{ contentBase64: 'YWJj' }, 'needs contentType'],
+			[{}, 'Give the file'],
+		])('refuses %j before asking for a URL', async (input, message) => {
+			await expect(filesUpload(ctx, input)).rejects.toThrow(message);
+			expect(fetchMock).not.toHaveBeenCalled();
+		});
+	});
+
+	describe('a file by link', () => {
+		const link = 'https://files.example.com/a1/cat.png?sig=x';
+		const answer = (bytes: string) => ({
+			bytes: new TextEncoder().encode(bytes),
+			filename: 'cat.png',
+			contentType: 'image/png',
+			file: new File([bytes], 'cat.png', { type: 'image/png' }),
+		});
+
+		it('downloads it, up to 100 MB, and sends its bytes', async () => {
+			jest.mocked(resolveFileInput).mockResolvedValueOnce(answer('cat'));
+			fetchMock
+				.mockResolvedValueOnce(jsonResponse(created))
+				.mockResolvedValueOnce(new Response(null, { status: 200 }));
+			await filesUpload(ctx, { file: link });
+			expect(resolveFileInput).toHaveBeenLastCalledWith(link, {
+				maxBytes: 100 * 1024 * 1024,
+			});
+			expect(JSON.parse(callOf(0).init.body)).toEqual({
+				content_type: 'image/png',
+			});
+			expect(Buffer.from(callOf(1).init.body).toString()).toBe('cat');
+		});
+
+		it('asks for no upload URL when the download fails or is empty', async () => {
+			jest
+				.mocked(resolveFileInput)
+				.mockRejectedValueOnce(new Error('HTTP 403'))
+				.mockResolvedValueOnce(answer(''));
+			await expect(filesUpload(ctx, { file: link })).rejects.toThrow('403');
+			await expect(filesUpload(ctx, { file: link })).rejects.toThrow('empty');
+			expect(fetchMock).not.toHaveBeenCalled();
+		});
 	});
 
 	describe('files.upload from base64', () => {
