@@ -11,7 +11,10 @@ const numeric = z.union([z.string(), z.number()]);
 const attributes = z.record(z.string(), z.json());
 
 export const dnsimpleEndpointInputSchemas = {
-	'accounts.list': z.strictObject({}),
+	'accounts.list': z.strictObject({
+		page: z.number().int().positive().optional(),
+		per_page: z.number().int().positive().max(100).optional(),
+	}),
 	'identity.current': z.strictObject({}),
 	'billing.listCharges': z.strictObject({
 		account: pathId,
@@ -677,6 +680,8 @@ export const dnsimpleEndpointInputSchemas = {
 	'vanity.enable': z.strictObject({ account: pathId, domain: pathId }),
 	'vanity.disable': z.strictObject({ account: pathId, domain: pathId }),
 	'webhooks.list': z.strictObject({
+		page: z.number().int().positive().optional(),
+		per_page: z.number().int().positive().max(100).optional(),
 		account: pathId,
 		sort: z.string().optional(),
 	}),

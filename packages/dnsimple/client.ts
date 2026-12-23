@@ -15,6 +15,7 @@ export async function send(
 	key: string,
 	id: Id,
 	args: Fields,
+	// Each operation validates the decoded reply with its own response schema.
 ): Promise<unknown> {
 	if (!key || /[^!-~]/.test(key))
 		throw new AuthMissingError('dnsimple', 'access_token');
@@ -69,6 +70,7 @@ export async function send(
 
 	try {
 		const text = await response.text();
+		// Request and response shapes vary by operation and are checked at runtime.
 		const value: unknown = text.trim() ? JSON.parse(text) : null;
 		if (
 			id.startsWith('webhooks.') &&

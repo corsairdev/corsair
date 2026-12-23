@@ -2,7 +2,7 @@ export const routes = {
 	'accounts.list': {
 		method: 'GET',
 		path: '/accounts',
-		query: [],
+		query: ['page', 'per_page'],
 		description: 'List accounts.',
 		riskLevel: 'read',
 	},
@@ -744,7 +744,7 @@ export const routes = {
 	'webhooks.list': {
 		method: 'GET',
 		path: '/{account}/webhooks',
-		query: ['sort'],
+		query: ['page', 'per_page', 'sort'],
 		description: 'List webhooks.',
 		riskLevel: 'read',
 	},

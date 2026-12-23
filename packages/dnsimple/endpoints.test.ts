@@ -7,7 +7,9 @@ type Case = {
 	id: string;
 	method: string;
 	url: string;
+	// Keys depend on the selected route and its validated input schema.
 	args: Record<string, unknown>;
+	// Request and response shapes vary by operation and are checked at runtime.
 	response: unknown;
 };
 const cases: Case[] = JSON.parse(
@@ -25,6 +27,7 @@ it.each(cases)(
 		const run = (
 			endpoints[group] as Record<
 				string,
+				// Each operation validates the decoded reply with its own response schema.
 				(ctx: never, args: never) => Promise<unknown>
 			>
 		)[action]!;
@@ -111,4 +114,35 @@ it('limits callback URLs to origin and leaves ordinary zone content intact', asy
 			zonerecord: 2,
 		}),
 	).toEqual(value);
+});
+it('passes page controls to accounts.list', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 403 }));
+	await expect(
+		endpoints.accounts.list({ key } as never, { page: 2, per_page: 10 }),
+	).rejects.toMatchObject({ status: 403 });
+	const url = new URL(String(spy.mock.calls.at(-1)?.[0]));
+	expect(Object.fromEntries(url.searchParams)).toMatchObject({
+		page: '2',
+		per_page: '10',
+	});
+});
+it('passes page controls to webhooks.list', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 403 }));
+	await expect(
+		endpoints.webhooks.list({ key } as never, {
+			account: 1010,
+			sort: 'id:asc',
+			page: 2,
+			per_page: 10,
+		}),
+	).rejects.toMatchObject({ status: 403 });
+	const url = new URL(String(spy.mock.calls.at(-1)?.[0]));
+	expect(Object.fromEntries(url.searchParams)).toMatchObject({
+		page: '2',
+		per_page: '10',
+	});
 });

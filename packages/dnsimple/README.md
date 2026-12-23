@@ -31,4 +31,4 @@ const { data } = await client.dnsimple.api.identity.current({});
 console.log(data.account?.id);
 ```
 
-See the [DNSimple API reference](https://developer.dnsimple.com/v2/) and [Corsair operation examples](https://docs.corsair.dev/plugins/dnsimple).
+See the [DNSimple API reference](https://developer.dnsimple.com/v2/) and [Corsair operation examples](https://docs.corsair.dev/plugins/dnsimple/api).
