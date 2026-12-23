@@ -8736,7 +8736,7 @@ export const neoncrmEndpointOutputSchemas = {
 		customFields: z.array(z.json()).nullish(),
 	}),
 	'accounts.searchFields': z.looseObject({
-		standardFields: z.array(z.json()).nullish(),
+		standardFields: z.array(z.json()),
 		customFields: z.array(z.json()).nullish(),
 	}),
 	'accounts.unlink': z
@@ -8914,7 +8914,7 @@ export const neoncrmEndpointOutputSchemas = {
 		customFields: z.array(z.json()).nullish(),
 	}),
 	'activities.searchFields': z.looseObject({
-		standardFields: z.array(z.json()).nullish(),
+		standardFields: z.array(z.json()),
 		customFields: z.array(z.json()).nullish(),
 	}),
 	'activities.get': z.looseObject({
@@ -9228,7 +9228,7 @@ export const neoncrmEndpointOutputSchemas = {
 		customFields: z.array(z.json()).nullish(),
 	}),
 	'donations.searchFields': z.looseObject({
-		standardFields: z.array(z.json()).nullish(),
+		standardFields: z.array(z.json()),
 		customFields: z.array(z.json()).nullish(),
 	}),
 	'donations.addPayment': z
@@ -9470,7 +9470,7 @@ export const neoncrmEndpointOutputSchemas = {
 		customFields: z.array(z.json()).nullish(),
 	}),
 	'events.searchFields': z.looseObject({
-		standardFields: z.array(z.json()).nullish(),
+		standardFields: z.array(z.json()),
 		customFields: z.array(z.json()).nullish(),
 	}),
 	'events.listTaxZones': z.array(
@@ -9629,7 +9629,7 @@ export const neoncrmEndpointOutputSchemas = {
 		pagination: map.nullish(),
 	}),
 	'grants.searchFields': z.looseObject({
-		standardFields: z.array(z.json()).nullish(),
+		standardFields: z.array(z.json()),
 		customFields: z.array(z.json()).nullish(),
 	}),
 	'grants.outputFields': z.looseObject({
@@ -10081,7 +10081,7 @@ export const neoncrmEndpointOutputSchemas = {
 		customFields: z.array(z.json()).nullish(),
 	}),
 	'orders.searchFields': z.looseObject({
-		standardFields: z.array(z.json()).nullish(),
+		standardFields: z.array(z.json()),
 		customFields: z.array(z.json()).nullish(),
 	}),
 	'orders.listShippingMethod': z
@@ -10418,7 +10418,7 @@ export const neoncrmEndpointOutputSchemas = {
 		customFields: z.array(z.json()).nullish(),
 	}),
 	'prospects.searchFields': z.looseObject({
-		standardFields: z.array(z.json()).nullish(),
+		standardFields: z.array(z.json()),
 		customFields: z.array(z.json()).nullish(),
 	}),
 	'prospects.get': z.looseObject({
@@ -11347,7 +11347,7 @@ export const neoncrmEndpointOutputSchemas = {
 		pagination: map.nullish(),
 	}),
 	'customObjectRelations.listRelations': z.looseObject({
-		customObjectRelation: z.array(z.json()).nullish(),
+		customObjectRelation: z.array(z.json()),
 	}),
 	'customObjectValidators.get': z.looseObject({
 		id: identifier.nullish(),

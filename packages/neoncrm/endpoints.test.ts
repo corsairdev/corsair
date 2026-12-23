@@ -151,3 +151,57 @@ it('accepts a trial account and strips saved webhook credentials', async () => {
 		'https://trial.neoncrm.com/v2/webhooks',
 	);
 });
+
+it('rejects a missing result for accounts.searchFields', () => {
+	expect(
+		neoncrmEndpointSchemas['accounts.searchFields'].output.safeParse({})
+			.success,
+	).toBe(false);
+});
+
+it('rejects a missing result for activities.searchFields', () => {
+	expect(
+		neoncrmEndpointSchemas['activities.searchFields'].output.safeParse({})
+			.success,
+	).toBe(false);
+});
+
+it('rejects a missing result for donations.searchFields', () => {
+	expect(
+		neoncrmEndpointSchemas['donations.searchFields'].output.safeParse({})
+			.success,
+	).toBe(false);
+});
+
+it('rejects a missing result for events.searchFields', () => {
+	expect(
+		neoncrmEndpointSchemas['events.searchFields'].output.safeParse({}).success,
+	).toBe(false);
+});
+
+it('rejects a missing result for grants.searchFields', () => {
+	expect(
+		neoncrmEndpointSchemas['grants.searchFields'].output.safeParse({}).success,
+	).toBe(false);
+});
+
+it('rejects a missing result for orders.searchFields', () => {
+	expect(
+		neoncrmEndpointSchemas['orders.searchFields'].output.safeParse({}).success,
+	).toBe(false);
+});
+
+it('rejects a missing result for prospects.searchFields', () => {
+	expect(
+		neoncrmEndpointSchemas['prospects.searchFields'].output.safeParse({})
+			.success,
+	).toBe(false);
+});
+
+it('rejects a missing result for customObjectRelations.listRelations', () => {
+	expect(
+		neoncrmEndpointSchemas[
+			'customObjectRelations.listRelations'
+		].output.safeParse({}).success,
+	).toBe(false);
+});
