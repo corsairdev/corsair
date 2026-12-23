@@ -79,6 +79,50 @@ const color = z.looseObject({
 	kelvin: z.number().nullish(),
 });
 const group = z.looseObject({ id: text, name: z.string().nullish() });
+const capabilities = z.looseObject({
+	has_color: z.boolean().nullish(),
+	has_variable_color_temp: z.boolean().nullish(),
+	has_ir: z.boolean().nullish(),
+	has_hev: z.boolean().nullish(),
+	has_chain: z.boolean().nullish(),
+	has_multizone: z.boolean().nullish(),
+	has_relays: z.boolean().nullish(),
+	has_buttons: z.boolean().nullish(),
+	has_matrix: z.boolean().nullish(),
+	min_kelvin: z.number().nullish(),
+	max_kelvin: z.number().nullish(),
+	relay_count: z.int().nullish(),
+	button_count: z.int().nullish(),
+});
+const zones = z.looseObject({
+	count: z.int().nullish(),
+	zones: color.extend({ zone: z.int() }).array().nullish(),
+});
+const relays = z.looseObject({
+	count: z.int().nullish(),
+	relays: z
+		.looseObject({
+			index: z.int(),
+			label: z.string().nullish(),
+			power: z.string().nullish(),
+			mode: z.string().nullish(),
+		})
+		.array()
+		.nullish(),
+});
+const chain = z.looseObject({
+	count: z.int().nullish(),
+	children: z
+		.looseObject({
+			index: z.int(),
+			height: z.number().nullish(),
+			width: z.number().nullish(),
+			user_x: z.number().nullish(),
+			user_y: z.number().nullish(),
+		})
+		.array()
+		.nullish(),
+});
 const lights = z
 	.looseObject({
 		id: text,
@@ -89,7 +133,19 @@ const lights = z
 		color: color.nullish(),
 		group: group.nullish(),
 		location: group.nullish(),
-		product: z.looseObject({ name: z.string().nullish() }).nullish(),
+		product: z
+			.looseObject({
+				name: z.string().nullish(),
+				identifier: z.string().nullish(),
+				company: z.string().nullish(),
+				product_id: z.int().nullish(),
+				vendor_id: z.int().nullish(),
+				capabilities: capabilities.nullish(),
+			})
+			.nullish(),
+		zones: zones.nullish(),
+		relays: relays.nullish(),
+		chain: chain.nullish(),
 	})
 	.array();
 const scenes = z

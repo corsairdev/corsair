@@ -276,7 +276,15 @@ it('reads strip, tile, and switch responses and empty lists', async () => {
 		jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(Response.json(example));
-		expect(await api.lights.list({})).toEqual(example);
+		const result = await api.lights.list({});
+		expect(result).toEqual(example);
+		const light = result[0];
+		if (light?.product?.capabilities?.has_multizone)
+			expect(light.zones?.zones?.[1]?.hue).toBe(60);
+		if (light?.product?.capabilities?.has_chain)
+			expect(light.chain?.children?.[1]?.user_x).toBe(1);
+		if (light?.product?.capabilities?.has_relays)
+			expect(light.relays?.relays?.[0]?.label).toBe('Button 1');
 	}
 });
 it('accepts fast mode without a body and encodes combined labels', async () => {
@@ -346,4 +354,15 @@ it('warns about switch relays for each of the fifteen writes', () => {
 	expect(writes).toHaveLength(15);
 	for (const op of writes) expect(op.description).toContain('relay');
 	expect(plugin.endpointMeta?.['lights.clean']?.riskLevel).toBe('destructive');
+});
+it.each([
+	{ product: { capabilities: { has_multizone: 'true' } } },
+	{ zones: { zones: [{ zone: '0' }] } },
+	{ relays: { relays: [{ index: 0, mode: false }] } },
+	{ chain: { children: [{ index: 0, width: '8' }] } },
+])('checks optional device detail types in %j', async (invalid) => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json([{ id: 'd073d528d80f', ...invalid }]));
+	await expect(api.lights.list({})).rejects.toThrow('Invalid Lifx response');
 });
