@@ -33,6 +33,7 @@ it('exchanges a code with a registered confidential client', async () => {
 				response.emit('end');
 			},
 		};
+		// The mock implements only the HTTP overload used in this exchange.
 	}) as unknown as typeof https.request);
 	const tokens = await exchangeCodeForTokens(
 		'code',
@@ -175,3 +176,6 @@ it.each(['oauth_2', 'managed'] as const)(
 		expect(key).toBe('hub-access');
 	},
 );
+it('requests all through the vendor-specific plural scopes parameter', () => {
+	expect(optimizely().oauthConfig?.authParams).toEqual({ scopes: 'all' });
+});

@@ -5,10 +5,13 @@ type Case = {
 	id: string;
 	method: string;
 	url: string;
+	// Keys depend on the selected route and its validated input schema.
 	args: Record<string, unknown>;
 	unconfirmed?: boolean;
+	// Request and response shapes vary by operation and are checked at runtime.
 	raw?: unknown;
 	csv?: boolean;
+	// Request and response shapes vary by operation and are checked at runtime.
 	response: unknown;
 };
 const cases: Case[] = JSON.parse(
@@ -26,6 +29,7 @@ it.each(cases)(
 		const run = (
 			endpoints[group] as Record<
 				string,
+				// Each operation validates the decoded reply with its own response schema.
 				(ctx: never, args: never) => Promise<unknown>
 			>
 		)[action]!;

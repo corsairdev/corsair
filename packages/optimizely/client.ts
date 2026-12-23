@@ -21,6 +21,7 @@ export async function send(
 	id: Id,
 	args: Fields,
 	subscription = false,
+	// Each operation validates the decoded reply with its own response schema.
 ): Promise<unknown> {
 	if (!key || /[^!-~]/.test(key))
 		throw new AuthMissingError('optimizely', 'access_token');
@@ -120,6 +121,7 @@ export async function send(
 			filename: id.replace('.', '-') + '.csv',
 		});
 	}
+	// Request and response shapes vary by operation and are checked at runtime.
 	let data: unknown;
 	try {
 		const text = await response.text();

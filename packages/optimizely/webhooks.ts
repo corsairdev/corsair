@@ -39,6 +39,7 @@ const result = envelope.extend({
 	changeIds: z.array(id).optional(),
 });
 type Delivery = WebhookRequest<z.infer<typeof payload>>;
+// Request and response shapes vary by operation and are checked at runtime.
 function parse(value: unknown) {
 	try {
 		return payload.safeParse(
@@ -162,6 +163,7 @@ function marker(target: string) {
 async function call(
 	ctx: Context,
 	verb: 'get' | 'list' | 'create' | 'remove',
+	// Keys depend on the selected route and its validated input schema.
 	args: Record<string, unknown>,
 ) {
 	try {

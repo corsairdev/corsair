@@ -111,3 +111,26 @@ it('classifies missing permissions and handles an absent webhook', async () => {
 		contract.unsubscribe(ctx, { vendorId: '7', resource: '1234' }),
 	).resolves.toBeUndefined();
 });
+it('distinguishes an orphan from a retained registration before rotating credentials', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json([]))
+		.mockResolvedValueOnce(Response.json({ id: 8, secret: 'first' }));
+	await contract.subscribe(ctx, input);
+	const orphan = { id: 8, ...JSON.parse(String(spy.mock.calls[1]![1]?.body)) };
+	spy
+		.mockResolvedValueOnce(Response.json([orphan]))
+		.mockResolvedValueOnce(Response.json(orphan))
+		.mockResolvedValueOnce(new Response(null, { status: 204 }))
+		.mockResolvedValueOnce(Response.json({ id: 9, secret: 'next' }));
+	await expect(contract.subscribe(ctx, input)).resolves.toEqual({
+		vendorId: '9',
+		secret: 'next',
+	});
+	expect(spy.mock.calls.slice(2).map(([, init]) => init?.method)).toEqual([
+		'GET',
+		'GET',
+		'DELETE',
+		'POST',
+	]);
+});
