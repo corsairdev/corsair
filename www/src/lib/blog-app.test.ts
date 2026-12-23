@@ -4,10 +4,11 @@ import { describe, it } from 'node:test';
 import { appOfPostSlug } from './blog-app';
 
 const apps = [
-	{ id: 'gmail' },
-	{ id: 'googledrive' },
-	{ id: 'google' },
-	{ id: 'grafana' },
+	{ id: 'gmail', displayName: 'Gmail' },
+	{ id: 'googledrive', displayName: 'Google Drive' },
+	{ id: 'google', displayName: 'Google' },
+	{ id: 'grafana', displayName: 'Grafana' },
+	{ id: 'twitterapiio', displayName: 'TwitterAPI.io (deprecated)' },
 ];
 
 describe('appOfPostSlug', () => {
@@ -23,5 +24,9 @@ describe('appOfPostSlug', () => {
 	it('names no app for a general post', () => {
 		assert.equal(appOfPostSlug('best-mcp-servers', apps), null);
 		assert.equal(appOfPostSlug('mcp-vs-api', apps), null);
+	});
+
+	it('names no app that is deprecated', () => {
+		assert.equal(appOfPostSlug('twitterapi-io-alternatives', apps), null);
 	});
 });
