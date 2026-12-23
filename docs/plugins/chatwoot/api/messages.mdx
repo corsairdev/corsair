@@ -1,13 +1,78 @@
 ---
 title: "Chatwoot API: Messages"
 sidebarTitle: "Messages"
-description: "Chatwoot API reference for Messages: 4 `chatwoot.api.*` operations with input and output types."
+description: "Chatwoot API reference for Messages: 5 `chatwoot.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Chatwoot API reference](/plugins/chatwoot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## addPrivateNote
+
+`messages.addPrivateNote`
+
+Add an internal note visible to the team only.
+
+**Risk:** `write`
+
+```ts
+await corsair.chatwoot.api.messages.addPrivateNote({
+	account_id: 12,
+	conversation_id: 12,
+	body: { content: 'For the team' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `conversation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `attachments` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content: string,
+  private: true
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+
+
+
+---
 
 ## list
 
@@ -95,7 +160,7 @@ await corsair.chatwoot.api.messages.remove({ account_id: 12, conversation_id: 12
 
 `messages.send`
 
-Send a customer reply or add a private note. Supply files as attachments.
+The customer receives this message. Use messages.addPrivateNote for the team.
 
 **Risk:** `destructive`
 
@@ -123,7 +188,6 @@ await corsair.chatwoot.api.messages.send({
 {
   content: string,
   message_type?: string | null,
-  private?: boolean | null,
   content_type?: string | null,
   content_attributes?: Record<string, JsonValue> | null,
   source_id?: number | string | null,

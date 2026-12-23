@@ -19,6 +19,6 @@ const app = createCorsair({ plugins: [chatwoot({
 const result = await app.chatwoot.api.profile.get({});
 ```
 
-Use page to move through contacts and conversations. Get conversation IDs from conversations.list. Call messages.send with a conversation ID and body.content to send a reply. Set body.private to true for an internal note. Label assignments replace the existing list. Account administrators can connect signed webhooks. With multiple accounts, add the URL in Settings → Integrations → Webhooks and store the signing secret as webhook_signature. Deduplicate by the delivery ID.
+Use page to move through contacts and conversations. Get conversation IDs from conversations.list. Call messages.send with a conversation ID and body.content to send a reply. Use messages.addPrivateNote for an internal note. Chatwoot 4.19 and 4.20 subscriptions omit article events. Label assignments replace the existing list. Account administrators can connect signed webhooks. With multiple accounts, add the URL in Settings → Integrations → Webhooks and store the signing secret as webhook_signature. Deduplicate by the delivery ID.
 
 [API reference](https://developers.chatwoot.com/api-reference/introduction)

@@ -102,7 +102,7 @@
     "query": [
       ["page", "12"],
       ["q", "support"],
-      ["types", "Inbox"],
+      ["types[]", "Inbox"],
       ["since", "1755388800"],
       ["until", "1755993599"],
       ["sort", "desc"]
@@ -528,7 +528,9 @@
       "account_id": 12,
       "body": {
         "attribute_display_name": "Custom Attribute",
-        "attribute_display_type": 0
+        "attribute_display_type": 0,
+        "attribute_key": "customer_tier",
+        "attribute_model": 0
       }
     },
     "method": "POST",
@@ -536,7 +538,9 @@
     "query": [],
     "body": {
       "attribute_display_name": "Custom Attribute",
-      "attribute_display_type": 0
+      "attribute_display_type": 0,
+      "attribute_key": "customer_tier",
+      "attribute_model": 0
     },
     "response": {
       "id": 12,
@@ -546,7 +550,7 @@
       "attribute_key": "support",
       "regex_pattern": "support",
       "regex_cue": "support",
-      "attribute_values": "support",
+      "attribute_values": [],
       "attribute_model": "support",
       "default_value": "support",
       "created_at": "support",
@@ -572,7 +576,7 @@
       "attribute_key": "support",
       "regex_pattern": "support",
       "regex_cue": "support",
-      "attribute_values": "support",
+      "attribute_values": ["Gold", "Silver"],
       "attribute_model": "support",
       "default_value": "support",
       "created_at": "support",
@@ -608,14 +612,14 @@
       "attribute_key": "support",
       "regex_pattern": "support",
       "regex_cue": "support",
-      "attribute_values": "support",
+      "attribute_values": [],
       "attribute_model": "support",
       "default_value": "support",
       "created_at": "support",
       "updated_at": "support"
     },
     "status": 200,
-    "risk": "destructive",
+    "risk": "write",
     "accept": "application/json",
     "contentType": "application/json"
   },
@@ -709,7 +713,7 @@
       "availability_status": "online"
     },
     "status": 200,
-    "risk": "destructive",
+    "risk": "write",
     "accept": "application/json",
     "contentType": "application/json"
   },
@@ -765,7 +769,7 @@
     "body": { "name": "Sam", "email": "sam@example.org" },
     "response": null,
     "status": 204,
-    "risk": "destructive",
+    "risk": "write",
     "accept": "application/json",
     "contentType": "application/json"
   },
@@ -994,7 +998,7 @@
       }
     },
     "status": 200,
-    "risk": "destructive",
+    "risk": "write",
     "accept": "application/json",
     "contentType": "application/json"
   },
@@ -1246,34 +1250,7 @@
     "path": "/api/v1/accounts/12/actions/contact_merge",
     "query": [],
     "body": { "base_contact_id": 1, "mergee_contact_id": 2 },
-    "response": {
-      "id": 12,
-      "payload": [
-        {
-          "additional_attributes": {},
-          "availability_status": "support",
-          "email": "agent@example.org",
-          "id": 12,
-          "name": "Support",
-          "phone_number": "support",
-          "blocked": false,
-          "identifier": "support",
-          "thumbnail": "support",
-          "custom_attributes": {
-            "attribute_key": "attribute_value",
-            "signed_up_at": "dd/mm/yyyy"
-          },
-          "last_activity_at": 12,
-          "created_at": 12,
-          "contact_inboxes": [
-            {
-              "source_id": "12",
-              "inbox": { "id": null, "avatar_url": null, "name": null }
-            }
-          ]
-        }
-      ]
-    },
+    "response": { "id": 1, "name": "Sam" },
     "status": 200,
     "risk": "destructive",
     "accept": "application/json",
@@ -1324,7 +1301,19 @@
       "account_id": 12,
       "body": {
         "name": "Add label on message create event",
-        "description": "Add label support and sales on message create event if incoming message content contains text help"
+        "description": "Add label support and sales on message create event if incoming message content contains text help",
+        "event_name": "message_created",
+        "conditions": [
+          {
+            "attribute_key": "message_type",
+            "filter_operator": "equal_to",
+            "values": ["incoming"]
+          }
+        ],
+        "actions": [
+          { "action_name": "add_label", "action_params": ["support"] }
+        ],
+        "active": false
       }
     },
     "method": "POST",
@@ -1332,7 +1321,17 @@
     "query": [],
     "body": {
       "name": "Add label on message create event",
-      "description": "Add label support and sales on message create event if incoming message content contains text help"
+      "description": "Add label support and sales on message create event if incoming message content contains text help",
+      "event_name": "message_created",
+      "conditions": [
+        {
+          "attribute_key": "message_type",
+          "filter_operator": "equal_to",
+          "values": ["incoming"]
+        }
+      ],
+      "actions": [{ "action_name": "add_label", "action_params": ["support"] }],
+      "active": false
     },
     "response": {
       "payload": {
@@ -1467,7 +1466,8 @@
       "body": {
         "color": "#FFFFFF",
         "custom_domain": "chatwoot.help",
-        "name": "Handbook"
+        "name": "Handbook",
+        "slug": "handbook"
       }
     },
     "method": "POST",
@@ -1476,30 +1476,10 @@
     "body": {
       "color": "#FFFFFF",
       "custom_domain": "chatwoot.help",
-      "name": "Handbook"
+      "name": "Handbook",
+      "slug": "handbook"
     },
-    "response": {
-      "payload": [
-        {
-          "id": 12,
-          "archived": false,
-          "color": "support",
-          "config": {
-            "allowed_locales": [{ "code": null, "articles_count": null }]
-          },
-          "custom_domain": "support",
-          "header_text": "support",
-          "homepage_link": "support",
-          "name": "Support",
-          "slug": "support",
-          "page_title": "support",
-          "account_id": 12,
-          "inbox": { "id": 12, "name": "Support" },
-          "logo": { "id": 12, "portal_id": 12 },
-          "meta": { "all_articles_count": 12, "archived_articles_count": 12 }
-        }
-      ]
-    },
+    "response": { "id": 12, "name": "Handbook", "slug": "handbook" },
     "status": 200,
     "risk": "destructive",
     "accept": "application/json",
@@ -1791,7 +1771,7 @@
       ["q", "support"],
       ["inbox_id", "12"],
       ["team_id", "12"],
-      ["labels", "support"]
+      ["labels[]", "support"]
     ],
     "body": null,
     "response": {
@@ -1829,7 +1809,7 @@
       ["q", "support"],
       ["inbox_id", "12"],
       ["team_id", "12"],
-      ["labels", "support"],
+      ["labels[]", "support"],
       ["page", "12"]
     ],
     "body": null,
@@ -1908,15 +1888,13 @@
       ]
     },
     "response": {
-      "data": {
-        "meta": {
-          "mine_count": 12,
-          "unassigned_count": 12,
-          "assigned_count": 12,
-          "all_count": 12
-        },
-        "payload": [{ "id": 12, "messages": [{ "id": null, "content": null }] }]
-      }
+      "meta": {
+        "mine_count": 12,
+        "unassigned_count": 12,
+        "assigned_count": 12,
+        "all_count": 12
+      },
+      "payload": [{ "id": 12, "messages": [{ "id": null, "content": null }] }]
     },
     "status": 200,
     "risk": "read",
@@ -2356,11 +2334,12 @@
       "custom_attributes": {
         "order_id": "12345",
         "previous_conversation": "67890"
-      }
+      },
+      "merge": true
     },
     "response": { "custom_attributes": {} },
     "status": 200,
-    "risk": "destructive",
+    "risk": "write",
     "accept": "application/json",
     "contentType": "application/json"
   },
@@ -2926,11 +2905,11 @@
   },
   {
     "id": "inboxes.setAgentBot",
-    "args": { "account_id": 12, "id": 12, "body": { "agent_bot": 1 } },
+    "args": { "account_id": 12, "id": 12, "body": { "agent_bot": null } },
     "method": "POST",
     "path": "/api/v1/accounts/12/inboxes/12/set_agent_bot",
     "query": [],
-    "body": { "agent_bot": 1 },
+    "body": { "agent_bot": null },
     "response": null,
     "status": 204,
     "risk": "destructive",
@@ -3743,14 +3722,21 @@
   {
     "id": "customFilters.create",
     "args": {
-      "filter_type": "conversation",
       "account_id": 12,
-      "body": { "name": "My Custom Filter", "type": "conversation" }
+      "body": {
+        "name": "Customers",
+        "filter_type": "contact",
+        "query": { "payload": [] }
+      }
     },
     "method": "POST",
     "path": "/api/v1/accounts/12/custom_filters",
-    "query": [["filter_type", "conversation"]],
-    "body": { "name": "My Custom Filter", "type": "conversation" },
+    "query": [],
+    "body": {
+      "name": "Customers",
+      "filter_type": "contact",
+      "query": { "payload": [] }
+    },
     "response": {
       "id": 12,
       "name": "Support",
@@ -3923,8 +3909,8 @@
     "id": "reportingEvents.list",
     "args": {
       "page": 12,
-      "since": "support",
-      "until": "support",
+      "since": "1735689600",
+      "until": "1735776000",
       "inbox_id": 12,
       "user_id": 12,
       "name": "Support",
@@ -3934,8 +3920,8 @@
     "path": "/api/v1/accounts/12/reporting_events",
     "query": [
       ["page", "12"],
-      ["since", "support"],
-      ["until", "support"],
+      ["since", "1735689600"],
+      ["until", "1735776000"],
       ["inbox_id", "12"],
       ["user_id", "12"],
       ["name", "Support"]
@@ -3971,8 +3957,8 @@
       "metric": "conversations_count",
       "type": "account",
       "id": "12",
-      "since": "support",
-      "until": "support",
+      "since": "1735689600",
+      "until": "1735776000",
       "account_id": 12
     },
     "method": "GET",
@@ -3981,8 +3967,8 @@
       ["metric", "conversations_count"],
       ["type", "account"],
       ["id", "12"],
-      ["since", "support"],
-      ["until", "support"]
+      ["since", "1735689600"],
+      ["until", "1735776000"]
     ],
     "body": null,
     "response": [{ "value": "support", "timestamp": 12 }],
@@ -3996,8 +3982,8 @@
     "args": {
       "type": "account",
       "id": "12",
-      "since": "support",
-      "until": "support",
+      "since": "1735689600",
+      "until": "1735776000",
       "account_id": 12
     },
     "method": "GET",
@@ -4005,8 +3991,8 @@
     "query": [
       ["type", "account"],
       ["id", "12"],
-      ["since", "support"],
-      ["until", "support"]
+      ["since", "1735689600"],
+      ["until", "1735776000"]
     ],
     "body": null,
     "response": {
@@ -4050,12 +4036,12 @@
   },
   {
     "id": "reports.listConversations",
-    "args": { "type": "account", "account_id": 12 },
+    "args": { "type": "agent", "account_id": 12, "page": 2 },
     "method": "GET",
     "path": "/api/v2/accounts/12/reports/conversations",
-    "query": [["type", "account"]],
+    "query": [["page", "2"], ["type", "agent"]],
     "body": null,
-    "response": { "open": 12, "unattended": 12, "unassigned": 12 },
+    "response": [{ "id": 1, "open": 2 }],
     "status": 200,
     "risk": "read",
     "accept": "application/json",
@@ -4063,10 +4049,10 @@
   },
   {
     "id": "summaryReports.listChannel",
-    "args": { "since": "support", "until": "support", "account_id": 12 },
+    "args": { "since": "1735689600", "until": "1735776000", "account_id": 12 },
     "method": "GET",
     "path": "/api/v2/accounts/12/summary_reports/channel",
-    "query": [["since", "support"], ["until", "support"]],
+    "query": [["since", "1735689600"], ["until", "1735776000"]],
     "body": null,
     "response": {
       "Channel::WebWidget": {
@@ -4092,16 +4078,16 @@
   {
     "id": "summaryReports.listInbox",
     "args": {
-      "since": "support",
-      "until": "support",
+      "since": "1735689600",
+      "until": "1735776000",
       "business_hours": false,
       "account_id": 12
     },
     "method": "GET",
     "path": "/api/v2/accounts/12/summary_reports/inbox",
     "query": [
-      ["since", "support"],
-      ["until", "support"],
+      ["since", "1735689600"],
+      ["until", "1735776000"],
       ["business_hours", "false"]
     ],
     "body": null,
@@ -4131,16 +4117,16 @@
   {
     "id": "summaryReports.listAgent",
     "args": {
-      "since": "support",
-      "until": "support",
+      "since": "1735689600",
+      "until": "1735776000",
       "business_hours": false,
       "account_id": 12
     },
     "method": "GET",
     "path": "/api/v2/accounts/12/summary_reports/agent",
     "query": [
-      ["since", "support"],
-      ["until", "support"],
+      ["since", "1735689600"],
+      ["until", "1735776000"],
       ["business_hours", "false"]
     ],
     "body": null,
@@ -4170,16 +4156,16 @@
   {
     "id": "summaryReports.listTeam",
     "args": {
-      "since": "support",
-      "until": "support",
+      "since": "1735689600",
+      "until": "1735776000",
       "business_hours": false,
       "account_id": 12
     },
     "method": "GET",
     "path": "/api/v2/accounts/12/summary_reports/team",
     "query": [
-      ["since", "support"],
-      ["until", "support"],
+      ["since", "1735689600"],
+      ["until", "1735776000"],
       ["business_hours", "false"]
     ],
     "body": null,
@@ -4208,10 +4194,10 @@
   },
   {
     "id": "reports.listFirstResponseTimeDistribution",
-    "args": { "since": "support", "until": "support", "account_id": 12 },
+    "args": { "since": "1735689600", "until": "1735776000", "account_id": 12 },
     "method": "GET",
     "path": "/api/v2/accounts/12/reports/first_response_time_distribution",
-    "query": [["since", "support"], ["until", "support"]],
+    "query": [["since", "1735689600"], ["until", "1735776000"]],
     "body": null,
     "response": {
       "Channel::WebWidget": {
@@ -4237,8 +4223,8 @@
   {
     "id": "reports.listInboxLabelMatrix",
     "args": {
-      "since": "support",
-      "until": "support",
+      "since": "1735689600",
+      "until": "1735776000",
       "inbox_ids": [12],
       "label_ids": [12],
       "account_id": 12
@@ -4246,10 +4232,10 @@
     "method": "GET",
     "path": "/api/v2/accounts/12/reports/inbox_label_matrix",
     "query": [
-      ["since", "support"],
-      ["until", "support"],
-      ["inbox_ids", "12"],
-      ["label_ids", "12"]
+      ["since", "1735689600"],
+      ["until", "1735776000"],
+      ["inbox_ids[]", "12"],
+      ["label_ids[]", "12"]
     ],
     "body": null,
     "response": {
@@ -4272,16 +4258,16 @@
   {
     "id": "reports.listOutgoingMessagesCount",
     "args": {
-      "since": "support",
-      "until": "support",
+      "since": "1735689600",
+      "until": "1735776000",
       "group_by": "agent",
       "account_id": 12
     },
     "method": "GET",
     "path": "/api/v2/accounts/12/reports/outgoing_messages_count",
     "query": [
-      ["since", "support"],
-      ["until", "support"],
+      ["since", "1735689600"],
+      ["until", "1735776000"],
       ["group_by", "agent"]
     ],
     "body": null,
@@ -4643,5 +4629,214 @@
     "risk": "destructive",
     "accept": "application/json",
     "contentType": ""
+  },
+  {
+    "id": "messages.addPrivateNote",
+    "args": {
+      "account_id": 12,
+      "conversation_id": 12,
+      "body": { "content": "For the team" }
+    },
+    "method": "POST",
+    "path": "/api/v1/accounts/12/conversations/12/messages",
+    "query": [],
+    "body": { "content": "For the team", "private": true },
+    "response": {
+      "id": 12,
+      "content": "Can I help?",
+      "account_id": 12,
+      "inbox_id": 12,
+      "conversation_id": 12,
+      "message_type": 0,
+      "created_at": 12,
+      "updated_at": 12,
+      "private": false,
+      "status": "sent",
+      "source_id": "12",
+      "content_type": "text",
+      "content_attributes": {},
+      "sender_type": "Contact",
+      "sender_id": 12,
+      "external_source_ids": {},
+      "additional_attributes": {},
+      "processed_message_content": "support",
+      "sentiment": {},
+      "conversation": {},
+      "attachment": {},
+      "sender": {}
+    },
+    "status": 200,
+    "risk": "write",
+    "accept": "application/json",
+    "contentType": "application/json"
+  },
+  {
+    "id": "contacts.createWithBlocking",
+    "args": {
+      "account_id": 12,
+      "body": { "name": "Sam", "email": "sam@example.org", "inbox_id": 12 }
+    },
+    "method": "POST",
+    "path": "/api/v1/accounts/12/contacts",
+    "query": [],
+    "body": { "name": "Sam", "email": "sam@example.org", "inbox_id": 12 },
+    "response": {
+      "payload": [
+        {
+          "additional_attributes": {},
+          "availability_status": "support",
+          "email": "agent@example.org",
+          "id": 12,
+          "name": "Support",
+          "phone_number": "support",
+          "blocked": false,
+          "identifier": "support",
+          "thumbnail": "support",
+          "custom_attributes": {
+            "attribute_key": "attribute_value",
+            "signed_up_at": "dd/mm/yyyy"
+          },
+          "last_activity_at": 12,
+          "created_at": 12,
+          "contact_inboxes": [
+            {
+              "source_id": "12",
+              "inbox": { "id": null, "avatar_url": null, "name": null }
+            }
+          ]
+        }
+      ],
+      "id": 12,
+      "availability_status": "online"
+    },
+    "status": 200,
+    "risk": "destructive",
+    "accept": "application/json",
+    "contentType": "application/json"
+  },
+  {
+    "id": "contacts.updateWithBlocking",
+    "args": {
+      "account_id": 12,
+      "id": 12,
+      "body": { "name": "Sam", "email": "sam@example.org" }
+    },
+    "method": "PUT",
+    "path": "/api/v1/accounts/12/contacts/12",
+    "query": [],
+    "body": { "name": "Sam", "email": "sam@example.org" },
+    "response": null,
+    "status": 204,
+    "risk": "destructive",
+    "accept": "application/json",
+    "contentType": "application/json"
+  },
+  {
+    "id": "portals.createDraft",
+    "args": {
+      "account_id": 12,
+      "portal_slug": 12,
+      "body": {
+        "title": "Article Title",
+        "slug": "article-title",
+        "content": "This is the content of the article"
+      }
+    },
+    "method": "POST",
+    "path": "/api/v1/accounts/12/portals/12/articles",
+    "query": [],
+    "body": {
+      "title": "Article Title",
+      "slug": "article-title",
+      "content": "This is the content of the article",
+      "status": 0
+    },
+    "response": {
+      "id": 12,
+      "content": "Can I help?",
+      "meta": {},
+      "position": 12,
+      "status": "draft",
+      "title": "New request",
+      "slug": "support",
+      "views": 12,
+      "portal_id": 12,
+      "account_id": 12,
+      "author_id": 12,
+      "category_id": 12,
+      "folder_id": 12,
+      "associated_article_id": 12
+    },
+    "status": 200,
+    "risk": "write",
+    "accept": "application/json",
+    "contentType": "application/json"
+  },
+  {
+    "id": "cannedResponses.createPersonal",
+    "args": {
+      "account_id": 12,
+      "body": {
+        "content": "Hello, {{contact.name}}! Welcome to our service.",
+        "short_code": "welcome"
+      }
+    },
+    "method": "POST",
+    "path": "/api/v1/accounts/12/canned_responses",
+    "query": [],
+    "body": {
+      "content": "Hello, {{contact.name}}! Welcome to our service.",
+      "short_code": "welcome",
+      "visibility": "personal"
+    },
+    "response": {
+      "id": 12,
+      "account_id": 12,
+      "short_code": "support",
+      "content": "Can I help?",
+      "visibility": "shared",
+      "created_at": "support",
+      "updated_at": "support",
+      "files": [
+        {
+          "signed_id": "12",
+          "filename": "support",
+          "content_type": "support",
+          "byte_size": 12,
+          "file_url": "support"
+        }
+      ]
+    },
+    "status": 200,
+    "risk": "write",
+    "accept": "application/json",
+    "contentType": "application/json"
+  },
+  {
+    "id": "conversations.replaceCustomAttributes",
+    "args": {
+      "account_id": 12,
+      "conversation_id": 12,
+      "body": {
+        "custom_attributes": {
+          "order_id": "12345",
+          "previous_conversation": "67890"
+        }
+      }
+    },
+    "method": "POST",
+    "path": "/api/v1/accounts/12/conversations/12/custom_attributes",
+    "query": [],
+    "body": {
+      "custom_attributes": {
+        "order_id": "12345",
+        "previous_conversation": "67890"
+      }
+    },
+    "response": { "custom_attributes": {} },
+    "status": 200,
+    "risk": "destructive",
+    "accept": "application/json",
+    "contentType": "application/json"
   }
 ]

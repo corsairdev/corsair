@@ -19,6 +19,7 @@ it('verifies the documented timestamp dot body format before running hooks', asy
 		event: 'message_created',
 		id: 37,
 		content: 'Hello',
+		private: true,
 		conversation: { id: 2 },
 		sender: { id: 7, email: 'private@example.org' },
 	});
@@ -46,6 +47,7 @@ it('verifies the documented timestamp dot body format before running hooks', asy
 			id: 37,
 			conversationId: 2,
 			content: 'Hello',
+			private: true,
 			senderId: 7,
 			deliveryId: 'd1',
 		},
@@ -104,6 +106,71 @@ it('registers the account receiver, recovers its signing secret and ignores othe
 		profile();
 		mock.mockResolvedValueOnce(new Response(null, { status: 403 }));
 		await expect(contract.subscribe!({ key }, req)).rejects.toThrow();
+	} finally {
+		mock.mockRestore();
+	}
+});
+
+it('retries a legacy subscription without article events before deleting the old receiver', async () => {
+	const key = JSON.stringify({
+		baseUrl: 'https://app.chatwoot.com',
+		key: secret,
+	});
+	const target = 'https://example.org/new';
+	const old = 'https://example.org/old';
+	const oldName =
+		'Corsair ' +
+		(await import('node:crypto'))
+			.createHash('sha256')
+			.update(old)
+			.digest('hex')
+			.slice(0, 24);
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('unexpected'));
+	try {
+		mock
+			.mockResolvedValueOnce(Response.json({ accounts: [{ id: 1 }] }))
+			.mockResolvedValueOnce(
+				Response.json({
+					payload: {
+						webhooks: [
+							{ id: 1, name: oldName, url: old, subscriptions: [], secret },
+						],
+					},
+				}),
+			)
+			.mockResolvedValueOnce(new Response(null, { status: 422 }))
+			.mockImplementationOnce(async (_, init) =>
+				Response.json({
+					payload: {
+						webhook: {
+							...JSON.parse(String(init?.body)).webhook,
+							secret,
+							id: 2,
+						},
+					},
+				}),
+			)
+			.mockResolvedValueOnce(new Response(null, { status: 204 }));
+		await contract.subscribe!(
+			{ key },
+			{ target, resource: '', secret, current: { vendorId: '1:1' } },
+		);
+		expect(mock.mock.calls.map((c) => c[1]?.method)).toEqual([
+			'GET',
+			'GET',
+			'POST',
+			'POST',
+			'DELETE',
+		]);
+		expect(String(mock.mock.calls[3]![1]?.body)).not.toContain('article_');
+		mock
+			.mockResolvedValueOnce(Response.json({ accounts: [{ id: 1 }] }))
+			.mockResolvedValueOnce(new Response(null, { status: 401 }));
+		await expect(
+			contract.subscribe!({ key }, { target, resource: '', secret }),
+		).rejects.toMatchObject({ code: 'needs_admin' });
 	} finally {
 		mock.mockRestore();
 	}

@@ -1,7 +1,7 @@
 ---
 title: "Chatwoot API: Portals"
 sidebarTitle: "Portals"
-description: "Chatwoot API reference for Portals: 6 `chatwoot.api.*` operations with input and output types."
+description: "Chatwoot API reference for Portals: 7 `chatwoot.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -20,7 +20,12 @@ Add a new portal
 ```ts
 await corsair.chatwoot.api.portals.create({
 	account_id: 12,
-	body: { color: '#FFFFFF', custom_domain: 'chatwoot.help', name: 'Handbook' },
+	body: {
+		color: '#FFFFFF',
+		custom_domain: 'chatwoot.help',
+		name: 'Handbook',
+		slug: 'handbook',
+	},
 });
 ```
 
@@ -56,7 +61,9 @@ await corsair.chatwoot.api.portals.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `payload` | `JsonValue[]` | Yes | — |
+| `id` | `number \| string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
 
 
 
@@ -66,7 +73,7 @@ await corsair.chatwoot.api.portals.create({
 
 `portals.createArticle`
 
-Add a new article
+Create a help center article. Published articles are visible to readers.
 
 **Risk:** `destructive`
 
@@ -190,6 +197,76 @@ await corsair.chatwoot.api.portals.createCategory({
 | `account_id` | `number \| string \| null` | No | — |
 | `associated_category_id` | `number \| string \| null` | No | — |
 | `parent_category_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## createDraft
+
+`portals.createDraft`
+
+Create a draft article without publishing.
+
+**Risk:** `write`
+
+```ts
+await corsair.chatwoot.api.portals.createDraft({
+	account_id: 12,
+	portal_slug: 12,
+	body: { title: 'Article Title', slug: 'article-title', content: 'This is the content of the article' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `portal_slug` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string | null,
+  slug?: string | null,
+  position?: number | null,
+  content?: string | null,
+  description?: string | null,
+  category_id?: number | string | null,
+  author_id?: number | string | null,
+  associated_article_id?: number | string | null,
+  status: 0,
+  locale?: string | null,
+  meta?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `content` | `number \| string \| boolean \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `title` | `number \| string \| boolean \| null` | No | — |
+| `slug` | `number \| string \| boolean \| null` | No | — |
+| `views` | `number \| string \| null` | No | — |
+| `portal_id` | `number \| string \| null` | No | — |
+| `account_id` | `number \| string \| null` | No | — |
+| `author_id` | `number \| string \| null` | No | — |
+| `category_id` | `number \| string \| null` | No | — |
+| `folder_id` | `number \| string \| null` | No | — |
+| `associated_article_id` | `number \| string \| null` | No | — |
 
 
 

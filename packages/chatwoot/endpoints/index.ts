@@ -76,6 +76,7 @@ export const endpoints = {
 		create: operation('cannedResponses.create'),
 		update: operation('cannedResponses.update'),
 		remove: operation('cannedResponses.remove'),
+		createPersonal: operation('cannedResponses.createPersonal'),
 	},
 	customAttributeDefinitions: {
 		list: operation('customAttributeDefinitions.list'),
@@ -97,6 +98,8 @@ export const endpoints = {
 		filter: operation('contacts.filter'),
 		addInbox: operation('contacts.addInbox'),
 		listContactableInboxes: operation('contacts.listContactableInboxes'),
+		createWithBlocking: operation('contacts.createWithBlocking'),
+		updateWithBlocking: operation('contacts.updateWithBlocking'),
 	},
 	dataExports: {
 		create: operation('dataExports.create'),
@@ -122,6 +125,7 @@ export const endpoints = {
 		update: operation('portals.update'),
 		createCategory: operation('portals.createCategory'),
 		createArticle: operation('portals.createArticle'),
+		createDraft: operation('portals.createDraft'),
 	},
 	conversations: {
 		getCounts: operation('conversations.getCounts'),
@@ -140,6 +144,7 @@ export const endpoints = {
 		listLabels: operation('conversations.listLabels'),
 		setLabels: operation('conversations.setLabels'),
 		listReportingEvents: operation('conversations.listReportingEvents'),
+		replaceCustomAttributes: operation('conversations.replaceCustomAttributes'),
 	},
 	brandedEmailLayout: {
 		get: operation('brandedEmailLayout.get'),
@@ -172,6 +177,7 @@ export const endpoints = {
 		send: operation('messages.send'),
 		updateStatus: operation('messages.updateStatus'),
 		remove: operation('messages.remove'),
+		addPrivateNote: operation('messages.addPrivateNote'),
 	},
 	integrations: {
 		listApps: operation('integrations.listApps'),

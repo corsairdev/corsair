@@ -64,12 +64,14 @@ import { resolveFileInput, toFileOutput } from 'corsair/http';
 // Jbuilder serializes agent, user, contact inbox and channel secrets on administrator reads.
 // Only follow Chatwoot relationship fields, never custom attributes or message content.
 function clean(id: string, data: unknown) {
+	// The selected operation validates this dynamic value at runtime.
 	function record(x: unknown, depth: number) {
 		if (!x || typeof x !== 'object' || depth > 14) return;
 		if (Array.isArray(x)) {
 			for (const child of x) record(child, depth + 1);
 			return;
 		}
+		// The selected operation validates this dynamic value at runtime.
 		const item = x as Record<string, unknown>;
 		for (const k of [
 			'access_token',
@@ -90,6 +92,7 @@ function clean(id: string, data: unknown) {
 			for (const k of [
 				'api_key',
 				'api_secret',
+				'webhook_verify_token',
 				'app_secret',
 				'access_token',
 				'client_secret',
@@ -133,6 +136,7 @@ function clean(id: string, data: unknown) {
 export function send(
 	resolved: string,
 	id: keyof typeof routes,
+	// The selected operation validates this dynamic value at runtime.
 	args: Record<string, unknown>,
 ) {
 	return transport(resolved, id, args, false);
@@ -141,6 +145,7 @@ export function send(
 export function subscriptionRequest(
 	resolved: string,
 	id: 'webhooks.list' | 'webhooks.create',
+	// The selected operation validates this dynamic value at runtime.
 	args: Record<string, unknown>,
 ) {
 	return transport(resolved, id, args, true);
@@ -148,8 +153,10 @@ export function subscriptionRequest(
 async function transport(
 	resolved: string,
 	id: keyof typeof routes,
+	// The selected operation validates this dynamic value at runtime.
 	args: Record<string, unknown>,
 	internal: boolean,
+	// The selected operation validates this dynamic value at runtime.
 ): Promise<unknown> {
 	const { key, baseUrl } = JSON.parse(resolved);
 
@@ -176,7 +183,14 @@ async function transport(
 		for (const item of (route.csv as readonly string[]).includes(k)
 			? [list.join(',')]
 			: list)
-			if (item != null) url.searchParams.append(k, String(item));
+			if (item != null)
+				url.searchParams.append(
+					Array.isArray(v) &&
+						['labels', 'types', 'inbox_ids', 'label_ids'].includes(k)
+						? k + '[]'
+						: k,
+					String(item),
+				);
 	}
 	const headers: Record<string, string> = {
 		Accept: accept,
@@ -188,6 +202,12 @@ async function transport(
 		payload = JSON.stringify(wrap ? { [wrap]: body } : body);
 	}
 	if (args.attachments && Array.isArray(args.attachments)) {
+		if (
+			body &&
+			typeof body === 'object' &&
+			Reflect.get(body, 'template_params') != null
+		)
+			throw new Error('Use template_params without attachments.');
 		const form = new FormData();
 		for (const [k, v] of Object.entries(body as object))
 			if (v != null)

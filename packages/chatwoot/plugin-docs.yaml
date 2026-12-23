@@ -18,9 +18,10 @@ connect:
     op: profile.get
 overviewNote: "Use Chatwoot Cloud (https://app.chatwoot.com) or your own Chatwoot 4.19+ address. Copy the access token from Profile Settings.\
   \ Use profile.get to find your account IDs.\n\nUse page to move through contacts and conversations. Get conversation IDs from conversations.list.\
-  \ Call messages.send with a conversation ID and body.content to send a reply. Set body.private to true for an internal note. Label assignments\
-  \ replace the existing list. Account administrators can connect signed webhooks. With multiple accounts, add the URL in Settings \u2192 Integrations\
-  \ \u2192 Webhooks and store the signing secret as webhook_signature. Deduplicate by the delivery ID.\n\n[API reference](https://developers.chatwoot.com/api-reference/introduction)"
+  \ Call messages.send with a conversation ID and body.content to send a reply. Use messages.addPrivateNote for an internal note. Chatwoot 4.19\
+  \ and 4.20 subscriptions omit article events. Label assignments replace the existing list. Account administrators can connect signed webhooks.\
+  \ With multiple accounts, add the URL in Settings \u2192 Integrations \u2192 Webhooks and store the signing secret as webhook_signature. Deduplicate\
+  \ by the delivery ID.\n\n[API reference](https://developers.chatwoot.com/api-reference/introduction)"
 examples:
   read:
     path: profile.get
@@ -120,6 +121,8 @@ apiExamples:
       body:
         attribute_display_name: Custom Attribute
         attribute_display_type: 0
+        attribute_key: customer_tier
+        attribute_model: 0
   customAttributeDefinitions.get:
     args:
       account_id: 12
@@ -257,6 +260,17 @@ apiExamples:
       body:
         name: Add label on message create event
         description: Add label support and sales on message create event if incoming message content contains text help
+        event_name: message_created
+        conditions:
+        - attribute_key: message_type
+          filter_operator: equal_to
+          values:
+          - incoming
+        actions:
+        - action_name: add_label
+          action_params:
+          - support
+        active: false
   automationRules.get:
     args:
       account_id: 12
@@ -279,6 +293,7 @@ apiExamples:
         color: '#FFFFFF'
         custom_domain: chatwoot.help
         name: Handbook
+        slug: handbook
   portals.list:
     args:
       account_id: 12
@@ -507,7 +522,7 @@ apiExamples:
       account_id: 12
       id: 12
       body:
-        agent_bot: 1
+        agent_bot: null
   inboxMembers.list:
     args:
       account_id: 12
@@ -665,11 +680,12 @@ apiExamples:
       account_id: 12
   customFilters.create:
     args:
-      filter_type: conversation
       account_id: 12
       body:
-        name: My Custom Filter
-        type: conversation
+        name: Customers
+        filter_type: contact
+        query:
+          payload: []
   customFilters.get:
     args:
       account_id: 12
@@ -710,8 +726,8 @@ apiExamples:
   reportingEvents.list:
     args:
       page: 12
-      since: support
-      until: support
+      since: '1735689600'
+      until: '1735776000'
       inbox_id: 12
       user_id: 12
       name: Support
@@ -721,15 +737,15 @@ apiExamples:
       metric: conversations_count
       type: account
       id: '12'
-      since: support
-      until: support
+      since: '1735689600'
+      until: '1735776000'
       account_id: 12
   reports.listSummary:
     args:
       type: account
       id: '12'
-      since: support
-      until: support
+      since: '1735689600'
+      until: '1735776000'
       account_id: 12
   reports.downloadSummary:
     args:
@@ -739,40 +755,41 @@ apiExamples:
       account_id: 12
   reports.listConversations:
     args:
-      type: account
+      type: agent
       account_id: 12
+      page: 2
   summaryReports.listChannel:
     args:
-      since: support
-      until: support
+      since: '1735689600'
+      until: '1735776000'
       account_id: 12
   summaryReports.listInbox:
     args:
-      since: support
-      until: support
+      since: '1735689600'
+      until: '1735776000'
       business_hours: false
       account_id: 12
   summaryReports.listAgent:
     args:
-      since: support
-      until: support
+      since: '1735689600'
+      until: '1735776000'
       business_hours: false
       account_id: 12
   summaryReports.listTeam:
     args:
-      since: support
-      until: support
+      since: '1735689600'
+      until: '1735776000'
       business_hours: false
       account_id: 12
   reports.listFirstResponseTimeDistribution:
     args:
-      since: support
-      until: support
+      since: '1735689600'
+      until: '1735776000'
       account_id: 12
   reports.listInboxLabelMatrix:
     args:
-      since: support
-      until: support
+      since: '1735689600'
+      until: '1735776000'
       inbox_ids:
       - 12
       label_ids:
@@ -780,8 +797,8 @@ apiExamples:
       account_id: 12
   reports.listOutgoingMessagesCount:
     args:
-      since: support
-      until: support
+      since: '1735689600'
+      until: '1735776000'
       group_by: agent
       account_id: 12
   campaigns.list:
@@ -815,3 +832,45 @@ apiExamples:
     args:
       account_id: 12
       id: 12
+  messages.addPrivateNote:
+    args:
+      account_id: 12
+      conversation_id: 12
+      body:
+        content: For the team
+  contacts.createWithBlocking:
+    args:
+      account_id: 12
+      body:
+        name: Sam
+        email: sam@example.org
+        inbox_id: 12
+  contacts.updateWithBlocking:
+    args:
+      account_id: 12
+      id: 12
+      body:
+        name: Sam
+        email: sam@example.org
+  portals.createDraft:
+    args:
+      account_id: 12
+      portal_slug: 12
+      body:
+        title: Article Title
+        slug: article-title
+        content: This is the content of the article
+  cannedResponses.createPersonal:
+    args:
+      account_id: 12
+      body:
+        content: Hello, {{contact.name}}! Welcome to our service.
+        short_code: welcome
+  conversations.replaceCustomAttributes:
+    args:
+      account_id: 12
+      conversation_id: 12
+      body:
+        custom_attributes:
+          order_id: '12345'
+          previous_conversation: '67890'

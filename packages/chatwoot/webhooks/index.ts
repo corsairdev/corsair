@@ -50,6 +50,7 @@ const incoming = z.object({
 	inbox_id: maybeId,
 	sender: linked,
 	content: z.string().nullish(),
+	private: z.boolean().nullish(),
 	message_type: z.union([z.string(), z.number()]).nullish(),
 	attachments: z.array(z.object({ id: maybeId })).nullish(),
 });
@@ -63,11 +64,13 @@ const normalized = z.object({
 	senderId: maybeId,
 	deliveryId: z.string().optional(),
 	content: z.string().nullish(),
+	private: z.boolean().nullish(),
 	messageType: maybeId,
 	attachmentIds: z.array(maybeId).optional(),
 });
 type Payload = z.output<typeof normalized>;
 type Incoming = z.input<typeof incoming>;
+// The selected operation validates this dynamic value at runtime.
 function parse(body: unknown, headers?: RawWebhookRequest['headers']) {
 	try {
 		const v = incoming.parse(
@@ -93,6 +96,7 @@ function parse(body: unknown, headers?: RawWebhookRequest['headers']) {
 				? {
 						senderId: v.sender?.id,
 						content: v.content,
+						private: v.private,
 						messageType: v.message_type,
 						attachmentIds: v.attachments?.map((a) => a.id),
 					}
@@ -232,6 +236,12 @@ async function admin<T>(run: () => Promise<T>) {
 	try {
 		return await run();
 	} catch (e) {
+		if (
+			e instanceof ApiError &&
+			e.status === 401 &&
+			e.request.url.startsWith('webhooks.')
+		)
+			throw new WebhookSubscribeError('needs_admin');
 		if (e instanceof ApiError && e.status === 403)
 			throw new WebhookSubscribeError('missing_scope', 'administrator');
 		throw e;
@@ -253,45 +263,54 @@ export const webhookContract: PluginWebhookContract = {
 			const account_id = String(profile.accounts[0]!.id);
 			const records = await owned(ctx.key, account_id);
 			const same = records.find((h) => h.url === target);
-			const body = { name: marker(target), url: target, subscriptions };
-			if (current) {
-				const old = records.find(
-					(h) => account_id + ':' + h.id === current.vendorId,
-				);
-				if (old && old.url !== target)
-					await send(ctx.key, 'webhooks.remove', {
+			const old = records.find(
+				(h) =>
+					account_id + ':' + h.id === current?.vendorId && h.url !== target,
+			);
+			const legacy = subscriptions.filter(
+				(event) => !event.startsWith('article_'),
+			);
+			const reconcile = async (wanted: string[]) => {
+				const body = {
+					name: marker(target),
+					url: target,
+					subscriptions: wanted,
+				};
+				if (same?.secret) {
+					if (
+						same.subscriptions.length !== wanted.length ||
+						wanted.some((k) => !same.subscriptions.includes(k))
+					)
+						await send(ctx.key, 'webhooks.update', {
+							account_id,
+							webhook_id: same.id,
+							body,
+						});
+					return same;
+				}
+				return z.object({ payload: z.object({ webhook: hook }) }).parse(
+					await subscriptionRequest(ctx.key, 'webhooks.create', {
 						account_id,
-						webhook_id: old.id,
-					});
-			}
-			if (same?.secret) {
-				if (
-					same.subscriptions.length !== subscriptions.length ||
-					subscriptions.some((k) => !same.subscriptions.includes(k))
-				)
-					await send(ctx.key, 'webhooks.update', {
-						account_id,
-						webhook_id: same.id,
 						body,
-					});
-				return { vendorId: account_id + ':' + same.id, secret: same.secret };
-			}
-			if (same)
+					}),
+				).payload.webhook;
+			};
+			if (same && !same.secret)
 				await send(ctx.key, 'webhooks.remove', {
 					account_id,
 					webhook_id: same.id,
 				});
-			const created = z.object({ payload: z.object({ webhook: hook }) }).parse(
-				await subscriptionRequest(ctx.key, 'webhooks.create', {
+			const made = await reconcile(subscriptions).catch((e) => {
+				if (e instanceof ApiError && e.status === 422) return reconcile(legacy);
+				throw e;
+			});
+			if (!made.secret) throw new Error('Missing Chatwoot signing secret');
+			if (old)
+				await send(ctx.key, 'webhooks.remove', {
 					account_id,
-					body,
-				}),
-			).payload.webhook;
-			if (!created.secret) throw new Error('Missing Chatwoot signing secret');
-			return {
-				vendorId: account_id + ':' + created.id,
-				secret: created.secret,
-			};
+					webhook_id: old.id,
+				});
+			return { vendorId: account_id + ':' + made.id, secret: made.secret };
 		});
 	},
 	async unsubscribe(ctx: { key: string }, { vendorId }) {

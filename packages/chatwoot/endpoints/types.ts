@@ -159,7 +159,7 @@ export const chatwootEndpointInputSchemas = {
 			inbox_id: identifier,
 			name: z.string().nullish(),
 			email: z.string().nullish(),
-			blocked: z.boolean().nullish(),
+
 			phone_number: z.string().nullish(),
 			avatar: z.string().nullish(),
 			avatar_url: z.string().nullish(),
@@ -175,7 +175,7 @@ export const chatwootEndpointInputSchemas = {
 		body: z.strictObject({
 			name: z.string().nullish(),
 			email: z.string().nullish(),
-			blocked: z.boolean().nullish(),
+
 			phone_number: z.string().nullish(),
 			avatar: z.string().nullish(),
 			avatar_url: z.string().nullish(),
@@ -513,7 +513,7 @@ export const chatwootEndpointInputSchemas = {
 		conversation_id: segment,
 		body: z.strictObject({
 			custom_attributes: map,
-			merge: z.boolean().nullish(),
+			merge: z.literal(true).default(true),
 		}),
 	}),
 	'conversations.removeCustomAttributes': z.strictObject({
@@ -717,7 +717,7 @@ export const chatwootEndpointInputSchemas = {
 	'inboxes.setAgentBot': z.strictObject({
 		account_id: segment,
 		id: segment,
-		body: z.strictObject({ agent_bot: z.number() }),
+		body: z.strictObject({ agent_bot: identifier.nullable() }),
 	}),
 	'inboxMembers.list': z.strictObject({
 		account_id: segment,
@@ -778,7 +778,7 @@ export const chatwootEndpointInputSchemas = {
 		body: z.strictObject({
 			content: z.string(),
 			message_type: z.string().nullish(),
-			private: z.boolean().nullish(),
+
 			content_type: z.string().nullish(),
 			content_attributes: map.nullish(),
 			source_id: identifier.nullish(),
@@ -911,11 +911,10 @@ export const chatwootEndpointInputSchemas = {
 		account_id: segment,
 	}),
 	'customFilters.create': z.strictObject({
-		filter_type: z.string().optional(),
 		account_id: segment,
 		body: z.strictObject({
 			name: z.string().nullish(),
-			type: z.string().nullish(),
+			filter_type: z.string().optional(),
 			query: map.nullish(),
 		}),
 	}),
@@ -989,6 +988,7 @@ export const chatwootEndpointInputSchemas = {
 		account_id: segment,
 	}),
 	'reports.listConversations': z.strictObject({
+		page: z.number().int().positive().optional(),
 		type: z.string(),
 		account_id: segment,
 	}),
@@ -1107,6 +1107,79 @@ export const chatwootEndpointInputSchemas = {
 		}),
 	}),
 	'campaigns.remove': z.strictObject({ account_id: segment, id: segment }),
+	'messages.addPrivateNote': z.strictObject({
+		account_id: segment,
+		conversation_id: segment,
+		body: z.strictObject({
+			content: z.string().min(1),
+			private: z.literal(true).default(true),
+		}),
+		attachments: z.array(FileInputSchema).min(1).optional(),
+	}),
+	'contacts.createWithBlocking': z.strictObject({
+		account_id: segment,
+		body: z.strictObject({
+			inbox_id: identifier,
+			name: z.string().nullish(),
+			email: z.string().nullish(),
+			blocked: z.boolean().nullish(),
+			phone_number: z.string().nullish(),
+			avatar: z.string().nullish(),
+			avatar_url: z.string().nullish(),
+			identifier: z.string().nullish(),
+			additional_attributes: map.nullish(),
+			custom_attributes: map.nullish(),
+		}),
+	}),
+	'contacts.updateWithBlocking': z.strictObject({
+		account_id: segment,
+		id: segment,
+		body: z.strictObject({
+			name: z.string().nullish(),
+			email: z.string().nullish(),
+			blocked: z.boolean().nullish(),
+			phone_number: z.string().nullish(),
+			avatar: z.string().nullish(),
+			avatar_url: z.string().nullish(),
+			identifier: z.string().nullish(),
+			additional_attributes: map.nullish(),
+			custom_attributes: map.nullish(),
+		}),
+	}),
+	'portals.createDraft': z.strictObject({
+		account_id: segment,
+		portal_slug: segment,
+		body: z.strictObject({
+			title: z.string().nullish(),
+			slug: z.string().nullish(),
+			position: z.number().nullish(),
+			content: z.string().nullish(),
+			description: z.string().nullish(),
+			category_id: identifier.nullish(),
+			author_id: identifier.nullish(),
+			associated_article_id: identifier.nullish(),
+			status: z.literal(0).default(0),
+			locale: z.string().nullish(),
+			meta: map.nullish(),
+		}),
+	}),
+	'cannedResponses.createPersonal': z.strictObject({
+		account_id: segment,
+		body: z.strictObject({
+			content: z.string().nullish(),
+			short_code: z.string().nullish(),
+			visibility: z.literal('personal').default('personal'),
+			files: z.array(z.string()).nullish(),
+		}),
+	}),
+	'conversations.replaceCustomAttributes': z.strictObject({
+		account_id: segment,
+		conversation_id: segment,
+		body: z.strictObject({
+			custom_attributes: map,
+			merge: z.boolean().nullish(),
+		}),
+	}),
 };
 export const chatwootEndpointOutputSchemas = {
 	'accounts.get': z.looseObject({
@@ -1333,7 +1406,7 @@ export const chatwootEndpointOutputSchemas = {
 		attribute_key: scalar.nullish(),
 		regex_pattern: scalar.nullish(),
 		regex_cue: scalar.nullish(),
-		attribute_values: scalar.nullish(),
+		attribute_values: z.union([z.array(z.string()), scalar]).nullish(),
 		attribute_model: scalar.nullish(),
 		default_value: scalar.nullish(),
 		created_at: scalar.nullish(),
@@ -1347,7 +1420,7 @@ export const chatwootEndpointOutputSchemas = {
 		attribute_key: scalar.nullish(),
 		regex_pattern: scalar.nullish(),
 		regex_cue: scalar.nullish(),
-		attribute_values: scalar.nullish(),
+		attribute_values: z.union([z.array(z.string()), scalar]).nullish(),
 		attribute_model: scalar.nullish(),
 		default_value: scalar.nullish(),
 		created_at: scalar.nullish(),
@@ -1361,7 +1434,7 @@ export const chatwootEndpointOutputSchemas = {
 		attribute_key: scalar.nullish(),
 		regex_pattern: scalar.nullish(),
 		regex_cue: scalar.nullish(),
-		attribute_values: scalar.nullish(),
+		attribute_values: z.union([z.array(z.string()), scalar]).nullish(),
 		attribute_model: scalar.nullish(),
 		default_value: scalar.nullish(),
 		created_at: scalar.nullish(),
@@ -1560,7 +1633,8 @@ export const chatwootEndpointOutputSchemas = {
 	}),
 	'actions.mergeContacts': z.looseObject({
 		id: identifier.nullish(),
-		payload: z.array(z.json()),
+		name: z.string().nullish(),
+		custom_attributes: map.nullish(),
 	}),
 	'automationRules.list': z.union([
 		z.array(map),
@@ -1612,7 +1686,11 @@ export const chatwootEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'automationRules.remove': map.nullable(),
-	'portals.create': z.looseObject({ payload: z.array(z.json()) }),
+	'portals.create': z.looseObject({
+		id: identifier.nullish(),
+		slug: z.string().nullish(),
+		name: z.string().nullish(),
+	}),
 	'portals.list': z.looseObject({ payload: z.array(z.json()) }),
 	'portals.get': z.looseObject({
 		id: identifier.nullish(),
@@ -1762,7 +1840,8 @@ export const chatwootEndpointOutputSchemas = {
 		inbox_id: identifier.nullish(),
 	}),
 	'conversations.filter': z.looseObject({
-		data: z.looseObject({ payload: z.array(map) }),
+		meta: map.nullish(),
+		payload: z.array(map),
 	}),
 	'conversations.get': z.looseObject({
 		id: identifier.nullish(),
@@ -2465,11 +2544,14 @@ export const chatwootEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'reports.downloadSummary': FileOutputSchema,
-	'reports.listConversations': z.looseObject({
-		open: numeric.nullish(),
-		unattended: numeric.nullish(),
-		unassigned: numeric.nullish(),
-	}),
+	'reports.listConversations': z.union([
+		z.looseObject({
+			open: numeric.nullish(),
+			unattended: numeric.nullish(),
+			unassigned: numeric.nullish(),
+		}),
+		z.array(map),
+	]),
 	'summaryReports.listChannel': map,
 	'summaryReports.listInbox': z.array(
 		z.looseObject({
@@ -2745,4 +2827,49 @@ export const chatwootEndpointOutputSchemas = {
 		updated_at: scalar.nullish(),
 	}),
 	'campaigns.remove': map.nullable(),
+	'messages.addPrivateNote': z.looseObject({
+		id: identifier.nullish(),
+		content: z.string().nullish(),
+	}),
+	'contacts.createWithBlocking': z.looseObject({
+		id: identifier.nullish(),
+		payload: z.union([map, z.array(map)]).nullish(),
+		custom_attributes: map.nullish(),
+	}),
+	'contacts.updateWithBlocking': z
+		.looseObject({
+			id: identifier.nullish(),
+			payload: z.union([map, z.array(map)]).nullish(),
+			custom_attributes: map.nullish(),
+		})
+		.nullable(),
+	'portals.createDraft': z.looseObject({
+		id: identifier.nullish(),
+		content: scalar.nullish(),
+		meta: map.nullish(),
+		position: numeric.nullish(),
+		status: numeric.nullish(),
+		title: scalar.nullish(),
+		slug: scalar.nullish(),
+		views: numeric.nullish(),
+		portal_id: identifier.nullish(),
+		account_id: identifier.nullish(),
+		author_id: identifier.nullish(),
+		category_id: identifier.nullish(),
+		folder_id: identifier.nullish(),
+		associated_article_id: identifier.nullish(),
+	}),
+	'cannedResponses.createPersonal': z.looseObject({
+		id: identifier.nullish(),
+		account_id: identifier.nullish(),
+		short_code: scalar.nullish(),
+		content: scalar.nullish(),
+		visibility: scalar.nullish(),
+		created_at: scalar.nullish(),
+		updated_at: scalar.nullish(),
+		files: z.array(z.json()).nullish(),
+	}),
+	'conversations.replaceCustomAttributes': z.looseObject({
+		custom_attributes: map.nullish(),
+	}),
 };

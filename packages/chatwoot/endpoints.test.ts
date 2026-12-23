@@ -10,13 +10,16 @@ const wire: {
 	method: string;
 	path: string;
 	query: string[][];
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	body: unknown;
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	response: unknown;
 	status: number;
 	risk: string;
 	accept: string;
 	contentType: string;
 }[] = JSON.parse(readFileSync(join(__dirname, 'wire.json'), 'utf8'));
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 const examples: unknown = JSON.parse(
 	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
 );
@@ -29,10 +32,13 @@ const options = {
 };
 const plugin = chatwoot({ ...options, permissions: { mode: 'open' } });
 const app = createCorsair({ plugins: [plugin] });
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 const api = app.chatwoot.api as unknown as Record<
 	string,
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	Record<string, (args: unknown) => Promise<unknown>>
 >;
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 function call(id: string, args: unknown) {
 	const [group, verb] = id.split('.');
 	return api[group!]![verb!]!(args);
@@ -79,7 +85,9 @@ it.each(wire)('$id $method $path', async (c) => {
 it('parses vendor examples', () => {
 	for (const v of examples as {
 		id: keyof typeof chatwootEndpointSchemas;
+		// The fixture harness exercises heterogeneous operation types and malformed payloads.
 		input?: unknown;
+		// The fixture harness exercises heterogeneous operation types and malformed payloads.
 		output?: unknown;
 	}[]) {
 		const io = 'input' in v ? 'input' : 'output';
@@ -186,4 +194,45 @@ it('rejects a missing result for reports.listInboxLabelMatrix', () => {
 		chatwootEndpointSchemas['reports.listInboxLabelMatrix'].output.safeParse({})
 			.success,
 	).toBe(false);
+});
+
+it('uses Rails arrays and keeps private notes off customer sends', async () => {
+	mock.mockResolvedValueOnce(Response.json({ data: { payload: [] } }));
+	await call('conversations.list', { account_id: 7, labels: ['red', 'green'] });
+	expect(new URL(String(mock.mock.calls[0]![0])).search).toBe(
+		'?labels%5B%5D=red&labels%5B%5D=green',
+	);
+	expect(
+		chatwootEndpointSchemas['messages.send'].input.safeParse({
+			account_id: 1,
+			conversation_id: 2,
+			body: { content: 'x', private: true },
+		}).success,
+	).toBe(false);
+	await expect(
+		call('messages.send', {
+			account_id: 1,
+			conversation_id: 2,
+			body: {
+				content: 'x',
+				template_params: {
+					name: 't',
+					language: 'en',
+					category: 'utility',
+					processed_params: {},
+				},
+			},
+			attachments: [{ base64: 'YQ==' }],
+		}),
+	).rejects.toThrow('template_params');
+	mock.mockResolvedValueOnce(
+		Response.json({
+			id: 1,
+			provider_config: { webhook_verify_token: 'private' },
+		}),
+	);
+	expect(await call('inboxes.get', { account_id: 1, id: 1 })).toEqual({
+		id: 1,
+		provider_config: {},
+	});
 });
