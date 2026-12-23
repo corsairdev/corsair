@@ -1,4 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import type { z } from 'zod';
 import { request } from '../client';
 import type { PodbeanContext } from '../index';
@@ -44,6 +45,14 @@ export function operation<I extends z.ZodObject, O extends z.ZodType>(
 			mode,
 			write,
 			args: checked.data,
+		}).catch(async (error: unknown) => {
+			// Core renews reads. A rejected change must wait for a new user action.
+			if (write && error instanceof ApiError && error.status === 401) {
+				await (
+					ctx as { _forgetRejectedToken?: () => Promise<string> }
+				)._forgetRejectedToken?.();
+			}
+			throw error;
 		});
 		const value = output.safeParse(result);
 		if (!value.success)

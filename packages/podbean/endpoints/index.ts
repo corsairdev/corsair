@@ -31,7 +31,7 @@ export const operations = {
 		'read',
 		'GET',
 		'/oembed',
-		z.strictObject({ format: z.string().optional(), url: z.url() }),
+		z.strictObject({ format: z.literal('json').default('json'), url: z.url() }),
 		z.looseObject({ version: num }),
 		'oEmbed.',
 		'',
