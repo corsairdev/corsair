@@ -19,10 +19,7 @@
   { "id": "listings.get", "input": { "listingId": 12 } },
   {
     "id": "listings.update",
-    "input": {
-      "listingId": 12,
-      "body": { "propertyTypeId": "support", "name": "support" }
-    }
+    "input": { "listingId": 12, "body": { "name": "Seaside cottage" } }
   },
   { "id": "listings.remove", "input": { "listingId": 12 } },
   {
@@ -38,40 +35,46 @@
     "id": "listingFeeSettings.create",
     "input": {
       "listingId": 12,
-      "body": { "feeType": "support", "feeTitle": "support" }
+      "body": {
+        "feeType": "parkingFee",
+        "feeAppliedPer": "base_rate",
+        "amount": 1000,
+        "amountType": "flat",
+        "isMandatory": 0
+      }
     }
   },
   {
     "id": "listingFeeSettings.update",
     "input": {
       "listingId": 12,
-      "body": { "feeType": "support", "feeTitle": "support" }
+      "body": {
+        "feeType": "parkingFee",
+        "feeAppliedPer": "base_rate",
+        "amount": 1000,
+        "amountType": "flat",
+        "isMandatory": 0
+      },
+      "feeId": 1
     }
   },
   { "id": "listingFeeSettings.remove", "input": { "id": 12 } },
   { "id": "agreements.get", "input": { "listingId": 12 } },
   {
-    "id": "agreements.create",
-    "input": { "listingId": 12, "body": { "text": "support" } }
-  },
-  {
     "id": "agreements.update",
     "input": { "listingId": 12, "body": { "text": "support" } }
   },
-  { "id": "agreements.remove", "input": { "id": 12 } },
+  { "id": "agreements.remove", "input": { "listingId": 12 } },
   {
     "id": "agreements.duplicate",
-    "input": { "body": { "listingId": "support", "listingIds": "support" } }
+    "input": { "body": { "listingId": 12, "listingIds": [13, 14] } }
   },
   { "id": "pricing.get", "input": { "listingId": 12 } },
   {
     "id": "pricing.update",
     "input": {
       "listingId": 12,
-      "body": {
-        "isAirbnbLOSActive": "support",
-        "isBookingLOSActive": "support"
-      }
+      "body": { "isAirbnbLOSActive": 1, "isBookingLOSActive": 0 }
     }
   },
   { "id": "listingUnits.list", "input": { "listingMapId": 12 } },
@@ -79,7 +82,18 @@
   {
     "id": "cancellationPolicies.create",
     "input": {
-      "body": { "name": "support", "cancellationPolicyItem": "support" }
+      "body": {
+        "name": "Guest cancellations",
+        "cancellationPolicyItem": [
+          {
+            "refundAmount": 30,
+            "refundType": "percentage",
+            "refundField": "totalPrice",
+            "timeDelta": 3600,
+            "event": "reservation"
+          }
+        ]
+      }
     }
   },
   { "id": "cancellationPolicies.listAirbnb", "input": {} },
@@ -91,7 +105,18 @@
     "id": "cancellationPolicies.update",
     "input": {
       "policyId": 12,
-      "body": { "name": "support", "cancellationPolicyItem": "support" }
+      "body": {
+        "name": "Guest cancellations",
+        "cancellationPolicyItem": [
+          {
+            "refundAmount": 30,
+            "refundType": "percentage",
+            "refundField": "totalPrice",
+            "timeDelta": 3600,
+            "event": "reservation"
+          }
+        ]
+      }
     }
   },
   { "id": "cancellationPolicies.remove", "input": { "policyId": 12 } },
@@ -115,7 +140,10 @@
     "input": { "reservationId": 12, "body": { "guestName": "Sam Lee" } }
   },
   { "id": "reservations.remove", "input": { "reservationId": 12 } },
-  { "id": "reservations.listLogs", "input": { "reservationId": 12 } },
+  {
+    "id": "reservations.listLogs",
+    "input": { "reservationId": 12, "offset": 100, "limit": 25 }
+  },
   {
     "id": "reservations.cancel",
     "input": { "reservationId": 12, "body": { "cancelledBy": "host" } }
@@ -143,7 +171,11 @@
     "input": {
       "reservationId": 12,
       "financeFieldId": 12,
-      "body": { "value": "support", "isIncludedInTotalPrice": "support" }
+      "body": {
+        "value": 50,
+        "isIncludedInTotalPrice": 1,
+        "isOverriddenByUser": 1
+      }
     }
   },
   {
@@ -219,7 +251,7 @@
   { "id": "amenities.list", "input": {} },
   { "id": "bedTypes.list", "input": {} },
   { "id": "propertyTypes.list", "input": {} },
-  { "id": "customFields.list", "input": {} },
+  { "id": "customFields.list", "input": { "offset": 100, "limit": 25 } },
   {
     "id": "customFields.create",
     "input": {
@@ -266,11 +298,16 @@
   { "id": "listingTaxSettings.get", "input": { "listingId": 12 } },
   { "id": "ownerStatements.list", "input": {} },
   { "id": "ownerStatements.get", "input": { "ownerStatementId": 12 } },
-  { "id": "expenses.list", "input": {} },
+  { "id": "expenses.list", "input": { "offset": 100, "limit": 25 } },
   {
     "id": "expenses.create",
     "input": {
-      "body": { "ownerStatementId": "support", "listingMapId": "support" }
+      "body": {
+        "listingMapId": 12,
+        "expenseDate": "2026-12-01",
+        "concept": "Cleaning",
+        "amount": 35
+      }
     }
   },
   { "id": "expenses.get", "input": { "expenseId": 12 } },
@@ -279,22 +316,55 @@
     "id": "expenses.update",
     "input": {
       "expenseId": 12,
-      "body": { "ownerStatementId": "support", "listingMapId": "support" }
+      "body": {
+        "listingMapId": 12,
+        "expenseDate": "2026-12-01",
+        "concept": "Cleaning",
+        "amount": 35
+      }
     }
   },
-  { "id": "reviews.list", "input": { "limit": 10, "offset": 0 } },
+  {
+    "id": "reviews.list",
+    "input": {
+      "limit": 10,
+      "offset": 0,
+      "listingMapIds": [12, 13],
+      "channelReservationIds": [12, 13],
+      "channelIds": [12, 13],
+      "statuses": ["paid", "pending"],
+      "listingInternalNames": [12, 13],
+      "listingExternalNames": [12, 13],
+      "tags": [12, 13]
+    }
+  },
   { "id": "reviews.get", "input": { "reviewId": 12 } },
   {
     "id": "reviews.respond",
     "input": {
       "reviewId": 12,
-      "body": { "response": "Thank you for visiting." }
+      "body": { "revieweeResponse": "Thank you for your visit." }
     }
   },
   { "id": "users.list", "input": {} },
   { "id": "users.get", "input": { "userId": 12 } },
   { "id": "userGroups.list", "input": {} },
-  { "id": "guestPayments.list", "input": { "limit": 10, "offset": 0 } },
+  {
+    "id": "guestPayments.list",
+    "input": {
+      "limit": 10,
+      "offset": 0,
+      "reservationIds": [12, 13],
+      "listingMapIds": [12, 13],
+      "statuses": ["paid", "pending"],
+      "types": [12, 13],
+      "reservationStatuses": [12, 13],
+      "channelIds": [12, 13],
+      "paymentMethods": [12, 13],
+      "cardProviders": [12, 13],
+      "cardBrand": [12, 13]
+    }
+  },
   { "id": "guestPayments.get", "input": { "guestChargeId": 12 } },
   {
     "id": "guestPayments.create",
@@ -328,7 +398,14 @@
   { "id": "coupons.list", "input": {} },
   {
     "id": "reservationCoupons.create",
-    "input": { "body": { "couponName": "support", "listingMapId": "support" } }
+    "input": {
+      "body": {
+        "couponName": "WINTER",
+        "listingMapId": 12,
+        "startingDate": "2027-01-01",
+        "endingDate": "2027-01-31"
+      }
+    }
   },
   { "id": "reservationCoupons.list", "input": {} },
   { "id": "webhooks.list", "input": {} },
@@ -357,7 +434,7 @@
     "id": "tasks.update",
     "input": {
       "taskId": 12,
-      "body": { "title": "support", "categoriesMap": "support" }
+      "body": { "title": "Clean apartment", "categoriesMap": [1] }
     }
   },
   { "id": "tasks.remove", "input": { "taskId": 12 } }

@@ -2,6 +2,9 @@ import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
 function retryAfter(response: Response) {
+	const epoch = response.headers.get('X-RateLimit-Retry-After');
+	if (epoch && /^\d+$/.test(epoch))
+		return Math.max(0, Number(epoch) * 1000 - Date.now());
 	const header = response.headers.get('Retry-After');
 	if (!header) return undefined;
 	const ms = Number.isFinite(Number(header))
@@ -136,27 +139,56 @@ function clean(id: string, value: unknown) {
 			}
 		}
 		if (id.startsWith('users.')) remove(v, ['verificationCode']);
-		if (id.startsWith('listings.'))
-			remove(v, ['doorSecurityCode', 'wifiPassword']);
-		if (id.startsWith('reservations.'))
-			remove(v, ['doorCode', 'doorCodeInstruction', 'guestPortalUrl']);
-		if (v.reservation && typeof v.reservation === 'object')
-			remove(v.reservation, [
-				'doorCode',
-				'doorCodeInstruction',
-				'guestPortalUrl',
-			]);
-		if (v.listing && typeof v.listing === 'object')
-			remove(v.listing, ['doorSecurityCode', 'wifiPassword']);
+		scrubResources(v);
 	}
 	return value;
 }
-
+// Only documented resource relationships are traversed. Custom fields and message content remain untouched.
+function scrubResources(value: unknown) {
+	const queue = [value];
+	while (queue.length) {
+		const row = queue.pop();
+		if (!row || typeof row !== 'object') continue;
+		if (Array.isArray(row)) {
+			for (const entry of row) queue.push(entry);
+			continue;
+		}
+		for (const name of [
+			'doorCode',
+			'doorCodeInstruction',
+			'doorSecurityCode',
+			'guestPortalUrl',
+			'wifiUsername',
+			'wifiPassword',
+		])
+			Reflect.deleteProperty(row, name);
+		for (const key of [
+			'listing',
+			'Listing',
+			'listings',
+			'Listings',
+			'reservation',
+			'Reservation',
+			'reservations',
+			'Reservations',
+			'conversation',
+			'Conversation',
+			'calendar',
+			'calendarDays',
+			'resources',
+			'listingMap',
+			'ListingMap',
+		])
+			if (Object.hasOwn(row, key)) queue.push(Reflect.get(row, key));
+	}
+}
 // Transport input has already passed the operation-specific schema.
 export async function send(
 	resolved: string,
 	id: keyof typeof routes,
+	// The selected operation validates this dynamic value at runtime.
 	args: Record<string, unknown>,
+	// The selected operation validates this dynamic value at runtime.
 ): Promise<unknown> {
 	const { key, accountId } = JSON.parse(resolved);
 	const token = await authorize(accountId, key);
@@ -179,10 +211,11 @@ export async function send(
 	for (const [k, v] of Object.entries(fields)) {
 		if (v == null) continue;
 		const list = Array.isArray(v) ? v : [v];
-		for (const item of (route.csv as readonly string[]).includes(k)
-			? [list.join(',')]
-			: list)
-			if (item != null) url.searchParams.append(k, String(item));
+		const name = (route.brackets as readonly string[]).includes(k)
+			? k + '[]'
+			: k;
+		for (const item of list)
+			if (item != null) url.searchParams.append(name, String(item));
 	}
 	const headers: Record<string, string> = {
 		Accept: accept,
@@ -196,6 +229,7 @@ export async function send(
 	if (contentType === 'multipart/form-data') {
 		const form = new FormData();
 		for (const [name, value] of Object.entries(
+			// The selected operation validates this dynamic value at runtime.
 			body as Record<string, unknown>,
 		)) {
 			if (Array.isArray(value)) {
@@ -224,7 +258,16 @@ export async function send(
 				signal: AbortSignal.timeout(60000),
 			});
 		let res = await attempt();
-		if (res.status === 401) {
+		const expired =
+			res.status === 403 &&
+			(await read(res.clone())
+				.then(
+					(text) =>
+						JSON.parse(text)?.message ===
+						'The resource owner or authorization server denied the request.',
+				)
+				.catch(() => false));
+		if (res.status === 401 || expired) {
 			await res.body?.cancel();
 			headers.Authorization =
 				'Bearer ' + (await authorize(accountId, key, token));
@@ -232,7 +275,12 @@ export async function send(
 		}
 		if (!res.ok) {
 			const code = await read(res)
-				.then((s) => JSON.parse(s)?.code)
+				.then((s) => {
+					const error = JSON.parse(s);
+					if (error?.message === 'You already responded to this review.')
+						return 'review_already_answered';
+					return error?.code;
+				})
 				.catch(() => undefined);
 			const suffix =
 				typeof code === 'string' &&

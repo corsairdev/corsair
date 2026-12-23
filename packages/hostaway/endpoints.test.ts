@@ -10,13 +10,16 @@ const wire: {
 	method: string;
 	path: string;
 	query: string[][];
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	body: unknown;
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	response: unknown;
 	status: number;
 	risk: string;
 	accept: string;
 	contentType: string;
 }[] = JSON.parse(readFileSync(join(__dirname, 'wire.json'), 'utf8'));
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 const examples: unknown = JSON.parse(
 	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
 );
@@ -24,10 +27,13 @@ const examples: unknown = JSON.parse(
 const options = { key: 'fixture', ...{ accountId: '123456' } };
 const plugin = hostaway({ ...options, permissions: { mode: 'open' } });
 const app = createCorsair({ plugins: [plugin] });
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 const api = app.hostaway.api as unknown as Record<
 	string,
+	// The fixture harness exercises heterogeneous operation types and malformed payloads.
 	Record<string, (args: unknown) => Promise<unknown>>
 >;
+// The fixture harness exercises heterogeneous operation types and malformed payloads.
 function call(id: string, args: unknown) {
 	const [group, verb] = id.split('.');
 	return api[group!]![verb!]!(args);
@@ -77,7 +83,9 @@ it.each(wire)('$id $method $path', async (c) => {
 it('parses vendor examples', () => {
 	for (const v of examples as {
 		id: keyof typeof hostawayEndpointSchemas;
+		// The fixture harness exercises heterogeneous operation types and malformed payloads.
 		input?: unknown;
+		// The fixture harness exercises heterogeneous operation types and malformed payloads.
 		output?: unknown;
 	}[]) {
 		const io = 'input' in v ? 'input' : 'output';
@@ -207,4 +215,94 @@ it('does not replay bookings or leak provider messages on a connection loss', as
 		'Check the outcome',
 	);
 	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('renews only an expired 403, keeps channel refusals and handles absolute cooldowns', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ message: 'You already responded to this review.' },
+			{ status: 403 },
+		),
+	);
+	await expect(
+		call('reviews.respond', {
+			reviewId: 1,
+			body: { revieweeResponse: 'Thanks' },
+		}),
+	).rejects.toThrow('review_already_answered');
+	expect(mock).toHaveBeenCalledTimes(1);
+	mock
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					message:
+						'The resource owner or authorization server denied the request.',
+				},
+				{ status: 403 },
+			),
+		)
+		.mockResolvedValueOnce(grant('renewed-again'))
+		.mockResolvedValueOnce(listing());
+	await call('listings.list', {});
+	expect(mock).toHaveBeenCalledTimes(4);
+	mock.mockResolvedValueOnce(
+		new Response(null, {
+			status: 429,
+			headers: {
+				'X-RateLimit-Retry-After': String(Math.floor(Date.now() / 1000) + 120),
+			},
+		}),
+	);
+	await expect(call('listings.list', {})).rejects.toMatchObject({
+		retryAfter: expect.any(Number),
+	});
+	expect(mock).toHaveBeenCalledTimes(5);
+});
+it('removes private access details from related resources without filtering custom fields', async () => {
+	const row = {
+		doorCode: 'private',
+		doorCodeInstruction: 'private',
+		guestPortalUrl: 'private',
+		Listing: {
+			wifiUsername: 'private',
+			wifiPassword: 'private',
+			doorSecurityCode: 'private',
+		},
+		customFields: { doorCode: 'own' },
+	};
+	for (const [op, args, result] of [
+		[
+			'calendar.get',
+			{ listingId: 1, includeResources: 1 },
+			[{ reservations: [row] }],
+		],
+		[
+			'conversations.get',
+			{ conversationId: 1, includeResources: 1 },
+			{ Reservation: row },
+		],
+	] as const) {
+		mock.mockResolvedValueOnce(Response.json({ status: 'success', result }));
+		const reply = JSON.stringify(await call(op, args));
+		expect(reply).not.toContain('private');
+		expect(reply).toContain('own');
+	}
+	expect(
+		hostawayEndpointSchemas['listings.update'].input.safeParse({
+			listingId: 1,
+			body: { listingImages: [] },
+		}).success,
+	).toBe(false);
+	expect(
+		hostawayEndpointSchemas['reservations.update'].input.safeParse({
+			reservationId: 1,
+			body: { ccNumber: 'refuse' },
+		}).success,
+	).toBe(false);
+	expect(
+		hostawayEndpointSchemas['messages.send'].input.parse({
+			conversationId: 1,
+			body: { body: 'Hi' },
+		}).body.communicationType,
+	).toBe('email');
 });

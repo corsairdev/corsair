@@ -22,6 +22,11 @@ const envelope = z.looseObject({
 });
 const collection = envelope.extend({ result: z.array(z.json()) });
 const reservation = z.looseObject({
+	ccNumber: z.never().optional(),
+	ccName: z.never().optional(),
+	ccExpirationYear: z.never().optional(),
+	ccExpirationMonth: z.never().optional(),
+	cvc: z.never().optional(),
 	channelId: identifier,
 	listingMapId: identifier,
 	arrivalDate: z.string(),
@@ -61,7 +66,14 @@ export const hostawayEndpointInputSchemas = {
 		'attachObjects[]': z.array(z.string()).optional(),
 		listingId: segment,
 	}),
-	'listings.update': z.strictObject({ listingId: segment, body: map }),
+	'listings.update': z.strictObject({
+		listingId: segment,
+		body: z.looseObject({
+			listingImages: z.array(map).min(1).optional(),
+			listingAmenities: z.array(z.json()).min(1).optional(),
+			listingBedTypes: z.array(z.json()).min(1).optional(),
+		}),
+	}),
 	'listings.remove': z.strictObject({ listingId: segment }),
 	'listings.addImages': z.strictObject({ listingId: segment, body: map }),
 	'listings.exportToAirbnb': z.strictObject({ listingId: segment }),
@@ -71,14 +83,14 @@ export const hostawayEndpointInputSchemas = {
 		body: map,
 	}),
 	'listingFeeSettings.update': z.strictObject({
+		feeId: segment,
 		listingId: segment,
 		body: map,
 	}),
 	'listingFeeSettings.remove': z.strictObject({ id: segment }),
 	'agreements.get': z.strictObject({ listingId: segment }),
-	'agreements.create': z.strictObject({ listingId: segment, body: map }),
 	'agreements.update': z.strictObject({ listingId: segment, body: map }),
-	'agreements.remove': z.strictObject({ id: segment }),
+	'agreements.remove': z.strictObject({ listingId: segment }),
 	'agreements.duplicate': z.strictObject({ body: map }),
 	'pricing.get': z.strictObject({ listingId: segment }),
 	'pricing.update': z.strictObject({ listingId: segment, body: map }),
@@ -135,7 +147,11 @@ export const hostawayEndpointInputSchemas = {
 		body: reservation.partial(),
 	}),
 	'reservations.remove': z.strictObject({ reservationId: segment }),
-	'reservations.listLogs': z.strictObject({ reservationId: segment }),
+	'reservations.listLogs': z.strictObject({
+		offset: z.number().int().nonnegative().optional(),
+		limit: z.number().int().positive().optional(),
+		reservationId: segment,
+	}),
 	'reservations.cancel': z.strictObject({
 		reservationId: segment,
 		body: z.strictObject({ cancelledBy: z.enum(['host', 'guest']) }),
@@ -187,7 +203,7 @@ export const hostawayEndpointInputSchemas = {
 	'calendar.update': z.strictObject({ listingId: segment, body: map }),
 	'calendar.updateIntervals': z.strictObject({
 		listingId: segment,
-		body: z.array(map).min(1),
+		body: z.array(map).min(1).max(200),
 	}),
 	'conversations.list': z.strictObject({
 		limit: z.number().optional(),
@@ -210,7 +226,9 @@ export const hostawayEndpointInputSchemas = {
 		conversationId: segment,
 		body: z.looseObject({
 			body: z.string().min(1),
-			communicationType: z.string(),
+			communicationType: z
+				.enum(['email', 'channel', 'sms', 'whatsapp'])
+				.default('email'),
 		}),
 	}),
 	'messages.get': z.strictObject({
@@ -227,7 +245,11 @@ export const hostawayEndpointInputSchemas = {
 	'amenities.list': z.strictObject({}),
 	'bedTypes.list': z.strictObject({}),
 	'propertyTypes.list': z.strictObject({}),
-	'customFields.list': z.strictObject({}),
+	'customFields.list': z.strictObject({
+		objectType: z.string().optional(),
+		offset: z.number().int().nonnegative().optional(),
+		limit: z.number().int().positive().optional(),
+	}),
 	'customFields.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string(),
@@ -239,7 +261,10 @@ export const hostawayEndpointInputSchemas = {
 			isPublic: z.literal(0),
 		}),
 	}),
-	'customFields.update': z.strictObject({ id: segment, body: map }),
+	'customFields.update': z.strictObject({
+		id: segment,
+		body: z.looseObject({ isPublic: z.never().optional() }),
+	}),
 	'customFields.remove': z.strictObject({ id: segment }),
 	'countries.list': z.strictObject({}),
 	'currencies.list': z.strictObject({}),
@@ -310,26 +335,31 @@ export const hostawayEndpointInputSchemas = {
 	'listingTaxSettings.get': z.strictObject({ listingId: segment }),
 	'ownerStatements.list': z.strictObject({}),
 	'ownerStatements.get': z.strictObject({ ownerStatementId: segment }),
-	'expenses.list': z.strictObject({}),
+	'expenses.list': z.strictObject({
+		offset: z.number().int().nonnegative().optional(),
+		limit: z.number().int().positive().optional(),
+	}),
 	'expenses.create': z.strictObject({ body: map }),
 	'expenses.get': z.strictObject({ expenseId: segment }),
 	'expenses.remove': z.strictObject({ expenseId: segment }),
 	'expenses.update': z.strictObject({ expenseId: segment, body: map }),
 	'reviews.list': z.strictObject({
-		listingMapIds: z.number().optional(),
+		listingMapIds: z.union([identifier, z.array(identifier)]).optional(),
 		limit: z.number().optional(),
 		offset: z.number().optional(),
 		sortBy: z.string().optional(),
 		sortOrder: z.string().optional(),
 		reservationId: identifier.optional(),
-		channelReservationIds: z.number().optional(),
-		channelIds: z.number().optional(),
+		channelReservationIds: z
+			.union([identifier, z.array(identifier)])
+			.optional(),
+		channelIds: z.union([identifier, z.array(identifier)]).optional(),
 		type: z.string().optional(),
-		statuses: z.string().optional(),
+		statuses: z.union([identifier, z.array(identifier)]).optional(),
 		guestName: z.string().optional(),
-		listingInternalNames: z.string().optional(),
-		listingExternalNames: z.string().optional(),
-		tags: z.number().optional(),
+		listingInternalNames: z.union([identifier, z.array(identifier)]).optional(),
+		listingExternalNames: z.union([identifier, z.array(identifier)]).optional(),
+		tags: z.union([identifier, z.array(identifier)]).optional(),
 		ratingMin: z.string().optional(),
 		ratingMax: z.string().optional(),
 		submittedAtStart: z.string().optional(),
@@ -354,17 +384,17 @@ export const hostawayEndpointInputSchemas = {
 	'userGroups.list': z.strictObject({}),
 	'guestPayments.list': z.strictObject({
 		reservationId: identifier.optional(),
-		reservationIds: z.number().optional(),
+		reservationIds: z.union([identifier, z.array(identifier)]).optional(),
 		listingMapId: identifier.optional(),
-		listingMapIds: z.number().optional(),
-		statuses: z.string().optional(),
-		types: z.string().optional(),
-		reservationStatuses: z.string().optional(),
-		channelIds: z.number().optional(),
-		paymentMethods: z.string().optional(),
+		listingMapIds: z.union([identifier, z.array(identifier)]).optional(),
+		statuses: z.union([identifier, z.array(identifier)]).optional(),
+		types: z.union([identifier, z.array(identifier)]).optional(),
+		reservationStatuses: z.union([identifier, z.array(identifier)]).optional(),
+		channelIds: z.union([identifier, z.array(identifier)]).optional(),
+		paymentMethods: z.union([identifier, z.array(identifier)]).optional(),
 		paymentProvider: z.string().optional(),
-		cardProviders: z.string().optional(),
-		cardBrand: z.string().optional(),
+		cardProviders: z.union([identifier, z.array(identifier)]).optional(),
+		cardBrand: z.union([identifier, z.array(identifier)]).optional(),
 		startDate: z.string().optional(),
 		endDate: z.string().optional(),
 		chargeDateStart: z.string().optional(),
@@ -438,6 +468,7 @@ export const hostawayEndpointInputSchemas = {
 	'tasks.get': z.strictObject({ taskId: segment }),
 	'tasks.update': z.strictObject({ taskId: segment, body: map }),
 	'tasks.remove': z.strictObject({ taskId: segment }),
+	'customFields.changeVisibility': z.strictObject({ id: segment, body: map }),
 };
 export const hostawayEndpointOutputSchemas = {
 	'listings.list': collection,
@@ -458,7 +489,6 @@ export const hostawayEndpointOutputSchemas = {
 		.looseObject({ status: z.literal('success'), result: z.json().optional() })
 		.nullable(),
 	'agreements.get': collection,
-	'agreements.create': envelope,
 	'agreements.update': envelope,
 	'agreements.remove': z
 		.looseObject({ status: z.literal('success'), result: z.json().optional() })
@@ -581,4 +611,5 @@ export const hostawayEndpointOutputSchemas = {
 	'tasks.remove': z
 		.looseObject({ status: z.literal('success'), result: z.json().optional() })
 		.nullable(),
+	'customFields.changeVisibility': envelope,
 };

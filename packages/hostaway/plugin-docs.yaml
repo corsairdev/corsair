@@ -21,11 +21,12 @@ overviewNote: 'In Hostaway API Keys, create a key for this integration and copy 
   exchanges these credentials for a general access token, waits for activation and reuses it until expiry.
 
 
-  Start with listings.list and pass listingId to calendar.get. Check availability and pricing before reservations.create. Sending a message, changing
-  inventory or booking a stay requires approval. A reservation update with price components can delete omitted components. Read results omit door
-  and Wi-Fi credentials. For reservations, pass afterId with the last reservation ID instead of deprecated offset. Other lists use limit and offset.
-  Reports return CSV files. Unified webhooks can be configured through the API but have no published signature. Their saved login and password
-  are not returned.
+  Use agreements.update or agreements.duplicate for listing agreements. Start with listings.list and pass listingId to calendar.get. Check availability
+  and pricing before reservations.create. Use cautious permissions to require approval before sending messages, changing inventory or booking
+  stays. A reservation update with price components can delete omitted components. Read results omit door and Wi-Fi credentials. For reservations,
+  pass afterId with the last reservation ID instead of deprecated offset. Use limit and offset only where the operation exposes them. Reports
+  return CSV files. Unified webhooks can be configured through the API but have no published signature. Their saved login and password are not
+  returned.
 
 
   [API reference](https://api.hostaway.com/documentation)'
@@ -58,8 +59,7 @@ apiExamples:
     args:
       listingId: 12
       body:
-        propertyTypeId: support
-        name: support
+        name: Seaside cottage
   listings.remove:
     args:
       listingId: 12
@@ -78,26 +78,23 @@ apiExamples:
   listingFeeSettings.create:
     args:
       listingId: 12
-      body:
-        feeType: support
-        feeTitle: support
+      body: &id002
+        feeType: parkingFee
+        feeAppliedPer: base_rate
+        amount: 1000
+        amountType: flat
+        isMandatory: 0
   listingFeeSettings.update:
     args:
       listingId: 12
-      body:
-        feeType: support
-        feeTitle: support
+      body: *id002
+      feeId: 1
   listingFeeSettings.remove:
     args:
       id: 12
   agreements.get:
     args:
       listingId: 12
-  agreements.create:
-    args:
-      listingId: 12
-      body:
-        text: support
   agreements.update:
     args:
       listingId: 12
@@ -105,12 +102,14 @@ apiExamples:
         text: support
   agreements.remove:
     args:
-      id: 12
+      listingId: 12
   agreements.duplicate:
     args:
       body:
-        listingId: support
-        listingIds: support
+        listingId: 12
+        listingIds:
+        - 13
+        - 14
   pricing.get:
     args:
       listingId: 12
@@ -118,8 +117,8 @@ apiExamples:
     args:
       listingId: 12
       body:
-        isAirbnbLOSActive: support
-        isBookingLOSActive: support
+        isAirbnbLOSActive: 1
+        isBookingLOSActive: 0
   listingUnits.list:
     args:
       listingMapId: 12
@@ -127,9 +126,14 @@ apiExamples:
     args: {}
   cancellationPolicies.create:
     args:
-      body:
-        name: support
-        cancellationPolicyItem: support
+      body: &id003
+        name: Guest cancellations
+        cancellationPolicyItem:
+        - refundAmount: 30
+          refundType: percentage
+          refundField: totalPrice
+          timeDelta: 3600
+          event: reservation
   cancellationPolicies.listAirbnb:
     args: {}
   cancellationPolicies.listBooking:
@@ -144,9 +148,7 @@ apiExamples:
   cancellationPolicies.update:
     args:
       policyId: 12
-      body:
-        name: support
-        cancellationPolicyItem: support
+      body: *id003
   cancellationPolicies.remove:
     args:
       policyId: 12
@@ -177,6 +179,8 @@ apiExamples:
   reservations.listLogs:
     args:
       reservationId: 12
+      offset: 100
+      limit: 25
   reservations.cancel:
     args:
       reservationId: 12
@@ -206,8 +210,9 @@ apiExamples:
       reservationId: 12
       financeFieldId: 12
       body:
-        value: support
-        isIncludedInTotalPrice: support
+        value: 50
+        isIncludedInTotalPrice: 1
+        isOverriddenByUser: 1
   paymentCards.addPaymentMethodId:
     args:
       reservationId: 12
@@ -288,7 +293,9 @@ apiExamples:
   propertyTypes.list:
     args: {}
   customFields.list:
-    args: {}
+    args:
+      offset: 100
+      limit: 25
   customFields.create:
     args:
       body:
@@ -363,12 +370,16 @@ apiExamples:
     args:
       ownerStatementId: 12
   expenses.list:
-    args: {}
+    args:
+      offset: 100
+      limit: 25
   expenses.create:
     args:
-      body:
-        ownerStatementId: support
-        listingMapId: support
+      body: &id004
+        listingMapId: 12
+        expenseDate: '2026-12-01'
+        concept: Cleaning
+        amount: 35
   expenses.get:
     args:
       expenseId: 12
@@ -378,13 +389,32 @@ apiExamples:
   expenses.update:
     args:
       expenseId: 12
-      body:
-        ownerStatementId: support
-        listingMapId: support
+      body: *id004
   reviews.list:
     args:
       limit: 10
       offset: 0
+      listingMapIds:
+      - 12
+      - 13
+      channelReservationIds:
+      - 12
+      - 13
+      channelIds:
+      - 12
+      - 13
+      statuses:
+      - paid
+      - pending
+      listingInternalNames:
+      - 12
+      - 13
+      listingExternalNames:
+      - 12
+      - 13
+      tags:
+      - 12
+      - 13
   reviews.get:
     args:
       reviewId: 12
@@ -392,7 +422,7 @@ apiExamples:
     args:
       reviewId: 12
       body:
-        response: Thank you for visiting.
+        revieweeResponse: Thank you for your visit.
   users.list:
     args: {}
   users.get:
@@ -404,6 +434,33 @@ apiExamples:
     args:
       limit: 10
       offset: 0
+      reservationIds:
+      - 12
+      - 13
+      listingMapIds:
+      - 12
+      - 13
+      statuses:
+      - paid
+      - pending
+      types:
+      - 12
+      - 13
+      reservationStatuses:
+      - 12
+      - 13
+      channelIds:
+      - 12
+      - 13
+      paymentMethods:
+      - 12
+      - 13
+      cardProviders:
+      - 12
+      - 13
+      cardBrand:
+      - 12
+      - 13
   guestPayments.get:
     args:
       guestChargeId: 12
@@ -437,8 +494,10 @@ apiExamples:
   reservationCoupons.create:
     args:
       body:
-        couponName: support
-        listingMapId: support
+        couponName: WINTER
+        listingMapId: 12
+        startingDate: '2027-01-01'
+        endingDate: '2027-01-31'
   reservationCoupons.list:
     args: {}
   webhooks.list:
@@ -483,8 +542,15 @@ apiExamples:
     args:
       taskId: 12
       body:
-        title: support
-        categoriesMap: support
+        title: Clean apartment
+        categoriesMap:
+        - 1
   tasks.remove:
     args:
       taskId: 12
+  customFields.changeVisibility:
+    args:
+      id: 12
+      body:
+        name: support
+        varName: support

@@ -71,14 +71,11 @@
   },
   {
     "id": "listings.update",
-    "args": {
-      "listingId": 12,
-      "body": { "propertyTypeId": "support", "name": "support" }
-    },
+    "args": { "listingId": 12, "body": { "name": "Seaside cottage" } },
     "method": "PUT",
     "path": "/v1/listings/12",
     "query": [],
-    "body": { "propertyTypeId": "support", "name": "support" },
+    "body": { "name": "Seaside cottage" },
     "response": {
       "status": "success",
       "result": { "id": 12, "name": "Seaside cottage" }
@@ -150,12 +147,24 @@
     "id": "listingFeeSettings.create",
     "args": {
       "listingId": 12,
-      "body": { "feeType": "support", "feeTitle": "support" }
+      "body": {
+        "feeType": "parkingFee",
+        "feeAppliedPer": "base_rate",
+        "amount": 1000,
+        "amountType": "flat",
+        "isMandatory": 0
+      }
     },
     "method": "POST",
     "path": "/v1/listingFeeSettings/12",
     "query": [],
-    "body": { "feeType": "support", "feeTitle": "support" },
+    "body": {
+      "feeType": "parkingFee",
+      "feeAppliedPer": "base_rate",
+      "amount": 1000,
+      "amountType": "flat",
+      "isMandatory": 0
+    },
     "response": {
       "status": "success",
       "result": { "id": 12, "name": "Seaside cottage" }
@@ -169,12 +178,25 @@
     "id": "listingFeeSettings.update",
     "args": {
       "listingId": 12,
-      "body": { "feeType": "support", "feeTitle": "support" }
+      "body": {
+        "feeType": "parkingFee",
+        "feeAppliedPer": "base_rate",
+        "amount": 1000,
+        "amountType": "flat",
+        "isMandatory": 0
+      },
+      "feeId": 1
     },
     "method": "PUT",
-    "path": "/v1/listingFeeSettings/12",
+    "path": "/v1/listingFeeSettings/12/1",
     "query": [],
-    "body": { "feeType": "support", "feeTitle": "support" },
+    "body": {
+      "feeType": "parkingFee",
+      "feeAppliedPer": "base_rate",
+      "amount": 1000,
+      "amountType": "flat",
+      "isMandatory": 0
+    },
     "response": {
       "status": "success",
       "result": { "id": 12, "name": "Seaside cottage" }
@@ -211,22 +233,6 @@
     "contentType": ""
   },
   {
-    "id": "agreements.create",
-    "args": { "listingId": 12, "body": { "text": "support" } },
-    "method": "POST",
-    "path": "/v1/listingAgreement/12",
-    "query": [],
-    "body": { "text": "support" },
-    "response": {
-      "status": "success",
-      "result": { "id": 12, "name": "Seaside cottage" }
-    },
-    "status": 200,
-    "risk": "destructive",
-    "accept": "application/json",
-    "contentType": "application/json"
-  },
-  {
     "id": "agreements.update",
     "args": { "listingId": 12, "body": { "text": "support" } },
     "method": "PUT",
@@ -244,7 +250,7 @@
   },
   {
     "id": "agreements.remove",
-    "args": { "id": 12 },
+    "args": { "listingId": 12 },
     "method": "DELETE",
     "path": "/v1/listingAgreement/12",
     "query": [],
@@ -257,11 +263,11 @@
   },
   {
     "id": "agreements.duplicate",
-    "args": { "body": { "listingId": "support", "listingIds": "support" } },
+    "args": { "body": { "listingId": 12, "listingIds": [13, 14] } },
     "method": "POST",
     "path": "/v1/listingAgreement/duplicate",
     "query": [],
-    "body": { "listingId": "support", "listingIds": "support" },
+    "body": { "listingId": 12, "listingIds": [13, 14] },
     "response": {
       "status": "success",
       "result": { "id": 12, "name": "Seaside cottage" }
@@ -288,15 +294,12 @@
     "id": "pricing.update",
     "args": {
       "listingId": 12,
-      "body": {
-        "isAirbnbLOSActive": "support",
-        "isBookingLOSActive": "support"
-      }
+      "body": { "isAirbnbLOSActive": 1, "isBookingLOSActive": 0 }
     },
     "method": "PUT",
     "path": "/v1/listing/pricingSettings/12",
     "query": [],
-    "body": { "isAirbnbLOSActive": "support", "isBookingLOSActive": "support" },
+    "body": { "isAirbnbLOSActive": 1, "isBookingLOSActive": 0 },
     "response": {
       "status": "success",
       "result": { "id": 12, "name": "Seaside cottage" }
@@ -341,18 +344,40 @@
   {
     "id": "cancellationPolicies.create",
     "args": {
-      "body": { "name": "support", "cancellationPolicyItem": "support" }
+      "body": {
+        "name": "Guest cancellations",
+        "cancellationPolicyItem": [
+          {
+            "refundAmount": 30,
+            "refundType": "percentage",
+            "refundField": "totalPrice",
+            "timeDelta": 3600,
+            "event": "reservation"
+          }
+        ]
+      }
     },
     "method": "POST",
     "path": "/v1/cancellationPolicies",
     "query": [],
-    "body": { "name": "support", "cancellationPolicyItem": "support" },
+    "body": {
+      "name": "Guest cancellations",
+      "cancellationPolicyItem": [
+        {
+          "refundAmount": 30,
+          "refundType": "percentage",
+          "refundField": "totalPrice",
+          "timeDelta": 3600,
+          "event": "reservation"
+        }
+      ]
+    },
     "response": {
       "status": "success",
       "result": { "id": 12, "name": "Seaside cottage" }
     },
     "status": 200,
-    "risk": "destructive",
+    "risk": "write",
     "accept": "application/json",
     "contentType": "application/json"
   },
@@ -440,12 +465,34 @@
     "id": "cancellationPolicies.update",
     "args": {
       "policyId": 12,
-      "body": { "name": "support", "cancellationPolicyItem": "support" }
+      "body": {
+        "name": "Guest cancellations",
+        "cancellationPolicyItem": [
+          {
+            "refundAmount": 30,
+            "refundType": "percentage",
+            "refundField": "totalPrice",
+            "timeDelta": 3600,
+            "event": "reservation"
+          }
+        ]
+      }
     },
     "method": "PUT",
     "path": "/v1/cancellationPolicies/12",
     "query": [],
-    "body": { "name": "support", "cancellationPolicyItem": "support" },
+    "body": {
+      "name": "Guest cancellations",
+      "cancellationPolicyItem": [
+        {
+          "refundAmount": 30,
+          "refundType": "percentage",
+          "refundField": "totalPrice",
+          "timeDelta": 3600,
+          "event": "reservation"
+        }
+      ]
+    },
     "response": {
       "status": "success",
       "result": { "id": 12, "name": "Seaside cottage" }
@@ -563,10 +610,10 @@
   },
   {
     "id": "reservations.listLogs",
-    "args": { "reservationId": 12 },
+    "args": { "reservationId": 12, "offset": 100, "limit": 25 },
     "method": "GET",
     "path": "/v1/reservations/12/logs",
-    "query": [],
+    "query": [["offset", "100"], ["limit", "25"]],
     "body": null,
     "response": { "status": "success", "result": [{ "id": 12 }] },
     "status": 200,
@@ -669,12 +716,20 @@
     "args": {
       "reservationId": 12,
       "financeFieldId": 12,
-      "body": { "value": "support", "isIncludedInTotalPrice": "support" }
+      "body": {
+        "value": 50,
+        "isIncludedInTotalPrice": 1,
+        "isOverriddenByUser": 1
+      }
     },
     "method": "PUT",
     "path": "/v1/financeField/12/12",
     "query": [],
-    "body": { "value": "support", "isIncludedInTotalPrice": "support" },
+    "body": {
+      "value": 50,
+      "isIncludedInTotalPrice": 1,
+      "isOverriddenByUser": 1
+    },
     "response": {
       "status": "success",
       "result": { "id": 12, "name": "Seaside cottage" }
@@ -1041,10 +1096,10 @@
   },
   {
     "id": "customFields.list",
-    "args": {},
+    "args": { "offset": 100, "limit": 25 },
     "method": "GET",
     "path": "/v1/customFields",
-    "query": [],
+    "query": [["offset", "100"], ["limit", "25"]],
     "body": null,
     "response": {
       "status": "success",
@@ -1097,7 +1152,7 @@
       "result": { "id": 12, "name": "Seaside cottage" }
     },
     "status": 200,
-    "risk": "destructive",
+    "risk": "write",
     "accept": "application/json",
     "contentType": "application/json"
   },
@@ -1358,10 +1413,10 @@
   },
   {
     "id": "expenses.list",
-    "args": {},
+    "args": { "offset": 100, "limit": 25 },
     "method": "GET",
     "path": "/v1/expenses",
-    "query": [],
+    "query": [["offset", "100"], ["limit", "25"]],
     "body": null,
     "response": {
       "status": "success",
@@ -1375,12 +1430,22 @@
   {
     "id": "expenses.create",
     "args": {
-      "body": { "ownerStatementId": "support", "listingMapId": "support" }
+      "body": {
+        "listingMapId": 12,
+        "expenseDate": "2026-12-01",
+        "concept": "Cleaning",
+        "amount": 35
+      }
     },
     "method": "POST",
     "path": "/v1/expenses",
     "query": [],
-    "body": { "ownerStatementId": "support", "listingMapId": "support" },
+    "body": {
+      "listingMapId": 12,
+      "expenseDate": "2026-12-01",
+      "concept": "Cleaning",
+      "amount": 35
+    },
     "response": {
       "status": "success",
       "result": { "id": 12, "name": "Seaside cottage" }
@@ -1423,12 +1488,22 @@
     "id": "expenses.update",
     "args": {
       "expenseId": 12,
-      "body": { "ownerStatementId": "support", "listingMapId": "support" }
+      "body": {
+        "listingMapId": 12,
+        "expenseDate": "2026-12-01",
+        "concept": "Cleaning",
+        "amount": 35
+      }
     },
     "method": "PUT",
     "path": "/v1/expenses/12",
     "query": [],
-    "body": { "ownerStatementId": "support", "listingMapId": "support" },
+    "body": {
+      "listingMapId": 12,
+      "expenseDate": "2026-12-01",
+      "concept": "Cleaning",
+      "amount": 35
+    },
     "response": {
       "status": "success",
       "result": { "id": 12, "name": "Seaside cottage" }
@@ -1440,10 +1515,37 @@
   },
   {
     "id": "reviews.list",
-    "args": { "limit": 10, "offset": 0 },
+    "args": {
+      "limit": 10,
+      "offset": 0,
+      "listingMapIds": [12, 13],
+      "channelReservationIds": [12, 13],
+      "channelIds": [12, 13],
+      "statuses": ["paid", "pending"],
+      "listingInternalNames": [12, 13],
+      "listingExternalNames": [12, 13],
+      "tags": [12, 13]
+    },
     "method": "GET",
     "path": "/v1/reviews",
-    "query": [["limit", "10"], ["offset", "0"]],
+    "query": [
+      ["limit", "10"],
+      ["offset", "0"],
+      ["listingMapIds[]", "12"],
+      ["listingMapIds[]", "13"],
+      ["channelReservationIds[]", "12"],
+      ["channelReservationIds[]", "13"],
+      ["channelIds[]", "12"],
+      ["channelIds[]", "13"],
+      ["statuses[]", "paid"],
+      ["statuses[]", "pending"],
+      ["listingInternalNames[]", "12"],
+      ["listingInternalNames[]", "13"],
+      ["listingExternalNames[]", "12"],
+      ["listingExternalNames[]", "13"],
+      ["tags[]", "12"],
+      ["tags[]", "13"]
+    ],
     "body": null,
     "response": {
       "status": "success",
@@ -1474,12 +1576,12 @@
     "id": "reviews.respond",
     "args": {
       "reviewId": 12,
-      "body": { "response": "Thank you for visiting." }
+      "body": { "revieweeResponse": "Thank you for your visit." }
     },
     "method": "POST",
     "path": "/v1/reviews/12/respond",
     "query": [],
-    "body": { "response": "Thank you for visiting." },
+    "body": { "revieweeResponse": "Thank you for your visit." },
     "response": {
       "status": "success",
       "result": { "id": 12, "name": "Seaside cottage" }
@@ -1539,10 +1641,43 @@
   },
   {
     "id": "guestPayments.list",
-    "args": { "limit": 10, "offset": 0 },
+    "args": {
+      "limit": 10,
+      "offset": 0,
+      "reservationIds": [12, 13],
+      "listingMapIds": [12, 13],
+      "statuses": ["paid", "pending"],
+      "types": [12, 13],
+      "reservationStatuses": [12, 13],
+      "channelIds": [12, 13],
+      "paymentMethods": [12, 13],
+      "cardProviders": [12, 13],
+      "cardBrand": [12, 13]
+    },
     "method": "GET",
     "path": "/v1/guestPayments/charges",
-    "query": [["limit", "10"], ["offset", "0"]],
+    "query": [
+      ["limit", "10"],
+      ["offset", "0"],
+      ["reservationIds[]", "12"],
+      ["reservationIds[]", "13"],
+      ["listingMapIds[]", "12"],
+      ["listingMapIds[]", "13"],
+      ["statuses[]", "paid"],
+      ["statuses[]", "pending"],
+      ["types[]", "12"],
+      ["types[]", "13"],
+      ["reservationStatuses[]", "12"],
+      ["reservationStatuses[]", "13"],
+      ["channelIds[]", "12"],
+      ["channelIds[]", "13"],
+      ["paymentMethods[]", "12"],
+      ["paymentMethods[]", "13"],
+      ["cardProviders[]", "12"],
+      ["cardProviders[]", "13"],
+      ["cardBrand[]", "12"],
+      ["cardBrand[]", "13"]
+    ],
     "body": null,
     "response": {
       "status": "success",
@@ -1669,17 +1804,29 @@
   },
   {
     "id": "reservationCoupons.create",
-    "args": { "body": { "couponName": "support", "listingMapId": "support" } },
+    "args": {
+      "body": {
+        "couponName": "WINTER",
+        "listingMapId": 12,
+        "startingDate": "2027-01-01",
+        "endingDate": "2027-01-31"
+      }
+    },
     "method": "POST",
     "path": "/v1/reservationCoupons",
     "query": [],
-    "body": { "couponName": "support", "listingMapId": "support" },
+    "body": {
+      "couponName": "WINTER",
+      "listingMapId": 12,
+      "startingDate": "2027-01-01",
+      "endingDate": "2027-01-31"
+    },
     "response": {
       "status": "success",
       "result": { "id": 12, "name": "Seaside cottage" }
     },
     "status": 200,
-    "risk": "destructive",
+    "risk": "write",
     "accept": "application/json",
     "contentType": "application/json"
   },
@@ -1863,18 +2010,18 @@
     "id": "tasks.update",
     "args": {
       "taskId": 12,
-      "body": { "title": "support", "categoriesMap": "support" }
+      "body": { "title": "Clean apartment", "categoriesMap": [1] }
     },
     "method": "PUT",
     "path": "/v1/tasks/12",
     "query": [],
-    "body": { "title": "support", "categoriesMap": "support" },
+    "body": { "title": "Clean apartment", "categoriesMap": [1] },
     "response": {
       "status": "success",
       "result": { "id": 12, "name": "Seaside cottage" }
     },
     "status": 200,
-    "risk": "destructive",
+    "risk": "write",
     "accept": "application/json",
     "contentType": "application/json"
   },
@@ -1890,5 +2037,21 @@
     "risk": "destructive",
     "accept": "application/json",
     "contentType": ""
+  },
+  {
+    "id": "customFields.changeVisibility",
+    "args": { "id": 12, "body": { "name": "support", "varName": "support" } },
+    "method": "PUT",
+    "path": "/v1/customFields/12",
+    "query": [],
+    "body": { "name": "support", "varName": "support" },
+    "response": {
+      "status": "success",
+      "result": { "id": 12, "name": "Seaside cottage" }
+    },
+    "status": 200,
+    "risk": "destructive",
+    "accept": "application/json",
+    "contentType": "application/json"
   }
 ]

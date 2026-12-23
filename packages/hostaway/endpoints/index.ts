@@ -70,7 +70,6 @@ export const endpoints = {
 	},
 	agreements: {
 		get: operation('agreements.get'),
-		create: operation('agreements.create'),
 		update: operation('agreements.update'),
 		remove: operation('agreements.remove'),
 		duplicate: operation('agreements.duplicate'),
@@ -143,6 +142,7 @@ export const endpoints = {
 		create: operation('customFields.create'),
 		update: operation('customFields.update'),
 		remove: operation('customFields.remove'),
+		changeVisibility: operation('customFields.changeVisibility'),
 	},
 	countries: { list: operation('countries.list') },
 	currencies: { list: operation('currencies.list') },
