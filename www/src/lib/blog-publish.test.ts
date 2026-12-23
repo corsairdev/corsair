@@ -4,9 +4,9 @@ import { describe, it } from 'node:test';
 import {
 	imageName,
 	imageNamesOf,
+	isSaved,
 	mayPublish,
 	parsePostInput,
-	isSaved,
 	refusal,
 	toPostInput,
 	versionOf,

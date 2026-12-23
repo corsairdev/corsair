@@ -91,6 +91,23 @@ describe('blocksFromMarkdown', () => {
 		);
 	});
 
+	it('reads links whose addresses are listed apart', () => {
+		const post = [
+			'See [Docs][docs].',
+			'- In a list: [hub]\n\n  [hub]: https://hub.corsair.dev',
+			'> In a quote: [Docs][docs]\n>\n> [other]: https://corsair.dev',
+			'[docs]: https://docs.corsair.dev',
+		].join('\n\n');
+		assert.equal(
+			roundTrip(post),
+			[
+				'See [Docs](https://docs.corsair.dev).',
+				'- In a list: [hub](https://hub.corsair.dev)',
+				'> In a quote: [Docs](https://docs.corsair.dev)',
+			].join('\n\n'),
+		);
+	});
+
 	it('joins a line that only wraps in the file', () => {
 		const [block] = blocksFromMarkdown('one\ntwo') as PortableBlock[];
 		assert.equal(block?.children?.[0]?.text, 'one two');

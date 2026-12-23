@@ -121,6 +121,10 @@ export function imageBlock(image: Tokens.Image, _key: string): ImageBlock {
 	};
 }
 
+/** Blank lines, and link definitions, which the links already carry. */
+const showsNothing = (token: Token) =>
+	token.type === 'space' || token.type === 'def';
+
 /**
  * A post written in Markdown, as blocks. Takes what a post page can show: H2,
  * H3, paragraphs, lists, quotes, code, images and links. Anything else (a
@@ -159,7 +163,7 @@ export function blocksFromMarkdown(markdown: string): BlogBlock[] {
 			if (item.task) throw unsupported(item);
 			let texts = 0;
 			for (const token of item.tokens) {
-				if (token.type === 'space') continue;
+				if (showsNothing(token)) continue;
 				if (token.type === 'list') {
 					addList(token as Tokens.List, level + 1);
 				} else if (
@@ -183,7 +187,7 @@ export function blocksFromMarkdown(markdown: string): BlogBlock[] {
 	};
 
 	for (const token of marked.lexer(markdown)) {
-		if (token.type === 'space') continue;
+		if (showsNothing(token)) continue;
 		if (token.type === 'heading' && (token.depth === 2 || token.depth === 3)) {
 			const { children } = inline(token.tokens ?? [], '');
 			if (children.some((span) => span.text.includes('\n'))) {
@@ -210,7 +214,7 @@ export function blocksFromMarkdown(markdown: string): BlogBlock[] {
 			});
 		} else if (token.type === 'blockquote') {
 			for (const inner of token.tokens ?? []) {
-				if (inner.type === 'space') continue;
+				if (showsNothing(inner)) continue;
 				if (inner.type !== 'paragraph') throw unsupported(inner);
 				addText((inner as Tokens.Paragraph).tokens, 'blockquote');
 			}
