@@ -10,7 +10,7 @@ pnpm add @corsair-dev/drupal
 
 ## Setup
 
-For a moderated bundle pass moderationState as draft for creation, published for publication or your workflow's unpublished state (such as archived) for unpublishing. Without it, the plugin sends status, which requires administer nodes or the Drupal 11 administer node published status permission. Drupal may reject updates to an entity with a pending draft.
+For a moderated bundle pass moderationState as draft for creation or published for publication. To take a page offline, nodes.unpublish looks for an unpublished default revision state in the bundle workflow. If settings are private or there are multiple choices, supply the machine name in moderationState. Use archived in Editorial. Draft leaves the public revision online. Unmoderated sites use status and require administer nodes or the Drupal 11 administer node published status permission. Check livePublished on the result. True means the page is still published. Null means the default revision could not be verified. Check the site before retrying. The PATCH response is in receipt. Drupal may reject updates to an entity with a pending draft.
 
 Configure Simple OAuth directly in the SDK with drupal({ authType: 'oauth_2', serverUrl: 'https://cms.example.org' }). Site-specific sign-in through Hub is unconfirmed. Use Basic for Hub setup.
 
@@ -30,7 +30,7 @@ Configure Simple OAuth directly in the SDK with drupal({ authType: 'oauth_2', se
 | `nodes.get` | `drupal.api.nodes.get` | `read` | Get one node by UUID. |
 | `nodes.list` | `drupal.api.nodes.list` | `read` | Browse nodes with filters, includes and pagination. |
 | `nodes.publish` | `drupal.api.nodes.publish` | `destructive` | Publish a node by UUID. |
-| `nodes.unpublish` | `drupal.api.nodes.unpublish` | `destructive` | Unpublish a node by UUID. |
+| `nodes.unpublish` | `drupal.api.nodes.unpublish` | `destructive` | Take the default revision offline. Use an unpublished default state such as archived for Editorial. A draft leaves the published page live. Check livePublished after the update. |
 | `relationships.add` | `drupal.api.relationships.add` | `destructive` | Append links to a to-many field. |
 | `relationships.get` | `drupal.api.relationships.get` | `read` | Read linkage identifiers. |
 | `relationships.related` | `drupal.api.relationships.related` | `read` | Read the related entities themselves. |

@@ -158,7 +158,9 @@ export const drupalEndpointInputSchemas = {
 		...lang,
 	}),
 	'nodes.unpublish': z.strictObject({
-		moderationState: name.refine((x) => x !== 'published').optional(),
+		moderationState: name
+			.refine((x) => !['published', 'draft'].includes(x))
+			.optional(),
 		bundle: name,
 		id: uuid,
 		...lang,
@@ -215,7 +217,11 @@ export const drupalEndpointOutputSchemas = {
 	'files.get': one,
 	'nodes.createDraft': one,
 	'nodes.publish': acknowledgement,
-	'nodes.unpublish': acknowledgement,
+	'nodes.unpublish': z.object({
+		receipt: acknowledgement,
+		livePublished: z.boolean().nullable(),
+		publicationCheck: z.string(),
+	}),
 	'relationships.get': linkage,
 	'relationships.related': related,
 	'relationships.add': relationshipReceipt,

@@ -166,13 +166,22 @@ it('exercises every operation', () =>
 it.each(cases)('%s sends %s to the resource path', async (...values: Case) => {
 	const [op, method, path, args, reply, body] = values;
 	const [g, a] = op.split('.');
+	const unpublish = op === 'nodes.unpublish';
+	if (unpublish)
+		mock
+			.mockResolvedValueOnce(new Response(null, { status: 404 }))
+			.mockResolvedValueOnce(nodeReply(true));
 	mock.mockResolvedValueOnce(
 		reply
 			? Response.json(reply, { status: method === 'POST' ? 201 : 200 })
 			: new Response(null, { status: 204 }),
 	);
-	expect(await Reflect.get(Reflect.get(api, g!), a!)(args)).toEqual(reply);
-	const [url, opts] = mock.mock.calls[0]!;
+	if (unpublish) mock.mockResolvedValueOnce(nodeReply(false));
+	const result = await Reflect.get(Reflect.get(api, g!), a!)(args);
+	if (unpublish)
+		expect(result).toMatchObject({ receipt: reply, livePublished: false });
+	else expect(result).toEqual(reply);
+	const [url, opts] = mock.mock.calls[unpublish ? 2 : 0]!;
 	expect(url).toBe(root + path);
 	expect(opts).toMatchObject({ method, redirect: 'manual' });
 	const h = new Headers(opts?.headers);
@@ -295,153 +304,215 @@ it('keeps the cooldown, strips Drupal error details and never repeats a lost wri
 	);
 	expect(mock).toHaveBeenCalledTimes(2);
 });
-it.each(['read', 'write', 'redirect', 'saved', 'expired', 'busy', 'throttle'])(
-	'uses the site grant and protects rotation for %s',
-	async (mode) => {
-		const { db, cleanup } = createTestDatabase();
-		try {
-			await createIntegrationAndAccount(db, 'drupal');
-			const provider = drupal({
-				authType: 'oauth_2',
-				serverUrl: uri + '/admin/content',
-				scopes: ['content'],
-				permissions: { mode: 'open' },
-			});
-			expect(provider.oauthConfig).toMatchObject({
-				authUrl: uri + '/oauth/authorize',
-				tokenUrl: uri + '/oauth/token',
-				pkce: true,
-				scopes: ['content'],
-			});
-			const app = createCorsair({
-				plugins: [provider],
-				database: db,
-				kek: randomBytes(32).toString('base64'),
-			});
-			const account = app.drupal;
-			if (mode !== 'saved') {
-				await app.keys.drupal.issue_new_dek();
-				await app.keys.drupal.set_client_id('local');
-				await app.keys.drupal.set_client_secret('example');
-			}
-			await account.keys.issue_new_dek();
-			await account.keys.set_server_url(uri);
-			await account.keys.set_access_token('first');
-			if (mode === 'saved') {
-				mock.mockResolvedValueOnce(Response.json(entry));
+it.each([
+	'read',
+	'write',
+	'redirect',
+	'saved',
+	'expired',
+	'busy',
+	'throttle',
+	'reconnectRead',
+	'reconnectWrite',
+	'changedRefresh',
+	'successor',
+])('uses the site grant and protects rotation for %s', async (mode) => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'drupal');
+		const provider = drupal({
+			authType: 'oauth_2',
+			serverUrl: uri + '/admin/content',
+			scopes: ['content'],
+			permissions: { mode: 'open' },
+		});
+		expect(provider.oauthConfig).toMatchObject({
+			authUrl: uri + '/oauth/authorize',
+			tokenUrl: uri + '/oauth/token',
+			pkce: true,
+			scopes: ['content'],
+		});
+		const app = createCorsair({
+			plugins: [provider],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		const account = app.drupal;
+		if (mode !== 'saved') {
+			await app.keys.drupal.issue_new_dek();
+			await app.keys.drupal.set_client_id('local');
+			await app.keys.drupal.set_client_secret('example');
+		}
+		await account.keys.issue_new_dek();
+		await account.keys.set_server_url(uri);
+		await account.keys.set_access_token('first');
+		if (mode === 'saved') {
+			mock.mockResolvedValueOnce(Response.json(entry));
+			await account.api.site.discover({});
+			expect(
+				new Headers(mock.mock.calls[0]![1]?.headers).get('authorization'),
+			).toBe('Bearer first');
+			return;
+		}
+		await account.keys.set_refresh_token('previous');
+		if (
+			[
+				'reconnectRead',
+				'reconnectWrite',
+				'changedRefresh',
+				'successor',
+			].includes(mode)
+		) {
+			await account.keys.set_expires_at('1');
+			mock
+				.mockResolvedValueOnce(
+					Response.json({
+						access_token: 'second',
+						refresh_token: 'rotated',
+						expires_in: 3600,
+					}),
+				)
+				.mockImplementationOnce(async () => {
+					if (mode === 'successor') {
+						const expected = {
+							accountId: await account.keys.getManagedAccountId!(),
+							accessToken: 'second',
+							refreshToken: 'rotated',
+						};
+						const claim = await account.keys.claimOAuthRefresh!(expected);
+						if (!('lease' in claim)) throw new Error('Expected refresh lease');
+						await account.keys.saveManagedTokens!(
+							{ access_token: 'third', refresh_token: 'latest' },
+							String(Math.floor(Date.now() / 1000) + 3600),
+							{ ...expected, ...claim },
+						);
+					} else {
+						if (mode !== 'changedRefresh')
+							await account.keys.set_access_token('different-login');
+						await account.keys.set_refresh_token('reconnected');
+					}
+					return new Response(null, { status: 401 });
+				})
+				.mockResolvedValueOnce(
+					mode === 'reconnectWrite'
+						? new Response(null, { status: 204 })
+						: Response.json(entry),
+				);
+			if (mode === 'successor') {
 				await account.api.site.discover({});
 				expect(
-					new Headers(mock.mock.calls[0]![1]?.headers).get('authorization'),
-				).toBe('Bearer first');
-				return;
-			}
-			await account.keys.set_refresh_token('previous');
-			if (mode === 'throttle') {
-				await account.keys.set_expires_at('1');
-				mock
-					.mockResolvedValueOnce(
-						Response.json(
-							{ error: 'temporarily_unavailable' },
-							{ status: 429 },
-						),
-					)
-					.mockResolvedValueOnce(
-						Response.json({
-							access_token: 'second',
-							refresh_token: 'rotated',
-							expires_in: 3600,
-						}),
-					)
-					.mockResolvedValueOnce(Response.json(entry));
-				await expect(account.api.site.discover({})).rejects.toThrow(/429/);
-				expect(mock).toHaveBeenCalledTimes(1);
-				await account.api.site.discover({});
-				expect(await account.keys.get_refresh_token()).toBe('rotated');
+					new Headers(mock.mock.calls[2]![1]?.headers).get('authorization'),
+				).toBe('Bearer third');
 				expect(mock).toHaveBeenCalledTimes(3);
-				return;
+			} else {
+				const call =
+					mode === 'reconnectWrite'
+						? account.api.resources.delete({ type, id })
+						: account.api.site.discover({});
+				await expect(call).rejects.toThrow(/credentials changed/);
+				expect(mock).toHaveBeenCalledTimes(2);
 			}
-			if (mode === 'expired' || mode === 'busy') {
-				await account.keys.set_expires_at('1');
-				if (mode === 'busy') {
-					mock.mockResolvedValueOnce(
-						Response.json(
-							{ error: 'temporarily_unavailable' },
-							{ status: 503 },
-						),
-					);
-					await expect(account.api.site.discover({})).rejects.toThrow(/503/);
-					expect(mock).toHaveBeenCalledTimes(1);
-					return;
-				}
-				mock
-					.mockResolvedValueOnce(
-						Response.json({
-							access_token: 'second',
-							refresh_token: 'rotated',
-							expires_in: 3600,
-						}),
-					)
-					.mockResolvedValueOnce(new Response(null, { status: 401 }))
-					.mockResolvedValueOnce(
-						Response.json({
-							access_token: 'third',
-							refresh_token: 'latest',
-							expires_in: 3600,
-						}),
-					)
-					.mockResolvedValueOnce(Response.json(entry));
-				await account.api.site.discover({});
-				expect(
-					new URLSearchParams(String(mock.mock.calls[2]?.[1]?.body)).get(
-						'refresh_token',
-					),
-				).toBe('rotated');
-				expect(await account.keys.get_access_token()).toBe('third');
+			return;
+		}
+		if (mode === 'throttle') {
+			await account.keys.set_expires_at('1');
+			mock
+				.mockResolvedValueOnce(
+					Response.json({ error: 'temporarily_unavailable' }, { status: 429 }),
+				)
+				.mockResolvedValueOnce(
+					Response.json({
+						access_token: 'second',
+						refresh_token: 'rotated',
+						expires_in: 3600,
+					}),
+				)
+				.mockResolvedValueOnce(Response.json(entry));
+			await expect(account.api.site.discover({})).rejects.toThrow(/429/);
+			expect(mock).toHaveBeenCalledTimes(1);
+			await account.api.site.discover({});
+			expect(await account.keys.get_refresh_token()).toBe('rotated');
+			expect(mock).toHaveBeenCalledTimes(3);
+			return;
+		}
+		if (mode === 'expired' || mode === 'busy') {
+			await account.keys.set_expires_at('1');
+			if (mode === 'busy') {
+				mock.mockResolvedValueOnce(
+					Response.json({ error: 'temporarily_unavailable' }, { status: 503 }),
+				);
+				await expect(account.api.site.discover({})).rejects.toThrow(/503/);
+				expect(mock).toHaveBeenCalledTimes(1);
 				return;
 			}
 			mock
+				.mockResolvedValueOnce(
+					Response.json({
+						access_token: 'second',
+						refresh_token: 'rotated',
+						expires_in: 3600,
+					}),
+				)
 				.mockResolvedValueOnce(new Response(null, { status: 401 }))
 				.mockResolvedValueOnce(
-					mode === 'redirect'
-						? Response.redirect('https://elsewhere.example.org', 307)
-						: Response.json({
-								access_token: 'second',
-								refresh_token: 'rotated',
-								expires_in: 3600,
-							}),
+					Response.json({
+						access_token: 'third',
+						refresh_token: 'latest',
+						expires_in: 3600,
+					}),
 				)
-				.mockResolvedValueOnce(
-					mode === 'read'
-						? Response.json(entry)
-						: new Response(null, { status: 204 }),
-				);
-			if (mode === 'redirect') {
-				await expect(account.api.site.discover({})).rejects.toThrow();
-				expect(mock).toHaveBeenCalledTimes(2);
-			} else {
-				if (mode === 'read') await account.api.site.discover({});
-				else await account.api.resources.delete({ type, id });
-				expect(mock).toHaveBeenCalledTimes(3);
-				expect(
-					new Headers(mock.mock.calls[2]![1]?.headers).get('authorization'),
-				).toBe('Bearer second');
-				expect(await account.keys.get_refresh_token()).toEqual('rotated');
-			}
-			expect(mock.mock.calls[1]![0]).toBe(uri + '/oauth/token');
-			expect(mock.mock.calls[1]![1]?.redirect).toBe('manual');
+				.mockResolvedValueOnce(Response.json(entry));
+			await account.api.site.discover({});
 			expect(
-				Object.fromEntries(
-					new URLSearchParams(String(mock.mock.calls[1]![1]?.body)),
+				new URLSearchParams(String(mock.mock.calls[2]?.[1]?.body)).get(
+					'refresh_token',
 				),
-			).toMatchObject({
-				grant_type: 'refresh_token',
-				refresh_token: 'previous',
-			});
-		} finally {
-			cleanup();
+			).toBe('rotated');
+			expect(await account.keys.get_access_token()).toBe('third');
+			return;
 		}
-	},
-);
+		mock
+			.mockResolvedValueOnce(new Response(null, { status: 401 }))
+			.mockResolvedValueOnce(
+				mode === 'redirect'
+					? Response.redirect('https://elsewhere.example.org', 307)
+					: Response.json({
+							access_token: 'second',
+							refresh_token: 'rotated',
+							expires_in: 3600,
+						}),
+			)
+			.mockResolvedValueOnce(
+				mode === 'read'
+					? Response.json(entry)
+					: new Response(null, { status: 204 }),
+			);
+		if (mode === 'redirect') {
+			await expect(account.api.site.discover({})).rejects.toThrow();
+			expect(mock).toHaveBeenCalledTimes(2);
+		} else {
+			if (mode === 'read') await account.api.site.discover({});
+			else await account.api.resources.delete({ type, id });
+			expect(mock).toHaveBeenCalledTimes(3);
+			expect(
+				new Headers(mock.mock.calls[2]![1]?.headers).get('authorization'),
+			).toBe('Bearer second');
+			expect(await account.keys.get_refresh_token()).toEqual('rotated');
+		}
+		expect(mock.mock.calls[1]![0]).toBe(uri + '/oauth/token');
+		expect(mock.mock.calls[1]![1]?.redirect).toBe('manual');
+		expect(
+			Object.fromEntries(
+				new URLSearchParams(String(mock.mock.calls[1]![1]?.body)),
+			),
+		).toMatchObject({
+			grant_type: 'refresh_token',
+			refresh_token: 'previous',
+		});
+	} finally {
+		cleanup();
+	}
+});
 it('preserves custom relationships and never sends linked credentials back to the caller', async () => {
 	const user = {
 		type: 'user--user',
@@ -561,15 +632,20 @@ it.each(['user', 'user/', 'node', 'node/'])(
 it.each(['draft', 'published', 'archived'] as const)(
 	'uses the moderated state %s instead of status',
 	async (moderationState) => {
+		if (moderationState === 'archived')
+			mock.mockResolvedValueOnce(new Response(null, { status: 403 }));
 		mock.mockResolvedValueOnce(Response.json({ data: row }));
+		if (moderationState === 'archived')
+			mock.mockResolvedValueOnce(nodeReply(false));
 		const bundle = 'article';
 		if (moderationState === 'draft')
 			await api.nodes.createDraft({ bundle, title: 'D', moderationState });
 		else if (moderationState === 'published')
 			await api.nodes.publish({ bundle, id, moderationState });
 		else await api.nodes.unpublish({ bundle, id, moderationState });
-		const attrs = JSON.parse(String(mock.mock.calls[0]![1]?.body)).data
-			.attributes;
+		const attrs = JSON.parse(
+			String(mock.mock.calls[moderationState === 'archived' ? 1 : 0]![1]?.body),
+		).data.attributes;
 		expect(attrs.moderation_state).toBe(moderationState);
 		expect(attrs).not.toHaveProperty('status');
 	},
@@ -617,4 +693,126 @@ it.each([null, [], {}])(
 it('points to the canonical site on redirect', async () => {
 	mock.mockResolvedValueOnce(new Response(null, { status: 301 }));
 	await expect(api.site.discover({})).rejects.toThrow(/redirects to/);
+});
+const unpublishArgs = { bundle: 'article', id };
+const workflowReply = (extra: Record<string, object> = {}) =>
+	Response.json({
+		data: [
+			{
+				type: 'workflow--workflow',
+				id,
+				attributes: {
+					workflow_type: 'content_moderation',
+					type_settings: {
+						entity_types: { node: ['article'] },
+						states: {
+							published: { published: true, default_revision: true },
+							draft: { published: false, default_revision: false },
+							offline: { published: false, default_revision: true },
+							...extra,
+						},
+					},
+				},
+			},
+		],
+	});
+const nodeReply = (status: boolean) =>
+	Response.json({ data: { ...row, attributes: { status } } });
+it('refuses draft as an unpublish state before sending any change', async () => {
+	await expect(
+		api.nodes.unpublish({ ...unpublishArgs, moderationState: 'draft' }),
+	).rejects.toThrow(/moderationState/);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('uses the site default unpublished state and verifies the same translation', async () => {
+	mock
+		.mockResolvedValueOnce(workflowReply())
+		.mockResolvedValueOnce(nodeReply(false))
+		.mockResolvedValueOnce(nodeReply(false));
+	expect(
+		await api.nodes.unpublish({ ...unpublishArgs, langCode: 'fr' }),
+	).toMatchObject({ livePublished: false, receipt: { data: { id } } });
+	expect(String(mock.mock.calls[0]?.[0])).toContain(
+		'/jsonapi/workflow/workflow',
+	);
+	expect(
+		JSON.parse(String(mock.mock.calls[1]?.[1]?.body)).data.attributes,
+	).toEqual({ moderation_state: 'offline' });
+	const url = new URL(String(mock.mock.calls[2]?.[0]));
+	expect(url.pathname).toBe('/blog/jsonapi' + entity);
+	expect(url.searchParams.get('resourceVersion')).toBe('rel:latest-version');
+	expect(url.searchParams.get('langCode')).toBe('fr');
+	expect(url.searchParams.get('includeFallback')).toBe('0');
+});
+it.each(['preview', 'live'])(
+	'rejects a state that leaves a published revision live (%s)',
+	async (moderationState) => {
+		mock.mockResolvedValueOnce(
+			workflowReply({
+				preview: { default_revision: false, published: false },
+				live: { default_revision: true, published: true },
+			}),
+		);
+		await expect(
+			api.nodes.unpublish({ ...unpublishArgs, moderationState }),
+		).rejects.toThrow(/unpublished default revision/);
+		expect(mock.mock.calls.map((c) => c[1]?.method)).toEqual(['GET']);
+	},
+);
+it('asks for a specific name instead of guessing between workflow states', async () => {
+	mock.mockResolvedValueOnce(
+		workflowReply({ archived: { default_revision: true, published: false } }),
+	);
+	await expect(api.nodes.unpublish(unpublishArgs)).rejects.toThrow(
+		/moderationState/,
+	);
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+it('requires the state by name on a moderated node when configuration is hidden', async () => {
+	mock
+		.mockResolvedValueOnce(new Response(null, { status: 403 }))
+		.mockResolvedValueOnce(
+			Response.json({
+				data: {
+					...row,
+					attributes: { status: true, moderation_state: 'published' },
+				},
+			}),
+		);
+	await expect(api.nodes.unpublish(unpublishArgs)).rejects.toThrow(
+		/moderationState/,
+	);
+	expect(mock.mock.calls.map((c) => c[1]?.method)).toEqual(['GET', 'GET']);
+});
+it('reports a still-published default revision even after a successful draft receipt', async () => {
+	mock
+		.mockResolvedValueOnce(new Response(null, { status: 403 }))
+		.mockResolvedValueOnce(nodeReply(false))
+		.mockResolvedValueOnce(nodeReply(true));
+	const result = await api.nodes.unpublish({
+		...unpublishArgs,
+		moderationState: 'archived',
+	});
+	expect(result).toMatchObject({
+		livePublished: true,
+		receipt: { data: { attributes: { status: false } } },
+	});
+	expect(mock).toHaveBeenCalledTimes(3);
+});
+it('keeps an empty receipt if live verification is denied and never repeats the PATCH', async () => {
+	mock
+		.mockResolvedValueOnce(new Response(null, { status: 404 }))
+		.mockResolvedValueOnce(nodeReply(true))
+		.mockResolvedValueOnce(new Response(null, { status: 204 }))
+		.mockResolvedValueOnce(new Response(null, { status: 401 }));
+	expect(await api.nodes.unpublish(unpublishArgs)).toMatchObject({
+		livePublished: null,
+		receipt: null,
+	});
+	expect(mock.mock.calls.map((c) => c[1]?.method)).toEqual([
+		'GET',
+		'GET',
+		'PATCH',
+		'GET',
+	]);
 });

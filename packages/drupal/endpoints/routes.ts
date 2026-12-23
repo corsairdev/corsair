@@ -126,7 +126,8 @@ export const routes = {
 		method: 'PATCH',
 		riskLevel: 'destructive',
 		mode: 'unpublish',
-		description: 'Unpublish a node by UUID.',
+		description:
+			'Take the default revision offline. Use an unpublished default state such as archived for Editorial. A draft leaves the published page live. Check livePublished after the update.',
 	},
 	'relationships.get': {
 		method: 'GET',

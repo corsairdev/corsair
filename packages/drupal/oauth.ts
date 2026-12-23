@@ -10,7 +10,12 @@ type Context = {
 	tenantId: string;
 	_refreshAuth?: () => Promise<string>;
 };
-const pending = new Map<string, Promise<string>>();
+type Snapshot = {
+	accessToken: string;
+	refreshToken: string;
+	accountId?: string;
+};
+const pending = new Map<string, Promise<Snapshot>>();
 const token = z.string().regex(/^[!-~]+$/);
 const grant = z.object({
 	access_token: token,
@@ -38,7 +43,7 @@ async function rotate(
 	};
 	if (keys.claimOAuthRefresh && keys.saveManagedTokens) {
 		const claim = await keys.claimOAuthRefresh(expected);
-		if ('successor' in claim) return claim.successor.accessToken;
+		if ('successor' in claim) return claim.successor;
 		expected.lease = claim.lease;
 		expected.accountId = claim.accountId;
 	} else if (
@@ -89,7 +94,11 @@ async function rotate(
 			await keys.set_access_token(next.access_token);
 			await keys.set_expires_at(expiry);
 		}
-		return next.access_token;
+		return {
+			accessToken: next.access_token,
+			refreshToken: next.refresh_token ?? refreshToken,
+			accountId: expected.accountId,
+		};
 	} catch (error) {
 		if (expected.lease)
 			await keys
@@ -138,23 +147,25 @@ export async function oauth(ctx: Context, server: string) {
 				pending.delete(hash),
 			);
 		pending.set(hash, flight);
-		return pack(await flight);
+		return flight;
 	};
 	if (access && (!expires || Number(expires) > Date.now() / 1000 + 10)) {
-		if (refresh) ctx._refreshAuth = renew;
+		if (refresh)
+			ctx._refreshAuth = async () => pack((await renew()).accessToken);
 		return pack(access);
 	}
 	const renewed = await renew();
-	// A proactive rotation consumes the old refresh token. On a later 401 use the saved successor.
+	// Retry only against the grant used for this request. The core refresh
+	// lease accepts a concurrent rotation only when its predecessor matches.
 	ctx._refreshAuth = async () => {
-		const [current, next] = await Promise.all([
-			keys.get_access_token(),
-			keys.get_refresh_token(),
-		]);
-		if (!current || !next)
-			throw new AuthMissingError('drupal', 'refresh_token');
-		if (pack(current) !== renewed) return pack(current);
-		return pack(await rotate(keys, server, current, next, account));
+		const next = await rotate(
+			keys,
+			server,
+			renewed.accessToken,
+			renewed.refreshToken,
+			renewed.accountId,
+		);
+		return pack(next.accessToken);
 	};
-	return renewed;
+	return pack(renewed.accessToken);
 }
