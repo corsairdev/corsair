@@ -16,16 +16,16 @@ const isTooLarge = (error: unknown): boolean =>
 // unknown: whatever a download threw.
 /**
  * Why Pixabay turned a download away, if it did. Its files sit behind
- * Cloudflare, which can ask for a browser check that a server can't pass (403,
- * on some networks) or limit one address for a while (429). Both were seen on
- * 2026-12-23, while the API itself kept answering.
+ * Cloudflare, which on some networks asks for a browser check (403) or limits
+ * an address for a while (429). Both were seen on 2026-12-23 while the API kept
+ * answering, and another server downloaded the same kind of link without either.
  */
 function refusal(error: unknown): string | undefined {
 	const status = /\((403|429)\)/.exec(messageOf(error))?.[1];
 	if (status === '403')
-		return 'its website asks for a browser check before it sends this file, and a server cannot pass one. Trying again from here will not help';
+		return 'its website asked for a browser check, so this file cannot be downloaded from this network';
 	if (status === '429')
-		return 'its website is limiting downloads from this address for now. Try again in a few minutes';
+		return 'its website is limiting downloads from this network for now. Try again in a few minutes';
 	return undefined;
 }
 
@@ -65,7 +65,7 @@ export async function downloadFirst<Pick extends { link: string }>(
 	const refused = refusal(failed);
 	throw new Error(
 		refused
-			? `Pixabay: ${refused}. A person can open ${link} in a browser, or download the file from ${pageUrl}`
+			? `Pixabay: ${refused}. Give the user this page, where they can download it: ${pageUrl}`
 			: `Pixabay: ${messageOf(failed)} Pick a smaller size, or use the link: ${link}`,
 		{ cause: failed },
 	);

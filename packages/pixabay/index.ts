@@ -121,7 +121,7 @@ const pixabayEndpointMeta = {
 	'photos.download': {
 		riskLevel: 'read',
 		description:
-			'Download an image in the size you pick, up to 25 MB, with who to credit. If Pixabay refuses this server, the error gives the link to open in a browser. For images someone will use, not for copying in bulk',
+			'Download an image in the size you pick, up to 25 MB, with who to credit. If Pixabay refuses the download, give the user the page link in the error. For images someone will use, not for copying in bulk',
 	},
 	'videos.search': {
 		riskLevel: 'read',
@@ -136,7 +136,7 @@ const pixabayEndpointMeta = {
 	'videos.download': {
 		riskLevel: 'read',
 		description:
-			'Download a video file, the largest up to 25 MB unless you pick one, with who to credit. If Pixabay refuses this server, the error gives the link to open in a browser. For videos someone will use, not for copying in bulk',
+			'Download a video file, the largest up to 25 MB unless you pick one, with who to credit. If Pixabay refuses the download, give the user the page link in the error. For videos someone will use, not for copying in bulk',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof pixabayEndpointsNested>;
 

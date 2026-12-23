@@ -102,10 +102,10 @@ describe('photos.download', () => {
 	});
 
 	it.each([
-		[403, 'asks for a browser check'],
-		[429, 'limiting downloads from this address for now. Try again'],
+		[403, 'asked for a browser check'],
+		[429, 'limiting downloads from this network for now. Try again'],
 	])(
-		'says why Pixabay turned a server away (%i), and gives the link and the page',
+		'says why Pixabay refused (%i), and gives the page to hand to the user',
 		async (status, reason) => {
 			respond(imagePage);
 			mockDownload.mockRejectedValueOnce(turnedAway(status));
@@ -114,8 +114,9 @@ describe('photos.download', () => {
 				(e: Error) => e,
 			);
 			expect(error?.message).toContain(reason);
-			expect(error?.message).toContain(image.largeImageURL);
-			expect(error?.message).toContain(image.pageURL);
+			expect(error?.message).toContain(
+				`Give the user this page, where they can download it: ${image.pageURL}`,
+			);
 			expect(mockDownload).toHaveBeenCalledTimes(1);
 		},
 	);
@@ -139,11 +140,11 @@ describe('videos.download', () => {
 		});
 	});
 
-	it('gives the link and the page when Pixabay turns a server away', async () => {
+	it('gives the page to hand to the user when Pixabay refuses', async () => {
 		respond(videoPage);
 		mockDownload.mockRejectedValueOnce(turnedAway(403));
 		await expect(Videos.download(ctx, { videoId: video.id })).rejects.toThrow(
-			`A person can open ${video.videos.large.url} in a browser, or download the file from ${video.pageURL}`,
+			`Give the user this page, where they can download it: ${video.pageURL}`,
 		);
 	});
 

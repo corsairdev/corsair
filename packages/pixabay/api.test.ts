@@ -8,11 +8,12 @@ jest.mock('corsair/core', () => ({
 }));
 
 /**
- * Live, read-only: every operation, in 14 calls. PIXABAY_API_KEY is any Pixabay
- * account's key (https://pixabay.com/api/docs/ shows it once you sign in);
- * without it the suite skips, and a skipped run is not a pass. Every answer goes
- * through its output schema, so a wrongly typed field fails here rather than for
- * a caller.
+ * Live, read-only: every operation but photos.download, in 12 calls.
+ * download.test.ts covers that one, because Pixabay refuses image files to some
+ * networks. PIXABAY_API_KEY is any Pixabay account's key
+ * (https://pixabay.com/api/docs/ shows it once you sign in); without it the
+ * suite skips, and a skipped run is not a pass. Every answer goes through its
+ * output schema, so a wrongly typed field fails here rather than for a caller.
  */
 const apiKey = process.env.PIXABAY_API_KEY;
 const describeIfKey = apiKey ? describe : describe.skip;
@@ -96,37 +97,6 @@ describeIfKey('pixabay live', () => {
 	it('reads one image', async () => {
 		const photo = await api.photos.get(ctx, { photoId: 195893 });
 		expect(photo).toMatchObject({ id: 195893, photographer: 'Josch13' });
-	});
-
-	it('downloads the preview of an image', async () => {
-		const file = await api.photos.download(ctx, {
-			photoId: 195893,
-			size: 'tiny',
-		});
-		expect(file.contentType).toBe('image/jpeg');
-		// A JPEG starts FF D8 FF.
-		expect(file.contentBase64?.startsWith('/9j/')).toBe(true);
-		expect(file.photo.creator).toBe('Josch13');
-	});
-
-	it('downloads the large image, or says Pixabay refused and gives the link', async () => {
-		let bytes = 0;
-		const refused = await failure(
-			api.photos.download(ctx, { photoId: 195893 }).then((file) => {
-				bytes = file.byteLength;
-				expect(file.contentType).toBe('image/jpeg');
-				return file;
-			}),
-		);
-		console.log(
-			refused
-				? `large image: REFUSED: ${refused.message.slice(0, 90)}`
-				: `large image: downloaded, ${bytes} bytes`,
-		);
-		if (refused) {
-			expect(refused.message).toMatch(/browser check|limiting downloads/);
-			expect(refused.message).toMatch(/https:\/\/pixabay\.com\/get\//);
-		}
 	});
 
 	it('searches videos', async () => {
