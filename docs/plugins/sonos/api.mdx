@@ -1,0 +1,2991 @@
+---
+title: "Sonos API reference"
+sidebarTitle: "API"
+description: "API reference for the Sonos plugin in Corsair: every `sonos.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Audio Clip
+
+### loadAudioClip
+
+`audioClip.loadAudioClip`
+
+Schedule a chime or stream on one player. High priority clips can interrupt other sounds.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.audioClip.loadAudioClip({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playerId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  appId: string,
+  priority?: LOW | HIGH,
+  clipType?: CHIME | CUSTOM | VOICE_ASSISTANT,
+  streamUrl?: string,
+  httpAuthorization?: string,
+  volume?: number,
+  clipLEDBehavior?: NONE | WHITE_LED_QUICK_BREATHING
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `appId` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `clipType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `clipLEDBehavior` | `string \| null` | No | — |
+| `errorCode` | `string \| null` | No | — |
+
+
+
+---
+
+### subscribe
+
+`audioClip.subscribe`
+
+Start audioClip notifications for this target on the registered application callback.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.audioClip.subscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playerId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### unsubscribe
+
+`audioClip.unsubscribe`
+
+Stop audioClip notifications for this target on the registered application callback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.audioClip.unsubscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playerId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Favorites
+
+### getFavorites
+
+`favorites.getFavorites`
+
+List saved favorites and their version for a household.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonos.api.favorites.getFavorites({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `householdId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  imageUrl?: string | null,
+  service?: {
+    name?: string | null,
+    id?: string | null,
+    imageUrl?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### loadFavorite
+
+`favorites.loadFavorite`
+
+Load a favorite into the group queue. The selected action can replace the queue and start playback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.favorites.loadFavorite({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  favoriteId: string,
+  action?: REPLACE | APPEND | INSERT | INSERT_NEXT | PLAY_NOW,
+  playModes?: {
+    repeat?: boolean,
+    repeatOne?: boolean,
+    shuffle?: boolean,
+    crossfade?: boolean
+  },
+  playOnCompletion?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### subscribe
+
+`favorites.subscribe`
+
+Start favorites notifications for this target on the registered application callback.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.favorites.subscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `householdId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### unsubscribe
+
+`favorites.unsubscribe`
+
+Stop favorites notifications for this target on the registered application callback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.favorites.unsubscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `householdId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Groups
+
+### createGroup
+
+`groups.createGroup`
+
+Form a new group from players. They leave their current groups.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.groups.createGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `householdId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  playerIds: string[],
+  musicContextGroupId?: string,
+  areaIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  coordinatorId?: string | null,
+  playbackState?: string | null,
+  playerIds?: string[] | null,
+  areaIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getGroups
+
+`groups.getGroups`
+
+Discover players, capabilities and current groups. Include device details when needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonos.api.groups.getGroups({ householdId: 'Sonos_HHID-4321' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `householdId` | `string` | Yes | — |
+| `includeDeviceInfo` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[]` | Yes | — |
+| `players` | `object[] \| null` | No | — |
+| `partial` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  coordinatorId?: string | null,
+  playbackState?: string | null,
+  playerIds?: string[] | null,
+  areaIds?: string[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="players full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  websocketUrl?: string | null,
+  softwareVersion?: string | null,
+  apiVersion?: string | null,
+  minApiVersion?: string | null,
+  isUnregistered?: boolean | null,
+  capabilities?: string[] | null,
+  deviceIds?: string[] | null,
+  devices?: {
+    id?: string | null,
+    primaryDeviceId?: string | null,
+    serialNumber?: string | null,
+    deviceId?: string | null,
+    modelDisplayName?: string | null,
+    color?: string | null,
+    capabilities?: string[] | null,
+    apiVersion?: string | null,
+    minApiVersion?: string | null,
+    versions?: {
+      controlAPI?: JsonValue[] | null,
+      trueplaySDK?: JsonValue[] | null,
+      audioTxProtocol?: JsonValue[] | null,
+      htAudioTxProtocol?: JsonValue[] | null
+    } | null,
+    name?: string | null,
+    websocketUrl?: string | null,
+    softwareVersion?: string | null,
+    hwVersion?: string | null,
+    swGen?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### modifyGroupMembers
+
+`groups.modifyGroupMembers`
+
+Add or remove players from the group. This can move them out of other groups.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.groups.modifyGroupMembers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  playerIdsToAdd?: string[],
+  playerIdsToRemove?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  coordinatorId?: string | null,
+  playbackState?: string | null,
+  playerIds?: string[] | null,
+  areaIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setGroupMembers
+
+`groups.setGroupMembers`
+
+Replace group membership with the supplied players and areas.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.groups.setGroupMembers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  playerIds?: string[],
+  areaIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  coordinatorId?: string | null,
+  playbackState?: string | null,
+  playerIds?: string[] | null,
+  areaIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### subscribe
+
+`groups.subscribe`
+
+Start groups notifications for this target on the registered application callback.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.groups.subscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `householdId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### unsubscribe
+
+`groups.unsubscribe`
+
+Stop groups notifications for this target on the registered application callback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.groups.unsubscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `householdId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Group Volume
+
+### getVolume
+
+`groupVolume.getVolume`
+
+Read group volume, mute and fixed state.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonos.api.groupVolume.getVolume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume` | `number \| string` | Yes | — |
+| `muted` | `boolean \| null` | No | — |
+| `fixed` | `boolean \| null` | No | — |
+
+
+
+---
+
+### setMute
+
+`groupVolume.setMute`
+
+Mute or unmute the group.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.groupVolume.setMute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  muted: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### setRelativeVolume
+
+`groupVolume.setRelativeVolume`
+
+Raise or lower group volume by a signed amount.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.groupVolume.setRelativeVolume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  volumeDelta: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### setVolume
+
+`groupVolume.setVolume`
+
+Set group volume from 0 to 100.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.groupVolume.setVolume({
+	groupId: 'RINCON_00012345678001400:0',
+	body: { volume: 16 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  volume: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### subscribe
+
+`groupVolume.subscribe`
+
+Start groupVolume notifications for this target on the registered application callback.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.groupVolume.subscribe({ groupId: 'RINCON_00012345678001400:0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### unsubscribe
+
+`groupVolume.unsubscribe`
+
+Stop groupVolume notifications for this target on the registered application callback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.groupVolume.unsubscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Home Theater
+
+### getOptions
+
+`homeTheater.getOptions`
+
+Read night mode and speech enhancement for a theater player.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonos.api.homeTheater.getOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playerId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nightMode` | `boolean \| null` | No | — |
+| `enhanceDialog` | `boolean \| null` | No | — |
+
+
+
+---
+
+### setOptions
+
+`homeTheater.setOptions`
+
+Change night mode or speech enhancement on a theater player.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.homeTheater.setOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playerId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  nightMode?: boolean,
+  enhanceDialog?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nightMode` | `boolean \| null` | No | — |
+| `enhanceDialog` | `boolean \| null` | No | — |
+
+
+
+---
+
+## Households
+
+### get
+
+`households.get`
+
+Look up a household by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonos.api.households.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `householdId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `swVersion` | `string \| null` | No | — |
+| `ownerLuid` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`households.list`
+
+List households available to this account. Use connectedOnly to omit offline systems.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonos.api.households.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectedOnly` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `households` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="households full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  swVersion?: string | null,
+  ownerLuid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Music Service Accounts
+
+### match
+
+`musicServiceAccounts.match`
+
+Find a music service account using its service-specific user hash.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonos.api.musicServiceAccounts.match({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `householdId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  userIdHashCode: string,
+  nickname: string,
+  serviceId: string,
+  linkCode?: string,
+  linkDeviceId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userIdHashCode` | `string \| null` | No | — |
+| `nickname` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `isGuest` | `boolean \| null` | No | — |
+| `service` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="service full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  imageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Playback
+
+### getPlaybackStatus
+
+`playback.getPlaybackStatus`
+
+Read the playback state, queue item and position for a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonos.api.playback.getPlaybackStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playbackState` | `string` | Yes | — |
+| `isDucking` | `boolean \| null` | No | — |
+| `queueVersion` | `string \| null` | No | — |
+| `itemId` | `string \| null` | No | — |
+| `positionMillis` | `number \| string \| null` | No | — |
+| `previousItemId` | `string \| null` | No | — |
+| `previousPositionMillis` | `number \| string \| null` | No | — |
+| `playModes` | `object \| null` | No | — |
+| `availablePlaybackActions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="playModes full type">
+
+```text
+{
+  repeat?: boolean | null,
+  repeatOne?: boolean | null,
+  shuffle?: boolean | null,
+  crossfade?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="availablePlaybackActions full type">
+
+```text
+{
+  canPlay?: boolean | null,
+  canSkip?: boolean | null,
+  canSkipBack?: boolean | null,
+  canSkipToPrevious?: boolean | null,
+  canSeek?: boolean | null,
+  canPause?: boolean | null,
+  canStop?: boolean | null,
+  canRepeat?: boolean | null,
+  canRepeatOne?: boolean | null,
+  canCrossfade?: boolean | null,
+  canShuffle?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### loadLineIn
+
+`playback.loadLineIn`
+
+Switch the group to a line-in source and optionally start playback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.playback.loadLineIn({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  deviceId?: string,
+  playOnCompletion?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### pause
+
+`playback.pause`
+
+Pause playback on the group.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playback.pause({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### play
+
+`playback.play`
+
+Resume the current source on the group.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playback.play({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### seek
+
+`playback.seek`
+
+Jump to a position in milliseconds. Include the current item ID to avoid seeking a different track.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playback.seek({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  itemId?: string,
+  positionMillis: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### seekRelative
+
+`playback.seekRelative`
+
+Move by a signed number of milliseconds in the current track.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playback.seekRelative({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  itemId?: string,
+  deltaMillis: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### setPlayModes
+
+`playback.setPlayModes`
+
+Change repeat, shuffle or crossfade on the group.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playback.setPlayModes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  playModes: {
+    repeat?: boolean,
+    repeatOne?: boolean,
+    shuffle?: boolean,
+    crossfade?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### skipToNextTrack
+
+`playback.skipToNextTrack`
+
+Advance to the next track.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playback.skipToNextTrack({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### skipToPreviousTrack
+
+`playback.skipToPreviousTrack`
+
+Go back to the previous track.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playback.skipToPreviousTrack({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### subscribe
+
+`playback.subscribe`
+
+Start playback notifications for this target on the registered application callback.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playback.subscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### togglePlayPause
+
+`playback.togglePlayPause`
+
+Switch between playing and paused. Check state before retrying.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playback.togglePlayPause({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### unsubscribe
+
+`playback.unsubscribe`
+
+Stop playback notifications for this target on the registered application callback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.playback.unsubscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Playback Metadata
+
+### getMetadataStatus
+
+`playbackMetadata.getMetadataStatus`
+
+Read current and upcoming track information. Do not retain listening history.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonos.api.playbackMetadata.getMetadataStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container` | `object \| null` | No | — |
+| `currentItem` | `object \| null` | No | — |
+| `nextItem` | `object \| null` | No | — |
+| `currentShow` | `object \| null` | No | — |
+| `streamInfo` | `string \| null` | No | — |
+| `playbackSession` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="container full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  id?: {
+    serviceId?: string | null,
+    objectId?: string | null,
+    accountId?: string | null
+  } | null,
+  service?: {
+    name?: string | null,
+    id?: string | null,
+    imageUrl?: string | null
+  } | null,
+  book?: {
+    name?: string | null,
+    chapterCount?: number | string | null,
+    author?: {
+      name?: string | null,
+      id?: {
+        serviceId?: string | null,
+        objectId?: string | null,
+        accountId?: string | null
+      } | null,
+      tags?: string[] | null
+    } | null,
+    narrator?: {
+      name?: string | null,
+      id?: {
+        serviceId?: string | null,
+        objectId?: string | null,
+        accountId?: string | null
+      } | null,
+      tags?: string[] | null
+    } | null,
+    id?: {
+      serviceId?: string | null,
+      objectId?: string | null,
+      accountId?: string | null
+    } | null
+  } | null,
+  podcast?: {
+    name?: string | null,
+    producer?: {
+      name?: string | null,
+      id?: {
+        serviceId?: string | null,
+        objectId?: string | null,
+        accountId?: string | null
+      } | null,
+      tags?: string[] | null
+    } | null,
+    id?: {
+      serviceId?: string | null,
+      objectId?: string | null,
+      accountId?: string | null
+    } | null
+  } | null,
+  imageUrl?: string | null,
+  tags?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currentItem full type">
+
+```text
+{
+  id?: string | null,
+  track?: {
+    type?: string | null,
+    name?: string | null,
+    mediaUrl?: string | null,
+    imageUrl?: string | null,
+    contentType?: string | null,
+    album?: {
+      name?: string | null,
+      artist?: {
+        name?: string | null,
+        id?: {
+          serviceId?: string | null,
+          objectId?: string | null,
+          accountId?: string | null
+        } | null,
+        tags?: string[] | null
+      } | null,
+      id?: {
+        serviceId?: string | null,
+        objectId?: string | null,
+        accountId?: string | null
+      } | null,
+      tags?: string[] | null
+    } | null,
+    artist?: {
+      name?: string | null,
+      id?: {
+        serviceId?: string | null,
+        objectId?: string | null,
+        accountId?: string | null
+      } | null,
+      tags?: string[] | null
+    } | null,
+    author?: {
+      name?: string | null,
+      id?: {
+        serviceId?: string | null,
+        objectId?: string | null,
+        accountId?: string | null
+      } | null,
+      tags?: string[] | null
+    } | null,
+    book?: {
+      name?: string | null,
+      chapterCount?: number | string | null,
+      author?: {
+        name?: string | null,
+        id?: {
+          serviceId?: string | null,
+          objectId?: string | null,
+          accountId?: string | null
+        } | null,
+        tags?: string[] | null
+      } | null,
+      narrator?: {
+        name?: string | null,
+        id?: {
+          serviceId?: string | null,
+          objectId?: string | null,
+          accountId?: string | null
+        } | null,
+        tags?: string[] | null
+      } | null,
+      id?: {
+        serviceId?: string | null,
+        objectId?: string | null,
+        accountId?: string | null
+      } | null
+    } | null,
+    narrator?: {
+      name?: string | null,
+      id?: {
+        serviceId?: string | null,
+        objectId?: string | null,
+        accountId?: string | null
+      } | null,
+      tags?: string[] | null
+    } | null,
+    podcast?: {
+      name?: string | null,
+      producer?: {
+        name?: string | null,
+        id?: {
+          serviceId?: string | null,
+          objectId?: string | null,
+          accountId?: string | null
+        } | null,
+        tags?: string[] | null
+      } | null,
+      id?: {
+        serviceId?: string | null,
+        objectId?: string | null,
+        accountId?: string | null
+      } | null
+    } | null,
+    releaseDate?: string | null,
+    producer?: {
+      name?: string | null,
+      id?: {
+        serviceId?: string | null,
+        objectId?: string | null,
+        accountId?: string | null
+      } | null,
+      tags?: string[] | null
+    } | null,
+    episodeNumber?: number | string | null,
+    id?: {
+      serviceId?: string | null,
+      objectId?: string | null,
+      accountId?: string | null
+    } | null,
+    service?: {
+      name?: string | null,
+      id?: string | null,
+      imageUrl?: string | null
+    } | null,
+    durationMillis?: number | string | null,
+    trackNumber?: number | string | null,
+    chapterNumber?: number | string | null,
+    tags?: string[] | null,
+    quality?: {
+      bitDepth?: number | string | null,
+      sampleRate?: number | string | null,
+      codec?: string | null,
+      lossless?: boolean | null,
+      immersive?: boolean | null
+    } | null,
+    replayGain?: number | string | null
+  } | null,
+  deleted?: boolean | null,
+  policies?: {
+    canSkip?: boolean | null,
+    canSkipBack?: boolean | null,
+    canSkipToPrevious?: boolean | null,
+    limitedSkips?: boolean | null,
+    canSeek?: boolean | null,
+    canSkipToItem?: boolean | null,
+    canRepeat?: boolean | null,
+    canRepeatOne?: boolean | null,
+    canCrossfade?: boolean | null,
+    canShuffle?: boolean | null,
+    canResume?: boolean | null,
+    pauseAtEndOfQueue?: boolean | null,
+    refreshAuthWhilePaused?: boolean | null,
+    showNNextTracks?: number | string | null,
+    showNPreviousTracks?: number | string | null,
+    isVisible?: boolean | null,
+    notifyUserIntent?: boolean | null,
+    pauseTtlSec?: number | string | null,
+    playTtlSec?: number | string | null,
+    pauseOnDuck?: boolean | null,
+    skipsRemaining?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nextItem full type">
+
+```text
+{
+  id?: string | null,
+  track?: {
+    type?: string | null,
+    name?: string | null,
+    mediaUrl?: string | null,
+    imageUrl?: string | null,
+    contentType?: string | null,
+    album?: {
+      name?: string | null,
+      artist?: {
+        name?: string | null,
+        id?: {
+          serviceId?: string | null,
+          objectId?: string | null,
+          accountId?: string | null
+        } | null,
+        tags?: string[] | null
+      } | null,
+      id?: {
+        serviceId?: string | null,
+        objectId?: string | null,
+        accountId?: string | null
+      } | null,
+      tags?: string[] | null
+    } | null,
+    artist?: {
+      name?: string | null,
+      id?: {
+        serviceId?: string | null,
+        objectId?: string | null,
+        accountId?: string | null
+      } | null,
+      tags?: string[] | null
+    } | null,
+    author?: {
+      name?: string | null,
+      id?: {
+        serviceId?: string | null,
+        objectId?: string | null,
+        accountId?: string | null
+      } | null,
+      tags?: string[] | null
+    } | null,
+    book?: {
+      name?: string | null,
+      chapterCount?: number | string | null,
+      author?: {
+        name?: string | null,
+        id?: {
+          serviceId?: string | null,
+          objectId?: string | null,
+          accountId?: string | null
+        } | null,
+        tags?: string[] | null
+      } | null,
+      narrator?: {
+        name?: string | null,
+        id?: {
+          serviceId?: string | null,
+          objectId?: string | null,
+          accountId?: string | null
+        } | null,
+        tags?: string[] | null
+      } | null,
+      id?: {
+        serviceId?: string | null,
+        objectId?: string | null,
+        accountId?: string | null
+      } | null
+    } | null,
+    narrator?: {
+      name?: string | null,
+      id?: {
+        serviceId?: string | null,
+        objectId?: string | null,
+        accountId?: string | null
+      } | null,
+      tags?: string[] | null
+    } | null,
+    podcast?: {
+      name?: string | null,
+      producer?: {
+        name?: string | null,
+        id?: {
+          serviceId?: string | null,
+          objectId?: string | null,
+          accountId?: string | null
+        } | null,
+        tags?: string[] | null
+      } | null,
+      id?: {
+        serviceId?: string | null,
+        objectId?: string | null,
+        accountId?: string | null
+      } | null
+    } | null,
+    releaseDate?: string | null,
+    producer?: {
+      name?: string | null,
+      id?: {
+        serviceId?: string | null,
+        objectId?: string | null,
+        accountId?: string | null
+      } | null,
+      tags?: string[] | null
+    } | null,
+    episodeNumber?: number | string | null,
+    id?: {
+      serviceId?: string | null,
+      objectId?: string | null,
+      accountId?: string | null
+    } | null,
+    service?: {
+      name?: string | null,
+      id?: string | null,
+      imageUrl?: string | null
+    } | null,
+    durationMillis?: number | string | null,
+    trackNumber?: number | string | null,
+    chapterNumber?: number | string | null,
+    tags?: string[] | null,
+    quality?: {
+      bitDepth?: number | string | null,
+      sampleRate?: number | string | null,
+      codec?: string | null,
+      lossless?: boolean | null,
+      immersive?: boolean | null
+    } | null,
+    replayGain?: number | string | null
+  } | null,
+  deleted?: boolean | null,
+  policies?: {
+    canSkip?: boolean | null,
+    canSkipBack?: boolean | null,
+    canSkipToPrevious?: boolean | null,
+    limitedSkips?: boolean | null,
+    canSeek?: boolean | null,
+    canSkipToItem?: boolean | null,
+    canRepeat?: boolean | null,
+    canRepeatOne?: boolean | null,
+    canCrossfade?: boolean | null,
+    canShuffle?: boolean | null,
+    canResume?: boolean | null,
+    pauseAtEndOfQueue?: boolean | null,
+    refreshAuthWhilePaused?: boolean | null,
+    showNNextTracks?: number | string | null,
+    showNPreviousTracks?: number | string | null,
+    isVisible?: boolean | null,
+    notifyUserIntent?: boolean | null,
+    pauseTtlSec?: number | string | null,
+    playTtlSec?: number | string | null,
+    pauseOnDuck?: boolean | null,
+    skipsRemaining?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currentShow full type">
+
+```text
+{
+  name?: string | null,
+  id?: {
+    serviceId?: string | null,
+    objectId?: string | null,
+    accountId?: string | null
+  } | null,
+  imageUrl?: string | null,
+  tags?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="playbackSession full type">
+
+```text
+{
+  clientId?: string | null,
+  isSuspended?: boolean | null,
+  accountId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### subscribe
+
+`playbackMetadata.subscribe`
+
+Start playbackMetadata notifications for this target on the registered application callback.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playbackMetadata.subscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### unsubscribe
+
+`playbackMetadata.unsubscribe`
+
+Stop playbackMetadata notifications for this target on the registered application callback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.playbackMetadata.unsubscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Playback Session
+
+### createSession
+
+`playbackSession.createSession`
+
+Start or join a playback session. This can displace another source.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.playbackSession.createSession({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  appId: string,
+  appContext: string,
+  accountId?: string,
+  customData?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| null` | No | — |
+| `sessionState` | `string \| null` | No | — |
+| `sessionCreated` | `boolean \| null` | No | — |
+| `customData` | `string \| null` | No | — |
+
+
+
+---
+
+### loadCloudQueue
+
+`playbackSession.loadCloudQueue`
+
+Load a cloud queue from your music service into the session. May start playback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.playbackSession.loadCloudQueue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  queueBaseUrl: string,
+  httpAuthorization?: string,
+  useHttpAuthorizationForMedia?: boolean,
+  itemId?: string,
+  queueVersion?: string,
+  positionMillis?: number,
+  playOnCompletion?: boolean,
+  trackMetadata?: {
+    type?: string,
+    name?: string,
+    mediaUrl?: string,
+    imageUrl?: string,
+    contentType?: string,
+    album?: {
+      name: string,
+      artist?: {
+        name: string,
+        id?: {
+          serviceId?: string,
+          objectId: string,
+          accountId?: string
+        },
+        tags?: TAG_EXPLICIT[]
+      },
+      id?: {
+        serviceId?: string,
+        objectId: string,
+        accountId?: string
+      },
+      tags?: TAG_EXPLICIT[]
+    },
+    artist?: {
+      name: string,
+      id?: {
+        serviceId?: string,
+        objectId: string,
+        accountId?: string
+      },
+      tags?: TAG_EXPLICIT[]
+    },
+    author?: {
+      name: string,
+      id?: {
+        serviceId?: string,
+        objectId: string,
+        accountId?: string
+      },
+      tags?: TAG_EXPLICIT[]
+    },
+    book?: {
+      name: string,
+      chapterCount?: number,
+      author?: {
+        name: string,
+        id?: {
+          serviceId?: string,
+          objectId: string,
+          accountId?: string
+        },
+        tags?: TAG_EXPLICIT[]
+      },
+      narrator?: {
+        name: string,
+        id?: {
+          serviceId?: string,
+          objectId: string,
+          accountId?: string
+        },
+        tags?: TAG_EXPLICIT[]
+      },
+      id?: {
+        serviceId?: string,
+        objectId: string,
+        accountId?: string
+      }
+    },
+    narrator?: {
+      name: string,
+      id?: {
+        serviceId?: string,
+        objectId: string,
+        accountId?: string
+      },
+      tags?: TAG_EXPLICIT[]
+    },
+    podcast?: {
+      name: string,
+      producer?: {
+        name: string,
+        id?: {
+          serviceId?: string,
+          objectId: string,
+          accountId?: string
+        },
+        tags?: TAG_EXPLICIT[]
+      },
+      id?: {
+        serviceId?: string,
+        objectId: string,
+        accountId?: string
+      }
+    },
+    releaseDate?: string,
+    producer?: {
+      name: string,
+      id?: {
+        serviceId?: string,
+        objectId: string,
+        accountId?: string
+      },
+      tags?: TAG_EXPLICIT[]
+    },
+    episodeNumber?: number,
+    id?: {
+      serviceId?: string,
+      objectId: string,
+      accountId?: string
+    },
+    service?: {
+      name?: string,
+      id?: string,
+      imageUrl?: string
+    },
+    durationMillis?: number,
+    trackNumber?: number,
+    chapterNumber?: number,
+    tags?: TAG_EXPLICIT[],
+    quality?: {
+      bitDepth?: number,
+      sampleRate?: number,
+      codec?: string,
+      lossless?: boolean,
+      immersive?: boolean
+    },
+    replayGain?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### loadStreamUrl
+
+`playbackSession.loadStreamUrl`
+
+Replace the current source with a stream and optionally start playback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.playbackSession.loadStreamUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  streamUrl: string,
+  playOnCompletion?: boolean,
+  stationMetadata?: {
+    name?: string,
+    type?: string,
+    id?: {
+      serviceId?: string,
+      objectId: string,
+      accountId?: string
+    },
+    service?: {
+      name?: string,
+      id?: string,
+      imageUrl?: string
+    },
+    book?: {
+      name: string,
+      chapterCount?: number,
+      author?: {
+        name: string,
+        id?: {
+          serviceId?: string,
+          objectId: string,
+          accountId?: string
+        },
+        tags?: TAG_EXPLICIT[]
+      },
+      narrator?: {
+        name: string,
+        id?: {
+          serviceId?: string,
+          objectId: string,
+          accountId?: string
+        },
+        tags?: TAG_EXPLICIT[]
+      },
+      id?: {
+        serviceId?: string,
+        objectId: string,
+        accountId?: string
+      }
+    },
+    podcast?: {
+      name: string,
+      producer?: {
+        name: string,
+        id?: {
+          serviceId?: string,
+          objectId: string,
+          accountId?: string
+        },
+        tags?: TAG_EXPLICIT[]
+      },
+      id?: {
+        serviceId?: string,
+        objectId: string,
+        accountId?: string
+      }
+    },
+    imageUrl?: string,
+    tags?: TAG_EXPLICIT[]
+  },
+  itemId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### refreshCloudQueue
+
+`playbackSession.refreshCloudQueue`
+
+Ask the group to fetch the latest queue from the music service.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playbackSession.refreshCloudQueue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### seek
+
+`playbackSession.seek`
+
+Seek to a position in the session queue item.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playbackSession.seek({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  itemId?: string,
+  positionMillis: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### seekRelative
+
+`playbackSession.seekRelative`
+
+Move within a session queue item by a signed offset.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playbackSession.seekRelative({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  itemId?: string,
+  deltaMillis: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### skipToItem
+
+`playbackSession.skipToItem`
+
+Select a cloud queue item, optionally at a specific position.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playbackSession.skipToItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  itemId: string,
+  queueVersion?: string,
+  positionMillis?: number,
+  playOnCompletion?: boolean,
+  trackMetadata?: {
+    type?: string,
+    name?: string,
+    mediaUrl?: string,
+    imageUrl?: string,
+    contentType?: string,
+    album?: {
+      name: string,
+      artist?: {
+        name: string,
+        id?: {
+          serviceId?: string,
+          objectId: string,
+          accountId?: string
+        },
+        tags?: TAG_EXPLICIT[]
+      },
+      id?: {
+        serviceId?: string,
+        objectId: string,
+        accountId?: string
+      },
+      tags?: TAG_EXPLICIT[]
+    },
+    artist?: {
+      name: string,
+      id?: {
+        serviceId?: string,
+        objectId: string,
+        accountId?: string
+      },
+      tags?: TAG_EXPLICIT[]
+    },
+    author?: {
+      name: string,
+      id?: {
+        serviceId?: string,
+        objectId: string,
+        accountId?: string
+      },
+      tags?: TAG_EXPLICIT[]
+    },
+    book?: {
+      name: string,
+      chapterCount?: number,
+      author?: {
+        name: string,
+        id?: {
+          serviceId?: string,
+          objectId: string,
+          accountId?: string
+        },
+        tags?: TAG_EXPLICIT[]
+      },
+      narrator?: {
+        name: string,
+        id?: {
+          serviceId?: string,
+          objectId: string,
+          accountId?: string
+        },
+        tags?: TAG_EXPLICIT[]
+      },
+      id?: {
+        serviceId?: string,
+        objectId: string,
+        accountId?: string
+      }
+    },
+    narrator?: {
+      name: string,
+      id?: {
+        serviceId?: string,
+        objectId: string,
+        accountId?: string
+      },
+      tags?: TAG_EXPLICIT[]
+    },
+    podcast?: {
+      name: string,
+      producer?: {
+        name: string,
+        id?: {
+          serviceId?: string,
+          objectId: string,
+          accountId?: string
+        },
+        tags?: TAG_EXPLICIT[]
+      },
+      id?: {
+        serviceId?: string,
+        objectId: string,
+        accountId?: string
+      }
+    },
+    releaseDate?: string,
+    producer?: {
+      name: string,
+      id?: {
+        serviceId?: string,
+        objectId: string,
+        accountId?: string
+      },
+      tags?: TAG_EXPLICIT[]
+    },
+    episodeNumber?: number,
+    id?: {
+      serviceId?: string,
+      objectId: string,
+      accountId?: string
+    },
+    service?: {
+      name?: string,
+      id?: string,
+      imageUrl?: string
+    },
+    durationMillis?: number,
+    trackNumber?: number,
+    chapterNumber?: number,
+    tags?: TAG_EXPLICIT[],
+    quality?: {
+      bitDepth?: number,
+      sampleRate?: number,
+      codec?: string,
+      lossless?: boolean,
+      immersive?: boolean
+    },
+    replayGain?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### subscribe
+
+`playbackSession.subscribe`
+
+Start playbackSession notifications for this target on the registered application callback.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playbackSession.subscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### suspend
+
+`playbackSession.suspend`
+
+Suspend the session and release control of the group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.playbackSession.suspend({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  queueVersion?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### unsubscribe
+
+`playbackSession.unsubscribe`
+
+Stop playbackSession notifications for this target on the registered application callback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.playbackSession.unsubscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Player Volume
+
+### duck
+
+`playerVolume.duck`
+
+Temporarily lower player volume, optionally for up to 60 seconds.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playerVolume.duck({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playerId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  durationMillis?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### getVolume
+
+`playerVolume.getVolume`
+
+Read player volume, mute and fixed state.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonos.api.playerVolume.getVolume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playerId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume` | `number \| string` | Yes | — |
+| `muted` | `boolean \| null` | No | — |
+| `fixed` | `boolean \| null` | No | — |
+
+
+
+---
+
+### setMute
+
+`playerVolume.setMute`
+
+Mute or unmute one player.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playerVolume.setMute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playerId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  muted: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### setRelativeVolume
+
+`playerVolume.setRelativeVolume`
+
+Change player volume by a signed amount and optionally change mute state.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playerVolume.setRelativeVolume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playerId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  volumeDelta?: number,
+  muted?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### setVolume
+
+`playerVolume.setVolume`
+
+Set player volume from 0 to 100 or change mute state.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playerVolume.setVolume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playerId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  volume?: number,
+  muted?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### subscribe
+
+`playerVolume.subscribe`
+
+Start playerVolume notifications for this target on the registered application callback.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playerVolume.subscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playerId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### unduck
+
+`playerVolume.unduck`
+
+Restore the volume after ducking.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playerVolume.unduck({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playerId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### unsubscribe
+
+`playerVolume.unsubscribe`
+
+Stop playerVolume notifications for this target on the registered application callback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.playerVolume.unsubscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playerId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Playlists
+
+### getPlaylists
+
+`playlists.getPlaylists`
+
+List saved playlists and their version for a household.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonos.api.playlists.getPlaylists({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `householdId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | — |
+| `playlists` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="playlists full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  trackCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### loadPlaylist
+
+`playlists.loadPlaylist`
+
+Load a saved playlist. The selected action can replace the queue and start playback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.playlists.loadPlaylist({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  playlistId: string,
+  action?: REPLACE | APPEND | INSERT | INSERT_NEXT | PLAY_NOW,
+  playModes?: {
+    repeat?: boolean,
+    repeatOne?: boolean,
+    shuffle?: boolean,
+    crossfade?: boolean
+  },
+  playOnCompletion?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### subscribe
+
+`playlists.subscribe`
+
+Start playlists notifications for this target on the registered application callback.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonos.api.playlists.subscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `householdId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### unsubscribe
+
+`playlists.unsubscribe`
+
+Stop playlists notifications for this target on the registered application callback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonos.api.playlists.unsubscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `householdId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
