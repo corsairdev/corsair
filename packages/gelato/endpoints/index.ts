@@ -12,7 +12,7 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 	output: Output,
 	wire: (args: z.output<Input>) => Request,
 	// Reads Gelato's reply when it can differ from the published output.
-	received: z.ZodType<z.output<Output>> = output as z.ZodType<z.output<Output>>,
+	received?: z.ZodType<z.output<Output>>,
 ) {
 	const endpoint: CorsairEndpoint<
 		GelatoContext,
@@ -25,7 +25,9 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 			throw new Error(`Invalid Gelato ${id} input (${issue?.code})`);
 		}
 		const payload = await send(ctx.key, id, wire(parsed.data));
-		const result = received.safeParse(payload);
+		const result = received
+			? received.safeParse(payload)
+			: output.safeParse(payload);
 		if (!result.success)
 			throw new Error(
 				`Invalid or empty Gelato ${id} response.${riskLevel === 'read' ? '' : ' Check the outcome before retrying.'}`,
