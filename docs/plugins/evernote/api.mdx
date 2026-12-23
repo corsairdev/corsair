@@ -1,0 +1,1391 @@
+---
+title: "Evernote API reference"
+sidebarTitle: "API"
+description: "API reference for the Evernote plugin in Corsair: every `evernote.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Attachments
+
+### upload
+
+`attachments.upload`
+
+Upload and register a file on a note. Insert the returned en-media tag with notes.edit to display it.
+
+**Risk:** `write`
+
+```ts
+await corsair.evernote.api.attachments.upload({
+	noteId: '11111111-1111-4111-8111-111111111111',
+	file: { base64: 'YWJj', filename: 'draft.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `filename` | `string` | No | — |
+| `mimeType` | `string` | No | — |
+| `width` | `number` | No | — |
+| `height` | `number` | No | — |
+| `sourceUrl` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Notebooks
+
+### create
+
+`notebooks.create`
+
+Create a notebook in your account or an existing space.
+
+**Risk:** `write`
+
+```ts
+await corsair.evernote.api.notebooks.create({ name: 'Field notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `workspaceId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### move
+
+`notebooks.move`
+
+Move a notebook and its notes to a space or use null to remove it from the space. Access may change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evernote.api.notebooks.move({ notebookId: '22222222-2222-4222-8222-222222222222', destinationSpaceId: null });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notebookId` | `string` | Yes | — |
+| `destinationSpaceId` | `string \| null` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### rename
+
+`notebooks.rename`
+
+Rename a notebook found by notebooks.search.
+
+**Risk:** `write`
+
+```ts
+await corsair.evernote.api.notebooks.rename({ notebookId: '22222222-2222-4222-8222-222222222222', newName: 'Field notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notebookId` | `string` | Yes | — |
+| `newName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`notebooks.search`
+
+Find notebooks and space IDs by name or list the default notebook.
+
+**Risk:** `read`
+
+```ts
+await corsair.evernote.api.notebooks.search({ defaultOnly: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | — |
+| `maxResults` | `number` | No | — |
+| `sortBy` | `string` | No | — |
+| `defaultOnly` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Notes
+
+### create
+
+`notes.create`
+
+Create an empty note. Add text with notes.edit using the returned noteId.
+
+**Risk:** `write`
+
+```ts
+await corsair.evernote.api.notes.create({ title: 'My note' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `tagIds` | `string[]` | No | — |
+| `notebookId` | `string` | No | — |
+| `workspaceId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`notes.delete`
+
+Move a note to trash.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evernote.api.notes.delete({ noteId: '11111111-1111-4111-8111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### edit
+
+`notes.edit`
+
+Rename a note or append, prepend or replace an ENML fragment. For replacement, copy an exact unique find string from notes.get.
+
+**Risk:** `write`
+
+```ts
+await corsair.evernote.api.notes.edit({ noteId: '11111111-1111-4111-8111-111111111111', mode: 'append', content: '<p>Hello</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `mode` | `prepend \| append \| replace` | No | — |
+| `content` | `string` | No | — |
+| `find` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`notes.get`
+
+Read a note, its ENML, task IDs and attachment metadata by ID or note link.
+
+**Risk:** `read`
+
+```ts
+await corsair.evernote.api.notes.get({ noteId: '11111111-1111-4111-8111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### move
+
+`notes.move`
+
+Move notes to a notebook or space. This can change who sees them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evernote.api.notes.move({
+	noteIds: ['11111111-1111-4111-8111-111111111111'],
+	destinationNotebookId: '22222222-2222-4222-8222-222222222222',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteIds` | `string[]` | Yes | — |
+| `destinationNotebookId` | `string` | No | — |
+| `destinationWorkspaceId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### restore
+
+`notes.restore`
+
+Restore a trashed note to its notebook. Find it with the query intrash:true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evernote.api.notes.restore({ noteId: '11111111-1111-4111-8111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`notes.search`
+
+Search by keyword, notebook, tag or date. An empty query lists active notes. Page with startIndex and maxResults.
+
+**Risk:** `read`
+
+```ts
+await corsair.evernote.api.notes.search({ query: 'tag:work', maxResults: 10, startIndex: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `ascending` | `boolean` | No | — |
+| `clientTimeZone` | `string` | No | — |
+| `fullBooleanSearch` | `boolean` | No | — |
+| `maxResults` | `number` | No | — |
+| `sortBy` | `string` | No | — |
+| `startIndex` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### semanticSearch
+
+`notes.semanticSearch`
+
+Find notes by meaning. Optionally fall back to keyword search.
+
+**Risk:** `read`
+
+```ts
+await corsair.evernote.api.notes.semanticSearch({ query: 'ideas from the last planning meeting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `clientTimeZone` | `string` | No | — |
+| `keywordSearchFallback` | `boolean` | No | — |
+| `maxResults` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateTags
+
+`notes.updateTags`
+
+Add or remove selected tags without replacing other tags.
+
+**Risk:** `write`
+
+```ts
+await corsair.evernote.api.notes.updateTags({
+	noteIds: ['11111111-1111-4111-8111-111111111111'],
+	tagIdsToAdd: ['33333333-3333-4333-8333-333333333333'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteIds` | `string[]` | Yes | — |
+| `tagIdsToAdd` | `string[]` | No | — |
+| `tagIdsToRemove` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Spaces
+
+### create
+
+`spaces.create`
+
+Create a private invite-only space.
+
+**Risk:** `write`
+
+```ts
+await corsair.evernote.api.spaces.create({ name: 'Planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createShared
+
+`spaces.createShared`
+
+Create a discoverable or open space. An open space grants joining members the specified privilege.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evernote.api.spaces.createShared({ name: 'Research', type: 'OPEN', defaultPrivilege: 'READ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `type` | `DISCOVERABLE \| OPEN` | Yes | — |
+| `defaultPrivilege` | `READ \| EDIT \| EDIT_AND_MANAGE` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`spaces.get`
+
+Read a space by the workspaceId returned by spaces.search.
+
+**Risk:** `read`
+
+```ts
+await corsair.evernote.api.spaces.get({ workspaceId: '22222222-2222-4222-8222-222222222222' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`spaces.search`
+
+List spaces or search by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.evernote.api.spaces.search({ query: 'Design' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | — |
+| `maxResults` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tags
+
+### create
+
+`tags.create`
+
+Create a new tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.evernote.api.tags.create({ name: 'work' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `color` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### edit
+
+`tags.edit`
+
+Rename, recolor or move a tag. Pass null to clear its parent or color.
+
+**Risk:** `write`
+
+```ts
+await corsair.evernote.api.tags.edit({ tagId: '33333333-3333-4333-8333-333333333333', parentId: null });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `color` | `string \| null` | No | — |
+| `parentId` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`tags.search`
+
+Find tags by name and list their IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.evernote.api.tags.search({ query: 'work' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | — |
+| `maxResults` | `number` | No | — |
+| `sortBy` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tasks
+
+### create
+
+`tasks.create`
+
+Create a task inside a note. If only the group was created, inspect the note before retrying.
+
+**Risk:** `write`
+
+```ts
+await corsair.evernote.api.tasks.create({ label: 'Review draft', noteId: '11111111-1111-4111-8111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | Yes | — |
+| `noteId` | `string` | No | — |
+| `find` | `string` | No | — |
+| `mode` | `string` | No | — |
+| `sortWeight` | `string` | No | — |
+| `taskGroupNoteLevelId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`tasks.delete`
+
+Delete a task. Removing the last task can remove its group from the note.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evernote.api.tasks.delete({ taskId: '33333333-3333-4333-8333-333333333333' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`tasks.get`
+
+Read a task by the ID from a task search or notes.get.
+
+**Risk:** `read`
+
+```ts
+await corsair.evernote.api.tasks.get({ taskId: '33333333-3333-4333-8333-333333333333' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`tasks.search`
+
+Search owned and assigned tasks on individual accounts. Pass nextCursor back as cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.evernote.api.tasks.search({ status: 'open', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `status` | `open \| completed` | No | — |
+| `priority` | `high \| medium \| low \| none` | No | — |
+| `flagged` | `boolean` | No | — |
+| `recurring` | `boolean` | No | — |
+| `searchString` | `string` | No | — |
+| `noteId` | `string` | No | — |
+| `dueDate` | `object` | No | — |
+| `assigneeScope` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="dueDate full type">
+
+```text
+{
+  from?: string,
+  to?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### searchAssigned
+
+`tasks.searchAssigned`
+
+Search tasks assigned to you on business accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.evernote.api.tasks.searchAssigned({ status: 'open' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `status` | `open \| completed` | No | — |
+| `priority` | `high \| medium \| low \| none` | No | — |
+| `flagged` | `boolean` | No | — |
+| `recurring` | `boolean` | No | — |
+| `searchString` | `string` | No | — |
+| `noteId` | `string` | No | — |
+| `dueDate` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="dueDate full type">
+
+```text
+{
+  from?: string,
+  to?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setStatus
+
+`tasks.setStatus`
+
+Complete or reopen a task. Completing a recurring task also advances its due date.
+
+**Risk:** `write`
+
+```ts
+await corsair.evernote.api.tasks.setStatus({ taskId: '33333333-3333-4333-8333-333333333333', status: 'completed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | — |
+| `status` | `open \| completed` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`tasks.update`
+
+Edit task details or a recurrence. Pass null to clear description, due date or recurrence.
+
+**Risk:** `write`
+
+```ts
+await corsair.evernote.api.tasks.update({ taskId: '33333333-3333-4333-8333-333333333333', description: null, priority: 'high' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | — |
+| `label` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `flag` | `boolean` | No | — |
+| `priority` | `high \| medium \| low \| none` | No | — |
+| `dueDate` | `string \| null` | No | — |
+| `dueDateUIOption` | `string` | No | — |
+| `idClock` | `number` | No | — |
+| `sortWeight` | `string` | No | — |
+| `timeZone` | `string` | No | — |
+| `recurrence` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+  frequency: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `structuredContent` | `Record<string, any>` | No | — |
+| `isError` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

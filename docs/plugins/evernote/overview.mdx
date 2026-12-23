@@ -1,0 +1,152 @@
+---
+title: "Evernote plugin"
+sidebarTitle: "Overview"
+description: "Search and manage notes, tasks, notebooks, tags and spaces through the official Evernote MCP server."
+---
+
+Use **Evernote** through Corsair: one client, typed API calls.
+
+Connect a supported paid Evernote account through the [official MCP server](https://dev.evernote.com/mcp). The server is in beta. Free accounts do not have access. Sign in using OAuth with PKCE. The application must support [dynamic client registration](https://dev.evernote.com/mcp/authentication) at `https://accounts.evernote.com/auth/register` with a public client, an HTTPS callback or HTTP loopback and token endpoint authentication method `none`. Store the returned client ID. This plugin does not register an app.
+
+Use `evernote({authType: 'oauth_2'})`. Verify callback state, call `exchangeEvernoteCode(redirectUri, clientId, code, verifier)` and save the client ID, access token, refresh token and absolute expiry in seconds in the SDK account. Request `read` for search and retrieval, `create` for new records, `write` for changes and attachments, and `delete` to trash notes or remove tasks.
+
+Tool replies keep MCP `content` and any `structuredContent`. Find a note with `notes.search`, then use its noteId for `notes.get`. Page with startIndex and maxResults. For tasks send nextCursor as cursor. Use `tasks.search` for individual accounts and `tasks.searchAssigned` for business accounts.
+
+Create an empty note first, then use `notes.edit` to append an ENML fragment such as `<p>Hello</p>`. To attach a file, call `attachments.upload` and insert the returned en-media tag with `notes.edit`. If a change fails after submission, inspect the note before trying again. The MCP server has no documented signed webhooks.
+
+**What you get:**
+
+- 28 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/evernote better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/evernote better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/evernote better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/evernote better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { evernote } from '@corsair-dev/evernote';
+
+export const corsair = createCorsair({
+	plugins: [
+		evernote({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Evernote OAuth app.
+
+```ts
+evernote({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Evernote** — your tenants connect through Hub when they sign in.
+
+```ts
+evernote({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'evernote',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find notes with the work tag**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.evernote.api.notes.search({ query: 'tag:work', maxResults: 10, startIndex: 0 });
+```
+
+
+**Create an empty note**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.evernote.api.notes.create({ title: 'My note' });
+```
+
+
+See the full list on the [API](/plugins/evernote/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/evernote/api">
+    Every `evernote.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
