@@ -1,0 +1,135 @@
+---
+title: "Pixabay plugin"
+sidebarTitle: "Overview"
+description: "Pixabay is a library of free stock photos, illustrations, vector graphics and videos. This plugin searches them, reads one by id and downloads the files, with the creator to credit."
+---
+
+Use **Pixabay** through Corsair: one client, typed API calls.
+
+Every free Pixabay account has an API key. Sign in and open https://pixabay.com/api/docs/, which shows yours under Search Images. Pass it as `key`, or store it as `api_key`. Pixabay takes it only as a query parameter, so the plugin keeps it out of every error, log line and result.
+To run without a key of your own, use Corsair Cloud with `authType: 'managed_pricing'`, once Corsair offers Pixabay there. Do not pass `key` with it. With a database configured, Corsair tries to save each successful call's arguments and result in `managed_result`.
+Operations, inputs and results are named like the Pexels plugin's: photos.search, photos.get, photos.download and the same three for videos, with query, page and per_page going in, and photos or videos, page, per_page and total_results coming back. What differs: images can be illustrations or vector graphics unless image_type is photo, next_page is a page number and not a link, a query has at most 100 characters, per_page is 3 to 200, and a filter Pixabay doesn't have is refused by name.
+Pixabay's rules. Tell people the results come from Pixabay wherever you show them. Crediting the creator is optional under its license and appreciated; every result carries the creator's name, their profile and the page to link to. Image links are temporary and must not stay in a page or document, so download an image you want to keep. Videos may be embedded, though Pixabay recommends storing your own copy. Requests must be cached for 24 hours, and the plugin does not do that for you: keep the answer to a search and reuse it. Do not download in bulk.
+Files up to 25 MB can be downloaded, but not from every network. Pixabay's website can ask for a browser check, which a server can't pass, or limit one address for a few minutes. The error says which it was and gives the link and the page to open in a browser. Searches and lookups are not affected.
+Pixabay limits each key to 100 requests in 60 seconds. The plugin does not retry a 429; the error says how many seconds to wait. A search reaches its first 500 results. Full HD, original and vector files come back only for accounts Pixabay has approved.
+Every parameter is described in the official docs: https://pixabay.com/api/docs/
+
+**What you get:**
+
+- 6 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/pixabay better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/pixabay better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/pixabay better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/pixabay better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { pixabay } from '@corsair-dev/pixabay';
+
+export const corsair = createCorsair({
+	plugins: [
+		pixabay(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Pixabay credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+pixabay()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'pixabay',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Search photos**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.pixabay.api.photos.search({ query: 'yellow flowers', image_type: 'photo', orientation: 'landscape' });
+```
+
+
+**Search videos**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.pixabay.api.videos.search({ query: 'ocean waves' });
+```
+
+
+See the full list on the [API](/plugins/pixabay/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/pixabay/api">
+    Every `pixabay.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

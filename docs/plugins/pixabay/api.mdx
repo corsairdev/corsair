@@ -1,0 +1,446 @@
+---
+title: "Pixabay API reference"
+sidebarTitle: "API"
+description: "API reference for the Pixabay plugin in Corsair: every `pixabay.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Photos
+
+### download
+
+`photos.download`
+
+Download an image in the size you pick, up to 25 MB, with who to credit. If Pixabay refuses this server, the error gives the link to open in a browser. For images someone will use, not for copying in bulk
+
+**Risk:** `read`
+
+```ts
+await corsair.pixabay.api.photos.download({ photoId: 195893, size: 'large' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `photoId` | `number` | Yes | Image id |
+| `size` | `original \| full_hd \| large \| medium \| tiny \| vector` | No | Which size to download, one of the names under src. Defaults to the largest your Pixabay account gives: large (1280 px), or original for an approved account |
+
+Without size it takes the largest file your account gets. The answer carries the file, its link as sourceUrl, and who to credit under photo. If Pixabay refuses the download, the error gives the link to open instead.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+| `photo` | `object` | Yes | The image and who to credit |
+
+<AccordionGroup>
+<Accordion title="photo full type">
+
+```text
+{
+  id: number,
+  url: string,
+  creator?: string | null,
+  creator_url?: string | null,
+  size: original | full_hd | large | medium | tiny | vector,
+  alt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`photos.get`
+
+Read one image by id, with its creator, its page and temporary links to each size
+
+**Risk:** `read`
+
+```ts
+await corsair.pixabay.api.photos.get({ photoId: 195893 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `photoId` | `number` | Yes | Image id |
+
+original, full_hd and vector are missing under src unless Pixabay has approved your account for full resolution.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Image id |
+| `type` | `string \| null` | No | What it is, e.g. photo, illustration or vector/svg |
+| `width` | `number \| null` | No | Width of the original in pixels |
+| `height` | `number \| null` | No | Height of the original in pixels |
+| `file_size` | `number \| null` | No | Size of the original in bytes |
+| `url` | `string` | Yes | Its page on Pixabay, to link to |
+| `photographer` | `string \| null` | No | Who made it, to credit |
+| `photographer_url` | `string \| null` | No | The creator's Pixabay profile |
+| `photographer_id` | `number \| null` | No | Creator id |
+| `alt` | `string \| null` | No | What it shows, when Pixabay says |
+| `tags` | `string[]` | Yes | Tags |
+| `src` | `object` | Yes | Temporary links, for showing results. Do not leave them in a page or document: Pixabay does not allow permanent hotlinking of images |
+| `views` | `number \| null` | No | Times viewed |
+| `downloads` | `number \| null` | No | Times downloaded |
+| `likes` | `number \| null` | No | Likes |
+| `comments` | `number \| null` | No | Comments |
+| `is_ai_generated` | `boolean \| null` | No | Whether it was made with AI, when Pixabay says |
+| `no_ai_training` | `boolean \| null` | No | Whether the creator asked that it not be used to train AI, when Pixabay says |
+
+<AccordionGroup>
+<Accordion title="src full type">
+
+```text
+{
+  original?: string | null,
+  full_hd?: string | null,
+  large?: string | null,
+  medium?: string | null,
+  tiny?: string | null,
+  vector?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`photos.search`
+
+Search free stock photos, illustrations and vector graphics by query, type, orientation, colour, category and language. Say the results are from Pixabay and credit the creator. The image links are temporary, so download an image to keep it
+
+**Risk:** `read`
+
+```ts
+await corsair.pixabay.api.photos.search({
+	query: 'yellow flowers',
+	image_type: 'photo',
+	orientation: 'landscape',
+	per_page: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | What to search for, at most 100 characters. Without it the other filters apply to the whole library |
+| `lang` | `cs \| da \| de \| en \| es \| fr \| id \| it \| hu \| nl \| no \| pl \| pt \| ro \| sk \| fi \| sv \| tr \| vi \| th \| bg \| ru \| el \| ja \| ko \| zh` | No | Language the query is written in. Defaults to en |
+| `category` | `backgrounds \| fashion \| nature \| science \| education \| feelings \| health \| people \| religion \| places \| animals \| industry \| computer \| food \| sports \| transportation \| travel \| buildings \| business \| music` | No | Only this category |
+| `min_width` | `number` | No | Minimum width in pixels |
+| `min_height` | `number` | No | Minimum height in pixels |
+| `editors_choice` | `boolean` | No | Only results with an Editor's Choice award |
+| `safesearch` | `boolean` | No | Only results suitable for all ages. Pixabay leaves this off unless you set it to true |
+| `order` | `popular \| latest` | No | Popular first (the default) or latest first |
+| `page` | `number` | No | Page number. The API serves the first 500 results of a search and refuses a page past them |
+| `per_page` | `number` | No | Results per page, 3 to 200. Defaults to 20 |
+| `image_type` | `all \| photo \| illustration \| vector` | No | photo for photographs only. Defaults to all, which mixes in illustrations and vector graphics |
+| `orientation` | `all \| landscape \| portrait \| horizontal \| vertical` | No | landscape or portrait. Pixabay calls them horizontal and vertical, which work too |
+| `color` | `grayscale \| transparent \| red \| orange \| yellow \| green \| turquoise \| blue \| lilac \| pink \| white \| gray \| black \| brown \| (grayscale \| transparent \| red \| orange \| yellow \| green \| turquoise \| blue \| lilac \| pink \| white \| gray \| black \| brown)[]` | No | One colour property, or a list to find images with all of them: grayscale, transparent, red, orange, yellow, green, turquoise, blue, lilac, pink, white, gray, black, brown |
+
+Without image_type the results mix photos, illustrations and vector graphics; type says which each one is. Pixabay ignores a filter value it does not know and returns unfiltered results, so the plugin refuses one. The links under src are temporary.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `photos` | `object[]` | Yes | Images on this page |
+| `page` | `number` | Yes | Page returned |
+| `per_page` | `number` | Yes | Results asked for per page |
+| `total_results` | `number` | Yes | Everything that matches on Pixabay |
+| `reachable_results` | `number` | Yes | How many of those the API can page through, at most 500 |
+| `next_page` | `number \| null` | Yes | Number of the next page, to pass as page. Null on the last one |
+
+<AccordionGroup>
+<Accordion title="photos full type">
+
+```text
+{
+  id: number,
+  type?: string | null,
+  width?: number | null,
+  height?: number | null,
+  file_size?: number | null,
+  url: string,
+  photographer?: string | null,
+  photographer_url?: string | null,
+  photographer_id?: number | null,
+  alt?: string | null,
+  tags: string[],
+  src: {
+    original?: string | null,
+    full_hd?: string | null,
+    large?: string | null,
+    medium?: string | null,
+    tiny?: string | null,
+    vector?: string | null
+  },
+  views?: number | null,
+  downloads?: number | null,
+  likes?: number | null,
+  comments?: number | null,
+  is_ai_generated?: boolean | null,
+  no_ai_training?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Videos
+
+### download
+
+`videos.download`
+
+Download a video file, the largest up to 25 MB unless you pick one, with who to credit. If Pixabay refuses this server, the error gives the link to open in a browser. For videos someone will use, not for copying in bulk
+
+**Risk:** `read`
+
+```ts
+await corsair.pixabay.api.videos.download({ videoId: 125, quality: 'small' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `videoId` | `number` | Yes | Video id |
+| `quality` | `large \| medium \| small \| tiny` | No | Which size to download, one of the qualities under video_files. Defaults to the largest one up to 25 MB |
+
+Without quality it takes the largest file up to 25 MB. For a larger one, use its link from videos.get. If Pixabay refuses the download, the error gives the link to open instead.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+| `video` | `object` | Yes | The video and who to credit |
+
+<AccordionGroup>
+<Accordion title="video full type">
+
+```text
+{
+  id: number,
+  url: string,
+  creator?: string | null,
+  creator_url?: string | null,
+  quality: large | medium | small | tiny,
+  duration?: number | null,
+  width?: number | null,
+  height?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`videos.get`
+
+Read one video by id, with its creator, its page and public links to each file
+
+**Risk:** `read`
+
+```ts
+await corsair.pixabay.api.videos.get({ videoId: 125 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `videoId` | `number` | Yes | Video id |
+
+video_files lists every size with its dimensions and approximate bytes, largest first. Some videos have no large one.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Video id |
+| `type` | `string \| null` | No | film or animation |
+| `width` | `number \| null` | No | Width of the largest file in pixels |
+| `height` | `number \| null` | No | Height of the largest file in pixels |
+| `url` | `string` | Yes | Its page on Pixabay, to link to |
+| `image` | `string \| null` | No | Poster image URL |
+| `duration` | `number \| null` | No | Duration in seconds |
+| `description` | `string \| null` | No | What it shows, when Pixabay says |
+| `tags` | `string[]` | Yes | Tags |
+| `user` | `object` | Yes | Video creator |
+| `video_files` | `object[]` | Yes | The file in each size it comes in, largest first |
+| `views` | `number \| null` | No | Times viewed |
+| `downloads` | `number \| null` | No | Times downloaded |
+| `likes` | `number \| null` | No | Likes |
+| `comments` | `number \| null` | No | Comments |
+| `is_ai_generated` | `boolean \| null` | No | Whether it was made with AI, when Pixabay says |
+| `no_ai_training` | `boolean \| null` | No | Whether the creator asked that it not be used to train AI, when Pixabay says |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="video_files full type">
+
+```text
+{
+  quality: large | medium | small | tiny,
+  width?: number | null,
+  height?: number | null,
+  size?: number | null,
+  link: string,
+  thumbnail?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`videos.search`
+
+Search free stock videos by query, type, category and language. Say the results are from Pixabay and credit the creator
+
+**Risk:** `read`
+
+```ts
+await corsair.pixabay.api.videos.search({ query: 'ocean waves', video_type: 'film', min_width: 1920 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | What to search for, at most 100 characters. Without it the other filters apply to the whole library |
+| `lang` | `cs \| da \| de \| en \| es \| fr \| id \| it \| hu \| nl \| no \| pl \| pt \| ro \| sk \| fi \| sv \| tr \| vi \| th \| bg \| ru \| el \| ja \| ko \| zh` | No | Language the query is written in. Defaults to en |
+| `category` | `backgrounds \| fashion \| nature \| science \| education \| feelings \| health \| people \| religion \| places \| animals \| industry \| computer \| food \| sports \| transportation \| travel \| buildings \| business \| music` | No | Only this category |
+| `min_width` | `number` | No | Minimum width in pixels |
+| `min_height` | `number` | No | Minimum height in pixels |
+| `editors_choice` | `boolean` | No | Only results with an Editor's Choice award |
+| `safesearch` | `boolean` | No | Only results suitable for all ages. Pixabay leaves this off unless you set it to true |
+| `order` | `popular \| latest` | No | Popular first (the default) or latest first |
+| `page` | `number` | No | Page number. The API serves the first 500 results of a search and refuses a page past them |
+| `per_page` | `number` | No | Results per page, 3 to 200. Defaults to 20 |
+| `video_type` | `all \| film \| animation` | No | film for footage, animation for animations. Defaults to all |
+
+Pixabay has no orientation filter for videos. Compare width and height, or set min_height.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `videos` | `object[]` | Yes | Videos on this page |
+| `page` | `number` | Yes | Page returned |
+| `per_page` | `number` | Yes | Results asked for per page |
+| `total_results` | `number` | Yes | Everything that matches on Pixabay |
+| `reachable_results` | `number` | Yes | How many of those the API can page through, at most 500 |
+| `next_page` | `number \| null` | Yes | Number of the next page, to pass as page. Null on the last one |
+
+<AccordionGroup>
+<Accordion title="videos full type">
+
+```text
+{
+  id: number,
+  type?: string | null,
+  width?: number | null,
+  height?: number | null,
+  url: string,
+  image?: string | null,
+  duration?: number | null,
+  description?: string | null,
+  tags: string[],
+  user: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null
+  },
+  video_files: {
+    quality: large | medium | small | tiny,
+    width?: number | null,
+    height?: number | null,
+    size?: number | null,
+    link: string,
+    thumbnail?: string | null
+  }[],
+  views?: number | null,
+  downloads?: number | null,
+  likes?: number | null,
+  comments?: number | null,
+  is_ai_generated?: boolean | null,
+  no_ai_training?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
