@@ -19,6 +19,6 @@ const app = createCorsair({ plugins: [buildium({
 const result = await app.buildium.api.account.get({});
 ```
 
-Use rentalProperties.list to find property IDs. Pass offset and limit for pages. Paged calls return items and total from X-Total-Count. Money movements, full replacements and messages require approval. Check the ledger before retrying an interrupted payment. The seven startUpload calls return temporary storage instructions and download requests return short-lived links. Set up webhooks in Buildium and store the generated secret as webhook_signature. Deduplicate by event name, time and record IDs.
+Use rentalProperties.list to find property IDs. Pass offset and limit for pages. Paged calls return items and total from X-Total-Count. In cautious mode, money movements, full replacements and messages require approval. Check the ledger before retrying an interrupted payment. The seven startUpload calls return temporary storage instructions and download requests return short-lived links. Set up webhooks in Buildium and store the generated secret as webhook_signature. Deduplicate by event name, time and record IDs.
 
 [API reference](https://developer.buildium.com/)

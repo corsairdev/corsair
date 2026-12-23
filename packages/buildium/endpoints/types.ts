@@ -8,6 +8,21 @@ const segment = identifier.refine(
 const numeric = z.union([z.number(), z.string()]);
 const scalar = z.union([numeric, z.boolean()]);
 const map = z.record(z.string(), z.json());
+const patchOperation = z
+	.strictObject({
+		op: z.enum(['add', 'remove', 'replace', 'test', 'move', 'copy']),
+		path: z.string().startsWith('/'),
+		from: z.string().startsWith('/').optional(),
+		value: z.json().optional(),
+	})
+	.refine((v) => !['move', 'copy'].includes(v.op) || v.from !== undefined, {
+		path: ['from'],
+		message: 'Provide the source pointer.',
+	})
+	.refine(
+		(v) => !['add', 'replace', 'test'].includes(v.op) || v.value !== undefined,
+		{ path: ['value'], message: 'Provide the patch value.' },
+	);
 const page = z.looseObject({
 	items: z.array(z.json()),
 	total: z.number().nullish(),
@@ -1625,16 +1640,7 @@ export const buildiumEndpointInputSchemas = {
 	'administration.getAccountingLockPeriodSettings': z.strictObject({}),
 	'administration.getGlobalPartialPaymentSettings': z.strictObject({}),
 	'administration.patchGlobalPartialPaymentSettings': z.strictObject({
-		body: z
-			.array(
-				z.strictObject({
-					op: z.string(),
-					path: z.string(),
-					from: z.string().optional(),
-					value: z.json().optional(),
-				}),
-			)
-			.min(1),
+		body: z.array(patchOperation).min(1),
 	}),
 	'applicants.list': z.strictObject({
 		entityid: z.number().optional(),
@@ -1955,16 +1961,7 @@ export const buildiumEndpointInputSchemas = {
 	}),
 	'ownershipAccounts.patchPartialPayment': z.strictObject({
 		ownershipAccountId: segment,
-		body: z
-			.array(
-				z.strictObject({
-					op: z.string(),
-					path: z.string(),
-					from: z.string().optional(),
-					value: z.json().optional(),
-				}),
-			)
-			.min(1),
+		body: z.array(patchOperation).min(1),
 	}),
 	'ownershipAccountTransactions.createOwnershipAccountsChargeRecurringTransaction':
 		z.strictObject({
@@ -2564,16 +2561,7 @@ export const buildiumEndpointInputSchemas = {
 	}),
 	'bills.patch': z.strictObject({
 		billId: segment,
-		body: z
-			.array(
-				z.strictObject({
-					op: z.string(),
-					path: z.string(),
-					from: z.string().optional(),
-					value: z.json().optional(),
-				}),
-			)
-			.min(1),
+		body: z.array(patchOperation).min(1),
 	}),
 	'bills.listFiles': z.strictObject({
 		orderby: z.string().optional(),
@@ -2927,16 +2915,7 @@ export const buildiumEndpointInputSchemas = {
 	'customFields.getDefinition': z.strictObject({ definitionId: segment }),
 	'customFields.patchDefinition': z.strictObject({
 		definitionId: segment,
-		body: z
-			.array(
-				z.strictObject({
-					op: z.string(),
-					path: z.string(),
-					from: z.string().optional(),
-					value: z.json().optional(),
-				}),
-			)
-			.min(1),
+		body: z.array(patchOperation).min(1),
 	}),
 	'customFields.deleteDefinition': z.strictObject({ definitionId: segment }),
 	'customFields.getDefinitionsByEntityType': z.strictObject({
@@ -3001,16 +2980,7 @@ export const buildiumEndpointInputSchemas = {
 	'customFields.getGroup': z.strictObject({ groupId: segment }),
 	'customFields.patchGroup': z.strictObject({
 		groupId: segment,
-		body: z
-			.array(
-				z.strictObject({
-					op: z.string(),
-					path: z.string(),
-					from: z.string().optional(),
-					value: z.json().optional(),
-				}),
-			)
-			.min(1),
+		body: z.array(patchOperation).min(1),
 	}),
 	'files.getShareSettings': z.strictObject({ fileId: segment }),
 	'files.updateSharingSetting': z.strictObject({
@@ -3219,16 +3189,7 @@ export const buildiumEndpointInputSchemas = {
 	'leases.getPartialPaymentSettings': z.strictObject({ leaseId: segment }),
 	'leases.patchPartialPaymentSettings': z.strictObject({
 		leaseId: segment,
-		body: z
-			.array(
-				z.strictObject({
-					op: z.string(),
-					path: z.string(),
-					from: z.string().optional(),
-					value: z.json().optional(),
-				}),
-			)
-			.min(1),
+		body: z.array(patchOperation).min(1),
 	}),
 	'leaseTransactions.createLeaseChargeRecurringTransaction': z.strictObject({
 		leaseId: segment,

@@ -337,3 +337,19 @@ it('keeps totals on every supplemental page', async () => {
 		expect(await call(id, c.args)).toEqual({ items: [], total: 50 });
 	}
 });
+
+it('requires the right JSON Patch operands and uses documented payment settings', () => {
+	const schema =
+		buildiumEndpointSchemas['administration.patchGlobalPartialPaymentSettings']
+			.input;
+	for (const op of ['move', 'copy', 'replace', 'test', 'add'])
+		expect(
+			schema.safeParse({ body: [{ op, path: '/RequirePaymentsInFull' }] })
+				.success,
+		).toBe(false);
+	expect(
+		wire.find(
+			(v) => v.id === 'administration.patchGlobalPartialPaymentSettings',
+		)?.body,
+	).toEqual([{ op: 'replace', path: '/RequirePaymentsInFull', value: true }]);
+});
