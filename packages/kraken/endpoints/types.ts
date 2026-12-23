@@ -26,7 +26,7 @@ const spotKey = z.looseObject({
 	error: z.array(z.string()).nullish(),
 });
 const futuresKey = z.looseObject({
-	accountUid: scalar.nullish(),
+	accountUid: scalar,
 	iiban: z.union([z.string(), z.null()]).nullish(),
 	createdAt: z.string().nullish(),
 	permissions: z
@@ -328,20 +328,6 @@ export const krakenEndpointInputSchemas = {
 		timeinforce: z.enum(['GTC', 'IOC', 'GTD', 'FOK']).optional(),
 		starttm: z.string().min(1).optional(),
 		expiretm: z.string().min(1).optional(),
-		'close[ordertype]': z
-			.enum([
-				'limit',
-				'iceberg',
-				'stop-loss',
-				'take-profit',
-				'stop-loss-limit',
-				'take-profit-limit',
-				'trailing-stop',
-				'trailing-stop-limit',
-			])
-			.optional(),
-		'close[price]': z.string().min(1).optional(),
-		'close[price2]': z.string().min(1).optional(),
 		deadline: z.string().min(1).optional(),
 		validate: z.boolean().optional(),
 		broker: z.string().min(1).optional(),
@@ -395,13 +381,6 @@ export const krakenEndpointInputSchemas = {
 				timeinforce: z.enum(['GTC', 'IOC', 'GTD']).optional(),
 				starttm: z.string().min(1).optional(),
 				expiretm: z.string().min(1).optional(),
-				close: z
-					.strictObject({
-						ordertype: z.string().min(1),
-						price: z.string().min(1).optional(),
-						price2: z.string().min(1).optional(),
-					})
-					.optional(),
 			}),
 		),
 		pair: z.string().min(1),
@@ -859,7 +838,7 @@ export const krakenEndpointInputSchemas = {
 				.array(
 					z.union([
 						z.strictObject({
-							order: z.enum(['send']).optional(),
+							order: z.enum(['send']),
 							order_tag: z.string().min(1),
 							orderType: z.enum([
 								'lmt',
@@ -885,7 +864,7 @@ export const krakenEndpointInputSchemas = {
 								.optional(),
 						}),
 						z.strictObject({
-							order: z.enum(['edit']).optional(),
+							order: z.enum(['edit']),
 							size: z.number().optional(),
 							limitPrice: z.number().optional(),
 							stopPrice: z.number().optional(),
@@ -1320,6 +1299,12 @@ export const krakenEndpointInputSchemas = {
 	'access.checkFuturesKey': z.strictObject({}),
 	'access.check': z.strictObject({}),
 };
+// Kraken documents exactly this envelope for Spot accounts with no activity.
+// Key checks, public reads and results with an unexpected shape must still fail.
+const noActivity = z.strictObject({
+	error: z.tuple([]),
+	result: z.never().optional(),
+});
 export const krakenEndpointOutputSchemas = {
 	'markets.getServerTime': z.looseObject({
 		result: z.looseObject({
@@ -1420,32 +1405,35 @@ export const krakenEndpointOutputSchemas = {
 		),
 		error: z.array(z.string()).nullish(),
 	}),
-	'markets.getLevel3OrderBook': z.looseObject({
-		result: z.looseObject({
-			pair: z.string().nullish(),
-			bids: z
-				.array(
-					z.looseObject({
-						price: z.json().nullish(),
-						qty: z.json().nullish(),
-						order_id: z.json().nullish(),
-						timestamp: z.json().nullish(),
-					}),
-				)
-				.nullish(),
-			asks: z
-				.array(
-					z.looseObject({
-						price: z.json().nullish(),
-						qty: z.json().nullish(),
-						order_id: z.json().nullish(),
-						timestamp: z.json().nullish(),
-					}),
-				)
-				.nullish(),
+	'markets.getLevel3OrderBook': z.union([
+		z.looseObject({
+			result: z.looseObject({
+				pair: z.string().nullish(),
+				bids: z
+					.array(
+						z.looseObject({
+							price: z.json().nullish(),
+							qty: z.json().nullish(),
+							order_id: z.json().nullish(),
+							timestamp: z.json().nullish(),
+						}),
+					)
+					.nullish(),
+				asks: z
+					.array(
+						z.looseObject({
+							price: z.json().nullish(),
+							qty: z.json().nullish(),
+							order_id: z.json().nullish(),
+							timestamp: z.json().nullish(),
+						}),
+					)
+					.nullish(),
+			}),
+			error: z.array(z.array(z.string())).nullish(),
 		}),
-		error: z.array(z.array(z.string())).nullish(),
-	}),
+		noActivity,
+	]),
 	'markets.getGroupedOrderBook': z.looseObject({
 		result: z.looseObject({
 			pair: z.string().nullish(),
@@ -1471,211 +1459,253 @@ export const krakenEndpointOutputSchemas = {
 		result: z.looseObject({ last: scalar.nullish() }),
 		error: z.array(z.string()).nullish(),
 	}),
-	'account.getAccountBalance': z.looseObject({
-		result: z.record(z.string(), z.string()),
-		error: z.array(z.string()).nullish(),
-	}),
-	'account.getExtendedBalance': z.looseObject({
-		result: z.record(
-			z.string(),
-			z.looseObject({
-				balance: z.string().nullish(),
-				credit: z.string().nullish(),
-				credit_used: z.string().nullish(),
-				hold_trade: z.string().nullish(),
+	'account.getAccountBalance': z.union([
+		z.looseObject({
+			result: z.record(z.string(), z.string()),
+			error: z.array(z.string()).nullish(),
+		}),
+		noActivity,
+	]),
+	'account.getExtendedBalance': z.union([
+		z.looseObject({
+			result: z.record(
+				z.string(),
+				z.looseObject({
+					balance: z.string().nullish(),
+					credit: z.string().nullish(),
+					credit_used: z.string().nullish(),
+					hold_trade: z.string().nullish(),
+				}),
+			),
+			error: z.array(z.string()).nullish(),
+		}),
+		noActivity,
+	]),
+	'account.getCreditLines': z.union([
+		z.looseObject({
+			result: z.looseObject({
+				asset_details: z
+					.record(
+						z.string(),
+						z.looseObject({
+							balance: z.json().nullish(),
+							hold_trade: z.json().nullish(),
+							credit: z.json().nullish(),
+							credit_used: z.json().nullish(),
+							collateral_value: z.json().nullish(),
+							rollover_fees: z.json().nullish(),
+							reserve_fees: z.json().nullish(),
+						}),
+					)
+					.nullish(),
+				limits_monitor: z
+					.looseObject({
+						total_credit_usd: z.string().nullish(),
+						total_credit_used_usd: z.string().nullish(),
+						total_collateral_value_usd: z.string().nullish(),
+						equity_usd: z.string().nullish(),
+						ongoing_balance: z.string().nullish(),
+						debt_to_equity: z.string().nullish(),
+					})
+					.nullish(),
 			}),
-		),
-		error: z.array(z.string()).nullish(),
-	}),
-	'account.getCreditLines': z.looseObject({
-		result: z.looseObject({
-			asset_details: z
-				.record(
-					z.string(),
-					z.looseObject({
-						balance: z.json().nullish(),
-						hold_trade: z.json().nullish(),
-						credit: z.json().nullish(),
-						credit_used: z.json().nullish(),
-						collateral_value: z.json().nullish(),
-						rollover_fees: z.json().nullish(),
-						reserve_fees: z.json().nullish(),
-					}),
-				)
-				.nullish(),
-			limits_monitor: z
-				.looseObject({
-					total_credit_usd: z.string().nullish(),
-					total_credit_used_usd: z.string().nullish(),
-					total_collateral_value_usd: z.string().nullish(),
-					equity_usd: z.string().nullish(),
-					ongoing_balance: z.string().nullish(),
-					debt_to_equity: z.string().nullish(),
-				})
-				.nullish(),
+			error: z.array(z.string()).nullish(),
 		}),
-		error: z.array(z.string()).nullish(),
-	}),
-	'account.getTradeBalance': z.looseObject({
-		result: z.looseObject({
-			eb: z.string().nullish(),
-			tb: z.string().nullish(),
-			m: z.string().nullish(),
-			n: z.string().nullish(),
-			c: z.string().nullish(),
-			v: z.string().nullish(),
-			e: z.string().nullish(),
-			mf: z.string().nullish(),
-			mfo: z.string().nullish(),
-			ml: z.string().nullish(),
-			uv: z.string().nullish(),
-			cl: z.string().nullish(),
-			upl: z.string().nullish(),
-			lmr: z.string().nullish(),
-			lml: z.string().nullish(),
-			lmr_by_product: z
-				.looseObject({
-					spot_margin: z.string().nullish(),
-					credit_line: z.string().nullish(),
-					flexline: z.string().nullish(),
-					derivatives: z.string().nullish(),
-				})
-				.nullish(),
-		}),
-		error: z.array(z.string()).nullish(),
-	}),
-	'account.getOpenOrders': z.looseObject({
-		result: z.looseObject({
-			open: z.record(z.string(), z.json()).nullish(),
-			cursor: z.looseObject({ next: z.string().nullish() }).nullish(),
-		}),
-		error: z.array(z.string()).nullish(),
-	}),
-	'account.getClosedOrders': z.looseObject({
-		result: z.looseObject({
-			closed: z.record(z.string(), z.json()).nullish(),
-			count: scalar.nullish(),
-			cursor: z.looseObject({ next: z.string().nullish() }).nullish(),
-		}),
-		error: z.array(z.string()).nullish(),
-	}),
-	'account.getOrdersInfo': z.looseObject({
-		result: z.record(z.string(), z.json()),
-		error: z.array(z.string()).nullish(),
-	}),
-	'account.getOrderAmends': z.looseObject({
-		result: z.looseObject({
-			count: scalar.nullish(),
-			amends: z.array(z.json()).nullish(),
-		}),
-	}),
-	'account.getTradeHistory': z.looseObject({
-		result: z.looseObject({
-			count: scalar.nullish(),
-			trades: z.record(z.string(), z.json()).nullish(),
-			cursor: z.looseObject({ next: z.string().nullish() }).nullish(),
-		}),
-		error: z.array(z.string()).nullish(),
-	}),
-	'account.getTradesInfo': z.looseObject({
-		result: z.record(
-			z.string(),
-			z.looseObject({
-				ordertxid: scalar.nullish(),
-				postxid: scalar.nullish(),
-				pair: z.string().nullish(),
-				time: scalar.nullish(),
-				type: z.string().nullish(),
-				ordertype: z.string().nullish(),
-				price: scalar.nullish(),
-				cost: z.string().nullish(),
-				fee: z.string().nullish(),
-				vol: z.string().nullish(),
-				margin: z.string().nullish(),
-				leverage: z.string().nullish(),
-				misc: z.string().nullish(),
-				ledgers: z.array(z.json()).nullish(),
-				trade_id: scalar.nullish(),
-				maker: z.boolean().nullish(),
-				aclass: z.string().nullish(),
-				ext_exec_id: scalar.nullish(),
-				tradeordertype: z.string().nullish(),
-				posstatus: z.string().nullish(),
-				cprice: scalar.nullish(),
-				ccost: z.string().nullish(),
-				cfee: z.string().nullish(),
-				cvol: z.string().nullish(),
-				cmargin: z.string().nullish(),
-				net: z.string().nullish(),
-				trades: z.array(z.json()).nullish(),
+		noActivity,
+	]),
+	'account.getTradeBalance': z.union([
+		z.looseObject({
+			result: z.looseObject({
+				eb: z.string().nullish(),
+				tb: z.string().nullish(),
+				m: z.string().nullish(),
+				n: z.string().nullish(),
+				c: z.string().nullish(),
+				v: z.string().nullish(),
+				e: z.string().nullish(),
+				mf: z.string().nullish(),
+				mfo: z.string().nullish(),
+				ml: z.string().nullish(),
+				uv: z.string().nullish(),
+				cl: z.string().nullish(),
+				upl: z.string().nullish(),
+				lmr: z.string().nullish(),
+				lml: z.string().nullish(),
+				lmr_by_product: z
+					.looseObject({
+						spot_margin: z.string().nullish(),
+						credit_line: z.string().nullish(),
+						flexline: z.string().nullish(),
+						derivatives: z.string().nullish(),
+					})
+					.nullish(),
 			}),
-		),
-		error: z.array(z.string()).nullish(),
-	}),
-	'account.getOpenPositions': z.looseObject({
-		result: z.union([z.record(z.string(), z.json()), z.array(z.json())]),
-		error: z.array(z.string()).nullish(),
-	}),
-	'account.getLedgers': z.looseObject({
-		result: z.looseObject({
-			ledger: z.record(z.string(), z.json()).nullish(),
-			count: scalar.nullish(),
-			cursor: z.looseObject({ next: z.string().nullish() }).nullish(),
+			error: z.array(z.string()).nullish(),
 		}),
-		error: z.array(z.string()).nullish(),
-	}),
-	'account.getLedgersInfo': z.looseObject({
-		result: z.record(
-			z.string(),
-			z.looseObject({
-				amount_token: scalar.nullish(),
-				refid: scalar.nullish(),
-				time: scalar.nullish(),
-				type: z.string().nullish(),
-				subtype: z.string().nullish(),
-				aclass: z.string().nullish(),
-				asset: z.string().nullish(),
-				amount: scalar.nullish(),
-				fee: z.string().nullish(),
-				balance: z.string().nullish(),
+		noActivity,
+	]),
+	'account.getOpenOrders': z.union([
+		z.looseObject({
+			result: z.looseObject({
+				open: z.record(z.string(), z.json()).nullish(),
+				cursor: z.looseObject({ next: z.string().nullish() }).nullish(),
 			}),
-		),
-		error: z.array(z.string()).nullish(),
-	}),
-	'account.getTradeVolume': z.looseObject({
-		result: z.looseObject({
-			currency: z.string().nullish(),
-			asset_class: z.string().nullish(),
-			volume: scalar.nullish(),
-			inputs: z
-				.looseObject({
-					domain_spot_volume_30d: scalar.nullish(),
-					domain_futures_volume_30d: scalar.nullish(),
-					domain_assets_on_platform: z.string().nullish(),
-				})
-				.nullish(),
-			fees: z.record(z.string(), z.json()).nullish(),
-			fees_maker: z.record(z.string(), z.json()).nullish(),
-			volume_subaccounts: z
-				.array(
-					z.looseObject({
-						iiban: z.json().nullish(),
-						volume: z.json().nullish(),
-					}),
-				)
-				.nullish(),
-			schedules: z
-				.array(
-					z.looseObject({
-						pair: z.json().nullish(),
-						class: z.json().nullish(),
-						tiers: z.json().nullish(),
-					}),
-				)
-				.nullish(),
+			error: z.array(z.string()).nullish(),
 		}),
-		error: z.array(z.string()).nullish(),
-	}),
+		noActivity,
+	]),
+	'account.getClosedOrders': z.union([
+		z.looseObject({
+			result: z.looseObject({
+				closed: z.record(z.string(), z.json()).nullish(),
+				count: scalar.nullish(),
+				cursor: z.looseObject({ next: z.string().nullish() }).nullish(),
+			}),
+			error: z.array(z.string()).nullish(),
+		}),
+		noActivity,
+	]),
+	'account.getOrdersInfo': z.union([
+		z.looseObject({
+			result: z.record(z.string(), z.json()),
+			error: z.array(z.string()).nullish(),
+		}),
+		noActivity,
+	]),
+	'account.getOrderAmends': z.union([
+		z.looseObject({
+			result: z.looseObject({
+				count: scalar.nullish(),
+				amends: z.array(z.json()).nullish(),
+			}),
+		}),
+		noActivity,
+	]),
+	'account.getTradeHistory': z.union([
+		z.looseObject({
+			result: z.looseObject({
+				count: scalar.nullish(),
+				trades: z.record(z.string(), z.json()).nullish(),
+				cursor: z.looseObject({ next: z.string().nullish() }).nullish(),
+			}),
+			error: z.array(z.string()).nullish(),
+		}),
+		noActivity,
+	]),
+	'account.getTradesInfo': z.union([
+		z.looseObject({
+			result: z.record(
+				z.string(),
+				z.looseObject({
+					ordertxid: scalar.nullish(),
+					postxid: scalar.nullish(),
+					pair: z.string().nullish(),
+					time: scalar.nullish(),
+					type: z.string().nullish(),
+					ordertype: z.string().nullish(),
+					price: scalar.nullish(),
+					cost: z.string().nullish(),
+					fee: z.string().nullish(),
+					vol: z.string().nullish(),
+					margin: z.string().nullish(),
+					leverage: z.string().nullish(),
+					misc: z.string().nullish(),
+					ledgers: z.array(z.json()).nullish(),
+					trade_id: scalar.nullish(),
+					maker: z.boolean().nullish(),
+					aclass: z.string().nullish(),
+					ext_exec_id: scalar.nullish(),
+					tradeordertype: z.string().nullish(),
+					posstatus: z.string().nullish(),
+					cprice: scalar.nullish(),
+					ccost: z.string().nullish(),
+					cfee: z.string().nullish(),
+					cvol: z.string().nullish(),
+					cmargin: z.string().nullish(),
+					net: z.string().nullish(),
+					trades: z.array(z.json()).nullish(),
+				}),
+			),
+			error: z.array(z.string()).nullish(),
+		}),
+		noActivity,
+	]),
+	'account.getOpenPositions': z.union([
+		z.looseObject({
+			result: z.union([z.record(z.string(), z.json()), z.array(z.json())]),
+			error: z.array(z.string()).nullish(),
+		}),
+		noActivity,
+	]),
+	'account.getLedgers': z.union([
+		z.looseObject({
+			result: z.looseObject({
+				ledger: z.record(z.string(), z.json()).nullish(),
+				count: scalar.nullish(),
+				cursor: z.looseObject({ next: z.string().nullish() }).nullish(),
+			}),
+			error: z.array(z.string()).nullish(),
+		}),
+		noActivity,
+	]),
+	'account.getLedgersInfo': z.union([
+		z.looseObject({
+			result: z.record(
+				z.string(),
+				z.looseObject({
+					amount_token: scalar.nullish(),
+					refid: scalar.nullish(),
+					time: scalar.nullish(),
+					type: z.string().nullish(),
+					subtype: z.string().nullish(),
+					aclass: z.string().nullish(),
+					asset: z.string().nullish(),
+					amount: scalar.nullish(),
+					fee: z.string().nullish(),
+					balance: z.string().nullish(),
+				}),
+			),
+			error: z.array(z.string()).nullish(),
+		}),
+		noActivity,
+	]),
+	'account.getTradeVolume': z.union([
+		z.looseObject({
+			result: z.looseObject({
+				currency: z.string().nullish(),
+				asset_class: z.string().nullish(),
+				volume: scalar.nullish(),
+				inputs: z
+					.looseObject({
+						domain_spot_volume_30d: scalar.nullish(),
+						domain_futures_volume_30d: scalar.nullish(),
+						domain_assets_on_platform: z.string().nullish(),
+					})
+					.nullish(),
+				fees: z.record(z.string(), z.json()).nullish(),
+				fees_maker: z.record(z.string(), z.json()).nullish(),
+				volume_subaccounts: z
+					.array(
+						z.looseObject({
+							iiban: z.json().nullish(),
+							volume: z.json().nullish(),
+						}),
+					)
+					.nullish(),
+				schedules: z
+					.array(
+						z.looseObject({
+							pair: z.json().nullish(),
+							class: z.json().nullish(),
+							tiers: z.json().nullish(),
+						}),
+					)
+					.nullish(),
+			}),
+			error: z.array(z.string()).nullish(),
+		}),
+		noActivity,
+	]),
 	'exports.addExport': z.union([
 		z.looseObject({
 			result: z.looseObject({ id: scalar.nullish() }).nullish(),
@@ -1684,34 +1714,37 @@ export const krakenEndpointOutputSchemas = {
 		z.record(z.string(), z.json()),
 		z.null(),
 	]),
-	'exports.exportStatus': z.looseObject({
-		result: z.array(
-			z.looseObject({
-				id: scalar.nullish(),
-				descr: z.string().nullish(),
-				format: z.string().nullish(),
-				report: z.string().nullish(),
-				subtype: z.string().nullish(),
-				status: z.string().nullish(),
-				error: z.string().nullish(),
-				flags: z.string().nullish(),
-				fields: z.string().nullish(),
-				createdtm: z.string().nullish(),
-				expiretm: z.string().nullish(),
-				starttm: z.string().nullish(),
-				completedtm: z.string().nullish(),
-				datastarttm: z.string().nullish(),
-				dataendtm: z.string().nullish(),
-				aclass: z.string().nullish(),
-				asset: z.string().nullish(),
-				asset_classes: z.array(z.json()).nullish(),
-				endtm: z.string().nullish(),
-				delete: z.boolean().nullish(),
-			}),
-		),
-		error: z.array(z.string()).nullish(),
-	}),
-	'exports.retrieveExport': FileOutputSchema,
+	'exports.exportStatus': z.union([
+		z.looseObject({
+			result: z.array(
+				z.looseObject({
+					id: scalar.nullish(),
+					descr: z.string().nullish(),
+					format: z.string().nullish(),
+					report: z.string().nullish(),
+					subtype: z.string().nullish(),
+					status: z.string().nullish(),
+					error: z.string().nullish(),
+					flags: z.string().nullish(),
+					fields: z.string().nullish(),
+					createdtm: z.string().nullish(),
+					expiretm: z.string().nullish(),
+					starttm: z.string().nullish(),
+					completedtm: z.string().nullish(),
+					datastarttm: z.string().nullish(),
+					dataendtm: z.string().nullish(),
+					aclass: z.string().nullish(),
+					asset: z.string().nullish(),
+					asset_classes: z.array(z.json()).nullish(),
+					endtm: z.string().nullish(),
+					delete: z.boolean().nullish(),
+				}),
+			),
+			error: z.array(z.string()).nullish(),
+		}),
+		noActivity,
+	]),
+	'exports.retrieveExport': z.union([FileOutputSchema, noActivity]),
 	'exports.removeExport': z.union([
 		z.looseObject({
 			result: z
@@ -1726,23 +1759,26 @@ export const krakenEndpointOutputSchemas = {
 		z.null(),
 	]),
 	'access.checkSpotKey': spotKey,
-	'account.listWalletAccounts': z.looseObject({
-		result: z.looseObject({
-			accounts: z
-				.array(
-					z.looseObject({
-						account_id: z.json().nullish(),
-						flags: z.json().nullish(),
-						status: z.json().nullish(),
-						type: z.json().nullish(),
-						name: z.json().nullish(),
-					}),
-				)
-				.nullish(),
-			cursor: z.looseObject({ next: z.string().nullish() }).nullish(),
+	'account.listWalletAccounts': z.union([
+		z.looseObject({
+			result: z.looseObject({
+				accounts: z
+					.array(
+						z.looseObject({
+							account_id: z.json().nullish(),
+							flags: z.json().nullish(),
+							status: z.json().nullish(),
+							type: z.json().nullish(),
+							name: z.json().nullish(),
+						}),
+					)
+					.nullish(),
+				cursor: z.looseObject({ next: z.string().nullish() }).nullish(),
+			}),
+			error: z.array(z.string()).nullish(),
 		}),
-		error: z.array(z.string()).nullish(),
-	}),
+		noActivity,
+	]),
 	'orders.addOrder': z.union([
 		z.looseObject({
 			result: z
@@ -1875,54 +1911,63 @@ export const krakenEndpointOutputSchemas = {
 		z.record(z.string(), z.json()),
 		z.null(),
 	]),
-	'strategies.getOpenStrategies': z.looseObject({
-		result: z.looseObject({
-			open: z
-				.record(
-					z.string(),
-					z.looseObject({
-						strategy_id: z.json().nullish(),
-						status: z.json().nullish(),
-						reason: z.json().nullish(),
-						details: z.json().nullish(),
-					}),
-				)
-				.nullish(),
+	'strategies.getOpenStrategies': z.union([
+		z.looseObject({
+			result: z.looseObject({
+				open: z
+					.record(
+						z.string(),
+						z.looseObject({
+							strategy_id: z.json().nullish(),
+							status: z.json().nullish(),
+							reason: z.json().nullish(),
+							details: z.json().nullish(),
+						}),
+					)
+					.nullish(),
+			}),
+			error: z.array(z.string()).nullish(),
 		}),
-		error: z.array(z.string()).nullish(),
-	}),
-	'strategies.queryStrategies': z.looseObject({
-		result: z.looseObject({
-			strategies: z
-				.record(
-					z.string(),
-					z.looseObject({
-						strategy_id: z.json().nullish(),
-						status: z.json().nullish(),
-						reason: z.json().nullish(),
-						details: z.json().nullish(),
-					}),
-				)
-				.nullish(),
+		noActivity,
+	]),
+	'strategies.queryStrategies': z.union([
+		z.looseObject({
+			result: z.looseObject({
+				strategies: z
+					.record(
+						z.string(),
+						z.looseObject({
+							strategy_id: z.json().nullish(),
+							status: z.json().nullish(),
+							reason: z.json().nullish(),
+							details: z.json().nullish(),
+						}),
+					)
+					.nullish(),
+			}),
+			error: z.array(z.string()).nullish(),
 		}),
-		error: z.array(z.string()).nullish(),
-	}),
-	'strategies.getClosedStrategies': z.looseObject({
-		result: z.looseObject({
-			closed: z
-				.array(
-					z.looseObject({
-						strategy_id: z.json().nullish(),
-						status: z.json().nullish(),
-						reason: z.json().nullish(),
-						details: z.json().nullish(),
-					}),
-				)
-				.nullish(),
-			next_cursor: z.string().nullish(),
+		noActivity,
+	]),
+	'strategies.getClosedStrategies': z.union([
+		z.looseObject({
+			result: z.looseObject({
+				closed: z
+					.array(
+						z.looseObject({
+							strategy_id: z.json().nullish(),
+							status: z.json().nullish(),
+							reason: z.json().nullish(),
+							details: z.json().nullish(),
+						}),
+					)
+					.nullish(),
+				next_cursor: z.string().nullish(),
+			}),
+			error: z.array(z.string()).nullish(),
 		}),
-		error: z.array(z.string()).nullish(),
-	}),
+		noActivity,
+	]),
 	'funding.calculateFees': z.looseObject({
 		fee: z
 			.looseObject({
@@ -2299,23 +2344,26 @@ export const krakenEndpointOutputSchemas = {
 		z.record(z.string(), z.json()),
 		z.null(),
 	]),
-	'subaccounts.listAccountTransfers': z.looseObject({
-		error: z.array(z.string()).nullish(),
-		result: z.looseObject({
-			transfers: z
-				.array(
-					z.looseObject({
-						transfer_id: z.json().nullish(),
-						from: z.json().nullish(),
-						to: z.json().nullish(),
-						amount: z.json().nullish(),
-						initiated_at: z.json().nullish(),
-					}),
-				)
-				.nullish(),
-			next_cursor: z.string().nullish(),
+	'subaccounts.listAccountTransfers': z.union([
+		z.looseObject({
+			error: z.array(z.string()).nullish(),
+			result: z.looseObject({
+				transfers: z
+					.array(
+						z.looseObject({
+							transfer_id: z.json().nullish(),
+							from: z.json().nullish(),
+							to: z.json().nullish(),
+							amount: z.json().nullish(),
+							initiated_at: z.json().nullish(),
+						}),
+					)
+					.nullish(),
+				next_cursor: z.string().nullish(),
+			}),
 		}),
-	}),
+		noActivity,
+	]),
 	'earn.allocateStrategy': z.union([
 		z.looseObject({
 			error: z.array(z.string()).nullish(),
@@ -2332,40 +2380,52 @@ export const krakenEndpointOutputSchemas = {
 		z.record(z.string(), z.json()),
 		z.null(),
 	]),
-	'earn.getAllocateStrategyStatus': z.looseObject({
-		error: z.array(z.string()).nullish(),
-		result: z.looseObject({ pending: z.boolean().nullish() }),
-	}),
-	'earn.getDeallocateStrategyStatus': z.looseObject({
-		error: z.array(z.string()).nullish(),
-		result: z.looseObject({ pending: z.boolean().nullish() }),
-	}),
-	'earn.listStrategies': z.looseObject({
-		error: z.array(z.string()).nullish(),
-		result: z.looseObject({
-			items: z.array(z.json()).nullish(),
-			next_cursor: z.string().nullish(),
+	'earn.getAllocateStrategyStatus': z.union([
+		z.looseObject({
+			error: z.array(z.string()).nullish(),
+			result: z.looseObject({ pending: z.boolean().nullish() }),
 		}),
-	}),
-	'earn.listAllocations': z.looseObject({
-		error: z.array(z.string()).nullish(),
-		result: z.looseObject({
-			converted_asset: z.string().nullish(),
-			items: z
-				.array(
-					z.looseObject({
-						amount_allocated: z.json().nullish(),
-						native_asset: z.json().nullish(),
-						payout: z.json().nullish(),
-						strategy_id: z.json().nullish(),
-						total_rewarded: z.json().nullish(),
-					}),
-				)
-				.nullish(),
-			total_allocated: z.string().nullish(),
-			total_rewarded: z.string().nullish(),
+		noActivity,
+	]),
+	'earn.getDeallocateStrategyStatus': z.union([
+		z.looseObject({
+			error: z.array(z.string()).nullish(),
+			result: z.looseObject({ pending: z.boolean().nullish() }),
 		}),
-	}),
+		noActivity,
+	]),
+	'earn.listStrategies': z.union([
+		z.looseObject({
+			error: z.array(z.string()).nullish(),
+			result: z.looseObject({
+				items: z.array(z.json()).nullish(),
+				next_cursor: z.string().nullish(),
+			}),
+		}),
+		noActivity,
+	]),
+	'earn.listAllocations': z.union([
+		z.looseObject({
+			error: z.array(z.string()).nullish(),
+			result: z.looseObject({
+				converted_asset: z.string().nullish(),
+				items: z
+					.array(
+						z.looseObject({
+							amount_allocated: z.json().nullish(),
+							native_asset: z.json().nullish(),
+							payout: z.json().nullish(),
+							strategy_id: z.json().nullish(),
+							total_rewarded: z.json().nullish(),
+						}),
+					)
+					.nullish(),
+				total_allocated: z.string().nullish(),
+				total_rewarded: z.string().nullish(),
+			}),
+		}),
+		noActivity,
+	]),
 	'transparency.getPreTrade': z.looseObject({
 		result: z.looseObject({
 			symbol: z.string().nullish(),

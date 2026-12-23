@@ -345,7 +345,7 @@ export const routes = {
 	},
 	'orders.addOrder': {
 		description:
-			'Place a spot or margin order. Set validate to true to check it without trading.',
+			'Place a spot or margin order. Set validate to true to check it without trading. Use orders.addGroup for attached exits.',
 		riskLevel: 'destructive',
 		method: 'POST',
 		url: 'https://api.kraken.com/0/private/AddOrder',
@@ -399,7 +399,7 @@ export const routes = {
 	},
 	'orders.addOrderBatch': {
 		description:
-			'Place 2 to 15 orders. Inspect every result before retrying a partial batch.',
+			'Place 2 to 15 orders. Inspect every result before retrying a partial batch. Use orders.addGroup for attached exits.',
 		riskLevel: 'destructive',
 		method: 'POST',
 		url: 'https://api.kraken.com/0/private/AddOrderBatch',

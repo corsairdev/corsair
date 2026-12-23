@@ -16,6 +16,8 @@ Start with read access. Look up a symbol with `markets.getTradableAssetPairs` or
 
 Check the returned statuses and every batch entry before retrying. A transport error can follow an executed trade. For `transfers.createAccountTransfer`, choose a new UUID for each transfer. If you need to retry that transfer, keep the original `idempotencyKey` and identical body. Futures transfers do not accept this header. Reports up to 128 MiB are supported.
 
+Use orders.addGroup for conditional closes. Configure a small nonce window when concurrent workers share a key. Check open orders and account history before retrying a timeout.
+
 ## Endpoints
 
 | Operation | Operation ID | Risk | Description |
@@ -140,8 +142,8 @@ Check the returned statuses and every batch entry before retrying. A transport e
 | `markets.getTickerInformation` | `kraken.api.markets.getTickerInformation` | `read` | Get ticker information for all or requested markets. |
 | `markets.getTradableAssetPairs` | `kraken.api.markets.getTradableAssetPairs` | `read` | Get Tradable Asset Pairs. |
 | `orders.addGroup` | `kraken.api.orders.addGroup` | `destructive` | Place a group of related orders in a single request. |
-| `orders.addOrder` | `kraken.api.orders.addOrder` | `destructive` | Place a spot or margin order. Set validate to true to check it without trading. |
-| `orders.addOrderBatch` | `kraken.api.orders.addOrderBatch` | `destructive` | Place 2 to 15 orders. Inspect every result before retrying a partial batch. |
+| `orders.addOrder` | `kraken.api.orders.addOrder` | `destructive` | Place a spot or margin order. Set validate to true to check it without trading. Use orders.addGroup for attached exits. |
+| `orders.addOrderBatch` | `kraken.api.orders.addOrderBatch` | `destructive` | Place 2 to 15 orders. Inspect every result before retrying a partial batch. Use orders.addGroup for attached exits. |
 | `orders.amendOrder` | `kraken.api.orders.amendOrder` | `destructive` | The amend request enables clients to modify the order parameters in-place without the need to cancel the existing order and create a new one. |
 | `orders.cancelAllOrders` | `kraken.api.orders.cancelAllOrders` | `destructive` | Cancel every open Spot order. |
 | `orders.cancelAllOrdersAfter` | `kraken.api.orders.cancelAllOrdersAfter` | `destructive` | Schedule cancellation of all orders after the timeout in seconds. Zero disarms the timer. |

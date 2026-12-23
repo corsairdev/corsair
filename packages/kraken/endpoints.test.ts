@@ -2,8 +2,9 @@ import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
+import { signed } from './client';
 import { endpointMeta } from './endpoints';
-import { kraken } from './index';
+import { kraken, krakenEndpointInputSchemas } from './index';
 
 type Case = {
 	id: keyof typeof endpointMeta;
@@ -232,4 +233,124 @@ it('does not mistake a missing list for a successful empty page', async () => {
 	await expect(spot.funding.listDeposits({})).resolves.toEqual({
 		deposits: [],
 	});
+});
+const attempt = (id: keyof typeof endpointMeta) => {
+	const c = cases.find((value) => value.id === id)!;
+	const [group, action] = id.split('.');
+	return Reflect.get(
+		Reflect.get(c.auth === 'futures' ? futures : spot, group!),
+		action!,
+	)(c.args);
+};
+it.each([
+	'account.getAccountBalance',
+	'account.getOpenOrders',
+	'account.getTradeHistory',
+] as const)('%s accepts an account with no activity', async (id) => {
+	mock.mockResolvedValueOnce(Response.json({ error: [] }));
+	await expect(attempt(id)).resolves.toEqual({ error: [] });
+});
+it('requires a result for key validation and public reads', async () => {
+	mock.mockImplementation(async () => Response.json({ error: [] }));
+	await expect(spot.access.check({})).rejects.toThrow();
+	await expect(spot.markets.getServerTime({})).rejects.toThrow();
+});
+it.each([
+	'EService:Deadline elapsed',
+	'EService:Unavailable',
+	'EService:Market in post_only mode',
+	'EGeneral:Internal error:5',
+	'EUnknown:Unexpected',
+])('checks the outcome before retrying %s', async (code) => {
+	for (const id of ['orders.addOrder', 'funding.createWithdrawal'] as const) {
+		mock.mockResolvedValueOnce(Response.json({ error: [code] }));
+		await expect(attempt(id)).rejects.toThrow(/history before retrying/);
+	}
+	expect(mock).toHaveBeenCalledTimes(2);
+});
+it('treats a Futures server error as an uncertain outcome', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ result: 'error', error: 'Server Error' }),
+	);
+	await expect(attempt('futuresOrders.sendOrder')).rejects.toThrow(
+		/Server Error.*history before retrying/,
+	);
+});
+it.each([
+	'EOrder:Insufficient margin',
+	'EFunding:Max fee exceeded',
+	'EGeneral:Temporary lockout',
+])('passes on the known refusal %s', async (code) => {
+	mock.mockResolvedValueOnce(Response.json({ error: [code] }));
+	await expect(attempt('orders.addOrder')).rejects.toThrow(code);
+});
+it('passes on known short codes and never echoes unknown server text', async () => {
+	mock
+		.mockResolvedValueOnce(
+			Response.json({ result: 'error', error: 'accountInactive' }),
+		)
+		.mockResolvedValueOnce(Response.json({ error: ['EUnknown:' + key] }));
+	await expect(attempt('futuresOrders.sendOrder')).rejects.toThrow(
+		'accountInactive',
+	);
+	await expect(attempt('orders.addOrder')).rejects.not.toThrow(key);
+});
+it('blocks retired conditional closes and missing Futures actions', async () => {
+	const leg = { type: 'buy', ordertype: 'market', volume: '1' };
+	for (const [id, args] of [
+		[
+			'orders.addOrder',
+			{ ...leg, pair: 'XBTUSD', 'close[ordertype]': 'limit' },
+		],
+		[
+			'orders.addOrderBatch',
+			{
+				pair: 'XBTUSD',
+				orders: [leg, { ...leg, close: { ordertype: 'limit' } }],
+			},
+		],
+		[
+			'futuresOrders.sendBatchOrder',
+			{ json: { batchOrder: [{ order_id: '123' }] } },
+		],
+		[
+			'futuresOrders.sendBatchOrder',
+			{
+				json: {
+					batchOrder: [
+						{
+							order_tag: '1',
+							orderType: 'lmt',
+							symbol: 'PF_XBTUSD',
+							side: 'buy',
+							size: 1,
+						},
+					],
+				},
+			},
+		],
+	] as const)
+		expect(krakenEndpointInputSchemas[id].safeParse(args).success).toBe(false);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+// Public, nonfunctional example from https://docs.kraken.com/exchange/guides/rest/authentication
+it('matches the published Kraken AddOrder form signature', () => {
+	const vector = {
+		example:
+			'kQH5HW/8p1uGOVjbgWA7FunAmGO8lsSUXNsu3eow76sz84Q18fWxnyRzBHCd3pd5nE9qa99HAZtuZuj6F1huXg==',
+		nonce: '1616492376594',
+		form: 'nonce=1616492376594&ordertype=limit&pair=XBTUSD&price=37500&type=buy&volume=1.25',
+		path: '/0/private/AddOrder',
+		expected:
+			'4/dpxb3iT4tp/ZCVEwSnEsLxx0bqyhLpdfOpc6fn7OR8+UClSV5n9E6aSS8MPtnRfp32bAb0nmbRn6H8ndwLUQ==',
+	};
+	const headers = signed(
+		{ market: 'spot', key, privateKey: vector.example },
+		'spot',
+		new URL('https://api.kraken.com' + vector.path),
+		vector.form,
+		vector.nonce,
+	);
+	expect('API-Sign' in headers && headers['API-Sign']).toBe(vector.expected);
 });

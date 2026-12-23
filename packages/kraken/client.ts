@@ -39,7 +39,7 @@ function append(params: URLSearchParams, name: string, value: unknown) {
 			append(params, name + '[' + field + ']', child);
 	} else params.append(name, String(value));
 }
-function signed(
+export function signed(
 	account: Account,
 	auth: 'spot' | 'funding' | 'futures',
 	url: URL,
@@ -107,7 +107,7 @@ function failure(
 		{
 			url: id,
 			status,
-			statusText: 'Kraken request refused',
+			statusText: 'Kraken API error',
 			ok: false,
 			body: undefined,
 		},
@@ -124,41 +124,109 @@ function failure(
 function record(value: unknown): value is Record<string, unknown> {
 	return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
-// Keep only known diagnostic codes. Error descriptions may contain account or request data.
-function reject(id: Id, response: Response, code: unknown) {
-	const message = String(typeof code === 'string' ? code : '')
-		.split(':')
-		.slice(0, 2)
-		.join(':');
-	if (/rate limit|tooManyRequests|apiLimitExceeded/i.test(message))
-		throw failure(id, response, 'Rate limit exceeded', 429);
-	if (
-		/invalid key|invalid signature|authenticationError|invalid nonce|invalid authorization/i.test(
+// Only expose documented codes. Suffixes can contain identifiers and private request arguments.
+function diagnostic(code: unknown) {
+	if (typeof code !== 'string') return '';
+	return code.split(':').slice(0, 2).join(':').trim();
+}
+const refusals = new Set([
+	'accountInactive',
+	'accountNotFound',
+	'accountVerificationIncomplete',
+	'apiLimitExceeded',
+	'authenticationError',
+	'cancelOnly',
+	'cannotTransferBonusCurrency',
+	'cashAccountTypeAccessForbidden',
+	'cashAccountTypeNotFound',
+	'derivativesTermsNotAccepted',
+	'insufficientFunds',
+	'invalidAccount',
+	'invalidAmount',
+	'invalidArgument',
+	'invalidCurrency',
+	'invalidUnit',
+	'investorTypeNotEligible',
+	'Json Parse Error',
+	'nonceBelowThreshold',
+	'nonceDuplicate',
+	'notFound',
+	'requiredArgumentMissing',
+	'TooManyDepositAddresses',
+	'EGeneral:Invalid arguments',
+	'EGeneral:Invalid request',
+	'EGeneral:Permission denied',
+	'EGeneral:Temporary lockout',
+	'EAccount:Invalid permissions',
+	'EAPI:Invalid key',
+	'EAPI:Invalid signature',
+	'EAPI:Invalid nonce',
+	'EAuth:Account temporary disabled',
+	'EAuth:Account unconfirmed',
+	'EAuth:Rate limit exceeded',
+	'EAuth:Too many requests',
+	'EAPI:Rate limit exceeded',
+	'EOrder:Domain rate limit exceeded',
+	'EOrder:Rate limit exceeded',
+	'EFunding:Max fee exceeded',
+	'EFunding:Invalid address',
+	'EFunding:Insufficient funds',
+	'EQuery:Unknown asset pair',
+]);
+function definite(message: string) {
+	return (
+		refusals.has(message) ||
+		/^EOrder:(?:Invalid order|Insufficient funds|Unknown order|Order minimum not met|Invalid price|Invalid volume|Invalid asset pair|Unknown asset pair|Insufficient margin|Cost minimum not met|Cannot open position|Cannot open opposing position|Margin allowance exceeded|Margin level too low|Margin position size exceeded|Orders limit exceeded|Positions limit exceeded|Scheduled orders limit exceeded|Reduce only)$/.test(
 			message,
 		)
-	)
+	);
+}
+const uncertainCodes = new Set([
+	'EService:Deadline elapsed',
+	'EService:Unavailable',
+	'EService:Market in cancel_only mode',
+	'EService:Market in post_only mode',
+	'EGeneral:Internal error',
+	'Server Error',
+	'marketUnavailable',
+	'Unavailable',
+	'unknownError',
+	'transferFailed',
+]);
+function reject(id: Id, response: Response, code: unknown) {
+	const message = diagnostic(code);
+	const refused = definite(message);
+	if (!refused || response.status >= 500) {
+		const label =
+			uncertainCodes.has(message) || refused
+				? message
+				: 'Unrecognized Kraken error';
 		throw failure(
 			id,
 			response,
-			'Check the API key pair, market and nonce',
-			401,
+			label +
+				(routes[id].riskLevel !== 'read' && response.status < 500
+					? '. Outcome unknown.' + caution
+					: ''),
+			response.status,
 		);
-	if (/permission|access denied/i.test(message))
-		throw failure(id, response, 'Missing API key permissions', 403);
-	const known =
-		/^E(?:Order|General|API|Funding|Service|Trade):(?:Invalid arguments|Invalid order|Insufficient funds|Unknown order|Order minimum not met|Invalid price|Invalid volume|Unavailable|Invalid asset pair|Unknown asset pair|Invalid request|Invalid address)$/.test(
+	}
+	const status =
+		/rate limit|tooManyRequests|apiLimitExceeded|too many requests/i.test(
 			message,
-		);
-	throw failure(
-		id,
-		response,
-		known
-			? message
-			: 'Request rejected. Check parameters and account permissions.',
-		response.ok ? 400 : response.status,
-	);
+		)
+			? 429
+			: /invalid key|invalid signature|authenticationError|invalid nonce|nonceBelowThreshold|nonceDuplicate/i.test(
+						message,
+					)
+				? 401
+				: /permission|access denied/i.test(message)
+					? 403
+					: response.ok
+						? 400
+						: response.status;
+	throw failure(id, response, message, status);
 }
-
 async function request(
 	account: Account,
 	id: Id,
@@ -263,7 +331,7 @@ async function request(
 		return toFileOutput(bytes, type, {
 			filename: 'kraken.' + types[type],
 			maxBytes: limit,
-			text: false,
+			text: type.startsWith('text/'),
 		});
 	}
 	let data: unknown;
@@ -274,7 +342,10 @@ async function request(
 			throw failure(id, response, 'Check credentials and request parameters.');
 		throw new Error('Invalid Kraken response.' + (change ? caution : ''));
 	}
-	if (!response.ok) reject(id, response, record(data) ? data.error : undefined);
+	if (!response.ok) {
+		const code = record(data) ? data.error : undefined;
+		reject(id, response, Array.isArray(code) ? code[0] : code);
+	}
 	if (record(data)) {
 		if (!change && !Object.keys(data).length)
 			throw new Error('Empty Kraken ' + id + ' response.');
@@ -283,7 +354,30 @@ async function request(
 		const fatal = errors.find(
 			(value) => typeof value === 'string' && value.startsWith('E'),
 		);
-		if (fatal && (data.result == null || !change)) reject(id, response, fatal);
+		if (
+			fatal &&
+			(data.result == null ||
+				!change ||
+				(record(data.result) && !Object.keys(data.result).length))
+		) {
+			const uncertain = errors.find(
+				(value) =>
+					typeof value === 'string' &&
+					value.startsWith('E') &&
+					!definite(diagnostic(value)),
+			);
+			reject(id, response, uncertain ?? fatal);
+		}
+		if (
+			typeof data.error === 'string' &&
+			data.error &&
+			data.result == null &&
+			!data.sendStatus &&
+			!data.batchStatus &&
+			!data.cancelStatus &&
+			!data.editStatus
+		)
+			reject(id, response, data.error);
 		if (
 			auth !== 'funding' &&
 			data.result === 'error' &&

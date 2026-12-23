@@ -11,7 +11,7 @@ connect:
     market: {label: Market, placeholder: "spot (default) or futures", example: spot}
   check: {op: access.check, args: {}}
 overviewNote: |
-  Use a dedicated [API key pair](https://support.kraken.com/articles/360041395271-using-the-kraken-api-with-a-third-party-service) for each connection. Choose spot for Spot, Earn and funding or futures for Derivatives. Use nonce-based keys without API 2FA. A single process should own each key. Connect reads key permissions and removes the key itself. Public data calls send no credentials.
+  Use a dedicated [API key pair](https://support.kraken.com/articles/360041395271-using-the-kraken-api-with-a-third-party-service) for each connection. Choose spot for Spot, Earn and funding or futures for Derivatives. Use nonce-based keys without API 2FA. Use a dedicated key per process where possible. Configure a small nonce window if several workers may send requests with the same key. Use orders.addGroup for conditional closes. Kraken retires close parameters on 1 February 2027. Connect reads key permissions and removes the key itself. Public data calls send no credentials.
 
   Start with Query funds for balances, Query open or closed orders and trades for order history, Query ledger entries for ledgers or Export data for reports. Grant Create and modify orders or Cancel and close orders only for trading. Grant deposit, withdrawal, transfer and address permissions separately and only for jobs that require them. Futures needs General read-only for private data, full access for trading and separate transfer permissions for moving funds.
 
@@ -99,7 +99,7 @@ apiExamples:
   orders.cancelAllOrdersAfter:
     args: {"timeout":60}
   orders.addOrderBatch:
-    args: {"orders":[{"close":{"ordertype":"stop-loss-limit","price":"37000","price2":"36000"},"ordertype":"limit","price":"40000","timeinforce":"GTC","type":"buy","cl_ord_id":"6d1b345e-2821-40e2-ad83-4ecb18a06876","volume":"1.2"},{"ordertype":"limit","price":"42000","timeinforce":"GTC","type":"sell","cl_ord_id":"da8e4ad59b78481c93e589746b0cf91","volume":"1.2"}],"pair":"BTC/USD","validate":true}
+    args: {"orders":[{"ordertype":"limit","price":"40000","timeinforce":"GTC","type":"buy","cl_ord_id":"6d1b345e-2821-40e2-ad83-4ecb18a06876","volume":"1.2"},{"ordertype":"limit","price":"42000","timeinforce":"GTC","type":"sell","cl_ord_id":"da8e4ad59b78481c93e589746b0cf91","volume":"1.2"}],"pair":"BTC/USD","validate":true}
   orders.cancelOrderBatch:
     args: {"orders":["OHYO67-6LP66-HMQ437"]}
   orders.addGroup:
