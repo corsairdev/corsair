@@ -2,11 +2,11 @@ import { ApiError } from 'corsair/http';
 import { makeFirecrawlRequest } from './client';
 import { errorHandlers } from './error-handlers';
 
-const fetchMock = jest.fn<Promise<Response>, [string, RequestInit]>();
+const fetchMock = jest.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>();
 const originalFetch = global.fetch;
 
 beforeEach(() => {
-	global.fetch = fetchMock as unknown as typeof fetch;
+	global.fetch = fetchMock;
 });
 
 afterEach(() => {
@@ -26,8 +26,8 @@ const failedScrape = async (status: number, body: object) => {
 		method: 'POST',
 		body: { url: 'https://example.com' },
 	}).catch((thrown: unknown) => thrown);
-	expect(error).toBeInstanceOf(ApiError);
-	return error as ApiError;
+	if (!(error instanceof ApiError)) throw error;
+	return error;
 };
 
 describe('Firecrawl errors', () => {
