@@ -60,8 +60,11 @@ async function contentOf(input: FilesUploadInput) {
 		const got = await resolveFileInput(input.file, {
 			maxBytes: MAX_UPLOAD_BYTES,
 		});
+		if (got.bytes.byteLength === 0) {
+			throw new FalAPIError('The file is empty. Nothing was uploaded.');
+		}
 		const contentType =
-			input.contentType ?? (got.contentType.split(';')[0] as string).trim();
+			input.contentType ?? (got.contentType.split(';')[0] ?? '').trim();
 		return { bytes: got.bytes, contentType, name: got.filename };
 	}
 	if (input.contentBase64 === undefined) {
@@ -103,7 +106,8 @@ export const upload: FalEndpoints['filesUpload'] = async (ctx, rawInput) => {
 	await logEventFromContext(
 		ctx,
 		'fal.files.upload',
-		{ fileName, contentType, size: bytes.byteLength },
+		// A name read off the file or its link can be personal, so only one the caller chose is logged.
+		{ fileName: input.fileName, contentType, size: bytes.byteLength },
 		'completed',
 	);
 	return response;
