@@ -26,7 +26,7 @@ const NO_INPUT = new Set([
 describe('plugin-docs.yaml', () => {
 	it('names the domain and category for the catalog', () => {
 		expect(docs.domain).toBe('dynamics.microsoft.com');
-		expect(docs.category).toBe('crm');
+		expect(docs.category).toBe('databases');
 	});
 
 	it('has one example per operation and nothing else', () => {

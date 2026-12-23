@@ -14,7 +14,7 @@ const docs = require('./plugin-docs.yaml') as {
 describe('plugin-docs.yaml', () => {
 	it('names the vendor domain and category for the catalog', () => {
 		expect(docs.domain).toBe('fitbit.com');
-		expect(docs.category).toBe('data');
+		expect(docs.category).toBe('health');
 	});
 
 	it('has one example per operation and nothing else', () => {

@@ -14,7 +14,7 @@ const docs = require('./plugin-docs.yaml') as {
 describe('plugin-docs.yaml', () => {
 	it('names the vendor domain and category for the catalog', () => {
 		expect(docs.domain).toBe('checkout.com');
-		expect(docs.category).toBe('finance');
+		expect(docs.category).toBe('commerce');
 	});
 
 	it('has one example per operation and nothing else', () => {
