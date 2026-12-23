@@ -1,10 +1,11 @@
 import type { PortableTextBlock } from '@portabletext/types';
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, notInArray } from 'drizzle-orm';
 import { unstable_cache } from 'next/cache';
 
 import { db } from '@/db';
 import { blogPost } from '@/db/blog-schema';
 import type { BlogFaq } from '@/lib/blog-seo';
+import { RETIRED_POSTS } from '@/lib/retired-posts';
 
 export type BlogPostMeta = {
 	slug: string;
@@ -73,7 +74,11 @@ function filled<Row>(rows: Row[]): Row[] {
 	return rows;
 }
 
-const isPublished = eq(blogPost.status, 'published');
+// A retired post redirects to its hub, so no list or page reads it.
+export const isPublished = and(
+	eq(blogPost.status, 'published'),
+	notInArray(blogPost.slug, Object.keys(RETIRED_POSTS)),
+);
 // The slug decides between posts published at the same moment.
 const newestFirst = [desc(blogPost.publishedAt), asc(blogPost.slug)];
 
