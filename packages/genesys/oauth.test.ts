@@ -89,6 +89,7 @@ it.each(['managed', 'oauth_2'] as const)(
 			const app = client.keys.genesys;
 			await app.issue_new_dek();
 			if (authType === 'oauth_2') {
+				// The runtime auth mode determines which credential setters exist on this test client.
 				const credentials = app as typeof app & {
 					set_client_id: (s: string) => Promise<void>;
 					set_client_secret: (s: string) => Promise<void>;
@@ -186,13 +187,16 @@ it.each(['oauth_2', 'managed'] as const)(
 			for (const hasExplicitAccount of [false, true]) {
 				const scoped = { ...emptyRegion, tenantId, hasExplicitAccount };
 				expect(
+					// The test supplies only the credential and callbacks this handler reads from the bound context.
 					JSON.parse(await ireland.keyBuilder!(scoped as never, 'endpoint')),
 				).toMatchObject({ region: 'eu_west_1' });
 			}
 		if (authType === 'managed')
 			await expect(
+				// The test supplies only the credential and callbacks this handler reads from the bound context.
 				genesys({ authType }).keyBuilder!(emptyRegion as never, 'endpoint'),
 			).rejects.toThrow('region');
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		const key = await plugin.keyBuilder!(ctx as never, 'endpoint');
 		expect(key).toBe(
 			JSON.stringify({ region: 'eu_west_1', token: 'hub-access' }),

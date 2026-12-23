@@ -16,6 +16,7 @@ if (!key)
 						token: key,
 						region: process.env.GENESYS_REGION ?? 'us_east_1',
 					}),
+					// This direct read needs only the serialized token and region from the bound context.
 				} as never,
 				{},
 			),

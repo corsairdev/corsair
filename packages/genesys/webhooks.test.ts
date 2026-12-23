@@ -63,7 +63,9 @@ it('pages, reuses its own integration, replaces failed setup and leaves other re
 	};
 	expect(own.outboundNotificationWebhookSignatureSecretToken).toBe(secret);
 	expect(String(spy.mock.calls[1]![0])).toContain('pageNumber=2');
-	spy.mockResolvedValueOnce(Response.json({ entities: [own] }));
+	spy
+		.mockResolvedValueOnce(Response.json(own))
+		.mockResolvedValueOnce(Response.json(own));
 	await expect(contract.subscribe(ctx, { ...input, current })).resolves.toEqual(
 		current,
 	);
@@ -195,4 +197,78 @@ it('keeps the renewed key for the rest of provisioning', async () => {
 	expect(new Headers(spy.mock.calls[2]![1]?.headers).get('authorization')).toBe(
 		'Bearer next',
 	);
+});
+
+it.each([true, false])(
+	'reapplies signing and preserves the routed integration with saved ID %s',
+	async (useCurrent) => {
+		const spy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ entities: [] }))
+			.mockResolvedValueOnce(
+				Response.json({ id: 'routed', createStatus: 'Completed' }),
+			);
+		const current = await contract.subscribe(ctx, input);
+		const original = JSON.parse(String(spy.mock.calls[1]![1]?.body));
+		const live = {
+			...original,
+			id: 'routed',
+			createStatus: 'Completed',
+			outboundNotificationWebhookSignatureSecretToken: 'external-change',
+		};
+		spy
+			.mockClear()
+			.mockResolvedValueOnce(
+				Response.json(useCurrent ? live : { entities: [live] }),
+			)
+			.mockImplementationOnce(async (_, init) =>
+				Response.json({ ...live, ...JSON.parse(String(init?.body)) }),
+			);
+		const secret = useCurrent ? 'replacement-secret-for-signing' : input.secret;
+		await expect(
+			contract.subscribe(ctx, {
+				...input,
+				secret,
+				current: useCurrent ? current : undefined,
+			}),
+		).resolves.toEqual(current);
+		expect(spy.mock.calls.map(([, init]) => init?.method)).toEqual([
+			'GET',
+			'PATCH',
+		]);
+		expect(String(spy.mock.calls[1]![0])).toMatch(
+			/integrations\/open\/routed$/,
+		);
+		expect(JSON.parse(String(spy.mock.calls[1]![1]?.body))).toMatchObject({
+			outboundNotificationWebhookUrl: input.target,
+			outboundNotificationWebhookSignatureSecretToken: secret,
+		});
+		// A rejected update must never delete or recreate a routed integration.
+		spy
+			.mockClear()
+			.mockResolvedValueOnce(Response.json(live))
+			.mockResolvedValueOnce(
+				Response.json({ code: 'forbidden' }, { status: 403 }),
+			);
+		await expect(
+			contract.subscribe(ctx, { ...input, current }),
+		).rejects.toMatchObject({ code: 'missing_scope' });
+		expect(spy.mock.calls.map(([, init]) => init?.method)).toEqual([
+			'GET',
+			'PATCH',
+		]);
+	},
+);
+it('rejects an unowned current ID before changing signing settings', async () => {
+	const spy = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			id: 'other',
+			name: 'Somebody else',
+			outboundNotificationWebhookUrl: input.target,
+		}),
+	);
+	await expect(
+		contract.subscribe(ctx, { ...input, current: { vendorId: 'other' } }),
+	).rejects.toThrow('unrelated');
+	expect(spy).toHaveBeenCalledTimes(1);
 });

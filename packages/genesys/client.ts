@@ -95,7 +95,8 @@ export async function send(
 		const failureBody: unknown = await response.json().catch(() => undefined);
 		const problem =
 			failureBody && typeof failureBody === 'object'
-				? (failureBody as Fields)
+				? // The object check above allows looking up vendor-specific error fields.
+					(failureBody as Fields)
 				: {};
 		const code = errorCode(problem, token);
 		throw failure(response.status, code);

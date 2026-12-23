@@ -4,6 +4,7 @@ import { sendAuthorized } from '../client';
 import type { GenesysContext } from '../index';
 import type { Names } from './names';
 import { routes } from './routes';
+import type { Signatures } from './signatures';
 import {
 	genesysEndpointInputSchemas,
 	genesysEndpointOutputSchemas,
@@ -15,42 +16,15 @@ type Operation = CorsairEndpoint<
 	Record<string, unknown>,
 	z.infer<ReturnType<typeof z.json>>
 >;
-// The most frequently used reads also expose named properties to TypeScript.
-type AdditionalFields = {
-	[field: string]: z.infer<ReturnType<typeof z.json>> | undefined;
-};
-type Resource = AdditionalFields & { id?: string | null; name?: string | null };
-type User = Resource & {
-	email?: string | null;
-	version?: number | null;
-	state?: string | null;
-	department?: string | null;
-};
-type Queue = Resource & {
-	description?: string | null;
-	memberCount?: number | null;
-};
-type Page<T> = AdditionalFields & {
-	entities: T[];
-	pageNumber?: number | null;
-	pageSize?: number | null;
-	pageCount?: number | null;
-	total?: number | null;
-	nextUri?: string | null;
-};
-type Reads = {
-	users: { current: User; get: User; list: Page<User> };
-	organization: { current: Resource };
-	routing: { getQueue: Queue; listQueues: Page<Queue> };
-	downloads: { get: AdditionalFields & { url?: string | null } };
-};
+
 type Tree = {
 	[G in keyof Names]: {
-		[A in Names[G]]: G extends keyof Reads
-			? A extends keyof Reads[G]
-				? // The input schemas vary by action and are validated in the handler below.
-					CorsairEndpoint<GenesysContext, Record<string, unknown>, Reads[G][A]>
-				: Operation
+		[A in Names[G]]: `${G}.${A}` extends infer K extends keyof Signatures
+			? CorsairEndpoint<
+					GenesysContext,
+					Signatures[K]['input'],
+					Signatures[K]['output']
+				>
 			: Operation;
 	};
 };

@@ -59,16 +59,19 @@ it.each(wire)(
 		}
 		if (route.body) args.body = probe(route.body);
 		const [group, action] = id.split('.') as [keyof typeof endpoints, string];
-		const run = (
-			endpoints[group] as Record<
-				string,
-				// Each operation validates the decoded reply with its own response schema.
-				(ctx: never, args: never) => Promise<unknown>
-			>
-		)[action]!;
+		const run =
+			// The fixture selects a handler dynamically, so its input type is known only at runtime.
+			(
+				endpoints[group] as Record<
+					string,
+					// Each operation validates the decoded reply with its own response schema.
+					(ctx: never, args: never) => Promise<unknown>
+				>
+			)[action]!;
 		const spy = jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(new Response(null, { status: 429 }));
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		await expect(run({ key } as never, args as never)).rejects.toMatchObject({
 			status: 429,
 		});
@@ -202,9 +205,11 @@ it('returns the download location and preserves customer map keys', async () => 
 		)
 		.mockResolvedValueOnce(Response.json(data));
 	await expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		endpoints.downloads.get({ key } as never, { downloadId: 'abc' }),
 	).resolves.toEqual({ url });
 	await expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		endpoints.architect.getFlowsDataTableRow({ key } as never, {
 			datatableId: 'a',
 			rowId: 'b',
@@ -348,6 +353,7 @@ it('uses null for undocumented command replies and names a pending recording', a
 		}),
 	).resolves.toBeNull();
 	await expect(
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
 		endpoints.recording.listConversationRecordings({ key } as never, {
 			conversationId: 'abc',
 		}),
@@ -371,7 +377,50 @@ it('keeps additional response fields available to TypeScript callers', async () 
 		.mockResolvedValueOnce(
 			Response.json({ id: 'u', title: 'Agent', division: { id: 'a' } }),
 		);
+	// The test supplies only the credential and callbacks this handler reads from the bound context.
 	const user = await endpoints.users.current({ key } as never, {});
 	expect(user.title).toEqual('Agent');
 	expect(user.division).toEqual({ id: 'a' });
+});
+
+it('enforces required parameters and exposes typed group and queue properties', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ id: 'g', name: 'Sales', memberCount: 3 }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ entities: [{ id: 'q', name: 'Sales' }] }),
+		);
+	// These direct tests only need the credential on the handler context.
+	const ctx = { key } as never;
+	const group = await endpoints.groups.get(ctx, { groupId: 'g' });
+	const count: number | null | undefined = group.memberCount;
+	expect(count).toBe(3);
+	const page = await endpoints.routing.listQueues(ctx, { pageSize: 3 });
+	const first: string | null | undefined = page.entities[0]?.name;
+	expect(first).toBe('Sales');
+	// @ts-expect-error userId is required even before runtime validation.
+	await expect(endpoints.users.get(ctx, {})).rejects.toThrow('userId');
+	await expect(
+		// @ts-expect-error a conversation details query requires an interval.
+		endpoints.analytics.queryConversationsDetails(ctx, { body: {} }),
+	).rejects.toThrow('interval');
+	expect(spy).toHaveBeenCalledTimes(2);
+});
+it('explains replacement, activation, query identifiers and supported forecast parameters', () => {
+	expect(routes['users.replaceProfileSkills']).toMatchObject({
+		riskLevel: 'destructive',
+		description: expect.stringContaining('clears every skill'),
+	});
+	expect(
+		routes['messaging.createIntegrationsWhatsAppEmbeddedSignup']!.description,
+	).toContain('both pin and name');
+	for (const id of [
+		'usage.queryClientAggregatesQueryJobs',
+		'usage.queryAggregatesQueryJobs',
+	])
+		expect(routes[id]!.description).toContain('save the id');
+	for (const route of Object.values(routes))
+		expect(route.description).not.toContain('doNotApplyModifications');
 });

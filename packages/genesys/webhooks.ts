@@ -115,20 +115,22 @@ const page = z.object({
 
 async function call(
 	ctx: Context,
-	verb: 'get' | 'delete' | 'post',
+	verb: 'get' | 'delete' | 'post' | 'patch',
 	// Keys depend on the selected route and its validated input schema.
 	args: Record<string, unknown>,
 ) {
 	try {
 		return await sendAuthorized(
 			ctx,
-			verb === 'post'
-				? 'messaging.createOpenIntegration'
-				: verb === 'delete'
-					? 'messaging.deleteOpenIntegration'
-					: 'integrationId' in args
-						? 'messaging.getOpenIntegration'
-						: 'messaging.listOpenIntegrations',
+			verb === 'patch'
+				? 'messaging.updateOpenIntegration'
+				: verb === 'post'
+					? 'messaging.createOpenIntegration'
+					: verb === 'delete'
+						? 'messaging.deleteOpenIntegration'
+						: 'integrationId' in args
+							? 'messaging.getOpenIntegration'
+							: 'messaging.listOpenIntegrations',
 			args,
 			true,
 		);
@@ -137,7 +139,7 @@ async function call(
 			throw new WebhookSubscribeError(
 				'missing_scope',
 				'Messaging integration ' +
-					{ post: 'add', get: 'view', delete: 'delete' }[verb] +
+					{ post: 'add', get: 'view', delete: 'delete', patch: 'edit' }[verb] +
 					' permission required',
 			);
 		if (e instanceof ApiError && e.status === 404 && 'integrationId' in args)
@@ -174,7 +176,7 @@ function integrationIdSchema(value: string) {
 }
 async function subscribe(
 	ctx: Context,
-	{ target, secret }: WebhookSubscribeRequest,
+	{ target, secret, current }: WebhookSubscribeRequest,
 ) {
 	const url = new URL(target);
 	if (
@@ -192,22 +194,61 @@ async function subscribe(
 	const name =
 		prefix +
 		createHmac('sha256', secret).update(target).digest('hex').slice(0, 24);
+	const body = {
+		name,
+		outboundNotificationWebhookUrl: target,
+		outboundNotificationWebhookSignatureSecretToken: secret,
+	};
 	const stale: z.infer<typeof row>[] = [];
 	let found: z.infer<typeof row> | undefined;
+	function owns(entry: z.infer<typeof row>) {
+		return (
+			entry.outboundNotificationWebhookUrl === target &&
+			entry.name.startsWith(prefix) &&
+			/^[0-9a-f]{24}$/.test(entry.name.slice(prefix.length))
+		);
+	}
+	async function reconfigure(entry: z.infer<typeof row>) {
+		// Genesys routes by integration ID. A name records only what was requested
+		// previously and cannot establish the current signing configuration.
+		if (entry.createStatus !== 'Completed')
+			await confirmed(ctx, entry, entry.name, false);
+		const saved = row.parse(
+			await call(ctx, 'patch', { integrationId: entry.id, body }),
+		);
+		if (saved.id !== entry.id || saved.name !== name || !owns(saved))
+			throw new Error(
+				'Open Messaging update did not confirm the configured integration',
+			);
+		return confirmed(ctx, saved, name, false);
+	}
+	if (current) {
+		const id = integrationId.parse(current.vendorId);
+		const existing = await call(ctx, 'get', { integrationId: id });
+		if (existing !== null) {
+			const entry = row.parse(existing);
+			if (entry.id !== id || !owns(entry))
+				throw new Error(
+					'Refusing to update an unrelated Open Messaging integration',
+				);
+			if (entry.createStatus !== 'Error') return reconfigure(entry);
+		}
+	}
 	for (let pageNumber = 1; ; pageNumber++) {
 		const list = page.parse(
 			await call(ctx, 'get', { pageNumber, pageSize: 100 }),
 		);
 		for (const entry of list.entities) {
-			if (
-				entry.outboundNotificationWebhookUrl !== target ||
-				!entry.name.startsWith(prefix) ||
-				!/^[0-9a-f]{24}$/.test(entry.name.slice(prefix.length))
-			)
+			if (!owns(entry)) continue;
+			if (entry.createStatus === 'Error') {
+				stale.push(entry);
 				continue;
-			if (!found && entry.name === name && entry.createStatus !== 'Error')
-				found = entry;
-			else stale.push(entry);
+			}
+			if (found && found.id !== entry.id)
+				throw new Error(
+					'Multiple matching Open Messaging integrations. Supply the current vendor ID.',
+				);
+			found = entry;
 		}
 		if (!list.nextUri && pageNumber >= (list.pageCount ?? 1)) break;
 		if (pageNumber >= 1000)
@@ -215,36 +256,26 @@ async function subscribe(
 				'Cannot establish the last page of Open Messaging integrations',
 			);
 	}
-	async function retainReady(entry: {
-		id: string;
-		createStatus?: string | null;
-	}) {
-		const ready = await confirmed(ctx, entry, name);
-		for (const old of stale) await remove(ctx, old.id, old.name);
+	async function retainReady(ready: { vendorId: string }) {
+		for (const old of stale)
+			if (ready.vendorId !== old.id) await remove(ctx, old.id, old.name);
 		return ready;
 	}
-	if (found) return retainReady(found);
+	if (found) return retainReady(await reconfigure(found));
 	const created = z
 		.object({ id: integrationId, createStatus: z.string().nullish() })
-		.safeParse(
-			await call(ctx, 'post', {
-				body: {
-					name,
-					outboundNotificationWebhookUrl: target,
-					outboundNotificationWebhookSignatureSecretToken: secret,
-				},
-			}),
-		);
+		.safeParse(await call(ctx, 'post', { body }));
 	if (!created.success)
 		throw new Error(
 			'Open Messaging setup incomplete. Check the outcome before retrying.',
 		);
-	return retainReady(created.data);
+	return retainReady(await confirmed(ctx, created.data, name, true));
 }
 async function confirmed(
 	ctx: Context,
 	created: { id: string; createStatus?: string | null },
 	name: string,
+	cleanupFailedCreate: boolean,
 ) {
 	const vendorId = created.id;
 	let status = created.createStatus;
@@ -272,7 +303,7 @@ async function confirmed(
 	}
 	if (status === 'Completed') return { vendorId };
 	if (status === 'Error') {
-		await remove(ctx, vendorId, name);
+		if (cleanupFailedCreate) await remove(ctx, vendorId, name);
 		throw new Error('Genesys reported failed integration creation');
 	}
 	throw new Error(
