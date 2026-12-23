@@ -176,6 +176,7 @@ export const BaseProviders = [
 	'blocknative',
 	'blockrun',
 	'blooio',
+	'bloomerang',
 	'bluebeam',
 	'bluesky',
 	'boat',
@@ -1904,6 +1905,7 @@ export const ProviderDisplayNames = {
 	blocknative: 'Blocknative',
 	blockrun: 'BlockRun',
 	blooio: 'Blooio',
+	bloomerang: 'Bloomerang',
 	bluebeam: 'Bluebeam',
 	bluesky: 'Bluesky',
 	boat: 'Boat',
@@ -3639,6 +3641,7 @@ export type AllProviders =
 	| 'blocknative'
 	| 'blockrun'
 	| 'blooio'
+	| 'bloomerang'
 	| 'bluebeam'
 	| 'bluesky'
 	| 'boat'
