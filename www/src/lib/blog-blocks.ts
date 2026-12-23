@@ -28,3 +28,19 @@ export type TableBlock = {
 };
 
 export type BlogBlock = PortableTextBlock | CodeBlock | ImageBlock | TableBlock;
+
+/** Every image of a post, once each: the share picture first, then the body's. */
+export function postImages(post: {
+	shareImage?: string | null;
+	coverImage?: string | null;
+	body: PortableTextBlock[];
+}): string[] {
+	const inBody = (post.body as BlogBlock[]).map((block) =>
+		block._type === 'image' ? (block as ImageBlock).src : undefined,
+	);
+	return [
+		...new Set(
+			[post.shareImage, post.coverImage, ...inBody].flatMap((src) => src || []),
+		),
+	];
+}

@@ -108,6 +108,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		...posts.map((post) => ({
 			url: `https://corsair.dev/blog/${post.slug}`,
 			lastModified: postLastModified(post),
+			images: post.images.map((src) => `https://corsair.dev${src}`),
 			changeFrequency: 'monthly' as const,
 			priority: 0.6,
 		})),
