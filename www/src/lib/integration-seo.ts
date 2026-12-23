@@ -22,7 +22,14 @@ export function withMcp(displayName: string) {
 		: `${displayName} MCP`;
 }
 
-export function integrationMetaTitle(displayName: string) {
+// People search for "fitbit" and the catalog name leads with "Google Health".
+const TITLE_OVERRIDES: Record<string, string> = {
+	fitbit: 'Fitbit MCP Server (Google Health) for AI Agents',
+};
+
+export function integrationMetaTitle(displayName: string, id?: string) {
+	const override = id ? TITLE_OVERRIDES[id] : undefined;
+	if (override) return override;
 	const candidates = [
 		`${withMcp(displayName)} Server for Claude, ChatGPT & Cursor`,
 		`${withMcp(displayName)} Server for AI Agents`,
