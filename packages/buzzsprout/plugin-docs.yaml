@@ -1,0 +1,319 @@
+displayName: Buzzsprout
+domain: buzzsprout.com
+category: entertainment
+description: Prepare private podcast episodes, attach media, publish, edit transcripts and review download statistics
+  in Buzzsprout.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API token from Profile → API
+  check:
+    op: podcasts.list
+    args: &id001 {}
+overviewNote: 'Copy the API token under Profile → API. For OAuth use a registered Buzzsprout REST app with the api
+  scope and the exact redirect URL. Team operations only accept an API token. MCP credentials cannot access the
+  REST API. Use podcasts.list to get podcast_id. Create a draft with episodes.createDraft, then pass its ID as episode_id
+  to uploads.attach. This replaces existing media, can incur overage charges and starts encoding. Check episodes.get
+  for duration and media_type before publishing. A replacement can show the previous duration while processing.
+  Schedule with an explicit time zone. On a failed completion check the episode before retrying. Use stats.episode
+  with the podcast-local date and pagination.next_page. Replacing chapters erases custom images and changes their
+  IDs.
+
+
+  Buzzsprout supports polling only. Media transfers use the single-file protocol up to 256 MiB. Larger multipart
+  sessions and external MCP tools are omitted. OAuth app approval and refresh rotation have not been verified live.
+
+
+  To run the optional live read, set BUZZSPROUT_API_KEY and BUZZSPROUT_LIVE=1.'
+examples:
+  read:
+    path: podcasts.list
+    title: List your podcasts
+    args: *id001
+  write:
+    path: episodes.createDraft
+    title: Start a private episode
+    args: &id002
+      podcast_id: 1
+      title: Too many or too few?
+      description: What we learned this week.
+      episode_number: 6
+      season_number: 2
+      episode_type: full
+      explicit: false
+apiExamples:
+  podcasts.list:
+    args: *id001
+  podcasts.get:
+    args:
+      id: 1
+  podcasts.update:
+    args:
+      id: 1
+      title: Life Empowerment
+  episodes.list:
+    args:
+      podcast_id: 1
+  episodes.get:
+    args:
+      podcast_id: 1
+      id: 1
+  episodes.createDraft:
+    args: *id002
+  episodes.update:
+    args:
+      podcast_id: 1
+      id: 1
+      title: New title
+  episodes.setPublication:
+    args:
+      podcast_id: 1
+      id: 1
+      private: false
+  contributors.list:
+    args:
+      podcast_id: 1
+  contributors.create:
+    args:
+      podcast_id: 1
+      name: Guest Star
+      role: Guest
+  contributors.update:
+    args:
+      podcast_id: 1
+      id: 1
+      name: Guest Star
+      role: Guest
+  contributors.delete:
+    args:
+      podcast_id: 1
+      id: 1
+  contributors.get:
+    args:
+      podcast_id: 1
+      id: 1
+  contributors.assign:
+    args:
+      podcast_id: 1
+      episode_id: 1
+      contributor_id: 123
+  contributors.unassign:
+    args:
+      podcast_id: 1
+      episode_id: 1
+      id: 1
+  affiliations.list:
+    args:
+      podcast_id: 1
+  affiliations.create:
+    args:
+      podcast_id: 1
+      headline: Acme
+      url: https://acme.example
+  affiliations.update:
+    args:
+      podcast_id: 1
+      id: 1
+      headline: Acme
+      url: https://acme.example
+  affiliations.delete:
+    args:
+      podcast_id: 1
+      id: 1
+  affiliations.get:
+    args:
+      podcast_id: 1
+      id: 1
+  affiliations.assign:
+    args:
+      podcast_id: 1
+      episode_id: 1
+      brand_affiliation_id: 123
+  affiliations.unassign:
+    args:
+      podcast_id: 1
+      episode_id: 1
+      id: 1
+  feedVerifications.list:
+    args:
+      podcast_id: 1
+  feedVerifications.create:
+    args:
+      podcast_id: 1
+      value: owner@example.com
+  feedVerifications.update:
+    args:
+      podcast_id: 1
+      id: 1
+      value: owner@example.com
+  feedVerifications.delete:
+    args:
+      podcast_id: 1
+      id: 1
+  insertionPoints.list:
+    args:
+      podcast_id: 1
+      episode_id: 1
+  insertionPoints.create:
+    args:
+      podcast_id: 1
+      episode_id: 1
+      seconds: 900
+      eligible: true
+  insertionPoints.update:
+    args:
+      podcast_id: 1
+      episode_id: 1
+      id: 1
+      seconds: 900
+      eligible: true
+  insertionPoints.delete:
+    args:
+      podcast_id: 1
+      episode_id: 1
+      id: 1
+  podrolls.list:
+    args:
+      podcast_id: 1
+  podrolls.create:
+    args:
+      podcast_id: 1
+      guid: 29cdca4a-32d8-56ba-b48b-09a011c5daa9
+      feed_url: https://feeds.example.com/show.rss
+  podrolls.update:
+    args:
+      podcast_id: 1
+      id: 1
+      guid: 29cdca4a-32d8-56ba-b48b-09a011c5daa9
+      feed_url: https://feeds.example.com/show.rss
+  podrolls.delete:
+    args:
+      podcast_id: 1
+      id: 1
+  chapters.list:
+    args:
+      podcast_id: 1
+      episode_id: 1
+  chapters.replace:
+    args:
+      podcast_id: 1
+      episode_id: 1
+      chapters:
+      - title: Intro
+        start_time: 00:00:00
+        url: null
+  fanMail.list:
+    args:
+      podcast_id: 1
+  fanMail.getAndRead:
+    args:
+      podcast_id: 1
+      id: 1
+  fanMail.setPublished:
+    args:
+      podcast_id: 1
+      id: 1
+      published: true
+  fanMail.markRead:
+    args:
+      podcast_id: 1
+      id: 1
+  fanMail.block:
+    args:
+      podcast_id: 1
+      id: 1
+  listings.list:
+    args:
+      podcast_id: 1
+  listings.submitAll:
+    args:
+      podcast_id: 1
+  soundbites.get:
+    args:
+      podcast_id: 1
+      episode_id: 1
+  soundbites.render:
+    args:
+      podcast_id: 1
+      episode_id: 1
+      start_time: 10
+      duration: 15
+      aspect_ratio: square
+      artwork: episode
+  soundbites.delete:
+    args:
+      podcast_id: 1
+      episode_id: 1
+  stats.daily:
+    args:
+      podcast_id: 1
+      date: '2026-09-01'
+  stats.episode:
+    args:
+      podcast_id: 1
+      episode_id: 1
+      date: '2026-09-01'
+      page: 1
+  team.list:
+    args:
+      podcast_id: 1
+  team.invite:
+    args:
+      podcast_id: 1
+      name: Pat Editor
+      email: pat@example.com
+      role: editor
+  team.update:
+    args:
+      podcast_id: 1
+      id: 1
+      role: admin
+  team.remove:
+    args:
+      podcast_id: 1
+      id: 1
+  transcripts.getSegments:
+    args:
+      podcast_id: 1
+      episode_id: 1
+  transcripts.replaceSegments:
+    args:
+      podcast_id: 1
+      episode_id: 1
+      segments:
+      - start_time: 0.547
+        end_time: 0.627
+        body: Hi,
+        speaker: Speaker 01
+        type: text
+  transcripts.get:
+    args:
+      podcast_id: 1
+      episode_id: 1
+  transcripts.upload:
+    args:
+      podcast_id: 1
+      episode_id: 1
+      transcript_file:
+        filename: text.srt
+        base64: SGk=
+      transcript_format: srt
+  transcripts.delete:
+    args:
+      podcast_id: 1
+      episode_id: 1
+  uploads.abort:
+    args:
+      podcast_id: 1
+      episode_id: 1
+      upload_id: 1
+  uploads.attach:
+    args:
+      podcast_id: 1
+      episode_id: 1
+      file:
+        filename: clip.mp3
+        contentType: audio/mpeg
+        base64: SGk=

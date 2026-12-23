@@ -229,6 +229,7 @@ export const BaseProviders = [
 	'bunnycdn',
 	'businesscentral',
 	'buttondown',
+	'buzzsprout',
 	'bytedance',
 	'byteforms',
 	'cal',
@@ -1957,6 +1958,7 @@ export const ProviderDisplayNames = {
 	bunnycdn: 'Bunnycdn',
 	businesscentral: 'Business Central',
 	buttondown: 'Buttondown',
+	buzzsprout: 'Buzzsprout',
 	bytedance: 'ByteDance',
 	byteforms: 'ByteForms',
 	cal: 'Cal',
@@ -3692,6 +3694,7 @@ export type AllProviders =
 	| 'bunnycdn'
 	| 'businesscentral'
 	| 'buttondown'
+	| 'buzzsprout'
 	| 'bytedance'
 	| 'byteforms'
 	| 'cal'
