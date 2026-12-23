@@ -1,3 +1,4 @@
+import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 const text = z.string(),
@@ -69,6 +70,14 @@ const search = {
 	page_size: count.min(1).max(50).optional(),
 };
 
+const thumbnailInput = z.strictObject({
+	id,
+	full_size: z
+		.boolean()
+		.optional()
+		.describe('Return the image at its full size instead of a 600 px preview'),
+});
+
 const reason = z.enum(['mature', 'dmca', 'other']);
 const reportInput = z.strictObject({
 	id,
@@ -92,6 +101,7 @@ export const OpenverseEndpointInputSchemas = {
 	'images.related': z.strictObject({ id }),
 	'images.sources': z.strictObject({}),
 	'images.oembed': z.strictObject({ id }),
+	'images.thumbnail': thumbnailInput,
 	'audio.search': z.strictObject({
 		...search,
 		length: term.optional(),
@@ -101,6 +111,7 @@ export const OpenverseEndpointInputSchemas = {
 	'audio.related': z.strictObject({ id }),
 	'audio.sources': z.strictObject({}),
 	'audio.waveform': z.strictObject({ id }),
+	'audio.thumbnail': thumbnailInput,
 	'account.rateLimit': z.strictObject({}),
 } as const;
 export const OpenverseEndpointOutputSchemas = {
@@ -118,11 +129,13 @@ export const OpenverseEndpointOutputSchemas = {
 		title: text.nullish(),
 		license_url: text.nullish(),
 	}),
+	'images.thumbnail': FileOutputSchema,
 	'audio.search': page(audio),
 	'audio.get': audio,
 	'audio.related': page(audio),
 	'audio.sources': stats,
 	'audio.waveform': z.looseObject({ len: count, points: z.array(num) }),
+	'audio.thumbnail': FileOutputSchema,
 	'account.rateLimit': z.object({
 		requests_this_minute: count.nullable(),
 		requests_today: count.nullable(),

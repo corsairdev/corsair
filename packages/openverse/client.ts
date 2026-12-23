@@ -1,6 +1,9 @@
 import type { KeyObject } from 'node:crypto';
 import { createSecretKey } from 'node:crypto';
-import { ApiError } from 'corsair/http';
+import { AuthMissingError } from 'corsair/core';
+import type { FileOutput } from 'corsair/http';
+import { ApiError, toFileOutput } from 'corsair/http';
+import { z } from 'zod';
 
 function retryDelay(value: string | null) {
 	if (!value) return undefined;
@@ -10,8 +13,11 @@ function retryDelay(value: string | null) {
 	return Number.isSafeInteger(ms) ? Math.max(ms, 0) : undefined;
 }
 
-// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
-async function read(url: URL, init: RequestInit = {}): Promise<unknown> {
+async function send(
+	url: URL,
+	init: RequestInit,
+	maxBytes: number,
+): Promise<{ bytes: Buffer; contentType: string | null }> {
 	const base = url.origin,
 		method = init.method === 'POST' ? 'POST' : 'GET';
 	let res: Response;
@@ -56,22 +62,30 @@ async function read(url: URL, init: RequestInit = {}): Promise<unknown> {
 			const { value, done } = await reader.read();
 			if (done) break;
 			length += value.byteLength;
-			if (length > 8 * 1024 * 1024) {
+			if (length > maxBytes) {
 				await reader.cancel();
 				throw new Error('Size limit');
 			}
 			chunks.push(value);
 		}
-		// Keep the decoded value untrusted until its schema succeeds.
-		return JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown;
+	} catch {
+		throw new Error('Invalid or oversized Openverse response');
+	}
+	return {
+		bytes: Buffer.concat(chunks),
+		contentType: res.headers.get('content-type'),
+	};
+}
+
+// The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
+async function read(url: URL, init: RequestInit = {}): Promise<unknown> {
+	const { bytes } = await send(url, init, 8 * 1024 * 1024);
+	try {
+		return JSON.parse(bytes.toString('utf8')) as unknown;
 	} catch {
 		throw new Error('Invalid or oversized Openverse response');
 	}
 }
-
-import { AuthMissingError } from 'corsair/core';
-
-import { z } from 'zod';
 
 const base = 'https://api.openverse.org/v1/';
 const grant = z.object({
@@ -132,6 +146,30 @@ export function tokenSource() {
 		}
 	};
 }
+
+const managedCredential = z.object({
+	clientId: z.string().min(1),
+	clientSecret: z.string().min(1),
+});
+const managedToken = tokenSource();
+/**
+ * On managed pricing `ctx.key` is Corsair's Openverse application, packed as
+ * JSON because Hub holds one string per app. Returns its bearer token.
+ */
+export async function resolveManagedToken(key: string): Promise<string> {
+	let packed: unknown; // unknown: checked by the schema below.
+	try {
+		packed = JSON.parse(key);
+	} catch {
+		packed = undefined;
+	}
+	const parsed = managedCredential.safeParse(packed);
+	if (!parsed.success)
+		throw new Error("Corsair's Openverse credentials are incomplete");
+	// One application for every tenant, so they share its token.
+	return managedToken('', parsed.data.clientId, parsed.data.clientSecret);
+}
+
 export async function request(
 	key: string,
 	path: string,
@@ -143,6 +181,39 @@ export async function request(
 	for (const [k, v] of Object.entries(params))
 		if (v !== undefined) url.searchParams.set(k, String(v));
 	return read(url, { headers: key ? { Authorization: 'Bearer ' + key } : {} });
+}
+
+/** The largest image returned: what Corsair Cloud can hold for one call. */
+const MAX_IMAGE_BYTES = 25 * 1024 * 1024;
+
+/** The image Openverse serves itself, so no request goes to the source site. */
+export async function thumbnail(
+	key: string,
+	medium: 'images' | 'audio',
+	{ id, full_size }: { id: string; full_size?: boolean },
+): Promise<FileOutput> {
+	const url = new URL(base + medium + '/' + id + '/thumb/');
+	if (full_size !== undefined)
+		url.searchParams.set('full_size', String(full_size));
+	const { bytes, contentType } = await send(
+		url,
+		{
+			headers: {
+				// The audio route answers 406 to image/* alone.
+				Accept: '*/*',
+				...(key ? { Authorization: 'Bearer ' + key } : {}),
+			},
+		},
+		MAX_IMAGE_BYTES,
+	);
+	const type = contentType?.split(';')[0]?.trim().toLowerCase() ?? '';
+	if (!type.startsWith('image/'))
+		throw new Error('Openverse did not return an image');
+	return toFileOutput(bytes, type, {
+		maxBytes: MAX_IMAGE_BYTES,
+		filename: id + '.' + (type.slice(6).match(/^[a-z0-9]+/)?.[0] ?? 'img'),
+		text: false,
+	});
 }
 
 export async function report(

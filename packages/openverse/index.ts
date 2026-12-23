@@ -11,6 +11,10 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
 import { tokenSource } from './client';
 import { openverseEndpoints } from './endpoints';
 import type { OpenverseOperation } from './endpoints/types';
@@ -33,7 +37,8 @@ export const openverseAuthConfig = {
 } as const satisfies PluginAuthConfig;
 
 export type OpenversePluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/** `managed_pricing` runs calls on Corsair's Openverse application, in Corsair Cloud. */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
 	/** Openverse application secret for the default account. Leave both fields unset for anonymous searches. */
 	key?: string;
 	clientId?: string;
@@ -64,12 +69,12 @@ const meta = {
 	'images.report': {
 		riskLevel: 'destructive',
 		description:
-			'Submit a moderation report for one image. This sends the explanation to Openverse.',
+			'Submit a moderation report for one image. This sends the explanation to Openverse. Needs your own Openverse application.',
 	},
 	'audio.report': {
 		riskLevel: 'destructive',
 		description:
-			'Submit a moderation report for one audio track. This sends the explanation to Openverse.',
+			'Submit a moderation report for one audio track. This sends the explanation to Openverse. Needs your own Openverse application.',
 	},
 	'images.search': read(
 		'Search openly licensed images by keyword, creator, license, source and format.',
@@ -82,6 +87,9 @@ const meta = {
 	'images.oembed': read(
 		'Read oEmbed attribution and dimensions for an Openverse image.',
 	),
+	'images.thumbnail': read(
+		'Download an image as a preview up to 600 px wide, or at full size up to 25 MB. Read images.get for who to credit.',
+	),
 	'audio.search': read(
 		'Search openly licensed audio by keyword, creator, license, source and format.',
 	),
@@ -93,8 +101,11 @@ const meta = {
 	'audio.waveform': read(
 		'Read waveform peaks for a recording without downloading audio.',
 	),
+	'audio.thumbnail': read(
+		'Download the artwork of a recording, up to 25 MB. Only recordings with a `thumbnail` have one.',
+	),
 	'account.rateLimit': read(
-		'Check usage and verification status for an authenticated application.',
+		'Check usage and verification status for your own Openverse application.',
 	),
 } as const satisfies RequiredPluginEndpointMeta<typeof openverseEndpoints>;
 
@@ -122,6 +133,7 @@ type KeyContext = KeyBuilderContext<
 	OpenversePluginOptions,
 	typeof openverseAuthConfig
 >;
+const managedCache = createManagedPricingCredentialCache();
 async function stored(
 	read: () => Promise<string | null | undefined> | undefined,
 ) {
@@ -142,7 +154,16 @@ export function openverse<const T extends OpenversePluginOptions>(
 	incoming: OpenversePluginOptions & T = {} as OpenversePluginOptions & T,
 ): OpenversePlugin<T> {
 	const exchange = tokenSource();
-	const options = { ...incoming, authType: 'api_key' as const };
+	const options = { ...incoming, authType: incoming.authType ?? 'api_key' };
+	// managed_pricing runs on Corsair's application, which core gets from Hub
+	// without asking the keyBuilder, so a passed one would be dropped silently.
+	if (
+		options.authType === 'managed_pricing' &&
+		(options.key || options.clientId)
+	)
+		throw new Error(
+			"openverse: `key` and `clientId` can't be used with authType 'managed_pricing', which runs on Corsair's Openverse application. Drop them, or use authType 'api_key' to call Openverse with your own.",
+		);
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {
@@ -164,6 +185,12 @@ export function openverse<const T extends OpenversePluginOptions>(
 		},
 		keyBuilder: async (ctx: KeyContext, source) => {
 			if (source !== 'endpoint') return '';
+			if (ctx.authType === 'managed_pricing')
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'openverse',
+					cache: managedCache,
+					operation: ctx.meteredOperationId,
+				});
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			// A saved connection and the factory defaults may identify different accounts.
