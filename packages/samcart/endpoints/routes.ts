@@ -65,7 +65,7 @@ export const routes = {
 		path: '/coupons',
 		riskLevel: 'read',
 		description:
-			'List coupons. A coupon created for multiple products is one resource per product, all sharing the same code; a coupon with a null product_id applies to every product. A coupon limited to some variants or prices of a product has one resource per variant or price (variant_id, price_id).',
+			'List coupons. A coupon created for multiple products is one resource per product, all sharing the same code; a coupon with a null product_id applies to every product. A coupon limited to some variants or prices of a product has one resource per variant or price (variant_id, price_id). Soft-deleted coupons are never returned.',
 		query: [
 			'legacy_id',
 			'code',
@@ -136,7 +136,7 @@ export const routes = {
 		path: '/customers/{id}',
 		riskLevel: 'read',
 		description:
-			'Get a single customer by id. Returns the same fields as the list endpoint plus all addresses on file for the customer and their stored payment methods. A customer may hold more than one address of the same type, for example after moving. Every address is returned, most recently used first, each carrying its type.',
+			'Get a single customer by id. Returns the same fields as the list endpoint plus all addresses on file for the customer and their stored payment methods. A customer may hold more than one address of the same type, for example after moving. Every address is returned, most recently used first, each carrying its type. A deleted customer is still retrievable by id, so a stored reference keeps resolving. On the list endpoint, deleted customers are returned only when filtering by id or legacy_id.',
 		query: [],
 	},
 	'failedCharges.list': {
@@ -144,7 +144,7 @@ export const routes = {
 		path: '/failed-charges',
 		riskLevel: 'read',
 		description:
-			'List failed charges. Each entry is a payment attempt that did not succeed, with the processor error text in error. A failed rebill often has no order, so customer_id is resolved through the order when one exists and through the stored payment source otherwise.',
+			"List failed charges. Each entry is a payment attempt that did not succeed, with the processor error text in error. A failed rebill often has no order, so customer_id is resolved through the order when one exists and through the stored payment source otherwise. The customer_id filter matches either path, so when an attempt's order and payment source belong to different customer records (merged or duplicated customers, or a reassigned payment source) a match on the payment source can return an attempt whose customer_id is the order's customer instead of the filtered one.",
 		query: [
 			'legacy_id',
 			'order_id',
@@ -190,7 +190,7 @@ export const routes = {
 		path: '/funnels/{id}',
 		riskLevel: 'read',
 		description:
-			'Get a single funnel. This resolves any funnel in the marketplace, including the ones created by attaching a single upsell to a product, so an id taken from the funnel performance report can always be looked up here. Those funnels are marked with single_upsell set to true.',
+			'Get a single funnel. This resolves any funnel in the marketplace, including the ones created by attaching a single upsell to a product, so an id taken from the funnel performance report can always be looked up here. Those funnels are marked with single_upsell set to true. Funnels are deleted permanently, so a deleted funnel returns 404 rather than a record marked as deleted.',
 		query: [],
 	},
 	'funnels.update': {
@@ -527,7 +527,7 @@ export const routes = {
 		path: '/reports/payment-recovery',
 		riskLevel: 'read',
 		description:
-			"Get recovered, lost and still-open failed-payment episodes for subscriptions, one row per currency. An episode starts with a subscription's first failed payment and ends with its next successful payment.",
+			"Get recovered, lost and still-open failed-payment episodes for subscriptions, one row per currency. An episode starts with a subscription's first failed payment and ends with its next successful payment. A subscription whose currency changed during an episode can give a row with recovered or late amounts and no episodes, in the currency it was charged in.",
 		query: ['start_date', 'end_date'],
 	},
 	'reports.paymentRecoveryByProduct': {
@@ -535,7 +535,7 @@ export const routes = {
 		path: '/reports/payment-recovery-by-product',
 		riskLevel: 'read',
 		description:
-			'Get the payment recovery report grouped by the month of the first failed payment (in the marketplace timezone), the subscription product and the currency. Rows are ordered by month, then by number of episodes, highest first. Episodes, outcomes and amounts are defined as in GET /reports/payment-recovery.',
+			'Get the payment recovery report grouped by the month of the first failed payment (in the marketplace timezone), the subscription product and the currency. Rows are ordered by month, then by number of episodes, highest first. Episodes, outcomes and amounts are defined as in GET /reports/payment-recovery. A subscription whose currency changed during an episode can give a row with recovered or late amounts and no episodes, in the currency it was charged in.',
 		query: ['start_date', 'end_date'],
 	},
 	'reports.paymentRecoveryByStep': {
@@ -605,7 +605,7 @@ export const routes = {
 		path: '/subscriptions/{id}',
 		riskLevel: 'read',
 		description:
-			'Get a single subscription by id. Returns the same fields as the list endpoint plus the complete record: contract price breakdowns, coupon, scheduled cancellation, lifecycle dates, payment instrument, customer contact detail, addresses, and affiliate.',
+			'Get a single subscription by id. Returns the same fields as the list endpoint plus the complete record: contract price breakdowns, coupon, scheduled cancellation, lifecycle dates, payment instrument, customer contact detail, addresses, and affiliate. recurring_price.total is the amount charged on each rebill, including any recurring coupon discount, recurring tax, and recurring shipping.',
 		query: [],
 	},
 	'subscriptions.updateRebillDate': {
