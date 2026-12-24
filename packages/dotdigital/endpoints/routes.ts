@@ -24,8 +24,8 @@ export type Route = {
 	/** Returns a reply that is plain text. */
 	text?: boolean;
 	/** Values this operation always sends. */
-	fixed?: Readonly<Record<string, unknown>>;
-	/** The vendor documents an empty reply for this call. */
+	fixed?: Readonly<Record<string, string | number | boolean>>;
+	/** The vendor documents no data in the reply to this change. */
 	empty?: boolean;
 };
 
@@ -2118,7 +2118,8 @@ export const routes = {
 		method: 'GET',
 		path: '/cpaas/channels/whatsapp/businessaccounts/{wabaId}/templates',
 		riskLevel: 'read',
-		description: 'List WhatsApp message templates.',
+		description:
+			'List WhatsApp message templates. The reply can hold tokens for other pages, but Dotdigital documents no input that takes one.',
 		query: [],
 	},
 	'whatsapp.getTemplate': {

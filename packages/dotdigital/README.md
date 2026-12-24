@@ -303,7 +303,7 @@ pnpm add @corsair-dev/dotdigital
 | `whatsapp.getNumber` | `dotdigital.api.whatsapp.getNumber` | `read` | Get a WhatsApp number and its limits. |
 | `whatsapp.getTemplate` | `dotdigital.api.whatsapp.getTemplate` | `read` | Get a WhatsApp message template. |
 | `whatsapp.listNumbers` | `dotdigital.api.whatsapp.listNumbers` | `read` | List WhatsApp numbers. |
-| `whatsapp.listTemplates` | `dotdigital.api.whatsapp.listTemplates` | `read` | List WhatsApp message templates. |
+| `whatsapp.listTemplates` | `dotdigital.api.whatsapp.listTemplates` | `read` | List WhatsApp message templates. The reply can hold tokens for other pages, but Dotdigital documents no input that takes one. |
 | `whatsapp.registerNumber` | `dotdigital.api.whatsapp.registerNumber` | `destructive` | Register a WhatsApp number for use. |
 | `whatsapp.removeNumber` | `dotdigital.api.whatsapp.removeNumber` | `destructive` | Remove a WhatsApp number. |
 

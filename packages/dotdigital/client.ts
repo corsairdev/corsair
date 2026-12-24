@@ -12,12 +12,15 @@ export function regionOf(text: string | undefined) {
 }
 
 // Two kinds of record can carry a credential back. Replies are parsed JSON, so each is checked first.
-function withoutSecrets(id: string, reply: any) {
+function withoutSecrets(id: string, reply: Reply) {
 	if (id.startsWith('webhooks.'))
 		for (const row of Array.isArray(reply) ? reply : [reply])
 			if (row && typeof row === 'object') Reflect.deleteProperty(row, 'secret');
-	if (id.startsWith('dataFirehose.') && reply?.target)
-		Reflect.deleteProperty(reply.target, 'authentication');
+	if (id.startsWith('dataFirehose.')) {
+		const { target } = (reply ?? {}) as { target?: Reply };
+		if (target && typeof target === 'object')
+			Reflect.deleteProperty(target, 'authentication');
+	}
 	return reply;
 }
 
@@ -41,6 +44,11 @@ async function withAttachments<T extends Email>(email: T) {
 		),
 	};
 }
+
+/** The checked input of any operation. The keys differ per operation, so no stricter type fits this shared code. */
+export type Args = Record<string, unknown>;
+/** What the service sent. It has no type until the output schema of the operation has read it. */
+export type Reply = unknown;
 
 const MAX_BYTES = 25 * 1024 * 1024;
 
@@ -108,12 +116,11 @@ function errorCode(body: string, args: object) {
 }
 
 /** Whether a reply that should say nothing names an error after all. */
-function holdsError(reply: unknown) {
+function holdsError(reply: Reply) {
 	if (!reply || typeof reply !== 'object') return false;
-	const { error, errors, errorCode } = reply as Record<string, unknown>;
-	return Boolean(
-		error || errorCode || (Array.isArray(errors) ? errors.length : errors),
-	);
+	const { error, errors, errorCode } = reply as Record<string, Reply>;
+	// A list or a map of errors can come back empty.
+	return Boolean(error || errorCode || Object.keys(Object(errors)).length);
 }
 
 function reason(status: number) {
@@ -139,9 +146,8 @@ function reason(status: number) {
 async function request(
 	key: string,
 	id: keyof typeof routes,
-	// The operation's own input schema has already checked these values.
-	args: Record<string, unknown>,
-): Promise<unknown> {
+	args: Args,
+): Promise<Reply> {
 	const route: Route = routes[id];
 	const rest = { ...args };
 	const connection: Connection = JSON.parse(key);
@@ -280,7 +286,7 @@ type Preference = {
 async function current(
 	key: string,
 	id: keyof typeof routes,
-	args: Record<string, unknown>,
+	args: Args,
 ): Promise<object> {
 	if (id === 'lists.update' || id === 'lists.setVisibility') {
 		const now = (await request(key, 'lists.get', { id: args.id })) as {
@@ -325,11 +331,11 @@ async function current(
 const unread = (id: string) =>
 	`Dotdigital ${id}: could not read the record as it is now, so nothing was changed.`;
 
-export async function send(
-	key: string,
-	id: keyof typeof routes,
-	// The operation's own input schema has already checked these values.
-	args: Record<string, unknown>,
-) {
-	return request(key, id, { ...(await current(key, id, args)), ...args });
+export async function send(key: string, id: keyof typeof routes, args: Args) {
+	// A field that is there but undefined was not sent either.
+	const given = Object.entries(args).filter(([, value]) => value !== undefined);
+	return request(key, id, {
+		...(await current(key, id, args)),
+		...Object.fromEntries(given),
+	});
 }

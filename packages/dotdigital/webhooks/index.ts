@@ -117,6 +117,7 @@ const parts = z
 			name: text,
 			type: text,
 			url: text,
+			// Only read when it is text. The rest belongs to the message type.
 			data: z.union([z.string(), z.record(z.string(), z.unknown())]).nullish(),
 			size: z.number().nullish(),
 		}),
@@ -209,9 +210,10 @@ function header(headers: RawWebhookRequest['headers'], name: string) {
 }
 
 // A direct delivery supplies the raw text, while Hub can supply a parsed body.
+// The body is whatever was sent. The schemas read it field by field.
 function parse(body: unknown, headers: RawWebhookRequest['headers']) {
 	try {
-		const message: unknown = typeof body === 'string' ? JSON.parse(body) : body;
+		const message = typeof body === 'string' ? JSON.parse(body) : body;
 		const known = [incoming.parse(message)]
 			.flat()
 			.filter(({ name }) => Object.hasOwn(events, name));

@@ -1,6 +1,9 @@
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
+// Values Dotdigital's reference shows without a shape, or whose shape the customer decides.
+// Nothing stricter than unknown would be true for them.
+const open = z.unknown();
 const identifier = z.union([z.string().min(1), z.number().int()]);
 // One path segment: refuse only what could change the route.
 const segment = z
@@ -14,7 +17,7 @@ const value = z.union([z.string(), z.number()]);
 const numeric = z.union([z.number(), z.string()]);
 const text = z.union([z.string(), z.number(), z.boolean()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
-const settings = z.record(z.string(), z.unknown());
+const settings = z.record(z.string(), open);
 const since = z
 	.string()
 	.regex(
@@ -72,7 +75,7 @@ const Contact = z.looseObject({
 	created: text.nullish(),
 	updated: text.nullish(),
 	identifiers: Identifiers.nullish(),
-	dataFields: z.record(z.string(), z.unknown()).nullish(),
+	dataFields: z.record(z.string(), open).nullish(),
 	channelProperties: z
 		.looseObject({
 			email: z
@@ -112,7 +115,7 @@ const ContactReply = z.looseObject({
 	created: text.nullish(),
 	updated: text.nullish(),
 	identifiers: Identifiers.nullish(),
-	dataFields: z.record(z.string(), z.unknown()).nullish(),
+	dataFields: z.record(z.string(), open).nullish(),
 	channelProperties: z
 		.looseObject({
 			email: z
@@ -205,14 +208,14 @@ const PaginationLinksInsightDataService = z.looseObject({
 const ContactIdInsightDataService = value;
 const ReturnedInsightRecord = z.looseObject({
 	key: text.nullish(),
-	json: z.record(z.string(), z.unknown()).nullish(),
+	json: z.record(z.string(), open).nullish(),
 	created: text.nullish(),
 	updated: text.nullish(),
 	ownerContactId: ContactIdInsightDataService.nullish(),
 });
 const ReturnedInsightRecordReply = z.looseObject({
 	key: text,
-	json: z.record(z.string(), z.unknown()).nullish(),
+	json: z.record(z.string(), open).nullish(),
 	created: text.nullish(),
 	updated: text.nullish(),
 	ownerContactId: ContactIdInsightDataService.nullish(),
@@ -223,7 +226,7 @@ const Event = z.looseObject({
 	processedDate: text.nullish(),
 	type: text.nullish(),
 	eventDate: text.nullish(),
-	data: z.record(z.string(), z.unknown()).nullish(),
+	data: z.record(z.string(), open).nullish(),
 });
 const Inline_response_200EventsReply = z.looseObject({
 	checkPoint: text.nullish(),
@@ -438,16 +441,16 @@ const To = z.looseObject({
 	fbMessengerId: value.nullish(),
 });
 const CustomBody = z.looseObject({
-	appMessaging: z.record(z.string(), z.unknown()).nullish(),
-	sms: z.record(z.string(), z.unknown()).nullish(),
-	mms: z.record(z.string(), z.unknown()).nullish(),
-	fbMessenger: z.record(z.string(), z.unknown()).nullish(),
-	nativePush: z.record(z.string(), z.unknown()).nullish(),
-	whatsApp: z.record(z.string(), z.unknown()).nullish(),
-	rcs: z.record(z.string(), z.unknown()).nullish(),
+	appMessaging: z.record(z.string(), open).nullish(),
+	sms: z.record(z.string(), open).nullish(),
+	mms: z.record(z.string(), open).nullish(),
+	fbMessenger: z.record(z.string(), open).nullish(),
+	nativePush: z.record(z.string(), open).nullish(),
+	whatsApp: z.record(z.string(), open).nullish(),
+	rcs: z.record(z.string(), open).nullish(),
 });
 const Message_overrides_appMessaging = z.looseObject({
-	conversation: z.record(z.string(), z.unknown()).nullish(),
+	conversation: z.record(z.string(), open).nullish(),
 });
 const Message_overrides = z.looseObject({
 	appMessaging: Message_overrides_appMessaging.nullish(),
@@ -490,8 +493,8 @@ const ChannelOptions_whatsApp = z.looseObject({
 });
 const ChannelOptions_rcs = z.looseObject({ agentId: value.nullish() });
 const ChannelOptions_nativePush_data = z.looseObject({
-	fcm: z.record(z.string(), z.unknown()).nullish(),
-	apns: z.record(z.string(), z.unknown()).nullish(),
+	fcm: z.record(z.string(), open).nullish(),
+	apns: z.record(z.string(), open).nullish(),
 	isSilent: flag.nullish(),
 });
 const ChannelOptions_nativePush_deepLink_fcm = z.looseObject({
@@ -520,19 +523,19 @@ const MessagePartOmnichannelApi = z.looseObject({
 	name: text.nullish(),
 	type: text.nullish(),
 	url: text.nullish(),
-	data: z.union([text, z.record(z.string(), z.unknown())]).nullish(),
+	data: z.union([text, z.record(z.string(), open)]).nullish(),
 	size: numeric.nullish(),
 });
 const MessageReply = z.looseObject({
 	messageId: value,
 	sentOn: text.nullish(),
 	status: text.nullish(),
-	statusDetails: z.record(z.string(), z.unknown()).nullish(),
+	statusDetails: z.record(z.string(), open).nullish(),
 	_createdOn: text.nullish(),
 	_createdBy: text.nullish(),
 	_updatedOn: text.nullish(),
 	_updatedBy: text.nullish(),
-	metadata: z.record(z.string(), z.unknown()).nullish(),
+	metadata: z.record(z.string(), open).nullish(),
 	to: To.nullish(),
 	title: text.nullish(),
 	body: text.nullish(),
@@ -548,7 +551,7 @@ const Inline_response_202 = z.looseObject({
 	index: numeric.nullish(),
 	messageId: value.nullish(),
 });
-const MessagePart = z.record(z.string(), z.unknown());
+const MessagePart = z.record(z.string(), open);
 const TemplateFull = z.looseObject({
 	id: value.nullish(),
 	name: text.nullish(),
@@ -590,7 +593,7 @@ const ProfileFullReply = z.looseObject({
 const MessageHistoryEntry_message = z.looseObject({
 	title: text.nullish(),
 	body: text.nullish(),
-	channelData: z.record(z.string(), z.unknown()).nullish(),
+	channelData: z.record(z.string(), open).nullish(),
 });
 const MessageHistoryEntry = z.looseObject({
 	messageId: value.nullish(),
@@ -684,14 +687,14 @@ const MessageContext = z.looseObject({
 const MessageComplete = z.looseObject({
 	id: value.nullish(),
 	sentEventId: value.nullish(),
-	metadata: z.record(z.string(), z.unknown()).nullish(),
+	metadata: z.record(z.string(), open).nullish(),
 	context: MessageContext.nullish(),
 	parts: z.array(MessagePart).nullish(),
-	statusUpdates: z.record(z.string(), z.unknown()).nullish(),
+	statusUpdates: z.record(z.string(), open).nullish(),
 });
 const MessageEvent = z.looseObject({
 	id: value.nullish(),
-	data: z.record(z.string(), z.unknown()).nullish(),
+	data: z.record(z.string(), open).nullish(),
 });
 const MessageResultReply = z.looseObject({
 	earliestEventId: value.nullish(),
@@ -822,14 +825,14 @@ const MessagePartConversationMessageApi = z.looseObject({
 const MessageCompleteConversationMessageApi = z.looseObject({
 	id: value.nullish(),
 	sentEventId: value.nullish(),
-	metadata: z.record(z.string(), z.unknown()).nullish(),
+	metadata: z.record(z.string(), open).nullish(),
 	context: MessageContextConversationMessageApi.nullish(),
 	parts: z.array(MessagePartConversationMessageApi).nullish(),
-	statusUpdates: z.record(z.string(), z.unknown()).nullish(),
+	statusUpdates: z.record(z.string(), open).nullish(),
 });
 const MessageEventConversationMessageApi = z.looseObject({
 	id: value.nullish(),
-	data: z.record(z.string(), z.unknown()).nullish(),
+	data: z.record(z.string(), open).nullish(),
 });
 const MessageResultConversationMessageApiReply = z.looseObject({
 	earliestEventId: value.nullish(),
@@ -940,7 +943,7 @@ const WhatsAppComponent = z.looseObject({
 						})
 						.nullish(),
 				}),
-				z.record(z.string(), z.unknown()),
+				z.record(z.string(), open),
 			]),
 		)
 		.nullish(),
@@ -962,7 +965,7 @@ const WhatsAppComponent = z.looseObject({
 	buttons: z
 		.array(
 			z.union([
-				z.record(z.string(), z.unknown()),
+				z.record(z.string(), open),
 				z.looseObject({
 					type: text.nullish(),
 					otp_type: text.nullish(),
@@ -1008,7 +1011,7 @@ const WhatsAppTemplate = z.looseObject({
 						.array(z.looseObject({ components: WhatsAppComponent.nullish() }))
 						.nullish(),
 				}),
-				z.record(z.string(), z.unknown()),
+				z.record(z.string(), open),
 			]),
 		)
 		.nullish(),
@@ -1042,7 +1045,7 @@ const WhatsAppTemplateReply = z.looseObject({
 						.array(z.looseObject({ components: WhatsAppComponent.nullish() }))
 						.nullish(),
 				}),
-				z.record(z.string(), z.unknown()),
+				z.record(z.string(), open),
 			]),
 		)
 		.nullish(),
@@ -6424,7 +6427,7 @@ export const dotdigitalEndpointInputSchemas = {
 				.describe('The description of the chat')
 				.optional(),
 		})
-		.refine((v) => v.name || v.description, {
+		.refine((v) => v.name !== undefined || v.description !== undefined, {
 			message: 'Pass a name or description',
 		}),
 	'chats.assign': z.strictObject({
@@ -7733,7 +7736,7 @@ export const dotdigitalEndpointOutputSchemas = {
 				email: text.nullish(),
 				optInType: text.nullish(),
 				emailType: text.nullish(),
-				dataFields: z.unknown().nullish(),
+				dataFields: open.nullish(),
 				status: text.nullish(),
 			})
 			.nullish(),
@@ -7755,7 +7758,7 @@ export const dotdigitalEndpointOutputSchemas = {
 				email: text.nullish(),
 				optInType: text.nullish(),
 				emailType: text.nullish(),
-				dataFields: z.unknown().nullish(),
+				dataFields: open.nullish(),
 				status: text.nullish(),
 			})
 			.nullish(),
@@ -7768,7 +7771,7 @@ export const dotdigitalEndpointOutputSchemas = {
 				email: text.nullish(),
 				optInType: text.nullish(),
 				emailType: text.nullish(),
-				dataFields: z.unknown().nullish(),
+				dataFields: open.nullish(),
 				status: text.nullish(),
 			})
 			.nullish(),
@@ -7782,7 +7785,7 @@ export const dotdigitalEndpointOutputSchemas = {
 					email: text.nullish(),
 					optInType: text.nullish(),
 					emailType: text.nullish(),
-					dataFields: z.unknown().nullish(),
+					dataFields: open.nullish(),
 					status: text.nullish(),
 				})
 				.nullish(),
@@ -7798,7 +7801,7 @@ export const dotdigitalEndpointOutputSchemas = {
 					email: text.nullish(),
 					optInType: text.nullish(),
 					emailType: text.nullish(),
-					dataFields: z.unknown().nullish(),
+					dataFields: open.nullish(),
 					status: text.nullish(),
 				})
 				.nullish(),
@@ -7813,7 +7816,7 @@ export const dotdigitalEndpointOutputSchemas = {
 				email: text.nullish(),
 				optInType: text.nullish(),
 				emailType: text.nullish(),
-				dataFields: z.unknown().nullish(),
+				dataFields: open.nullish(),
 				status: text.nullish(),
 			})
 			.nullish(),
@@ -7871,7 +7874,7 @@ export const dotdigitalEndpointOutputSchemas = {
 					email: text.nullish(),
 					optInType: text.nullish(),
 					emailType: text.nullish(),
-					dataFields: z.unknown().nullish(),
+					dataFields: open.nullish(),
 					status: text.nullish(),
 				})
 				.nullish(),
@@ -7933,13 +7936,13 @@ export const dotdigitalEndpointOutputSchemas = {
 		name: text.nullish(),
 		type: text.nullish(),
 		visibility: text.nullish(),
-		defaultValue: z.unknown().nullish(),
+		defaultValue: open.nullish(),
 	}),
 	'dataFields.createPublic': z.looseObject({
 		name: text.nullish(),
 		type: text.nullish(),
 		visibility: text.nullish(),
-		defaultValue: z.unknown().nullish(),
+		defaultValue: open.nullish(),
 	}),
 	'dataFields.delete': z.looseObject({
 		dependencies: z.array(text).nullish(),
@@ -8003,8 +8006,8 @@ export const dotdigitalEndpointOutputSchemas = {
 			fromAddress: z
 				.looseObject({ id: value.nullish(), email: text.nullish() })
 				.nullish(),
-			htmlContent: z.unknown().nullish(),
-			plainTextContent: z.unknown().nullish(),
+			htmlContent: open.nullish(),
+			plainTextContent: open.nullish(),
 			replyAction: text.nullish(),
 			replyToAddress: text.nullish(),
 			isSplitTest: flag.nullish(),
@@ -8019,7 +8022,7 @@ export const dotdigitalEndpointOutputSchemas = {
 					email: text.nullish(),
 					optInType: text.nullish(),
 					emailType: text.nullish(),
-					dataFields: z.unknown().nullish(),
+					dataFields: open.nullish(),
 					status: text.nullish(),
 				})
 				.nullish(),
@@ -8034,7 +8037,7 @@ export const dotdigitalEndpointOutputSchemas = {
 				email: text.nullish(),
 				optInType: text.nullish(),
 				emailType: text.nullish(),
-				dataFields: z.unknown().nullish(),
+				dataFields: open.nullish(),
 				status: text.nullish(),
 			})
 			.nullish(),
@@ -8048,7 +8051,7 @@ export const dotdigitalEndpointOutputSchemas = {
 				email: text.nullish(),
 				optInType: text.nullish(),
 				emailType: text.nullish(),
-				dataFields: z.unknown().nullish(),
+				dataFields: open.nullish(),
 				status: text.nullish(),
 			})
 			.nullish(),
@@ -8061,7 +8064,7 @@ export const dotdigitalEndpointOutputSchemas = {
 				email: text.nullish(),
 				optInType: text.nullish(),
 				emailType: text.nullish(),
-				dataFields: z.unknown().nullish(),
+				dataFields: open.nullish(),
 				status: text.nullish(),
 			})
 			.nullish(),
@@ -8084,7 +8087,7 @@ export const dotdigitalEndpointOutputSchemas = {
 					email: text.nullish(),
 					optInType: text.nullish(),
 					emailType: text.nullish(),
-					dataFields: z.unknown().nullish(),
+					dataFields: open.nullish(),
 					status: text.nullish(),
 				})
 				.nullish(),
@@ -8237,8 +8240,8 @@ export const dotdigitalEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'preferences.createCategory': z.record(z.string(), z.unknown()),
-	'preferences.setVisibility': z.record(z.string(), z.unknown()),
+	'preferences.createCategory': z.record(z.string(), open),
+	'preferences.setVisibility': z.record(z.string(), open),
 	'preferences.delete': z.string(),
 	'insightData.listCollections': z.array(CollectionSummary),
 	'insightData.listAccountCollections': z.array(CollectionSummary),
@@ -8270,7 +8273,7 @@ export const dotdigitalEndpointOutputSchemas = {
 					failureReason: text.nullish(),
 					details: z.array(text).nullish(),
 					key: text.nullish(),
-					json: z.record(z.string(), z.unknown()).nullish(),
+					json: z.record(z.string(), open).nullish(),
 				}),
 			)
 			.nullish(),
@@ -8349,8 +8352,8 @@ export const dotdigitalEndpointOutputSchemas = {
 			fromAddress: z
 				.looseObject({ id: value.nullish(), email: text.nullish() })
 				.nullish(),
-			htmlContent: z.unknown().nullish(),
-			plainTextContent: z.unknown().nullish(),
+			htmlContent: open.nullish(),
+			plainTextContent: open.nullish(),
 			replyAction: text.nullish(),
 			replyToAddress: text.nullish(),
 			isSplitTest: flag.nullish(),
@@ -8380,7 +8383,7 @@ export const dotdigitalEndpointOutputSchemas = {
 		splitTestOptions: z.array(text).nullish(),
 		sentDate: text.nullish(),
 	}),
-	'campaigns.create': z.record(z.string(), z.unknown()),
+	'campaigns.create': z.record(z.string(), open),
 	'campaigns.createSplitTest': z.looseObject({
 		id: value,
 		name: text.nullish(),
@@ -8430,7 +8433,7 @@ export const dotdigitalEndpointOutputSchemas = {
 	'campaigns.send': z.looseObject({
 		id: value,
 		campaignId: value.nullish(),
-		addressBookIds: z.unknown().nullish(),
+		addressBookIds: open.nullish(),
 		contactIds: value.nullish(),
 		sendDate: text.nullish(),
 		splitTestOptions: z
@@ -8445,19 +8448,19 @@ export const dotdigitalEndpointOutputSchemas = {
 	'campaigns.sendTimeOptimised': z.looseObject({
 		id: value,
 		campaignId: value.nullish(),
-		addressBookIds: z.unknown().nullish(),
-		contactIds: z.unknown().nullish(),
+		addressBookIds: open.nullish(),
+		contactIds: open.nullish(),
 		sendDate: text.nullish(),
-		splitTestOptions: z.unknown().nullish(),
+		splitTestOptions: open.nullish(),
 		status: text.nullish(),
 	}),
 	'campaigns.getSend': z.looseObject({
 		id: value,
 		campaignId: value.nullish(),
-		addressBookIds: z.unknown().nullish(),
-		contactIds: z.unknown().nullish(),
+		addressBookIds: open.nullish(),
+		contactIds: open.nullish(),
 		sendDate: text.nullish(),
-		splitTestOptions: z.unknown().nullish(),
+		splitTestOptions: open.nullish(),
 		status: text.nullish(),
 	}),
 	'campaigns.listAttachments': z.array(
@@ -8496,8 +8499,8 @@ export const dotdigitalEndpointOutputSchemas = {
 			fromAddress: z
 				.looseObject({ id: value.nullish(), email: text.nullish() })
 				.nullish(),
-			htmlContent: z.unknown().nullish(),
-			plainTextContent: z.unknown().nullish(),
+			htmlContent: open.nullish(),
+			plainTextContent: open.nullish(),
 			replyAction: text.nullish(),
 			replyToAddress: text.nullish(),
 			isSplitTest: flag.nullish(),
@@ -8868,7 +8871,7 @@ export const dotdigitalEndpointOutputSchemas = {
 			email: text.nullish(),
 			optInType: text.nullish(),
 			emailType: text.nullish(),
-			dataFields: z.unknown().nullish(),
+			dataFields: open.nullish(),
 			status: text.nullish(),
 		}),
 	),
@@ -8897,8 +8900,8 @@ export const dotdigitalEndpointOutputSchemas = {
 			name: text.nullish(),
 			subject: text.nullish(),
 			fromName: text.nullish(),
-			htmlContent: z.unknown().nullish(),
-			plainTextContent: z.unknown().nullish(),
+			htmlContent: open.nullish(),
+			plainTextContent: open.nullish(),
 			replyAction: text.nullish(),
 			replyToAddress: text.nullish(),
 		}),
@@ -8947,7 +8950,7 @@ export const dotdigitalEndpointOutputSchemas = {
 								z.looseObject({
 									id: value.nullish(),
 									name: text.nullish(),
-									childFolders: z.unknown().nullish(),
+									childFolders: open.nullish(),
 								}),
 							)
 							.nullish(),
@@ -8959,7 +8962,7 @@ export const dotdigitalEndpointOutputSchemas = {
 	'documents.createFolder': z.looseObject({
 		id: value,
 		name: text.nullish(),
-		childFolders: z.unknown().nullish(),
+		childFolders: open.nullish(),
 	}),
 	'documents.list': z.array(
 		z.looseObject({
@@ -8974,7 +8977,7 @@ export const dotdigitalEndpointOutputSchemas = {
 	'documents.upload': z.looseObject({
 		id: value,
 		name: text.nullish(),
-		childFolders: z.unknown().nullish(),
+		childFolders: open.nullish(),
 	}),
 	'images.listFolders': z.array(
 		z.looseObject({
@@ -8995,7 +8998,7 @@ export const dotdigitalEndpointOutputSchemas = {
 											z.looseObject({
 												id: value.nullish(),
 												name: text.nullish(),
-												childFolders: z.unknown().nullish(),
+												childFolders: open.nullish(),
 											}),
 										)
 										.nullish(),
@@ -9015,7 +9018,7 @@ export const dotdigitalEndpointOutputSchemas = {
 				z.looseObject({
 					id: value.nullish(),
 					name: text.nullish(),
-					childFolders: z.unknown().nullish(),
+					childFolders: open.nullish(),
 				}),
 			)
 			.nullish(),
@@ -9023,7 +9026,7 @@ export const dotdigitalEndpointOutputSchemas = {
 	'images.createFolder': z.looseObject({
 		id: value,
 		name: text.nullish(),
-		childFolders: z.unknown().nullish(),
+		childFolders: open.nullish(),
 	}),
 	'images.upload': z.looseObject({
 		id: value,
@@ -9039,18 +9042,18 @@ export const dotdigitalEndpointOutputSchemas = {
 			dateSurveyModified: text.nullish(),
 			state: text.nullish(),
 			firstActiveDate: text.nullish(),
-			lastInactiveDate: z.unknown().nullish(),
-			scheduledStartDate: z.unknown().nullish(),
-			scheduledEndDate: z.unknown().nullish(),
+			lastInactiveDate: open.nullish(),
+			scheduledStartDate: open.nullish(),
+			scheduledEndDate: open.nullish(),
 			confirmationMode: text.nullish(),
 			submissionMode: text.nullish(),
 			fieldCount: numeric.nullish(),
 			notifyCreatorOnResponse: flag.nullish(),
 			respondentNotificationType: text.nullish(),
-			respondentNotificationCampaignId: z.unknown().nullish(),
+			respondentNotificationCampaignId: open.nullish(),
 			isAssignedToAddressBook: flag.nullish(),
 			assignedAddressBookTarget: text.nullish(),
-			assignedSpecificAddressBookId: z.unknown().nullish(),
+			assignedSpecificAddressBookId: open.nullish(),
 			firstResponseDate: text.nullish(),
 			lastResponseDate: text.nullish(),
 			totalCompleteResponses: numeric.nullish(),
@@ -9081,18 +9084,18 @@ export const dotdigitalEndpointOutputSchemas = {
 			dateSurveyModified: text.nullish(),
 			state: text.nullish(),
 			firstActiveDate: text.nullish(),
-			lastInactiveDate: z.unknown().nullish(),
-			scheduledStartDate: z.unknown().nullish(),
-			scheduledEndDate: z.unknown().nullish(),
+			lastInactiveDate: open.nullish(),
+			scheduledStartDate: open.nullish(),
+			scheduledEndDate: open.nullish(),
 			confirmationMode: text.nullish(),
 			submissionMode: text.nullish(),
 			fieldCount: numeric.nullish(),
 			notifyCreatorOnResponse: flag.nullish(),
 			respondentNotificationType: text.nullish(),
-			respondentNotificationCampaignId: z.unknown().nullish(),
+			respondentNotificationCampaignId: open.nullish(),
 			isAssignedToAddressBook: flag.nullish(),
 			assignedAddressBookTarget: text.nullish(),
-			assignedSpecificAddressBookId: z.unknown().nullish(),
+			assignedSpecificAddressBookId: open.nullish(),
 			firstResponseDate: text.nullish(),
 			lastResponseDate: text.nullish(),
 			totalCompleteResponses: numeric.nullish(),
@@ -9122,18 +9125,18 @@ export const dotdigitalEndpointOutputSchemas = {
 		dateSurveyModified: text.nullish(),
 		state: text.nullish(),
 		firstActiveDate: text.nullish(),
-		lastInactiveDate: z.unknown().nullish(),
-		scheduledStartDate: z.unknown().nullish(),
-		scheduledEndDate: z.unknown().nullish(),
+		lastInactiveDate: open.nullish(),
+		scheduledStartDate: open.nullish(),
+		scheduledEndDate: open.nullish(),
 		confirmationMode: text.nullish(),
 		submissionMode: text.nullish(),
 		fieldCount: numeric.nullish(),
 		notifyCreatorOnResponse: flag.nullish(),
 		respondentNotificationType: text.nullish(),
-		respondentNotificationCampaignId: z.unknown().nullish(),
+		respondentNotificationCampaignId: open.nullish(),
 		isAssignedToAddressBook: flag.nullish(),
 		assignedAddressBookTarget: text.nullish(),
-		assignedSpecificAddressBookId: z.unknown().nullish(),
+		assignedSpecificAddressBookId: open.nullish(),
 		firstResponseDate: text.nullish(),
 		lastResponseDate: text.nullish(),
 		totalCompleteResponses: numeric.nullish(),
@@ -9157,7 +9160,7 @@ export const dotdigitalEndpointOutputSchemas = {
 	'forms.listFields': z.array(
 		z.looseObject({
 			id: value.nullish(),
-			name: z.unknown().nullish(),
+			name: open.nullish(),
 			fields: z
 				.array(
 					z.looseObject({
@@ -9165,7 +9168,7 @@ export const dotdigitalEndpointOutputSchemas = {
 						type: text.nullish(),
 						text: text.nullish(),
 						isRequired: flag.nullish(),
-						defaultValue: z.unknown().nullish(),
+						defaultValue: open.nullish(),
 						mode: text.nullish(),
 						choices: z
 							.array(
@@ -9197,7 +9200,7 @@ export const dotdigitalEndpointOutputSchemas = {
 				.array(
 					z.looseObject({
 						fieldId: value.nullish(),
-						subFieldId: z.unknown().nullish(),
+						subFieldId: open.nullish(),
 						value: text.nullish(),
 					}),
 				)
@@ -9216,7 +9219,7 @@ export const dotdigitalEndpointOutputSchemas = {
 				.array(
 					z.looseObject({
 						fieldId: value.nullish(),
-						subFieldId: z.unknown().nullish(),
+						subFieldId: open.nullish(),
 						value: text.nullish(),
 					}),
 				)
@@ -9398,7 +9401,7 @@ export const dotdigitalEndpointOutputSchemas = {
 	'profiles.deleteMany': z.null(),
 	'profiles.optIn': ProfileFullReply,
 	'profiles.optOut': ProfileFullReply,
-	'profiles.getDefaultOptIns': z.union([settings, z.array(z.unknown())]),
+	'profiles.getDefaultOptIns': z.union([settings, z.array(open)]),
 	'profiles.setPrimary': ProfileFullReply,
 	'profiles.removePrimary': ProfileFullReply,
 	'profiles.link': ProfileFullReply,
