@@ -494,6 +494,8 @@ type Entry = {
 	label?: string | null;
 	/** Written into the line beside its types, like ";X-APPLE-OMIT-YEAR=1604". */
 	params?: string;
+	/** The value, filled in from the line it turns out to replace. */
+	from?: (old: string) => string;
 };
 
 /**
@@ -509,8 +511,10 @@ function setLabeled(card: Card, kind: Kind, entries: Entry[]): Card {
 	const oldLabel = (old: Line) => labelOf(labels, old)?.toLowerCase() ?? null;
 	// An address is compared part by part, and each part is unescaped there.
 	const read = (value: string) => (kind === ADDRESS ? value : unescape(value));
+	const valueOf = (entry: Entry, old?: Line) =>
+		kind.write(old && entry.from ? entry.from(old.value) : entry.value);
 	const sameValue = (entry: Entry, old: Line) =>
-		kind.same(read(old.value)) === kind.same(read(kind.write(entry.value)));
+		kind.same(read(old.value)) === kind.same(read(valueOf(entry, old)));
 	const from = new Map<Entry, Line>();
 	for (const fits of [
 		(entry: Entry, old: Line) =>
@@ -550,8 +554,8 @@ function setLabeled(card: Card, kind: Kind, entries: Entry[]): Card {
 				dropped.add(other);
 	};
 	const lines = entries.flatMap((entry, index) => {
-		const value = kind.write(entry.value);
 		const old = from.get(entry);
+		const value = valueOf(entry, old);
 		const wanted = entry.label?.trim() || null;
 		if (old && (!wanted || label(entry) === oldLabel(old))) {
 			if (old.group && alone(old.group))
@@ -858,20 +862,16 @@ export function applyFields(before: Card, fields: Fields): Card {
 		const { value, head } = dateLine('X', date);
 		return { value, params: head.slice(1).replace(/;value=date$/, '') };
 	});
-	list(ADDRESS, fields.addresses, (address) => {
-		const boxes = all(card, 'ADR').map((entry) => readAddress(entry.value));
-		// A PO box that was read but not sent back is carried over, not lost.
-		const same = boxes.find(
-			(old) =>
-				address.poBox === undefined &&
-				old.poBox &&
-				old.city === (address.city ?? null) &&
-				old.postalCode === (address.postalCode ?? null),
-		);
-		return {
-			value: writeAddress({ ...address, poBox: address.poBox ?? same?.poBox }),
-		};
-	});
+	list(ADDRESS, fields.addresses, (address) => ({
+		value: writeAddress(address),
+		// A PO box that was read but not sent back is carried over from its own line, not lost.
+		from: (old) =>
+			writeAddress({
+				...address,
+				poBox:
+					address.poBox === undefined ? readAddress(old).poBox : address.poBox,
+			}),
+	}));
 
 	const person = partsOf(next, 'N').some(Boolean);
 	const [company = ''] = partsOf(next, 'ORG');
@@ -1032,11 +1032,13 @@ export function adoptCard(
 		else own.push(old ? modern(entry) : entry);
 	}
 	let made = withNameParts([...blank(uid), ...own]);
+	// Beside the ones the card already has in Apple's own form.
+	const known = describe(made, { id: '', etag: null });
 	made = applyFields(made, {
-		...(dates.length
-			? { dates: [...describe(made, { id: '', etag: null }).dates, ...dates] }
+		...(dates.length ? { dates: [...known.dates, ...dates] } : {}),
+		...(related.length
+			? { relatedNames: [...known.relatedNames, ...related] }
 			: {}),
-		...(related.length ? { relatedNames: related } : {}),
 	});
 	const photo = photoOf(card);
 	if (photo && 'bytes' in photo && photoType(photo.bytes))

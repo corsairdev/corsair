@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
-import { dav, ICloudContactsError } from '../dav';
+import { dav, ICloudContactsError, mayHaveLanded } from '../dav';
 import { fold, score } from '../search';
 import type { Stored } from '../store';
 import {
@@ -69,9 +69,17 @@ export async function groupMembers(key: string, op: string, groupId: string) {
 	);
 	const people = (cards: Stored[]) =>
 		cards.filter(({ card }) => !isGroup(card));
-	if (direct.length === uids.length) return people(direct);
-	// Cards made by other apps can be stored under a name that is not their uid.
+	// Cards made by other apps can be stored under a name that is not their uid, so
+	// a card found by name counts only when it also says it is that member.
 	const wanted = new Set(uids.map((uid) => uid.toUpperCase()));
+	const found = new Set(
+		direct.map(({ card }) => uidOf(card)?.toUpperCase() ?? ''),
+	);
+	if (
+		direct.length === uids.length &&
+		[...wanted].every((uid) => found.has(uid))
+	)
+		return people(direct);
 	return people(await readAll(key, op)).filter(({ card }) =>
 		wanted.has(uidOf(card)?.toUpperCase() ?? ''),
 	);
@@ -86,20 +94,27 @@ async function photoBytes(key: string, op: string, card: Card) {
 	return (await dav(key, { op, method: 'GET', url: photo.url })).bytes;
 }
 
-/** A deleted person's uid stays in every group they were in. Tidying up is best effort: the delete is done. */
-async function leaveGroups(key: string, uid: string | null) {
-	if (!uid) return;
-	try {
-		for (const group of await readGroups(key, 'contacts.delete'))
-			if (
-				membersOf(group.card).some((m) => m.toUpperCase() === uid.toUpperCase())
-			)
-				await edit(key, 'contacts.delete', group.id, undefined, (card) =>
-					changeMembers(card, [], [uid]),
-				);
-	} catch {
-		// A group that still counts someone who is gone does no harm.
+/**
+ * A deleted person's uid stays in every group they were in, so they are taken
+ * out. Returns the groups that could not be changed, or null when iCloud didn't
+ * say which there are. The delete itself is done by then.
+ */
+async function leaveGroups(
+	key: string,
+	uid: string | null,
+): Promise<string[] | null> {
+	if (!uid) return [];
+	const groups = await readGroups(key, 'contacts.delete').catch(() => null);
+	if (!groups) return null;
+	const missed: string[] = [];
+	for (const { id, card } of groups) {
+		if (!membersOf(card).some((m) => m.toUpperCase() === uid.toUpperCase()))
+			continue;
+		await edit(key, 'contacts.delete', id, undefined, (current) =>
+			changeMembers(current, [], [uid]),
+		).catch(() => missed.push(id));
 	}
+	return missed;
 }
 
 export const contacts = {
@@ -220,8 +235,13 @@ export const contacts = {
 				contactId,
 				etag ?? stored.etag ?? undefined,
 			);
-			await leaveGroups(key, uidOf(stored.card));
-			return { deleted: true as const, contactId };
+			const uid = uidOf(stored.card);
+			return {
+				deleted: true as const,
+				contactId,
+				uid,
+				stillInGroups: await leaveGroups(key, uid),
+			};
 		},
 	}),
 	getPhoto: operation({
@@ -289,7 +309,7 @@ export const contacts = {
 		...schemas.contactsExport,
 		riskLevel: 'read',
 		description:
-			'Get contacts as one .vcf file, to hand to another app. Photos are in it for up to 25 contacts at a time',
+			'Get contacts as one .vcf file, to hand to another app. Photos are in it for up to 25 contacts at a time, and photosMissing lists who had one that is not',
 		run: async (key, { contactIds }) => {
 			const ids = [...new Set(contactIds)];
 			const found = await readMany(key, 'contacts.export', ids);
@@ -302,25 +322,31 @@ export const contacts = {
 			}
 			for (const stored of found) person(stored);
 			const cards: Card[] = [];
+			const photosMissing: string[] = [];
 			for (let i = 0; i < found.length; i += AT_ONCE)
 				cards.push(
 					...(await Promise.all(
-						found.slice(i, i + AT_ONCE).map(async ({ card }) => {
+						found.slice(i, i + AT_ONCE).map(async ({ id, card }) => {
 							const bytes =
 								found.length > MAX_EXPORT_PHOTOS
 									? null
 									: await photoBytes(key, 'contacts.export', card).catch(
 											() => null,
 										);
-							return withPhoto(card, bytes);
+							const made = withPhoto(card, bytes);
+							if (photoOf(card) && !photoOf(made)) photosMissing.push(id);
+							return made;
 						}),
 					)),
 				);
-			return toFileOutput(
-				Buffer.from(cards.map(writeCard).join(''), 'utf8'),
-				'text/vcard',
-				{ filename: 'contacts.vcf' },
-			);
+			return {
+				...toFileOutput(
+					Buffer.from(cards.map(writeCard).join(''), 'utf8'),
+					'text/vcard',
+					{ filename: 'contacts.vcf' },
+				),
+				photosMissing,
+			};
 		},
 	}),
 	import: operation({
@@ -347,12 +373,17 @@ export const contacts = {
 				name: string;
 				leftOut: string[];
 			}[] = [];
-			const failed: { name: string; reason: string }[] = [];
+			const failed: {
+				name: string;
+				reason: string;
+				contactId: string | null;
+			}[] = [];
+			let refusal: unknown;
 			const add = async (card: Card) => {
+				const uid = randomUUID().toUpperCase();
+				const contactId = `${uid}.vcf`;
 				try {
-					const uid = randomUUID().toUpperCase();
 					const { card: made, leftOut } = adoptCard(card, uid);
-					const contactId = `${uid}.vcf`;
 					await save(key, 'contacts.import', contactId, made, null);
 					imported.push({ contactId, name: callIt(made), leftOut });
 				} catch (error) {
@@ -361,16 +392,23 @@ export const contacts = {
 						!(error instanceof ICloudContactsError)
 					)
 						throw error;
-					failed.push({ name: callIt(card), reason: error.message });
+					refusal ??= error;
+					failed.push({
+						name: callIt(card),
+						reason: error.message,
+						contactId: mayHaveLanded(error) ? contactId : null,
+					});
 				}
 			};
 			for (let i = 0; i < cards.length; i += AT_ONCE)
 				await Promise.all(cards.slice(i, i + AT_ONCE).map(add));
-			if (!imported.length && failed[0])
-				throw new ICloudContactsError(
-					`Nothing was imported. ${failed[0].reason}`,
-					'refused',
-				);
+			// Nothing saved and nothing in doubt: the first refusal as it came, with its status.
+			if (
+				!imported.length &&
+				refusal &&
+				failed.every(({ contactId }) => contactId === null)
+			)
+				throw refusal;
 			return { imported, failed };
 		},
 	}),

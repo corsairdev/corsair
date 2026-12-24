@@ -219,7 +219,17 @@ export const schemas = {
 	},
 	contactsDelete: {
 		input: z.strictObject({ contactId, etag }),
-		output: z.object({ deleted: z.literal(true), contactId: z.string() }),
+		output: z.object({
+			deleted: z.literal(true),
+			contactId: z.string(),
+			uid: nullable,
+			stillInGroups: z
+				.array(z.string())
+				.nullable()
+				.describe(
+					'Ids of groups that still count this contact because they could not be changed. Take it out with groups.removeContacts and the uid. null: iCloud did not say which groups there are.',
+				),
+		}),
 	},
 	contactsGetPhoto: {
 		input: z.strictObject({ contactId }),
@@ -243,7 +253,11 @@ export const schemas = {
 		input: z.strictObject({
 			contactIds: z.array(contactId).min(1).max(500),
 		}),
-		output: FileOutputSchema,
+		output: FileOutputSchema.extend({
+			photosMissing: z
+				.array(z.string())
+				.describe('Ids of contacts whose photo is not in the file.'),
+		}),
 	},
 	contactsImport: {
 		input: z.strictObject({
@@ -263,7 +277,15 @@ export const schemas = {
 						),
 				}),
 			),
-			failed: z.array(z.object({ name: z.string(), reason: z.string() })),
+			failed: z.array(
+				z.object({
+					name: z.string(),
+					reason: z.string(),
+					contactId: nullable.describe(
+						'Set when iCloud gave no clear answer and may have saved it: look with contacts.get before importing it again.',
+					),
+				}),
+			),
 		}),
 	},
 	groupsList: {

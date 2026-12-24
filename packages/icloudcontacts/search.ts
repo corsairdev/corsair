@@ -35,7 +35,11 @@ const wordsOf = (value: string) =>
 		.split(/[^\p{L}\p{N}]+/u)
 		.filter(Boolean);
 
-/** 100 for the same number, 50 when only a part of one was asked for. */
+/** Written with its country code, so nothing about it is left to guess. */
+const isInternational = (phone: string) =>
+	/^(\+|00)/.test(phone.normalize('NFKD').replace(/[^+\d]/g, ''));
+
+/** 100 for the same number, 90 when one side leaves out the country code, 50 for a part that was asked for. */
 function phoneScore(stored: string, asked: string): number {
 	const a = digits(stored);
 	const b = digits(asked);
@@ -44,21 +48,23 @@ function phoneScore(stored: string, asked: string): number {
 		(n.length >= 9 ? n.replace(/^00/, '') : n).replace(/^0/, '');
 	const [have, want] = [bare(a), bare(b)];
 	if (have === want) return 100;
+	// +91 20 2555 0100 ends like +1 202 555 0100, and is someone else.
+	if (isInternational(stored) && isInternational(asked)) return 0;
 	const [short, long] = have.length < want.length ? [have, want] : [want, have];
-	// The same number with and without its country code, which has one to three digits.
 	if (
 		short.length >= 7 &&
 		long.length - short.length <= 3 &&
 		long.endsWith(short)
 	)
 		return 90;
-	return a.includes(b) || have.includes(want) ? 50 : 0;
+	// Up to seven digits is what people remember of a number, not a whole one.
+	return b.length <= 7 && a.includes(b) ? 50 : 0;
 }
 
 /** How well a contact fits, or 0 when it doesn't. */
 export function score(contact: Contact, query: string): number {
 	const asked = query.trim();
-	if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(asked))
+	if (/^[^\s@]+@[^\s@]+$/.test(asked))
 		return contact.emails.some(
 			({ email }) => email.toLowerCase() === asked.toLowerCase(),
 		)

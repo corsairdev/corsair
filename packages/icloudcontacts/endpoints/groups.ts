@@ -114,13 +114,39 @@ export const groups = {
 	removeContacts: operation({
 		...schemas.groupsRemoveContacts,
 		riskLevel: 'write',
-		description: 'Take contacts out of a group. The contacts themselves stay',
+		description:
+			'Take contacts out of a group. The contacts themselves stay. Also takes the id or uid of someone who was deleted',
 		run: async (key, { groupId, contactIds }) => {
-			const uids = await uidsOf(key, 'groups.removeContacts', contactIds);
+			const ids = [...new Set(contactIds)];
+			const known = new Map(
+				(await readMany(key, 'groups.removeContacts', ids)).map(
+					({ id, card }) => [id, uidOf(card)],
+				),
+			);
 			return {
 				group: read(
-					await edit(key, 'groups.removeContacts', groupId, undefined, (card) =>
-						changeMembers(group(card), [], uids),
+					await edit(
+						key,
+						'groups.removeContacts',
+						groupId,
+						undefined,
+						(card) => {
+							const members = new Set(
+								membersOf(group(card)).map((uid) => uid.toUpperCase()),
+							);
+							const uids = ids.map((id) => {
+								const uid = known.get(id);
+								if (uid) return uid;
+								// Someone who was deleted is still a member, by the uid their id was made from.
+								const gone = id.replace(/\.vcf$/i, '');
+								if (members.has(gone.toUpperCase())) return gone;
+								throw new ICloudContactsError(
+									'Nothing was changed: one of these ids is neither a contact nor a member of the group.',
+									'not_found',
+								);
+							});
+							return changeMembers(card, [], uids);
+						},
 					),
 				),
 			};

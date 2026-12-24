@@ -241,6 +241,8 @@ describe('writing', () => {
 		expect(await api.contacts.delete({ contactId: 'a.vcf' })).toEqual({
 			deleted: true,
 			contactId: 'a.vcf',
+			uid: 'a',
+			stillInGroups: [],
 		});
 		expect(
 			icloud.calls.find(({ method }) => method === 'DELETE')?.headers,
@@ -318,7 +320,11 @@ describe('writing', () => {
 		);
 		const { imported, failed } = await api.contacts.import({ file });
 		expect(failed).toEqual([
-			{ name: 'New One', reason: expect.stringMatching(/did not save this/) },
+			{
+				name: 'New One',
+				reason: expect.stringMatching(/did not save this/),
+				contactId: null,
+			},
 		]);
 		expect(imported).toEqual([
 			{
@@ -466,6 +472,143 @@ describe('what a review found', () => {
 	it('one control character does not hide everyone', async () => {
 		icloud.put('ctl.vcf', vcf('ctl', 'Ctl', 'NOTE:a\u000bb'));
 		expect((await api.contacts.search({ query: 'zoe diaz' })).total).toBe(1);
+	});
+});
+
+describe('what CodeRabbit found', () => {
+	beforeEach(fill);
+	const one = (text: string) => ({
+		file: { base64: Buffer.from(text).toString('base64') },
+	});
+	const lost =
+		(landed: boolean) =>
+		(sent: { method: string; url: string; body: string }) => {
+			if (sent.method !== 'PUT') return null;
+			if (landed)
+				icloud.put(decodeURIComponent(sent.url.slice(BOOK.length)), sent.body);
+			return new Response(null, { status: 502 });
+		};
+
+	it('a file named like a member is not proof that it is one', async () => {
+		icloud.put('g.vcf', group('g', 'Friends', 'member-1'));
+		icloud.put('member-1.vcf', vcf('someone-else', 'Not Her'));
+		icloud.put('other.vcf', vcf('member-1', 'Really Her'));
+		expect(
+			(await api.contacts.list({ groupId: 'g.vcf' })).contacts.map(
+				({ name }) => name,
+			),
+		).toEqual(['Really Her']);
+	});
+
+	it('a delete names the groups it could not tidy, tidies the rest, and they can be finished', async () => {
+		icloud.put('h.vcf', group('h', 'Work', 'a'));
+		icloud.queue.push(({ method, url }) =>
+			method === 'PUT' && url.endsWith('g.vcf')
+				? new Response(null, { status: 412 })
+				: null,
+		);
+		const { stillInGroups, uid } = await api.contacts.delete({
+			contactId: 'a.vcf',
+		});
+		expect({ stillInGroups, uid }).toEqual({
+			stillInGroups: ['g.vcf'],
+			uid: 'a',
+		});
+		const count = async () =>
+			(await api.groups.list({})).groups.map(({ name, contactCount }) => [
+				name,
+				contactCount,
+			]);
+		expect(await count()).toEqual([
+			['Friends', 1],
+			['Work', 0],
+		]);
+		await api.groups.removeContacts({
+			groupId: 'g.vcf',
+			contactIds: ['a.vcf'],
+		});
+		expect(await count()).toEqual([
+			['Friends', 0],
+			['Work', 0],
+		]);
+		await expect(
+			api.groups.removeContacts({
+				groupId: 'g.vcf',
+				contactIds: ['nobody.vcf'],
+			}),
+		).rejects.toThrow(/neither a contact nor a member/);
+		icloud.queue.push(({ body }) =>
+			body.includes('KIND') ? new Response(null, { status: 500 }) : null,
+		);
+		expect(
+			(await api.contacts.delete({ contactId: 'odd-name.vcf' })).stillInGroups,
+		).toBeNull();
+	});
+
+	it('a new contact whose answer got lost is looked up, not made twice', async () => {
+		icloud.queue.push(lost(true));
+		const { contact } = await api.contacts.create({ firstName: 'Dee' });
+		expect(contact.etag).toBe('"v5"');
+		icloud.queue.push(lost(true));
+		expect(await api.contacts.import(one(vcf('x', 'New One')))).toMatchObject({
+			imported: [{ name: 'New One' }],
+			failed: [],
+		});
+		// An older card under the same uid is not the one that was being written.
+		icloud.put('person-0001.vcf', vcf('person-0001', 'Older'));
+		icloud.queue.push(lost(false));
+		await expect(
+			api.contacts.create({ uid: 'person-0001', firstName: 'Newer' }),
+		).rejects.toThrow(/502.*check before you try again/);
+	});
+
+	it('an import says which card to look for when iCloud stays silent', async () => {
+		icloud.queue.push(lost(false), ({ method }) =>
+			method === 'GET' ? new Response(null, { status: 500 }) : null,
+		);
+		const { imported, failed } = await api.contacts.import(
+			one(vcf('x', 'New One')),
+		);
+		expect(imported).toEqual([]);
+		expect(failed).toEqual([
+			{
+				name: 'New One',
+				reason: expect.stringMatching(/may have gone through/),
+				contactId: expect.stringMatching(/\.vcf$/),
+			},
+		]);
+	});
+
+	it('an import that was refused whole keeps the refusal, status and all', async () => {
+		icloud.queue.push(({ method }) =>
+			method === 'PUT'
+				? new Response(null, {
+						status: 429,
+						headers: { 'retry-after': '3600' },
+					})
+				: null,
+		);
+		const error = await api.contacts
+			.import(one(vcf('x', 'New One')))
+			.catch((e) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error).toMatchObject({ status: 429, retryAfter: 3_600_000 });
+	});
+
+	it('an export says whose photo is not in it', async () => {
+		await api.contacts.updatePhoto({
+			contactId: 'a.vcf',
+			photo: { base64: png.toString('base64') },
+		});
+		expect(
+			(await api.contacts.export({ contactIds: ['a.vcf', 'b & c.vcf'] }))
+				.photosMissing,
+		).toEqual([]);
+		icloud.photos.clear();
+		expect(
+			(await api.contacts.export({ contactIds: ['a.vcf', 'b & c.vcf'] }))
+				.photosMissing,
+		).toEqual(['a.vcf']);
 	});
 });
 

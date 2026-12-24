@@ -366,6 +366,15 @@ describe('search', () => {
 		expect(score(card('Eve', 'TEL:+1 717 555 0100'), '007')).toBe(0);
 	});
 
+	it('finds only the owner of a full number or address', () => {
+		const card = (...lines: string[]) => read(vcf('FN:B', ...lines));
+		expect(score(card('TEL:+91 20 2555 0100'), '+1 202 555 0100')).toBe(0);
+		expect(score(card('TEL:+91 20 2555 0100'), '20 2555 0100')).toBe(90);
+		expect(score(card('TEL:9912345678901'), '12345678')).toBe(0);
+		expect(score(card('EMAIL:ana@localhost.example'), 'ana@localhost')).toBe(0);
+		expect(score(card('EMAIL:ana@localhost'), 'ana@localhost')).toBe(100);
+	});
+
 	it('knows a number with and without its country code, and prefers the exact one', () => {
 		const local = read(vcf('FN:B', 'TEL:(415) 555-0199'));
 		expect(score(local, '+1 415 555 0199')).toBe(90);
@@ -549,6 +558,40 @@ describe('what a review found', () => {
 		expect(read(vcf('N:X;;;;', 'FN:X', 'NOTE:One', 'NOTE:Two')).note).toBe(
 			'One\nTwo',
 		);
+	});
+
+	it('carries each PO box over from its own address', () => {
+		const two = vcf(
+			'N:X;;;;',
+			'FN:X',
+			'ADR;type=HOME:PO 7;;1 Main St;Austin;TX;78701;USA',
+			'ADR;type=WORK:PO 9;;2 Main St;Austin;TX;78701;USA',
+		);
+		const sent = read(two).addresses.map(({ poBox: _, ...rest }) => rest);
+		expect(
+			read(change({ addresses: sent }, two)).addresses.map(
+				({ poBox }) => poBox,
+			),
+		).toEqual(['PO 7', 'PO 9']);
+		expect(change({ addresses: sent }, two)).toContain(
+			'ADR;type=WORK:PO 9;;2 Main St;Austin;TX;78701;USA',
+		);
+		expect(
+			read(
+				change({ addresses: sent.map((a) => ({ ...a, poBox: null })) }, two),
+			).addresses.map(({ poBox }) => poBox),
+		).toEqual([null, null]);
+	});
+
+	it('keeps both kinds of related name on import', () => {
+		const [card] = readCards(
+			'BEGIN:VCARD\nVERSION:4.0\nFN:X Y\nX-ABRELATEDNAMES:Alice\nRELATED;VALUE=text:Bob\nEND:VCARD',
+		);
+		expect(
+			describeCard(adoptCard(card!, 'N').card, place).relatedNames.map(
+				({ name }) => name,
+			),
+		).toEqual(['Alice', 'Bob']);
 	});
 
 	it('marks a date without a year the way Apple does', () => {

@@ -128,6 +128,11 @@ async function readBytes(request: DavRequest, response: Response) {
 	return Buffer.concat(chunks);
 }
 
+/** A write that ended without a clear answer: iCloud may have saved it all the same. */
+export const mayHaveLanded = (error: unknown) =>
+	(error instanceof ICloudContactsError && error.code === 'network') ||
+	(error instanceof ApiError && (error.status >= 500 || error.status < 400));
+
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /**
@@ -215,20 +220,29 @@ export type XmlNode = {
 	children: XmlNode[];
 };
 
-/** One control character in someone's note makes a whole reply bad XML, so they go first. */
+/**
+ * One control character in someone's note makes a whole reply bad XML, so they
+ * go first. Inside CDATA a reference such as &#0; is only text, and stays.
+ */
 const readableXml = (xml: string) =>
 	xml
 		.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')
-		.replace(/&#(x[\da-f]+|\d+);/gi, (reference, code: string) => {
-			const point = /^x/i.test(code)
-				? Number.parseInt(code.slice(1), 16)
-				: Number(code);
-			return [9, 10, 13].includes(point) ||
-				(point >= 32 && point < 0xfffe) ||
-				(point >= 0x10000 && point <= 0x10ffff)
-				? reference
-				: '';
-		});
+		.split(/(<!\[CDATA\[[\s\S]*?\]\]>)/)
+		.map((part) =>
+			part.startsWith('<![CDATA[') ? part : withoutBadReferences(part),
+		)
+		.join('');
+const withoutBadReferences = (xml: string) =>
+	xml.replace(/&#(x[\da-f]+|\d+);/gi, (reference, code: string) => {
+		const point = /^x/i.test(code)
+			? Number.parseInt(code.slice(1), 16)
+			: Number(code);
+		return [9, 10, 13].includes(point) ||
+			(point >= 32 && point < 0xfffe) ||
+			(point >= 0x10000 && point <= 0x10ffff)
+			? reference
+			: '';
+	});
 
 /** Element names without their namespace: none of the ones read here clash. */
 export function parseXml(xml: string): XmlNode {

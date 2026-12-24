@@ -218,6 +218,8 @@ await corsair.icloudcontacts.api.contacts.delete({ contactId: '5EE84432-9B5A-47B
 |------|------|----------|-------------|
 | `deleted` | `true` | Yes | — |
 | `contactId` | `string` | Yes | — |
+| `uid` | `string \| null` | Yes | — |
+| `stillInGroups` | `string[] \| null` | Yes | Ids of groups that still count this contact because they could not be changed. Take it out with groups.removeContacts and the uid. null: iCloud did not say which groups there are. |
 
 
 
@@ -320,7 +322,7 @@ await corsair.icloudcontacts.api.contacts.deletePhoto({ contactId: '5EE84432-9B5
 
 `contacts.export`
 
-Get contacts as one .vcf file, to hand to another app. Photos are in it for up to 25 contacts at a time
+Get contacts as one .vcf file, to hand to another app. Photos are in it for up to 25 contacts at a time, and photosMissing lists who had one that is not
 
 **Risk:** `read`
 
@@ -351,6 +353,7 @@ await corsair.icloudcontacts.api.contacts.export({
 | `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
 | `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
 | `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+| `photosMissing` | `string[]` | Yes | Ids of contacts whose photo is not in the file. |
 
 
 
@@ -547,7 +550,8 @@ string | {
 ```text
 {
   name: string,
-  reason: string
+  reason: string,
+  contactId: string | null
 }[]
 ```
 </Accordion>
@@ -1206,7 +1210,7 @@ await corsair.icloudcontacts.api.groups.list({});
 
 `groups.removeContacts`
 
-Take contacts out of a group. The contacts themselves stay
+Take contacts out of a group. The contacts themselves stay. Also takes the id or uid of someone who was deleted
 
 **Risk:** `write`
 

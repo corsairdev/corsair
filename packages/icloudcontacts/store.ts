@@ -7,6 +7,7 @@ import {
 	dav,
 	escapeXml,
 	ICloudContactsError,
+	mayHaveLanded,
 	multistatus,
 	segment,
 } from './dav';
@@ -133,6 +134,9 @@ export async function readOne(
 /** `max-resource-size` of an iCloud address book. Over it, iCloud refuses the card. */
 const MAX_CARD_BYTES = 563_200;
 
+const writtenAt = (card: Card) =>
+	card.find(({ name }) => name === 'REV')?.value.trim();
+
 /** Saves a card and returns its new etag. `etag` null means it must not exist yet. */
 export async function save(
 	key: string,
@@ -147,18 +151,29 @@ export async function save(
 			'iCloud takes 550 KB for one contact, photo included. Use a photo under about 400 KB.',
 			'too_large',
 		);
-	const reply = await dav(key, {
-		op,
-		method: 'PUT',
-		url: await cardUrl(key, id),
-		write: true,
-		headers: {
-			'Content-Type': 'text/vcard; charset=utf-8',
-			...(etag === null ? { 'If-None-Match': '*' } : { 'If-Match': etag }),
-		},
-		body,
-	});
-	return reply.etag;
+	try {
+		const reply = await dav(key, {
+			op,
+			method: 'PUT',
+			url: await cardUrl(key, id),
+			write: true,
+			headers: {
+				'Content-Type': 'text/vcard; charset=utf-8',
+				...(etag === null ? { 'If-None-Match': '*' } : { 'If-Match': etag }),
+			},
+			body,
+		});
+		return reply.etag;
+	} catch (error) {
+		// Without an answer to a new card, look whether it is there before anyone tries
+		// again and makes a second one. The time it was written tells it from an older
+		// card under the same uid.
+		if (etag === null && mayHaveLanded(error)) {
+			const there = await readOne(key, op, id).catch(() => null);
+			if (there && writtenAt(there.card) === writtenAt(card)) return there.etag;
+		}
+		throw error;
+	}
 }
 
 /** Reads a card, changes it and saves it, refusing when someone else changed it in between. */
