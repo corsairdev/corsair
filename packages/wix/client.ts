@@ -63,7 +63,7 @@ const WIX_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	},
 };
 
-export type WixAuthType = 'api_key' | 'oauth_2';
+export type WixAuthType = 'api_key' | 'oauth_2' | 'managed';
 
 export type WixRequestOptions = {
 	method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
@@ -117,8 +117,8 @@ export async function makeWixRequest<T>(
 		);
 	}
 
-	// Auth: OAuth access tokens use `Authorization: Bearer <token>` while API
-	// keys use the raw `Authorization: <token>` value (no Bearer prefix).
+	// Auth: access tokens, OAuth or one-click, use `Authorization: Bearer
+	// <token>` while API keys use the raw `Authorization: <token>` value.
 	// Do NOT set TOKEN here: corsair's request() overwrites Authorization
 	// with `Bearer ${TOKEN}`, which breaks API-key auth. Custom headers are
 	// merged first and any case-insensitive Authorization entry is stripped
@@ -148,7 +148,7 @@ export async function makeWixRequest<T>(
 		HEADERS: {
 			'Content-Type': 'application/json',
 			...customHeaders,
-			Authorization: authType === 'oauth_2' ? `Bearer ${token}` : token,
+			Authorization: authType === 'api_key' ? token : `Bearer ${token}`,
 			...(siteId ? { 'wix-site-id': siteId } : {}),
 			...(accountId ? { 'wix-account-id': accountId } : {}),
 		},

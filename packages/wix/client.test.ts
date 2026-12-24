@@ -101,6 +101,16 @@ describe('makeWixRequest plumbing', () => {
 		expect(extra.rateLimitConfig.maxRetries).toBe(3);
 	});
 
+	it('sends a one-click token as Bearer', async () => {
+		await makeWixRequest('/contacts/v4/contacts', 'tok', {
+			authType: 'managed',
+		});
+		const [config] = mockRequest.mock.calls[0] as [
+			{ HEADERS: Record<string, string> },
+		];
+		expect(config.HEADERS.Authorization).toBe('Bearer tok');
+	});
+
 	it('sends query on GET and body on POST', async () => {
 		await makeWixRequest('/contacts/v4/contacts', 'tok', {
 			query: { limit: 5 },
