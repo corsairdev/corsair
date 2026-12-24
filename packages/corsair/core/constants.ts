@@ -737,6 +737,7 @@ export const BaseProviders = [
 	'hetzner',
 	'aiven',
 	'ovhcloud',
+	'strapi',
 	'unifi',
 	'hevy',
 	'heypocket',
@@ -2508,6 +2509,7 @@ export const ProviderDisplayNames = {
 	hetzner: 'Hetzner Cloud',
 	aiven: 'Aiven',
 	ovhcloud: 'OVHcloud',
+	strapi: 'Strapi',
 	unifi: 'UniFi',
 	hevy: 'Hevy',
 	heypocket: 'Pocket',
@@ -4286,6 +4288,7 @@ export type AllProviders =
 	| 'hetzner'
 	| 'aiven'
 	| 'ovhcloud'
+	| 'strapi'
 	| 'unifi'
 	| 'hevy'
 	| 'hex'
