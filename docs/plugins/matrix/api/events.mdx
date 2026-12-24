@@ -1,0 +1,344 @@
+---
+title: "Matrix API: Events"
+sidebarTitle: "Events"
+description: "Matrix API reference for Events: 6 `matrix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matrix API reference](/plugins/matrix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## findByTime
+
+`events.findByTime`
+
+Find the event closest to a point in time, to start reading from there.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.events.findByTime({ roomId: '!636q39766251:example.com', ts: 1432684800000, dir: 'f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `ts` | `number` | Yes | Point in time, in milliseconds since 1970 |
+| `dir` | `f \| b` | Yes | f for the first event after the time, b for the last one before it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `origin_server_ts` | `number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`events.get`
+
+Read one message or other event.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.events.get({ roomId: '!636q39766251:example.com', eventId: '$143273582443PhrSn:example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `eventId` | `string` | Yes | Event ID of the message |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `state_key` | `string \| null` | No | — |
+| `sender` | `string \| null` | No | — |
+| `origin_server_ts` | `number \| null` | No | — |
+| `content` | `Record<string, JsonValue> \| null` | No | — |
+| `sticky` | `object \| null` | No | — |
+| `unsigned` | `object \| null` | No | — |
+| `room_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sticky full type">
+
+```text
+{
+  duration_ms?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unsigned full type">
+
+```text
+{
+  redacted_because?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRelations
+
+`events.listRelations`
+
+List the replies in a thread, reactions and edits of a message.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.events.listRelations({ roomId: '!636q39766251:example.com', eventId: '$143273582443PhrSn:example.org', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `eventId` | `string` | Yes | Event ID of the message |
+| `from` | `string` | No | Where to go on, from the last reply |
+| `to` | `string` | No | Where to stop, as a token from another reply |
+| `limit` | `number` | No | How many to return at most |
+| `dir` | `b \| f` | No | f goes forward in time, b goes back |
+| `recurse` | `boolean` | No | Also include relations of relations |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_batch` | `string \| null` | No | — |
+| `prev_batch` | `string \| null` | No | — |
+| `recursion_depth` | `number \| null` | No | — |
+| `chunk` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="chunk full type">
+
+```text
+{
+  event_id?: string | null,
+  type?: string | null,
+  state_key?: string | null,
+  sender?: string | null,
+  origin_server_ts?: number | null,
+  content?: Record<string, JsonValue> | null,
+  sticky?: {
+    duration_ms?: number | null
+  } | null,
+  unsigned?: {
+    redacted_because?: JsonValue | null
+  } | null,
+  room_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRelationsByKind
+
+`events.listRelationsByKind`
+
+List one kind of relation of a message, such as m.thread for the messages of a thread.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.events.listRelationsByKind({
+	roomId: '!636q39766251:example.com',
+	eventId: '$143273582443PhrSn:example.org',
+	relType: 'org.example.my_relation',
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `eventId` | `string` | Yes | Event ID of the message |
+| `relType` | `string` | Yes | Kind of relation: m.thread, m.annotation for reactions, m.replace for edits or m.reference |
+| `from` | `string` | No | Where to go on, from the last reply |
+| `to` | `string` | No | Where to stop, as a token from another reply |
+| `limit` | `number` | No | How many to return at most |
+| `dir` | `b \| f` | No | f goes forward in time, b goes back |
+| `recurse` | `boolean` | No | Also include relations of relations |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_batch` | `string \| null` | No | — |
+| `prev_batch` | `string \| null` | No | — |
+| `recursion_depth` | `number \| null` | No | — |
+| `chunk` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="chunk full type">
+
+```text
+{
+  event_id?: string | null,
+  type?: string | null,
+  state_key?: string | null,
+  sender?: string | null,
+  origin_server_ts?: number | null,
+  content?: Record<string, JsonValue> | null,
+  sticky?: {
+    duration_ms?: number | null
+  } | null,
+  unsigned?: {
+    redacted_because?: JsonValue | null
+  } | null,
+  room_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRelationsByType
+
+`events.listRelationsByType`
+
+List one kind of relation of a message, limited to one event type.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.events.listRelationsByType({
+	roomId: '!636q39766251:example.com',
+	eventId: '$143273582443PhrSn:example.org',
+	relType: 'org.example.my_relation',
+	eventType: 'm.room.message',
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `eventId` | `string` | Yes | Event ID of the message |
+| `relType` | `string` | Yes | Kind of relation: m.thread, m.annotation for reactions, m.replace for edits or m.reference |
+| `eventType` | `string` | Yes | Type of the event, such as m.room.message |
+| `from` | `string` | No | Where to go on, from the last reply |
+| `to` | `string` | No | Where to stop, as a token from another reply |
+| `limit` | `number` | No | How many to return at most |
+| `dir` | `b \| f` | No | f goes forward in time, b goes back |
+| `recurse` | `boolean` | No | Also include relations of relations |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_batch` | `string \| null` | No | — |
+| `prev_batch` | `string \| null` | No | — |
+| `recursion_depth` | `number \| null` | No | — |
+| `chunk` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="chunk full type">
+
+```text
+{
+  event_id?: string | null,
+  type?: string | null,
+  state_key?: string | null,
+  sender?: string | null,
+  origin_server_ts?: number | null,
+  content?: Record<string, JsonValue> | null,
+  sticky?: {
+    duration_ms?: number | null
+  } | null,
+  unsigned?: {
+    redacted_because?: JsonValue | null
+  } | null,
+  room_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`events.send`
+
+Send an event of any type to a room, such as a poll. Encrypted rooms are refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.events.send({
+	roomId: '!636q39766251:example.com',
+	eventType: 'm.sticker',
+	body: {
+		body: 'Party cat',
+		url: 'mxc://example.com/ascERGshawAWawugaAcauga',
+		info: { w: 256, h: 256 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `eventType` | `string` | Yes | Type of the event, such as m.room.message |
+| `txnId` | `string` | No | Your own ID for this request. Sent again with the same ID, it is not done twice. Left out, a new one is made. |
+| `body` | `Record<string, JsonValue>` | Yes | Content of the event |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+
+
+
+---
+

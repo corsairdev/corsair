@@ -1,0 +1,205 @@
+---
+title: "Matrix API: Media"
+sidebarTitle: "Media"
+description: "Matrix API reference for Media: 5 `matrix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matrix API reference](/plugins/matrix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`media.download`
+
+Download a file from its mxc:// address.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.media.download({ serverName: 'example.com', mediaId: 'ascERGshawAWawugaAcauga' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverName` | `string` | Yes | First part of the mxc:// address, such as example.com |
+| `mediaId` | `string` | Yes | Last part of the mxc:// address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getLimits
+
+`media.getLimits`
+
+Read how large an upload can be.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.media.getLimits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `m.upload.size` | `number \| null` | No | — |
+
+
+
+---
+
+## getThumbnail
+
+`media.getThumbnail`
+
+Download a small version of a picture.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.media.getThumbnail({
+	serverName: 'example.com',
+	mediaId: 'ascERGshawAWawugaAcauga',
+	width: 320,
+	height: 240,
+	method: 'scale',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverName` | `string` | Yes | First part of the mxc:// address, such as example.com |
+| `mediaId` | `string` | Yes | Last part of the mxc:// address |
+| `width` | `number` | Yes | Width you want, in pixels |
+| `height` | `number` | Yes | Height you want, in pixels |
+| `method` | `crop \| scale` | No | crop to fill the size, scale to fit inside it |
+| `animated` | `boolean` | No | Keep the animation if there is one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getUrlPreview
+
+`media.getUrlPreview`
+
+Read the title, description and picture of a web page. The homeserver opens the page.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.media.getUrlPreview({ url: 'https://matrix.org', ts: 1510610716656 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Address of the web page |
+| `ts` | `number` | No | Point in time, in milliseconds since 1970 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `matrix:image:size` | `number \| null` | No | — |
+| `og:image` | `string \| null` | No | — |
+
+
+
+---
+
+## upload
+
+`media.upload`
+
+Upload a file to the homeserver and get its mxc:// address, for messages.send. Matrix has no call to delete it.
+
+**Risk:** `write`
+
+```ts
+await corsair.matrix.api.media.upload({
+	file: { url: 'https://example.com/plan.pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_uri` | `string` | Yes | — |
+
+
+
+---
+

@@ -1,0 +1,364 @@
+---
+title: "Matrix API: Push Rules"
+sidebarTitle: "Push Rules"
+description: "Matrix API reference for Push Rules: 8 `matrix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matrix API reference](/plugins/matrix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`pushRules.get`
+
+Read one notification rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.pushRules.get({ kind: 'content', ruleId: 'nocake' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `override \| underride \| sender \| room \| content` | Yes | Kind of rule. override and underride have conditions, content matches a word, room and sender match an ID. |
+| `ruleId` | `string` | Yes | ID of the rule. For room and sender rules it is the room or user ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `(string \| Record<string, JsonValue>)[] \| null` | No | — |
+| `default` | `boolean \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `rule_id` | `string` | Yes | — |
+| `conditions` | `object[] \| null` | No | — |
+| `pattern` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  kind?: string | null,
+  key?: string | null,
+  pattern?: string | null,
+  is?: string | null,
+  value?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getActions
+
+`pushRules.getActions`
+
+Read what a notification rule does.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.pushRules.getActions({ kind: 'content', ruleId: 'nocake' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `override \| underride \| sender \| room \| content` | Yes | Kind of rule. override and underride have conditions, content matches a word, room and sender match an ID. |
+| `ruleId` | `string` | Yes | ID of the rule. For room and sender rules it is the room or user ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `(string \| Record<string, JsonValue>)[]` | Yes | — |
+
+
+
+---
+
+## getEnabled
+
+`pushRules.getEnabled`
+
+Read whether a notification rule is on.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.pushRules.getEnabled({ kind: 'content', ruleId: 'nocake' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `override \| underride \| sender \| room \| content` | Yes | Kind of rule. override and underride have conditions, content matches a word, room and sender match an ID. |
+| `ruleId` | `string` | Yes | ID of the rule. For room and sender rules it is the room or user ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`pushRules.list`
+
+List your rules for which messages notify you.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.pushRules.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `global` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="global full type">
+
+```text
+{
+  content?: {
+    actions?: (string | Record<string, JsonValue>)[] | null,
+    default?: boolean | null,
+    enabled?: boolean | null,
+    rule_id?: string | null,
+    conditions?: {
+      kind?: string | null,
+      key?: string | null,
+      pattern?: string | null,
+      is?: string | null,
+      value?: string | number | boolean | null
+    }[] | null,
+    pattern?: string | null
+  }[] | null,
+  override?: {
+    actions?: (string | Record<string, JsonValue>)[] | null,
+    default?: boolean | null,
+    enabled?: boolean | null,
+    rule_id?: string | null,
+    conditions?: {
+      kind?: string | null,
+      key?: string | null,
+      pattern?: string | null,
+      is?: string | null,
+      value?: string | number | boolean | null
+    }[] | null,
+    pattern?: string | null
+  }[] | null,
+  room?: {
+    actions?: (string | Record<string, JsonValue>)[] | null,
+    default?: boolean | null,
+    enabled?: boolean | null,
+    rule_id?: string | null,
+    conditions?: {
+      kind?: string | null,
+      key?: string | null,
+      pattern?: string | null,
+      is?: string | null,
+      value?: string | number | boolean | null
+    }[] | null,
+    pattern?: string | null
+  }[] | null,
+  sender?: {
+    actions?: (string | Record<string, JsonValue>)[] | null,
+    default?: boolean | null,
+    enabled?: boolean | null,
+    rule_id?: string | null,
+    conditions?: {
+      kind?: string | null,
+      key?: string | null,
+      pattern?: string | null,
+      is?: string | null,
+      value?: string | number | boolean | null
+    }[] | null,
+    pattern?: string | null
+  }[] | null,
+  underride?: {
+    actions?: (string | Record<string, JsonValue>)[] | null,
+    default?: boolean | null,
+    enabled?: boolean | null,
+    rule_id?: string | null,
+    conditions?: {
+      kind?: string | null,
+      key?: string | null,
+      pattern?: string | null,
+      is?: string | null,
+      value?: string | number | boolean | null
+    }[] | null,
+    pattern?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`pushRules.remove`
+
+Delete a notification rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.pushRules.remove({ kind: 'content', ruleId: 'nocake' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `override \| underride \| sender \| room \| content` | Yes | Kind of rule. override and underride have conditions, content matches a word, room and sender match an ID. |
+| `ruleId` | `string` | Yes | ID of the rule. For room and sender rules it is the room or user ID. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## set
+
+`pushRules.set`
+
+Add a notification rule, or replace one of yours.
+
+**Risk:** `write`
+
+```ts
+await corsair.matrix.api.pushRules.set({
+	kind: 'content',
+	ruleId: 'launch',
+	pattern: 'launch',
+	actions: ['notify', { set_tweak: 'highlight' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `override \| underride \| sender \| room \| content` | Yes | Kind of rule. override and underride have conditions, content matches a word, room and sender match an ID. |
+| `ruleId` | `string` | Yes | ID of the rule. For room and sender rules it is the room or user ID. |
+| `before` | `string` | No | ID of the rule that this one comes right before |
+| `after` | `string` | No | ID of the rule that this one comes right after |
+| `actions` | `(string \| Record<string, JsonValue>)[]` | Yes | What happens: notify, or a tweak such as &#123;"set_tweak":"highlight"&#125;. An empty list does nothing. |
+| `conditions` | `object[]` | No | What a message must match, for override and underride rules |
+| `pattern` | `string` | No | Word to match, for content rules. An asterisk stands for any text. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  kind: string,
+  key?: string,
+  pattern?: string,
+  is?: string,
+  value?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## setActions
+
+`pushRules.setActions`
+
+Set what a notification rule does.
+
+**Risk:** `write`
+
+```ts
+await corsair.matrix.api.pushRules.setActions({
+	kind: 'room',
+	ruleId: '#spam:example.com',
+	actions: ['notify', { set_tweak: 'highlight' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `override \| underride \| sender \| room \| content` | Yes | Kind of rule. override and underride have conditions, content matches a word, room and sender match an ID. |
+| `ruleId` | `string` | Yes | ID of the rule. For room and sender rules it is the room or user ID. |
+| `actions` | `(string \| Record<string, JsonValue>)[]` | Yes | What happens: notify, or a tweak such as &#123;"set_tweak":"highlight"&#125;. An empty list does nothing. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## setEnabled
+
+`pushRules.setEnabled`
+
+Turn a notification rule on or off.
+
+**Risk:** `write`
+
+```ts
+await corsair.matrix.api.pushRules.setEnabled({ kind: 'content', ruleId: 'nocake', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `override \| underride \| sender \| room \| content` | Yes | Kind of rule. override and underride have conditions, content matches a word, room and sender match an ID. |
+| `ruleId` | `string` | Yes | ID of the rule. For room and sender rules it is the room or user ID. |
+| `enabled` | `boolean` | Yes | true for on, false for off |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+

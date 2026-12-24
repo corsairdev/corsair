@@ -1,0 +1,285 @@
+import { createCorsair } from 'corsair/core';
+import { server } from './client';
+import { endpointMeta } from './endpoints';
+import { matrix } from './index';
+
+const connect = (baseUrl: string) =>
+	createCorsair({
+		plugins: [matrix({ key: 'token', baseUrl, permissions: { mode: 'open' } })],
+	}).matrix.api;
+const api = connect('https://matrix.example.com');
+const roomId = '!abc:example.com';
+const mock = jest.spyOn(globalThis, 'fetch');
+beforeEach(() => {
+	mock.mockReset().mockRejectedValue(new Error('offline'));
+});
+afterAll(() => {
+	mock.mockRestore();
+});
+const reply = (body: object, status = 200, headers = {}) =>
+	mock.mockResolvedValueOnce(Response.json(body, { status, headers }));
+const plainRoom = () => reply({ errcode: 'M_NOT_FOUND', error: 'none' }, 404);
+const sent = (n = 0) => {
+	const [url, init] = mock.mock.calls[n]!;
+	return { url: new URL(String(url)), init, body: init?.body };
+};
+const json = (n = 0) => JSON.parse(String(sent(n).body));
+
+it.each([
+	['matrix.org', 'https://matrix.org'],
+	['https://matrix-client.matrix.org/', 'https://matrix-client.matrix.org'],
+	['https://example.com/_matrix/client/versions?a=1#x', 'https://example.com'],
+	[
+		'https://example.com/chat/_matrix/client/v3/sync',
+		'https://example.com/chat',
+	],
+	['http://localhost:8008', 'http://localhost:8008'],
+])('reads the homeserver address %s', (given, expected) => {
+	expect(server(given)).toBe(expected);
+});
+
+it.each([
+	'http://matrix.example.com',
+	'https://user:pass@matrix.example.com',
+	'https://matrix.example.com\\@evil.example',
+	'https://app.element.io/#/room/!abc:example.com',
+	'https://matrix.to/#/@kim:example.com',
+	'https://',
+])('refuses the address %s', async (address) => {
+	await expect(connect(address).me.get({})).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('sends a reply after it has seen that the room is not encrypted', async () => {
+	plainRoom();
+	reply({ event_id: '$new' });
+	const message = {
+		msgtype: 'm.text' as const,
+		body: 'Yes',
+		'm.mentions': { user_ids: ['@kim:example.com'] },
+		'm.relates_to': { 'm.in_reply_to': { event_id: '$old' } },
+	};
+	await expect(
+		api.messages.send({ roomId, txnId: 'one', ...message }),
+	).resolves.toEqual({ event_id: '$new' });
+	const room =
+		'https://matrix.example.com/_matrix/client/v3/rooms/!abc%3Aexample.com';
+	expect(sent().url.href).toBe(room + '/state/m.room.encryption/');
+	expect(sent().init?.method).toBe('GET');
+	expect(sent(1).url.href).toBe(room + '/send/m.room.message/one');
+	expect(sent(1).init?.method).toBe('PUT');
+	expect(new Headers(sent(1).init?.headers).get('Authorization')).toBe(
+		'Bearer token',
+	);
+	expect(json(1)).toEqual(message);
+});
+
+it('never writes plain text into an encrypted room', async () => {
+	const calls = [
+		() => api.messages.send({ roomId, msgtype: 'm.text', body: 'private' }),
+		() =>
+			api.events.send({
+				roomId,
+				eventType: 'm.sticker',
+				body: { body: 'private' },
+			}),
+		() =>
+			api.delayedEvents.schedule({
+				roomId,
+				eventType: 'm.room.message',
+				delay_ms: 1000,
+				content: { body: 'private' },
+			}),
+	];
+	for (const call of calls) {
+		mock.mockReset();
+		reply({ algorithm: 'm.megolm.v1.aes-sha2' });
+		await expect(call()).rejects.toThrow('nothing was sent');
+		expect(mock).toHaveBeenCalledTimes(1);
+		// An unclear answer also stops the message.
+		mock.mockReset();
+		reply({}, 502);
+		await expect(call()).rejects.toThrow('502');
+		expect(mock).toHaveBeenCalledTimes(1);
+	}
+});
+
+it('sends other events, and schedules messages and room settings', async () => {
+	plainRoom();
+	reply({ event_id: '$new' });
+	await api.events.send({
+		roomId,
+		eventType: 'm.sticker',
+		txnId: 'two',
+		body: { body: 'Cat' },
+	});
+	expect(sent(1).url.pathname).toMatch(/\/send\/m\.sticker\/two$/);
+	expect(json(1)).toEqual({ body: 'Cat' });
+	plainRoom();
+	reply({ delay_id: 'd1' });
+	const later = { delay_ms: 1000, content: { msgtype: 'm.text', body: 'Now' } };
+	await api.delayedEvents.schedule({
+		roomId,
+		eventType: 'm.room.message',
+		txnId: 'three',
+		...later,
+	});
+	expect(sent(3).url.pathname).toMatch(
+		/\/delayed_event\/m\.room\.message\/three$/,
+	);
+	expect(json(3)).toEqual(later);
+	reply({ delay_id: 'd2' });
+	const topic = { state_key: '', delay_ms: 1000, content: { topic: 'New' } };
+	await api.delayedEvents.schedule({
+		roomId,
+		eventType: 'm.room.topic',
+		...topic,
+	});
+	expect(json(4)).toEqual(topic);
+	expect(mock).toHaveBeenCalledTimes(5);
+});
+
+it('makes a new request ID for each call that has none', async () => {
+	reply({ event_id: '$1' });
+	reply({ event_id: '$2' });
+	const again = () => api.messages.redact({ roomId, eventId: '$a/b' });
+	await again();
+	await again();
+	const ids = [sent(0), sent(1)].map(({ url }) =>
+		url.pathname.split('/').at(-1),
+	);
+	expect(ids[0]).toMatch(/^[\w-]{36}$/);
+	expect(ids[0]).not.toBe(ids[1]);
+	// Event IDs of older rooms contain slashes.
+	expect(sent().url.pathname).toContain('/redact/%24a%2Fb/');
+});
+
+it('keeps an ID from reaching another path', async () => {
+	for (const eventId of ['..', '../state', 'a/../b', 'a\\b'])
+		await expect(api.events.get({ roomId, eventId })).rejects.toThrow(
+			'eventId',
+		);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('uploads a file as it is', async () => {
+	reply({ content_uri: 'mxc://example.com/a' });
+	const file = {
+		base64: Buffer.from('The plan').toString('base64'),
+		filename: 'the plan.txt',
+		contentType: 'text/plain',
+	};
+	await expect(api.media.upload({ file })).resolves.toEqual({
+		content_uri: 'mxc://example.com/a',
+	});
+	expect(sent().url.pathname).toBe('/_matrix/media/v3/upload');
+	expect(sent().url.searchParams.get('filename')).toBe('the plan.txt');
+	expect(new Headers(sent().init?.headers).get('Content-Type')).toBe(
+		'text/plain',
+	);
+	expect(await (sent().body as File).text()).toBe('The plan');
+});
+
+it('downloads a file, also from another server, without giving away the token', async () => {
+	const file = { serverName: 'example.com', mediaId: 'a1' };
+	mock.mockResolvedValueOnce(
+		new Response('The plan', {
+			headers: {
+				'Content-Type': 'text/plain',
+				'Content-Disposition': 'inline; filename="plan.txt"',
+			},
+		}),
+	);
+	await expect(api.media.download(file)).resolves.toMatchObject({
+		text: 'The plan',
+		filename: 'plan.txt',
+	});
+	expect(sent().url.pathname).toBe(
+		'/_matrix/client/v1/media/download/example.com/a1',
+	);
+	const moved = (to: string) =>
+		mock.mockResolvedValueOnce(
+			new Response(null, { status: 307, headers: { Location: to } }),
+		);
+	moved('data:image/png;base64,iVBORw0KGgo=');
+	await expect(
+		api.media.getThumbnail({ ...file, width: 32, height: 32, method: 'crop' }),
+	).resolves.toMatchObject({ contentType: 'image/png', byteLength: 8 });
+	expect(sent(1).url.search).toBe('?width=32&height=32&method=crop');
+	// A homeserver cannot point at an address inside the network.
+	moved('http://127.0.0.1/secret');
+	await expect(api.media.download(file)).rejects.toThrow(
+		'could not be fetched',
+	);
+	expect(mock).toHaveBeenCalledTimes(3);
+});
+
+it('keeps encryption secrets out of settings and syncs', async () => {
+	const userId = '@me:example.com';
+	for (const type of [
+		'm.secret_storage.key.a',
+		'm.cross_signing.master',
+		'm.megolm_backup.v1',
+	]) {
+		await expect(api.accountData.get({ userId, type })).rejects.toThrow('type');
+		await expect(
+			api.accountData.set({ userId, type, body: {} }),
+		).rejects.toThrow('type');
+	}
+	expect(mock).not.toHaveBeenCalled();
+	const kept = { type: 'm.direct', content: { '@kim:example.com': [roomId] } };
+	reply({
+		next_batch: 's2',
+		to_device: {
+			events: [{ type: 'm.room_key', content: { session_key: 'secret' } }],
+		},
+		account_data: {
+			events: [
+				kept,
+				{ type: 'm.cross_signing.master', content: { encrypted: 'secret' } },
+			],
+		},
+	});
+	await expect(api.sync.get({ since: 's1' })).resolves.toEqual({
+		next_batch: 's2',
+		account_data: { events: [kept] },
+	});
+	// Reading must not show the person as online.
+	expect(sent().url.searchParams.get('set_presence')).toBe('offline');
+	reply({ pushers: [{ app_id: 'a', pushkey: 'secret' }] });
+	await expect(api.pushers.list({})).resolves.toEqual({
+		pushers: [{ app_id: 'a' }],
+	});
+});
+
+it('has no quiet way to invite people or list a room in public', async () => {
+	const given = {
+		name: 'x',
+		invite: ['@kim:example.com'],
+		visibility: 'public',
+	};
+	await expect(api.rooms.create(given)).rejects.toThrow('invite');
+	expect(mock).not.toHaveBeenCalled();
+	for (const id of [
+		'messages.send',
+		'rooms.createDirect',
+		'rooms.invite',
+		'rooms.setState',
+		'directory.setVisibility',
+	] as const)
+		expect(endpointMeta[id].riskLevel).toBe('destructive');
+});
+
+it('waits as long as the server says before it reads again', async () => {
+	reply({ errcode: 'M_LIMIT_EXCEEDED', retry_after_ms: 20 }, 429);
+	reply({ joined_rooms: [roomId] });
+	await expect(api.rooms.listJoined({})).resolves.toEqual({
+		joined_rooms: [roomId],
+	});
+	expect(mock).toHaveBeenCalledTimes(2);
+	reply({ errcode: 'M_LIMIT_EXCEEDED' }, 429, { 'Retry-After': '1' });
+	await expect(
+		api.rooms.invite({ roomId, user_id: '@kim:example.com' }),
+	).rejects.toThrow('(429, M_LIMIT_EXCEEDED)');
+	expect(mock).toHaveBeenCalledTimes(3);
+});

@@ -1,0 +1,51 @@
+# Matrix for Corsair
+
+Read and send messages, run rooms and spaces, and find people on any Matrix homeserver.
+
+## Connect
+
+Give Corsair a session of its own. This signs in and prints an access token:
+
+```sh
+curl https://matrix-client.matrix.org/_matrix/client/v3/login \
+  -d '{"type":"m.login.password","identifier":{"type":"m.id.user","user":"alice"},"password":"...","initial_device_display_name":"Corsair"}'
+```
+
+Copy `access_token` from the answer. For another homeserver, change the address.
+
+Install `@corsair-dev/matrix` and `corsair`. Keep credentials on your server.
+
+```ts
+import { createCorsair } from 'corsair';
+import { matrix } from '@corsair-dev/matrix';
+
+const app = createCorsair({
+  plugins: [
+    matrix({
+      key: process.env.MATRIX_ACCESS_TOKEN,
+      baseUrl: 'https://matrix-client.matrix.org',
+    }),
+  ],
+});
+await app.matrix.api.rooms.listJoined({});
+```
+
+For the homeserver address, look in Element under **Settings > Help & About > Homeserver is**. For matrix.org it is `https://matrix-client.matrix.org`.
+
+For the access token, sign in once with the [login call](https://spec.matrix.org/latest/client-server-api/#post_matrixclientv3login) and copy `access_token` from the answer. The token under **Help & About** in Element also works, but it belongs to that Element session: it ends when you sign out there, and on matrix.org it can expire after a few minutes. If your homeserver only allows sign-in through a browser, ask its admin for a token.
+
+Everything runs as that user. For a bot, make an account for it first.
+
+Encrypted rooms don't work here. This plugin can't read their messages, and it refuses to send to them, because the server would show the text to everyone unencrypted. New direct messages are encrypted in most apps, so use rooms without encryption.
+
+Messages, invitations, bans, reports and changes to permissions ask for approval. Reactions, room names, read receipts and your own settings don't.
+
+`messages.send` takes `m.relates_to` for a reply, a thread or an edit. To send a file, upload it with `media.upload` and pass its `mxc://` address as `url`.
+
+To follow new messages, call `sync.get` and pass `next_batch` as `since` the next time. Matrix has no webhooks for a normal account, so this plugin has no events.
+
+This plugin needs version 1.11 of the Matrix API or later. Lists take `limit` and `from`. How many calls you can make is up to the homeserver.
+
+Encryption keys, passwords, sign-in calls and closing an account are left out.
+
+[API reference](https://spec.matrix.org/latest/client-server-api/)

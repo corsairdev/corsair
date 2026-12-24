@@ -1,0 +1,180 @@
+---
+title: "Matrix API: Delayed Events"
+sidebarTitle: "Delayed Events"
+description: "Matrix API reference for Delayed Events: 5 `matrix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matrix API reference](/plugins/matrix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`delayedEvents.cancel`
+
+Cancel a scheduled event. It is not sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.delayedEvents.cancel({ delayId: '1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delayId` | `string` | Yes | ID from delayedEvents.schedule |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## get
+
+`delayedEvents.get`
+
+Read a scheduled event and whether it was sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.delayedEvents.get({ delayId: '1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delayId` | `string` | Yes | ID from delayedEvents.schedule |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delay_id` | `string` | Yes | — |
+| `room_id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `state_key` | `string \| null` | No | — |
+| `delay_ms` | `number \| null` | No | — |
+| `delayed_since_ts` | `number \| null` | No | — |
+| `content` | `Record<string, JsonValue> \| null` | No | — |
+| `finalised` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="finalised full type">
+
+```text
+{
+  error?: {
+    errcode?: string | null,
+    error?: string | null
+  } | null,
+  event_id?: string | null,
+  finalised_ts?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restart
+
+`delayedEvents.restart`
+
+Start the wait of a scheduled event again from the beginning.
+
+**Risk:** `write`
+
+```ts
+await corsair.matrix.api.delayedEvents.restart({ delayId: '1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delayId` | `string` | Yes | ID from delayedEvents.schedule |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## schedule
+
+`delayedEvents.schedule`
+
+Schedule a message or other event for later. Encrypted rooms are refused. Newer servers only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.delayedEvents.schedule({
+	roomId: '!636q39766251:example.com',
+	eventType: 'm.room.message',
+	delay_ms: 3600000,
+	content: { msgtype: 'm.text', body: 'The meeting starts now.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `eventType` | `string` | Yes | Type of the event, such as m.room.message |
+| `txnId` | `string` | No | Your own ID for this request. Sent again with the same ID, it is not done twice. Left out, a new one is made. |
+| `delay_ms` | `number` | Yes | How long to wait, in milliseconds |
+| `state_key` | `string` | No | Give it to change a room setting. Empty for most settings. |
+| `sticky_duration_ms` | `number` | No | Send again to people who join within this time, in milliseconds |
+| `content` | `Record<string, JsonValue>` | Yes | Content of the event |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delay_id` | `string` | Yes | — |
+
+
+
+---
+
+## send
+
+`delayedEvents.send`
+
+Send a scheduled event now.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.delayedEvents.send({ delayId: '1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delayId` | `string` | Yes | ID from delayedEvents.schedule |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
