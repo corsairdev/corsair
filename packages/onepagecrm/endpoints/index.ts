@@ -1,4 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import type { z } from 'zod';
 import { send } from '../client';
 import type { OnePageCRMContext } from '../index';
@@ -11,6 +12,26 @@ import {
 type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
+
+// Corsair renews a refused sign-in for reads. A 401 means nothing ran, so a change is sent once more here.
+async function authorized(
+	ctx: OnePageCRMContext & { _refreshAuth?: () => Promise<string> },
+	id: Id,
+	args: Parameters<typeof send>[2],
+) {
+	try {
+		return await send(ctx.key, id, args);
+	} catch (error) {
+		if (
+			!(error instanceof ApiError) ||
+			error.status !== 401 ||
+			!ctx._refreshAuth ||
+			routes[id].riskLevel === 'read'
+		)
+			throw error;
+		return send(await ctx._refreshAuth(), id, args);
+	}
+}
 
 function operation<K extends Id>(
 	id: K,
@@ -26,14 +47,19 @@ function operation<K extends Id>(
 					(input.error.issues[0]?.path.join('.') || 'request'),
 			);
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
-		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
+		const raw = await authorized(
+			ctx,
+			id,
+			input.data as Record<string, unknown>,
+		);
 		const output = outputs[id].safeParse(raw);
 		if (!output.success)
 			throw new Error(
-				'Invalid or empty OnePageCRM ' +
-					id +
-					' response.' +
-					(riskLevel === 'read' ? '' : ' Check the outcome before retrying.'),
+				riskLevel === 'read'
+					? 'Invalid or empty OnePageCRM ' + id + ' response.'
+					: 'OnePageCRM ' +
+							id +
+							': OnePageCRM accepted the change, but its reply was not the documented one. Check the outcome before retrying.',
 			);
 		// The schema selected by this ID validated the result, but indexing widened the union.
 		return output.data as Output<K>;

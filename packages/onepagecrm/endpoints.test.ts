@@ -20,6 +20,8 @@ type Case = {
 	// The request body depends on the operation.
 	body: unknown;
 	status?: number;
+	// What the caller gets, where it differs from the raw reply. Its shape depends on the operation too.
+	result?: unknown;
 };
 const wire: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
@@ -52,7 +54,9 @@ it.each(wire)('$id $method', async (c) => {
 			headers: { 'Content-Type': 'application/json' },
 		}),
 	);
-	expect(await call(c.id, c.args)).toBeDefined();
+	expect(await call(c.id, c.args)).toEqual(
+		Object.hasOwn(c, 'result') ? c.result : c.response,
+	);
 	expect(mock).toHaveBeenCalledTimes(1);
 	const [url, init] = mock.mock.calls[0]!;
 	expect(String(url)).toBe(c.url);
@@ -83,6 +87,19 @@ it('rejects malformed replies and never replays an ambiguous change', async () =
 	);
 	expect(mock).toHaveBeenCalledTimes(2);
 });
+it.each(['<html>Gateway</html>', '{"id":'])(
+	'says that a change went through when only its reply %j is unreadable',
+	async (body) => {
+		mock.mockResolvedValueOnce(new Response(body));
+		await expect(call(change.id, change.args)).rejects.toThrow(
+			/accepted the change, but its reply couldn't be read\. Check the outcome/,
+		);
+		mock.mockResolvedValueOnce(new Response(body));
+		const e = await call(readCase.id, readCase.args).catch((x: Error) => x);
+		expect(e).toBeInstanceOf(Error);
+		expect(String(e)).not.toContain('accepted the change');
+	},
+);
 it.each([readCase, change])(
 	'keeps status and Retry-After on $id without exposing request data',
 	async (c) => {
@@ -237,7 +254,7 @@ it('stores a file, then attaches it, and keeps the API key away from storage', a
 		form.get('x-ignore-pattern'),
 		form.get('filename'),
 	]).toEqual(['private', 'p', null, 'a.txt']);
-	expect(String(form.get('key'))).toMatch(/^c1\/\d+\/a\.txt$/);
+	expect(String(form.get('key'))).toMatch(/^c1\/\d+\/[0-9a-f]{8}-a\.txt$/);
 	expect(JSON.parse(String(mock.mock.calls[2]![1]!.body))).toEqual({
 		reference_type: 'note',
 		reference_id: 'n1',
@@ -400,6 +417,82 @@ it('carries the saved address with the token', async () => {
 		).toEqual({ token: 'fresh', aud: 'https://eu.onepagecrm.com' });
 	}
 });
+it('updates one field at a time', async () => {
+	for (const [id, body] of [
+		['predefinedActions.update', { position: 2 }],
+		['predefinedActions.update', { days: 3 }],
+		['contactFields.update', { name: 'Region' }],
+		['companyFields.update', { name: 'Region' }],
+		['dealFields.update', { name: 'Region' }],
+		['leadSources.update', { text: 'Fair' }],
+	] as const) {
+		const c = wire.find((w) => w.id === id)!;
+		mock.mockReset().mockResolvedValueOnce(Response.json(c.response));
+		await call(id, { ...c.args, body });
+		expect(JSON.parse(String(mock.mock.calls[0]![1]!.body))).toEqual(body);
+		expect(String(mock.mock.calls[0]![0])).toMatch(/partial=true$/);
+	}
+});
+it('gives each upload its own key, also in the same millisecond', async () => {
+	jest.spyOn(Date, 'now').mockReturnValue(1_800_000_000_000);
+	const keys = [];
+	for (const _ of [1, 2]) {
+		mock
+			.mockReset()
+			.mockResolvedValueOnce(
+				Response.json({
+					status: 0,
+					data: {
+						url: 'https://s3-us-west-1.amazonaws.com/bucket/',
+						fields: {},
+					},
+				}),
+			)
+			.mockResolvedValueOnce(new Response(null, { status: 201 }))
+			.mockResolvedValueOnce(
+				Response.json(
+					{ status: 0, data: { attachment: { id: '9' } } },
+					{ status: 201 },
+				),
+			);
+		await call('attachments.upload', {
+			contact_id: 'c1',
+			reference_type: 'note',
+			reference_id: 'n1',
+			file: { url: 'data:text/plain;base64,aGVsbG8=', filename: 'a.txt' },
+		});
+		keys.push((mock.mock.calls[1]![1]!.body as FormData).get('key'));
+	}
+	jest.mocked(Date.now).mockRestore();
+	expect(keys[0]).not.toBe(keys[1]);
+});
+it('pages through a filter, and reads an error inside a 200', async () => {
+	const c = wire.find((w) => w.id === 'filters.run')!;
+	mock.mockResolvedValueOnce(Response.json(c.response));
+	await call('filters.run', { ...c.args, page: 3 });
+	expect(new URL(String(mock.mock.calls[0]![0])).searchParams.get('page')).toBe(
+		'3',
+	);
+	mock.mockResolvedValueOnce(
+		Response.json({
+			status: 400,
+			message: 'private words',
+			error_name: 'invalid_request',
+		}),
+	);
+	await expect(
+		call('contacts.update', wire.find((w) => w.id === 'contacts.update')!.args),
+	).rejects.toMatchObject({ status: 400 });
+});
+it('takes a file link only over https', async () => {
+	await expect(
+		call('contacts.setPhoto', {
+			contact_id: '1',
+			file: 'http://example.com/a.png',
+		}),
+	).rejects.toThrow(/https/);
+	expect(mock).not.toHaveBeenCalled();
+});
 it('reads long decimals and long ids in one reply', () => {
 	const note = 'a "9007199254740993" \\ 1';
 	expect(
@@ -417,8 +510,12 @@ it('reads long decimals and long ids in one reply', () => {
 });
 it('does not turn a finished change into an error when no reply is documented', async () => {
 	const c = wire.find((w) => w.id === 'relationships.delete')!;
-	for (const body of ['{"status":0,"message":"OK"}', 'OK', '']) {
+	for (const body of ['{"status":0,"message":"OK"}', '{}', 'true', ' ', '']) {
 		mock.mockResolvedValueOnce(new Response(body));
 		expect(await call(c.id, c.args)).toBeNull();
+	}
+	for (const body of ['<html></html>', '{"status":']) {
+		mock.mockResolvedValueOnce(new Response(body));
+		await expect(call(c.id, c.args)).rejects.toThrow(/accepted the change/);
 	}
 });

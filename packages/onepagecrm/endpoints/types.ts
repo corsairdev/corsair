@@ -108,7 +108,7 @@ const Bootstrap = z.looseObject({
 	company_fields: z.array(Company_field).nullish(),
 	deal_fields: z.array(Deal_field).nullish(),
 	filters: z.array(Filter).nullish(),
-	call_results: map.nullish(),
+	call_results: z.record(z.string(), z.string()).nullish(),
 	call_results_order: z.array(z.string()).nullish(),
 	next_action_dates: z
 		.array(
@@ -2920,7 +2920,15 @@ export const onepagecrmEndpointInputSchemas = {
 			.optional()
 			.describe('Number of records to return.'),
 	}),
-	'filters.run': z.strictObject({ filter_id: id.describe('Filter ID') }),
+	'filters.run': z.strictObject({
+		filter_id: id.describe('Filter ID'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
+	}),
 	'notifications.list': z.strictObject({
 		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
@@ -2974,7 +2982,13 @@ export const onepagecrmEndpointInputSchemas = {
 	'leadSources.create': z.strictObject({ body: lead_sourceInput }),
 	'leadSources.update': z.strictObject({
 		lead_source_id: id.describe('Lead Source ID'),
-		body: lead_sourceInput,
+		body: z.strictObject({
+			text: z
+				.string()
+				.max(40)
+				.optional()
+				.describe('Description of the lead source'),
+		}),
 	}),
 	'leadSources.delete': z.strictObject({
 		lead_source_id: id.describe('Lead Source ID'),
@@ -3006,7 +3020,7 @@ export const onepagecrmEndpointInputSchemas = {
 	'contactFields.update': z.strictObject({
 		custom_field_id: id.describe('Custom Field ID'),
 		body: z.strictObject({
-			name: z.string().max(60).describe('Name of the custom field'),
+			name: z.string().max(60).optional().describe('Name of the custom field'),
 			type: z
 				.enum([
 					'anniversary',
@@ -3019,6 +3033,7 @@ export const onepagecrmEndpointInputSchemas = {
 					'external_id',
 					'section_divider',
 				])
+				.optional()
 				.describe('Type of the custom field.'),
 			position: z
 				.number()
@@ -3057,7 +3072,7 @@ export const onepagecrmEndpointInputSchemas = {
 	'companyFields.update': z.strictObject({
 		company_field_id: id.describe('Company Field ID'),
 		body: z.strictObject({
-			name: z.string().max(60).describe('Name of the company field'),
+			name: z.string().max(60).optional().describe('Name of the company field'),
 			type: z
 				.enum([
 					'date',
@@ -3069,6 +3084,7 @@ export const onepagecrmEndpointInputSchemas = {
 					'external_id',
 					'section_divider',
 				])
+				.optional()
 				.describe('Type of the company field.'),
 			position: z
 				.number()
@@ -3107,7 +3123,7 @@ export const onepagecrmEndpointInputSchemas = {
 	'dealFields.update': z.strictObject({
 		deal_field_id: id.describe('Deal Field ID'),
 		body: z.strictObject({
-			name: z.string().max(60).describe('Name of the deal field'),
+			name: z.string().max(60).optional().describe('Name of the deal field'),
 			type: z
 				.enum([
 					'date',
@@ -3119,6 +3135,7 @@ export const onepagecrmEndpointInputSchemas = {
 					'external_id',
 					'section_divider',
 				])
+				.optional()
 				.describe('Type of the deal field.'),
 			position: z
 				.number()
@@ -3138,10 +3155,14 @@ export const onepagecrmEndpointInputSchemas = {
 	'predefinedActions.update': z.strictObject({
 		predefined_action_id: id.describe('Predefined Action ID'),
 		body: z.strictObject({
-			text: z.string().describe('Description text of the predefined action'),
+			text: z
+				.string()
+				.optional()
+				.describe('Description text of the predefined action'),
 			days: z
 				.number()
 				.int()
+				.optional()
 				.describe('Suggested number of days until the action becomes due'),
 			position: z.number().int().optional().describe('Place in the list.'),
 		}),
@@ -3422,212 +3443,137 @@ export const onepagecrmEndpointInputSchemas = {
 	}),
 } as const;
 export const onepagecrmEndpointOutputSchemas = {
-	'account.getSettings': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: Bootstrap.nullish(),
-			lead_sources: Lead_source.nullish(),
-			statuses: Status.nullish(),
-			tags: z
-				.looseObject({
-					tags: z.array(Tag).nullish(),
-					system_tags: z.array(Tag).nullish(),
-				})
+	'account.getSettings': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: Bootstrap,
+		lead_sources: Lead_source.nullish(),
+		statuses: Status.nullish(),
+		tags: z
+			.looseObject({
+				tags: z.array(Tag).nullish(),
+				system_tags: z.array(Tag).nullish(),
+			})
+			.nullish(),
+		contacts_count: Contacts_count.nullish(),
+		team_stream: Team_stream.nullish(),
+	}),
+	'users.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.array(z.looseObject({ user: User.nullish() })),
+	}),
+	'users.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ user: User.nullish() }),
+	}),
+	'users.update': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ user: User.nullish() }),
+	}),
+	'contacts.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			contacts: z
+				.array(
+					z.looseObject({
+						contact: Contact.nullish(),
+						next_actions: z.array(Action).nullish(),
+						next_action: Action.nullish(),
+						queued_actions: z.array(Action).nullish(),
+						next_action_conflicts: z.array(value).nullish(),
+						company: Company.nullish(),
+						deals: z.array(Deal).nullish(),
+						notes: z.array(Note).nullish(),
+						calls: z.array(Call).nullish(),
+						meetings: z.array(Meeting).nullish(),
+						pinned_attachments: z.array(Attachment).nullish(),
+					}),
+				)
 				.nullish(),
-			contacts_count: Contacts_count.nullish(),
-			team_stream: Team_stream.nullish(),
-		})
-		.extend({ data: Bootstrap }),
-	'users.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.array(z.looseObject({ user: User.nullish() })).nullish(),
-		})
-		.extend({ data: z.array(z.looseObject({ user: User.nullish() })) }),
-	'users.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ user: User.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ user: User.nullish() }) }),
-	'users.update': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ user: User.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ user: User.nullish() }) }),
-	'contacts.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					contacts: z
-						.array(
-							z.looseObject({
-								contact: Contact.nullish(),
-								next_actions: z.array(Action).nullish(),
-								next_action: Action.nullish(),
-								queued_actions: z.array(Action).nullish(),
-								next_action_conflicts: z.array(value).nullish(),
-								company: Company.nullish(),
-								deals: z.array(Deal).nullish(),
-								notes: z.array(Note).nullish(),
-								calls: z.array(Call).nullish(),
-								meetings: z.array(Meeting).nullish(),
-								pinned_attachments: z.array(Attachment).nullish(),
-							}),
-						)
-						.nullish(),
-					total_count: number.nullish(),
-					page: number.nullish(),
-					per_page: number.nullish(),
-					max_page: number.nullish(),
-				})
-				.nullish(),
-			lead_sources: z.array(Lead_source).nullish(),
-			statuses: z.array(z.looseObject({ status: Status.nullish() })).nullish(),
-			tags: z
-				.looseObject({
-					tags: z.array(Tag).nullish(),
-					system_tags: z.array(Tag).nullish(),
-				})
-				.nullish(),
-			contacts_count: Contacts_count.nullish(),
-			team_stream: Team_stream.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				contacts: z
-					.array(
-						z.looseObject({
-							contact: Contact.nullish(),
-							next_actions: z.array(Action).nullish(),
-							next_action: Action.nullish(),
-							queued_actions: z.array(Action).nullish(),
-							next_action_conflicts: z.array(value).nullish(),
-							company: Company.nullish(),
-							deals: z.array(Deal).nullish(),
-							notes: z.array(Note).nullish(),
-							calls: z.array(Call).nullish(),
-							meetings: z.array(Meeting).nullish(),
-							pinned_attachments: z.array(Attachment).nullish(),
-						}),
-					)
-					.nullish(),
-				total_count: number.nullish(),
-				page: number.nullish(),
-				per_page: number.nullish(),
-				max_page: number.nullish(),
-			}),
+			total_count: number.nullish(),
+			page: number.nullish(),
+			per_page: number.nullish(),
+			max_page: number.nullish(),
 		}),
-	'contacts.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					contact: Contact.nullish(),
-					next_actions: z.array(Action).nullish(),
-					next_action: Action.nullish(),
-					queued_actions: z.array(Action).nullish(),
-					next_action_conflicts: z.array(value).nullish(),
-					company: Company.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				contact: Contact.nullish(),
-				next_actions: z.array(Action).nullish(),
-				next_action: Action.nullish(),
-				queued_actions: z.array(Action).nullish(),
-				next_action_conflicts: z.array(value).nullish(),
-				company: Company.nullish(),
-			}),
+		lead_sources: z.array(Lead_source).nullish(),
+		statuses: z.array(z.looseObject({ status: Status.nullish() })).nullish(),
+		tags: z
+			.looseObject({
+				tags: z.array(Tag).nullish(),
+				system_tags: z.array(Tag).nullish(),
+			})
+			.nullish(),
+		contacts_count: Contacts_count.nullish(),
+		team_stream: Team_stream.nullish(),
+	}),
+	'contacts.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			contact: Contact.nullish(),
+			next_actions: z.array(Action).nullish(),
+			next_action: Action.nullish(),
+			queued_actions: z.array(Action).nullish(),
+			next_action_conflicts: z.array(value).nullish(),
+			company: Company.nullish(),
 		}),
-	'contacts.create': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					contact: Contact.nullish(),
-					next_actions: z.array(Action).nullish(),
-					next_action: Action.nullish(),
-					queued_actions: z.array(Action).nullish(),
-					next_action_conflicts: z.array(value).nullish(),
-					company: Company.nullish(),
-				})
-				.nullish(),
-			lead_sources: z.array(Lead_source).nullish(),
-			statuses: z.array(z.looseObject({ status: Status.nullish() })).nullish(),
-			tags: z
-				.looseObject({
-					tags: z.array(Tag).nullish(),
-					system_tags: z.array(Tag).nullish(),
-				})
-				.nullish(),
-			contacts_count: Contacts_count.nullish(),
-			team_stream: Team_stream.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				contact: Contact.nullish(),
-				next_actions: z.array(Action).nullish(),
-				next_action: Action.nullish(),
-				queued_actions: z.array(Action).nullish(),
-				next_action_conflicts: z.array(value).nullish(),
-				company: Company.nullish(),
-			}),
+	}),
+	'contacts.create': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			contact: Contact.nullish(),
+			next_actions: z.array(Action).nullish(),
+			next_action: Action.nullish(),
+			queued_actions: z.array(Action).nullish(),
+			next_action_conflicts: z.array(value).nullish(),
+			company: Company.nullish(),
 		}),
-	'contacts.update': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					contact: Contact.nullish(),
-					next_actions: z.array(Action).nullish(),
-					next_action: Action.nullish(),
-					queued_actions: z.array(Action).nullish(),
-					next_action_conflicts: z.array(value).nullish(),
-					company: Company.nullish(),
-				})
-				.nullish(),
-			lead_sources: z.array(Lead_source).nullish(),
-			statuses: z.array(z.looseObject({ status: Status.nullish() })).nullish(),
-			tags: z
-				.looseObject({
-					tags: z.array(Tag).nullish(),
-					system_tags: z.array(Tag).nullish(),
-				})
-				.nullish(),
-			contacts_count: Contacts_count.nullish(),
-			team_stream: Team_stream.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				contact: Contact.nullish(),
-				next_actions: z.array(Action).nullish(),
-				next_action: Action.nullish(),
-				queued_actions: z.array(Action).nullish(),
-				next_action_conflicts: z.array(value).nullish(),
-				company: Company.nullish(),
-			}),
+		lead_sources: z.array(Lead_source).nullish(),
+		statuses: z.array(z.looseObject({ status: Status.nullish() })).nullish(),
+		tags: z
+			.looseObject({
+				tags: z.array(Tag).nullish(),
+				system_tags: z.array(Tag).nullish(),
+			})
+			.nullish(),
+		contacts_count: Contacts_count.nullish(),
+		team_stream: Team_stream.nullish(),
+	}),
+	'contacts.update': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			contact: Contact.nullish(),
+			next_actions: z.array(Action).nullish(),
+			next_action: Action.nullish(),
+			queued_actions: z.array(Action).nullish(),
+			next_action_conflicts: z.array(value).nullish(),
+			company: Company.nullish(),
 		}),
+		lead_sources: z.array(Lead_source).nullish(),
+		statuses: z.array(z.looseObject({ status: Status.nullish() })).nullish(),
+		tags: z
+			.looseObject({
+				tags: z.array(Tag).nullish(),
+				system_tags: z.array(Tag).nullish(),
+			})
+			.nullish(),
+		contacts_count: Contacts_count.nullish(),
+		team_stream: Team_stream.nullish(),
+	}),
 	'contacts.delete': z.looseObject({
 		status: number.nullish(),
 		message: z.string().nullish(),
@@ -3660,1954 +3606,1142 @@ export const onepagecrmEndpointOutputSchemas = {
 		contacts_count: Contacts_count.nullish(),
 		team_stream: Team_stream.nullish(),
 	}),
-	'contacts.listAll': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					contacts: z
-						.array(
-							z.looseObject({
-								contact: Contact.nullish(),
-								next_actions: z.array(Action).nullish(),
-								next_action: Action.nullish(),
-								queued_actions: z.array(Action).nullish(),
-								next_action_conflicts: z.array(value).nullish(),
-								company: Company.nullish(),
-							}),
-						)
-						.nullish(),
-					items_left: number.nullish(),
-					next_set_url: z.string().nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				contacts: z
-					.array(
-						z.looseObject({
-							contact: Contact.nullish(),
-							next_actions: z.array(Action).nullish(),
-							next_action: Action.nullish(),
-							queued_actions: z.array(Action).nullish(),
-							next_action_conflicts: z.array(value).nullish(),
-							company: Company.nullish(),
-						}),
-					)
-					.nullish(),
-				items_left: number.nullish(),
-				next_set_url: z.string().nullish(),
-			}),
-		}),
-	'contacts.listAllAfter': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					contacts: z
-						.array(
-							z.looseObject({
-								contact: Contact.nullish(),
-								next_actions: z.array(Action).nullish(),
-								next_action: Action.nullish(),
-								queued_actions: z.array(Action).nullish(),
-								next_action_conflicts: z.array(value).nullish(),
-								company: Company.nullish(),
-							}),
-						)
-						.nullish(),
-					items_left: number.nullish(),
-					next_set_url: z.string().nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				contacts: z
-					.array(
-						z.looseObject({
-							contact: Contact.nullish(),
-							next_actions: z.array(Action).nullish(),
-							next_action: Action.nullish(),
-							queued_actions: z.array(Action).nullish(),
-							next_action_conflicts: z.array(value).nullish(),
-							company: Company.nullish(),
-						}),
-					)
-					.nullish(),
-				items_left: number.nullish(),
-				next_set_url: z.string().nullish(),
-			}),
-		}),
-	'contacts.addTag': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: map.nullish(),
-			lead_sources: z.array(Lead_source).nullish(),
-			statuses: z.array(z.looseObject({ status: Status.nullish() })).nullish(),
-			tags: z
-				.looseObject({
-					tags: z.array(Tag).nullish(),
-					system_tags: z.array(Tag).nullish(),
-				})
-				.nullish(),
-			contacts_count: Contacts_count.nullish(),
-			team_stream: Team_stream.nullish(),
-		})
-		.extend({ data: map }),
-	'contacts.removeTag': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: map.nullish(),
-			lead_sources: z.array(Lead_source).nullish(),
-			statuses: z.array(z.looseObject({ status: Status.nullish() })).nullish(),
-			tags: z
-				.looseObject({
-					tags: z.array(Tag).nullish(),
-					system_tags: z.array(Tag).nullish(),
-				})
-				.nullish(),
-			contacts_count: Contacts_count.nullish(),
-			team_stream: Team_stream.nullish(),
-		})
-		.extend({ data: map }),
-	'contacts.setStatus': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					contact: Contact.nullish(),
-					next_actions: z.array(Action).nullish(),
-					next_action: Action.nullish(),
-					queued_actions: z.array(Action).nullish(),
-					next_action_conflicts: z.array(value).nullish(),
-					company: Company.nullish(),
-				})
-				.nullish(),
-			lead_sources: z.array(Lead_source).nullish(),
-			statuses: z.array(z.looseObject({ status: Status.nullish() })).nullish(),
-			tags: z
-				.looseObject({
-					tags: z.array(Tag).nullish(),
-					system_tags: z.array(Tag).nullish(),
-				})
-				.nullish(),
-			contacts_count: Contacts_count.nullish(),
-			team_stream: Team_stream.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				contact: Contact.nullish(),
-				next_actions: z.array(Action).nullish(),
-				next_action: Action.nullish(),
-				queued_actions: z.array(Action).nullish(),
-				next_action_conflicts: z.array(value).nullish(),
-				company: Company.nullish(),
-			}),
-		}),
-	'contacts.setOwner': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					contact: Contact.nullish(),
-					next_actions: z.array(Action).nullish(),
-					next_action: Action.nullish(),
-					queued_actions: z.array(Action).nullish(),
-					next_action_conflicts: z.array(value).nullish(),
-					company: Company.nullish(),
-				})
-				.nullish(),
-			lead_sources: z.array(Lead_source).nullish(),
-			statuses: z.array(z.looseObject({ status: Status.nullish() })).nullish(),
-			tags: z
-				.looseObject({
-					tags: z.array(Tag).nullish(),
-					system_tags: z.array(Tag).nullish(),
-				})
-				.nullish(),
-			contacts_count: Contacts_count.nullish(),
-			team_stream: Team_stream.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				contact: Contact.nullish(),
-				next_actions: z.array(Action).nullish(),
-				next_action: Action.nullish(),
-				queued_actions: z.array(Action).nullish(),
-				next_action_conflicts: z.array(value).nullish(),
-				company: Company.nullish(),
-			}),
-		}),
-	'contacts.star': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					contact: Contact.nullish(),
-					next_actions: z.array(Action).nullish(),
-					next_action: Action.nullish(),
-					queued_actions: z.array(Action).nullish(),
-					next_action_conflicts: z.array(value).nullish(),
-					company: Company.nullish(),
-				})
-				.nullish(),
-			lead_sources: z.array(Lead_source).nullish(),
-			statuses: z.array(z.looseObject({ status: Status.nullish() })).nullish(),
-			tags: z
-				.looseObject({
-					tags: z.array(Tag).nullish(),
-					system_tags: z.array(Tag).nullish(),
-				})
-				.nullish(),
-			contacts_count: Contacts_count.nullish(),
-			team_stream: Team_stream.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				contact: Contact.nullish(),
-				next_actions: z.array(Action).nullish(),
-				next_action: Action.nullish(),
-				queued_actions: z.array(Action).nullish(),
-				next_action_conflicts: z.array(value).nullish(),
-				company: Company.nullish(),
-			}),
-		}),
-	'contacts.unstar': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					contact: Contact.nullish(),
-					next_actions: z.array(Action).nullish(),
-					next_action: Action.nullish(),
-					queued_actions: z.array(Action).nullish(),
-					next_action_conflicts: z.array(value).nullish(),
-					company: Company.nullish(),
-				})
-				.nullish(),
-			lead_sources: z.array(Lead_source).nullish(),
-			statuses: z.array(z.looseObject({ status: Status.nullish() })).nullish(),
-			tags: z
-				.looseObject({
-					tags: z.array(Tag).nullish(),
-					system_tags: z.array(Tag).nullish(),
-				})
-				.nullish(),
-			contacts_count: Contacts_count.nullish(),
-			team_stream: Team_stream.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				contact: Contact.nullish(),
-				next_actions: z.array(Action).nullish(),
-				next_action: Action.nullish(),
-				queued_actions: z.array(Action).nullish(),
-				next_action_conflicts: z.array(value).nullish(),
-				company: Company.nullish(),
-			}),
-		}),
-	'contacts.closeSalesCycle': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					contact: Contact.nullish(),
-					next_actions: z.array(Action).nullish(),
-					next_action: Action.nullish(),
-					queued_actions: z.array(Action).nullish(),
-					next_action_conflicts: z.array(value).nullish(),
-					company: Company.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				contact: Contact.nullish(),
-				next_actions: z.array(Action).nullish(),
-				next_action: Action.nullish(),
-				queued_actions: z.array(Action).nullish(),
-				next_action_conflicts: z.array(value).nullish(),
-				company: Company.nullish(),
-			}),
-		}),
-	'contacts.forceCloseSalesCycle': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					contact: Contact.nullish(),
-					next_actions: z.array(Action).nullish(),
-					next_action: Action.nullish(),
-					queued_actions: z.array(Action).nullish(),
-					next_action_conflicts: z.array(value).nullish(),
-					company: Company.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				contact: Contact.nullish(),
-				next_actions: z.array(Action).nullish(),
-				next_action: Action.nullish(),
-				queued_actions: z.array(Action).nullish(),
-				next_action_conflicts: z.array(value).nullish(),
-				company: Company.nullish(),
-			}),
-		}),
-	'contacts.reopenSalesCycle': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					contact: Contact.nullish(),
-					next_actions: z.array(Action).nullish(),
-					next_action: Action.nullish(),
-					queued_actions: z.array(Action).nullish(),
-					next_action_conflicts: z.array(value).nullish(),
-					company: Company.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				contact: Contact.nullish(),
-				next_actions: z.array(Action).nullish(),
-				next_action: Action.nullish(),
-				queued_actions: z.array(Action).nullish(),
-				next_action_conflicts: z.array(value).nullish(),
-				company: Company.nullish(),
-			}),
-		}),
-	'contacts.moveOutOfCompany': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					contact: Contact.nullish(),
-					next_actions: z.array(Action).nullish(),
-					next_action: Action.nullish(),
-					queued_actions: z.array(Action).nullish(),
-					next_action_conflicts: z.array(value).nullish(),
-					company: Company.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				contact: Contact.nullish(),
-				next_actions: z.array(Action).nullish(),
-				next_action: Action.nullish(),
-				queued_actions: z.array(Action).nullish(),
-				next_action_conflicts: z.array(value).nullish(),
-				company: Company.nullish(),
-			}),
-		}),
-	'contacts.deletePhoto': z.looseObject({
+	'contacts.listAll': z.looseObject({
 		status: number.nullish(),
 		message: z.string().nullish(),
 		timestamp: number.nullish(),
-		data: z.looseObject({ contact: Contact.nullish() }).nullish(),
-	}),
-	'contacts.saveToGoogleContacts': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					contact: Contact.nullish(),
-					next_actions: z.array(Action).nullish(),
-					next_action: Action.nullish(),
-					queued_actions: z.array(Action).nullish(),
-					next_action_conflicts: z.array(Action).nullish(),
-					company: Company.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				contact: Contact.nullish(),
-				next_actions: z.array(Action).nullish(),
-				next_action: Action.nullish(),
-				queued_actions: z.array(Action).nullish(),
-				next_action_conflicts: z.array(Action).nullish(),
-				company: Company.nullish(),
-			}),
-		}),
-	'contacts.listPinnedFiles': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({ pinned_attachments: z.array(Attachment).nullish() })
-				.nullish(),
-			total_count: number.nullish(),
-			page: number.nullish(),
-			per_page: number.nullish(),
-			max_page: number.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				pinned_attachments: z.array(Attachment).nullish(),
-			}),
-		}),
-	'actionStream.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					contacts: z
-						.array(
-							z.looseObject({
-								contact: Contact.nullish(),
-								next_actions: z.array(Action).nullish(),
-								next_action: Action.nullish(),
-								queued_actions: z.array(Action).nullish(),
-								next_action_conflicts: z.array(value).nullish(),
-								company: Company.nullish(),
-							}),
-						)
-						.nullish(),
-					total_count: number.nullish(),
-					page: number.nullish(),
-					per_page: number.nullish(),
-					max_page: number.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				contacts: z
-					.array(
-						z.looseObject({
-							contact: Contact.nullish(),
-							next_actions: z.array(Action).nullish(),
-							next_action: Action.nullish(),
-							queued_actions: z.array(Action).nullish(),
-							next_action_conflicts: z.array(value).nullish(),
-							company: Company.nullish(),
-						}),
-					)
-					.nullish(),
-				total_count: number.nullish(),
-				page: number.nullish(),
-				per_page: number.nullish(),
-				max_page: number.nullish(),
-			}),
-		}),
-	'actionStream.listForTeam': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					contacts: z
-						.array(
-							z.looseObject({
-								contact: Contact.nullish(),
-								next_actions: z.array(Action).nullish(),
-								next_action: Action.nullish(),
-								queued_actions: z.array(Action).nullish(),
-								next_action_conflicts: z.array(value).nullish(),
-								company: Company.nullish(),
-							}),
-						)
-						.nullish(),
-					total_count: number.nullish(),
-					page: number.nullish(),
-					per_page: number.nullish(),
-					max_page: number.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				contacts: z
-					.array(
-						z.looseObject({
-							contact: Contact.nullish(),
-							next_actions: z.array(Action).nullish(),
-							next_action: Action.nullish(),
-							queued_actions: z.array(Action).nullish(),
-							next_action_conflicts: z.array(value).nullish(),
-							company: Company.nullish(),
-						}),
-					)
-					.nullish(),
-				total_count: number.nullish(),
-				page: number.nullish(),
-				per_page: number.nullish(),
-				max_page: number.nullish(),
-			}),
-		}),
-	'relationships.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					relationships: z
-						.array(z.looseObject({ relationship: Relationship.nullish() }))
-						.nullish(),
-					total_count: number.nullish(),
-					page: number.nullish(),
-					per_page: number.nullish(),
-					max_page: number.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				relationships: z
-					.array(z.looseObject({ relationship: Relationship.nullish() }))
-					.nullish(),
-				total_count: number.nullish(),
-				page: number.nullish(),
-				per_page: number.nullish(),
-				max_page: number.nullish(),
-			}),
-		}),
-	'relationships.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ relationship: Relationship.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ relationship: Relationship.nullish() }) }),
-	'relationships.create': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ relationship: Relationship.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ relationship: Relationship.nullish() }) }),
-	'relationships.replace': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ relationship: Relationship.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ relationship: Relationship.nullish() }) }),
-	'relationships.delete': z.null(),
-	'relationshipTypes.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					relationship_types: z
-						.array(
-							z.looseObject({ relationship_type: Relationship_Type.nullish() }),
-						)
-						.nullish(),
-					total_count: number.nullish(),
-					page: number.nullish(),
-					per_page: number.nullish(),
-					max_page: number.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				relationship_types: z
-					.array(
-						z.looseObject({ relationship_type: Relationship_Type.nullish() }),
-					)
-					.nullish(),
-				total_count: number.nullish(),
-				page: number.nullish(),
-				per_page: number.nullish(),
-				max_page: number.nullish(),
-			}),
-		}),
-	'relationshipTypes.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({ relationship_type: Relationship_Type.nullish() })
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({ relationship_type: Relationship_Type.nullish() }),
-		}),
-	'relationshipTypes.create': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					relationship_types: z
-						.array(
-							z.looseObject({ relationship_type: Relationship_Type.nullish() }),
-						)
-						.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				relationship_types: z
-					.array(
-						z.looseObject({ relationship_type: Relationship_Type.nullish() }),
-					)
-					.nullish(),
-			}),
-		}),
-	'relationshipTypes.rename': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({ relationship_type: Relationship_Type.nullish() })
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({ relationship_type: Relationship_Type.nullish() }),
-		}),
-	'relationshipTypes.delete': z.null(),
-	'companies.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					companies: z
-						.array(z.looseObject({ company: Company.nullish() }))
-						.nullish(),
-					total_count: number.nullish(),
-					page: number.nullish(),
-					per_page: number.nullish(),
-					max_page: number.nullish(),
-				})
-				.nullish(),
-			companies_count: Companies_count.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				companies: z
-					.array(z.looseObject({ company: Company.nullish() }))
-					.nullish(),
-				total_count: number.nullish(),
-				page: number.nullish(),
-				per_page: number.nullish(),
-				max_page: number.nullish(),
-			}),
-		}),
-	'companies.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ company: Company.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ company: Company.nullish() }) }),
-	'companies.update': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ company: Company.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ company: Company.nullish() }) }),
-	'companies.listLinkedContacts': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					linked_contacts: z
-						.array(
-							z.looseObject({
-								linked_contact: z
-									.looseObject({
-										contact: Contact.nullish(),
-										next_actions: z.array(Action).nullish(),
-										next_action: Action.nullish(),
-										queued_actions: z.array(Action).nullish(),
-										next_action_conflicts: z.array(value).nullish(),
-										company: Company.nullish(),
-										linked_with: z.array(z.string()).nullish(),
-									})
-									.nullish(),
-							}),
-						)
-						.nullish(),
-					total_count: number.nullish(),
-					page: number.nullish(),
-					per_page: number.nullish(),
-					max_page: number.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				linked_contacts: z
-					.array(
-						z.looseObject({
-							linked_contact: z
-								.looseObject({
-									contact: Contact.nullish(),
-									next_actions: z.array(Action).nullish(),
-									next_action: Action.nullish(),
-									queued_actions: z.array(Action).nullish(),
-									next_action_conflicts: z.array(value).nullish(),
-									company: Company.nullish(),
-									linked_with: z.array(z.string()).nullish(),
-								})
-								.nullish(),
-						}),
-					)
-					.nullish(),
-				total_count: number.nullish(),
-				page: number.nullish(),
-				per_page: number.nullish(),
-				max_page: number.nullish(),
-			}),
-		}),
-	'companies.linkContact': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					linked_contact: z
-						.looseObject({
-							contact: Contact.nullish(),
-							next_actions: z.array(Action).nullish(),
-							next_action: Action.nullish(),
-							queued_actions: z.array(Action).nullish(),
-							next_action_conflicts: z.array(value).nullish(),
-							company: Company.nullish(),
-							linked_with: z.array(z.string()).nullish(),
-						})
-						.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				linked_contact: z
-					.looseObject({
+		data: z.looseObject({
+			contacts: z
+				.array(
+					z.looseObject({
 						contact: Contact.nullish(),
 						next_actions: z.array(Action).nullish(),
 						next_action: Action.nullish(),
 						queued_actions: z.array(Action).nullish(),
 						next_action_conflicts: z.array(value).nullish(),
 						company: Company.nullish(),
-						linked_with: z.array(z.string()).nullish(),
-					})
-					.nullish(),
-			}),
+					}),
+				)
+				.nullish(),
+			items_left: number.nullish(),
+			next_set_url: z.string().nullish(),
 		}),
+	}),
+	'contacts.listAllAfter': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			contacts: z
+				.array(
+					z.looseObject({
+						contact: Contact.nullish(),
+						next_actions: z.array(Action).nullish(),
+						next_action: Action.nullish(),
+						queued_actions: z.array(Action).nullish(),
+						next_action_conflicts: z.array(value).nullish(),
+						company: Company.nullish(),
+					}),
+				)
+				.nullish(),
+			items_left: number.nullish(),
+			next_set_url: z.string().nullish(),
+		}),
+	}),
+	'contacts.addTag': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: map,
+		lead_sources: z.array(Lead_source).nullish(),
+		statuses: z.array(z.looseObject({ status: Status.nullish() })).nullish(),
+		tags: z
+			.looseObject({
+				tags: z.array(Tag).nullish(),
+				system_tags: z.array(Tag).nullish(),
+			})
+			.nullish(),
+		contacts_count: Contacts_count.nullish(),
+		team_stream: Team_stream.nullish(),
+	}),
+	'contacts.removeTag': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: map,
+		lead_sources: z.array(Lead_source).nullish(),
+		statuses: z.array(z.looseObject({ status: Status.nullish() })).nullish(),
+		tags: z
+			.looseObject({
+				tags: z.array(Tag).nullish(),
+				system_tags: z.array(Tag).nullish(),
+			})
+			.nullish(),
+		contacts_count: Contacts_count.nullish(),
+		team_stream: Team_stream.nullish(),
+	}),
+	'contacts.setStatus': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			contact: Contact.nullish(),
+			next_actions: z.array(Action).nullish(),
+			next_action: Action.nullish(),
+			queued_actions: z.array(Action).nullish(),
+			next_action_conflicts: z.array(value).nullish(),
+			company: Company.nullish(),
+		}),
+		lead_sources: z.array(Lead_source).nullish(),
+		statuses: z.array(z.looseObject({ status: Status.nullish() })).nullish(),
+		tags: z
+			.looseObject({
+				tags: z.array(Tag).nullish(),
+				system_tags: z.array(Tag).nullish(),
+			})
+			.nullish(),
+		contacts_count: Contacts_count.nullish(),
+		team_stream: Team_stream.nullish(),
+	}),
+	'contacts.setOwner': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			contact: Contact.nullish(),
+			next_actions: z.array(Action).nullish(),
+			next_action: Action.nullish(),
+			queued_actions: z.array(Action).nullish(),
+			next_action_conflicts: z.array(value).nullish(),
+			company: Company.nullish(),
+		}),
+		lead_sources: z.array(Lead_source).nullish(),
+		statuses: z.array(z.looseObject({ status: Status.nullish() })).nullish(),
+		tags: z
+			.looseObject({
+				tags: z.array(Tag).nullish(),
+				system_tags: z.array(Tag).nullish(),
+			})
+			.nullish(),
+		contacts_count: Contacts_count.nullish(),
+		team_stream: Team_stream.nullish(),
+	}),
+	'contacts.star': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			contact: Contact.nullish(),
+			next_actions: z.array(Action).nullish(),
+			next_action: Action.nullish(),
+			queued_actions: z.array(Action).nullish(),
+			next_action_conflicts: z.array(value).nullish(),
+			company: Company.nullish(),
+		}),
+		lead_sources: z.array(Lead_source).nullish(),
+		statuses: z.array(z.looseObject({ status: Status.nullish() })).nullish(),
+		tags: z
+			.looseObject({
+				tags: z.array(Tag).nullish(),
+				system_tags: z.array(Tag).nullish(),
+			})
+			.nullish(),
+		contacts_count: Contacts_count.nullish(),
+		team_stream: Team_stream.nullish(),
+	}),
+	'contacts.unstar': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			contact: Contact.nullish(),
+			next_actions: z.array(Action).nullish(),
+			next_action: Action.nullish(),
+			queued_actions: z.array(Action).nullish(),
+			next_action_conflicts: z.array(value).nullish(),
+			company: Company.nullish(),
+		}),
+		lead_sources: z.array(Lead_source).nullish(),
+		statuses: z.array(z.looseObject({ status: Status.nullish() })).nullish(),
+		tags: z
+			.looseObject({
+				tags: z.array(Tag).nullish(),
+				system_tags: z.array(Tag).nullish(),
+			})
+			.nullish(),
+		contacts_count: Contacts_count.nullish(),
+		team_stream: Team_stream.nullish(),
+	}),
+	'contacts.closeSalesCycle': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			contact: Contact.nullish(),
+			next_actions: z.array(Action).nullish(),
+			next_action: Action.nullish(),
+			queued_actions: z.array(Action).nullish(),
+			next_action_conflicts: z.array(value).nullish(),
+			company: Company.nullish(),
+		}),
+	}),
+	'contacts.forceCloseSalesCycle': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			contact: Contact.nullish(),
+			next_actions: z.array(Action).nullish(),
+			next_action: Action.nullish(),
+			queued_actions: z.array(Action).nullish(),
+			next_action_conflicts: z.array(value).nullish(),
+			company: Company.nullish(),
+		}),
+	}),
+	'contacts.reopenSalesCycle': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			contact: Contact.nullish(),
+			next_actions: z.array(Action).nullish(),
+			next_action: Action.nullish(),
+			queued_actions: z.array(Action).nullish(),
+			next_action_conflicts: z.array(value).nullish(),
+			company: Company.nullish(),
+		}),
+	}),
+	'contacts.moveOutOfCompany': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			contact: Contact.nullish(),
+			next_actions: z.array(Action).nullish(),
+			next_action: Action.nullish(),
+			queued_actions: z.array(Action).nullish(),
+			next_action_conflicts: z.array(value).nullish(),
+			company: Company.nullish(),
+		}),
+	}),
+	'contacts.deletePhoto': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ contact: Contact.nullish() }).nullish(),
+	}),
+	'contacts.saveToGoogleContacts': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			contact: Contact.nullish(),
+			next_actions: z.array(Action).nullish(),
+			next_action: Action.nullish(),
+			queued_actions: z.array(Action).nullish(),
+			next_action_conflicts: z.array(Action).nullish(),
+			company: Company.nullish(),
+		}),
+	}),
+	'contacts.listPinnedFiles': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ pinned_attachments: z.array(Attachment).nullish() }),
+		total_count: number.nullish(),
+		page: number.nullish(),
+		per_page: number.nullish(),
+		max_page: number.nullish(),
+	}),
+	'actionStream.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			contacts: z
+				.array(
+					z.looseObject({
+						contact: Contact.nullish(),
+						next_actions: z.array(Action).nullish(),
+						next_action: Action.nullish(),
+						queued_actions: z.array(Action).nullish(),
+						next_action_conflicts: z.array(value).nullish(),
+						company: Company.nullish(),
+					}),
+				)
+				.nullish(),
+			total_count: number.nullish(),
+			page: number.nullish(),
+			per_page: number.nullish(),
+			max_page: number.nullish(),
+		}),
+	}),
+	'actionStream.listForTeam': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			contacts: z
+				.array(
+					z.looseObject({
+						contact: Contact.nullish(),
+						next_actions: z.array(Action).nullish(),
+						next_action: Action.nullish(),
+						queued_actions: z.array(Action).nullish(),
+						next_action_conflicts: z.array(value).nullish(),
+						company: Company.nullish(),
+					}),
+				)
+				.nullish(),
+			total_count: number.nullish(),
+			page: number.nullish(),
+			per_page: number.nullish(),
+			max_page: number.nullish(),
+		}),
+	}),
+	'relationships.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			relationships: z
+				.array(z.looseObject({ relationship: Relationship.nullish() }))
+				.nullish(),
+			total_count: number.nullish(),
+			page: number.nullish(),
+			per_page: number.nullish(),
+			max_page: number.nullish(),
+		}),
+	}),
+	'relationships.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ relationship: Relationship.nullish() }),
+	}),
+	'relationships.create': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ relationship: Relationship.nullish() }),
+	}),
+	'relationships.replace': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ relationship: Relationship.nullish() }),
+	}),
+	'relationships.delete': z.null(),
+	'relationshipTypes.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			relationship_types: z
+				.array(
+					z.looseObject({ relationship_type: Relationship_Type.nullish() }),
+				)
+				.nullish(),
+			total_count: number.nullish(),
+			page: number.nullish(),
+			per_page: number.nullish(),
+			max_page: number.nullish(),
+		}),
+	}),
+	'relationshipTypes.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ relationship_type: Relationship_Type.nullish() }),
+	}),
+	'relationshipTypes.create': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			relationship_types: z
+				.array(
+					z.looseObject({ relationship_type: Relationship_Type.nullish() }),
+				)
+				.nullish(),
+		}),
+	}),
+	'relationshipTypes.rename': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ relationship_type: Relationship_Type.nullish() }),
+	}),
+	'relationshipTypes.delete': z.null(),
+	'companies.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			companies: z
+				.array(z.looseObject({ company: Company.nullish() }))
+				.nullish(),
+			total_count: number.nullish(),
+			page: number.nullish(),
+			per_page: number.nullish(),
+			max_page: number.nullish(),
+		}),
+		companies_count: Companies_count.nullish(),
+	}),
+	'companies.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ company: Company.nullish() }),
+	}),
+	'companies.update': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ company: Company.nullish() }),
+	}),
+	'companies.listLinkedContacts': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			linked_contacts: z
+				.array(
+					z.looseObject({
+						linked_contact: z
+							.looseObject({
+								contact: Contact.nullish(),
+								next_actions: z.array(Action).nullish(),
+								next_action: Action.nullish(),
+								queued_actions: z.array(Action).nullish(),
+								next_action_conflicts: z.array(value).nullish(),
+								company: Company.nullish(),
+								linked_with: z.array(z.string()).nullish(),
+							})
+							.nullish(),
+					}),
+				)
+				.nullish(),
+			total_count: number.nullish(),
+			page: number.nullish(),
+			per_page: number.nullish(),
+			max_page: number.nullish(),
+		}),
+	}),
+	'companies.linkContact': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			linked_contact: z
+				.looseObject({
+					contact: Contact.nullish(),
+					next_actions: z.array(Action).nullish(),
+					next_action: Action.nullish(),
+					queued_actions: z.array(Action).nullish(),
+					next_action_conflicts: z.array(value).nullish(),
+					company: Company.nullish(),
+					linked_with: z.array(z.string()).nullish(),
+				})
+				.nullish(),
+		}),
+	}),
 	'companies.unlinkContact': z.null(),
-	'companies.syncStatus': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ company: Company.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ company: Company.nullish() }) }),
+	'companies.syncStatus': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ company: Company.nullish() }),
+	}),
 	'companies.stopStatusSync': z.looseObject({
 		status: number.nullish(),
 		message: z.string().nullish(),
 		timestamp: number.nullish(),
 		data: z.looseObject({ company: Company.nullish() }).nullish(),
 	}),
-	'companies.listPinnedFiles': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({ pinned_attachments: z.array(Attachment).nullish() })
-				.nullish(),
-			total_count: number.nullish(),
-			page: number.nullish(),
-			per_page: number.nullish(),
-			max_page: number.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				pinned_attachments: z.array(Attachment).nullish(),
-			}),
-		}),
+	'companies.listPinnedFiles': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ pinned_attachments: z.array(Attachment).nullish() }),
+		total_count: number.nullish(),
+		page: number.nullish(),
+		per_page: number.nullish(),
+		max_page: number.nullish(),
+	}),
 	'companies.deleteLogo': z.looseObject({
 		status: number.nullish(),
 		message: z.string().nullish(),
 		timestamp: number.nullish(),
 		data: z.looseObject({ company: Company.nullish() }).nullish(),
 	}),
-	'deals.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					deals: z
-						.array(
-							z.looseObject({
-								deal: Deal.nullish(),
-								contacts: z.array(Contact).nullish(),
-							}),
-						)
-						.nullish(),
-					total_count: number.nullish(),
-					page: number.nullish(),
-					per_page: number.nullish(),
-					max_page: number.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				deals: z
-					.array(
-						z.looseObject({
-							deal: Deal.nullish(),
-							contacts: z.array(Contact).nullish(),
-						}),
-					)
-					.nullish(),
-				total_count: number.nullish(),
-				page: number.nullish(),
-				per_page: number.nullish(),
-				max_page: number.nullish(),
-			}),
-		}),
-	'deals.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ deal: Deal.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ deal: Deal.nullish() }) }),
-	'deals.create': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ deal: Deal.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ deal: Deal.nullish() }) }),
-	'deals.update': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ deal: Deal.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ deal: Deal.nullish() }) }),
-	'deals.delete': z.null(),
-	'pipelines.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					pipelines: z
-						.array(z.looseObject({ pipeline: Pipeline.nullish() }))
-						.nullish(),
-					total_count: number.nullish(),
-					page: number.nullish(),
-					per_page: number.nullish(),
-					max_page: number.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				pipelines: z
-					.array(z.looseObject({ pipeline: Pipeline.nullish() }))
-					.nullish(),
-				total_count: number.nullish(),
-				page: number.nullish(),
-				per_page: number.nullish(),
-				max_page: number.nullish(),
-			}),
-		}),
-	'pipelines.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ pipeline: Pipeline.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ pipeline: Pipeline.nullish() }) }),
-	'actions.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					actions: z
-						.array(z.looseObject({ action: Action.nullish() }))
-						.nullish(),
-					total_count: number.nullish(),
-					page: number.nullish(),
-					per_page: number.nullish(),
-					max_page: number.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				actions: z.array(z.looseObject({ action: Action.nullish() })).nullish(),
-				total_count: number.nullish(),
-				page: number.nullish(),
-				per_page: number.nullish(),
-				max_page: number.nullish(),
-			}),
-		}),
-	'actions.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ action: Action.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ action: Action.nullish() }) }),
-	'actions.create': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ action: Action.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ action: Action.nullish() }) }),
-	'actions.update': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ action: Action.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ action: Action.nullish() }) }),
-	'actions.delete': z.null(),
-	'actions.complete': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ action: Action.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ action: Action.nullish() }) }),
-	'actions.reopen': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ action: Action.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ action: Action.nullish() }) }),
-	'actions.unassign': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ action: Action.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ action: Action.nullish() }) }),
-	'actions.unlinkFromCalendar': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ action: Action.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ action: Action.nullish() }) }),
-	'actions.makeNextAction': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ action: Action.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ action: Action.nullish() }) }),
-	'actions.swapWithNextAction': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ action: Action.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ action: Action.nullish() }) }),
-	'notes.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					notes: z.array(z.looseObject({ note: Note.nullish() })).nullish(),
-					total_count: number.nullish(),
-					page: number.nullish(),
-					per_page: number.nullish(),
-					max_page: number.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				notes: z.array(z.looseObject({ note: Note.nullish() })).nullish(),
-				total_count: number.nullish(),
-				page: number.nullish(),
-				per_page: number.nullish(),
-				max_page: number.nullish(),
-			}),
-		}),
-	'notes.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ note: Note.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ note: Note.nullish() }) }),
-	'notes.create': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ note: Note.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ note: Note.nullish() }) }),
-	'notes.update': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ note: Note.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ note: Note.nullish() }) }),
-	'notes.delete': z.null(),
-	'calls.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					calls: z.array(z.looseObject({ call: Call.nullish() })).nullish(),
-					total_count: number.nullish(),
-					page: number.nullish(),
-					per_page: number.nullish(),
-					max_page: number.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				calls: z.array(z.looseObject({ call: Call.nullish() })).nullish(),
-				total_count: number.nullish(),
-				page: number.nullish(),
-				per_page: number.nullish(),
-				max_page: number.nullish(),
-			}),
-		}),
-	'calls.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ call: Call.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ call: Call.nullish() }) }),
-	'calls.create': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ call: Call.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ call: Call.nullish() }) }),
-	'calls.update': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ call: Call.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ call: Call.nullish() }) }),
-	'calls.delete': z.null(),
-	'calls.listResults': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
+	'deals.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			deals: z
 				.array(
 					z.looseObject({
-						call_result: z
+						deal: Deal.nullish(),
+						contacts: z.array(Contact).nullish(),
+					}),
+				)
+				.nullish(),
+			total_count: number.nullish(),
+			page: number.nullish(),
+			per_page: number.nullish(),
+			max_page: number.nullish(),
+		}),
+	}),
+	'deals.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ deal: Deal.nullish() }),
+	}),
+	'deals.create': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ deal: Deal.nullish() }),
+	}),
+	'deals.update': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ deal: Deal.nullish() }),
+	}),
+	'deals.delete': z.null(),
+	'pipelines.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			pipelines: z
+				.array(z.looseObject({ pipeline: Pipeline.nullish() }))
+				.nullish(),
+			total_count: number.nullish(),
+			page: number.nullish(),
+			per_page: number.nullish(),
+			max_page: number.nullish(),
+		}),
+	}),
+	'pipelines.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ pipeline: Pipeline.nullish() }),
+	}),
+	'actions.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			actions: z.array(z.looseObject({ action: Action.nullish() })).nullish(),
+			total_count: number.nullish(),
+			page: number.nullish(),
+			per_page: number.nullish(),
+			max_page: number.nullish(),
+		}),
+	}),
+	'actions.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ action: Action.nullish() }),
+	}),
+	'actions.create': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ action: Action.nullish() }),
+	}),
+	'actions.update': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ action: Action.nullish() }),
+	}),
+	'actions.delete': z.null(),
+	'actions.complete': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ action: Action.nullish() }),
+	}),
+	'actions.reopen': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ action: Action.nullish() }),
+	}),
+	'actions.unassign': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ action: Action.nullish() }),
+	}),
+	'actions.unlinkFromCalendar': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ action: Action.nullish() }),
+	}),
+	'actions.makeNextAction': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ action: Action.nullish() }),
+	}),
+	'actions.swapWithNextAction': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ action: Action.nullish() }),
+	}),
+	'notes.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			notes: z.array(z.looseObject({ note: Note.nullish() })).nullish(),
+			total_count: number.nullish(),
+			page: number.nullish(),
+			per_page: number.nullish(),
+			max_page: number.nullish(),
+		}),
+	}),
+	'notes.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ note: Note.nullish() }),
+	}),
+	'notes.create': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ note: Note.nullish() }),
+	}),
+	'notes.update': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ note: Note.nullish() }),
+	}),
+	'notes.delete': z.null(),
+	'calls.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			calls: z.array(z.looseObject({ call: Call.nullish() })).nullish(),
+			total_count: number.nullish(),
+			page: number.nullish(),
+			per_page: number.nullish(),
+			max_page: number.nullish(),
+		}),
+	}),
+	'calls.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ call: Call.nullish() }),
+	}),
+	'calls.create': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ call: Call.nullish() }),
+	}),
+	'calls.update': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ call: Call.nullish() }),
+	}),
+	'calls.delete': z.null(),
+	'calls.listResults': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.array(
+			z.looseObject({
+				call_result: z
+					.looseObject({
+						result: z.string().nullish(),
+						text: z.string().nullish(),
+						counts: number.nullish(),
+						total_counts: number.nullish(),
+						team_counts: z
+							.array(
+								z.looseObject({
+									user_id: number.nullish(),
+									counts: number.nullish(),
+								}),
+							)
+							.nullish(),
+					})
+					.nullish(),
+			}),
+		),
+	}),
+	'meetings.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			meetings: z
+				.array(z.looseObject({ meeting: Meeting.nullish() }))
+				.nullish(),
+			total_count: number.nullish(),
+			page: number.nullish(),
+			per_page: number.nullish(),
+			max_page: number.nullish(),
+		}),
+	}),
+	'meetings.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ meeting: Meeting.nullish() }),
+	}),
+	'meetings.create': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ meeting: Meeting.nullish() }),
+	}),
+	'meetings.update': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ meeting: Meeting.nullish() }),
+	}),
+	'meetings.delete': z.null(),
+	'attachments.addLink': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ attachment: Attachment.nullish() }),
+	}),
+	'attachments.rename': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: Attachment,
+	}),
+	'attachments.pin': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: Attachment,
+	}),
+	'attachments.unpin': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: Attachment,
+	}),
+	'attachments.delete': z.null(),
+	'filters.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			filters: z.array(z.looseObject({ filter: Filter.nullish() })).nullish(),
+			total_count: number.nullish(),
+			page: number.nullish(),
+			per_page: number.nullish(),
+			max_page: number.nullish(),
+		}),
+	}),
+	'filters.run': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			filter: Filter.nullish(),
+			total_count: number.nullish(),
+			page: number.nullish(),
+			per_page: number.nullish(),
+			max_page: number.nullish(),
+			contacts: z
+				.array(z.looseObject({ contact: Contact.nullish() }))
+				.nullish(),
+		}),
+	}),
+	'notifications.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			notifications: z
+				.array(z.looseObject({ notification: Notification.nullish() }))
+				.nullish(),
+			total_count: number.nullish(),
+			page: number.nullish(),
+			per_page: number.nullish(),
+			max_page: number.nullish(),
+		}),
+	}),
+	'notifications.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ notification: Notification.nullish() }),
+	}),
+	'notifications.markRead': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ notification: Notification.nullish() }),
+	}),
+	'notifications.markAllRead': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: map,
+	}),
+	'statuses.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.array(z.looseObject({ status: Status.nullish() })),
+	}),
+	'statuses.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ status: Status.nullish() }),
+	}),
+	'statuses.create': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ status: Status.nullish() }),
+	}),
+	'statuses.update': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ status: Status.nullish() }),
+	}),
+	'statuses.delete': z.null(),
+	'leadSources.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.array(Lead_source),
+	}),
+	'leadSources.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: Lead_source,
+	}),
+	'leadSources.create': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: Lead_source,
+	}),
+	'leadSources.update': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: Lead_source,
+	}),
+	'leadSources.delete': z.null(),
+	'contactFields.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			custom_fields: z
+				.array(z.looseObject({ custom_field: Custom_field.nullish() }))
+				.nullish(),
+			total_count: number.nullish(),
+			page: number.nullish(),
+			per_page: number.nullish(),
+			max_page: number.nullish(),
+		}),
+	}),
+	'contactFields.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ custom_field: Custom_field.nullish() }),
+	}),
+	'contactFields.create': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ custom_field: Custom_field.nullish() }),
+	}),
+	'contactFields.update': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ custom_field: Custom_field.nullish() }),
+	}),
+	'contactFields.delete': z.null(),
+	'companyFields.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			company_fields: z
+				.array(z.looseObject({ company_field: Company_field.nullish() }))
+				.nullish(),
+			total_count: number.nullish(),
+			page: number.nullish(),
+			per_page: number.nullish(),
+			max_page: number.nullish(),
+		}),
+	}),
+	'companyFields.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ company_field: Company_field.nullish() }),
+	}),
+	'companyFields.create': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ company_field: Company_field.nullish() }),
+	}),
+	'companyFields.update': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ company_field: Company_field.nullish() }),
+	}),
+	'companyFields.delete': z.null(),
+	'dealFields.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			deal_fields: z
+				.array(
+					z.looseObject({
+						deal_field: Deal_field.nullish(),
+						total_count: number.nullish(),
+						page: number.nullish(),
+						per_page: number.nullish(),
+						max_page: number.nullish(),
+					}),
+				)
+				.nullish(),
+		}),
+	}),
+	'dealFields.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ deal_field: Deal_field.nullish() }),
+	}),
+	'dealFields.create': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ deal_field: Deal_field.nullish() }),
+	}),
+	'dealFields.update': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ deal_field: Deal_field.nullish() }),
+	}),
+	'dealFields.delete': z.null(),
+	'predefinedActions.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			predefined_actions: z
+				.array(
+					z.looseObject({ predefined_action: Predefined_action.nullish() }),
+				)
+				.nullish(),
+		}),
+	}),
+	'predefinedActions.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ predefined_action: Predefined_action.nullish() }),
+	}),
+	'predefinedActions.create': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ predefined_action: Predefined_action.nullish() }),
+	}),
+	'predefinedActions.update': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ predefined_action: Predefined_action.nullish() }),
+	}),
+	'predefinedActions.delete': z.null(),
+	'predefinedActionGroups.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			predefined_action_groups: z
+				.array(
+					z.looseObject({
+						predefined_action_group: Predefined_action_group.nullish(),
+					}),
+				)
+				.nullish(),
+		}),
+	}),
+	'predefinedActionGroups.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			predefined_action_group: Predefined_action_group.nullish(),
+		}),
+	}),
+	'predefinedActionGroups.create': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			predefined_action_group: Predefined_action_group.nullish(),
+		}),
+	}),
+	'predefinedActionGroups.update': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			predefined_action_group: Predefined_action_group.nullish(),
+		}),
+	}),
+	'predefinedActionGroups.delete': z.null(),
+	'predefinedItems.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			predefined_items: z
+				.array(z.looseObject({ predefined_item: Predefined_item.nullish() }))
+				.nullish(),
+		}),
+	}),
+	'predefinedItems.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ predefined_item: Predefined_item.nullish() }),
+	}),
+	'predefinedItems.create': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ predefined_item: Predefined_item.nullish() }),
+	}),
+	'predefinedItems.update': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ predefined_item: Predefined_item.nullish() }),
+	}),
+	'predefinedItems.delete': z.null(),
+	'predefinedItemGroups.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			predefined_item_groups: z
+				.array(
+					z.looseObject({
+						predefined_item_group: Predefined_item_group.nullish(),
+					}),
+				)
+				.nullish(),
+		}),
+	}),
+	'predefinedItemGroups.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			predefined_item_group: Predefined_item_group.nullish(),
+		}),
+	}),
+	'predefinedItemGroups.create': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ predefined_item: Predefined_item_group.nullish() }),
+	}),
+	'predefinedItemGroups.delete': z.null(),
+	'webhookSubscriptions.list': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			webhooks: z.array(Webhook).nullish(),
+			total_count: number.nullish(),
+			page: number.nullish(),
+			per_page: number.nullish(),
+			max_page: number.nullish(),
+		}),
+	}),
+	'webhookSubscriptions.get': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: Webhook,
+	}),
+	'webhookSubscriptions.delete': z.null(),
+	'account.listCountries': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			countries: z
+				.array(
+					z.looseObject({
+						country: z
 							.looseObject({
-								result: z.string().nullish(),
-								text: z.string().nullish(),
-								counts: number.nullish(),
-								total_counts: number.nullish(),
-								team_counts: z
-									.array(
-										z.looseObject({
-											user_id: number.nullish(),
-											counts: number.nullish(),
-										}),
-									)
-									.nullish(),
+								name: z.string().nullish(),
+								code: z.string().nullish(),
+								phone_prefix: z.string().nullish(),
 							})
 							.nullish(),
 					}),
 				)
 				.nullish(),
-		})
-		.extend({
-			data: z.array(
-				z.looseObject({
-					call_result: z
-						.looseObject({
-							result: z.string().nullish(),
-							text: z.string().nullish(),
-							counts: number.nullish(),
-							total_counts: number.nullish(),
-							team_counts: z
-								.array(
-									z.looseObject({
-										user_id: number.nullish(),
-										counts: number.nullish(),
-									}),
-								)
-								.nullish(),
-						})
-						.nullish(),
-				}),
-			),
 		}),
-	'meetings.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					meetings: z
-						.array(z.looseObject({ meeting: Meeting.nullish() }))
-						.nullish(),
-					total_count: number.nullish(),
-					page: number.nullish(),
-					per_page: number.nullish(),
-					max_page: number.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				meetings: z
-					.array(z.looseObject({ meeting: Meeting.nullish() }))
-					.nullish(),
-				total_count: number.nullish(),
-				page: number.nullish(),
-				per_page: number.nullish(),
-				max_page: number.nullish(),
-			}),
-		}),
-	'meetings.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ meeting: Meeting.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ meeting: Meeting.nullish() }) }),
-	'meetings.create': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ meeting: Meeting.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ meeting: Meeting.nullish() }) }),
-	'meetings.update': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ meeting: Meeting.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ meeting: Meeting.nullish() }) }),
-	'meetings.delete': z.null(),
-	'attachments.addLink': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ attachment: Attachment.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ attachment: Attachment.nullish() }) }),
-	'attachments.rename': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: Attachment.nullish(),
-		})
-		.extend({ data: Attachment }),
-	'attachments.pin': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: Attachment.nullish(),
-		})
-		.extend({ data: Attachment }),
-	'attachments.unpin': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: Attachment.nullish(),
-		})
-		.extend({ data: Attachment }),
-	'attachments.delete': z.null(),
-	'filters.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					filters: z
-						.array(z.looseObject({ filter: Filter.nullish() }))
-						.nullish(),
-					total_count: number.nullish(),
-					page: number.nullish(),
-					per_page: number.nullish(),
-					max_page: number.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				filters: z.array(z.looseObject({ filter: Filter.nullish() })).nullish(),
-				total_count: number.nullish(),
-				page: number.nullish(),
-				per_page: number.nullish(),
-				max_page: number.nullish(),
-			}),
-		}),
-	'filters.run': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					filter: Filter.nullish(),
-					total_count: number.nullish(),
-					page: number.nullish(),
-					per_page: number.nullish(),
-					max_page: number.nullish(),
-					contacts: z
-						.array(z.looseObject({ contact: Contact.nullish() }))
-						.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				filter: Filter.nullish(),
-				total_count: number.nullish(),
-				page: number.nullish(),
-				per_page: number.nullish(),
-				max_page: number.nullish(),
-				contacts: z
-					.array(z.looseObject({ contact: Contact.nullish() }))
-					.nullish(),
-			}),
-		}),
-	'notifications.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					notifications: z
-						.array(z.looseObject({ notification: Notification.nullish() }))
-						.nullish(),
-					total_count: number.nullish(),
-					page: number.nullish(),
-					per_page: number.nullish(),
-					max_page: number.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				notifications: z
-					.array(z.looseObject({ notification: Notification.nullish() }))
-					.nullish(),
-				total_count: number.nullish(),
-				page: number.nullish(),
-				per_page: number.nullish(),
-				max_page: number.nullish(),
-			}),
-		}),
-	'notifications.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ notification: Notification.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ notification: Notification.nullish() }) }),
-	'notifications.markRead': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ notification: Notification.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ notification: Notification.nullish() }) }),
-	'notifications.markAllRead': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: map.nullish(),
-		})
-		.extend({ data: map }),
-	'statuses.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.array(z.looseObject({ status: Status.nullish() })).nullish(),
-		})
-		.extend({ data: z.array(z.looseObject({ status: Status.nullish() })) }),
-	'statuses.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ status: Status.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ status: Status.nullish() }) }),
-	'statuses.create': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ status: Status.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ status: Status.nullish() }) }),
-	'statuses.update': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ status: Status.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ status: Status.nullish() }) }),
-	'statuses.delete': z.null(),
-	'leadSources.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.array(Lead_source).nullish(),
-		})
-		.extend({ data: z.array(Lead_source) }),
-	'leadSources.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: Lead_source.nullish(),
-		})
-		.extend({ data: Lead_source }),
-	'leadSources.create': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: Lead_source.nullish(),
-		})
-		.extend({ data: Lead_source }),
-	'leadSources.update': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: Lead_source.nullish(),
-		})
-		.extend({ data: Lead_source }),
-	'leadSources.delete': z.null(),
-	'contactFields.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					custom_fields: z
-						.array(z.looseObject({ custom_field: Custom_field.nullish() }))
-						.nullish(),
-					total_count: number.nullish(),
-					page: number.nullish(),
-					per_page: number.nullish(),
-					max_page: number.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				custom_fields: z
-					.array(z.looseObject({ custom_field: Custom_field.nullish() }))
-					.nullish(),
-				total_count: number.nullish(),
-				page: number.nullish(),
-				per_page: number.nullish(),
-				max_page: number.nullish(),
-			}),
-		}),
-	'contactFields.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ custom_field: Custom_field.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ custom_field: Custom_field.nullish() }) }),
-	'contactFields.create': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ custom_field: Custom_field.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ custom_field: Custom_field.nullish() }) }),
-	'contactFields.update': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ custom_field: Custom_field.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ custom_field: Custom_field.nullish() }) }),
-	'contactFields.delete': z.null(),
-	'companyFields.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					company_fields: z
-						.array(z.looseObject({ company_field: Company_field.nullish() }))
-						.nullish(),
-					total_count: number.nullish(),
-					page: number.nullish(),
-					per_page: number.nullish(),
-					max_page: number.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				company_fields: z
-					.array(z.looseObject({ company_field: Company_field.nullish() }))
-					.nullish(),
-				total_count: number.nullish(),
-				page: number.nullish(),
-				per_page: number.nullish(),
-				max_page: number.nullish(),
-			}),
-		}),
-	'companyFields.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ company_field: Company_field.nullish() }).nullish(),
-		})
-		.extend({
-			data: z.looseObject({ company_field: Company_field.nullish() }),
-		}),
-	'companyFields.create': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ company_field: Company_field.nullish() }).nullish(),
-		})
-		.extend({
-			data: z.looseObject({ company_field: Company_field.nullish() }),
-		}),
-	'companyFields.update': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ company_field: Company_field.nullish() }).nullish(),
-		})
-		.extend({
-			data: z.looseObject({ company_field: Company_field.nullish() }),
-		}),
-	'companyFields.delete': z.null(),
-	'dealFields.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					deal_fields: z
-						.array(
-							z.looseObject({
-								deal_field: Deal_field.nullish(),
-								total_count: number.nullish(),
-								page: number.nullish(),
-								per_page: number.nullish(),
-								max_page: number.nullish(),
-							}),
-						)
-						.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				deal_fields: z
-					.array(
-						z.looseObject({
-							deal_field: Deal_field.nullish(),
-							total_count: number.nullish(),
-							page: number.nullish(),
-							per_page: number.nullish(),
-							max_page: number.nullish(),
-						}),
-					)
-					.nullish(),
-			}),
-		}),
-	'dealFields.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ deal_field: Deal_field.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ deal_field: Deal_field.nullish() }) }),
-	'dealFields.create': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ deal_field: Deal_field.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ deal_field: Deal_field.nullish() }) }),
-	'dealFields.update': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ deal_field: Deal_field.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ deal_field: Deal_field.nullish() }) }),
-	'dealFields.delete': z.null(),
-	'predefinedActions.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					predefined_actions: z
-						.array(
-							z.looseObject({ predefined_action: Predefined_action.nullish() }),
-						)
-						.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				predefined_actions: z
-					.array(
-						z.looseObject({ predefined_action: Predefined_action.nullish() }),
-					)
-					.nullish(),
-			}),
-		}),
-	'predefinedActions.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({ predefined_action: Predefined_action.nullish() })
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({ predefined_action: Predefined_action.nullish() }),
-		}),
-	'predefinedActions.create': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({ predefined_action: Predefined_action.nullish() })
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({ predefined_action: Predefined_action.nullish() }),
-		}),
-	'predefinedActions.update': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({ predefined_action: Predefined_action.nullish() })
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({ predefined_action: Predefined_action.nullish() }),
-		}),
-	'predefinedActions.delete': z.null(),
-	'predefinedActionGroups.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					predefined_action_groups: z
-						.array(
-							z.looseObject({
-								predefined_action_group: Predefined_action_group.nullish(),
-							}),
-						)
-						.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				predefined_action_groups: z
-					.array(
-						z.looseObject({
-							predefined_action_group: Predefined_action_group.nullish(),
-						}),
-					)
-					.nullish(),
-			}),
-		}),
-	'predefinedActionGroups.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					predefined_action_group: Predefined_action_group.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				predefined_action_group: Predefined_action_group.nullish(),
-			}),
-		}),
-	'predefinedActionGroups.create': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					predefined_action_group: Predefined_action_group.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				predefined_action_group: Predefined_action_group.nullish(),
-			}),
-		}),
-	'predefinedActionGroups.update': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					predefined_action_group: Predefined_action_group.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				predefined_action_group: Predefined_action_group.nullish(),
-			}),
-		}),
-	'predefinedActionGroups.delete': z.null(),
-	'predefinedItems.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					predefined_items: z
-						.array(
-							z.looseObject({ predefined_item: Predefined_item.nullish() }),
-						)
-						.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				predefined_items: z
-					.array(z.looseObject({ predefined_item: Predefined_item.nullish() }))
-					.nullish(),
-			}),
-		}),
-	'predefinedItems.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({ predefined_item: Predefined_item.nullish() })
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({ predefined_item: Predefined_item.nullish() }),
-		}),
-	'predefinedItems.create': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({ predefined_item: Predefined_item.nullish() })
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({ predefined_item: Predefined_item.nullish() }),
-		}),
-	'predefinedItems.update': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({ predefined_item: Predefined_item.nullish() })
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({ predefined_item: Predefined_item.nullish() }),
-		}),
-	'predefinedItems.delete': z.null(),
-	'predefinedItemGroups.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					predefined_item_groups: z
-						.array(
-							z.looseObject({
-								predefined_item_group: Predefined_item_group.nullish(),
-							}),
-						)
-						.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				predefined_item_groups: z
-					.array(
-						z.looseObject({
-							predefined_item_group: Predefined_item_group.nullish(),
-						}),
-					)
-					.nullish(),
-			}),
-		}),
-	'predefinedItemGroups.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({ predefined_item_group: Predefined_item_group.nullish() })
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				predefined_item_group: Predefined_item_group.nullish(),
-			}),
-		}),
-	'predefinedItemGroups.create': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({ predefined_item: Predefined_item_group.nullish() })
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({ predefined_item: Predefined_item_group.nullish() }),
-		}),
-	'predefinedItemGroups.delete': z.null(),
-	'webhookSubscriptions.list': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					webhooks: z.array(Webhook).nullish(),
-					total_count: number.nullish(),
-					page: number.nullish(),
-					per_page: number.nullish(),
-					max_page: number.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				webhooks: z.array(Webhook).nullish(),
-				total_count: number.nullish(),
-				page: number.nullish(),
-				per_page: number.nullish(),
-				max_page: number.nullish(),
-			}),
-		}),
-	'webhookSubscriptions.get': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: Webhook.nullish(),
-		})
-		.extend({ data: Webhook }),
-	'webhookSubscriptions.delete': z.null(),
-	'account.listCountries': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					countries: z
-						.array(
-							z.looseObject({
-								country: z
-									.looseObject({
-										name: z.string().nullish(),
-										code: z.string().nullish(),
-										phone_prefix: z.string().nullish(),
-									})
-									.nullish(),
-							}),
-						)
-						.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				countries: z
-					.array(
-						z.looseObject({
-							country: z
-								.looseObject({
-									name: z.string().nullish(),
-									code: z.string().nullish(),
-									phone_prefix: z.string().nullish(),
-								})
-								.nullish(),
-						}),
-					)
-					.nullish(),
-			}),
-		}),
-	'notes.createAndNotify': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ note: Note.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ note: Note.nullish() }) }),
-	'calls.createAndNotify': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ call: Call.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ call: Call.nullish() }) }),
-	'meetings.createAndNotify': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ meeting: Meeting.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ meeting: Meeting.nullish() }) }),
+	}),
+	'notes.createAndNotify': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ note: Note.nullish() }),
+	}),
+	'calls.createAndNotify': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ call: Call.nullish() }),
+	}),
+	'meetings.createAndNotify': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ meeting: Meeting.nullish() }),
+	}),
 	'contacts.restore': z.looseObject({
 		status: number.nullish(),
 		message: z.string().nullish(),
@@ -5626,72 +4760,47 @@ export const onepagecrmEndpointOutputSchemas = {
 	}),
 	'actions.restore': z.null(),
 	'relationships.restore': z.null(),
-	'contactFields.replaceChoices': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ custom_field: Custom_field.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ custom_field: Custom_field.nullish() }) }),
-	'companyFields.replaceChoices': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ company_field: Company_field.nullish() }).nullish(),
-		})
-		.extend({
-			data: z.looseObject({ company_field: Company_field.nullish() }),
+	'contactFields.replaceChoices': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ custom_field: Custom_field.nullish() }),
+	}),
+	'companyFields.replaceChoices': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ company_field: Company_field.nullish() }),
+	}),
+	'dealFields.replaceChoices': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ deal_field: Deal_field.nullish() }),
+	}),
+	'contacts.setPhoto': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({
+			contact: Contact.nullish(),
+			next_actions: z.array(Action).nullish(),
+			next_action: Action.nullish(),
+			queued_actions: z.array(Action).nullish(),
+			next_action_conflicts: z.array(value).nullish(),
+			company: Company.nullish(),
 		}),
-	'dealFields.replaceChoices': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ deal_field: Deal_field.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ deal_field: Deal_field.nullish() }) }),
-	'contacts.setPhoto': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z
-				.looseObject({
-					contact: Contact.nullish(),
-					next_actions: z.array(Action).nullish(),
-					next_action: Action.nullish(),
-					queued_actions: z.array(Action).nullish(),
-					next_action_conflicts: z.array(value).nullish(),
-					company: Company.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({
-			data: z.looseObject({
-				contact: Contact.nullish(),
-				next_actions: z.array(Action).nullish(),
-				next_action: Action.nullish(),
-				queued_actions: z.array(Action).nullish(),
-				next_action_conflicts: z.array(value).nullish(),
-				company: Company.nullish(),
-			}),
-		}),
-	'companies.setLogo': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ company: Company.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ company: Company.nullish() }) }),
-	'attachments.upload': z
-		.looseObject({
-			status: number.nullish(),
-			message: z.string().nullish(),
-			timestamp: number.nullish(),
-			data: z.looseObject({ attachment: Attachment.nullish() }).nullish(),
-		})
-		.extend({ data: z.looseObject({ attachment: Attachment.nullish() }) }),
+	}),
+	'companies.setLogo': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ company: Company.nullish() }),
+	}),
+	'attachments.upload': z.looseObject({
+		status: number.nullish(),
+		message: z.string().nullish(),
+		timestamp: number.nullish(),
+		data: z.looseObject({ attachment: Attachment.nullish() }),
+	}),
 } as const;

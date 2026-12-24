@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { FileInput } from 'corsair/http';
 import { ApiError, resolveFileInput } from 'corsair/http';
 import { routes } from './endpoints/routes';
@@ -33,9 +34,13 @@ async function read(response: Response) {
 	}
 }
 
-type Json = Record<string, unknown>;
+// What OnePageCRM sends has no type until an endpoint's output schema has read it. Every operation has a shape of its own,
+// so no stricter type fits the code they share.
+type Reply = unknown;
+// An object in such a reply, or the checked input of any operation. The keys differ per operation.
+type Json = Record<string, Reply>;
 // Ids can be longer than a JavaScript number holds exactly. Those arrive as strings.
-export function parse(text: string): unknown {
+export function parse(text: string): Reply {
 	return JSON.parse(
 		text.replace(
 			/"[^"\\]*(?:\\.[^"\\]*)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g,
@@ -49,7 +54,7 @@ export function parse(text: string): unknown {
 
 const LIMIT = 10 * 1024 * 1024;
 // The settings reply holds the API key of the user, and each webhook holds its secret.
-function withoutKey(data: unknown) {
+function withoutKey(data: Reply) {
 	const user = (
 		(data as Json).data as { user?: { user?: Json } & Json } | undefined
 	)?.user;
@@ -57,8 +62,8 @@ function withoutKey(data: unknown) {
 		if (o && typeof o === 'object') Reflect.deleteProperty(o, 'auth_key');
 	return data;
 }
-function withoutSecret(data: unknown) {
-	const d = (data as { data?: { webhooks?: unknown[] } & Json } | null)?.data;
+function withoutSecret(data: Reply) {
+	const d = (data as { data?: { webhooks?: Reply[] } & Json } | null)?.data;
 	for (const row of [d, ...(Array.isArray(d?.webhooks) ? d.webhooks : [])])
 		if (row && typeof row === 'object') {
 			Reflect.deleteProperty(row, 'secretkey');
@@ -68,7 +73,7 @@ function withoutSecret(data: unknown) {
 		}
 	return data;
 }
-function codeOf(data: unknown): string {
+function codeOf(data: Reply): string {
 	const c =
 		data && typeof data === 'object' ? (data as Json).error_name : undefined;
 	return typeof c === 'string' ? c : '';
@@ -78,6 +83,11 @@ function plain(text: string, res: Response) {
 	return res.status === 403 && /^\s*Rate Limit Exceeded\s*$/i.test(text)
 		? 'rate_limit_exceeded'
 		: '';
+}
+// A reply that worked has status 0 and no error_name.
+function failed(data: Reply) {
+	const d = data && typeof data === 'object' ? (data as Json) : {};
+	return Boolean(d.error_name) || Number(d.status) >= 400;
 }
 function statusOf(code: string, status: number) {
 	return code === 'rate_limit_exceeded' ? 429 : status;
@@ -128,7 +138,7 @@ async function store(
 				explain(ask.status),
 		);
 	const form = (
-		parse(await read(ask)) as { data?: { url?: unknown; fields?: Json } }
+		parse(await read(ask)) as { data?: { url?: Reply; fields?: Json } }
 	).data;
 	const url = typeof form?.url === 'string' ? new URL(form.url) : undefined;
 	// Only Amazon's own hosts may receive the file, and the key is never sent there.
@@ -137,7 +147,15 @@ async function store(
 			'OnePageCRM attachments.upload: OnePageCRM gave no place to store the file.',
 		);
 	const name = f.filename.replace(/[\\/\u0000-\u001f]/g, '_');
-	const key = args.contact_id + '/' + Date.now() + '/' + name;
+	// Two uploads of the same name in one millisecond must not share a key.
+	const key =
+		args.contact_id +
+		'/' +
+		Date.now() +
+		'/' +
+		randomUUID().slice(0, 8) +
+		'-' +
+		name;
 	const body = new FormData();
 	for (const [k, v] of Object.entries(form?.fields ?? {}))
 		if (
@@ -190,9 +208,6 @@ const authorize = (auth: { key?: string; userId?: string; token?: string }) =>
 		? 'Bearer ' + auth.token
 		: 'Basic ' + Buffer.from(auth.userId + ':' + auth.key).toString('base64');
 
-function failed(_: unknown) {
-	return false;
-}
 const wait = retryAfter;
 function explain(status: number) {
 	return status === 401
@@ -212,7 +227,7 @@ export async function send(
 	resolved: string,
 	id: keyof typeof routes,
 	args: Json,
-): Promise<unknown> {
+): Promise<Reply> {
 	const auth = JSON.parse(resolved);
 	// The generated table keeps literal types per operation. This is the shape they share.
 	const route = routes[id] as {
@@ -254,6 +269,7 @@ export async function send(
 		// FileInputSchema checked the shape. Nothing is sent until the file is in hand.
 		const f = await resolveFileInput(args.file as FileInput, {
 			maxBytes: LIMIT,
+			httpsOnly: true,
 		});
 		if (route.image)
 			body = JSON.stringify({ image: Buffer.from(f.bytes).toString('base64') });
@@ -295,15 +311,18 @@ export async function send(
 			redirect: 'error',
 			signal: AbortSignal.timeout(60000),
 		});
+		const change = route.riskLevel !== 'read';
 		const text = await read(res).catch((e: Error) => {
-			if (res.ok) throw e;
-			return '';
+			if (!res.ok) return '';
+			throw change && e.message !== 'Response too large'
+				? new Error('Accepted')
+				: e;
 		});
-		let data: unknown;
+		let data: Reply;
 		try {
-			data = text ? parse(text) : undefined;
+			data = text.trim() ? parse(text) : undefined;
 		} catch {
-			if (res.ok && !route.none) throw new Error('Unreadable');
+			if (res.ok) throw new Error(change ? 'Accepted' : 'Unreadable');
 		}
 		const code = codeOf(data) || plain(text, res);
 		const safe =
@@ -314,11 +333,11 @@ export async function send(
 				: '';
 		if (!res.ok) throw fail(statusOf(safe, res.status), safe, res);
 		if (failed(data)) throw fail(statusOf(safe, 400), safe, res);
-		// The change went through. No reply is documented, so whatever came with it is left out.
+		// No reply is documented for these, so whatever came with the finished change is left out.
 		if (route.none) return null;
 		if (data === undefined) {
 			if (route.empty) return null;
-			throw new Error('Unreadable');
+			throw new Error(change ? 'Accepted' : 'Unreadable');
 		}
 		return id === 'account.getSettings'
 			? withoutKey(data)
@@ -327,6 +346,12 @@ export async function send(
 				: data;
 	} catch (e) {
 		if (e instanceof ApiError) throw e;
+		if (e instanceof Error && e.message === 'Accepted')
+			throw new Error(
+				'OnePageCRM ' +
+					id +
+					": OnePageCRM accepted the change, but its reply couldn't be read. Check the outcome before retrying.",
+			);
 		throw new Error(
 			'OnePageCRM ' +
 				id +

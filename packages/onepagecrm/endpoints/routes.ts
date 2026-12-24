@@ -89,7 +89,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Creates a contact. Give last_name or company_name. A company_name that is new creates that company. next_action_name adds the first next action. An Autoflow set up in OnePageCRM can then start an email sequence to the contact.',
+			'Creates a contact. Give last_name or company_name. A company_name that is new creates that company. next_action_name adds the first next action.',
 	},
 	'contacts.update': {
 		method: 'PUT',
@@ -99,7 +99,7 @@ export const routes = {
 		fixed: { partial: 'true' },
 		riskLevel: 'write',
 		description:
-			'Updates a contact. Only the fields you send change. A list, such as emails or tags, is replaced as a whole. A new company_name renames the company for all its contacts or moves the contact, and company_id moves the contact to a company that exists. An Autoflow set up in OnePageCRM can then start an email sequence to the contact.',
+			'Updates a contact. Only the fields you send change. A list, such as emails or tags, is replaced as a whole. A new company_name renames the company for all its contacts or moves the contact, and company_id moves the contact to a company that exists.',
 	},
 	'contacts.delete': {
 		method: 'DELETE',
@@ -137,16 +137,14 @@ export const routes = {
 		path: '/contacts/{contact_id}/assign_tag/{tag_name}',
 		query: [],
 		riskLevel: 'write',
-		description:
-			'Adds a tag to a contact. An Autoflow set up in OnePageCRM can then start an email sequence to the contact.',
+		description: 'Adds a tag to a contact.',
 	},
 	'contacts.removeTag': {
 		method: 'PUT',
 		path: '/contacts/{contact_id}/unassign_tag/{tag_name}',
 		query: [],
 		riskLevel: 'write',
-		description:
-			'Removes a tag from a contact. An Autoflow set up in OnePageCRM can then start an email sequence to the contact.',
+		description: 'Removes a tag from a contact.',
 	},
 	'contacts.setStatus': {
 		method: 'PUT',
@@ -932,8 +930,8 @@ export const routes = {
 	},
 	'filters.run': {
 		method: 'GET',
-		path: '/filters/{filter_id}',
-		query: [],
+		path: '/contacts/filters/{filter_id}',
+		query: ['page'],
 		riskLevel: 'read',
 		description:
 			'Returns the contacts that match a saved filter, with the filter itself.',
